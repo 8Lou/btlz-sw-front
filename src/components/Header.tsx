@@ -1,0 +1,26 @@
+'use client';
+
+import Link from 'next/link';
+
+export default function Header() {
+    return (
+        <header className="w-full bg-white shadow-md">
+            <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+                <Link href="/" className="text-xl font-semibold text-gray-800">
+                    10X
+                </Link>
+                <nav className="space-x-4 sm:flex">
+                    <Link href="/" className="text-gray-600 hover:text-blue-500 transition">
+                        Главная
+                    </Link>
+                    <Link href="/dashboard" className="text-gray-600 hover:text-blue-500 transition">
+                        Панель управления
+                    </Link>
+                </nav>
+                <Link href="/login" className="text-gray-600 hover:text-red-500 transition">
+                    Войти
+                </Link>
+            </div>
+        </header>
+    );
+}

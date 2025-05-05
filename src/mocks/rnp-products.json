@@ -1,0 +1,74 @@
+[
+  {
+    "id": 219056263,
+    "name": "Платье футболка",
+    "image": "/images/product-1.jpg",
+    "localization": "0%",
+    "kpi": "100%",
+    "orders": 86,
+    "redemptions": 40,
+    "drr": "-606₽",
+    "profit": "120₽",
+    "chart": "[график]"
+  },
+  {
+    "id": 220197678,
+    "name": "Купальник женский",
+    "image": "/images/product-2.jpg",
+    "localization": "25%",
+    "kpi": "75%",
+    "orders": 76,
+    "redemptions": 30,
+    "drr": "-1312₽",
+    "profit": "0₽",
+    "chart": "[график]"
+  },
+  {
+    "id": 220197677,
+    "name": "Сарафан летний",
+    "image": "/images/product-3.jpg",
+    "localization": "0%",
+    "kpi": "50%",
+    "orders": 61,
+    "redemptions": 35,
+    "drr": "-1713₽",
+    "profit": "0₽",
+    "chart": "[график]"
+  },
+  {
+    "id": 226261465,
+    "name": "Топ вязаный",
+    "image": "/images/product-4.jpg",
+    "localization": "16%",
+    "kpi": "66%",
+    "orders": 70,
+    "redemptions": 42,
+    "drr": "-164₽",
+    "profit": "688₽",
+    "chart": "[график]"
+  },
+  {
+    "id": 218746812,
+    "name": "Юбка мини",
+    "image": "/images/product-5.jpg",
+    "localization": "50%",
+    "kpi": "90%",
+    "orders": 94,
+    "redemptions": 60,
+    "drr": "235₽",
+    "profit": "2032₽",
+    "chart": "[график]"
+  },
+  {
+    "id": 210948275,
+    "name": "Костюм двойка",
+    "image": "/images/product-6.jpg",
+    "localization": "100%",
+    "kpi": "100%",
+    "orders": 112,
+    "redemptions": 78,
+    "drr": "-327₽",
+    "profit": "964₽",
+    "chart": "[график]"
+  }
+]
