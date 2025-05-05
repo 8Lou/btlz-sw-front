@@ -3,7 +3,6 @@
 import Link from 'next/link';
 
 export default function Header() {
-    console.log('test deploy')
     return (
         <header className="w-full bg-white shadow-md">
             <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
