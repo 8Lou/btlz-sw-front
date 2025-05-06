@@ -1,0 +1,59 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { ChevronLeft, ChevronRight, FunnelPlus } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {routes} from "@/routes/routes";
+
+const items = [
+    { href: routes.SALES_FUNNEL, label: 'Воронка продаж', icon: FunnelPlus },
+];
+
+export default function Sidebar() {
+    const [expanded, setExpanded] = useState(false);
+
+    return (
+        <motion.aside
+            animate={{ width: expanded ? 240 : 60 }}
+            transition={{ duration: 0.25 }}
+            className="h-screen bg-white shadow-lg fixed top-0 left-0 z-40 overflow-hidden"
+        >
+            <div className="flex justify-end p-3">
+                <button
+                    onClick={() => setExpanded(!expanded)}
+                    className="cursor-pointer p-2 rounded-md text-gray-500 hover:text-blue-500 hover:bg-gray-100 transition"
+                    aria-label="Toggle Sidebar"
+                >
+                    {expanded ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
+                </button>
+            </div>
+            <nav className="flex flex-col mt-4 space-y-1">
+                {items.map(({ href, label, icon: Icon }) => (
+                    <Link
+                        key={href}
+                        href={href}
+                        className="flex items-center px-4 py-2 text-gray-500 hover:text-blue-500 hover:bg-gray-100 transition"
+                    >
+                        <div className="mx-1 flex-shrink-0">
+                            <Icon size={20} />
+                        </div>
+                        <AnimatePresence initial={false}>
+                            {expanded && (
+                                <motion.span
+                                    initial={{ opacity: 0, width: 0 }}
+                                    animate={{ opacity: 1, width: 'auto' }}
+                                    exit={{ opacity: 0, width: 0 }}
+                                    transition={{ duration: 0.2 }}
+                                    className="ml-3 text-sm overflow-hidden whitespace-nowrap"
+                                >
+                                    {label}
+                                </motion.span>
+                            )}
+                        </AnimatePresence>
+                    </Link>
+                ))}
+            </nav>
+        </motion.aside>
+    );
+}

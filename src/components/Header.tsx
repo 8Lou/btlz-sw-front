@@ -1,11 +1,16 @@
 'use client';
 
 import Link from 'next/link';
+import Sidebar from "@/components/Sidebar";
+import {useRouteVisibility} from "@/hooks/useRouteVisibility";
+import {routes} from "@/routes/routes";
 
 export default function Header() {
+    const showSidebar = useRouteVisibility(routes.DASHBOARD);
     return (
         <header className="w-full bg-white shadow-md">
             <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+                {showSidebar && <Sidebar/>}
                 <Link href="/" className="text-xl font-semibold text-gray-800">
                     10X
                 </Link>
@@ -17,7 +22,7 @@ export default function Header() {
                         Панель управления
                     </Link>
                 </nav>
-                <Link href="/login" className="text-gray-600 hover:text-red-500 transition">
+                <Link href="/login" className="text-gray-600 hover:text-blue-500 transition">
                     Войти
                 </Link>
             </div>
