@@ -6,43 +6,13 @@ import {
     checkListColumnDescriptions,
     checkListColumnMap,
 } from '@/consts/checkListColumns';
+import { summableColumns } from '@/consts/summableColumns';
 import { getCellColor } from '@/utils/getCellColor';
+import {Select} from "@/shared/ui/Select";
+import {SelectPeriod} from "@/shared/ui/SelectPeriod";
 
 type RowData = Record<string, string | number>;
 type SortDirection = 'asc' | 'desc' | null;
-
-// Столбцы которые суммируются
-const summableColumns = [
-    'open_card_count',
-    'views_auto',
-    'clicks_auto',
-    'adv_sum_auto',
-    'clicks_keywords',
-    'adv_sum_keywords',
-    'views_search',
-    'clicks_search',
-    'adv_sum_search',
-    'open_card_count_jam',
-    'external_costs',
-    'adv_sum',
-    'valuation_count',
-    'in_way_to_client',
-    'in_way_from_client',
-    'returns_plan',
-    'stocks',
-    'stocks_rub',
-    'returns_plan_rub',
-    'all_stocks_rub',
-    'add_to_cart_count',
-    'orders_sum_rub',
-    'orders_count',
-    'promo_sum',
-    'promo_count',
-    'buyouts_sum_rub',
-    'buyouts_count',
-    'profit_without_adv',
-    'profit_with_adv'
-];
 
 export default function ChecklistTable() {
     const [tableData] = useState<RowData[]>(data);
@@ -59,10 +29,6 @@ export default function ChecklistTable() {
         direction: null,
     });
     const itemsPerPage = 31;
-
-    const products = Array.from(new Set(tableData.map(row => row.nm_id))).sort((a, b) =>
-        typeof a === 'number' && typeof b === 'number' ? a - b : 0
-    );
 
     const filteredData = tableData.filter(row => {
         const matchesProduct = selectedProduct === 'all' || row.nm_id === Number(selectedProduct);
@@ -112,7 +78,6 @@ export default function ChecklistTable() {
         return sortConfig.direction === 'asc' ? '↑' : sortConfig.direction === 'desc' ? '↓' : '↕️';
     };
 
-    // Calculate totals for the filtered data
     const calculateTotals = (data: RowData[]) => {
         const totals: Record<string, number> = {};
 
@@ -134,49 +99,40 @@ export default function ChecklistTable() {
                 <h1 className="text-2xl font-semibold">📋 Чек-лист по товарам</h1>
 
                 <div className="flex gap-4 items-center">
-                    <select
+                    <Select
                         value={selectedProduct}
-                        onChange={(e) => {
-                            setSelectedProduct(e.target.value);
+                        onChange={(val) => setSelectedProduct(val)}
+                        options={["all", "101", "102"]}
+                        placeholder="Выберите товар"
+                        renderOption={(id) => id === "all" ? "Все товары" : `Товар ${id}`}
+                    />
+                    <SelectPeriod
+                        value={dateRange}
+                        onChange={(range) => {
+                            setDateRange(range);
                             setCurrentPage(1);
                         }}
-                        className="px-3 py-2 border rounded-md bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    >
-                        <option value="all">Все товары</option>
-                        {products.map((productId) => (
-                            <option key={`product-${productId}`} value={productId}>
-                                Товар {productId}
-                            </option>
-                        ))}
-                    </select>
-
-                    <div className="flex items-center gap-2">
-                        <input
-                            type="date"
-                            value={dateRange.from}
-                            onChange={(e) => {
-                                setDateRange(prev => ({ ...prev, from: e.target.value }));
-                                setCurrentPage(1);
-                            }}
-                            className="px-3 py-2 border rounded-md bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                        <span>—</span>
-                        <input
-                            type="date"
-                            value={dateRange.to}
-                            onChange={(e) => {
-                                setDateRange(prev => ({ ...prev, to: e.target.value }));
-                                setCurrentPage(1);
-                            }}
-                            className="px-3 py-2 border rounded-md bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                    </div>
+                    />
                 </div>
             </div>
 
             <div className="overflow-x-auto w-full">
                 <table className="min-w-[1500px] w-full border border-gray-200 text-sm text-left bg-white shadow">
                     <thead className="bg-gray-100 text-gray-700 top-0 z-10">
+                    <tr className="bg-gray-50 font-semibold border-t-2 border-gray-300">
+                        {columns.map((col, idx) => (
+                            <td
+                                key={idx}
+                                className="px-3 py-2 whitespace-nowrap"
+                            >
+                                {summableColumns.includes(col)
+                                    ? totals[col]?.toLocaleString('ru-RU', {
+                                        maximumFractionDigits: 2
+                                    })
+                                    : ''}
+                            </td>
+                        ))}
+                    </tr>
                     <tr>
                         {columns.map((col, idx) => (
                             <th
@@ -217,21 +173,6 @@ export default function ChecklistTable() {
                             ))}
                         </tr>
                     ))}
-                    {/* Totals row */}
-                    <tr className="bg-gray-50 font-semibold border-t-2 border-gray-300">
-                        {columns.map((col, idx) => (
-                            <td
-                                key={idx}
-                                className="px-3 py-2 whitespace-nowrap"
-                            >
-                                {summableColumns.includes(col)
-                                    ? totals[col]?.toLocaleString('ru-RU', {
-                                        maximumFractionDigits: 2
-                                      })
-                                    : '-'}
-                            </td>
-                        ))}
-                    </tr>
                     </tbody>
                 </table>
             </div>
@@ -244,7 +185,7 @@ export default function ChecklistTable() {
                     <button
                         onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                         disabled={currentPage === 1}
-                        className="cursor-pointer px-3 py-1 border rounded disabled:opacity-50"
+                        className="cursor-pointer px-3 py-1 border rounded-lg disabled:opacity-50 text-blue-600"
                     >
                         Назад
                     </button>
@@ -254,7 +195,7 @@ export default function ChecklistTable() {
                     <button
                         onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                         disabled={currentPage === totalPages}
-                        className="cursor-pointer px-3 py-1 border rounded disabled:opacity-50"
+                        className="cursor-pointer px-3 py-1 border rounded-lg disabled:opacity-50 text-blue-600"
                     >
                         Вперед
                     </button>
