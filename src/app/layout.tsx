@@ -27,16 +27,14 @@ export default function RootLayout({
     return (
         <html lang="en" suppressHydrationWarning={true}>
         <head>
-            <meta name="robots" content="noindex, nofollow" />
+            <meta name="robots" content="noindex, nofollow"/>
             <title>10X</title>
         </head>
         <body
             className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         >
         <Header/>
-        <div className="h-screen">
-            {children}
-        </div>
+        {children}
         <Footer/>
         </body>
         </html>

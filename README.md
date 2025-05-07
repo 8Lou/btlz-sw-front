@@ -2,6 +2,9 @@
 1) yarn
 2) yarn dev
 
+## Библиотека иконок
+https://lucide.dev/icons/
+
 ## Пример структуры проекта по FSD:
 ```
 src/
