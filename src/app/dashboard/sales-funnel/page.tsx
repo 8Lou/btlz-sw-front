@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import data from '@/mocks/checkListData.json';
 import {
     checkListColumnDescriptions,
@@ -8,8 +8,8 @@ import {
 } from '@/consts/checkListColumns';
 import { summableColumns } from '@/consts/summableColumns';
 import { getCellColor } from '@/utils/getCellColor';
-import {Select} from "@/shared/ui/Select";
-import {SelectPeriod} from "@/shared/ui/SelectPeriod";
+import { Select } from "@/shared/ui/Select";
+import { SelectPeriod } from "@/shared/ui/SelectPeriod";
 
 type RowData = Record<string, string | number>;
 type SortDirection = 'asc' | 'desc' | null;
@@ -20,10 +20,9 @@ export default function ChecklistTable() {
     const [hoveredCol, setHoveredCol] = useState<number | null>(null);
     const [currentPage, setCurrentPage] = useState(1);
     const [selectedProduct, setSelectedProduct] = useState<string>('all');
-    const [dateRange, setDateRange] = useState({
-        from: '',
-        to: ''
-    });
+    const [dateRange, setDateRange] = useState({ from: '', to: '' });
+    const [selectionStart, setSelectionStart] = useState<{ row: number; col: number } | null>(null);
+    const [selectionEnd, setSelectionEnd] = useState<{ row: number; col: number } | null>(null);
     const [sortConfig, setSortConfig] = useState<{ key: string; direction: SortDirection }>({
         key: '',
         direction: null,
@@ -37,41 +36,75 @@ export default function ChecklistTable() {
         const toDate = dateRange.to ? new Date(dateRange.to) : null;
 
         const matchesDate = (!fromDate || rowDate >= fromDate) &&
-                          (!toDate || rowDate <= toDate);
+            (!toDate || rowDate <= toDate);
 
         return matchesProduct && matchesDate;
     });
 
-    const handleSort = (key: string) => {
-        let direction: SortDirection = 'asc';
-        if (sortConfig.key === key) {
-            if (sortConfig.direction === 'asc') direction = 'desc';
-            else if (sortConfig.direction === 'desc') direction = null;
-        }
-        setSortConfig({ key, direction });
-    };
-
     const sortedData = [...filteredData].sort((a, b) => {
         if (!sortConfig.direction) return 0;
-
         const aValue = a[sortConfig.key];
         const bValue = b[sortConfig.key];
-
         if (typeof aValue === 'number' && typeof bValue === 'number') {
             return sortConfig.direction === 'asc' ? aValue - bValue : bValue - aValue;
         }
-
-        const aString = String(aValue);
-        const bString = String(bValue);
-        return sortConfig.direction === 'asc'
-            ? aString.localeCompare(bString)
-            : bString.localeCompare(aString);
+        return String(aValue).localeCompare(String(bValue));
     });
 
     const totalPages = Math.ceil(sortedData.length / itemsPerPage);
     const startIndex = (currentPage - 1) * itemsPerPage;
     const endIndex = startIndex + itemsPerPage;
     const currentData = sortedData.slice(startIndex, endIndex);
+
+    const handleSort = (key: string) => {
+        let direction: SortDirection = 'asc';
+        if (sortConfig.key === key) {
+            direction = sortConfig.direction === 'asc' ? 'desc' : sortConfig.direction === 'desc' ? null : 'asc';
+        }
+        setSortConfig({ key, direction });
+    };
+
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'c' && selectionStart && selectionEnd) {
+                e.preventDefault();
+
+                const rowStart = Math.min(selectionStart.row, selectionEnd.row);
+                const rowEnd = Math.max(selectionStart.row, selectionEnd.row);
+                const colStart = Math.min(selectionStart.col, selectionEnd.col);
+                const colEnd = Math.max(selectionStart.col, selectionEnd.col);
+
+                const rows = [];
+
+                for (let r = rowStart; r <= rowEnd; r++) {
+                    const row = currentData[r];
+                    const cells = [];
+
+                    for (let c = colStart; c <= colEnd; c++) {
+                        const val = row?.[columns[c]];
+                        cells.push(val ?? '');
+                    }
+
+                    rows.push(cells.join('\t'));
+                }
+
+                const finalString = rows.join('\n');
+                navigator.clipboard.writeText(finalString);
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [selectionStart, selectionEnd, currentData, columns]);
+
+    const isSelected = (rowIdx: number, colIdx: number) => {
+        if (!selectionStart || !selectionEnd) return false;
+        const rowStart = Math.min(selectionStart.row, selectionEnd.row);
+        const rowEnd = Math.max(selectionStart.row, selectionEnd.row);
+        const colStart = Math.min(selectionStart.col, selectionEnd.col);
+        const colEnd = Math.max(selectionStart.col, selectionEnd.col);
+        return rowIdx >= rowStart && rowIdx <= rowEnd && colIdx >= colStart && colIdx <= colEnd;
+    };
 
     const getSortIcon = (column: string) => {
         if (sortConfig.key !== column) return '↕️';
@@ -80,14 +113,12 @@ export default function ChecklistTable() {
 
     const calculateTotals = (data: RowData[]) => {
         const totals: Record<string, number> = {};
-
         summableColumns.forEach(col => {
             totals[col] = data.reduce((sum, row) => {
                 const value = row[col];
                 return sum + (typeof value === 'number' ? value : 0);
             }, 0);
         });
-
         return totals;
     };
 
@@ -117,14 +148,11 @@ export default function ChecklistTable() {
             </div>
 
             <div className="overflow-x-auto w-full">
-                <table className="min-w-[1500px] w-full border border-gray-200 text-sm text-left bg-white shadow">
+                <table className="select-none min-w-[1500px] w-full border border-gray-200 text-sm text-left bg-white shadow">
                     <thead className="bg-gray-100 text-gray-700 top-0 z-10">
                     <tr className="bg-gray-50 font-semibold border-t-2 border-gray-300">
                         {columns.map((col, idx) => (
-                            <td
-                                key={idx}
-                                className="px-3 py-2 whitespace-nowrap"
-                            >
+                            <td key={idx} className="px-3 py-2 whitespace-nowrap">
                                 {summableColumns.includes(col)
                                     ? totals[col]?.toLocaleString('ru-RU', {
                                         maximumFractionDigits: 2
@@ -155,16 +183,26 @@ export default function ChecklistTable() {
                     </thead>
 
                     <tbody>
-                    {currentData.map((row, i) => (
-                        <tr key={i} className="hover:bg-gray-50 border-b border-gray-100">
-                            {columns.map((col, idx) => (
+                    {currentData.map((row, rowIdx) => (
+                        <tr key={rowIdx} className="hover:bg-gray-50 border-b border-gray-100">
+                            {columns.map((col, colIdx) => (
                                 <td
-                                    key={idx}
-                                    className={`px-3 py-2 whitespace-nowrap ${
+                                    key={colIdx}
+                                    onClick={(e) => {
+                                        if (e.shiftKey && selectionStart) {
+                                            setSelectionEnd({ row: rowIdx, col: colIdx });
+                                        } else {
+                                            setSelectionStart({ row: rowIdx, col: colIdx });
+                                            setSelectionEnd({ row: rowIdx, col: colIdx });
+                                        }
+                                    }}
+                                    className={`select-none px-3 py-2 whitespace-nowrap ${
                                         getCellColor(col, row[col])
                                     } ${
-                                        hoveredCol === idx
-                                            ? 'bg-blue-50 text-blue-700'
+                                        hoveredCol === colIdx ? 'bg-blue-50 text-blue-700' : ''
+                                    } ${
+                                        isSelected(rowIdx, colIdx)
+                                            ? 'ring-2 ring-blue-500 bg-blue-100'
                                             : ''
                                     }`}
                                 >
