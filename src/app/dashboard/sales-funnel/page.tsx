@@ -24,6 +24,7 @@ export default function ChecklistTable() {
     const [dateRange, setDateRange] = useState({ from: '', to: '' });
     const [selectionStart, setSelectionStart] = useState<{ row: number; col: number } | null>(null);
     const [selectionEnd, setSelectionEnd] = useState<{ row: number; col: number } | null>(null);
+    const [isDragging, setIsDragging] = useState(false);
     const [sortConfig, setSortConfig] = useState<{ key: string; direction: SortDirection }>({
         key: '',
         direction: null,
@@ -66,36 +67,44 @@ export default function ChecklistTable() {
     };
 
     useEffect(() => {
+        const handleMouseUp = () => {
+            setIsDragging(false);
+        };
+
         const handleKeyDown = (e: KeyboardEvent) => {
             if ((e.ctrlKey || e.metaKey) && e.key === 'c' && selectionStart && selectionEnd) {
                 e.preventDefault();
-
+                
                 const rowStart = Math.min(selectionStart.row, selectionEnd.row);
                 const rowEnd = Math.max(selectionStart.row, selectionEnd.row);
                 const colStart = Math.min(selectionStart.col, selectionEnd.col);
                 const colEnd = Math.max(selectionStart.col, selectionEnd.col);
 
                 const rows = [];
-
+                
                 for (let r = rowStart; r <= rowEnd; r++) {
                     const row = currentData[r];
                     const cells = [];
-
+                    
                     for (let c = colStart; c <= colEnd; c++) {
                         const val = row?.[columns[c]];
                         cells.push(val ?? '');
                     }
-
+                    
                     rows.push(cells.join('\t'));
                 }
-
+                
                 const finalString = rows.join('\n');
                 navigator.clipboard.writeText(finalString);
             }
         };
 
+        window.addEventListener('mouseup', handleMouseUp);
         window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
+        return () => {
+            window.removeEventListener('mouseup', handleMouseUp);
+            window.removeEventListener('keydown', handleKeyDown);
+        };
     }, [selectionStart, selectionEnd, currentData, columns]);
 
     const isSelected = (rowIdx: number, colIdx: number) => {
@@ -149,69 +158,70 @@ export default function ChecklistTable() {
             </div>
 
             <div className="overflow-x-auto w-full">
-                <table className="select-none min-w-[1500px] w-full border border-gray-200 text-sm text-left bg-white shadow">
-                    <thead className="bg-gray-100 text-gray-700 top-0 z-10">
-                    <tr className="bg-gray-50 font-semibold border-t-2 border-gray-300">
-                        {columns.map((col, idx) => (
-                            <td key={idx} className="px-3 py-2 whitespace-nowrap">
-                                {summableColumns.includes(col)
-                                    ? totals[col]?.toLocaleString('ru-RU', {
-                                        maximumFractionDigits: 2
-                                    })
-                                    : ''}
-                            </td>
-                        ))}
-                    </tr>
-                    <tr>
-                        {columns.map((col, idx) => (
-                            <th
-                                key={idx}
-                                title={checkListColumnDescriptions[col] || ''}
-                                onMouseEnter={() => setHoveredCol(idx)}
-                                onMouseLeave={() => setHoveredCol(null)}
-                                onClick={() => handleSort(col)}
-                                className={`px-3 py-2 border-b border-gray-200 whitespace-nowrap cursor-pointer ${
-                                    hoveredCol === idx ? 'bg-blue-50 text-blue-700' : ''
-                                } ${sortConfig.key === col ? 'bg-gray-200' : ''}`}
-                            >
-                                <div className="flex items-center gap-1">
-                                    {checkListColumnMap[col] || col}
-                                    <span className="text-xs">{getSortIcon(col)}</span>
-                                </div>
-                            </th>
-                        ))}
-                    </tr>
-                    </thead>
-
-                    <tbody>
-                    {currentData.map((row, rowIdx) => (
-                        <tr key={rowIdx} className="hover:bg-gray-50 border-b border-gray-100">
-                            {columns.map((col, colIdx) => (
-                                <td
-                                    key={colIdx}
-                                    onClick={(e) => {
-                                        if (e.shiftKey && selectionStart) {
-                                            setSelectionEnd({ row: rowIdx, col: colIdx });
-                                        } else {
-                                            setSelectionStart({ row: rowIdx, col: colIdx });
-                                            setSelectionEnd({ row: rowIdx, col: colIdx });
-                                        }
-                                    }}
-                                    className={`select-none px-3 py-2 whitespace-nowrap ${
-                                        getCellColor(col, row[col])
-                                    } ${
-                                        hoveredCol === colIdx ? 'bg-blue-50 text-blue-700' : ''
-                                    } ${
-                                        isSelected(rowIdx, colIdx)
-                                            ? 'ring-2 ring-blue-500 bg-blue-100'
-                                            : ''
-                                    }`}
-                                >
-                                    {row[col] ?? '-'}
+                <table className="min-w-[1500px] w-full bg-white border border-gray-200 rounded-lg shadow-3xl text-sm text-left  shadow">
+                    <thead className="text-gray-800 top-0 z-10">
+                        <tr className="bg-white font-semibold border border-gray-300">
+                            {columns.map((col, idx) => (
+                                <td key={idx} className="px-3 py-2 whitespace-nowrap">
+                                    {summableColumns.includes(col)
+                                        ? totals[col]?.toLocaleString('ru-RU', {
+                                            maximumFractionDigits: 2
+                                        })
+                                        : ''}
                                 </td>
                             ))}
                         </tr>
-                    ))}
+                        <tr>
+                            {columns.map((col, idx) => (
+                                <th
+                                    key={idx}
+                                    title={checkListColumnDescriptions[col] || ''}
+                                    onMouseEnter={() => setHoveredCol(idx)}
+                                    onMouseLeave={() => setHoveredCol(null)}
+                                    onClick={() => handleSort(col)}
+                                    className={`px-3 py-2 border-b border-gray-200 whitespace-nowrap cursor-pointer ${
+                                        hoveredCol === idx ? 'bg-blue-50 text-blue-700' : ''
+                                    } ${sortConfig.key === col ? 'bg-gray-200' : ''}`}
+                                >
+                                    <div className="flex items-center gap-1">
+                                        {checkListColumnMap[col] || col}
+                                        <span className="text-xs">{getSortIcon(col)}</span>
+                                    </div>
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {currentData.map((row, rowIdx) => (
+                            <tr key={rowIdx} className="hover:bg-gray-50 border-b border-gray-100">
+                                {columns.map((col, colIdx) => (
+                                    <td
+                                        key={colIdx}
+                                        onMouseDown={(e) => {
+                                            if (e.button === 0) { // Left click only
+                                                setIsDragging(true);
+                                                setSelectionStart({ row: rowIdx, col: colIdx });
+                                                setSelectionEnd({ row: rowIdx, col: colIdx });
+                                            }
+                                        }}
+                                        onMouseEnter={() => {
+                                            if (isDragging) {
+                                                setSelectionEnd({ row: rowIdx, col: colIdx });
+                                            }
+                                        }}
+                                        className={`select-none px-3 py-2 whitespace-nowrap ${
+                                            isSelected(rowIdx, colIdx) 
+                                                ? 'ring-blue-500 bg-blue-100 text-blue-700' 
+                                                : `${getCellColor(col, row[col])} ${
+                                                    hoveredCol === colIdx ? 'bg-blue-50 text-blue-700' : ''
+                                                }`
+                                        }`}
+                                    >
+                                        {row[col] ?? '-'}
+                                    </td>
+                                ))}
+                            </tr>
+                        ))}
                     </tbody>
                 </table>
             </div>
