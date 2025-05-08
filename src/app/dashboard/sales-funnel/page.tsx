@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { ChevronsUpDown, ChevronUp, ChevronDown } from 'lucide-react';
 import data from '@/mocks/checkListData.json';
 import {
     checkListColumnDescriptions,
@@ -107,8 +108,8 @@ export default function ChecklistTable() {
     };
 
     const getSortIcon = (column: string) => {
-        if (sortConfig.key !== column) return '↕️';
-        return sortConfig.direction === 'asc' ? '↑' : sortConfig.direction === 'desc' ? '↓' : '↕️';
+        if (sortConfig.key !== column) return <ChevronsUpDown size={15}/>;
+        return sortConfig.direction === 'asc' ? <ChevronUp size={15}/> : sortConfig.direction === 'desc' ? <ChevronDown size={15}/> : <ChevronsUpDown size={15}/>;
     };
 
     const calculateTotals = (data: RowData[]) => {
