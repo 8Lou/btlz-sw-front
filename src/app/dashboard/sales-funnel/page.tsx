@@ -159,7 +159,7 @@ export default function ChecklistTable() {
 
             <div className="border border-gray-200 rounded-lg shadow-3xl bg-white">
                 <table className="min-w-[1500px] w-full text-sm text-left shadow">
-                    <thead className="text-gray-800 bg-white sticky top-0 z-10">
+                    <thead className="text-gray-800 bg-white sticky top-0 z-1">
                         <tr className="font-semibold shadow-[inset_0_-1px_0_#d1d5db]">
                             {columns.map((col, idx) => (
                                 <td key={idx} className="px-3 py-2 whitespace-nowrap">
