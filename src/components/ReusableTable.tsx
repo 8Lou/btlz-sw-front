@@ -6,18 +6,19 @@ import {checkListColumnDescriptions, checkListColumnMap} from "@/consts/checkLis
 import {getCellColor} from "@/utils/getCellColor";
 import {ChevronDown, ChevronsUpDown, ChevronUp} from "lucide-react";
 
-type RowData = Record<string, string | number>;
+type RowData = Record<string, string | number | null | undefined>;
 type SortDirection = 'asc' | 'desc' | null;
 
 interface ReusableTableProps {
     data: RowData[];
     columns: string[];
     currentPage: number;
+    setCurrentPage?: (page: number) => void;
     selectedProduct?: string;
     dateRange?: { from: string; to: string };
 }
 
-export function ReusableTable({data, columns, currentPage, selectedProduct, dateRange = { from: '', to: '' }}: ReusableTableProps) {
+export function ReusableTable({data, columns, currentPage, selectedProduct = 'all', dateRange = { from: '', to: '' }}: ReusableTableProps) {
     const [tableData] = useState<RowData[]>(data);
     const [currentPageTable, setCurrentPageTable] = useState(currentPage);
     const [hoveredCol, setHoveredCol] = useState<number | null>(null);
@@ -135,7 +136,7 @@ export function ReusableTable({data, columns, currentPage, selectedProduct, date
 
     return (
         <>
-            <div className="border border-gray-200 rounded-lg shadow-3xl bg-white">
+            <div className="rounded-lg shadow-3xl bg-white">
                 <table className="min-w-[1500px] w-full text-sm text-left shadow">
                     <thead className="text-gray-800 bg-white sticky top-0 z-1">
                     <tr className="font-semibold shadow-[inset_0_-1px_0_#d1d5db]">
@@ -195,7 +196,12 @@ export function ReusableTable({data, columns, currentPage, selectedProduct, date
                                             }`
                                     }`}
                                 >
-                                    {row[col] ?? '-'}
+                                    {typeof row[col] === 'number' 
+                                        ? Number(row[col]).toLocaleString('ru-RU', {
+                                            minimumFractionDigits: 0,
+                                            maximumFractionDigits: 2
+                                        })
+                                        : row[col] ?? '-'}
                                 </td>
                             ))}
                         </tr>
