@@ -157,10 +157,10 @@ export default function ChecklistTable() {
                 </div>
             </div>
 
-            <div className="overflow-x-auto w-full">
-                <table className="min-w-[1500px] w-full bg-white border border-gray-200 rounded-lg shadow-3xl text-sm text-left  shadow">
-                    <thead className="text-gray-800 top-0 z-10">
-                        <tr className="bg-white font-semibold border border-gray-300">
+            <div className="overflow-auto max-h-[calc(100vh-300px)] border border-gray-200 rounded-lg shadow-3xl bg-white">
+                <table className="min-w-[1500px] w-full text-sm text-left shadow">
+                    <thead className="sticky text-gray-800 top-0 z-10 bg-white">
+                        <tr className="font-semibold shadow-[inset_0_-1px_0_#d1d5db]">
                             {columns.map((col, idx) => (
                                 <td key={idx} className="px-3 py-2 whitespace-nowrap">
                                     {summableColumns.includes(col)
@@ -171,7 +171,7 @@ export default function ChecklistTable() {
                                 </td>
                             ))}
                         </tr>
-                        <tr>
+                        <tr className="shadow-[inset_0_-1px_0_#d1d5db]">
                             {columns.map((col, idx) => (
                                 <th
                                     key={idx}
@@ -179,7 +179,7 @@ export default function ChecklistTable() {
                                     onMouseEnter={() => setHoveredCol(idx)}
                                     onMouseLeave={() => setHoveredCol(null)}
                                     onClick={() => handleSort(col)}
-                                    className={`px-3 py-2 border-b border-gray-200 whitespace-nowrap cursor-pointer ${
+                                    className={`px-3 py-2 whitespace-nowrap cursor-pointer ${
                                         hoveredCol === idx ? 'bg-blue-50 text-blue-700' : ''
                                     } ${sortConfig.key === col ? 'bg-gray-200' : ''}`}
                                 >
