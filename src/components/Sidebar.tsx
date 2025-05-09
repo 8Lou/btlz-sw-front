@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, FunnelPlus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FunnelPlus, ScanBarcode } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {routes} from "@/routes/routes";
 
 const items = [
     { href: routes.SALES_FUNNEL, label: 'Воронка продаж', icon: FunnelPlus },
+    { href: routes.UNIT, label: 'Юнит', icon: ScanBarcode },
 ];
 
 export default function Sidebar() {
