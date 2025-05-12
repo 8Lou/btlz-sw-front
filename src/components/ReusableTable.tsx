@@ -2,9 +2,11 @@
 
 import {useEffect, useState} from 'react';
 import {summableColumns} from "@/consts/summableColumns";
-import {checkListColumnDescriptions, checkListColumnMap} from "@/consts/checkListColumns";
+import {russianColumnsNames} from "@/consts/russianColumnsNames";
+import {russianColumnsDescriptions} from "@/consts/russianColumnsDescriptions";
 import {getCellColor} from "@/utils/getCellColor";
 import {ChevronDown, ChevronsUpDown, ChevronUp} from "lucide-react";
+import {Tooltip} from "@/shared/ui/Tooltip";
 
 type RowData = Record<string, string | number | null | undefined>;
 type SortDirection = 'asc' | 'desc' | null;
@@ -153,18 +155,20 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
                         {columns.map((col, idx) => (
                             <th
                                 key={idx}
-                                title={checkListColumnDescriptions[col] || ''}
                                 onMouseEnter={() => setHoveredCol(idx)}
                                 onMouseLeave={() => setHoveredCol(null)}
                                 onClick={() => handleSort(col)}
-                                className={`px-3 py-2 whitespace-nowrap cursor-pointer ${
+                                className={`relative px-3 py-2 whitespace-nowrap cursor-pointer ${
                                     hoveredCol === idx ? 'bg-blue-50 text-blue-700' : ''
                                 } ${sortConfig.key === col ? 'bg-gray-200' : ''}`}
                             >
                                 <div className="flex items-center gap-1">
-                                    {checkListColumnMap[col] || col}
+                                    {russianColumnsNames[col] || col}
                                     <span className="text-xs">{getSortIcon(col)}</span>
                                 </div>
+                                {hoveredCol === idx && russianColumnsDescriptions[col] && (
+                                    <Tooltip text={russianColumnsDescriptions[col]} />
+                                )}
                             </th>
                         ))}
                     </tr>
@@ -176,7 +180,7 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
                                 <td
                                     key={colIdx}
                                     onMouseDown={(e) => {
-                                        if (e.button === 0) { // Left click only
+                                        if (e.button === 0) {
                                             setIsDragging(true);
                                             setSelectionStart({ row: rowIdx, col: colIdx });
                                             setSelectionEnd({ row: rowIdx, col: colIdx });

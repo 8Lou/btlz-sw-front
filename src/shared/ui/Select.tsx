@@ -25,7 +25,6 @@ export function Select({
         setIsOpen(false);
     };
 
-    // Закрытие по клику вне
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (ref.current && !ref.current.contains(event.target as Node)) {

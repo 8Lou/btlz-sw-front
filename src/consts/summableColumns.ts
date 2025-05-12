@@ -1,5 +1,4 @@
 export const summableColumns = [
-    //Столбцы чек-листа
     'open_card_count',
     'views_auto',
     'clicks_auto',

@@ -15,8 +15,7 @@ export default function ChecklistTable() {
     return (
         <div className="p-4 ml-20">
             <div className="flex flex-col gap-4 mb-4">
-                <h1 className="text-2xl font-semibold">📋 Чек-лист по товарам</h1>
-
+                <h1 className="text-2xl font-semibold">Чек-лист</h1>
                 <div className="flex gap-4 items-center">
                     <Select
                         value={selectedProduct}
@@ -34,7 +33,6 @@ export default function ChecklistTable() {
                     />
                 </div>
             </div>
-
             <ReusableTable data={data} columns={columns} currentPage={currentPage} setCurrentPage={setCurrentPage} selectedProduct={selectedProduct} dateRange={dateRange}/>
         </div>
     );
