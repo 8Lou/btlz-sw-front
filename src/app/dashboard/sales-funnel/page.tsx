@@ -13,10 +13,10 @@ export default function ChecklistTable() {
     const [dateRange, setDateRange] = useState({ from: '', to: '' });
 
     return (
-        <div className="p-4 ml-20">
+        <div className="p-4 ml-11 mt-20">
             <div className="flex flex-col gap-4 mb-4">
-                <h1 className="text-2xl font-semibold">Чек-лист</h1>
-                <div className="flex gap-4 items-center">
+                <h1 className="text-2xl ml-9 font-semibold">Чек-лист</h1>
+                <div className="flex gap-4 ml-9 items-center">
                     <Select
                         value={selectedProduct}
                         onChange={(val) => setSelectedProduct(val)}

@@ -16,9 +16,9 @@ export default function Sidebar() {
 
     return (
         <motion.aside
-            animate={{ width: expanded ? 240 : 60 }}
+            animate={{ width: expanded ? 200 : 60 }}
             transition={{ duration: 0.25 }}
-            className="h-screen bg-white shadow-lg fixed top-0 left-0 z-40 overflow-hidden"
+            className="fixed z-50 h-screen bg-white shadow-lg top-0 left-0 overflow-hidden"
         >
             <div className="flex justify-end p-3">
                 <button

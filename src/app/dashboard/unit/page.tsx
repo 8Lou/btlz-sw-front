@@ -9,9 +9,9 @@ export default function UnitTable() {
     const [currentPage, setCurrentPage] = useState(1);
 
     return (
-        <div className="p-4 ml-20">
+        <div className="p-4 ml-11 mt-20">
             <div className="flex flex-col gap-4 mb-4">
-                <h1 className="text-2xl font-semibold">UNIT</h1>
+                <h1 className="text-2xl ml-9 font-semibold">UNIT</h1>
             </div>
             <ReusableTable 
                 data={data} 

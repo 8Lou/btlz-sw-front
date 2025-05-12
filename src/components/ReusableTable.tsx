@@ -139,7 +139,7 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
         <>
             <div className="rounded-lg shadow-3xl bg-white">
                 <table className="min-w-[1500px] w-full text-sm text-left shadow">
-                    <thead className="text-gray-800 bg-white sticky top-0 z-1">
+                    <thead className="text-gray-800 bg-white sticky top-0 z-40">
                     <tr className="font-semibold shadow-[inset_0_-1px_0_#d1d5db]">
                         {columns.map((col, idx) => (
                             <td key={idx} className="px-3 py-2 whitespace-nowrap">
@@ -212,7 +212,7 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
                     </tbody>
                 </table>
             </div>
-            <div className="flex items-center justify-between mt-4">
+            <div className="flex items-center justify-between mt-4 ml-9">
                 <div className="text-sm text-gray-700">
                     Показано {startIndex + 1}-{Math.min(endIndex, sortedData.length)} из {sortedData.length} записей
                 </div>

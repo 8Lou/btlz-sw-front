@@ -50,7 +50,7 @@ export function SelectPeriod({ value, onChange }: SelectPeriodProps) {
             </button>
 
             {isOpen && (
-                <div className="absolute z-10 mt-2 w-full rounded-lg bg-white border border-gray-200 shadow-xl ring-1 ring-gray-100 p-4">
+                <div className="absolute z-60 mt-2 w-full rounded-lg bg-white border border-gray-200 shadow-xl ring-1 ring-gray-100 p-4">
                     <div className="flex flex-col gap-2 text-sm text-gray-700">
                         <label className="flex flex-col">
                             С:
