@@ -35,7 +35,7 @@ export default function ChecklistTable() {
                 </div>
             </div>
 
-            <ReusableTable data={data} columns={columns} currentPage={currentPage} selectedProduct={selectedProduct} dateRange={dateRange}/>
+            <ReusableTable data={data} columns={columns} currentPage={currentPage} setCurrentPage={setCurrentPage} selectedProduct={selectedProduct} dateRange={dateRange}/>
         </div>
     );
 }

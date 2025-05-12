@@ -13,14 +13,13 @@ interface ReusableTableProps {
     data: RowData[];
     columns: string[];
     currentPage: number;
-    setCurrentPage?: (page: number) => void;
+    setCurrentPage: (page: (prev: number) => number) => void;
     selectedProduct?: string;
     dateRange?: { from: string; to: string };
 }
 
-export function ReusableTable({data, columns, currentPage, selectedProduct = 'all', dateRange = { from: '', to: '' }}: ReusableTableProps) {
+export function ReusableTable({data, columns, currentPage, setCurrentPage, selectedProduct = 'all', dateRange = { from: '', to: '' }}: ReusableTableProps) {
     const [tableData] = useState<RowData[]>(data);
-    const [currentPageTable, setCurrentPageTable] = useState(currentPage);
     const [hoveredCol, setHoveredCol] = useState<number | null>(null);
     const [selectionStart, setSelectionStart] = useState<{ row: number; col: number } | null>(null);
     const [selectionEnd, setSelectionEnd] = useState<{ row: number; col: number } | null>(null);
@@ -215,18 +214,18 @@ export function ReusableTable({data, columns, currentPage, selectedProduct = 'al
                 </div>
                 <div className="flex gap-2">
                     <button
-                        onClick={() => setCurrentPageTable(prev => Math.max(prev - 1, 1))}
-                        disabled={currentPageTable === 1}
+                        onClick={() => setCurrentPage((prev: number) => Math.max(prev - 1, 1))}
+                        disabled={currentPage === 1}
                         className="cursor-pointer px-3 py-1 border rounded-lg disabled:opacity-50 text-blue-600"
                     >
                         Назад
                     </button>
                     <span className="px-3 py-1">
-                        Страница {currentPageTable} из {totalPages}
+                        Страница {currentPage} из {totalPages}
                     </span>
                     <button
-                        onClick={() => setCurrentPageTable(prev => Math.min(prev + 1, totalPages))}
-                        disabled={currentPageTable === totalPages}
+                        onClick={() => setCurrentPage((prev: number) => Math.min(prev + 1, totalPages))}
+                        disabled={currentPage === totalPages}
                         className="cursor-pointer px-3 py-1 border rounded-lg disabled:opacity-50 text-blue-600"
                     >
                         Вперед
