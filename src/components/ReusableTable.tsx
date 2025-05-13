@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {summableColumns} from "@/consts/summableColumns";
 import {russianColumnsNames} from "@/consts/russianColumnsNames";
 import {russianColumnsDescriptions} from "@/consts/russianColumnsDescriptions";
@@ -26,10 +26,12 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
     const [selectionStart, setSelectionStart] = useState<{ row: number; col: number } | null>(null);
     const [selectionEnd, setSelectionEnd] = useState<{ row: number; col: number } | null>(null);
     const [isDragging, setIsDragging] = useState(false);
+    const [isShiftPressed, setIsShiftPressed] = useState(false);
     const [sortConfig, setSortConfig] = useState<{ key: string; direction: SortDirection }>({
         key: '',
         direction: null,
     });
+    const [initialSelection, setInitialSelection] = useState<{ row: number; col: number } | null>(null);
 
     const itemsPerPage = 31;
 
@@ -85,12 +87,52 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
     const endIndex = startIndex + itemsPerPage;
     const currentData = sortedData.slice(startIndex, endIndex);
 
+    const handleCellClick = (rowIdx: number, colIdx: number, e: React.MouseEvent) => {
+        if (isDragging) return;
+        e.stopPropagation();
+        
+        if (e.shiftKey && initialSelection) {
+            const rowStart = Math.min(initialSelection.row, rowIdx);
+            const rowEnd = Math.max(initialSelection.row, rowIdx);
+            const colStart = Math.min(initialSelection.col, colIdx);
+            const colEnd = Math.max(initialSelection.col, colIdx);
+            
+            setSelectionStart({ row: rowStart, col: colStart });
+            setSelectionEnd({ row: rowEnd, col: colEnd });
+        } else {
+            const point = { row: rowIdx, col: colIdx };
+            setInitialSelection(point);
+            setSelectionStart(point);
+            setSelectionEnd(point);
+        }
+    };
+
+    const handleColumnClick = (colIdx: number, e: React.MouseEvent) => {
+        if (isDragging) return;
+        e.stopPropagation();
+        
+        if (e.shiftKey && initialSelection) {
+            const colStart = Math.min(initialSelection.col, colIdx);
+            const colEnd = Math.max(initialSelection.col, colIdx);
+            
+            setSelectionStart({ row: 0, col: colStart });
+            setSelectionEnd({ row: currentData.length - 1, col: colEnd });
+        } else {
+            const point = { row: 0, col: colIdx };
+            setInitialSelection(point);
+            setSelectionStart(point);
+            setSelectionEnd({ row: currentData.length - 1, col: colIdx });
+        }
+    };
+
     const isSelected = (rowIdx: number, colIdx: number) => {
         if (!selectionStart || !selectionEnd) return false;
+        
         const rowStart = Math.min(selectionStart.row, selectionEnd.row);
         const rowEnd = Math.max(selectionStart.row, selectionEnd.row);
         const colStart = Math.min(selectionStart.col, selectionEnd.col);
         const colEnd = Math.max(selectionStart.col, selectionEnd.col);
+        
         return rowIdx >= rowStart && rowIdx <= rowEnd && colIdx >= colStart && colIdx <= colEnd;
     };
 
@@ -100,49 +142,74 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
         };
 
         const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Shift') {
+                setIsShiftPressed(true);
+            }
             if ((e.ctrlKey || e.metaKey) && e.key === 'c' && selectionStart && selectionEnd) {
                 e.preventDefault();
-
                 const rowStart = Math.min(selectionStart.row, selectionEnd.row);
                 const rowEnd = Math.max(selectionStart.row, selectionEnd.row);
                 const colStart = Math.min(selectionStart.col, selectionEnd.col);
                 const colEnd = Math.max(selectionStart.col, selectionEnd.col);
 
                 const rows = [];
-
                 for (let r = rowStart; r <= rowEnd; r++) {
                     const row = currentData[r];
                     const cells = [];
-
                     for (let c = colStart; c <= colEnd; c++) {
                         const val = row?.[columns[c]];
                         cells.push(val ?? '');
                     }
-
                     rows.push(cells.join('\t'));
                 }
-
                 const finalString = rows.join('\n');
                 navigator.clipboard.writeText(finalString);
             }
         };
 
+        const handleKeyUp = (e: KeyboardEvent) => {
+            if (e.key === 'Shift') {
+                setIsShiftPressed(false);
+            }
+        };
+
+        const handleVisibilityChange = () => {
+            if (document.hidden) {
+                setIsShiftPressed(false);
+            }
+        };
+
         window.addEventListener('mouseup', handleMouseUp);
         window.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('keyup', handleKeyUp);
+        document.addEventListener('visibilitychange', handleVisibilityChange);
         return () => {
             window.removeEventListener('mouseup', handleMouseUp);
             window.removeEventListener('keydown', handleKeyDown);
+            window.removeEventListener('keyup', handleKeyUp);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
         };
     }, [selectionStart, selectionEnd, currentData, columns]);
 
     return (
         <>
             <div className="rounded-lg shadow-3xl bg-white">
+                {isShiftPressed && (
+                    <div className="bg-blue-100 text-blue-700 px-3 py-1 text-sm">
+                        Режим выделения (Shift)
+                    </div>
+                )}
                 <table className="min-w-[1500px] w-full text-sm text-left shadow">
                     <thead className="text-gray-800 bg-white sticky top-0 z-40">
                     <tr className="font-semibold shadow-[inset_0_-1px_0_#d1d5db]">
                         {columns.map((col, idx) => (
-                            <td key={idx} className="px-3 py-2 whitespace-nowrap">
+                            <td 
+                                key={idx} 
+                                className="px-3 py-2 whitespace-nowrap cursor-pointer"
+                                onClick={(e) => handleColumnClick(idx, e)}
+                                onMouseEnter={() => !isDragging && setHoveredCol(idx)}
+                                onMouseLeave={() => !isDragging && setHoveredCol(null)}
+                            >
                                 {summableColumns.includes(col)
                                     ? totals[col]?.toLocaleString('ru-RU', {
                                         maximumFractionDigits: 2
@@ -155,9 +222,13 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
                         {columns.map((col, idx) => (
                             <th
                                 key={idx}
-                                onMouseEnter={() => setHoveredCol(idx)}
-                                onMouseLeave={() => setHoveredCol(null)}
-                                onClick={() => handleSort(col)}
+                                onMouseEnter={() => !isDragging && setHoveredCol(idx)}
+                                onMouseLeave={() => !isDragging && setHoveredCol(null)}
+                                onClick={(e) => {
+                                    if (isDragging) return;
+                                    handleSort(col);
+                                    handleColumnClick(idx, e);
+                                }}
                                 className={`relative px-3 py-2 whitespace-nowrap cursor-pointer ${
                                     hoveredCol === idx ? 'bg-blue-50 text-blue-700' : ''
                                 } ${sortConfig.key === col ? 'bg-gray-200' : ''}`}
@@ -175,7 +246,10 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
                     </thead>
                     <tbody>
                     {currentData.map((row, rowIdx) => (
-                        <tr key={rowIdx} className="hover:bg-gray-50 border-b border-gray-100">
+                        <tr 
+                            key={rowIdx} 
+                            className="hover:bg-gray-50 border-b border-gray-100 cursor-pointer"
+                        >
                             {columns.map((col, colIdx) => (
                                 <td
                                     key={colIdx}
@@ -191,6 +265,7 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
                                             setSelectionEnd({ row: rowIdx, col: colIdx });
                                         }
                                     }}
+                                    onClick={(e) => handleCellClick(rowIdx, colIdx, e)}
                                     className={`select-none px-3 py-2 whitespace-nowrap ${
                                         isSelected(rowIdx, colIdx)
                                             ? 'ring-blue-500 bg-blue-100 text-blue-700'
