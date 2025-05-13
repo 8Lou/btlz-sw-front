@@ -7,6 +7,7 @@ import {russianColumnsDescriptions} from "@/consts/russianColumnsDescriptions";
 import {getCellColor} from "@/utils/getCellColor";
 import {ChevronDown, ChevronsUpDown, ChevronUp} from "lucide-react";
 import {Tooltip} from "@/shared/ui/Tooltip";
+import {columnColors} from "@/consts/columnColors";
 
 type RowData = Record<string, string | number | null | undefined>;
 type SortDirection = 'asc' | 'desc' | null;
@@ -231,7 +232,7 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
                                 }}
                                 className={`relative px-3 py-2 whitespace-nowrap cursor-pointer ${
                                     hoveredCol === idx ? 'bg-blue-50 text-blue-700' : ''
-                                } ${sortConfig.key === col ? 'bg-gray-200' : ''}`}
+                                } ${sortConfig.key === col ? 'bg-gray-200' : ''} ${columnColors[col] || ''}`}
                             >
                                 <div className="flex items-center gap-1">
                                     {russianColumnsNames[col] || col}
@@ -269,9 +270,9 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
                                     className={`select-none px-3 py-2 whitespace-nowrap ${
                                         isSelected(rowIdx, colIdx)
                                             ? 'ring-blue-500 bg-blue-100 text-blue-700'
-                                            : `${getCellColor(col, row[col])} ${
-                                                hoveredCol === colIdx ? 'bg-blue-50 text-blue-700' : ''
-                                            }`
+                                            : hoveredCol === colIdx 
+                                                ? 'bg-blue-50 text-blue-700'
+                                                : getCellColor(columns[colIdx], row[columns[colIdx]])
                                     }`}
                                 >
                                     {typeof row[col] === 'number' 

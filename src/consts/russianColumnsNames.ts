@@ -13,7 +13,7 @@ export const russianColumnsNames: Record<string, string> = {
     "adv_sum_auto": "Расходы АРК",
     "clicks_keywords": "Кликов П. АРК",
     "cpc_keywords": "CPC П. АРК",
-    "ctr_keywords_subject_diff": "CTR П. АРК",
+    "ctr_keywords": "CTR П. АРК",
     "ctr_search_auto_subject_diff": "%",
     "cpm_keywords": "CPM П. АРК",
     "adv_sum_keywords": "Расход П. АРК",
