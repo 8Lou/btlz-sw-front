@@ -102,13 +102,17 @@ export function ReusableTable({
         e.stopPropagation();
 
         if (e.shiftKey && initialSelection) {
-            const rowStart = Math.min(initialSelection.row, rowIdx);
-            const rowEnd = Math.max(initialSelection.row, rowIdx);
-            const colStart = Math.min(initialSelection.col, colIdx);
-            const colEnd = Math.max(initialSelection.col, colIdx);
+            if ((rowIdx >= 0 && initialSelection.row >= 0) ||
+                (rowIdx === -1 && initialSelection.row === -1) ||
+                (rowIdx === -2 && initialSelection.row === -2)) {
+                const rowStart = Math.min(initialSelection.row, rowIdx);
+                const rowEnd = Math.max(initialSelection.row, rowIdx);
+                const colStart = Math.min(initialSelection.col, colIdx);
+                const colEnd = Math.max(initialSelection.col, colIdx);
 
-            setSelectionStart({row: rowStart, col: colStart});
-            setSelectionEnd({row: rowEnd, col: colEnd});
+                setSelectionStart({row: rowStart, col: colStart});
+                setSelectionEnd({row: rowEnd, col: colEnd});
+            }
         } else {
             const point = {row: rowIdx, col: colIdx};
             setInitialSelection(point);
@@ -244,7 +248,9 @@ export function ReusableTable({
                             <th
                                 key={idx}
                                 onMouseEnter={() => {
-                                    setSelectionEnd({row: -2, col: idx});
+                                    if (isDragging) {
+                                        setSelectionEnd({row: -2, col: idx});
+                                    }
                                 }}
                                 onMouseDown={(e) => {
                                     if (e.button === 0) {
