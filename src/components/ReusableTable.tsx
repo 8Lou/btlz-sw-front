@@ -5,7 +5,7 @@ import {summableColumns} from "@/consts/summableColumns";
 import {russianColumnsNames} from "@/consts/russianColumnsNames";
 import {russianColumnsDescriptions} from "@/consts/russianColumnsDescriptions";
 import {getCellColor} from "@/utils/getCellColor";
-import {ChevronDown, ChevronsUpDown, ChevronUp} from "lucide-react";
+import {ChevronDown, ChevronsUpDown, ChevronUp, Info} from "lucide-react";
 import {Tooltip} from "@/shared/ui/Tooltip";
 import {columnColors} from "@/consts/columnColors";
 
@@ -21,7 +21,14 @@ interface ReusableTableProps {
     dateRange?: { from: string; to: string };
 }
 
-export function ReusableTable({data, columns, currentPage, setCurrentPage, selectedProduct = 'all', dateRange = { from: '', to: '' }}: ReusableTableProps) {
+export function ReusableTable({
+                                  data,
+                                  columns,
+                                  currentPage,
+                                  setCurrentPage,
+                                  selectedProduct = 'all',
+                                  dateRange = {from: '', to: ''}
+                              }: ReusableTableProps) {
     const [tableData] = useState<RowData[]>(data);
     const [hoveredCol, setHoveredCol] = useState<number | null>(null);
     const [selectionStart, setSelectionStart] = useState<{ row: number; col: number } | null>(null);
@@ -54,12 +61,13 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
         if (sortConfig.key === key) {
             direction = sortConfig.direction === 'asc' ? 'desc' : sortConfig.direction === 'desc' ? null : 'asc';
         }
-        setSortConfig({ key, direction });
+        setSortConfig({key, direction});
     };
 
     const getSortIcon = (column: string) => {
         if (sortConfig.key !== column) return <ChevronsUpDown size={15}/>;
-        return sortConfig.direction === 'asc' ? <ChevronUp size={15}/> : sortConfig.direction === 'desc' ? <ChevronDown size={15}/> : <ChevronsUpDown size={15}/>;
+        return sortConfig.direction === 'asc' ? <ChevronUp size={15}/> : sortConfig.direction === 'desc' ?
+            <ChevronDown size={15}/> : <ChevronsUpDown size={15}/>;
     };
 
     const calculateTotals = (data: RowData[]) => {
@@ -92,17 +100,17 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
     const handleCellClick = (rowIdx: number, colIdx: number, e: React.MouseEvent) => {
         if (isDragging) return;
         e.stopPropagation();
-        
+
         if (e.shiftKey && initialSelection) {
             const rowStart = Math.min(initialSelection.row, rowIdx);
             const rowEnd = Math.max(initialSelection.row, rowIdx);
             const colStart = Math.min(initialSelection.col, colIdx);
             const colEnd = Math.max(initialSelection.col, colIdx);
-            
-            setSelectionStart({ row: rowStart, col: colStart });
-            setSelectionEnd({ row: rowEnd, col: colEnd });
+
+            setSelectionStart({row: rowStart, col: colStart});
+            setSelectionEnd({row: rowEnd, col: colEnd});
         } else {
-            const point = { row: rowIdx, col: colIdx };
+            const point = {row: rowIdx, col: colIdx};
             setInitialSelection(point);
             setSelectionStart(point);
             setSelectionEnd(point);
@@ -112,15 +120,15 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
     const handleTotalsClick = (colIdx: number, e: React.MouseEvent) => {
         if (isDragging) return;
         e.stopPropagation();
-        
+
         if (e.shiftKey && initialSelection) {
             const colStart = Math.min(initialSelection.col, colIdx);
             const colEnd = Math.max(initialSelection.col, colIdx);
-            
-            setSelectionStart({ row: initialSelection.row, col: colStart });
-            setSelectionEnd({ row: initialSelection.row, col: colEnd });
+
+            setSelectionStart({row: initialSelection.row, col: colStart});
+            setSelectionEnd({row: initialSelection.row, col: colEnd});
         } else {
-            const point = { row: -1, col: colIdx };
+            const point = {row: -1, col: colIdx};
             setInitialSelection(point);
             setSelectionStart(point);
             setSelectionEnd(point);
@@ -129,12 +137,12 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
 
     const isSelected = (rowIdx: number, colIdx: number) => {
         if (!selectionStart || !selectionEnd) return false;
-        
+
         const rowStart = Math.min(selectionStart.row, selectionEnd.row);
         const rowEnd = Math.max(selectionStart.row, selectionEnd.row);
         const colStart = Math.min(selectionStart.col, selectionEnd.col);
         const colEnd = Math.max(selectionStart.col, selectionEnd.col);
-        
+
         return rowIdx >= rowStart && rowIdx <= rowEnd && colIdx >= colStart && colIdx <= colEnd;
     };
 
@@ -178,7 +186,7 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
                     for (let c = colStart; c <= colEnd; c++) {
                         const col = columns[c];
                         const value = summableColumns.includes(col)
-                            ? totals[col]?.toLocaleString('ru-RU', { maximumFractionDigits: 2 })
+                            ? totals[col]?.toLocaleString('ru-RU', {maximumFractionDigits: 2})
                             : '';
                         totalCells.push(value);
                     }
@@ -241,27 +249,18 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
                             <th
                                 key={idx}
                                 onMouseEnter={() => {
-                                    if (!isDragging) {
-                                        setHoveredCol(idx);
-                                    } else {
-                                        setSelectionEnd({ row: -2, col: idx });
-                                    }
+                                    setSelectionEnd({row: -2, col: idx});
                                 }}
-                                onMouseLeave={() => !isDragging && setHoveredCol(null)}
                                 onMouseDown={(e) => {
                                     if (e.button === 0) {
                                         setIsDragging(true);
-                                        const point = { row: -2, col: idx };
+                                        const point = {row: -2, col: idx};
                                         setInitialSelection(point);
                                         setSelectionStart(point);
                                         setSelectionEnd(point);
                                     }
                                 }}
-                                onClick={() => {
-                                    if (isDragging) return;
-                                    handleSort(col);
-                                }}
-                                className={`relative px-3 py-2 whitespace-nowrap cursor-pointer ${
+                                className={`relative px-3 py-2 whitespace-nowrap ${
                                     selectedColumns.has(col)
                                         ? 'border-2 border-yellow-500 text-yellow-700'
                                         : isSelected(-2, idx)
@@ -273,13 +272,29 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
                                                     : columnColors[col] || ''
                                 }`}
                             >
-                                <div className="flex items-center gap-1">
+                                <div className="min-w-[100px] flex justify-between items-center gap-1">
+                                    <div className="relative">
+                                        <Info
+                                            size={15}
+                                            className="cursor-help"
+                                            onMouseEnter={() => setHoveredCol(idx)}
+                                            onMouseLeave={() => setHoveredCol(null)}
+                                        />
+                                        {hoveredCol === idx && russianColumnsDescriptions[col] && (
+                                            <Tooltip text={russianColumnsDescriptions[col]}/>
+                                        )}
+                                    </div>
                                     {russianColumnsNames[col] || col}
-                                    <span className="text-xs">{getSortIcon(col)}</span>
+                                    <span
+                                        className="text-xs hover:bg-blue-100 cursor-pointer rounded-xl p-2"
+                                        onClick={() => {
+                                            if (isDragging) return;
+                                            handleSort(col);
+                                        }}
+                                    >
+                                        {getSortIcon(col)}
+                                    </span>
                                 </div>
-                                {hoveredCol === idx && russianColumnsDescriptions[col] && (
-                                    <Tooltip text={russianColumnsDescriptions[col]} />
-                                )}
                             </th>
                         ))}
                     </tr>
@@ -291,7 +306,6 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
                                     isSelected(-1, idx) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''
                                 }`}
                                 onClick={(e) => handleTotalsClick(idx, e)}
-                                onMouseEnter={() => !isDragging && setHoveredCol(idx)}
                                 onMouseLeave={() => !isDragging && setHoveredCol(null)}
                             >
                                 {summableColumns.includes(col)
@@ -305,8 +319,8 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
                     </thead>
                     <tbody>
                     {currentData.map((row, rowIdx) => (
-                        <tr 
-                            key={rowIdx} 
+                        <tr
+                            key={rowIdx}
                             className="hover:bg-gray-50 border-b border-gray-100 cursor-pointer"
                         >
                             {columns.map((col, colIdx) => (
@@ -315,25 +329,25 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
                                     onMouseDown={(e) => {
                                         if (e.button === 0) {
                                             setIsDragging(true);
-                                            setSelectionStart({ row: rowIdx, col: colIdx });
-                                            setSelectionEnd({ row: rowIdx, col: colIdx });
+                                            setSelectionStart({row: rowIdx, col: colIdx});
+                                            setSelectionEnd({row: rowIdx, col: colIdx});
                                         }
                                     }}
                                     onMouseEnter={() => {
                                         if (isDragging) {
-                                            setSelectionEnd({ row: rowIdx, col: colIdx });
+                                            setSelectionEnd({row: rowIdx, col: colIdx});
                                         }
                                     }}
                                     onClick={(e) => handleCellClick(rowIdx, colIdx, e)}
                                     className={`select-none px-3 py-2 whitespace-nowrap ${
                                         isSelected(rowIdx, colIdx)
                                             ? 'ring-blue-500 bg-blue-100 text-blue-700'
-                                            : hoveredCol === colIdx 
+                                            : hoveredCol === colIdx
                                                 ? 'bg-blue-50 text-blue-700'
                                                 : getCellColor(columns[colIdx], row[columns[colIdx]])
                                     }`}
                                 >
-                                    {typeof row[col] === 'number' 
+                                    {typeof row[col] === 'number'
                                         ? Number(row[col]).toLocaleString('ru-RU', {
                                             minimumFractionDigits: 0,
                                             maximumFractionDigits: 2
