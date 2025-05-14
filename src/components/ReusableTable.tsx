@@ -300,8 +300,22 @@ export function ReusableTable({
                                 className={`px-3 py-2 whitespace-nowrap cursor-pointer ${
                                     isSelected(-1, idx) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''
                                 }`}
-                                onClick={(e) => handleTotalsClick(idx, e)}
+                                onMouseDown={(e) => {
+                                    if (e.button === 0) {
+                                        setIsDragging(true);
+                                        const point = {row: -1, col: idx};
+                                        setInitialSelection(point);
+                                        setSelectionStart(point);
+                                        setSelectionEnd(point);
+                                    }
+                                }}
+                                onMouseEnter={() => {
+                                    if (isDragging) {
+                                        setSelectionEnd({row: -1, col: idx});
+                                    }
+                                }}
                                 onMouseLeave={() => !isDragging && setHoveredCol(null)}
+                                onClick={(e) => handleCellClick(-1, idx, e)}
                             >
                                 {summableColumns.includes(col)
                                     ? totals[col]?.toLocaleString('ru-RU', {
