@@ -34,7 +34,7 @@ export function ReusableTable({
     const [selectionStart, setSelectionStart] = useState<{ row: number; col: number } | null>(null);
     const [selectionEnd, setSelectionEnd] = useState<{ row: number; col: number } | null>(null);
     const [isDragging, setIsDragging] = useState(false);
-    const [isShiftPressed, setIsShiftPressed] = useState(false);
+    const [, setIsShiftPressed] = useState(false);
     const [sortConfig, setSortConfig] = useState<{ key: string; direction: SortDirection }>({
         key: '',
         direction: null,
@@ -115,24 +115,6 @@ export function ReusableTable({
             }
         } else {
             const point = {row: rowIdx, col: colIdx};
-            setInitialSelection(point);
-            setSelectionStart(point);
-            setSelectionEnd(point);
-        }
-    };
-
-    const handleTotalsClick = (colIdx: number, e: React.MouseEvent) => {
-        if (isDragging) return;
-        e.stopPropagation();
-
-        if (e.shiftKey && initialSelection) {
-            const colStart = Math.min(initialSelection.col, colIdx);
-            const colEnd = Math.max(initialSelection.col, colIdx);
-
-            setSelectionStart({row: initialSelection.row, col: colStart});
-            setSelectionEnd({row: initialSelection.row, col: colEnd});
-        } else {
-            const point = {row: -1, col: colIdx};
             setInitialSelection(point);
             setSelectionStart(point);
             setSelectionEnd(point);
