@@ -33,6 +33,7 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
         direction: null,
     });
     const [initialSelection, setInitialSelection] = useState<{ row: number; col: number } | null>(null);
+    const [selectedColumns] = useState<Set<string>>(new Set());
 
     const itemsPerPage = 31;
 
@@ -108,7 +109,7 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
         }
     };
 
-    const handleColumnClick = (colIdx: number, e: React.MouseEvent) => {
+    const handleTotalsClick = (colIdx: number, e: React.MouseEvent) => {
         if (isDragging) return;
         e.stopPropagation();
         
@@ -116,13 +117,13 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
             const colStart = Math.min(initialSelection.col, colIdx);
             const colEnd = Math.max(initialSelection.col, colIdx);
             
-            setSelectionStart({ row: 0, col: colStart });
-            setSelectionEnd({ row: currentData.length - 1, col: colEnd });
+            setSelectionStart({ row: initialSelection.row, col: colStart });
+            setSelectionEnd({ row: initialSelection.row, col: colEnd });
         } else {
-            const point = { row: 0, col: colIdx };
+            const point = { row: -1, col: colIdx };
             setInitialSelection(point);
             setSelectionStart(point);
-            setSelectionEnd({ row: currentData.length - 1, col: colIdx });
+            setSelectionEnd(point);
         }
     };
 
@@ -154,7 +155,28 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
                 const colEnd = Math.max(selectionStart.col, selectionEnd.col);
 
                 const rows = [];
-                for (let r = rowStart; r <= rowEnd; r++) {
+
+                if (rowStart <= -2 && rowEnd >= -2) {
+                    const headerCells = [];
+                    for (let c = colStart; c <= colEnd; c++) {
+                        headerCells.push(russianColumnsNames[columns[c]] || columns[c]);
+                    }
+                    rows.push(headerCells.join('\t'));
+                }
+
+                if (rowStart <= -1 && rowEnd >= -1) {
+                    const totalCells = [];
+                    for (let c = colStart; c <= colEnd; c++) {
+                        const col = columns[c];
+                        const value = summableColumns.includes(col)
+                            ? totals[col]?.toLocaleString('ru-RU', { maximumFractionDigits: 2 })
+                            : '';
+                        totalCells.push(value);
+                    }
+                    rows.push(totalCells.join('\t'));
+                }
+
+                for (let r = Math.max(0, rowStart); r <= Math.min(currentData.length - 1, rowEnd); r++) {
                     const row = currentData[r];
                     const cells = [];
                     for (let c = colStart; c <= colEnd; c++) {
@@ -163,6 +185,7 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
                     }
                     rows.push(cells.join('\t'));
                 }
+
                 const finalString = rows.join('\n');
                 navigator.clipboard.writeText(finalString);
             }
@@ -190,7 +213,7 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
             window.removeEventListener('keyup', handleKeyUp);
             document.removeEventListener('visibilitychange', handleVisibilityChange);
         };
-    }, [selectionStart, selectionEnd, currentData, columns]);
+    }, [selectionStart, selectionEnd, currentData, columns, totals]);
 
     return (
         <>
@@ -202,37 +225,42 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
                 )}
                 <table className="min-w-[1500px] w-full text-sm text-left shadow">
                     <thead className="text-gray-800 bg-white sticky top-0 z-40">
-                    <tr className="font-semibold shadow-[inset_0_-1px_0_#d1d5db]">
-                        {columns.map((col, idx) => (
-                            <td 
-                                key={idx} 
-                                className="px-3 py-2 whitespace-nowrap cursor-pointer"
-                                onClick={(e) => handleColumnClick(idx, e)}
-                                onMouseEnter={() => !isDragging && setHoveredCol(idx)}
-                                onMouseLeave={() => !isDragging && setHoveredCol(null)}
-                            >
-                                {summableColumns.includes(col)
-                                    ? totals[col]?.toLocaleString('ru-RU', {
-                                        maximumFractionDigits: 2
-                                    })
-                                    : ''}
-                            </td>
-                        ))}
-                    </tr>
-                    <tr className="shadow-[inset_0_-1px_0_#d1d5db]">
+                    <tr className="select-none shadow-[inset_0_-1px_0_#d1d5db]">
                         {columns.map((col, idx) => (
                             <th
                                 key={idx}
-                                onMouseEnter={() => !isDragging && setHoveredCol(idx)}
+                                onMouseEnter={() => {
+                                    if (!isDragging) {
+                                        setHoveredCol(idx);
+                                    } else {
+                                        setSelectionEnd({ row: -2, col: idx });
+                                    }
+                                }}
                                 onMouseLeave={() => !isDragging && setHoveredCol(null)}
-                                onClick={(e) => {
+                                onMouseDown={(e) => {
+                                    if (e.button === 0) {
+                                        setIsDragging(true);
+                                        const point = { row: -2, col: idx };
+                                        setInitialSelection(point);
+                                        setSelectionStart(point);
+                                        setSelectionEnd(point);
+                                    }
+                                }}
+                                onClick={() => {
                                     if (isDragging) return;
                                     handleSort(col);
-                                    handleColumnClick(idx, e);
                                 }}
                                 className={`relative px-3 py-2 whitespace-nowrap cursor-pointer ${
-                                    hoveredCol === idx ? 'bg-blue-50 text-blue-700' : ''
-                                } ${sortConfig.key === col ? 'bg-gray-200' : ''} ${columnColors[col] || ''}`}
+                                    selectedColumns.has(col)
+                                        ? 'border-2 border-yellow-500 text-yellow-700'
+                                        : isSelected(-2, idx)
+                                            ? 'ring-2 ring-blue-500 bg-blue-200 text-blue-800 font-bold'
+                                            : hoveredCol === idx
+                                                ? 'bg-blue-200 text-blue-700'
+                                                : sortConfig.key === col
+                                                    ? 'bg-gray-200'
+                                                    : columnColors[col] || ''
+                                }`}
                             >
                                 <div className="flex items-center gap-1">
                                     {russianColumnsNames[col] || col}
@@ -242,6 +270,25 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
                                     <Tooltip text={russianColumnsDescriptions[col]} />
                                 )}
                             </th>
+                        ))}
+                    </tr>
+                    <tr className="select-none font-semibold shadow-[inset_0_-1px_0_#d1d5db]">
+                        {columns.map((col, idx) => (
+                            <td
+                                key={idx}
+                                className={`px-3 py-2 whitespace-nowrap cursor-pointer ${
+                                    isSelected(-1, idx) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''
+                                }`}
+                                onClick={(e) => handleTotalsClick(idx, e)}
+                                onMouseEnter={() => !isDragging && setHoveredCol(idx)}
+                                onMouseLeave={() => !isDragging && setHoveredCol(null)}
+                            >
+                                {summableColumns.includes(col)
+                                    ? totals[col]?.toLocaleString('ru-RU', {
+                                        maximumFractionDigits: 2
+                                    })
+                                    : ''}
+                            </td>
                         ))}
                     </tr>
                     </thead>
