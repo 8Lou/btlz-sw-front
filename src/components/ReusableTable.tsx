@@ -237,11 +237,6 @@ export function ReusableTable({
     return (
         <>
             <div className="rounded-lg shadow-3xl bg-white">
-                {isShiftPressed && (
-                    <div className="bg-blue-100 text-blue-700 px-3 py-1 text-sm">
-                        Режим выделения (Shift)
-                    </div>
-                )}
                 <table className="min-w-[1500px] w-full text-sm text-left shadow">
                     <thead className="text-gray-800 bg-white sticky top-0 z-40">
                     <tr className="select-none shadow-[inset_0_-1px_0_#d1d5db]">
@@ -268,8 +263,8 @@ export function ReusableTable({
                                             : hoveredCol === idx
                                                 ? 'bg-blue-200 text-blue-700'
                                                 : sortConfig.key === col
-                                                    ? 'bg-gray-200'
-                                                    : columnColors[col] || ''
+                                                    ? ''
+                                                    : columnColors[col]
                                 }`}
                             >
                                 <div className="min-w-[100px] flex justify-between items-center gap-1">
