@@ -143,6 +143,15 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
             setIsDragging(false);
         };
 
+        const handleClickOutside = (e: MouseEvent) => {
+            const tableElement = document.querySelector('table');
+            if (tableElement && !tableElement.contains(e.target as Node)) {
+                setSelectionStart(null);
+                setSelectionEnd(null);
+                setInitialSelection(null);
+            }
+        };
+
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Shift') {
                 setIsShiftPressed(true);
@@ -207,11 +216,13 @@ export function ReusableTable({data, columns, currentPage, setCurrentPage, selec
         window.addEventListener('keydown', handleKeyDown);
         window.addEventListener('keyup', handleKeyUp);
         document.addEventListener('visibilitychange', handleVisibilityChange);
+        document.addEventListener('mousedown', handleClickOutside);
         return () => {
             window.removeEventListener('mouseup', handleMouseUp);
             window.removeEventListener('keydown', handleKeyDown);
             window.removeEventListener('keyup', handleKeyUp);
             document.removeEventListener('visibilitychange', handleVisibilityChange);
+            document.removeEventListener('mousedown', handleClickOutside);
         };
     }, [selectionStart, selectionEnd, currentData, columns, totals]);
 
