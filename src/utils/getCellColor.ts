@@ -141,6 +141,9 @@ export const colorRules: Record<string, (value: number) => string> = {
 
     //
 
+    discounted_price: val =>
+        val > 858 ? 'bg-green-400' : 'bg-green-200',
+
     ctr_search_auto_subject_diff: val =>
         val < 0 ? '' :
             val >= 0 ? '' :
@@ -168,11 +171,6 @@ export const colorRules: Record<string, (value: number) => string> = {
     turnover: val =>
         val >= 100000 ? 'bg-green-100 ' :
             val < 10000 ? 'bg-red-100' :
-                '',
-
-    discounted_price: val =>
-        val < 500 ? 'bg-green-50' :
-            val > 5000 ? 'bg-red-50' :
                 '',
 
     click_to_cart: val =>
