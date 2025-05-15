@@ -7,7 +7,7 @@ export const colorRules: Record<string, (value: number) => string> = {
                         '',
 
     open_card_dynamic: val =>
-        val < 0 ? 'text-red-400' :
+        val < 0 ? '' :
             val === 0 ? 'text-black' :
                 val > 0 ? 'text-green-500' :
                     '',
@@ -27,13 +27,13 @@ export const colorRules: Record<string, (value: number) => string> = {
                         '',
 
     ctr_auto_subject_diff: val =>
-        val < 0 ? 'text-red-400' :
-            val >= 0 ? 'text-red-400' :
+        val < 0 ? '' :
+            val >= 0 ? '' :
                 '',
 
     ctr_search_subject_diff: val =>
-        val < 0 ? 'text-red-400' :
-            val >= 0 ? 'text-red-400' :
+        val < 0 ? '' :
+            val >= 0 ? '' :
                 '',
 
     open_card_count_jam: val =>
@@ -57,65 +57,132 @@ export const colorRules: Record<string, (value: number) => string> = {
                     val >= 1.1 ? 'bg-green-300' :
                         '',
 
-    //
+    all_stocks_rub: val =>
+        val >= 0 && val <= 1200 ? 'bg-white' :
+            val >= 1201 && val <= 5000 ? 'bg-yellow-100' :
+                val >= 5001 && val <= 7000 ? 'bg-yellow-200' :
+                    val >= 7001 ? 'bg-yellow-300' :
+                        '',
 
-    ctr_search_auto_subject_diff: val =>
-        val < 0 ? 'text-red-400' :
-            val >= 0 ? 'text-red-400' :
-                '',
+    stocks_enough_for: val =>
+        val > 0 && val <= 10 ? 'bg-red-400' :
+            val >= 10 ? 'bg-green-400' :
+                'bg-white',
 
-    ctr_keywords_subject_diff: val =>
-        val >= 5 ? 'bg-green-100 text-green-800' :
-            val < 2 ? 'bg-red-100 text-red-800' :
+    add_to_cart_count: val =>
+        val >= 0 && val <= 1 ? 'bg-white' :
+            val >= 2 && val <= 3 ? 'bg-green-100' :
+                val >= 4 && val <= 7 ? 'bg-green-200' :
+                    val >= 8 ? 'bg-green-300' :
+                        '',
+
+    orders_count: val =>
+        val >= 0 && val <= 1 ? 'bg-white' :
+            val >= 2 && val <= 3 ? 'bg-green-100' :
+                val >= 4 && val <= 7 ? 'bg-green-200' :
+                    val >= 8 ? 'bg-green-300' :
+                        '',
+
+    buyout_percent: val =>
+        val >= 0 && val <= 22.9 ? 'bg-red-400' :
+            val >= 23 && val <= 24 ? 'bg-orange-400' :
+                val >= 25 && val <= 26.9 ? 'bg-orange-300' :
+                    val >= 27 && val <= 29 ? 'bg-green-200' :
+                        val >= 30 && val <= 33 ? 'bg-green-300' :
+                            val >= 33 ? 'bg-green-400' :
+                        '',
+
+    click_to_order_conversion: val =>
+        val === 0 ? 'bg-white' :
+            val >= 0 && val <= 2 ? 'bg-yellow-200' :
+                val >= 2.1 && val <= 3 ? 'bg-green-100' :
+                    val >= 3.1 && val <= 4 ? 'bg-green-200' :
+                        val >= 4 && val <= 6 ? 'bg-green-300' :
+                            val >= 7 ? 'bg-green-400' :
+                                '',
+
+    avg_price: val =>
+        val > 0 ? 'bg-green-400' : 'bg-white',
+
+    spp: val =>
+        val >= 0 && val <= 22 ? 'bg-green-100' :
+            val >= 25 && val <= 27 ? 'bg-green-200' :
+                val >= 28 ? 'bg-green-300' :
+                    '',
+
+    avg_price_with_spp: val =>
+        val >= 0 && val <= 500 ? 'bg-green-100' :
+            val >= 501 && val <= 700 ? 'bg-green-200' :
+                val >= 701 ? 'bg-green-300' :
+                    '',
+
+    marg_without_adv: val =>
+        val < 10 ? 'bg-red-100' :
+            val >= 30 ? 'bg-green-100 ' :
                 '',
 
     marg_with_adv: val =>
-        val < 10 ? 'bg-red-100 text-red-800' :
-            val >= 30 ? 'bg-green-100 text-green-800' :
+        val < 10 ? 'bg-red-100' :
+            val >= 30 ? 'bg-green-100' :
                 '',
 
-    marg_without_adv: val =>
-        val < 10 ? 'bg-red-100 text-red-800' :
-            val >= 30 ? 'bg-green-100 text-green-800' :
+    profit_without_adv: val =>
+        val < 10 ? 'bg-red-100' :
+            val >= 30 ? 'bg-green-100' :
                 '',
 
-    buyout_percent: val =>
-        val >= 40 ? 'bg-green-100 text-green-800' :
-            val <= 15 ? 'bg-red-100 text-red-800' :
+    profit_with_adv: val =>
+        val < 10 ? 'bg-red-100' :
+            val >= 30 ? 'bg-green-100' :
+                '',
+
+    krrr: val =>
+        val === 0 ? 'bg-red-400' : 'bg-green-400',
+
+    //
+
+    ctr_search_auto_subject_diff: val =>
+        val < 0 ? '' :
+            val >= 0 ? '' :
+                '',
+
+    ctr_keywords_subject_diff: val =>
+        val >= 5 ? 'bg-green-100 ' :
+            val < 2 ? 'bg-red-100' :
                 '',
 
     buyout_percent_day: val =>
-        val >= 40 ? 'bg-green-100 text-green-800' :
-            val <= 15 ? 'bg-red-100 text-red-800' :
+        val >= 40 ? 'bg-green-100 ' :
+            val <= 15 ? 'bg-red-100' :
                 '',
 
     buyout_percent_month: val =>
-        val >= 40 ? 'bg-green-100 text-green-800' :
-            val <= 15 ? 'bg-red-100 text-red-800' :
+        val >= 40 ? 'bg-green-100 ' :
+            val <= 15 ? 'bg-red-100' :
                 '',
 
     cancel_count: val =>
-        val >= 5 ? 'bg-red-100 text-red-800' :
+        val >= 5 ? 'bg-red-100' :
             '',
 
     turnover: val =>
-        val >= 100000 ? 'bg-green-100 text-green-800' :
-            val < 10000 ? 'bg-red-100 text-red-800' :
+        val >= 100000 ? 'bg-green-100 ' :
+            val < 10000 ? 'bg-red-100' :
                 '',
 
     discounted_price: val =>
-        val < 500 ? 'bg-green-50 text-green-700' :
-            val > 5000 ? 'bg-red-50 text-red-700' :
+        val < 500 ? 'bg-green-50' :
+            val > 5000 ? 'bg-red-50' :
                 '',
 
     click_to_cart: val =>
-        val >= 20 ? 'bg-green-100 text-green-800' :
-            val < 5 ? 'bg-red-100 text-red-800' :
+        val >= 20 ? 'bg-green-100 ' :
+            val < 5 ? 'bg-red-100' :
                 '',
 
     cart_to_order: val =>
-        val >= 50 ? 'bg-green-100 text-green-800' :
-            val < 20 ? 'bg-red-100 text-red-800' :
+        val >= 50 ? 'bg-green-100 ' :
+            val < 20 ? 'bg-red-100' :
                 '',
 };
 
