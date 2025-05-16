@@ -3,15 +3,41 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
+import {auth} from "@/api/api";
+import {useToast} from "@/hooks/ToastContext";
+import {routes} from "@/routes/routes";
+import {useAuth} from "@/contexts/AuthContext";
+import Spinner from "@/shared/ui/spinner/Spinner";
 
 export default function LoginPage() {
     const [email, setEmail] = useState('');
+    const [loading, setLoading] = useState(false);
     const [password, setPassword] = useState('');
     const router = useRouter();
+    const { showToast } = useToast()
+    const { login } = useAuth()
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        // логика входа
+        setLoading(true)
+        auth(email, password)
+            .then((response) => {
+                if (response && typeof response === 'object' && 'accessToken' in response) {
+                    const token = (response as { accessToken: string }).accessToken;
+                    showToast('Вы успешно авторизовались', 'access');
+                    localStorage.setItem('token', token);
+                    login();
+                    return router.push(routes.DASHBOARD);
+                } else {
+                    throw new Error('Неверный ответ от сервера');
+                }
+            })
+            .catch((err) => {
+                showToast(`Ошибка: ${err.message}`, 'error');
+            })
+            .finally(() => {
+                    setLoading(false);
+                });
     };
 
     return (
@@ -48,9 +74,9 @@ export default function LoginPage() {
                     </div>
                     <button
                         type="submit"
-                        className="w-full py-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition"
+                        className="cursor-pointer w-full py-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition"
                     >
-                        Войти
+                        {loading ? <Spinner/> : 'Войти'}
                     </button>
                 </form>
 

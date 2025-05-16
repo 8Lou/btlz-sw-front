@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import data from '@/mocks/checkListData.json';
-import { Select } from "@/shared/ui/Select";
-import { SelectPeriod } from "@/shared/ui/SelectPeriod";
 import {ReusableTable} from "@/components/ReusableTable";
+import {Select} from "@/shared/ui/select/Select";
+import {SelectPeriod} from "@/shared/ui/select-period/SelectPeriod";
 
 export default function ChecklistTable() {
     const [columns] = useState<string[]>(Object.keys(data[0]));

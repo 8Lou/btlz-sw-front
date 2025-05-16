@@ -6,8 +6,8 @@ import {russianColumnsNames} from "@/consts/russianColumnsNames";
 import {russianColumnsDescriptions} from "@/consts/russianColumnsDescriptions";
 import {getCellColor} from "@/utils/getCellColor";
 import {ChevronDown, ChevronsUpDown, ChevronUp, Info} from "lucide-react";
-import {Tooltip} from "@/shared/ui/Tooltip";
 import {columnColors} from "@/consts/columnColors";
+import {Tooltip} from "@/shared/ui/tooltip/Tooltip";
 
 type RowData = Record<string, string | number | null | undefined>;
 type SortDirection = 'asc' | 'desc' | null;
