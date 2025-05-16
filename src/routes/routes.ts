@@ -3,5 +3,7 @@ export const routes = {
     DASHBOARD: '/dashboard',
     SALES_FUNNEL: '/dashboard/sales-funnel',
     UNIT: '/dashboard/unit',
-    LOGIN: '/login'
+    LOGIN: '/login',
+    REGISTERATION: '/registration',
+    RESET_PASSWORD: '/reset-password'
 }

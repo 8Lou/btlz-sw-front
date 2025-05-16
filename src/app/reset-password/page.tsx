@@ -1,8 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
+import {routes} from "@/routes/routes";
+import Input from "@/shared/ui/input/Input";
 
 export default function ResetPasswordPage() {
     const [email, setEmail] = useState('');
@@ -25,16 +27,13 @@ export default function ResetPasswordPage() {
                     Восстановление пароля
                 </h1>
                 <form onSubmit={handleSubmit} className="space-y-4">
-                    <div>
-                        <label className="block text-sm text-gray-600 mb-1">Email</label>
-                        <input
-                            type="email"
-                            value={email}
-                            onChange={e => setEmail(e.target.value)}
-                            className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                            required
-                        />
-                    </div>
+                    <Input
+                        label="Email"
+                        type="email"
+                        value={email}
+                        onChange={e => setEmail(e.target.value)}
+                        required
+                    />
                     <button
                         type="submit"
                         className="w-full py-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition"
@@ -47,7 +46,7 @@ export default function ResetPasswordPage() {
                     <button
                         type="button"
                         className="text-blue-500 hover:underline"
-                        onClick={() => router.push('/login')}
+                        onClick={() => router.push(routes.LOGIN)}
                     >
                         Войти
                     </button>

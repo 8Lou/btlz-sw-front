@@ -8,6 +8,7 @@ import {useToast} from "@/hooks/ToastContext";
 import {routes} from "@/routes/routes";
 import {useAuth} from "@/contexts/AuthContext";
 import Spinner from "@/shared/ui/spinner/Spinner";
+import Input from "@/shared/ui/input/Input";
 
 export default function LoginPage() {
     const [email, setEmail] = useState('');
@@ -52,26 +53,21 @@ export default function LoginPage() {
                     Вход в систему
                 </h1>
                 <form onSubmit={handleSubmit} className="space-y-4">
-                    <div>
-                        <label className="block text-sm text-gray-600 mb-1">Email</label>
-                        <input
-                            type="email"
-                            value={email}
-                            onChange={e => setEmail(e.target.value)}
-                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 bg-gray-50"
-                            required
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-sm text-gray-600 mb-1">Пароль</label>
-                        <input
-                            type="password"
-                            value={password}
-                            onChange={e => setPassword(e.target.value)}
-                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 bg-gray-50"
-                            required
-                        />
-                    </div>
+                    <Input
+                        label="Email"
+                        type="email"
+                        value={email}
+                        onChange={e => setEmail(e.target.value)}
+                        required
+                    />
+                    <Input
+                        label="Пароль"
+                        type="password"
+                        value={password}
+                        onChange={e => setPassword(e.target.value)}
+                        togglePassword={true}
+                        required
+                    />
                     <button
                         type="submit"
                         className="cursor-pointer w-full py-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition"
@@ -85,8 +81,8 @@ export default function LoginPage() {
                         Забыли пароль?{' '}
                         <button
                             type="button"
-                            className="text-blue-500 hover:underline"
-                            onClick={() => router.push('/reset-password')}
+                            className="cursor-pointer text-blue-500 hover:underline"
+                            onClick={() => router.push(routes.RESET_PASSWORD)}
                         >
                             Восстановить
                         </button>
@@ -95,8 +91,8 @@ export default function LoginPage() {
                         Нет аккаунта?{' '}
                         <button
                             type="button"
-                            className="text-blue-500 hover:underline"
-                            onClick={() => router.push('/register')}
+                            className="cursor-pointer text-blue-500 hover:underline"
+                            onClick={() => router.push(routes.REGISTERATION)}
                         >
                             Зарегистрируйтесь
                         </button>
