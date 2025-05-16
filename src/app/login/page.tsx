@@ -9,6 +9,7 @@ import {routes} from "@/routes/routes";
 import {useAuth} from "@/contexts/AuthContext";
 import Spinner from "@/shared/ui/spinner/Spinner";
 import Input from "@/shared/ui/input/Input";
+import Button from "@/shared/ui/button/Button";
 
 export default function LoginPage() {
     const [email, setEmail] = useState('');
@@ -68,12 +69,9 @@ export default function LoginPage() {
                         togglePassword={true}
                         required
                     />
-                    <button
-                        type="submit"
-                        className="cursor-pointer w-full py-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition"
-                    >
+                    <Button type="submit" className="w-full">
                         {loading ? <Spinner/> : 'Войти'}
-                    </button>
+                    </Button>
                 </form>
 
                 <div className="mt-6 text-center text-sm text-gray-600 space-y-2">
@@ -89,13 +87,9 @@ export default function LoginPage() {
                     </p>
                     <p>
                         Нет аккаунта?{' '}
-                        <button
-                            type="button"
-                            className="cursor-pointer text-blue-500 hover:underline"
-                            onClick={() => router.push(routes.REGISTERATION)}
-                        >
+                        <Button type="button" variant="link" onClick={() => router.push(routes.REGISTERATION)}>
                             Зарегистрируйтесь
-                        </button>
+                        </Button>
                     </p>
                 </div>
             </motion.div>

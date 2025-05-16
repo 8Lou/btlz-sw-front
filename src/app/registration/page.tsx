@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import {routes} from "@/routes/routes";
 import Input from "@/shared/ui/input/Input";
+import Button from "@/shared/ui/button/Button";
 
 export default function RegistrationPage() {
     const [email, setEmail] = useState('');
@@ -50,22 +51,15 @@ export default function RegistrationPage() {
                         onChange={e => setPassword(e.target.value)}
                         required
                     />
-                    <button
-                        type="submit"
-                        className="w-full py-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition"
-                    >
+                    <Button type="submit" className="w-full">
                         Зарегистрироваться
-                    </button>
+                    </Button>
                 </form>
                 <p className="mt-6 text-center text-sm text-gray-600">
                     Уже есть аккаунт?{' '}
-                    <button
-                        type="button"
-                        className="text-blue-500 hover:underline"
-                        onClick={() => router.push(routes.LOGIN)}
-                    >
+                    <Button type="button" variant="link" onClick={() => router.push(routes.LOGIN)}>
                         Войти
-                    </button>
+                    </Button>
                 </p>
             </motion.div>
         </div>
