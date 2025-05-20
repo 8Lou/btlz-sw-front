@@ -67,7 +67,6 @@ const SpaceCard = ({ onSubmit }: SpaceCardProps) => {
             spacePhoto,
         });
 
-        // Reset form
         setOzonToken('');
         setWbToken('');
         setSpaceName('');
@@ -77,7 +76,7 @@ const SpaceCard = ({ onSubmit }: SpaceCardProps) => {
     };
 
     return (
-        <div className="w-full bg-white rounded-xl shadow-md overflow-hidden">
+        <div className="w-full overflow-hidden">
             <div className="space-y-4">
                 <Input
                     label="Название пространства"

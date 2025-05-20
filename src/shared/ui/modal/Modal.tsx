@@ -16,7 +16,7 @@ const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {
     return (
         <div className="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
             <div className="bg-white rounded-xl shadow-xl w-full max-w-md relative">
-                <div className="flex items-center justify-between p-4 border-b">
+                <div className="flex items-center justify-between p-4">
                     <h2 className="text-xl font-semibold text-gray-800">{title}</h2>
                     <button
                         onClick={onClose}
