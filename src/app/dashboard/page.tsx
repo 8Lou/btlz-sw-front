@@ -5,7 +5,7 @@ import {useAuth} from "@/contexts/AuthContext";
 import SpaceCard from "@/shared/ui/space-card/SpaceCard";
 import SpaceCardView from "@/shared/ui/space-card/SpaceCardView";
 import Modal from "@/shared/ui/modal/Modal";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Button from "@/shared/ui/button/Button";
 import { Plus } from "lucide-react";
 
@@ -19,11 +19,27 @@ interface Space {
 
 export default function DashboardPage() {
     const router = useRouter();
-    const { isAuth } = useAuth();
+    const { isAuth, isLoading } = useAuth();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [spaces, setSpaces] = useState<Space[]>([]);
 
-    if (!isAuth) return router.push(routes.LOGIN)
+    useEffect(() => {
+        if (!isLoading && !isAuth) {
+            router.push(routes.LOGIN);
+        }
+    }, [isLoading, isAuth, router]);
+
+    if (isLoading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+            </div>
+        );
+    }
+
+    if (!isAuth) {
+        return null;
+    }
 
     const handleSpaceSubmit = async (data: {
         ozonToken: string;

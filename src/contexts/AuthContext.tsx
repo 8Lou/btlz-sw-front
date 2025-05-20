@@ -1,23 +1,37 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 
-type AuthContextType = {
+interface AuthContextType {
     isAuth: boolean;
-    login: () => void;
+    isLoading: boolean;
+    login: (token: string) => void;
     logout: () => void;
-};
+}
 
-const AuthContext = createContext<AuthContextType | null>(null);
+const AuthContext = createContext<AuthContextType>({
+    isAuth: false,
+    isLoading: true,
+    login: () => {},
+    logout: () => {},
+});
+
+export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const [isAuth, setIsAuth] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        setIsAuth(!!localStorage.getItem('token'));
+        const token = localStorage.getItem('token');
+        if (token) {
+            setIsAuth(true);
+        }
+        setIsLoading(false);
     }, []);
 
-    const login = () => {
+    const login = (token: string) => {
+        localStorage.setItem('token', token);
         setIsAuth(true);
     };
 
@@ -27,14 +41,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ isAuth, login, logout }}>
+        <AuthContext.Provider value={{ isAuth, isLoading, login, logout }}>
             {children}
         </AuthContext.Provider>
     );
-};
-
-export const useAuth = () => {
-    const context = useContext(AuthContext);
-    if (!context) throw new Error('useAuth must be used within AuthProvider');
-    return context;
 };
