@@ -8,14 +8,7 @@ import Modal from "@/shared/ui/modal/Modal";
 import { useState, useEffect } from "react";
 import Button from "@/shared/ui/button/Button";
 import { Plus } from "lucide-react";
-
-interface Space {
-    id: string;
-    name: string;
-    photoUrl: string;
-    ozonToken: string;
-    wbToken: string;
-}
+import { Space, getSpaces, saveSpace } from "@/shared/mocks/spaces";
 
 export default function DashboardPage() {
     const router = useRouter();
@@ -28,6 +21,13 @@ export default function DashboardPage() {
             router.push(routes.LOGIN);
         }
     }, [isLoading, isAuth, router]);
+
+    useEffect(() => {
+        if (isAuth) {
+            const savedSpaces = getSpaces();
+            setSpaces(savedSpaces);
+        }
+    }, [isAuth]);
 
     if (isLoading) {
         return (
@@ -49,19 +49,24 @@ export default function DashboardPage() {
     }) => {
         try {
             if (data.spacePhoto) {
-                // TODO здесь будет загрузка фото на сервер
-                const photoUrl = URL.createObjectURL(data.spacePhoto);
-                
-                const newSpace: Space = {
-                    id: Date.now().toString(),
-                    name: data.spaceName,
-                    photoUrl,
-                    ozonToken: data.ozonToken,
-                    wbToken: data.wbToken,
-                };
+                // Конвертируем фото в base64 для хранения
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    const photoUrl = reader.result as string;
+                    
+                    const newSpace: Space = {
+                        id: Date.now().toString(),
+                        name: data.spaceName,
+                        photoUrl,
+                        ozonToken: data.ozonToken,
+                        wbToken: data.wbToken,
+                    };
 
-                setSpaces(prev => [...prev, newSpace]);
-                setIsModalOpen(false);
+                    saveSpace(newSpace);
+                    setSpaces(prev => [...prev, newSpace]);
+                    setIsModalOpen(false);
+                };
+                reader.readAsDataURL(data.spacePhoto);
             }
         } catch (error) {
             console.error('Error creating space:', error);
