@@ -3,7 +3,7 @@
 import React from 'react';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-    variant?: 'primary' | 'link' | 'outline';
+    variant?: 'primary' | 'link' | 'outline' | 'ghost';
     children: React.ReactNode;
     onClick?: () => void;
 }
@@ -20,6 +20,9 @@ const Button = ({ variant = 'primary', children, className = '', onClick, ...pro
             break;
         case 'outline':
             variantClass = 'border border-blue-500 text-blue-500 hover:bg-blue-50 py-2 px-4 rounded-lg';
+            break;
+        case 'ghost':
+            variantClass = 'w-full text-left text-sm hover:bg-gray-100 py-2 px-4 rounded-lg';
             break;
     }
 

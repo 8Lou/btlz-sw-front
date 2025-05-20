@@ -2,9 +2,11 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
-import { MoreVertical, Trash2 } from 'lucide-react';
+import { MoreVertical, Trash2, Settings } from 'lucide-react';
 import Modal from '@/shared/ui/modal/Modal';
 import Button from '@/shared/ui/button/Button';
+import Link from "next/link";
+import {routes} from "@/routes/routes";
 
 interface SpaceCardViewProps {
     id: string;
@@ -65,25 +67,35 @@ const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete }: Spa
                         className="object-cover"
                     />
                     <div className="absolute top-2 right-2">
-                        <button
+                        <div
                             onClick={() => setIsMenuOpen(!isMenuOpen)}
-                            className="p-1 bg-white/80 rounded-full hover:bg-white transition-colors"
+                            className="cursor-pointer p-1 bg-white/80 rounded-full hover:bg-white transition-colors"
                         >
                             <MoreVertical size={20} />
-                        </button>
+                        </div>
                         
                         {isMenuOpen && (
                             <div
                                 ref={menuRef}
                                 className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-1 z-10"
                             >
-                                <button
-                                    className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-100 flex items-center gap-2"
+                                <Link href={routes.SPACE_SETTINGS(id)}>
+                                    <Button
+                                        variant="ghost"
+                                        className="text-gray-600 flex items-center gap-2"
+                                    >
+                                        <Settings size={16} />
+                                        Настройки
+                                    </Button>
+                                </Link>
+                                <Button
+                                    variant="ghost"
                                     onClick={handleDeleteClick}
+                                    className="text-red-600 flex items-center gap-2"
                                 >
                                     <Trash2 size={16} />
                                     Удалить
-                                </button>
+                                </Button>
                             </div>
                         )}
                     </div>
@@ -115,7 +127,7 @@ const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete }: Spa
             >
                 <div className="p-4">
                     <p className="text-gray-600 mb-6">
-                        Вы уверены, что хотите удалить пространство "{name}"? Это действие нельзя будет отменить.
+                        Вы уверены, что хотите удалить пространство {name}? Это действие нельзя будет отменить.
                     </p>
                     <div className="flex justify-end gap-4">
                         <Button
