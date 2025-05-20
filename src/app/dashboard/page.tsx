@@ -53,7 +53,7 @@ export default function DashboardPage() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-100 px-4 py-8">
+        <div className="mt-14 ml-14 min-h-screen px-4 py-8">
             <div className="max-w-7xl mx-auto">
                 <div className="flex justify-between items-center mb-8">
                     <div>
