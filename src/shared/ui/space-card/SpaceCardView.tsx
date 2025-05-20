@@ -1,40 +1,122 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
+import { MoreVertical, Trash2 } from 'lucide-react';
+import Modal from '@/shared/ui/modal/Modal';
+import Button from '@/shared/ui/button/Button';
 
 interface SpaceCardViewProps {
+    id: string;
     name: string;
     photoUrl: string;
     ozonToken: string;
     wbToken: string;
+    onDelete: (id: string) => void;
 }
 
-const SpaceCardView = ({ name, photoUrl, ozonToken, wbToken }: SpaceCardViewProps) => {
+const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete }: SpaceCardViewProps) => {
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const menuRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+                setIsMenuOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    const handleDeleteClick = () => {
+        setIsMenuOpen(false);
+        setIsDeleteModalOpen(true);
+    };
+
+    const handleConfirmDelete = () => {
+        onDelete(id);
+        setIsDeleteModalOpen(false);
+    };
+
     return (
-        <div className="bg-white rounded-xl shadow-md overflow-hidden">
-            <div className="relative h-48 w-full">
-                <Image
-                    src={photoUrl}
-                    alt={name}
-                    fill
-                    className="object-cover"
-                />
-            </div>
-            <div className="p-4">
-                <h3 className="text-lg font-semibold text-gray-800 mb-2">{name}</h3>
-                <div className="space-y-2">
-                    <div className="flex items-center text-sm text-gray-600">
-                        <span className="font-medium mr-2">Ozon:</span>
-                        <span className="truncate">{ozonToken}</span>
+        <>
+            <div className="relative bg-white rounded-xl shadow-md overflow-hidden">
+                <div className="relative h-48 w-full">
+                    <Image
+                        src={photoUrl}
+                        alt={name}
+                        fill
+                        className="object-cover"
+                    />
+                    <div className="absolute top-2 right-2">
+                        <button
+                            onClick={() => setIsMenuOpen(!isMenuOpen)}
+                            className="p-1 bg-white/80 rounded-full hover:bg-white transition-colors"
+                        >
+                            <MoreVertical size={20} />
+                        </button>
+                        
+                        {isMenuOpen && (
+                            <div
+                                ref={menuRef}
+                                className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-1 z-10"
+                            >
+                                <button
+                                    className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-100 flex items-center gap-2"
+                                    onClick={handleDeleteClick}
+                                >
+                                    <Trash2 size={16} />
+                                    Удалить
+                                </button>
+                            </div>
+                        )}
                     </div>
-                    <div className="flex items-center text-sm text-gray-600">
-                        <span className="font-medium mr-2">WB:</span>
-                        <span className="truncate">{wbToken}</span>
+                </div>
+                <div className="p-4">
+                    <h3 className="text-lg font-semibold text-gray-800 mb-2">{name}</h3>
+                    <div className="space-y-2">
+                        <div className="flex items-center text-sm text-gray-600">
+                            <span className="font-medium mr-2">Ozon:</span>
+                            <span className="truncate">{ozonToken}</span>
+                        </div>
+                        <div className="flex items-center text-sm text-gray-600">
+                            <span className="font-medium mr-2">WB:</span>
+                            <span className="truncate">{wbToken}</span>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+
+            <Modal
+                isOpen={isDeleteModalOpen}
+                onClose={() => setIsDeleteModalOpen(false)}
+                title="Подтверждение удаления"
+            >
+                <div className="p-4">
+                    <p className="text-gray-600 mb-6">
+                        Вы уверены, что хотите удалить пространство "{name}"? Это действие нельзя будет отменить.
+                    </p>
+                    <div className="flex justify-end gap-4">
+                        <Button
+                            variant="outline"
+                            onClick={() => setIsDeleteModalOpen(false)}
+                        >
+                            Отмена
+                        </Button>
+                        <Button
+                            variant="primary"
+                            onClick={handleConfirmDelete}
+                            className="bg-red-600 hover:bg-red-700"
+                        >
+                            Удалить
+                        </Button>
+                    </div>
+                </div>
+            </Modal>
+        </>
     );
 };
 

@@ -8,7 +8,7 @@ import Modal from "@/shared/ui/modal/Modal";
 import { useState, useEffect } from "react";
 import Button from "@/shared/ui/button/Button";
 import { Plus } from "lucide-react";
-import { Space, getSpaces, saveSpace } from "@/shared/mocks/spaces";
+import { Space, getSpaces, saveSpace, deleteSpace } from "@/shared/mocks/spaces";
 
 export default function DashboardPage() {
     const router = useRouter();
@@ -73,6 +73,11 @@ export default function DashboardPage() {
         }
     };
 
+    const handleDeleteSpace = (id: string) => {
+        deleteSpace(id);
+        setSpaces(prev => prev.filter(space => space.id !== id));
+    };
+
     return (
         <div className="mt-14 ml-14 min-h-screen px-4 py-8">
             <div className="max-w-7xl mx-auto">
@@ -98,10 +103,12 @@ export default function DashboardPage() {
                     {spaces.map(space => (
                         <SpaceCardView
                             key={space.id}
+                            id={space.id}
                             name={space.name}
                             photoUrl={space.photoUrl}
                             ozonToken={space.ozonToken}
                             wbToken={space.wbToken}
+                            onDelete={handleDeleteSpace}
                         />
                     ))}
                 </div>
