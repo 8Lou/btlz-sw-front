@@ -9,7 +9,7 @@ import {useAuth} from "@/contexts/AuthContext";
 
 export default function Header() {
     const router = useRouter();
-    const showSidebar = useRouteVisibility(routes.DASHBOARD);
+    const showSidebar = useRouteVisibility(['/dashboard/settings', routes.SALES_FUNNEL, routes.UNIT]);
     const { isAuth, logout } = useAuth();
 
     const handleLogout = () => {

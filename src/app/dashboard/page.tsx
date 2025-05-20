@@ -5,15 +5,14 @@ import {useAuth} from "@/contexts/AuthContext";
 import SpaceCard from "@/shared/ui/space-card/SpaceCard";
 import SpaceCardView from "@/shared/ui/space-card/SpaceCardView";
 import Modal from "@/shared/ui/modal/Modal";
-import { useState, useEffect } from "react";
+import {useState, useEffect} from "react";
 import Button from "@/shared/ui/button/Button";
-import { Plus } from "lucide-react";
-import { Space, getSpaces, saveSpace, deleteSpace } from "@/shared/mocks/spaces";
-import Link from "next/link";
+import {Plus} from "lucide-react";
+import {Space, getSpaces, saveSpace, deleteSpace} from "@/shared/mocks/spaces";
 
 export default function DashboardPage() {
     const router = useRouter();
-    const { isAuth, isLoading } = useAuth();
+    const {isAuth, isLoading} = useAuth();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [spaces, setSpaces] = useState<Space[]>([]);
 
@@ -54,7 +53,7 @@ export default function DashboardPage() {
                 const reader = new FileReader();
                 reader.onloadend = () => {
                     const photoUrl = reader.result as string;
-                    
+
                     const newSpace: Space = {
                         id: Date.now().toString(),
                         name: data.spaceName,
@@ -95,14 +94,13 @@ export default function DashboardPage() {
                         onClick={() => setIsModalOpen(true)}
                         className="flex items-center gap-2"
                     >
-                        <Plus size={20} />
+                        <Plus size={20}/>
                         Добавить пространство
                     </Button>
                 </div>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {spaces.map(space => (
-                        <Link href={routes.SALES_FUNNEL}>
                         <SpaceCardView
                             key={space.id}
                             id={space.id}
@@ -112,8 +110,6 @@ export default function DashboardPage() {
                             wbToken={space.wbToken}
                             onDelete={handleDeleteSpace}
                         />
-                        </Link>
-                        
                     ))}
                 </div>
             </div>
@@ -123,7 +119,7 @@ export default function DashboardPage() {
                 onClose={() => setIsModalOpen(false)}
                 title="Добавить пространство"
             >
-                <SpaceCard onSubmit={handleSpaceSubmit} />
+                <SpaceCard onSubmit={handleSpaceSubmit}/>
             </Modal>
         </div>
     )

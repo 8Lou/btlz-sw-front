@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
-import { MoreVertical, Trash2, Settings } from 'lucide-react';
+import { MoreVertical, Trash2, Settings, CircleArrowRight } from 'lucide-react';
 import Modal from '@/shared/ui/modal/Modal';
 import Button from '@/shared/ui/button/Button';
 import Link from "next/link";
@@ -60,12 +60,14 @@ const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete }: Spa
                 isOwned ? 'border-green-500' : 'border-yellow-500'
             }`}>
                 <div className="relative h-48 w-full">
-                    <Image
-                        src={photoUrl}
-                        alt={name}
-                        fill
-                        className="object-cover"
-                    />
+                    <Link href={routes.SALES_FUNNEL}>
+                        <Image
+                            src={photoUrl}
+                            alt={name}
+                            fill
+                            className="object-cover"
+                        />
+                    </Link>
                     <div className="absolute top-2 right-2">
                         <div
                             onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -107,15 +109,20 @@ const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete }: Spa
                         </div>
                         <h3 className="text-lg font-semibold text-gray-800">{name}</h3>
                     </div>
-                    <div className="space-y-2">
-                        <div className="flex items-center text-sm text-gray-600">
-                            <span className="font-medium mr-2">Ozon:</span>
-                            <span className="truncate">{ozonToken}</span>
+                    <div className="flex justify-between">
+                        <div className="space-y-2">
+                            <div className="flex items-center text-sm text-gray-600">
+                                <span className="font-medium mr-2">Ozon:</span>
+                                <span className="truncate">{ozonToken}</span>
+                            </div>
+                            <div className="flex items-center text-sm text-gray-600">
+                                <span className="font-medium mr-2">WB:</span>
+                                <span className="truncate">{wbToken}</span>
+                            </div>
                         </div>
-                        <div className="flex items-center text-sm text-gray-600">
-                            <span className="font-medium mr-2">WB:</span>
-                            <span className="truncate">{wbToken}</span>
-                        </div>
+                        <Link href={routes.SALES_FUNNEL}>
+                            <CircleArrowRight color="oklch(62.3% .214 259.815)" size={40} />
+                        </Link>
                     </div>
                 </div>
             </div>

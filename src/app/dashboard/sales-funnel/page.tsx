@@ -5,19 +5,25 @@ import data from '@/mocks/checkListData.json';
 import {ReusableTable} from "@/components/ReusableTable";
 import {Select} from "@/shared/ui/select/Select";
 import {SelectPeriod} from "@/shared/ui/select-period/SelectPeriod";
-import {useRouter} from "next/navigation";
-import {useAuth} from "@/contexts/AuthContext";
-import {routes} from "@/routes/routes";
+import { useAuthRedirect } from '@/hooks/useAuthRedirect';
+import Spinner from "@/shared/ui/spinner/Spinner";
 
 export default function ChecklistTable() {
     const [columns] = useState<string[]>(Object.keys(data[0]));
     const [currentPage, setCurrentPage] = useState(1);
     const [selectedProduct, setSelectedProduct] = useState<string>('all');
     const [dateRange, setDateRange] = useState({ from: '', to: '' });
-    const router = useRouter();
-    const { isAuth } = useAuth();
+    const { isAuth, isLoading } = useAuthRedirect();
 
-    if (!isAuth) return router.push(routes.LOGIN)
+    if (isLoading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <Spinner />
+            </div>
+        );
+    }
+
+    if (!isAuth) return null;
 
     return (
         <div className="p-4 ml-11 mt-20">
