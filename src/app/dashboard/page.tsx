@@ -9,6 +9,7 @@ import { useState, useEffect } from "react";
 import Button from "@/shared/ui/button/Button";
 import { Plus } from "lucide-react";
 import { Space, getSpaces, saveSpace, deleteSpace } from "@/shared/mocks/spaces";
+import Link from "next/link";
 
 export default function DashboardPage() {
     const router = useRouter();
@@ -101,6 +102,7 @@ export default function DashboardPage() {
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {spaces.map(space => (
+                        <Link href={routes.SALES_FUNNEL}>
                         <SpaceCardView
                             key={space.id}
                             id={space.id}
@@ -110,6 +112,8 @@ export default function DashboardPage() {
                             wbToken={space.wbToken}
                             onDelete={handleDeleteSpace}
                         />
+                        </Link>
+                        
                     ))}
                 </div>
             </div>
