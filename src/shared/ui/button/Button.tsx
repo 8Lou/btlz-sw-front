@@ -5,9 +5,10 @@ import React from 'react';
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     variant?: 'primary' | 'link' | 'outline';
     children: React.ReactNode;
+    onClick?: () => void;
 }
 
-const Button = ({ variant = 'primary', children, className = '', ...props }: ButtonProps) => {
+const Button = ({ variant = 'primary', children, className = '', onClick, ...props }: ButtonProps) => {
     let variantClass = '';
 
     switch (variant) {
@@ -25,6 +26,7 @@ const Button = ({ variant = 'primary', children, className = '', ...props }: But
     return (
         <button
             className={`cursor-pointer transition font-medium ${variantClass} ${className}`}
+            onClick={onClick}
             {...props}
         >
             {children}

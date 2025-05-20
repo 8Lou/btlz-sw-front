@@ -2,23 +2,97 @@
 import {useRouter} from "next/navigation";
 import {routes} from "@/routes/routes";
 import {useAuth} from "@/contexts/AuthContext";
+import SpaceCard from "@/shared/ui/space-card/SpaceCard";
+import SpaceCardView from "@/shared/ui/space-card/SpaceCardView";
+import Modal from "@/shared/ui/modal/Modal";
+import { useState } from "react";
+import Button from "@/shared/ui/button/Button";
+import { Plus } from "lucide-react";
+
+interface Space {
+    id: string;
+    name: string;
+    photoUrl: string;
+    ozonToken: string;
+    wbToken: string;
+}
 
 export default function DashboardPage() {
     const router = useRouter();
     const { isAuth } = useAuth();
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [spaces, setSpaces] = useState<Space[]>([]);
 
     if (!isAuth) return router.push(routes.LOGIN)
 
+    const handleSpaceSubmit = async (data: {
+        ozonToken: string;
+        wbToken: string;
+        spaceName: string;
+        spacePhoto: File | null;
+    }) => {
+        try {
+            if (data.spacePhoto) {
+                // TODO здесь будет загрузка фото на сервер
+                const photoUrl = URL.createObjectURL(data.spacePhoto);
+                
+                const newSpace: Space = {
+                    id: Date.now().toString(),
+                    name: data.spaceName,
+                    photoUrl,
+                    ozonToken: data.ozonToken,
+                    wbToken: data.wbToken,
+                };
+
+                setSpaces(prev => [...prev, newSpace]);
+                setIsModalOpen(false);
+            }
+        } catch (error) {
+            console.error('Error creating space:', error);
+        }
+    };
+
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
-            <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
-                <h1 className="text-2xl font-semibold text-gray-800 mb-6 text-center">
-                    Панель управления
-                </h1>
-                <p className="text-gray-600 mb-4 text-center">
-                   10X - CRM система для маркетплейсов
-                </p>
+        <div className="min-h-screen bg-gray-100 px-4 py-8">
+            <div className="max-w-7xl mx-auto">
+                <div className="flex justify-between items-center mb-8">
+                    <div>
+                        <h1 className="text-2xl font-semibold text-gray-800 mb-2">
+                            Панель управления
+                        </h1>
+                        <p className="text-gray-600">
+                            10X - CRM система для маркетплейсов
+                        </p>
+                    </div>
+                    <Button
+                        onClick={() => setIsModalOpen(true)}
+                        className="flex items-center gap-2"
+                    >
+                        <Plus size={20} />
+                        Добавить пространство
+                    </Button>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {spaces.map(space => (
+                        <SpaceCardView
+                            key={space.id}
+                            name={space.name}
+                            photoUrl={space.photoUrl}
+                            ozonToken={space.ozonToken}
+                            wbToken={space.wbToken}
+                        />
+                    ))}
+                </div>
             </div>
+
+            <Modal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                title="Добавить пространство"
+            >
+                <SpaceCard onSubmit={handleSpaceSubmit} />
+            </Modal>
         </div>
     )
 }
