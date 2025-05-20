@@ -41,9 +41,22 @@ const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete }: Spa
         setIsDeleteModalOpen(false);
     };
 
+    const getInitials = (name: string) => {
+        return name
+            .split(' ')
+            .map(word => word[0])
+            .join('')
+            .toUpperCase()
+            .slice(0, 2);
+    };
+
+    const isOwned = ozonToken || wbToken;
+
     return (
         <>
-            <div className="relative bg-white rounded-xl shadow-md overflow-hidden">
+            <div className={`relative bg-white rounded-xl shadow-md overflow-hidden border-2 ${
+                isOwned ? 'border-green-500' : 'border-yellow-500'
+            }`}>
                 <div className="relative h-48 w-full">
                     <Image
                         src={photoUrl}
@@ -76,7 +89,12 @@ const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete }: Spa
                     </div>
                 </div>
                 <div className="p-4">
-                    <h3 className="text-lg font-semibold text-gray-800 mb-2">{name}</h3>
+                    <div className="flex items-center gap-3 mb-3">
+                        <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
+                            {getInitials(name)}
+                        </div>
+                        <h3 className="text-lg font-semibold text-gray-800">{name}</h3>
+                    </div>
                     <div className="space-y-2">
                         <div className="flex items-center text-sm text-gray-600">
                             <span className="font-medium mr-2">Ozon:</span>
