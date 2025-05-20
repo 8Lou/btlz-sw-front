@@ -1,14 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import {useState} from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, FunnelPlus, ScanBarcode } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import {ChevronLeft, ChevronRight, FunnelPlus, ScanBarcode, Settings} from 'lucide-react';
+import {motion, AnimatePresence} from 'framer-motion';
 import {routes} from "@/routes/routes";
 
 const items = [
-    { href: routes.SALES_FUNNEL, label: 'Чек-лист', icon: FunnelPlus },
-    { href: routes.UNIT, label: 'UNIT', icon: ScanBarcode },
+    {href: routes.SALES_FUNNEL, label: 'Чек-лист', icon: FunnelPlus},
+    {href: routes.UNIT, label: 'UNIT', icon: ScanBarcode},
 ];
 
 export default function Sidebar() {
@@ -16,9 +16,9 @@ export default function Sidebar() {
 
     return (
         <motion.aside
-            animate={{ width: expanded ? 200 : 60 }}
-            transition={{ duration: 0.25 }}
-            className="fixed z-50 h-screen bg-white shadow-lg top-0 left-0 overflow-hidden"
+            animate={{width: expanded ? 200 : 60}}
+            transition={{duration: 0.25}}
+            className="fixed z-50 h-screen bg-white shadow-lg top-0 left-0 overflow-hidden flex flex-col"
         >
             <div className="flex justify-end p-3">
                 <button
@@ -26,26 +26,26 @@ export default function Sidebar() {
                     className="cursor-pointer p-2 rounded-md text-gray-500 hover:text-blue-500 hover:bg-gray-100 transition"
                     aria-label="Toggle Sidebar"
                 >
-                    {expanded ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
+                    {expanded ? <ChevronLeft size={20}/> : <ChevronRight size={20}/>}
                 </button>
             </div>
-            <nav className="flex flex-col mt-4 space-y-1">
-                {items.map(({ href, label, icon: Icon }) => (
+            <nav className="flex flex-col mt-4 space-y-1 flex-grow">
+                {items.map(({href, label, icon: Icon}) => (
                     <Link
                         key={href}
                         href={href}
                         className="flex items-center px-4 py-2 text-gray-500 hover:text-blue-500 hover:bg-gray-100 transition"
                     >
                         <div className="mx-1 flex-shrink-0">
-                            <Icon size={20} />
+                            <Icon size={20}/>
                         </div>
                         <AnimatePresence initial={false}>
                             {expanded && (
                                 <motion.span
-                                    initial={{ opacity: 0, width: 0 }}
-                                    animate={{ opacity: 1, width: 'auto' }}
-                                    exit={{ opacity: 0, width: 0 }}
-                                    transition={{ duration: 0.2 }}
+                                    initial={{opacity: 0, width: 0}}
+                                    animate={{opacity: 1, width: 'auto'}}
+                                    exit={{opacity: 0, width: 0}}
+                                    transition={{duration: 0.2}}
                                     className="ml-3 text-sm overflow-hidden whitespace-nowrap"
                                 >
                                     {label}
@@ -54,6 +54,30 @@ export default function Sidebar() {
                         </AnimatePresence>
                     </Link>
                 ))}
+            </nav>
+
+            <nav className="mt-4">
+                <Link
+                    href={routes.SPACE_SETTINGS('test-id')}
+                    className="flex items-center px-4 py-2 text-gray-500 hover:text-blue-500 hover:bg-gray-100 transition"
+                >
+                    <div className="mx-1 flex-shrink-0">
+                        <Settings size={20}/>
+                    </div>
+                    <AnimatePresence initial={false}>
+                        {expanded && (
+                            <motion.span
+                                initial={{opacity: 0, width: 0}}
+                                animate={{opacity: 1, width: 'auto'}}
+                                exit={{opacity: 0, width: 0}}
+                                transition={{duration: 0.2}}
+                                className="ml-3 text-sm overflow-hidden whitespace-nowrap"
+                            >
+                                Настройки
+                            </motion.span>
+                        )}
+                    </AnimatePresence>
+                </Link>
             </nav>
         </motion.aside>
     );

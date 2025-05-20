@@ -6,5 +6,6 @@ export const routes = {
     LOGIN: '/login',
     REGISTERATION: '/registration',
     RESET_PASSWORD: '/reset-password',
+    SETTINGS: 'settings',
     SPACE_SETTINGS: (spaceId: string) => `/dashboard/settings/${spaceId}`
 }
