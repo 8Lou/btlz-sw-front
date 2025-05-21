@@ -79,7 +79,7 @@ const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete, onUpd
             );
         }
 
-        return <SpaceImagePlaceholder name={name} />;
+        return <SpaceImagePlaceholder />;
     };
 
     return (
@@ -101,7 +101,6 @@ const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete, onUpd
                         
                         <SpaceCardMenu
                             spaceId={id}
-                            spaceName={name}
                             isOpen={isMenuOpen}
                             onClose={() => setIsMenuOpen(false)}
                             onEdit={handleEditClick}

@@ -16,7 +16,7 @@ export default function DashboardPage() {
     const {isAuth, isLoading} = useAuth();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [spaces, setSpaces] = useState<Space[]>([]);
-    const { convertToBase64, isConverting, error } = useFileToBase64();
+    const { convertToBase64 } = useFileToBase64();
 
     useEffect(() => {
         if (!isLoading && !isAuth) {

@@ -6,14 +6,13 @@ import { routes } from '@/routes/routes';
 
 interface SpaceCardMenuProps {
     spaceId: string;
-    spaceName: string;
     isOpen: boolean;
     onClose: () => void;
     onEdit: () => void;
     onDelete: () => void;
 }
 
-const SpaceCardMenu = ({ spaceId, spaceName, isOpen, onClose, onEdit, onDelete }: SpaceCardMenuProps) => {
+const SpaceCardMenu = ({ spaceId, isOpen, onClose, onEdit, onDelete }: SpaceCardMenuProps) => {
     const menuRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
