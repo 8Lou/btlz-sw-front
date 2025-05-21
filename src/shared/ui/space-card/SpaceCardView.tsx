@@ -2,11 +2,12 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
-import { MoreVertical, Trash2, Settings, CircleArrowRight } from 'lucide-react';
+import { MoreVertical, Trash2, Settings, CircleArrowRight, Edit, Image as ImageIcon } from 'lucide-react';
 import Modal from '@/shared/ui/modal/Modal';
 import Button from '@/shared/ui/button/Button';
 import Link from "next/link";
 import {routes} from "@/routes/routes";
+import SpaceCard from './SpaceCard';
 
 interface SpaceCardViewProps {
     id: string;
@@ -15,11 +16,18 @@ interface SpaceCardViewProps {
     ozonToken: string;
     wbToken: string;
     onDelete: (id: string) => void;
+    onUpdate: (id: string, data: {
+        ozonToken: string;
+        wbToken: string;
+        spaceName: string;
+        spacePhoto: File | null;
+    }) => void;
 }
 
-const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete }: SpaceCardViewProps) => {
+const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete, onUpdate }: SpaceCardViewProps) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -43,6 +51,21 @@ const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete }: Spa
         setIsDeleteModalOpen(false);
     };
 
+    const handleEditClick = () => {
+        setIsMenuOpen(false);
+        setIsEditModalOpen(true);
+    };
+
+    const handleUpdate = (data: {
+        ozonToken: string;
+        wbToken: string;
+        spaceName: string;
+        spacePhoto: File | null;
+    }) => {
+        onUpdate(id, data);
+        setIsEditModalOpen(false);
+    };
+
     const getInitials = (name: string) => {
         return name
             .split(' ')
@@ -54,6 +77,26 @@ const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete }: Spa
 
     const isOwned = ozonToken || wbToken;
 
+    const renderImage = () => {
+        if (photoUrl && photoUrl !== '/default-space.jpg') {
+            return (
+                <Image
+                    src={photoUrl}
+                    alt={name}
+                    fill
+                    className="object-cover"
+                />
+            );
+        }
+
+        return (
+            <div className="w-full h-full bg-gray-100 flex flex-col items-center justify-center">
+                <ImageIcon className="w-12 h-12 text-gray-400 mb-2" />
+                <span className="text-sm text-gray-500">Нет фото</span>
+            </div>
+        );
+    };
+
     return (
         <>
             <div className={`relative bg-white rounded-xl shadow-md overflow-hidden border-2 ${
@@ -61,12 +104,7 @@ const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete }: Spa
             }`}>
                 <div className="relative h-48 w-full">
                     <Link href={routes.SALES_FUNNEL}>
-                        <Image
-                            src={photoUrl}
-                            alt={name}
-                            fill
-                            className="object-cover"
-                        />
+                        {renderImage()}
                     </Link>
                     <div className="absolute top-2 right-2">
                         <div
@@ -81,6 +119,14 @@ const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete }: Spa
                                 ref={menuRef}
                                 className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-1 z-10"
                             >
+                                <Button
+                                    variant="ghost"
+                                    onClick={handleEditClick}
+                                    className="text-gray-600 flex items-center gap-2"
+                                >
+                                    <Edit size={16} />
+                                    Редактировать
+                                </Button>
                                 <Link href={routes.SPACE_SETTINGS(id)}>
                                     <Button
                                         variant="ghost"
@@ -152,6 +198,22 @@ const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete }: Spa
                         </Button>
                     </div>
                 </div>
+            </Modal>
+
+            <Modal
+                isOpen={isEditModalOpen}
+                onClose={() => setIsEditModalOpen(false)}
+                title="Редактировать пространство"
+            >
+                <SpaceCard 
+                    onSubmit={handleUpdate}
+                    initialData={{
+                        ozonToken,
+                        wbToken,
+                        spaceName: name,
+                        spacePhoto: null
+                    }}
+                />
             </Modal>
         </>
     );

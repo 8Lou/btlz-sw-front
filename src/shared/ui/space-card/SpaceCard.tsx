@@ -12,14 +12,21 @@ interface SpaceCardProps {
         spaceName: string;
         spacePhoto: File | null;
     }) => void;
+    initialData?: {
+        ozonToken: string;
+        wbToken: string;
+        spaceName: string;
+        spacePhoto: File | null;
+        photoUrl?: string;
+    };
 }
 
-const SpaceCard = ({ onSubmit }: SpaceCardProps) => {
-    const [ozonToken, setOzonToken] = useState('');
-    const [wbToken, setWbToken] = useState('');
-    const [spaceName, setSpaceName] = useState('');
-    const [spacePhoto, setSpacePhoto] = useState<File | null>(null);
-    const [photoPreview, setPhotoPreview] = useState<string>('');
+const SpaceCard = ({ onSubmit, initialData }: SpaceCardProps) => {
+    const [ozonToken, setOzonToken] = useState(initialData?.ozonToken || '');
+    const [wbToken, setWbToken] = useState(initialData?.wbToken || '');
+    const [spaceName, setSpaceName] = useState(initialData?.spaceName || '');
+    const [spacePhoto, setSpacePhoto] = useState<File | null>(initialData?.spacePhoto || null);
+    const [photoPreview, setPhotoPreview] = useState<string>(initialData?.photoUrl || '');
     const [errors, setErrors] = useState<Record<string, string>>({});
 
     const validateForm = () => {
@@ -33,9 +40,6 @@ const SpaceCard = ({ onSubmit }: SpaceCardProps) => {
         }
         if (!wbToken.trim()) {
             newErrors.wbToken = 'Введите токен Wildberries';
-        }
-        if (!spacePhoto) {
-            newErrors.photo = 'Загрузите фото пространства';
         }
 
         setErrors(newErrors);
@@ -124,7 +128,7 @@ const SpaceCard = ({ onSubmit }: SpaceCardProps) => {
                 )}
 
                 <div className="space-y-2">
-                    <label className="block text-sm text-gray-600">Фото пространства</label>
+                    <label className="block text-sm text-gray-600">Фото пространства (необязательно)</label>
                     <div className="relative">
                         <input
                             type="file"
@@ -132,7 +136,6 @@ const SpaceCard = ({ onSubmit }: SpaceCardProps) => {
                             onChange={handlePhotoChange}
                             className="hidden"
                             id="photo-upload"
-                            required
                         />
                         <label
                             htmlFor="photo-upload"
@@ -167,7 +170,7 @@ const SpaceCard = ({ onSubmit }: SpaceCardProps) => {
                     onClick={handleSubmit}
                     className="w-full mt-4"
                 >
-                    Добавить пространство
+                    {initialData ? 'Сохранить изменения' : 'Добавить пространство'}
                 </Button>
             </div>
         </div>

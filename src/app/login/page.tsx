@@ -28,7 +28,7 @@ export default function LoginPage() {
                     const token = (response as { accessToken: string }).accessToken;
                     showToast('Вы успешно авторизовались', 'access');
                     localStorage.setItem('token', token);
-                    login();
+                    login(token);
                     return router.push(routes.DASHBOARD);
                 } else {
                     throw new Error('Неверный ответ от сервера');

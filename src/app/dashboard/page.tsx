@@ -8,7 +8,7 @@ import Modal from "@/shared/ui/modal/Modal";
 import {useState, useEffect} from "react";
 import Button from "@/shared/ui/button/Button";
 import {Plus} from "lucide-react";
-import {Space, getSpaces, saveSpace, deleteSpace} from "@/shared/mocks/spaces";
+import {Space, getSpaces, saveSpace, deleteSpace, updateSpace} from "@/shared/mocks/spaces";
 
 export default function DashboardPage() {
     const router = useRouter();
@@ -48,26 +48,17 @@ export default function DashboardPage() {
         spacePhoto: File | null;
     }) => {
         try {
-            if (data.spacePhoto) {
-                // Конвертируем фото в base64 для хранения
-                const reader = new FileReader();
-                reader.onloadend = () => {
-                    const photoUrl = reader.result as string;
+            const newSpace: Space = {
+                id: Date.now().toString(),
+                name: data.spaceName,
+                photoUrl: data.spacePhoto ? await convertFileToBase64(data.spacePhoto) : '',
+                ozonToken: data.ozonToken,
+                wbToken: data.wbToken,
+            };
 
-                    const newSpace: Space = {
-                        id: Date.now().toString(),
-                        name: data.spaceName,
-                        photoUrl,
-                        ozonToken: data.ozonToken,
-                        wbToken: data.wbToken,
-                    };
-
-                    saveSpace(newSpace);
-                    setSpaces(prev => [...prev, newSpace]);
-                    setIsModalOpen(false);
-                };
-                reader.readAsDataURL(data.spacePhoto);
-            }
+            saveSpace(newSpace);
+            setSpaces(prev => [...prev, newSpace]);
+            setIsModalOpen(false);
         } catch (error) {
             console.error('Error creating space:', error);
         }
@@ -76,6 +67,42 @@ export default function DashboardPage() {
     const handleDeleteSpace = (id: string) => {
         deleteSpace(id);
         setSpaces(prev => prev.filter(space => space.id !== id));
+    };
+
+    const handleUpdateSpace = async (id: string, data: {
+        ozonToken: string;
+        wbToken: string;
+        spaceName: string;
+        spacePhoto: File | null;
+    }) => {
+        try {
+            const existingSpace = spaces.find(space => space.id === id);
+            if (!existingSpace) return;
+
+            const updatedSpace: Space = {
+                ...existingSpace,
+                name: data.spaceName,
+                ozonToken: data.ozonToken,
+                wbToken: data.wbToken,
+                photoUrl: data.spacePhoto ? await convertFileToBase64(data.spacePhoto) : existingSpace.photoUrl,
+            };
+
+            updateSpace(updatedSpace);
+            setSpaces(prev => prev.map(space => 
+                space.id === id ? updatedSpace : space
+            ));
+        } catch (error) {
+            console.error('Error updating space:', error);
+        }
+    };
+
+    const convertFileToBase64 = (file: File): Promise<string> => {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result as string);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
     };
 
     return (
@@ -100,6 +127,7 @@ export default function DashboardPage() {
                             ozonToken={space.ozonToken}
                             wbToken={space.wbToken}
                             onDelete={handleDeleteSpace}
+                            onUpdate={handleUpdateSpace}
                         />
                     ))}
                 </div>

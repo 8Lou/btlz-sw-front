@@ -26,4 +26,13 @@ export const deleteSpace = (id: string): void => {
     const spaces = getSpaces();
     const updatedSpaces = spaces.filter(space => space.id !== id);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedSpaces));
+};
+
+export const updateSpace = (updatedSpace: Space): void => {
+    if (typeof window === 'undefined') return;
+    const spaces = getSpaces();
+    const updatedSpaces = spaces.map(space => 
+        space.id === updatedSpace.id ? updatedSpace : space
+    );
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedSpaces));
 }; 
