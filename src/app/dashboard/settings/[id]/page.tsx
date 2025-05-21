@@ -1,12 +1,240 @@
 'use client';
 
-export default function SpaceSettingsPage() {
+import React, { useState } from 'react';
+import Image from 'next/image';
+import { Edit2, Trash2, UserPlus } from 'lucide-react';
+import Button from '@/shared/ui/button/Button';
+import Input from '@/shared/ui/input/Input';
+
+// Моковые данные для токенов
+const mockTokens = [
+    { id: 1, name: 'Ozon', token: 'ozon-token-123456789', status: 'active' },
+    { id: 2, name: 'Wildberries', token: 'wb-token-987654321', status: 'inactive' },
+];
+
+// Моковые данные для пользователей
+const mockUsers = [
+    { id: 1, name: 'Иван Иванов', email: 'ivan@example.com', role: 'admin', status: 'active' },
+    { id: 2, name: 'Петр Петров', email: 'petr@example.com', role: 'manager', status: 'active' },
+    { id: 3, name: 'Анна Сидорова', email: 'anna@example.com', role: 'viewer', status: 'inactive' },
+];
+
+export default function SettingsPage() {
+    const [isEditing, setIsEditing] = useState(false);
+    const [spaceName, setSpaceName] = useState('Моё пространство');
+    const [spacePhoto, setSpacePhoto] = useState('/default-space.jpg');
+
+    const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setSpacePhoto(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setSpaceName(e.target.value);
+    };
+
     return (
-        <div className="mt-14 ml-14 min-h-screen px-4 py-8">
-            <div className="max-w-7xl mx-auto">
-                <h1 className="text-2xl font-semibold text-gray-800 mb-2">
+        <div className="p-4 ml-11 mt-20">
+            <div className="flex flex-col gap-4 mb-4">
+                <h1 className="text-2xl ml-9 font-semibold">
                     Настройки пространства
                 </h1>
+
+                {/* Блок с фото и названием */}
+                <div className="bg-white rounded-lg shadow-sm p-6 mb-8">
+                    <div className="flex items-center gap-8">
+                        <div className="relative w-32 h-32">
+                            <Image
+                                src={spacePhoto}
+                                alt={spaceName}
+                                fill
+                                className="object-cover rounded-lg"
+                            />
+                            <input
+                                type="file"
+                                accept="image/*"
+                                onChange={handlePhotoChange}
+                                className="hidden"
+                                id="photo-upload"
+                            />
+                            <label
+                                htmlFor="photo-upload"
+                                className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 hover:opacity-100 transition-opacity rounded-lg cursor-pointer"
+                            >
+                                <Edit2 className="w-6 h-6 text-white" />
+                            </label>
+                        </div>
+                        <div className="flex-1">
+                            {isEditing ? (
+                                <div className="space-y-4">
+                                    <Input
+                                        value={spaceName}
+                                        onChange={handleNameChange}
+                                        label="Название пространства"
+                                    />
+                                    <div className="flex gap-2">
+                                        <Button
+                                            onClick={() => setIsEditing(false)}
+                                            variant="outline"
+                                        >
+                                            Отмена
+                                        </Button>
+                                        <Button
+                                            onClick={() => setIsEditing(false)}
+                                            variant="primary"
+                                        >
+                                            Сохранить
+                                        </Button>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="space-y-2">
+                                    <h2 className="text-xl font-medium text-gray-900">{spaceName}</h2>
+                                    <Button
+                                        onClick={() => setIsEditing(true)}
+                                        variant="ghost"
+                                        className="text-gray-500 hover:text-gray-700"
+                                    >
+                                        <Edit2 className="w-4 h-4 mr-2" />
+                                        Изменить название
+                                    </Button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Блок с токенами */}
+                <div className="bg-white rounded-lg shadow-sm p-6 mb-8">
+                    <div className="flex justify-between items-center mb-6">
+                        <h2 className="text-lg font-medium text-gray-900">Токены API</h2>
+                        <Button variant="outline" size="sm">
+                            Добавить токен
+                        </Button>
+                    </div>
+                    <div className="overflow-x-auto">
+                        <table className="min-w-full divide-y divide-gray-200">
+                            <thead>
+                            <tr>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Название
+                                </th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Токен
+                                </th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Статус
+                                </th>
+                                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Действия
+                                </th>
+                            </tr>
+                            </thead>
+                            <tbody className="bg-white divide-y divide-gray-200">
+                            {mockTokens.map((token) => (
+                                <tr key={token.id}>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                        {token.name}
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {token.token}
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap">
+                                            <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                                                token.status === 'active'
+                                                    ? 'bg-green-100 text-green-800'
+                                                    : 'bg-red-100 text-red-800'
+                                            }`}>
+                                                {token.status === 'active' ? 'Активен' : 'Неактивен'}
+                                            </span>
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <Button variant="ghost" size="sm" className="text-gray-500 hover:text-gray-700">
+                                            <Edit2 className="w-4 h-4" />
+                                        </Button>
+                                        <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-700">
+                                            <Trash2 className="w-4 h-4" />
+                                        </Button>
+                                    </td>
+                                </tr>
+                            ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {/* Блок с пользователями */}
+                <div className="bg-white rounded-lg shadow-sm p-6">
+                    <div className="flex justify-between items-center mb-6">
+                        <h2 className="text-lg font-medium text-gray-900">Пользователи</h2>
+                        <Button variant="outline" size="sm">
+                            <UserPlus className="w-4 h-4 mr-2" />
+                            Добавить пользователя
+                        </Button>
+                    </div>
+                    <div className="overflow-x-auto">
+                        <table className="min-w-full divide-y divide-gray-200">
+                            <thead>
+                            <tr>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Имя
+                                </th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Email
+                                </th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Роль
+                                </th>
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Статус
+                                </th>
+                                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Действия
+                                </th>
+                            </tr>
+                            </thead>
+                            <tbody className="bg-white divide-y divide-gray-200">
+                            {mockUsers.map((user) => (
+                                <tr key={user.id}>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                        {user.name}
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {user.email}
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {user.role === 'admin' ? 'Администратор' :
+                                            user.role === 'manager' ? 'Менеджер' : 'Наблюдатель'}
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap">
+                                            <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                                                user.status === 'active'
+                                                    ? 'bg-green-100 text-green-800'
+                                                    : 'bg-red-100 text-red-800'
+                                            }`}>
+                                                {user.status === 'active' ? 'Активен' : 'Неактивен'}
+                                            </span>
+                                    </td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <Button variant="ghost" size="sm" className="text-gray-500 hover:text-gray-700">
+                                            <Edit2 className="w-4 h-4" />
+                                        </Button>
+                                        <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-700">
+                                            <Trash2 className="w-4 h-4" />
+                                        </Button>
+                                    </td>
+                                </tr>
+                            ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
     );
