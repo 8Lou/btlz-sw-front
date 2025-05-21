@@ -9,12 +9,14 @@ import {useState, useEffect} from "react";
 import Button from "@/shared/ui/button/Button";
 import {Plus} from "lucide-react";
 import {Space, getSpaces, saveSpace, deleteSpace, updateSpace} from "@/shared/mocks/spaces";
+import { useFileToBase64 } from '@/shared/hooks/useFileToBase64';
 
 export default function DashboardPage() {
     const router = useRouter();
     const {isAuth, isLoading} = useAuth();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [spaces, setSpaces] = useState<Space[]>([]);
+    const { convertToBase64, isConverting, error } = useFileToBase64();
 
     useEffect(() => {
         if (!isLoading && !isAuth) {
@@ -51,7 +53,7 @@ export default function DashboardPage() {
             const newSpace: Space = {
                 id: Date.now().toString(),
                 name: data.spaceName,
-                photoUrl: data.spacePhoto ? await convertFileToBase64(data.spacePhoto) : '',
+                photoUrl: data.spacePhoto ? await convertToBase64(data.spacePhoto) : '',
                 ozonToken: data.ozonToken,
                 wbToken: data.wbToken,
             };
@@ -84,7 +86,7 @@ export default function DashboardPage() {
                 name: data.spaceName,
                 ozonToken: data.ozonToken,
                 wbToken: data.wbToken,
-                photoUrl: data.spacePhoto ? await convertFileToBase64(data.spacePhoto) : existingSpace.photoUrl,
+                photoUrl: data.spacePhoto ? await convertToBase64(data.spacePhoto) : existingSpace.photoUrl,
             };
 
             updateSpace(updatedSpace);
@@ -94,15 +96,6 @@ export default function DashboardPage() {
         } catch (error) {
             console.error('Error updating space:', error);
         }
-    };
-
-    const convertFileToBase64 = (file: File): Promise<string> => {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onloadend = () => resolve(reader.result as string);
-            reader.onerror = reject;
-            reader.readAsDataURL(file);
-        });
     };
 
     return (

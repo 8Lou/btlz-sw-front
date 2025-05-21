@@ -1,13 +1,15 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
-import { MoreVertical, Trash2, Settings, CircleArrowRight, Edit, Image as ImageIcon } from 'lucide-react';
+import { MoreVertical, CircleArrowRight } from 'lucide-react';
 import Modal from '@/shared/ui/modal/Modal';
 import Button from '@/shared/ui/button/Button';
 import Link from "next/link";
 import {routes} from "@/routes/routes";
 import SpaceCard from './SpaceCard';
+import SpaceCardMenu from './SpaceCardMenu';
+import SpaceImagePlaceholder from './SpaceImagePlaceholder';
 
 interface SpaceCardViewProps {
     id: string;
@@ -28,18 +30,6 @@ const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete, onUpd
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-    const menuRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-                setIsMenuOpen(false);
-            }
-        };
-
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
 
     const handleDeleteClick = () => {
         setIsMenuOpen(false);
@@ -89,12 +79,7 @@ const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete, onUpd
             );
         }
 
-        return (
-            <div className="w-full h-full bg-gray-100 flex flex-col items-center justify-center">
-                <ImageIcon className="w-12 h-12 text-gray-400 mb-2" />
-                <span className="text-sm text-gray-500">Нет фото</span>
-            </div>
-        );
+        return <SpaceImagePlaceholder name={name} />;
     };
 
     return (
@@ -114,38 +99,14 @@ const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete, onUpd
                             <MoreVertical size={20} />
                         </div>
                         
-                        {isMenuOpen && (
-                            <div
-                                ref={menuRef}
-                                className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-1 z-10"
-                            >
-                                <Button
-                                    variant="ghost"
-                                    onClick={handleEditClick}
-                                    className="text-gray-600 flex items-center gap-2"
-                                >
-                                    <Edit size={16} />
-                                    Редактировать
-                                </Button>
-                                <Link href={routes.SPACE_SETTINGS(id)}>
-                                    <Button
-                                        variant="ghost"
-                                        className="text-gray-600 flex items-center gap-2"
-                                    >
-                                        <Settings size={16} />
-                                        Настройки
-                                    </Button>
-                                </Link>
-                                <Button
-                                    variant="ghost"
-                                    onClick={handleDeleteClick}
-                                    className="text-red-600 flex items-center gap-2"
-                                >
-                                    <Trash2 size={16} />
-                                    Удалить
-                                </Button>
-                            </div>
-                        )}
+                        <SpaceCardMenu
+                            spaceId={id}
+                            spaceName={name}
+                            isOpen={isMenuOpen}
+                            onClose={() => setIsMenuOpen(false)}
+                            onEdit={handleEditClick}
+                            onDelete={handleDeleteClick}
+                        />
                     </div>
                 </div>
                 <div className="p-4">
@@ -211,7 +172,8 @@ const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete, onUpd
                         ozonToken,
                         wbToken,
                         spaceName: name,
-                        spacePhoto: null
+                        spacePhoto: null,
+                        photoUrl
                     }}
                 />
             </Modal>
