@@ -121,6 +121,48 @@ export function ReusableTable({
         }
     };
 
+    const handleRowDoubleClick = (rowIdx: number, e: React.MouseEvent) => {
+        if (isDragging) return;
+        e.stopPropagation();
+
+        const point = {row: rowIdx, col: 0};
+        setInitialSelection(point);
+        setSelectionStart({row: rowIdx, col: 0});
+        setSelectionEnd({row: rowIdx, col: columns.length - 1});
+    };
+
+    const handleRowNumberClick = (rowIdx: number, e: React.MouseEvent) => {
+        if (isDragging) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        const point = {row: rowIdx, col: 0};
+        setInitialSelection(point);
+        setSelectionStart({row: rowIdx, col: 0});
+        setSelectionEnd({row: rowIdx, col: columns.length - 1});
+    };
+
+    const handleRowNumberMouseDown = (rowIdx: number, e: React.MouseEvent) => {
+        if (e.button === 0) {
+            e.preventDefault();
+            setIsDragging(true);
+            const point = {row: rowIdx, col: -1};
+            setInitialSelection(point);
+            setSelectionStart({row: rowIdx, col: 0});
+            setSelectionEnd({row: rowIdx, col: columns.length - 1});
+        }
+    };
+
+    const handleRowNumberMouseEnter = (rowIdx: number) => {
+        if (isDragging && initialSelection) {
+            const startRow = Math.min(initialSelection.row, rowIdx);
+            const endRow = Math.max(initialSelection.row, rowIdx);
+            
+            setSelectionStart({row: startRow, col: 0});
+            setSelectionEnd({row: endRow, col: columns.length - 1});
+        }
+    };
+
     const isSelected = (rowIdx: number, colIdx: number) => {
         if (!selectionStart || !selectionEnd) return false;
 
@@ -128,6 +170,11 @@ export function ReusableTable({
         const rowEnd = Math.max(selectionStart.row, selectionEnd.row);
         const colStart = Math.min(selectionStart.col, selectionEnd.col);
         const colEnd = Math.max(selectionStart.col, selectionEnd.col);
+
+        // Специальная обработка для колонки с номерами
+        if (colIdx === -1) {
+            return rowIdx >= rowStart && rowIdx <= rowEnd;
+        }
 
         return rowIdx >= rowStart && rowIdx <= rowEnd && colIdx >= colStart && colIdx <= colEnd;
     };
@@ -206,26 +253,58 @@ export function ReusableTable({
             }
         };
 
+        const handleSelectStart = (e: Event) => {
+            const target = e.target as HTMLElement;
+            if (target.closest('table')) {
+                e.preventDefault();
+            }
+        };
+
         window.addEventListener('mouseup', handleMouseUp);
         window.addEventListener('keydown', handleKeyDown);
         window.addEventListener('keyup', handleKeyUp);
         document.addEventListener('visibilitychange', handleVisibilityChange);
         document.addEventListener('mousedown', handleClickOutside);
+        document.addEventListener('selectstart', handleSelectStart);
         return () => {
             window.removeEventListener('mouseup', handleMouseUp);
             window.removeEventListener('keydown', handleKeyDown);
             window.removeEventListener('keyup', handleKeyUp);
             document.removeEventListener('visibilitychange', handleVisibilityChange);
             document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('selectstart', handleSelectStart);
         };
     }, [selectionStart, selectionEnd, currentData, columns, totals]);
 
     return (
         <>
             <div className="rounded-lg shadow-3xl bg-white">
-                <table className="min-w-[1500px] w-full text-sm text-left shadow">
+                <table className="min-w-[1500px] w-full text-sm text-left shadow select-none">
                     <thead className="text-gray-800 bg-white sticky top-0 z-40">
                     <tr className="select-none shadow-[inset_0_-1px_0_#d1d5db]">
+                        <th 
+                            className={`relative px-3 py-2 whitespace-nowrap bg-gray-50 border-r border-gray-200 cursor-pointer select-none ${
+                                isSelected(-2, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''
+                            }`}
+                            onMouseDown={(e) => {
+                                if (e.button === 0) {
+                                    e.preventDefault();
+                                    setIsDragging(true);
+                                    const point = {row: -2, col: -1};
+                                    setInitialSelection(point);
+                                    setSelectionStart({row: -2, col: 0});
+                                    setSelectionEnd({row: -2, col: columns.length - 1});
+                                }
+                            }}
+                            onMouseEnter={() => {
+                                if (isDragging) {
+                                    setSelectionEnd({row: -2, col: columns.length - 1});
+                                }
+                            }}
+                            onClick={(e) => handleRowNumberClick(-2, e)}
+                        >
+                            №
+                        </th>
                         {columns.map((col, idx) => (
                             <th
                                 key={idx}
@@ -282,6 +361,29 @@ export function ReusableTable({
                         ))}
                     </tr>
                     <tr className="select-none font-semibold shadow-[inset_0_-1px_0_#d1d5db]">
+                        <td 
+                            className={`px-3 py-2 whitespace-nowrap bg-gray-50 border-r border-gray-200 cursor-pointer select-none ${
+                                isSelected(-1, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''
+                            }`}
+                            onMouseDown={(e) => {
+                                if (e.button === 0) {
+                                    e.preventDefault();
+                                    setIsDragging(true);
+                                    const point = {row: -1, col: -1};
+                                    setInitialSelection(point);
+                                    setSelectionStart({row: -1, col: 0});
+                                    setSelectionEnd({row: -1, col: columns.length - 1});
+                                }
+                            }}
+                            onMouseEnter={() => {
+                                if (isDragging) {
+                                    setSelectionEnd({row: -1, col: columns.length - 1});
+                                }
+                            }}
+                            onClick={(e) => handleRowNumberClick(-1, e)}
+                        >
+                            Итого
+                        </td>
                         {columns.map((col, idx) => (
                             <td
                                 key={idx}
@@ -318,8 +420,19 @@ export function ReusableTable({
                     {currentData.map((row, rowIdx) => (
                         <tr
                             key={rowIdx}
-                            className="hover:bg-gray-50 border-b border-gray-100 cursor-pointer"
+                            className="hover:bg-gray-50 border-b border-gray-100 cursor-pointer select-none"
+                            onDoubleClick={(e) => handleRowDoubleClick(rowIdx, e)}
                         >
+                            <td 
+                                className={`px-3 py-2 whitespace-nowrap bg-gray-50 border-r border-gray-200 cursor-pointer select-none ${
+                                    isSelected(rowIdx, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''
+                                }`}
+                                onMouseDown={(e) => handleRowNumberMouseDown(rowIdx, e)}
+                                onMouseEnter={() => handleRowNumberMouseEnter(rowIdx)}
+                                onClick={(e) => handleRowNumberClick(rowIdx, e)}
+                            >
+                                {startIndex + rowIdx + 1}
+                            </td>
                             {columns.map((col, colIdx) => (
                                 <td
                                     key={colIdx}
