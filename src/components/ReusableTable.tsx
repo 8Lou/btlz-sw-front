@@ -47,6 +47,7 @@ export function ReusableTable({
     const [initialSelection, setInitialSelection] = useState<{ row: number; col: number } | null>(null);
     const [selectedColumns] = useState<Set<string>>(new Set());
     const [hiddenColumns, setHiddenColumns] = useState<Set<string>>(new Set());
+    const [hiddenRows, setHiddenRows] = useState<Set<number>>(new Set());
 
     const itemsPerPage = 31;
 
@@ -60,7 +61,7 @@ export function ReusableTable({
             (!toDate || rowDate <= toDate);
 
         return matchesProduct && matchesDate;
-    });
+    }).filter((_, idx) => !hiddenRows.has(idx));
 
     const handleSort = (key: string) => {
         let direction: SortDirection = 'asc';
@@ -331,6 +332,18 @@ export function ReusableTable({
         });
     };
 
+    const toggleRowVisibility = (rowIdx: number) => {
+        setHiddenRows(prev => {
+            const newHidden = new Set(prev);
+            if (newHidden.has(rowIdx)) {
+                newHidden.delete(rowIdx);
+            } else {
+                newHidden.add(rowIdx);
+            }
+            return newHidden;
+        });
+    };
+
     return (
         <>
             <div className="rounded-lg shadow-3xl bg-white">
@@ -494,7 +507,22 @@ export function ReusableTable({
                                 onMouseEnter={() => handleRowNumberMouseEnter(rowIdx)}
                                 onClick={(e) => handleRowNumberClick(rowIdx, e)}
                             >
-                                {startIndex + rowIdx + 1}
+                                <div className="flex items-center gap-2">
+                                    <span>{startIndex + rowIdx + 1}</span>
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            toggleRowVisibility(startIndex + rowIdx);
+                                        }}
+                                        className={`cursor-pointer w-6 h-6 flex items-center justify-center rounded-lg text-sm font-medium transition-colors ${
+                                            hiddenRows.has(startIndex + rowIdx)
+                                                ? 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                                                : 'bg-blue-100 text-blue-600 hover:bg-blue-200'
+                                        }`}
+                                    >
+                                        {hiddenRows.has(startIndex + rowIdx) ? '+' : '-'}
+                                    </button>
+                                </div>
                             </td>
                             {visibleColumns.map((col, colIdx) => (
                                 <td
