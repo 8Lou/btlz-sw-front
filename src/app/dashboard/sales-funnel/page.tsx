@@ -15,6 +15,15 @@ export default function ChecklistTable() {
     const [dateRange, setDateRange] = useState({ from: '', to: '' });
     const { isAuth, isLoading } = useAuthRedirect();
 
+    // TODO вынести конфиг
+    const toggleColumnsConfig = [
+        {
+            column: 'date',
+            label: 'Дата',
+            hideColumns: ['date', 'open_card_count', 'open_card_dynamic']
+        },
+    ];
+
     if (isLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
@@ -46,7 +55,15 @@ export default function ChecklistTable() {
                     />
                 </div>
             </div>
-            <ReusableTable data={data} columns={columns} currentPage={currentPage} setCurrentPage={setCurrentPage} selectedProduct={selectedProduct} dateRange={dateRange}/>
+            <ReusableTable 
+                data={data} 
+                columns={columns} 
+                currentPage={currentPage} 
+                setCurrentPage={setCurrentPage} 
+                selectedProduct={selectedProduct} 
+                dateRange={dateRange}
+                toggleColumns={toggleColumnsConfig}
+            />
         </div>
     );
 }

@@ -19,6 +19,11 @@ interface ReusableTableProps {
     setCurrentPage: (page: (prev: number) => number) => void;
     selectedProduct?: string;
     dateRange?: { from: string; to: string };
+    toggleColumns?: { 
+        column: string; 
+        label: string;
+        hideColumns?: string[];
+    }[];
 }
 
 export function ReusableTable({
@@ -27,7 +32,8 @@ export function ReusableTable({
                                   currentPage,
                                   setCurrentPage,
                                   selectedProduct = 'all',
-                                  dateRange = {from: '', to: ''}
+                                  dateRange = {from: '', to: ''},
+                                  toggleColumns = []
                               }: ReusableTableProps) {
     const [tableData] = useState<RowData[]>(data);
     const [hoveredCol, setHoveredCol] = useState<number | null>(null);
@@ -41,6 +47,7 @@ export function ReusableTable({
     });
     const [initialSelection, setInitialSelection] = useState<{ row: number; col: number } | null>(null);
     const [selectedColumns] = useState<Set<string>>(new Set());
+    const [hiddenColumns, setHiddenColumns] = useState<Set<string>>(new Set());
 
     const itemsPerPage = 31;
 
@@ -171,7 +178,6 @@ export function ReusableTable({
         const colStart = Math.min(selectionStart.col, selectionEnd.col);
         const colEnd = Math.max(selectionStart.col, selectionEnd.col);
 
-        // Специальная обработка для колонки с номерами
         if (colIdx === -1) {
             return rowIdx >= rowStart && rowIdx <= rowEnd;
         }
@@ -308,11 +314,53 @@ export function ReusableTable({
         };
     }, [selectionStart, selectionEnd, currentData, columns, totals]);
 
+    const visibleColumns = columns.filter(col => !hiddenColumns.has(col));
+
+    const toggleColumnVisibility = (column: string, hideColumns?: string[]) => {
+        setHiddenColumns(prev => {
+            const newHidden = new Set(prev);
+            const columnsToToggle = hideColumns ? [...new Set([...hideColumns, column])] : [column];
+            const allHidden = columnsToToggle.every(col => newHidden.has(col));
+            
+            if (allHidden) {
+                columnsToToggle.forEach(col => newHidden.delete(col));
+            } else {
+                columnsToToggle.forEach(col => newHidden.add(col));
+            }
+            
+            return newHidden;
+        });
+    };
+
     return (
         <>
             <div className="rounded-lg shadow-3xl bg-white">
                 <table className="min-w-[1500px] w-full text-sm text-left shadow select-none">
                     <thead className="text-gray-800 bg-white sticky top-0 z-40">
+                    {toggleColumns.length > 0 && (
+                        <tr className="select-none shadow-[inset_0_-1px_0_#d1d5db]">
+                            <th className="px-3 py-2 whitespace-nowrap bg-gray-50 border-r border-gray-200"></th>
+                            {columns.map((col, idx) => {
+                                const toggleConfig = toggleColumns.find(tc => tc.column === col);
+                                return (
+                                    <th key={idx} className="px-3 py-2 whitespace-nowrap">
+                                        {toggleConfig && (
+                                            <button
+                                                onClick={() => toggleColumnVisibility(col, toggleConfig.hideColumns)}
+                                                className={`cursor-pointer w-full px-2 py-1 rounded-lg text-sm font-medium transition-colors ${
+                                                    (toggleConfig.hideColumns ? [...toggleConfig.hideColumns, col] : [col]).every(c => hiddenColumns.has(c))
+                                                        ? 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                                                        : 'bg-blue-100 text-blue-600 hover:bg-blue-200'
+                                                }`}
+                                            >
+                                                {(toggleConfig.hideColumns ? [...toggleConfig.hideColumns, col] : [col]).every(c => hiddenColumns.has(c)) ? '+' : '-'}
+                                            </button>
+                                        )}
+                                    </th>
+                                );
+                            })}
+                        </tr>
+                    )}
                     <tr className="select-none shadow-[inset_0_-1px_0_#d1d5db]">
                         <th 
                             className={`relative px-3 py-2 whitespace-nowrap bg-gray-50 border-r border-gray-200 cursor-pointer select-none ${
@@ -325,19 +373,19 @@ export function ReusableTable({
                                     const point = {row: -2, col: -1};
                                     setInitialSelection(point);
                                     setSelectionStart({row: -2, col: 0});
-                                    setSelectionEnd({row: -2, col: columns.length - 1});
+                                    setSelectionEnd({row: -2, col: visibleColumns.length - 1});
                                 }
                             }}
                             onMouseEnter={() => {
                                 if (isDragging) {
-                                    setSelectionEnd({row: -2, col: columns.length - 1});
+                                    setSelectionEnd({row: -2, col: visibleColumns.length - 1});
                                 }
                             }}
                             onClick={(e) => handleRowNumberClick(-2, e)}
                         >
                             №
                         </th>
-                        {columns.map((col, idx) => (
+                        {visibleColumns.map((col, idx) => (
                             <th
                                 key={idx}
                                 onMouseEnter={() => handleColumnMouseEnter(idx)}
@@ -391,19 +439,19 @@ export function ReusableTable({
                                     const point = {row: -1, col: -1};
                                     setInitialSelection(point);
                                     setSelectionStart({row: -1, col: 0});
-                                    setSelectionEnd({row: -1, col: columns.length - 1});
+                                    setSelectionEnd({row: -1, col: visibleColumns.length - 1});
                                 }
                             }}
                             onMouseEnter={() => {
                                 if (isDragging) {
-                                    setSelectionEnd({row: -1, col: columns.length - 1});
+                                    setSelectionEnd({row: -1, col: visibleColumns.length - 1});
                                 }
                             }}
                             onClick={(e) => handleRowNumberClick(-1, e)}
                         >
                             Итого
                         </td>
-                        {columns.map((col, idx) => (
+                        {visibleColumns.map((col, idx) => (
                             <td
                                 key={idx}
                                 className={`px-3 py-2 whitespace-nowrap cursor-pointer ${
@@ -449,7 +497,7 @@ export function ReusableTable({
                             >
                                 {startIndex + rowIdx + 1}
                             </td>
-                            {columns.map((col, colIdx) => (
+                            {visibleColumns.map((col, colIdx) => (
                                 <td
                                     key={colIdx}
                                     onMouseDown={(e) => {
@@ -469,7 +517,7 @@ export function ReusableTable({
                                     className={`select-none px-3 py-2 whitespace-nowrap ${
                                         isSelected(rowIdx, colIdx)
                                             ? 'ring-blue-500 bg-blue-100 text-blue-700'
-                                            : getCellColor(columns[colIdx], row[columns[colIdx]])
+                                            : getCellColor(visibleColumns[colIdx], row[visibleColumns[colIdx]])
                                     }`}
                                 >
                                     {typeof row[col] === 'number'
