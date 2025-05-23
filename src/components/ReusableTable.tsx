@@ -21,7 +21,6 @@ interface ReusableTableProps {
     dateRange?: { from: string; to: string };
     toggleColumns?: { 
         column: string; 
-        label: string;
         hideColumns?: string[];
     }[];
 }

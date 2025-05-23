@@ -18,9 +18,8 @@ export default function ChecklistTable() {
     // TODO вынести конфиг
     const toggleColumnsConfig = [
         {
-            column: 'date',
-            label: 'Дата',
-            hideColumns: ['date', 'open_card_count', 'open_card_dynamic']
+            column: 'open_card_count',
+            hideColumns: ['open_card_count', 'open_card_dynamic', 'organic_percent', 'avg_position']
         },
     ];
 
