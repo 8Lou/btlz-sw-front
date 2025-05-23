@@ -351,7 +351,7 @@ export function ReusableTable({
                     <thead className="text-gray-800 bg-white sticky top-0 z-40">
                     {toggleColumns.length > 0 && (
                         <tr className="select-none shadow-[inset_0_-1px_0_#d1d5db]">
-                            <th className="px-3 py-2 whitespace-nowrap bg-gray-50 border-r border-gray-200"></th>
+                            <th className="px-3 py-2 whitespace-nowrap bg-gray-50 "></th>
                             {columns.map((col, idx) => {
                                 const toggleConfig = toggleColumns.find(tc => tc.column === col);
                                 return (
@@ -375,7 +375,7 @@ export function ReusableTable({
                     )}
                     <tr className="select-none shadow-[inset_0_-1px_0_#d1d5db]">
                         <th 
-                            className={`relative px-3 py-2 whitespace-nowrap bg-gray-50 border-r border-gray-200 cursor-pointer select-none ${
+                            className={`relative px-3 py-2 whitespace-nowrap bg-gray-50 cursor-pointer select-none ${
                                 isSelected(-2, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''
                             }`}
                             onMouseDown={(e) => {
@@ -441,7 +441,7 @@ export function ReusableTable({
                     </tr>
                     <tr className="select-none font-semibold shadow-[inset_0_-1px_0_#d1d5db]">
                         <td 
-                            className={`px-3 py-2 whitespace-nowrap bg-gray-50 border-r border-gray-200 cursor-pointer select-none ${
+                            className={`px-3 py-2 whitespace-nowrap bg-gray-50  cursor-pointer select-none ${
                                 isSelected(-1, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''
                             }`}
                             onMouseDown={(e) => {
@@ -500,7 +500,7 @@ export function ReusableTable({
                             onDoubleClick={(e) => handleRowDoubleClick(rowIdx, e)}
                         >
                             <td 
-                                className={`px-3 py-2 whitespace-nowrap bg-gray-50 border-r border-gray-200 cursor-pointer select-none ${
+                                className={`px-3 py-2 whitespace-nowrap bg-gray-50  cursor-pointer select-none ${
                                     isSelected(rowIdx, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''
                                 }`}
                                 onMouseDown={(e) => handleRowNumberMouseDown(rowIdx, e)}
@@ -508,7 +508,7 @@ export function ReusableTable({
                                 onClick={(e) => handleRowNumberClick(rowIdx, e)}
                             >
                                 <div className="flex items-center gap-2">
-                                    <span>{startIndex + rowIdx + 1}</span>
+                                    <span className="w-5">{startIndex + rowIdx + 1}</span>
                                     <button
                                         onClick={(e) => {
                                             e.stopPropagation();
