@@ -25,7 +25,6 @@ export default function Header() {
     const { isAuth, logout, user } = useAuth();
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
-    const name = 'Иван Смирнов';
 
     const handleLogout = () => {
         logout();
@@ -67,14 +66,14 @@ export default function Header() {
                                 className="flex items-center gap-2 hover:opacity-80 transition"
                             >
                                 <div className="cursor-pointer w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
-                                    {getInitials(name)}
+                                    {getInitials(user?.name || 'User')}
                                 </div>
                             </button>
                             {isDropdownOpen && (
                                 <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 z-50">
                                     <div className="px-4 py-2">
-                                        <p className="text-sm font-medium text-gray-900">{name}</p>
-                                        <p className="text-xs text-gray-500">example@email.com</p>
+                                        <p className="text-sm font-medium text-gray-900">{user?.name}</p>
+                                        <p className="text-xs text-gray-500">{user?.email}</p>
                                     </div>
                                     <Button
                                         variant="ghost"
