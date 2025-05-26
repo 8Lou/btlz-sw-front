@@ -19,7 +19,7 @@ const Button = ({ variant = 'primary', size = 'md', children, className = '', on
             variantClass = 'bg-blue-500 text-white hover:bg-blue-600';
             break;
         case 'outline':
-            variantClass = 'border border-gray-300 text-gray-700 hover:bg-gray-50';
+            variantClass = 'border border-blue-300 text-blue-700 hover:bg-blue-50';
             break;
         case 'ghost':
             variantClass = 'w-full text-left text-sm hover:bg-gray-100 rounded-lg';
