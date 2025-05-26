@@ -32,14 +32,24 @@ const TOKEN_TYPE_OPTIONS = {
     'Wildberries': ['API Key'],
 };
 
+const ROLE_OPTIONS = ['Администратор', 'Менеджер', 'Наблюдатель'];
+
 export default function SettingsPage() {
     const [isEditing, setIsEditing] = useState(false);
     const [spaceName, setSpaceName] = useState('Моё пространство');
     const [spacePhoto, setSpacePhoto] = useState('');
     const [isAddTokenModalOpen, setIsAddTokenModalOpen] = useState(false);
+    const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false);
+    const [isDeleteTokenModalOpen, setIsDeleteTokenModalOpen] = useState(false);
+    const [isDeleteUserModalOpen, setIsDeleteUserModalOpen] = useState(false);
     const [selectedMarketplace, setSelectedMarketplace] = useState('');
     const [selectedTokenType, setSelectedTokenType] = useState('');
     const [tokenValue, setTokenValue] = useState('');
+    const [newUserName, setNewUserName] = useState('');
+    const [newUserEmail, setNewUserEmail] = useState('');
+    const [newUserRole, setNewUserRole] = useState('');
+    const [tokenToDelete, setTokenToDelete] = useState<number | null>(null);
+    const [userToDelete, setUserToDelete] = useState<number | null>(null);
 
     const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -69,6 +79,53 @@ export default function SettingsPage() {
         setSelectedMarketplace('');
         setSelectedTokenType('');
         setTokenValue('');
+    };
+
+    const handleAddUser = () => {
+        const newUser = {
+            id: mockUsers.length + 1,
+            name: newUserName,
+            email: newUserEmail,
+            role: newUserRole.toLowerCase().replace(' ', '_'),
+            status: 'active'
+        };
+        mockUsers.push(newUser);
+        setIsAddUserModalOpen(false);
+        setNewUserName('');
+        setNewUserEmail('');
+        setNewUserRole('');
+    };
+
+    const handleDeleteToken = (tokenId: number) => {
+        setTokenToDelete(tokenId);
+        setIsDeleteTokenModalOpen(true);
+    };
+
+    const confirmDeleteToken = () => {
+        if (tokenToDelete) {
+            const index = mockTokens.findIndex(token => token.id === tokenToDelete);
+            if (index !== -1) {
+                mockTokens.splice(index, 1);
+            }
+        }
+        setIsDeleteTokenModalOpen(false);
+        setTokenToDelete(null);
+    };
+
+    const handleDeleteUser = (userId: number) => {
+        setUserToDelete(userId);
+        setIsDeleteUserModalOpen(true);
+    };
+
+    const confirmDeleteUser = () => {
+        if (userToDelete) {
+            const index = mockUsers.findIndex(user => user.id === userToDelete);
+            if (index !== -1) {
+                mockUsers.splice(index, 1);
+            }
+        }
+        setIsDeleteUserModalOpen(false);
+        setUserToDelete(null);
     };
 
     return (
@@ -198,7 +255,12 @@ export default function SettingsPage() {
                                         <Button variant="ghost" size="sm" className="max-w-10 text-gray-500 hover:text-gray-700">
                                             <Edit2 className="w-4 h-4"/>
                                         </Button>
-                                        <Button variant="ghost" size="sm" className="max-w-10 text-red-500 hover:text-red-700">
+                                        <Button 
+                                            variant="ghost" 
+                                            size="sm" 
+                                            className="max-w-10 text-red-500 hover:text-red-700"
+                                            onClick={() => handleDeleteToken(token.id)}
+                                        >
                                             <Trash2 className="w-4 h-4"/>
                                         </Button>
                                     </td>
@@ -213,7 +275,11 @@ export default function SettingsPage() {
                 <div className="bg-white rounded-lg shadow-sm p-6">
                     <div className="flex justify-between items-center mb-6">
                         <h2 className="text-lg font-medium text-gray-900">Пользователи</h2>
-                        <Button variant="outline" size="sm">
+                        <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => setIsAddUserModalOpen(true)}
+                        >
                             <UserPlus className="w-4 h-4 mr-2"/>
                             Добавить пользователя
                         </Button>
@@ -266,7 +332,12 @@ export default function SettingsPage() {
                                         <Button variant="ghost" size="sm" className="max-w-10 text-gray-500 hover:text-gray-700">
                                             <Edit2 className="w-4 h-4"/>
                                         </Button>
-                                        <Button variant="ghost" size="sm" className="max-w-10 text-red-500 hover:text-red-700">
+                                        <Button 
+                                            variant="ghost" 
+                                            size="sm" 
+                                            className="max-w-10 text-red-500 hover:text-red-700"
+                                            onClick={() => handleDeleteUser(user.id)}
+                                        >
                                             <Trash2 className="w-4 h-4"/>
                                         </Button>
                                     </td>
@@ -324,6 +395,103 @@ export default function SettingsPage() {
                             disabled={!selectedMarketplace || !selectedTokenType || !tokenValue}
                         >
                             Добавить
+                        </Button>
+                    </div>
+                </div>
+            </Modal>
+
+            <Modal
+                isOpen={isAddUserModalOpen}
+                onClose={() => setIsAddUserModalOpen(false)}
+                title="Добавить пользователя"
+            >
+                <div className="space-y-4">
+                    <Input
+                        value={newUserName}
+                        onChange={(e) => setNewUserName(e.target.value)}
+                        label="Имя пользователя"
+                        placeholder="Введите имя пользователя"
+                    />
+                    <Input
+                        value={newUserEmail}
+                        onChange={(e) => setNewUserEmail(e.target.value)}
+                        label="Email"
+                        placeholder="Введите email пользователя"
+                        type="email"
+                    />
+                    <Select
+                        value={newUserRole}
+                        onChange={setNewUserRole}
+                        options={ROLE_OPTIONS}
+                        placeholder="Выберите роль"
+                    />
+                    <div className="flex justify-end gap-2 mt-6">
+                        <Button
+                            variant="outline"
+                            onClick={() => setIsAddUserModalOpen(false)}
+                        >
+                            Отмена
+                        </Button>
+                        <Button
+                            variant="primary"
+                            onClick={handleAddUser}
+                            disabled={!newUserName || !newUserEmail || !newUserRole}
+                        >
+                            Добавить
+                        </Button>
+                    </div>
+                </div>
+            </Modal>
+
+            <Modal
+                isOpen={isDeleteTokenModalOpen}
+                onClose={() => setIsDeleteTokenModalOpen(false)}
+                title="Удалить токен"
+            >
+                <div className="space-y-4">
+                    <p className="text-gray-600">
+                        Вы уверены, что хотите удалить этот токен? Это действие нельзя отменить.
+                    </p>
+                    <div className="flex justify-end gap-2 mt-6">
+                        <Button
+                            variant="outline"
+                            onClick={() => setIsDeleteTokenModalOpen(false)}
+                        >
+                            Отмена
+                        </Button>
+                        <Button
+                            variant="primary"
+                            onClick={confirmDeleteToken}
+                            className="bg-red-500 hover:bg-red-600"
+                        >
+                            Удалить
+                        </Button>
+                    </div>
+                </div>
+            </Modal>
+
+            <Modal
+                isOpen={isDeleteUserModalOpen}
+                onClose={() => setIsDeleteUserModalOpen(false)}
+                title="Удалить пользователя"
+            >
+                <div className="space-y-4">
+                    <p className="text-gray-600">
+                        Вы уверены, что хотите удалить этого пользователя? Это действие нельзя отменить.
+                    </p>
+                    <div className="flex justify-end gap-2 mt-6">
+                        <Button
+                            variant="outline"
+                            onClick={() => setIsDeleteUserModalOpen(false)}
+                        >
+                            Отмена
+                        </Button>
+                        <Button
+                            variant="primary"
+                            onClick={confirmDeleteUser}
+                            className="bg-red-500 hover:bg-red-600"
+                        >
+                            Удалить
                         </Button>
                     </div>
                 </div>
