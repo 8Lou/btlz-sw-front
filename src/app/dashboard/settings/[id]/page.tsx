@@ -256,9 +256,9 @@ export default function SettingsPage() {
                                             <Edit2 className="w-4 h-4"/>
                                         </Button>
                                         <Button 
-                                            variant="ghost-danger" 
+                                            variant="ghost" 
                                             size="sm" 
-                                            className="max-w-8"
+                                            className="max-w-10 text-red-500 hover:text-red-700"
                                             onClick={() => handleDeleteToken(token.id)}
                                         >
                                             <Trash2 className="w-4 h-4"/>
@@ -333,9 +333,9 @@ export default function SettingsPage() {
                                             <Edit2 className="w-4 h-4"/>
                                         </Button>
                                         <Button 
-                                            variant="ghost-danger" 
+                                            variant="ghost" 
                                             size="sm" 
-                                            className="max-w-8"
+                                            className="max-w-10 text-red-500 hover:text-red-700"
                                             onClick={() => handleDeleteUser(user.id)}
                                         >
                                             <Trash2 className="w-4 h-4"/>
@@ -460,8 +460,9 @@ export default function SettingsPage() {
                             Отмена
                         </Button>
                         <Button
-                            variant="ghost-danger"
+                            variant="primary"
                             onClick={confirmDeleteToken}
+                            className="bg-red-500 hover:bg-red-600"
                         >
                             Удалить
                         </Button>
@@ -486,8 +487,9 @@ export default function SettingsPage() {
                             Отмена
                         </Button>
                         <Button
-                            variant="ghost-danger"
+                            variant="primary"
                             onClick={confirmDeleteUser}
+                            className="bg-red-500 hover:bg-red-600"
                         >
                             Удалить
                         </Button>

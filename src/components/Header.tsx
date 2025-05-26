@@ -61,14 +61,16 @@ export default function Header() {
                             Панель управления
                         </Link>
                     </nav>
-                    <Select
-                        value={selectedSpace}
-                        onChange={(val) => setSelectedSpace(val)}
-                        options={["Пространрство 1", "Пространрство 2", "Пространрство 3"]}
-                        placeholder="Пространрство 1"
-                    />
-                    <div className="cursor-pointer flex items-center w-[100px] justify-between text-gray-400 hover:text-blue-500 transition">
-                        <Bell />
+                    <div className="cursor-pointer flex items-center w-1/4 justify-between text-gray-400 transition">
+                        <Select
+                            value={selectedSpace}
+                            onChange={(val) => setSelectedSpace(val)}
+                            options={["Пространрство 1", "Пространрство 2", "Пространрство 3"]}
+                            placeholder="Пространрство 1"
+                        />
+                        <div className="hover:text-blue-500">
+                            <Bell />
+                        </div>
                         {isAuth ? (
                             <div className="relative" ref={dropdownRef}>
                                 <button
