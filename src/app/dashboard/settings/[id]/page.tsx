@@ -1,28 +1,29 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, {useState} from 'react';
 import Image from 'next/image';
-import { Edit2, Trash2, UserPlus } from 'lucide-react';
+import {Edit2, Trash2, UserPlus} from 'lucide-react';
 import Button from '@/shared/ui/button/Button';
 import Input from '@/shared/ui/input/Input';
+import SpaceImagePlaceholder from "@/shared/ui/space-card/SpaceImagePlaceholder";
 
 // Моковые данные для токенов
 const mockTokens = [
-    { id: 1, name: 'Ozon', token: 'ozon-token-123456789', status: 'active' },
-    { id: 2, name: 'Wildberries', token: 'wb-token-987654321', status: 'inactive' },
+    {id: 1, name: 'Ozon', token: 'ozon-token-123456789', status: 'active'},
+    {id: 2, name: 'Wildberries', token: 'wb-token-987654321', status: 'inactive'},
 ];
 
 // Моковые данные для пользователей
 const mockUsers = [
-    { id: 1, name: 'Иван Иванов', email: 'ivan@example.com', role: 'admin', status: 'active' },
-    { id: 2, name: 'Петр Петров', email: 'petr@example.com', role: 'manager', status: 'active' },
-    { id: 3, name: 'Анна Сидорова', email: 'anna@example.com', role: 'viewer', status: 'inactive' },
+    {id: 1, name: 'Иван Иванов', email: 'ivan@example.com', role: 'admin', status: 'active'},
+    {id: 2, name: 'Петр Петров', email: 'petr@example.com', role: 'manager', status: 'active'},
+    {id: 3, name: 'Анна Сидорова', email: 'anna@example.com', role: 'viewer', status: 'inactive'},
 ];
 
 export default function SettingsPage() {
     const [isEditing, setIsEditing] = useState(false);
     const [spaceName, setSpaceName] = useState('Моё пространство');
-    const [spacePhoto, setSpacePhoto] = useState('/default-space.jpg');
+    const [spacePhoto, setSpacePhoto] = useState('');
 
     const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -50,12 +51,15 @@ export default function SettingsPage() {
                 <div className="bg-white rounded-lg shadow-sm p-6 mb-8">
                     <div className="flex items-center gap-8">
                         <div className="relative w-32 h-32">
-                            <Image
-                                src={spacePhoto}
-                                alt={spaceName}
-                                fill
-                                className="object-cover rounded-lg"
-                            />
+                            {spacePhoto.length > 0 ?
+                                <Image
+                                    src={spacePhoto}
+                                    alt={spaceName}
+                                    fill
+                                    className="object-cover rounded-lg"
+                                />
+                                :
+                                <SpaceImagePlaceholder/>}
                             <input
                                 type="file"
                                 accept="image/*"
@@ -67,7 +71,7 @@ export default function SettingsPage() {
                                 htmlFor="photo-upload"
                                 className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 hover:opacity-100 transition-opacity rounded-lg cursor-pointer"
                             >
-                                <Edit2 className="w-6 h-6 text-white" />
+                                <Edit2 className="w-6 h-6 text-white"/>
                             </label>
                         </div>
                         <div className="flex-1">
@@ -101,7 +105,7 @@ export default function SettingsPage() {
                                         variant="ghost"
                                         className="flex justify-between max-w-[200px]  text-gray-500 hover:text-gray-700"
                                     >
-                                        <Edit2 className="w-4 h-4 mr-2" />
+                                        <Edit2 className="w-4 h-4 mr-2"/>
                                         Изменить название
                                     </Button>
                                 </div>
@@ -146,20 +150,21 @@ export default function SettingsPage() {
                                         {token.token}
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap">
-                                            <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                                                token.status === 'active'
-                                                    ? 'bg-green-100 text-green-800'
-                                                    : 'bg-red-100 text-red-800'
-                                            }`}>
+                                            <span
+                                                className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                                                    token.status === 'active'
+                                                        ? 'bg-green-100 text-green-800'
+                                                        : 'bg-red-100 text-red-800'
+                                                }`}>
                                                 {token.status === 'active' ? 'Активен' : 'Неактивен'}
                                             </span>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                        <Button variant="ghost" size="sm" className="text-gray-500 hover:text-gray-700">
-                                            <Edit2 className="w-4 h-4" />
+                                    <td className="flex justify-end px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <Button variant="ghost" size="sm" className="max-w-10 text-gray-500 hover:text-gray-700">
+                                            <Edit2 className="w-4 h-4"/>
                                         </Button>
-                                        <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-700">
-                                            <Trash2 className="w-4 h-4" />
+                                        <Button variant="ghost" size="sm" className="max-w-10 text-red-500 hover:text-red-700">
+                                            <Trash2 className="w-4 h-4"/>
                                         </Button>
                                     </td>
                                 </tr>
@@ -174,7 +179,7 @@ export default function SettingsPage() {
                     <div className="flex justify-between items-center mb-6">
                         <h2 className="text-lg font-medium text-gray-900">Пользователи</h2>
                         <Button variant="outline" size="sm">
-                            <UserPlus className="w-4 h-4 mr-2" />
+                            <UserPlus className="w-4 h-4 mr-2"/>
                             Добавить пользователя
                         </Button>
                     </div>
@@ -213,20 +218,21 @@ export default function SettingsPage() {
                                             user.role === 'manager' ? 'Менеджер' : 'Наблюдатель'}
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap">
-                                            <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                                                user.status === 'active'
-                                                    ? 'bg-green-100 text-green-800'
-                                                    : 'bg-red-100 text-red-800'
-                                            }`}>
+                                            <span
+                                                className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                                                    user.status === 'active'
+                                                        ? 'bg-green-100 text-green-800'
+                                                        : 'bg-red-100 text-red-800'
+                                                }`}>
                                                 {user.status === 'active' ? 'Активен' : 'Неактивен'}
                                             </span>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                        <Button variant="ghost" size="sm" className="text-gray-500 hover:text-gray-700">
-                                            <Edit2 className="w-4 h-4" />
+                                    <td className="flex justify-end px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                        <Button variant="ghost" size="sm" className="max-w-10 text-gray-500 hover:text-gray-700">
+                                            <Edit2 className="w-4 h-4"/>
                                         </Button>
-                                        <Button variant="ghost" size="sm" className="text-red-500 hover:text-red-700">
-                                            <Trash2 className="w-4 h-4" />
+                                        <Button variant="ghost" size="sm" className="max-w-10 text-red-500 hover:text-red-700">
+                                            <Trash2 className="w-4 h-4"/>
                                         </Button>
                                     </td>
                                 </tr>
