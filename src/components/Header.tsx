@@ -6,7 +6,7 @@ import Sidebar from '@/components/Sidebar';
 import { useRouteVisibility } from '@/hooks/useRouteVisibility';
 import { routes } from '@/routes/routes';
 import {useAuth} from "@/contexts/AuthContext";
-import { LogOut } from 'lucide-react';
+import { LogOut, Bell } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import Button from "@/shared/ui/button/Button";
 import {Select} from "@/shared/ui/select/Select";
@@ -49,7 +49,7 @@ export default function Header() {
         <>
             {showSidebar && <Sidebar />}
             <header className="fixed z-30 top-0 w-full bg-white shadow-md">
-                <div className="max-w-[1000px] mx-auto px-4 py-4 flex justify-between items-center">
+                <div className="max-w-[1200px] mx-auto px-4 py-4 flex justify-between items-center">
                     <Link href={routes.HOME} className="text-xl font-semibold text-gray-800">
                         10X
                     </Link>
@@ -67,37 +67,40 @@ export default function Header() {
                         options={["Пространрство 1", "Пространрство 2", "Пространрство 3"]}
                         placeholder="Пространрство 1"
                     />
-                    {isAuth ? (
-                        <div className="relative" ref={dropdownRef}>
-                            <button 
-                                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                                className="flex items-center gap-2 hover:opacity-80 transition"
-                            >
-                                <div className="cursor-pointer w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
-                                    {getInitials(user?.name || 'User')}
-                                </div>
-                            </button>
-                            {isDropdownOpen && (
-                                <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 z-50">
-                                    <div className="px-4 py-2">
-                                        <p className="text-sm font-medium text-gray-900">{user?.name}</p>
-                                        <p className="text-xs text-gray-500">{user?.email}</p>
+                    <div className="cursor-pointer flex items-center w-[100px] justify-between text-gray-400 hover:text-blue-500 transition">
+                        <Bell />
+                        {isAuth ? (
+                            <div className="relative" ref={dropdownRef}>
+                                <button
+                                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                                    className="flex items-center gap-2 hover:opacity-80 transition"
+                                >
+                                    <div className="cursor-pointer w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
+                                        {getInitials(user?.name || 'User')}
                                     </div>
-                                    <Button
-                                        variant="ghost"
-                                        onClick={handleLogout}
-                                    >
-                                        <LogOut size={16} />
-                                        Выйти
-                                    </Button>
-                                </div>
-                            )}
-                        </div>
-                    ) : (
-                        <Link href={routes.LOGIN} className="text-gray-600 hover:text-blue-500 transition">
-                            Войти
-                        </Link>
-                    )}
+                                </button>
+                                {isDropdownOpen && (
+                                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 z-50">
+                                        <div className="px-4 py-2">
+                                            <p className="text-sm font-medium text-gray-900">{user?.name}</p>
+                                            <p className="text-xs text-gray-500">{user?.email}</p>
+                                        </div>
+                                        <Button
+                                            variant="ghost"
+                                            onClick={handleLogout}
+                                        >
+                                            <LogOut size={16} />
+                                            Выйти
+                                        </Button>
+                                    </div>
+                                )}
+                            </div>
+                        ) : (
+                            <Link href={routes.LOGIN} className="text-gray-600 hover:text-blue-500 transition">
+                                Войти
+                            </Link>
+                        )}
+                    </div>
                 </div>
             </header>
         </>
