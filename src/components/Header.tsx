@@ -1,13 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import {useRouter} from 'next/navigation';
 import Sidebar from '@/components/Sidebar';
-import { useRouteVisibility } from '@/hooks/useRouteVisibility';
-import { routes } from '@/routes/routes';
+import {useRouteVisibility} from '@/hooks/useRouteVisibility';
+import {routes} from '@/routes/routes';
 import {useAuth} from "@/contexts/AuthContext";
-import { LogOut, Bell } from 'lucide-react';
-import { useState, useRef, useEffect } from 'react';
+import {LogOut, Bell} from 'lucide-react';
+import {useState, useRef, useEffect} from 'react';
 import Button from "@/shared/ui/button/Button";
 import {Select} from "@/shared/ui/select/Select";
 
@@ -23,7 +23,7 @@ const getInitials = (name: string) => {
 export default function Header() {
     const router = useRouter();
     const showSidebar = useRouteVisibility(['/dashboard/settings', routes.SALES_FUNNEL, routes.UNIT]);
-    const { isAuth, logout, user } = useAuth();
+    const {isAuth, logout, user} = useAuth();
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [selectedSpace, setSelectedSpace] = useState<string>('Пространство 1');
     const dropdownRef = useRef<HTMLDivElement>(null);
@@ -47,7 +47,7 @@ export default function Header() {
 
     return (
         <>
-            {showSidebar && <Sidebar />}
+            {showSidebar && <Sidebar/>}
             <header className="fixed z-30 top-0 w-full bg-white shadow-md">
                 <div className="max-w-[1200px] mx-auto px-4 py-4 flex justify-between items-center">
                     <Link href={routes.HOME} className="text-xl font-semibold text-gray-800">
@@ -62,41 +62,46 @@ export default function Header() {
                         </Link>
                     </nav>
                     <div className="cursor-pointer flex items-center w-1/4 justify-between text-gray-400 transition">
-                        <Select
-                            value={selectedSpace}
-                            onChange={(val) => setSelectedSpace(val)}
-                            options={["Пространрство 1", "Пространрство 2", "Пространрство 3"]}
-                            placeholder="Пространрство 1"
-                        />
-                        <div className="hover:text-blue-500">
-                            <Bell />
-                        </div>
                         {isAuth ? (
-                            <div className="relative" ref={dropdownRef}>
-                                <button
-                                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                                    className="flex items-center gap-2 hover:opacity-80 transition"
-                                >
-                                    <div className="cursor-pointer w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
-                                        {getInitials(user?.name || 'User')}
+                            <>
+                                {showSidebar &&
+                                    <Select
+                                        value={selectedSpace}
+                                        onChange={(val) => setSelectedSpace(val)}
+                                        options={["Пространрство 1", "Пространрство 2", "Пространрство 3"]}
+                                        placeholder="Пространрство 1"
+                                    />}
+                                <div className="relative flex items-center gap-5" ref={dropdownRef}>
+                                    <div className="hover:text-blue-500">
+                                        <Bell/>
                                     </div>
-                                </button>
-                                {isDropdownOpen && (
-                                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg p-2 z-50">
-                                        <div className="px-4 py-2">
-                                            <p className="text-sm font-medium text-gray-900">{user?.name}</p>
-                                            <p className="text-xs text-gray-500">{user?.email}</p>
+                                    <button
+                                        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                                        className="flex items-center gap-2 hover:opacity-80 transition"
+                                    >
+                                        <div
+                                            className="cursor-pointer w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
+                                            {getInitials(user?.name || 'User')}
                                         </div>
-                                        <Button
-                                            variant="ghost-danger"
-                                            onClick={handleLogout}
-                                        >
-                                            <LogOut size={16} />
-                                            Выйти
-                                        </Button>
-                                    </div>
-                                )}
-                            </div>
+                                    </button>
+                                    {isDropdownOpen && (
+                                        <div
+                                            className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg p-2 z-50">
+                                            <div className="px-4 py-2">
+                                                <p className="text-sm font-medium text-gray-900">{user?.name}</p>
+                                                <p className="text-xs text-gray-500">{user?.email}</p>
+                                            </div>
+                                            <Button
+                                                variant="ghost-danger"
+                                                onClick={handleLogout}
+                                            >
+                                                <LogOut size={16}/>
+                                                Выйти
+                                            </Button>
+                                        </div>
+                                    )}
+                                </div>
+                            </>
                         ) : (
                             <Link href={routes.LOGIN} className="text-gray-600 hover:text-blue-500 transition">
                                 Войти
