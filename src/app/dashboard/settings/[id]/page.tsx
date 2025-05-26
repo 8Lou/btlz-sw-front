@@ -6,11 +6,16 @@ import {Edit2, Trash2, UserPlus} from 'lucide-react';
 import Button from '@/shared/ui/button/Button';
 import Input from '@/shared/ui/input/Input';
 import SpaceImagePlaceholder from "@/shared/ui/space-card/SpaceImagePlaceholder";
+import Modal from "@/shared/ui/modal/Modal";
+import {Select} from "@/shared/ui/select/Select";
 
 // Моковые данные для токенов
 const mockTokens = [
-    {id: 1, name: 'Ozon', token: 'ozon-token-123456789', status: 'active'},
-    {id: 2, name: 'Wildberries', token: 'wb-token-987654321', status: 'inactive'},
+    {id: 1, name: 'Ozon Client ID', token: 'ozon-client-id-123456789', status: 'active'},
+    {id: 2, name: 'Ozon API Key', token: 'ozon-api-key-987654321', status: 'active'},
+    {id: 3, name: 'Ozon Seller ID', token: 'ozon-seller-id-456789123', status: 'active'},
+    {id: 4, name: 'Ozon Campaign ID', token: 'ozon-campaign-id-789123456', status: 'active'},
+    {id: 5, name: 'Wildberries API Key', token: 'wb-api-key-123456789', status: 'inactive'},
 ];
 
 // Моковые данные для пользователей
@@ -20,10 +25,21 @@ const mockUsers = [
     {id: 3, name: 'Анна Сидорова', email: 'anna@example.com', role: 'viewer', status: 'inactive'},
 ];
 
+const MARKETPLACE_OPTIONS = ['Ozon', 'Wildberries'];
+
+const TOKEN_TYPE_OPTIONS = {
+    'Ozon': ['Client ID', 'API Key', 'Seller ID', 'Campaign ID'],
+    'Wildberries': ['API Key'],
+};
+
 export default function SettingsPage() {
     const [isEditing, setIsEditing] = useState(false);
     const [spaceName, setSpaceName] = useState('Моё пространство');
     const [spacePhoto, setSpacePhoto] = useState('');
+    const [isAddTokenModalOpen, setIsAddTokenModalOpen] = useState(false);
+    const [selectedMarketplace, setSelectedMarketplace] = useState('');
+    const [selectedTokenType, setSelectedTokenType] = useState('');
+    const [tokenValue, setTokenValue] = useState('');
 
     const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -38,6 +54,21 @@ export default function SettingsPage() {
 
     const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setSpaceName(e.target.value);
+    };
+
+    const handleAddToken = () => {
+        // TODO: Add token to API
+        const newToken = {
+            id: mockTokens.length + 1,
+            name: `${selectedMarketplace} ${selectedTokenType}`,
+            token: tokenValue,
+            status: 'active'
+        };
+        mockTokens.push(newToken);
+        setIsAddTokenModalOpen(false);
+        setSelectedMarketplace('');
+        setSelectedTokenType('');
+        setTokenValue('');
     };
 
     return (
@@ -118,7 +149,11 @@ export default function SettingsPage() {
                 <div className="bg-white rounded-lg shadow-sm p-6 mb-8">
                     <div className="flex justify-between items-center mb-6">
                         <h2 className="text-lg font-medium text-gray-900">Токены API</h2>
-                        <Button variant="outline" size="sm">
+                        <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => setIsAddTokenModalOpen(true)}
+                        >
                             Добавить токен
                         </Button>
                     </div>
@@ -242,6 +277,57 @@ export default function SettingsPage() {
                     </div>
                 </div>
             </div>
+
+            <Modal
+                isOpen={isAddTokenModalOpen}
+                onClose={() => setIsAddTokenModalOpen(false)}
+                title="Добавить токен"
+            >
+                <div className="space-y-4">
+                    <div className="flex gap-2">
+                        <Select
+                            value={selectedMarketplace}
+                            onChange={(value) => {
+                                setSelectedMarketplace(value);
+                                setSelectedTokenType('');
+                            }}
+                            options={MARKETPLACE_OPTIONS}
+                            placeholder="Выберите маркетплейс"
+                        />
+                        {selectedMarketplace && (
+                            <Select
+                                value={selectedTokenType}
+                                onChange={setSelectedTokenType}
+                                options={TOKEN_TYPE_OPTIONS[selectedMarketplace as keyof typeof TOKEN_TYPE_OPTIONS]}
+                                placeholder="Выберите тип токена"
+                            />
+                        )}
+                        {selectedTokenType && (
+                            <Input
+                                value={tokenValue}
+                                onChange={(e) => setTokenValue(e.target.value)}
+                                label="Значение токена"
+                                placeholder="Введите значение токена"
+                            />
+                        )}
+                    </div>
+                    <div className="flex justify-end gap-2 mt-6">
+                        <Button
+                            variant="outline"
+                            onClick={() => setIsAddTokenModalOpen(false)}
+                        >
+                            Отмена
+                        </Button>
+                        <Button
+                            variant="primary"
+                            onClick={handleAddToken}
+                            disabled={!selectedMarketplace || !selectedTokenType || !tokenValue}
+                        >
+                            Добавить
+                        </Button>
+                    </div>
+                </div>
+            </Modal>
         </div>
     );
 }
