@@ -47,7 +47,7 @@ export function ReusableTable({
     const [initialSelection, setInitialSelection] = useState<{ row: number; col: number } | null>(null);
     const [selectedColumns] = useState<Set<string>>(new Set());
     const [hiddenColumns, setHiddenColumns] = useState<Set<string>>(new Set());
-    const [hiddenRows, setHiddenRows] = useState<Set<number>>(new Set());
+    const [hiddenRows] = useState<Set<number>>(new Set());
 
     const itemsPerPage = 31;
 
@@ -332,18 +332,6 @@ export function ReusableTable({
         });
     };
 
-    const toggleRowVisibility = (rowIdx: number) => {
-        setHiddenRows(prev => {
-            const newHidden = new Set(prev);
-            if (newHidden.has(rowIdx)) {
-                newHidden.delete(rowIdx);
-            } else {
-                newHidden.add(rowIdx);
-            }
-            return newHidden;
-        });
-    };
-
     return (
         <>
             <div className="rounded-lg shadow-3xl bg-white">
@@ -359,7 +347,7 @@ export function ReusableTable({
                                         {toggleConfig && (
                                             <button
                                                 onClick={() => toggleColumnVisibility(col, toggleConfig.hideColumns)}
-                                                className={`cursor-pointer w-full px-2 py-1 rounded-lg text-sm font-medium transition-colors ${
+                                                className={`cursor-pointer w-7 p-1 rounded-lg text-sm font-medium transition-colors ${
                                                     (toggleConfig.hideColumns ? [...toggleConfig.hideColumns, col] : [col]).every(c => hiddenColumns.has(c))
                                                         ? 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                                                         : 'bg-blue-100 text-blue-600 hover:bg-blue-200'
@@ -509,19 +497,6 @@ export function ReusableTable({
                             >
                                 <div className="flex items-center gap-2">
                                     <span className="w-5">{startIndex + rowIdx + 1}</span>
-                                    <button
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            toggleRowVisibility(startIndex + rowIdx);
-                                        }}
-                                        className={`cursor-pointer w-6 h-6 flex items-center justify-center rounded-lg text-sm font-medium transition-colors ${
-                                            hiddenRows.has(startIndex + rowIdx)
-                                                ? 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                                                : 'bg-blue-100 text-blue-600 hover:bg-blue-200'
-                                        }`}
-                                    >
-                                        {hiddenRows.has(startIndex + rowIdx) ? '+' : '-'}
-                                    </button>
                                 </div>
                             </td>
                             {visibleColumns.map((col, colIdx) => (
