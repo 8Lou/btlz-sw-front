@@ -9,6 +9,7 @@ import {useAuth} from "@/contexts/AuthContext";
 import { LogOut } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import Button from "@/shared/ui/button/Button";
+import {Select} from "@/shared/ui/select/Select";
 
 const getInitials = (name: string) => {
     return name
@@ -24,6 +25,7 @@ export default function Header() {
     const showSidebar = useRouteVisibility(['/dashboard/settings', routes.SALES_FUNNEL, routes.UNIT]);
     const { isAuth, logout, user } = useAuth();
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+    const [selectedSpace, setSelectedSpace] = useState<string>('Пространство 1');
     const dropdownRef = useRef<HTMLDivElement>(null);
 
     const handleLogout = () => {
@@ -59,6 +61,12 @@ export default function Header() {
                             Панель управления
                         </Link>
                     </nav>
+                    <Select
+                        value={selectedSpace}
+                        onChange={(val) => setSelectedSpace(val)}
+                        options={["Пространрство 1", "Пространрство 2", "Пространрство 3"]}
+                        placeholder="Пространрство 1"
+                    />
                     {isAuth ? (
                         <div className="relative" ref={dropdownRef}>
                             <button 
