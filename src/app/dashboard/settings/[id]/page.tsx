@@ -72,7 +72,7 @@ export default function SettingsPage() {
                         </div>
                         <div className="flex-1">
                             {isEditing ? (
-                                <div className="space-y-4">
+                                <div className="w-1/2 space-y-4">
                                     <Input
                                         value={spaceName}
                                         onChange={handleNameChange}
@@ -94,12 +94,12 @@ export default function SettingsPage() {
                                     </div>
                                 </div>
                             ) : (
-                                <div className="space-y-2">
+                                <div className="w-full space-y-2">
                                     <h2 className="text-xl font-medium text-gray-900">{spaceName}</h2>
                                     <Button
                                         onClick={() => setIsEditing(true)}
                                         variant="ghost"
-                                        className="text-gray-500 hover:text-gray-700"
+                                        className="flex justify-between max-w-[200px]  text-gray-500 hover:text-gray-700"
                                     >
                                         <Edit2 className="w-4 h-4 mr-2" />
                                         Изменить название
