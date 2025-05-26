@@ -136,7 +136,7 @@ export default function SettingsPage() {
                 </h1>
 
                 {/* Блок с фото и названием */}
-                <div className="bg-white rounded-lg shadow-sm p-6 mb-8">
+                <div className="ml-5 bg-white rounded-lg shadow-sm p-6 mb-8">
                     <div className="flex items-center gap-8">
                         <div className="relative w-32 h-32">
                             {spacePhoto.length > 0 ?
@@ -203,7 +203,7 @@ export default function SettingsPage() {
                 </div>
 
                 {/* Блок с токенами */}
-                <div className="bg-white rounded-lg shadow-sm p-6 mb-8">
+                <div className="ml-5 bg-white rounded-lg shadow-sm p-6 mb-8">
                     <div className="flex justify-between items-center mb-6">
                         <h2 className="text-lg font-medium text-gray-900">Токены API</h2>
                         <Button 
@@ -272,7 +272,7 @@ export default function SettingsPage() {
                 </div>
 
                 {/* Блок с пользователями */}
-                <div className="bg-white rounded-lg shadow-sm p-6">
+                <div className="ml-5 bg-white rounded-lg shadow-sm p-6">
                     <div className="flex justify-between items-center mb-6">
                         <h2 className="text-lg font-medium text-gray-900">Пользователи</h2>
                         <Button 
