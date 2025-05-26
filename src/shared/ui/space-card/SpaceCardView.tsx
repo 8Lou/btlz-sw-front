@@ -10,6 +10,7 @@ import {routes} from "@/routes/routes";
 import SpaceCard from './SpaceCard';
 import SpaceCardMenu from './SpaceCardMenu';
 import SpaceImagePlaceholder from './SpaceImagePlaceholder';
+import {getInitials} from "@/consts/getInitials";
 
 interface SpaceCardViewProps {
     id: string;
@@ -54,15 +55,6 @@ const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete, onUpd
     }) => {
         onUpdate(id, data);
         setIsEditModalOpen(false);
-    };
-
-    const getInitials = (name: string) => {
-        return name
-            .split(' ')
-            .map(word => word[0])
-            .join('')
-            .toUpperCase()
-            .slice(0, 2);
     };
 
     const isOwned = ozonToken || wbToken;
