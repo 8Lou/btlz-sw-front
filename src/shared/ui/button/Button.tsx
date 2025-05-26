@@ -7,9 +7,10 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     size?: 'sm' | 'md' | 'lg';
     children: React.ReactNode;
     onClick?: () => void;
+    disabled?: boolean;
 }
 
-const Button = ({ variant = 'primary', size = 'md', children, className = '', onClick, ...props }: ButtonProps) => {
+const Button = ({ variant = 'primary', size = 'md', children, className = '', onClick, disabled, ...props }: ButtonProps) => {
     let variantClass = '';
     let sizeClass = '';
 
@@ -42,9 +43,10 @@ const Button = ({ variant = 'primary', size = 'md', children, className = '', on
 
     return (
         <button
-            className={`cursor-pointer transition font-medium ${variantClass} ${sizeClass} ${className}`}
+            className={`cursor-pointer flex gap-2 items-center transition font-medium ${variantClass} ${sizeClass} ${className}`}
             onClick={onClick}
             {...props}
+            disabled={disabled}
         >
             {children}
         </button>

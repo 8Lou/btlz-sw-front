@@ -5,9 +5,11 @@ import {summableColumns} from "@/consts/summableColumns";
 import {russianColumnsNames} from "@/consts/russianColumnsNames";
 import {russianColumnsDescriptions} from "@/consts/russianColumnsDescriptions";
 import {getCellColor} from "@/utils/getCellColor";
-import {ChevronDown, ChevronsUpDown, ChevronUp, Info} from "lucide-react";
+import {ChevronDown, ChevronsUpDown, ChevronUp, Info, Filter, Plus, Minus} from "lucide-react";
 import {columnColors} from "@/consts/columnColors";
 import {Tooltip} from "@/shared/ui/tooltip/Tooltip";
+import Modal from "@/shared/ui/modal/Modal";
+import Button from "@/shared/ui/button/Button";
 
 type RowData = Record<string, string | number | null | undefined>;
 type SortDirection = 'asc' | 'desc' | null;
@@ -48,6 +50,7 @@ export function ReusableTable({
     const [selectedColumns] = useState<Set<string>>(new Set());
     const [hiddenColumns, setHiddenColumns] = useState<Set<string>>(new Set());
     const [hiddenRows] = useState<Set<number>>(new Set());
+    const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
 
     const itemsPerPage = 31;
 
@@ -332,9 +335,61 @@ export function ReusableTable({
         });
     };
 
+    const handleFilterButtonClick = () => {
+        setIsFilterPopupOpen(!isFilterPopupOpen);
+    };
+
+    const handleColumnToggle = (column: string) => {
+        setHiddenColumns(prev => {
+            const newHidden = new Set(prev);
+            if (newHidden.has(column)) {
+                newHidden.delete(column);
+            } else {
+                newHidden.add(column);
+            }
+            return newHidden;
+        });
+    };
+
     return (
         <>
             <div className="rounded-lg shadow-3xl bg-white">
+                <div className="p-4 flex justify-end">
+                    <Button
+                        variant="outline"
+                        onClick={handleFilterButtonClick}>
+                        <Filter size={16} />
+                        Фильтр колонок
+                    </Button>
+                </div>
+                <Modal
+                    isOpen={isFilterPopupOpen}
+                    onClose={() => setIsFilterPopupOpen(false)}
+                    title="Фильтр колонок"
+                >
+                    <div className="flex flex-col space-y-6 max-h-[60vh] overflow-y-auto pr-2">
+                        {Array.from({ length: Math.ceil(columns.length / 10) }).map((_, groupIndex) => (
+                            <div key={groupIndex} className="flex flex-col space-y-2">
+                                {columns.slice(groupIndex * 10, (groupIndex + 1) * 10).map((column) => (
+                                    <label
+                                        key={column}
+                                        className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            checked={!hiddenColumns.has(column)}
+                                            onChange={() => handleColumnToggle(column)}
+                                            className="rounded text-blue-600 focus:ring-blue-500"
+                                        />
+                                        <span className="text-sm">
+                                            {russianColumnsNames[column] || column}
+                                        </span>
+                                    </label>
+                                ))}
+                            </div>
+                        ))}
+                    </div>
+                </Modal>
                 <table className="min-w-[1500px] w-full text-sm text-left shadow select-none">
                     <thead className="text-gray-800 bg-white sticky top-0 z-40">
                     {toggleColumns.length > 0 && (
@@ -345,16 +400,13 @@ export function ReusableTable({
                                 return (
                                     <th key={idx} className="px-3 py-2 whitespace-nowrap">
                                         {toggleConfig && (
-                                            <button
+                                            <Button
                                                 onClick={() => toggleColumnVisibility(col, toggleConfig.hideColumns)}
-                                                className={`cursor-pointer w-7 p-1 rounded-lg text-sm font-medium transition-colors ${
-                                                    (toggleConfig.hideColumns ? [...toggleConfig.hideColumns, col] : [col]).every(c => hiddenColumns.has(c))
-                                                        ? 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                                                        : 'bg-blue-100 text-blue-600 hover:bg-blue-200'
-                                                }`}
+                                                variant="outline"
+                                                size="sm"
                                             >
-                                                {(toggleConfig.hideColumns ? [...toggleConfig.hideColumns, col] : [col]).every(c => hiddenColumns.has(c)) ? '+' : '-'}
-                                            </button>
+                                                {(toggleConfig.hideColumns ? [...toggleConfig.hideColumns, col] : [col]).every(c => hiddenColumns.has(c)) ? <Plus size={10}/> : <Minus size={10}/>}
+                                            </Button>
                                         )}
                                     </th>
                                 );
@@ -539,24 +591,26 @@ export function ReusableTable({
                 <div className="text-sm text-gray-700">
                     Показано {startIndex + 1}-{Math.min(endIndex, sortedData.length)} из {sortedData.length} записей
                 </div>
-                <div className="flex gap-2">
-                    <button
+                <div className="flex gap-2 items-center">
+                    <Button
+                        variant="outline"
                         onClick={() => setCurrentPage((prev: number) => Math.max(prev - 1, 1))}
                         disabled={currentPage === 1}
-                        className="cursor-pointer px-3 py-1 border rounded-lg disabled:opacity-50 text-blue-600"
+                        className={currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""}
                     >
                         Назад
-                    </button>
+                    </Button>
                     <span className="px-3 py-1">
                         Страница {currentPage} из {totalPages}
                     </span>
-                    <button
+                    <Button
+                        variant="outline"
                         onClick={() => setCurrentPage((prev: number) => Math.min(prev + 1, totalPages))}
                         disabled={currentPage === totalPages}
-                        className="cursor-pointer px-3 py-1 border rounded-lg disabled:opacity-50 text-blue-600"
+                        className={currentPage === totalPages ? "opacity-50 cursor-not-allowed" : ""}
                     >
                         Вперед
-                    </button>
+                    </Button>
                 </div>
             </div>
         </>
