@@ -68,8 +68,8 @@ export default function Header() {
                                     <Select
                                         value={selectedSpace}
                                         onChange={(val) => setSelectedSpace(val)}
-                                        options={["Пространрство 1", "Пространрство 2", "Пространрство 3"]}
-                                        placeholder="Пространрство 1"
+                                        options={["Пространство 1", "Пространство 2", "Пространство 3"]}
+                                        placeholder="Пространство 1"
                                     />}
                                 <div className="relative flex items-center gap-5" ref={dropdownRef}>
                                     <div className="hover:text-blue-500">
