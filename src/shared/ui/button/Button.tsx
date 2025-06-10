@@ -46,7 +46,7 @@ const Button = ({ variant = 'primary', size = 'md', children, className = '', on
 
     return (
         <button
-            className={`cursor-pointer flex gap-2 items-center transition font-medium ${variantClass} ${sizeClass} ${className} rounded-lg transition-colors duration-200`}
+            className={`cursor-pointer flex gap-2 items-center justify-center transition font-medium ${variantClass} ${sizeClass} ${className} rounded-lg transition-colors duration-200`}
             onClick={onClick}
             {...props}
             disabled={disabled}

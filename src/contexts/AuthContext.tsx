@@ -1,12 +1,13 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import {User} from "@/types/auth";
 
 interface AuthContextType {
     isAuth: boolean;
     isLoading: boolean;
-    login: (token: string) => void;
-    logout: () => void;
+    setLogin: (token: string, user: User) => void;
+    setLogout: () => void;
     user: {
         name: string;
         email: string;
@@ -16,8 +17,8 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType>({
     isAuth: false,
     isLoading: true,
-    login: () => {},
-    logout: () => {},
+    setLogin: () => {},
+    setLogout: () => {},
     user: null,
 });
 
@@ -29,36 +30,57 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const [user, setUser] = useState<{ name: string; email: string; } | null>(null);
 
     useEffect(() => {
-        const token = localStorage.getItem('token');
-        if (token) {
-            setIsAuth(true);
-            // TODO: Fetch user data from API
-            setUser({
-                name: 'Иван Смирнов',
-                email: 'example@email.com'
-            });
-        }
-        setIsLoading(false);
+        const initializeAuth = async () => {
+            const token = localStorage.getItem('token');
+            const savedUser = localStorage.getItem('user');
+
+            if (token && savedUser) {
+                try {
+                    const user = JSON.parse(savedUser);
+                    setUser(user);
+                    setIsAuth(true);
+                } catch (error) {
+                    console.error('Auth initialization error:', error);
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                    setIsAuth(false);
+                    setUser(null);
+                }
+            } else {
+                setIsAuth(false);
+                setUser(null);
+            }
+            setIsLoading(false);
+        };
+
+        initializeAuth();
     }, []);
 
-    const login = (token: string) => {
-        localStorage.setItem('token', token);
-        setIsAuth(true);
-        // TODO: Fetch user data from API
-        setUser({
-            name: 'Иван Смирнов',
-            email: 'example@email.com'
-        });
+    const setLogin = (token: string, user: User) => {
+        if (!token || !user) {
+            console.error('Invalid login data');
+            return;
+        }
+        try {
+            localStorage.setItem('token', token);
+            localStorage.setItem('user', JSON.stringify(user));
+            setIsAuth(true);
+            setUser(user);
+        } catch (error) {
+            console.error('Error saving auth data:', error);
+        }
     };
 
-    const logout = () => {
+    const setLogout = () => {
+        console.log('Logging out - Removing token and user data'); // Debug log
         localStorage.removeItem('token');
+        localStorage.removeItem('user');
         setIsAuth(false);
         setUser(null);
     };
 
     return (
-        <AuthContext.Provider value={{ isAuth, isLoading, login, logout, user }}>
+        <AuthContext.Provider value={{ isAuth, isLoading, setLogin, setLogout, user }}>
             {children}
         </AuthContext.Provider>
     );

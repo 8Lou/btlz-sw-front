@@ -6,16 +6,37 @@ import { useRouter } from 'next/navigation';
 import {routes} from "@/routes/routes";
 import Input from "@/shared/ui/input/Input";
 import Button from "@/shared/ui/button/Button";
+import {register} from "@/api/api";
+import {useToast} from "@/hooks/ToastContext";
+import {ResponseMessage} from "@/types/auth";
 
 export default function RegistrationPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [passwordConfirm, setPasswordConfirm] = useState('');
     const [name, setName] = useState('');
     const router = useRouter();
+    const { showToast } = useToast()
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        // логика регистрации
+        register<ResponseMessage>(email, name, password)
+            .then((response) => {
+                if (password !== passwordConfirm) {
+                    showToast('Пароли не совпадают', 'warning');
+                    return;
+                }
+                if (response.success) {
+                    showToast(response.message, 'access');
+                    router.push(routes.LOGIN);
+                }
+                if (!response.success) {
+                    showToast(response.message, 'warning');
+                }
+            })
+            .catch((err) => {
+                showToast(err.message, 'error');
+            })
     };
 
     return (
@@ -48,19 +69,28 @@ export default function RegistrationPage() {
                         label="Пароль"
                         type="password"
                         value={password}
+                        togglePassword={true}
                         onChange={e => setPassword(e.target.value)}
+                        required
+                    />
+                    <Input
+                        label="Повторите пароль"
+                        type="password"
+                        value={passwordConfirm}
+                        togglePassword={true}
+                        onChange={e => setPasswordConfirm(e.target.value)}
                         required
                     />
                     <Button type="submit" className="w-full">
                         Зарегистрироваться
                     </Button>
                 </form>
-                <p className="mt-6 text-center text-sm text-gray-600">
+                <div className="flex items-center justify-center mt-6 text-center text-sm text-gray-600">
                     Уже есть аккаунт?{' '}
                     <Button type="button" variant="link" onClick={() => router.push(routes.LOGIN)}>
                         Войти
                     </Button>
-                </p>
+                </div>
             </motion.div>
         </div>
     );
