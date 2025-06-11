@@ -48,7 +48,6 @@ interface Workspace {
     updatedAt: string;
 }
 
-const IMAGE_URL = process.env.NEXT_PUBLIC_IMAGE_URL;
 
 export default function SettingsPage() {
     const params = useParams();
@@ -81,7 +80,7 @@ export default function SettingsPage() {
                 if (workspace) {
                     setSpaceName(workspace.name);
                     setSpaceDescription(workspace.description);
-                    setSpacePhoto(workspace.image ? `${IMAGE_URL}${workspace.image}` : '');
+                    setSpacePhoto(workspace.image ? `${'https://system10x.btlz-api.ru'}${workspace.image}` : '');
                     setWorkspaceId(workspace.id);
                 }
             } catch (error) {
@@ -138,7 +137,7 @@ export default function SettingsPage() {
             try {
                 setLoading(true);
                 const response = await uploadWorkspaceImage<Workspace>(workspaceId, file);
-                setSpacePhoto(response.image ? `${IMAGE_URL}${response.image}` : '');
+                setSpacePhoto(response.image ? `${'https://system10x.btlz-api.ru'}${response.image}` : '');
                 showToast('Изображение успешно обновлено', 'access');
             } catch (error) {
                 console.error(error);
