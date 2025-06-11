@@ -7,30 +7,21 @@ import Modal from '@/shared/ui/modal/Modal';
 import Button from '@/shared/ui/button/Button';
 import Link from "next/link";
 import {routes} from "@/routes/routes";
-import SpaceCard from './SpaceCard';
 import SpaceCardMenu from './SpaceCardMenu';
 import SpaceImagePlaceholder from './SpaceImagePlaceholder';
 import {getInitials} from "@/consts/getInitials";
 
 interface SpaceCardViewProps {
     id: string;
+    slug: string;
     name: string;
     photoUrl: string;
-    ozonToken: string;
-    wbToken: string;
     onDelete: (id: string) => void;
-    onUpdate: (id: string, data: {
-        ozonToken: string;
-        wbToken: string;
-        spaceName: string;
-        spacePhoto: File | null;
-    }) => void;
 }
 
-const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete, onUpdate }: SpaceCardViewProps) => {
+const SpaceCardView = ({ id, slug, name, photoUrl, onDelete }: SpaceCardViewProps) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
     const handleDeleteClick = () => {
         setIsMenuOpen(false);
@@ -41,23 +32,6 @@ const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete, onUpd
         onDelete(id);
         setIsDeleteModalOpen(false);
     };
-
-    const handleEditClick = () => {
-        setIsMenuOpen(false);
-        setIsEditModalOpen(true);
-    };
-
-    const handleUpdate = (data: {
-        ozonToken: string;
-        wbToken: string;
-        spaceName: string;
-        spacePhoto: File | null;
-    }) => {
-        onUpdate(id, data);
-        setIsEditModalOpen(false);
-    };
-
-    const isOwned = ozonToken || wbToken;
 
     const renderImage = () => {
         if (photoUrl && photoUrl !== '/default-space.jpg') {
@@ -76,11 +50,9 @@ const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete, onUpd
 
     return (
         <>
-            <div className={`relative bg-white rounded-xl shadow-md overflow-hidden border-2 ${
-                isOwned ? 'border-green-500' : 'border-yellow-500'
-            }`}>
+            <div className="relative bg-white rounded-xl shadow-md overflow-hidden border-2 border-blue-500">
                 <div className="relative h-48 w-full">
-                    <Link href={routes.SALES_FUNNEL}>
+                    <Link href={routes.SPACE_SETTINGS(slug)}>
                         {renderImage()}
                     </Link>
                     <div className="absolute top-2 right-2">
@@ -90,35 +62,23 @@ const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete, onUpd
                         >
                             <MoreVertical size={20} />
                         </div>
-                        
                         <SpaceCardMenu
-                            spaceId={id}
+                            slug={slug}
                             isOpen={isMenuOpen}
                             onClose={() => setIsMenuOpen(false)}
-                            onEdit={handleEditClick}
                             onDelete={handleDeleteClick}
                         />
                     </div>
                 </div>
-                <div className="p-4">
+                <div className="p-4 flex justify-between">
                     <div className="flex items-center gap-3 mb-3">
                         <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
                             {getInitials(name)}
                         </div>
                         <h3 className="text-lg font-semibold text-gray-800">{name}</h3>
                     </div>
-                    <div className="flex justify-between">
-                        <div className="space-y-2">
-                            <div className="flex items-center text-sm text-gray-600">
-                                <span className="font-medium mr-2">Ozon:</span>
-                                <span className="truncate">{ozonToken}</span>
-                            </div>
-                            <div className="flex items-center text-sm text-gray-600">
-                                <span className="font-medium mr-2">WB:</span>
-                                <span className="truncate">{wbToken}</span>
-                            </div>
-                        </div>
-                        <Link href={routes.SALES_FUNNEL}>
+                    <div>
+                        <Link href={routes.SPACE_SETTINGS(slug)}>
                             <CircleArrowRight color="oklch(62.3% .214 259.815)" size={40} />
                         </Link>
                     </div>
@@ -150,23 +110,6 @@ const SpaceCardView = ({ id, name, photoUrl, ozonToken, wbToken, onDelete, onUpd
                         </Button>
                     </div>
                 </div>
-            </Modal>
-
-            <Modal
-                isOpen={isEditModalOpen}
-                onClose={() => setIsEditModalOpen(false)}
-                title="Редактировать пространство"
-            >
-                <SpaceCard 
-                    onSubmit={handleUpdate}
-                    initialData={{
-                        ozonToken,
-                        wbToken,
-                        spaceName: name,
-                        spacePhoto: null,
-                        photoUrl
-                    }}
-                />
             </Modal>
         </>
     );

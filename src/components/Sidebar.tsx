@@ -5,14 +5,22 @@ import Link from 'next/link';
 import {ChevronLeft, ChevronRight, FunnelPlus, ScanBarcode, Settings} from 'lucide-react';
 import {motion, AnimatePresence} from 'framer-motion';
 import {routes} from "@/routes/routes";
-
-const items = [
-    {href: routes.SALES_FUNNEL, label: 'Чек-лист', icon: FunnelPlus},
-    {href: routes.UNIT, label: 'UNIT', icon: ScanBarcode},
-];
+import {useParams} from "next/navigation";
 
 export default function Sidebar() {
+    const params = useParams();
+    const slug = params?.slug as string;
+
     const [expanded, setExpanded] = useState(false);
+    
+    if (!slug) {
+        return null;
+    }
+
+    const items = [
+        {href: routes.SPACE_SALES_FUNNEL(slug), label: 'Чек-лист', icon: FunnelPlus},
+        {href: routes.SPACE_UNIT(slug), label: 'UNIT', icon: ScanBarcode},
+    ];
 
     return (
         <motion.aside
@@ -58,7 +66,7 @@ export default function Sidebar() {
 
             <nav className="mt-4">
                 <Link
-                    href={routes.SPACE_SETTINGS('test-id')}
+                    href={routes.SPACE_SETTINGS(slug)}
                     className="flex items-center px-4 py-2 text-gray-500 hover:text-blue-500 hover:bg-gray-100 transition"
                 >
                     <div className="mx-1 flex-shrink-0">

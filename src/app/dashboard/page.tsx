@@ -5,18 +5,36 @@ import {useAuth} from "@/contexts/AuthContext";
 import SpaceCard from "@/shared/ui/space-card/SpaceCard";
 import SpaceCardView from "@/shared/ui/space-card/SpaceCardView";
 import Modal from "@/shared/ui/modal/Modal";
-import {useState, useEffect} from "react";
+import {useState, useEffect, useCallback} from "react";
 import Button from "@/shared/ui/button/Button";
 import {Plus} from "lucide-react";
-import {Space, getSpaces, saveSpace, deleteSpace, updateSpace} from "@/shared/mocks/spaces";
-import { useFileToBase64 } from '@/shared/hooks/useFileToBase64';
+import { getWorkspaces, deleteWorkspace } from "@/api/api";
+import { useToast } from "@/hooks/ToastContext";
+
+interface Workspace {
+    id: number;
+    name: string;
+    description: string;
+    slug: string;
+    image: string | null;
+    ownerId: number;
+    createdAt: string;
+    updatedAt: string;
+    wbTokens: unknown[];
+    ozonTokens: unknown[];
+}
+
+interface ApiError {
+    message: string;
+}
 
 export default function DashboardPage() {
     const router = useRouter();
     const {isAuth, isLoading} = useAuth();
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [spaces, setSpaces] = useState<Space[]>([]);
-    const { convertToBase64 } = useFileToBase64();
+    const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
+    const [loading, setLoading] = useState(false);
+    const { showToast } = useToast();
 
     useEffect(() => {
         if (!isLoading && !isAuth) {
@@ -24,12 +42,39 @@ export default function DashboardPage() {
         }
     }, [isLoading, isAuth, router]);
 
+    const fetchWorkspaces = useCallback(async () => {
+        try {
+            setLoading(true);
+            const response = await getWorkspaces<Workspace[]>();
+            
+            if (response) {
+                setWorkspaces(response);
+            }
+        } catch (error) {
+            const apiError = error as ApiError;
+            setWorkspaces([]);
+            showToast(`Ошибка при загрузке пространств: ${apiError.message}`, 'error');
+        } finally {
+            setLoading(false);
+        }
+    }, [showToast]);
+
     useEffect(() => {
-        if (isAuth) {
-            const savedSpaces = getSpaces();
-            setSpaces(savedSpaces);
+        if (isAuth && !loading) {
+            fetchWorkspaces();
         }
     }, [isAuth]);
+
+    const handleDeleteWorkspace = async (id: string) => {
+        try {
+            await deleteWorkspace<{ message: string }>(parseInt(id));
+            showToast('Пространство успешно удалено', 'access');
+            fetchWorkspaces();
+        } catch (error) {
+            const apiError = error as ApiError;
+            showToast(`Ошибка при удалении пространства: ${apiError.message}`, 'error');
+        }
+    };
 
     if (isLoading) {
         return (
@@ -43,65 +88,15 @@ export default function DashboardPage() {
         return null;
     }
 
-    const handleSpaceSubmit = async (data: {
-        ozonToken: string;
-        wbToken: string;
-        spaceName: string;
-        spacePhoto: File | null;
-    }) => {
-        try {
-            const newSpace: Space = {
-                id: Date.now().toString(),
-                name: data.spaceName,
-                photoUrl: data.spacePhoto ? await convertToBase64(data.spacePhoto) : '',
-                ozonToken: data.ozonToken,
-                wbToken: data.wbToken,
-            };
-
-            saveSpace(newSpace);
-            setSpaces(prev => [...prev, newSpace]);
-            setIsModalOpen(false);
-        } catch (error) {
-            console.error('Error creating space:', error);
-        }
-    };
-
-    const handleDeleteSpace = (id: string) => {
-        deleteSpace(id);
-        setSpaces(prev => prev.filter(space => space.id !== id));
-    };
-
-    const handleUpdateSpace = async (id: string, data: {
-        ozonToken: string;
-        wbToken: string;
-        spaceName: string;
-        spacePhoto: File | null;
-    }) => {
-        try {
-            const existingSpace = spaces.find(space => space.id === id);
-            if (!existingSpace) return;
-
-            const updatedSpace: Space = {
-                ...existingSpace,
-                name: data.spaceName,
-                ozonToken: data.ozonToken,
-                wbToken: data.wbToken,
-                photoUrl: data.spacePhoto ? await convertToBase64(data.spacePhoto) : existingSpace.photoUrl,
-            };
-
-            updateSpace(updatedSpace);
-            setSpaces(prev => prev.map(space => 
-                space.id === id ? updatedSpace : space
-            ));
-        } catch (error) {
-            console.error('Error updating space:', error);
-        }
+    const handleWorkspaceCreated = () => {
+        setIsModalOpen(false);
+        fetchWorkspaces();
     };
 
     return (
         <div className="mt-14 min-h-screen px-4 py-8">
             <div className="max-w-7xl mx-auto">
-                <div className="flex justify-end items-center mb-8">
+                {workspaces.length !== 0 && <div className="flex justify-end items-center mb-8">
                     <Button
                         onClick={() => setIsModalOpen(true)}
                         className="flex items-center gap-2"
@@ -109,21 +104,36 @@ export default function DashboardPage() {
                         <Plus size={20}/>
                         Добавить пространство
                     </Button>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {spaces.map(space => (
-                        <SpaceCardView
-                            key={space.id}
-                            id={space.id}
-                            name={space.name}
-                            photoUrl={space.photoUrl}
-                            ozonToken={space.ozonToken}
-                            wbToken={space.wbToken}
-                            onDelete={handleDeleteSpace}
-                            onUpdate={handleUpdateSpace}
-                        />
-                    ))}
-                </div>
+                </div>}
+                {loading ? (
+                    <div className="flex justify-center items-center h-64">
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+                    </div>
+                ) : workspaces.length === 0 ? (
+                    <div className="mt-64 flex flex-col items-center justify-center h-full text-gray-500">
+                        <p className="text-lg mb-4">У вас пока нет рабочих пространств</p>
+                        <Button
+                            onClick={() => setIsModalOpen(true)}
+                            className="flex items-center gap-2"
+                        >
+                            <Plus size={20}/>
+                            Создать первое пространство
+                        </Button>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {workspaces.map(workspace => (
+                            <SpaceCardView
+                                key={workspace.id}
+                                id={workspace.id.toString()}
+                                slug={workspace.slug}
+                                name={workspace.name}
+                                photoUrl={workspace.image ? `${process.env.NEXT_PUBLIC_IMAGE_URL}${workspace.image}` : ''}
+                                onDelete={handleDeleteWorkspace}
+                            />
+                        ))}
+                    </div>
+                )}
             </div>
 
             <Modal
@@ -131,7 +141,7 @@ export default function DashboardPage() {
                 onClose={() => setIsModalOpen(false)}
                 title="Добавить пространство"
             >
-                <SpaceCard onSubmit={handleSpaceSubmit}/>
+                <SpaceCard onSuccess={handleWorkspaceCreated}/>
             </Modal>
         </div>
     )

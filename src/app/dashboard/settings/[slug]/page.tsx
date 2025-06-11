@@ -1,6 +1,6 @@
 'use client';
 
-import React, {useState} from 'react';
+import React, {useState, useEffect} from 'react';
 import Image from 'next/image';
 import {Edit2, Trash2, UserPlus} from 'lucide-react';
 import Button from '@/shared/ui/button/Button';
@@ -8,6 +8,9 @@ import Input from '@/shared/ui/input/Input';
 import SpaceImagePlaceholder from "@/shared/ui/space-card/SpaceImagePlaceholder";
 import Modal from "@/shared/ui/modal/Modal";
 import {Select} from "@/shared/ui/select/Select";
+import { useParams } from 'next/navigation';
+import { getWorkspaces, updateWorkspace, uploadWorkspaceImage } from '@/api/api';
+import { useToast } from '@/hooks/ToastContext';
 
 // Моковые данные для токенов
 const mockTokens = [
@@ -34,10 +37,28 @@ const TOKEN_TYPE_OPTIONS = {
 
 const ROLE_OPTIONS = ['Администратор', 'Менеджер', 'Наблюдатель'];
 
+interface Workspace {
+    id: number;
+    name: string;
+    description: string;
+    slug: string;
+    image: string | null;
+    ownerId: number;
+    createdAt: string;
+    updatedAt: string;
+}
+
+const IMAGE_URL = process.env.NEXT_PUBLIC_IMAGE_URL;
+
 export default function SettingsPage() {
+    const params = useParams();
+    const { showToast } = useToast();
     const [isEditing, setIsEditing] = useState(false);
-    const [spaceName, setSpaceName] = useState('Моё пространство');
+    const [spaceName, setSpaceName] = useState('');
+    const [spaceDescription, setSpaceDescription] = useState('');
     const [spacePhoto, setSpacePhoto] = useState('');
+    const [loading, setLoading] = useState(true);
+    const [workspaceId, setWorkspaceId] = useState<number | null>(null);
     const [isAddTokenModalOpen, setIsAddTokenModalOpen] = useState(false);
     const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false);
     const [isDeleteTokenModalOpen, setIsDeleteTokenModalOpen] = useState(false);
@@ -51,19 +72,81 @@ export default function SettingsPage() {
     const [tokenToDelete, setTokenToDelete] = useState<number | null>(null);
     const [userToDelete, setUserToDelete] = useState<number | null>(null);
 
-    const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setSpacePhoto(reader.result as string);
-            };
-            reader.readAsDataURL(file);
+    useEffect(() => {
+        const fetchWorkspaceData = async () => {
+            try {
+                setLoading(true);
+                const workspaces = await getWorkspaces<Workspace[]>();
+                const workspace = workspaces.find(w => w.slug === params.slug);
+                if (workspace) {
+                    setSpaceName(workspace.name);
+                    setSpaceDescription(workspace.description);
+                    setSpacePhoto(workspace.image ? `${IMAGE_URL}${workspace.image}` : '');
+                    setWorkspaceId(workspace.id);
+                }
+            } catch (error) {
+                console.error(error)
+                //TODO вынести сообщение на бэк
+                showToast('Ошибка при загрузке данных пространства', 'error');
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchWorkspaceData();
+    }, [params.slug, showToast]);
+
+    const handleSaveChanges = async () => {
+        if (!workspaceId) {
+            showToast('Ошибка: ID пространства не найден', 'error');
+            return;
+        }
+
+        try {
+            setLoading(true);
+            await updateWorkspace<Workspace>(workspaceId, {
+                name: spaceName,
+                description: spaceDescription
+            });
+            showToast('Настройки успешно обновлены', 'access');
+            setIsEditing(false);
+        } catch (error) {
+            console.error(error)
+            //TODO вынести сообщение на бэк
+            showToast('Ошибка при обновлении настроек', 'error');
+        } finally {
+            setLoading(false);
         }
     };
 
-    const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setSpaceName(e.target.value);
+    const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file && workspaceId) {
+            // Проверка типа файла
+            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+            if (!allowedTypes.includes(file.type)) {
+                showToast('Недопустимый формат файла. Разрешены только jpg, jpeg, png, gif', 'error');
+                return;
+            }
+
+            // Проверка размера файла (5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('Размер файла превышает 5MB', 'error');
+                return;
+            }
+
+            try {
+                setLoading(true);
+                const response = await uploadWorkspaceImage<Workspace>(workspaceId, file);
+                setSpacePhoto(response.image ? `${IMAGE_URL}${response.image}` : '');
+                showToast('Изображение успешно обновлено', 'access');
+            } catch (error) {
+                console.error(error);
+                showToast('Ошибка при загрузке изображения', 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
     };
 
     const handleAddToken = () => {
@@ -128,6 +211,14 @@ export default function SettingsPage() {
         setUserToDelete(null);
     };
 
+    if (loading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+            </div>
+        );
+    }
+
     return (
         <div className="p-4 ml-11 mt-20">
             <div className="flex flex-col gap-4 mb-4">
@@ -139,15 +230,17 @@ export default function SettingsPage() {
                 <div className="ml-5 bg-white rounded-lg shadow-sm p-6 mb-8">
                     <div className="flex items-center gap-8">
                         <div className="relative w-32 h-32">
-                            {spacePhoto.length > 0 ?
+                            {spacePhoto ? (
                                 <Image
                                     src={spacePhoto}
                                     alt={spaceName}
                                     fill
                                     className="object-cover rounded-lg"
+                                    unoptimized
                                 />
-                                :
-                                <SpaceImagePlaceholder/>}
+                            ) : (
+                                <SpaceImagePlaceholder/>
+                            )}
                             <input
                                 type="file"
                                 accept="image/*"
@@ -167,8 +260,13 @@ export default function SettingsPage() {
                                 <div className="w-1/2 space-y-4">
                                     <Input
                                         value={spaceName}
-                                        onChange={handleNameChange}
+                                        onChange={(e) => setSpaceName(e.target.value)}
                                         label="Название пространства"
+                                    />
+                                    <Input
+                                        value={spaceDescription}
+                                        onChange={(e) => setSpaceDescription(e.target.value)}
+                                        label="Описание пространства"
                                     />
                                     <div className="flex gap-2">
                                         <Button
@@ -178,23 +276,25 @@ export default function SettingsPage() {
                                             Отмена
                                         </Button>
                                         <Button
-                                            onClick={() => setIsEditing(false)}
+                                            onClick={handleSaveChanges}
                                             variant="primary"
+                                            disabled={loading}
                                         >
-                                            Сохранить
+                                            {loading ? 'Сохранение...' : 'Сохранить'}
                                         </Button>
                                     </div>
                                 </div>
                             ) : (
                                 <div className="w-full space-y-2">
                                     <h2 className="text-xl font-medium text-gray-900">{spaceName}</h2>
+                                    <p className="text-gray-600">{spaceDescription}</p>
                                     <Button
                                         onClick={() => setIsEditing(true)}
                                         variant="ghost"
-                                        className="flex justify-between max-w-[200px]  text-gray-500 hover:text-gray-700"
+                                        className="flex justify-between max-w-[200px] text-gray-500 hover:text-gray-700"
                                     >
                                         <Edit2 className="w-4 h-4 mr-2"/>
-                                        Изменить название
+                                        Изменить настройки
                                     </Button>
                                 </div>
                             )}

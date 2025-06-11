@@ -4,30 +4,30 @@ import React, { useState } from 'react';
 import Input from '../input/Input';
 import Button from '../button/Button';
 import { Upload } from 'lucide-react';
+import { createWorkspace } from '@/api/api';
+import { useToast } from '@/hooks/ToastContext';
+import Image from 'next/image';
 
 interface SpaceCardProps {
-    onSubmit: (data: {
-        ozonToken: string;
-        wbToken: string;
-        spaceName: string;
-        spacePhoto: File | null;
-    }) => void;
     initialData?: {
-        ozonToken: string;
-        wbToken: string;
         spaceName: string;
-        spacePhoto: File | null;
+        spaceDescription: string;
         photoUrl?: string;
     };
+    onSuccess?: () => void;
 }
 
-const SpaceCard = ({ onSubmit, initialData }: SpaceCardProps) => {
-    const [ozonToken, setOzonToken] = useState(initialData?.ozonToken || '');
-    const [wbToken, setWbToken] = useState(initialData?.wbToken || '');
+interface ApiError {
+    message: string;
+}
+
+const SpaceCard = ({ initialData, onSuccess }: SpaceCardProps) => {
     const [spaceName, setSpaceName] = useState(initialData?.spaceName || '');
-    const [spacePhoto, setSpacePhoto] = useState<File | null>(initialData?.spacePhoto || null);
+    const [spaceDescription, setSpaceDescription] = useState(initialData?.spaceDescription || '');
     const [photoPreview, setPhotoPreview] = useState<string>(initialData?.photoUrl || '');
     const [errors, setErrors] = useState<Record<string, string>>({});
+    const [loading, setLoading] = useState(false);
+    const { showToast } = useToast();
 
     const validateForm = () => {
         const newErrors: Record<string, string> = {};
@@ -35,11 +35,9 @@ const SpaceCard = ({ onSubmit, initialData }: SpaceCardProps) => {
         if (!spaceName.trim()) {
             newErrors.spaceName = 'Введите название пространства';
         }
-        if (!ozonToken.trim()) {
-            newErrors.ozonToken = 'Введите токен Ozon';
-        }
-        if (!wbToken.trim()) {
-            newErrors.wbToken = 'Введите токен Wildberries';
+
+        if (!spaceDescription.trim()) {
+            newErrors.spaceDescription = 'Введите описание пространства';
         }
 
         setErrors(newErrors);
@@ -49,7 +47,6 @@ const SpaceCard = ({ onSubmit, initialData }: SpaceCardProps) => {
     const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
-            setSpacePhoto(file);
             const reader = new FileReader();
             reader.onloadend = () => {
                 setPhotoPreview(reader.result as string);
@@ -59,29 +56,46 @@ const SpaceCard = ({ onSubmit, initialData }: SpaceCardProps) => {
         }
     };
 
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
         if (!validateForm()) {
             return;
         }
 
-        onSubmit({
-            ozonToken,
-            wbToken,
-            spaceName,
-            spacePhoto,
-        });
+        try {
+            setLoading(true);
+            await createWorkspace<{ 
+                message: string;
+                data: { 
+                    id: number; 
+                    name: string; 
+                    description: string;
+                } 
+            }>({
+                name: spaceName,
+                description: spaceDescription
+            });
 
-        setOzonToken('');
-        setWbToken('');
-        setSpaceName('');
-        setSpacePhoto(null);
-        setPhotoPreview('');
-        setErrors({});
+            showToast('Пространство успешно создано', 'access');
+            
+            // Reset form
+            setSpaceName('');
+            setSpaceDescription('');
+            setPhotoPreview('');
+            setErrors({});
+
+            // Notify parent component
+            onSuccess?.();
+        } catch (error) {
+            const apiError = error as ApiError;
+            showToast(`Ошибка: ${apiError.message}`, 'error');
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
         <div className="w-full overflow-hidden">
-            <div className="space-y-4">
+            <div className="space-y-4 m-1">
                 <Input
                     label="Название пространства"
                     value={spaceName}
@@ -96,35 +110,20 @@ const SpaceCard = ({ onSubmit, initialData }: SpaceCardProps) => {
                 {errors.spaceName && (
                     <p className="text-red-500 text-sm -mt-2">{errors.spaceName}</p>
                 )}
-                
-                <Input
-                    label="Токен Ozon"
-                    value={ozonToken}
-                    onChange={(e) => {
-                        setOzonToken(e.target.value);
-                        setErrors(prev => ({ ...prev, ozonToken: '' }));
-                    }}
-                    placeholder="Введите токен Ozon"
-                    required
-                    className={errors.ozonToken ? 'border-red-500' : ''}
-                />
-                {errors.ozonToken && (
-                    <p className="text-red-500 text-sm -mt-2">{errors.ozonToken}</p>
-                )}
 
                 <Input
-                    label="Токен Wildberries"
-                    value={wbToken}
+                    label="Описание пространства"
+                    value={spaceDescription}
                     onChange={(e) => {
-                        setWbToken(e.target.value);
-                        setErrors(prev => ({ ...prev, wbToken: '' }));
+                        setSpaceDescription(e.target.value);
+                        setErrors(prev => ({ ...prev, spaceDescription: '' }));
                     }}
-                    placeholder="Введите токен Wildberries"
+                    placeholder="Введите описание"
                     required
-                    className={errors.wbToken ? 'border-red-500' : ''}
+                    className={errors.spaceDescription ? 'border-red-500' : ''}
                 />
-                {errors.wbToken && (
-                    <p className="text-red-500 text-sm -mt-2">{errors.wbToken}</p>
+                {errors.spaceDescription && (
+                    <p className="text-red-500 text-sm -mt-2">{errors.spaceDescription}</p>
                 )}
 
                 <div className="space-y-2">
@@ -146,16 +145,21 @@ const SpaceCard = ({ onSubmit, initialData }: SpaceCardProps) => {
                             }`}
                         >
                             {photoPreview ? (
-                                <img
-                                    src={photoPreview}
-                                    alt="Preview"
-                                    className="w-full h-full object-cover rounded-lg"
-                                />
+                                <div className="relative w-full h-full">
+                                    <Image
+                                        src={photoPreview}
+                                        alt="Preview"
+                                        fill
+                                        className="object-cover rounded-lg"
+                                    />
+                                </div>
                             ) : (
                                 <div className="flex flex-col items-center">
                                     <Upload className="w-8 h-8 text-gray-400 mb-2" />
-                                    <span className="text-sm text-gray-500">
-                                        Нажмите для загрузки фото
+                                    <span className="text-sm text-gray-500 text-center">
+                                        Нажмите для загрузки фото,
+                                        <p>поддерживаются форматы только:</p>
+                                        <p>jpg, jpeg, png, gif</p>
                                     </span>
                                 </div>
                             )}
@@ -169,8 +173,9 @@ const SpaceCard = ({ onSubmit, initialData }: SpaceCardProps) => {
                 <Button
                     onClick={handleSubmit}
                     className="w-full mt-4"
+                    disabled={loading}
                 >
-                    {initialData ? 'Сохранить изменения' : 'Добавить пространство'}
+                    {loading ? 'Создание...' : 'Добавить пространство'}
                 </Button>
             </div>
         </div>

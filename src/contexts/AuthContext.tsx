@@ -72,7 +72,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     const setLogout = () => {
-        console.log('Logging out - Removing token and user data'); // Debug log
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         setIsAuth(false);

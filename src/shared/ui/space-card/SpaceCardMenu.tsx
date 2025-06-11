@@ -1,18 +1,17 @@
 import React, { useRef, useEffect } from 'react';
-import { Edit, Settings, Trash2 } from 'lucide-react';
+import { Settings, Trash2 } from 'lucide-react';
 import Button from '@/shared/ui/button/Button';
 import Link from 'next/link';
 import { routes } from '@/routes/routes';
 
 interface SpaceCardMenuProps {
-    spaceId: string;
+    slug: string;
     isOpen: boolean;
     onClose: () => void;
-    onEdit: () => void;
     onDelete: () => void;
 }
 
-const SpaceCardMenu = ({ spaceId, isOpen, onClose, onEdit, onDelete }: SpaceCardMenuProps) => {
+const SpaceCardMenu = ({ slug, isOpen, onClose, onDelete }: SpaceCardMenuProps) => {
     const menuRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -33,17 +32,9 @@ const SpaceCardMenu = ({ spaceId, isOpen, onClose, onEdit, onDelete }: SpaceCard
     return (
         <div
             ref={menuRef}
-            className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-1 z-10"
+            className="absolute right-0 mt-2 w-38 bg-white rounded-lg shadow-lg p-1 z-10"
         >
-            <Button
-                variant="ghost"
-                onClick={onEdit}
-                className="text-gray-600 flex items-center gap-2"
-            >
-                <Edit size={16} />
-                Редактировать
-            </Button>
-            <Link href={routes.SPACE_SETTINGS(spaceId)}>
+            <Link href={routes.SPACE_SETTINGS(slug)}>
                 <Button
                     variant="ghost"
                     className="text-gray-600 flex items-center gap-2"

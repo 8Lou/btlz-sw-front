@@ -1,8 +1,7 @@
-// const url = 'http://localhost:3000/api';
-const url = 'https://system10x.btlz-api.ru/api';
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function login<T>(email: string, password: string): Promise<T> {
-    return fetch(`${url}/auth/login`, {
+    return fetch(`${API_URL}/auth/login`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -19,7 +18,7 @@ export async function login<T>(email: string, password: string): Promise<T> {
 }
 
 export async function register<T>(email: string, name: string, password: string): Promise<T> {
-    const res = await fetch(`${url}/auth/register`, {
+    const res = await fetch(`${API_URL}/auth/register`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -42,7 +41,7 @@ export async function register<T>(email: string, name: string, password: string)
 }
 
 export async function logout<T>(): Promise<T> {
-    const res = await fetch(`${url}/auth/logout`, {
+    const res = await fetch(`${API_URL}/auth/logout`, {
         method: 'POST',
         headers: {
             Authorization: `Bearer ${localStorage.getItem('token')}`
@@ -56,4 +55,185 @@ export async function logout<T>(): Promise<T> {
     return res.json();
 }
 
+export async function createWorkspace<T>(data: { name: string; description?: string; image?: File }): Promise<T> {
+    const formData = new FormData();
+    formData.append('name', data.name);
+    if (data.description) {
+        formData.append('description', data.description);
+    }
+    if (data.image) {
+        formData.append('image', data.image);
+    }
 
+    const res = await fetch(`${API_URL}/workspaces`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: formData,
+    });
+
+    const json = await res.json();
+
+    if (!res.ok) {
+        const message =
+            Array.isArray(json.message)
+                ? json.message.join(', ')
+                : json.message || `Ошибка ${res.status}`;
+
+        throw new Error(message);
+    }
+
+    return json;
+}
+
+export async function getWorkspaces<T>(): Promise<T> {
+    const res = await fetch(`${API_URL}/workspaces`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+    });
+
+    const json = await res.json();
+
+    if (!res.ok) {
+        const message =
+            Array.isArray(json.message)
+                ? json.message.join(', ')
+                : json.message || `Ошибка ${res.status}`;
+
+        throw new Error(message);
+    }
+
+    return json;
+}
+
+export async function getWorkspaceById<T>(id: number): Promise<T> {
+    const res = await fetch(`${API_URL}/workspaces/${id}`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+    });
+
+    const json = await res.json();
+
+    if (!res.ok) {
+        const message =
+            Array.isArray(json.message)
+                ? json.message.join(', ')
+                : json.message || `Ошибка ${res.status}`;
+
+        throw new Error(message);
+    }
+
+    return json;
+}
+
+export async function updateWorkspace<T>(id: number, data: { name: string; description: string; image?: File }): Promise<T> {
+    const formData = new FormData();
+    formData.append('name', data.name);
+    formData.append('description', data.description);
+    if (data.image) {
+        formData.append('image', data.image);
+    }
+
+    const res = await fetch(`${API_URL}/workspaces/${id}`, {
+        method: 'PATCH',
+        headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: formData,
+    });
+
+    const json = await res.json();
+
+    if (!res.ok) {
+        const message =
+            Array.isArray(json.message)
+                ? json.message.join(', ')
+                : json.message || `Ошибка ${res.status}`;
+
+        throw new Error(message);
+    }
+
+    return json;
+}
+
+export async function deleteWorkspace<T>(id: number): Promise<T> {
+    const res = await fetch(`${API_URL}/workspaces/${id}`, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+    });
+
+    const json = await res.json();
+
+    if (!res.ok) {
+        const message =
+            Array.isArray(json.message)
+                ? json.message.join(', ')
+                : json.message || `Ошибка ${res.status}`;
+
+        throw new Error(message);
+    }
+
+    return json;
+}
+
+export async function updateWorkspaceImage<T>(id: number, image: File): Promise<T> {
+    const formData = new FormData();
+    formData.append('image', image);
+
+    const res = await fetch(`${API_URL}/workspaces/${id}`, {
+        method: 'PATCH',
+        headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: formData,
+    });
+
+    const json = await res.json();
+
+    if (!res.ok) {
+        const message =
+            Array.isArray(json.message)
+                ? json.message.join(', ')
+                : json.message || `Ошибка ${res.status}`;
+
+        throw new Error(message);
+    }
+
+    return json;
+}
+
+export async function uploadWorkspaceImage<T>(id: number, image: File): Promise<T> {
+    const formData = new FormData();
+    formData.append('image', image);
+
+    const res = await fetch(`${API_URL}/workspaces/${id}/image`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: formData,
+    });
+
+    const json = await res.json();
+
+    if (!res.ok) {
+        const message =
+            Array.isArray(json.message)
+                ? json.message.join(', ')
+                : json.message || `Ошибка ${res.status}`;
+
+        throw new Error(message);
+    }
+
+    return json;
+}
