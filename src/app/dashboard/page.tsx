@@ -24,6 +24,12 @@ interface Workspace {
     ozonTokens: unknown[];
 }
 
+interface WorkspacesResponse {
+    message: string;
+    success: boolean;
+    data: Workspace[];
+}
+
 interface ApiError {
     message: string;
 }
@@ -45,10 +51,12 @@ export default function DashboardPage() {
     const fetchWorkspaces = useCallback(async () => {
         try {
             setLoading(true);
-            const response = await getWorkspaces<Workspace[]>();
+            const response = await getWorkspaces<WorkspacesResponse>();
             
-            if (response) {
-                setWorkspaces(response);
+            if (response?.data) {
+                setWorkspaces(response.data);
+            } else {
+                setWorkspaces([]);
             }
         } catch (error) {
             const apiError = error as ApiError;
@@ -128,7 +136,7 @@ export default function DashboardPage() {
                                 id={workspace.id.toString()}
                                 slug={workspace.slug}
                                 name={workspace.name}
-                                photoUrl={workspace.image ? `${process.env.NEXT_PUBLIC_IMAGE_URL}${workspace.image}` : ''}
+                                photoUrl={workspace.image ? `https://system10x.btlz-api.ru${workspace.image}` : ''}
                                 onDelete={handleDeleteWorkspace}
                             />
                         ))}

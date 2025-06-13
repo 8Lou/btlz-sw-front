@@ -48,6 +48,13 @@ interface Workspace {
     updatedAt: string;
 }
 
+interface WorkspacesResponse {
+    data: Workspace[];
+}
+
+interface ApiError {
+    message: string;
+}
 
 export default function SettingsPage() {
     const params = useParams();
@@ -75,18 +82,18 @@ export default function SettingsPage() {
         const fetchWorkspaceData = async () => {
             try {
                 setLoading(true);
-                const workspaces = await getWorkspaces<Workspace[]>();
-                const workspace = workspaces.find(w => w.slug === params.slug);
+                const response = await getWorkspaces<WorkspacesResponse>();
+                const workspace = response.data.find(w => w.slug === params.slug);
                 if (workspace) {
                     setSpaceName(workspace.name);
                     setSpaceDescription(workspace.description);
-                    setSpacePhoto(workspace.image ? `${'https://system10x.btlz-api.ru'}${workspace.image}` : '');
+                    // TODO вынести `https://system10x.btlz-api.ru` в константу
+                    setSpacePhoto(workspace.image ? `https://system10x.btlz-api.ru${workspace.image}` : '');
                     setWorkspaceId(workspace.id);
                 }
             } catch (error) {
-                console.error(error)
-                //TODO вынести сообщение на бэк
-                showToast('Ошибка при загрузке данных пространства', 'error');
+                const apiError = error as ApiError;
+                showToast(apiError.message, 'error');
             } finally {
                 setLoading(false);
             }
@@ -110,9 +117,8 @@ export default function SettingsPage() {
             showToast('Настройки успешно обновлены', 'access');
             setIsEditing(false);
         } catch (error) {
-            console.error(error)
-            //TODO вынести сообщение на бэк
-            showToast('Ошибка при обновлении настроек', 'error');
+            const apiError = error as ApiError;
+            showToast(apiError.message, 'error');
         } finally {
             setLoading(false);
         }
@@ -140,8 +146,8 @@ export default function SettingsPage() {
                 setSpacePhoto(response.image ? `${'https://system10x.btlz-api.ru'}${response.image}` : '');
                 showToast('Изображение успешно обновлено', 'access');
             } catch (error) {
-                console.error(error);
-                showToast('Ошибка при загрузке изображения', 'error');
+                const apiError = error as ApiError;
+                showToast(apiError.message, 'error');
             } finally {
                 setLoading(false);
             }

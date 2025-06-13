@@ -11,6 +11,7 @@ import Spinner from "@/shared/ui/spinner/Spinner";
 import Input from "@/shared/ui/input/Input";
 import Button from "@/shared/ui/button/Button";
 import {LoginResponse} from "@/types/auth";
+import Link from "next/link";
 
 export default function LoginPage() {
     const [email, setEmail] = useState('');
@@ -79,16 +80,28 @@ export default function LoginPage() {
                         togglePassword={true}
                         required
                     />
-                    <Button type="submit" className="w-full">
+                    <Button
+                        type="submit"
+                        className="w-full"
+                        disabled={loading}
+                    >
                         {loading ? <Spinner/> : 'Войти'}
                     </Button>
                 </form>
 
-                <div className="flex items-center justify-center mt-6 text-center text-sm text-gray-600 space-y-2">
-                    Нет аккаунта?{' '}
-                    <Button type="button" variant="link" onClick={() => router.push(routes.REGISTERATION)}>
-                        Зарегистрируйтесь
-                    </Button>
+                <div className="mt-5 text-center space-y-2">
+                    <Link 
+                        href={routes.REGISTER}
+                        className="text-blue-500 hover:text-blue-600 text-sm block"
+                    >
+                        Создать аккаунт
+                    </Link>
+                    <Link 
+                        href={routes.FORGOT_PASSWORD}
+                        className="text-blue-500 hover:text-blue-600 text-sm block"
+                    >
+                        Забыли пароль?
+                    </Link>
                 </div>
             </motion.div>
         </div>

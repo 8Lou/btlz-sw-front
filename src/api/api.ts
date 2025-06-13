@@ -1,4 +1,5 @@
-const API_URL = 'https://system10x.btlz-api.ru/api';
+// const API_URL = 'https://system10x.btlz-api.ru/api';
+const API_URL = 'http://localhost:3000/api';
 
 export async function login<T>(email: string, password: string): Promise<T> {
     return fetch(`${API_URL}/auth/login`, {
@@ -237,3 +238,54 @@ export async function uploadWorkspaceImage<T>(id: number, image: File): Promise<
 
     return json;
 }
+
+export const verifyEmail = async <T>(token: string): Promise<T> => {
+    const response = await fetch(`${API_URL}/auth/verify-email`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ token }),
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Ошибка при подтверждении email');
+    }
+
+    return response.json();
+};
+
+export const requestPasswordReset = async <T>(email: string): Promise<T> => {
+    const response = await fetch(`${API_URL}/auth/request-password-reset`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Ошибка при запросе восстановления пароля');
+    }
+
+    return response.json();
+};
+
+export const resetPassword = async <T>(token: string, password: string): Promise<T> => {
+    const response = await fetch(`${API_URL}/auth/reset-password`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ token, password }),
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Ошибка при сбросе пароля');
+    }
+
+    return response.json();
+};
