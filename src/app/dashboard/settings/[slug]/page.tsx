@@ -11,6 +11,7 @@ import {Select} from "@/shared/ui/select/Select";
 import { useParams } from 'next/navigation';
 import { getWorkspaces, updateWorkspace, uploadWorkspaceImage } from '@/api/api';
 import { useToast } from '@/hooks/ToastContext';
+import Sidebar from "@/components/Sidebar";
 
 // Моковые данные для токенов
 const mockTokens = [
@@ -225,128 +226,130 @@ export default function SettingsPage() {
     }
 
     return (
-        <div className="p-4 ml-11 mt-20">
-            <div className="flex flex-col gap-4 mb-4">
-                <h1 className="text-2xl ml-9 font-semibold">
-                    Настройки пространства
-                </h1>
+        <>
+            <Sidebar />
+            <div className="p-4 ml-11 mt-20">
+                <div className="flex flex-col gap-4 mb-4">
+                    <h1 className="text-2xl ml-9 font-semibold">
+                        Настройки пространства
+                    </h1>
 
-                {/* Блок с фото и названием */}
-                <div className="ml-5 bg-white rounded-lg shadow-sm p-6 mb-8">
-                    <div className="flex items-center gap-8">
-                        <div className="relative w-32 h-32">
-                            {spacePhoto ? (
-                                <Image
-                                    src={spacePhoto}
-                                    alt={spaceName}
-                                    fill
-                                    className="object-cover rounded-lg"
-                                    unoptimized
+                    {/* Блок с фото и названием */}
+                    <div className="ml-5 bg-white rounded-lg shadow-sm p-6 mb-8">
+                        <div className="flex items-center gap-8">
+                            <div className="relative w-32 h-32">
+                                {spacePhoto ? (
+                                    <Image
+                                        src={spacePhoto}
+                                        alt={spaceName}
+                                        fill
+                                        className="object-cover rounded-lg"
+                                        unoptimized
+                                    />
+                                ) : (
+                                    <SpaceImagePlaceholder/>
+                                )}
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={handlePhotoChange}
+                                    className="hidden"
+                                    id="photo-upload"
                                 />
-                            ) : (
-                                <SpaceImagePlaceholder/>
-                            )}
-                            <input
-                                type="file"
-                                accept="image/*"
-                                onChange={handlePhotoChange}
-                                className="hidden"
-                                id="photo-upload"
-                            />
-                            <label
-                                htmlFor="photo-upload"
-                                className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 hover:opacity-100 transition-opacity rounded-lg cursor-pointer"
-                            >
-                                <Edit2 className="w-6 h-6 text-white"/>
-                            </label>
-                        </div>
-                        <div className="flex-1">
-                            {isEditing ? (
-                                <div className="w-1/2 space-y-4">
-                                    <Input
-                                        value={spaceName}
-                                        onChange={(e) => setSpaceName(e.target.value)}
-                                        label="Название пространства"
-                                    />
-                                    <Input
-                                        value={spaceDescription}
-                                        onChange={(e) => setSpaceDescription(e.target.value)}
-                                        label="Описание пространства"
-                                    />
-                                    <div className="flex gap-2">
+                                <label
+                                    htmlFor="photo-upload"
+                                    className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 hover:opacity-100 transition-opacity rounded-lg cursor-pointer"
+                                >
+                                    <Edit2 className="w-6 h-6 text-white"/>
+                                </label>
+                            </div>
+                            <div className="flex-1">
+                                {isEditing ? (
+                                    <div className="w-1/2 space-y-4">
+                                        <Input
+                                            value={spaceName}
+                                            onChange={(e) => setSpaceName(e.target.value)}
+                                            label="Название пространства"
+                                        />
+                                        <Input
+                                            value={spaceDescription}
+                                            onChange={(e) => setSpaceDescription(e.target.value)}
+                                            label="Описание пространства"
+                                        />
+                                        <div className="flex gap-2">
+                                            <Button
+                                                onClick={() => setIsEditing(false)}
+                                                variant="outline"
+                                            >
+                                                Отмена
+                                            </Button>
+                                            <Button
+                                                onClick={handleSaveChanges}
+                                                variant="primary"
+                                                disabled={loading}
+                                            >
+                                                {loading ? 'Сохранение...' : 'Сохранить'}
+                                            </Button>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="w-full space-y-2">
+                                        <h2 className="text-xl font-medium text-gray-900">{spaceName}</h2>
+                                        <p className="text-gray-600">{spaceDescription}</p>
                                         <Button
-                                            onClick={() => setIsEditing(false)}
-                                            variant="outline"
+                                            onClick={() => setIsEditing(true)}
+                                            variant="ghost"
+                                            className="flex justify-between max-w-[200px] text-gray-500 hover:text-gray-700"
                                         >
-                                            Отмена
-                                        </Button>
-                                        <Button
-                                            onClick={handleSaveChanges}
-                                            variant="primary"
-                                            disabled={loading}
-                                        >
-                                            {loading ? 'Сохранение...' : 'Сохранить'}
+                                            <Edit2 className="w-4 h-4 mr-2"/>
+                                            Изменить настройки
                                         </Button>
                                     </div>
-                                </div>
-                            ) : (
-                                <div className="w-full space-y-2">
-                                    <h2 className="text-xl font-medium text-gray-900">{spaceName}</h2>
-                                    <p className="text-gray-600">{spaceDescription}</p>
-                                    <Button
-                                        onClick={() => setIsEditing(true)}
-                                        variant="ghost"
-                                        className="flex justify-between max-w-[200px] text-gray-500 hover:text-gray-700"
-                                    >
-                                        <Edit2 className="w-4 h-4 mr-2"/>
-                                        Изменить настройки
-                                    </Button>
-                                </div>
-                            )}
+                                )}
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                {/* Блок с токенами */}
-                <div className="ml-5 bg-white rounded-lg shadow-sm p-6 mb-8">
-                    <div className="flex justify-between items-center mb-6">
-                        <h2 className="text-lg font-medium text-gray-900">Токены API</h2>
-                        <Button 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => setIsAddTokenModalOpen(true)}
-                        >
-                            Добавить токен
-                        </Button>
-                    </div>
-                    <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-gray-200">
-                            <thead>
-                            <tr>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Название
-                                </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Токен
-                                </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Статус
-                                </th>
-                                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Действия
-                                </th>
-                            </tr>
-                            </thead>
-                            <tbody className="bg-white divide-y divide-gray-200">
-                            {mockTokens.map((token) => (
-                                <tr key={token.id}>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                        {token.name}
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        {token.token}
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
+                    {/* Блок с токенами */}
+                    <div className="ml-5 bg-white rounded-lg shadow-sm p-6 mb-8">
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-lg font-medium text-gray-900">Токены API</h2>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setIsAddTokenModalOpen(true)}
+                            >
+                                Добавить токен
+                            </Button>
+                        </div>
+                        <div className="overflow-x-auto">
+                            <table className="min-w-full divide-y divide-gray-200">
+                                <thead>
+                                <tr>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Название
+                                    </th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Токен
+                                    </th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Статус
+                                    </th>
+                                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Действия
+                                    </th>
+                                </tr>
+                                </thead>
+                                <tbody className="bg-white divide-y divide-gray-200">
+                                {mockTokens.map((token) => (
+                                    <tr key={token.id}>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                            {token.name}
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                            {token.token}
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap">
                                             <span
                                                 className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
                                                     token.status === 'active'
@@ -355,75 +358,75 @@ export default function SettingsPage() {
                                                 }`}>
                                                 {token.status === 'active' ? 'Активен' : 'Неактивен'}
                                             </span>
-                                    </td>
-                                    <td className="flex justify-end px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                        <Button variant="ghost" size="sm" className="max-w-10 text-gray-500 hover:text-gray-700">
-                                            <Edit2 className="w-4 h-4"/>
-                                        </Button>
-                                        <Button 
-                                            variant="ghost" 
-                                            size="sm" 
-                                            className="max-w-10 text-red-500 hover:text-red-700"
-                                            onClick={() => handleDeleteToken(token.id)}
-                                        >
-                                            <Trash2 className="w-4 h-4"/>
-                                        </Button>
-                                    </td>
-                                </tr>
-                            ))}
-                            </tbody>
-                        </table>
+                                        </td>
+                                        <td className="flex justify-end px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                            <Button variant="ghost" size="sm" className="max-w-10 text-gray-500 hover:text-gray-700">
+                                                <Edit2 className="w-4 h-4"/>
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                className="max-w-10 text-red-500 hover:text-red-700"
+                                                onClick={() => handleDeleteToken(token.id)}
+                                            >
+                                                <Trash2 className="w-4 h-4"/>
+                                            </Button>
+                                        </td>
+                                    </tr>
+                                ))}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
-                </div>
 
-                {/* Блок с пользователями */}
-                <div className="ml-5 bg-white rounded-lg shadow-sm p-6">
-                    <div className="flex justify-between items-center mb-6">
-                        <h2 className="text-lg font-medium text-gray-900">Пользователи</h2>
-                        <Button 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => setIsAddUserModalOpen(true)}
-                        >
-                            <UserPlus className="w-4 h-4 mr-2"/>
-                            Добавить пользователя
-                        </Button>
-                    </div>
-                    <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-gray-200">
-                            <thead>
-                            <tr>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Имя
-                                </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Email
-                                </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Роль
-                                </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Статус
-                                </th>
-                                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Действия
-                                </th>
-                            </tr>
-                            </thead>
-                            <tbody className="bg-white divide-y divide-gray-200">
-                            {mockUsers.map((user) => (
-                                <tr key={user.id}>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                        {user.name}
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        {user.email}
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        {user.role === 'admin' ? 'Администратор' :
-                                            user.role === 'manager' ? 'Менеджер' : 'Наблюдатель'}
-                                    </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
+                    {/* Блок с пользователями */}
+                    <div className="ml-5 bg-white rounded-lg shadow-sm p-6">
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-lg font-medium text-gray-900">Пользователи</h2>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setIsAddUserModalOpen(true)}
+                            >
+                                <UserPlus className="w-4 h-4 mr-2"/>
+                                Добавить пользователя
+                            </Button>
+                        </div>
+                        <div className="overflow-x-auto">
+                            <table className="min-w-full divide-y divide-gray-200">
+                                <thead>
+                                <tr>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Имя
+                                    </th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Email
+                                    </th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Роль
+                                    </th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Статус
+                                    </th>
+                                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Действия
+                                    </th>
+                                </tr>
+                                </thead>
+                                <tbody className="bg-white divide-y divide-gray-200">
+                                {mockUsers.map((user) => (
+                                    <tr key={user.id}>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                            {user.name}
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                            {user.email}
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                            {user.role === 'admin' ? 'Администратор' :
+                                                user.role === 'manager' ? 'Менеджер' : 'Наблюдатель'}
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap">
                                             <span
                                                 className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
                                                     user.status === 'active'
@@ -432,175 +435,176 @@ export default function SettingsPage() {
                                                 }`}>
                                                 {user.status === 'active' ? 'Активен' : 'Неактивен'}
                                             </span>
-                                    </td>
-                                    <td className="flex justify-end px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                        <Button variant="ghost" size="sm" className="max-w-10 text-gray-500 hover:text-gray-700">
-                                            <Edit2 className="w-4 h-4"/>
-                                        </Button>
-                                        <Button 
-                                            variant="ghost" 
-                                            size="sm" 
-                                            className="max-w-10 text-red-500 hover:text-red-700"
-                                            onClick={() => handleDeleteUser(user.id)}
-                                        >
-                                            <Trash2 className="w-4 h-4"/>
-                                        </Button>
-                                    </td>
-                                </tr>
-                            ))}
-                            </tbody>
-                        </table>
+                                        </td>
+                                        <td className="flex justify-end px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                            <Button variant="ghost" size="sm" className="max-w-10 text-gray-500 hover:text-gray-700">
+                                                <Edit2 className="w-4 h-4"/>
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                className="max-w-10 text-red-500 hover:text-red-700"
+                                                onClick={() => handleDeleteUser(user.id)}
+                                            >
+                                                <Trash2 className="w-4 h-4"/>
+                                            </Button>
+                                        </td>
+                                    </tr>
+                                ))}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <Modal
-                isOpen={isAddTokenModalOpen}
-                onClose={() => setIsAddTokenModalOpen(false)}
-                title="Добавить токен"
-            >
-                <div className="space-y-4">
-                    <div className="flex gap-2">
-                        <Select
-                            value={selectedMarketplace}
-                            onChange={(value) => {
-                                setSelectedMarketplace(value);
-                                setSelectedTokenType('');
-                            }}
-                            options={MARKETPLACE_OPTIONS}
-                            placeholder="Выберите маркетплейс"
-                        />
-                        {selectedMarketplace && (
+                <Modal
+                    isOpen={isAddTokenModalOpen}
+                    onClose={() => setIsAddTokenModalOpen(false)}
+                    title="Добавить токен"
+                >
+                    <div className="space-y-4">
+                        <div className="flex gap-2">
                             <Select
-                                value={selectedTokenType}
-                                onChange={setSelectedTokenType}
-                                options={TOKEN_TYPE_OPTIONS[selectedMarketplace as keyof typeof TOKEN_TYPE_OPTIONS]}
-                                placeholder="Выберите тип токена"
+                                value={selectedMarketplace}
+                                onChange={(value) => {
+                                    setSelectedMarketplace(value);
+                                    setSelectedTokenType('');
+                                }}
+                                options={MARKETPLACE_OPTIONS}
+                                placeholder="Выберите маркетплейс"
                             />
-                        )}
-                        {selectedTokenType && (
-                            <Input
-                                value={tokenValue}
-                                onChange={(e) => setTokenValue(e.target.value)}
-                                label="Значение токена"
-                                placeholder="Введите значение токена"
-                            />
-                        )}
+                            {selectedMarketplace && (
+                                <Select
+                                    value={selectedTokenType}
+                                    onChange={setSelectedTokenType}
+                                    options={TOKEN_TYPE_OPTIONS[selectedMarketplace as keyof typeof TOKEN_TYPE_OPTIONS]}
+                                    placeholder="Выберите тип токена"
+                                />
+                            )}
+                            {selectedTokenType && (
+                                <Input
+                                    value={tokenValue}
+                                    onChange={(e) => setTokenValue(e.target.value)}
+                                    label="Значение токена"
+                                    placeholder="Введите значение токена"
+                                />
+                            )}
+                        </div>
+                        <div className="flex justify-end gap-2 mt-6">
+                            <Button
+                                variant="outline"
+                                onClick={() => setIsAddTokenModalOpen(false)}
+                            >
+                                Отмена
+                            </Button>
+                            <Button
+                                variant="primary"
+                                onClick={handleAddToken}
+                                disabled={!selectedMarketplace || !selectedTokenType || !tokenValue}
+                            >
+                                Добавить
+                            </Button>
+                        </div>
                     </div>
-                    <div className="flex justify-end gap-2 mt-6">
-                        <Button
-                            variant="outline"
-                            onClick={() => setIsAddTokenModalOpen(false)}
-                        >
-                            Отмена
-                        </Button>
-                        <Button
-                            variant="primary"
-                            onClick={handleAddToken}
-                            disabled={!selectedMarketplace || !selectedTokenType || !tokenValue}
-                        >
-                            Добавить
-                        </Button>
-                    </div>
-                </div>
-            </Modal>
+                </Modal>
 
-            <Modal
-                isOpen={isAddUserModalOpen}
-                onClose={() => setIsAddUserModalOpen(false)}
-                title="Добавить пользователя"
-            >
-                <div className="space-y-4">
-                    <Input
-                        value={newUserName}
-                        onChange={(e) => setNewUserName(e.target.value)}
-                        label="Имя пользователя"
-                        placeholder="Введите имя пользователя"
-                    />
-                    <Input
-                        value={newUserEmail}
-                        onChange={(e) => setNewUserEmail(e.target.value)}
-                        label="Email"
-                        placeholder="Введите email пользователя"
-                        type="email"
-                    />
-                    <Select
-                        value={newUserRole}
-                        onChange={setNewUserRole}
-                        options={ROLE_OPTIONS}
-                        placeholder="Выберите роль"
-                    />
-                    <div className="flex justify-end gap-2 mt-6">
-                        <Button
-                            variant="outline"
-                            onClick={() => setIsAddUserModalOpen(false)}
-                        >
-                            Отмена
-                        </Button>
-                        <Button
-                            variant="primary"
-                            onClick={handleAddUser}
-                            disabled={!newUserName || !newUserEmail || !newUserRole}
-                        >
-                            Добавить
-                        </Button>
+                <Modal
+                    isOpen={isAddUserModalOpen}
+                    onClose={() => setIsAddUserModalOpen(false)}
+                    title="Добавить пользователя"
+                >
+                    <div className="space-y-4">
+                        <Input
+                            value={newUserName}
+                            onChange={(e) => setNewUserName(e.target.value)}
+                            label="Имя пользователя"
+                            placeholder="Введите имя пользователя"
+                        />
+                        <Input
+                            value={newUserEmail}
+                            onChange={(e) => setNewUserEmail(e.target.value)}
+                            label="Email"
+                            placeholder="Введите email пользователя"
+                            type="email"
+                        />
+                        <Select
+                            value={newUserRole}
+                            onChange={setNewUserRole}
+                            options={ROLE_OPTIONS}
+                            placeholder="Выберите роль"
+                        />
+                        <div className="flex justify-end gap-2 mt-6">
+                            <Button
+                                variant="outline"
+                                onClick={() => setIsAddUserModalOpen(false)}
+                            >
+                                Отмена
+                            </Button>
+                            <Button
+                                variant="primary"
+                                onClick={handleAddUser}
+                                disabled={!newUserName || !newUserEmail || !newUserRole}
+                            >
+                                Добавить
+                            </Button>
+                        </div>
                     </div>
-                </div>
-            </Modal>
+                </Modal>
 
-            <Modal
-                isOpen={isDeleteTokenModalOpen}
-                onClose={() => setIsDeleteTokenModalOpen(false)}
-                title="Удалить токен"
-            >
-                <div className="space-y-4">
-                    <p className="text-gray-600">
-                        Вы уверены, что хотите удалить этот токен? Это действие нельзя отменить.
-                    </p>
-                    <div className="flex justify-end gap-2 mt-6">
-                        <Button
-                            variant="outline"
-                            onClick={() => setIsDeleteTokenModalOpen(false)}
-                        >
-                            Отмена
-                        </Button>
-                        <Button
-                            variant="primary"
-                            onClick={confirmDeleteToken}
-                            className="bg-red-500 hover:bg-red-600"
-                        >
-                            Удалить
-                        </Button>
+                <Modal
+                    isOpen={isDeleteTokenModalOpen}
+                    onClose={() => setIsDeleteTokenModalOpen(false)}
+                    title="Удалить токен"
+                >
+                    <div className="space-y-4">
+                        <p className="text-gray-600">
+                            Вы уверены, что хотите удалить этот токен? Это действие нельзя отменить.
+                        </p>
+                        <div className="flex justify-end gap-2 mt-6">
+                            <Button
+                                variant="outline"
+                                onClick={() => setIsDeleteTokenModalOpen(false)}
+                            >
+                                Отмена
+                            </Button>
+                            <Button
+                                variant="primary"
+                                onClick={confirmDeleteToken}
+                                className="bg-red-500 hover:bg-red-600"
+                            >
+                                Удалить
+                            </Button>
+                        </div>
                     </div>
-                </div>
-            </Modal>
+                </Modal>
 
-            <Modal
-                isOpen={isDeleteUserModalOpen}
-                onClose={() => setIsDeleteUserModalOpen(false)}
-                title="Удалить пользователя"
-            >
-                <div className="space-y-4">
-                    <p className="text-gray-600">
-                        Вы уверены, что хотите удалить этого пользователя? Это действие нельзя отменить.
-                    </p>
-                    <div className="flex justify-end gap-2 mt-6">
-                        <Button
-                            variant="outline"
-                            onClick={() => setIsDeleteUserModalOpen(false)}
-                        >
-                            Отмена
-                        </Button>
-                        <Button
-                            variant="primary"
-                            onClick={confirmDeleteUser}
-                            className="bg-red-500 hover:bg-red-600"
-                        >
-                            Удалить
-                        </Button>
+                <Modal
+                    isOpen={isDeleteUserModalOpen}
+                    onClose={() => setIsDeleteUserModalOpen(false)}
+                    title="Удалить пользователя"
+                >
+                    <div className="space-y-4">
+                        <p className="text-gray-600">
+                            Вы уверены, что хотите удалить этого пользователя? Это действие нельзя отменить.
+                        </p>
+                        <div className="flex justify-end gap-2 mt-6">
+                            <Button
+                                variant="outline"
+                                onClick={() => setIsDeleteUserModalOpen(false)}
+                            >
+                                Отмена
+                            </Button>
+                            <Button
+                                variant="primary"
+                                onClick={confirmDeleteUser}
+                                className="bg-red-500 hover:bg-red-600"
+                            >
+                                Удалить
+                            </Button>
+                        </div>
                     </div>
-                </div>
-            </Modal>
-        </div>
+                </Modal>
+            </div>
+        </>
     );
 }

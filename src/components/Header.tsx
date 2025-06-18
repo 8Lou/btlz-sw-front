@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
-import Sidebar from '@/components/Sidebar';
 import {useRouteVisibility} from '@/hooks/useRouteVisibility';
 import {routes} from '@/routes/routes';
 import {useAuth} from "@/contexts/AuthContext";
@@ -56,7 +55,6 @@ export default function Header() {
 
     return (
         <>
-            {showSidebar && <Sidebar/>}
             <header className="fixed z-30 top-0 w-full bg-white shadow-md">
                 <div className="max-w-[1200px] mx-auto px-4 py-4 flex justify-between items-center">
                     <Link href={routes.HOME} className="text-xl font-semibold text-gray-800">

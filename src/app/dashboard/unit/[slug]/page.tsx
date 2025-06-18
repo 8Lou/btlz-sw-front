@@ -46,6 +46,10 @@ export default function UnitTable() {
                     columns={columns} 
                     currentPage={currentPage}
                     setCurrentPage={setCurrentPage}
+                    onCellEdit={(rowIndex, column, value) => {
+                        console.log(`Изменено значение в строке ${rowIndex}, колонке ${column}: ${value}`);
+                        // TODO: Добавить обработку изменений
+                    }}
                 />
             </div>
         </>

@@ -7,6 +7,7 @@ import {Select} from "@/shared/ui/select/Select";
 import {SelectPeriod} from "@/shared/ui/select-period/SelectPeriod";
 import { useAuthRedirect } from '@/hooks/useAuthRedirect';
 import Spinner from "@/shared/ui/spinner/Spinner";
+import Sidebar from "@/components/Sidebar";
 
 export default function ChecklistTable() {
     const [columns] = useState<string[]>(Object.keys(data[0]));
@@ -34,35 +35,42 @@ export default function ChecklistTable() {
     if (!isAuth) return null;
 
     return (
-        <div className="p-4 ml-11 mt-20">
-            <div className="flex flex-col gap-4 mb-4">
-                <h1 className="text-2xl ml-9 font-semibold">Чек-лист</h1>
-                <div className="flex gap-4 ml-9 items-center">
-                    <Select
-                        value={selectedProduct}
-                        onChange={(val) => setSelectedProduct(val)}
-                        options={["all", "101", "102"]}
-                        placeholder="Выберите товар"
-                        renderOption={(id) => id === "all" ? "Все товары" : `Товар ${id}`}
-                    />
-                    <SelectPeriod
-                        value={dateRange}
-                        onChange={(range) => {
-                            setDateRange(range);
-                            setCurrentPage(1);
-                        }}
-                    />
+        <>
+            <Sidebar />
+            <div className="p-4 ml-11 mt-20">
+                <div className="flex flex-col gap-4 mb-4">
+                    <h1 className="text-2xl ml-9 font-semibold">Чек-лист</h1>
+                    <div className="flex gap-4 ml-9 items-center">
+                        <Select
+                            value={selectedProduct}
+                            onChange={(val) => setSelectedProduct(val)}
+                            options={["all", "101", "102"]}
+                            placeholder="Выберите товар"
+                            renderOption={(id) => id === "all" ? "Все товары" : `Товар ${id}`}
+                        />
+                        <SelectPeriod
+                            value={dateRange}
+                            onChange={(range) => {
+                                setDateRange(range);
+                                setCurrentPage(1);
+                            }}
+                        />
+                    </div>
                 </div>
+                <ReusableTable
+                    data={data}
+                    columns={columns}
+                    currentPage={currentPage}
+                    setCurrentPage={setCurrentPage}
+                    selectedProduct={selectedProduct}
+                    dateRange={dateRange}
+                    toggleColumns={toggleColumnsConfig}
+                    onCellEdit={(rowIndex, column, value) => {
+                        console.log(`Изменено значение в строке ${rowIndex}, колонке ${column}: ${value}`);
+                        // TODO: Добавить обработку изменений
+                    }}
+                />
             </div>
-            <ReusableTable 
-                data={data} 
-                columns={columns} 
-                currentPage={currentPage} 
-                setCurrentPage={setCurrentPage} 
-                selectedProduct={selectedProduct} 
-                dateRange={dateRange}
-                toggleColumns={toggleColumnsConfig}
-            />
-        </div>
+        </>
     );
 }

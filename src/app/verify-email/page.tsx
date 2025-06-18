@@ -53,9 +53,9 @@ function VerifyEmailContent() {
             </p>
           </div>
         ) : (
-          <p className="text-gray-600 mb-4 text-center">
-            10X - CRM система для маркетплейсов
-          </p>
+        <p className="text-gray-600 mb-4 text-center">
+          10X - CRM система для маркетплейсов
+        </p>
         )}
       </div>
     </div>

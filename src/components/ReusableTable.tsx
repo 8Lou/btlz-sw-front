@@ -10,6 +10,7 @@ import {columnColors} from "@/consts/columnColors";
 import {Tooltip} from "@/shared/ui/tooltip/Tooltip";
 import Modal from "@/shared/ui/modal/Modal";
 import Button from "@/shared/ui/button/Button";
+import {editableColumns} from "@/consts/editableColumns";
 
 type RowData = Record<string, string | number | null | undefined>;
 type SortDirection = 'asc' | 'desc' | null;
@@ -25,6 +26,7 @@ interface ReusableTableProps {
         column: string; 
         hideColumns?: string[];
     }[];
+    onCellEdit?: (rowIndex: number, column: string, value: number | string) => void;
 }
 
 export function ReusableTable({
@@ -34,7 +36,8 @@ export function ReusableTable({
                                   setCurrentPage,
                                   selectedProduct = 'all',
                                   dateRange = {from: '', to: ''},
-                                  toggleColumns = []
+                                  toggleColumns = [],
+                                  onCellEdit
                               }: ReusableTableProps) {
     const [tableData] = useState<RowData[]>(data);
     const [hoveredCol, setHoveredCol] = useState<number | null>(null);
@@ -51,8 +54,12 @@ export function ReusableTable({
     const [hiddenColumns, setHiddenColumns] = useState<Set<string>>(new Set());
     const [hiddenRows] = useState<Set<number>>(new Set());
     const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
+    const [editingCell, setEditingCell] = useState<{ row: number; col: number } | null>(null);
+    const [editValue, setEditValue] = useState<string>('');
+    const [isEditing, setIsEditing] = useState(false);
 
     const itemsPerPage = 31;
+    const visibleColumns = columns.filter(col => !hiddenColumns.has(col));
 
     const filteredData = tableData.filter(row => {
         const matchesProduct = selectedProduct === 'all' || row.nm_id === Number(selectedProduct);
@@ -110,6 +117,17 @@ export function ReusableTable({
     const handleCellClick = (rowIdx: number, colIdx: number, e: React.MouseEvent) => {
         if (isDragging) return;
         e.stopPropagation();
+
+        const column = visibleColumns[colIdx];
+        if (!editableColumns.includes(column)) return;
+
+        if (rowIdx >= 0) {
+            setEditingCell({ row: rowIdx, col: colIdx });
+            const currentValue = currentData[rowIdx][column];
+            setEditValue(currentValue?.toString() || '');
+            setIsEditing(true);
+            return;
+        }
 
         if (e.shiftKey && initialSelection) {
             if ((rowIdx >= 0 && initialSelection.row >= 0) ||
@@ -231,6 +249,8 @@ export function ReusableTable({
                 setSelectionStart(null);
                 setSelectionEnd(null);
                 setInitialSelection(null);
+                setEditingCell(null);
+                setIsEditing(false);
             }
         };
 
@@ -238,6 +258,35 @@ export function ReusableTable({
             if (e.key === 'Shift') {
                 setIsShiftPressed(true);
             }
+
+            if (isEditing && editingCell) {
+                const { row, col } = editingCell;
+                const column = visibleColumns[col];
+
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (onCellEdit) {
+                        const value = typeof currentData[row][column] === 'number' 
+                            ? Number(editValue) 
+                            : editValue;
+                        onCellEdit(row, column, value);
+                    }
+                    setEditingCell(null);
+                    setIsEditing(false);
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    setEditingCell(null);
+                    setIsEditing(false);
+                } else if (e.key === 'Backspace') {
+                    e.preventDefault();
+                    setEditValue(prev => prev.slice(0, -1));
+                } else if (e.key.length === 1) {
+                    e.preventDefault();
+                    setEditValue(prev => prev + e.key);
+                }
+                return;
+            }
+
             if ((e.ctrlKey || e.metaKey) && e.key === 'c' && selectionStart && selectionEnd) {
                 e.preventDefault();
                 const rowStart = Math.min(selectionStart.row, selectionEnd.row);
@@ -315,9 +364,7 @@ export function ReusableTable({
             document.removeEventListener('mousedown', handleClickOutside);
             document.removeEventListener('selectstart', handleSelectStart);
         };
-    }, [selectionStart, selectionEnd, currentData, columns, totals]);
-
-    const visibleColumns = columns.filter(col => !hiddenColumns.has(col));
+    }, [selectionStart, selectionEnd, currentData, columns, totals, editingCell, editValue, visibleColumns, isEditing]);
 
     const toggleColumnVisibility = (column: string, hideColumns?: string[]) => {
         setHiddenColumns(prev => {
@@ -540,7 +587,7 @@ export function ReusableTable({
                             onDoubleClick={(e) => handleRowDoubleClick(rowIdx, e)}
                         >
                             <td 
-                                className={`px-3 py-2 whitespace-nowrap bg-gray-50  cursor-pointer select-none ${
+                                className={`px-3 py-2 whitespace-nowrap bg-gray-50 cursor-pointer select-none ${
                                     isSelected(rowIdx, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''
                                 }`}
                                 onMouseDown={(e) => handleRowNumberMouseDown(rowIdx, e)}
@@ -571,15 +618,30 @@ export function ReusableTable({
                                     className={`select-none px-3 py-2 whitespace-nowrap ${
                                         isSelected(rowIdx, colIdx)
                                             ? 'ring-blue-500 bg-blue-100 text-blue-700'
-                                            : getCellColor(visibleColumns[colIdx], row[visibleColumns[colIdx]])
-                                    }`}
+                                            : editingCell?.row === rowIdx && editingCell?.col === colIdx
+                                            && getCellColor(visibleColumns[colIdx], row[visibleColumns[colIdx]])
+                                    } ${editableColumns.includes(col) ? 'cursor-text' : ''}`}
                                 >
-                                    {typeof row[col] === 'number'
-                                        ? Number(row[col]).toLocaleString('ru-RU', {
-                                            minimumFractionDigits: 0,
-                                            maximumFractionDigits: 2
-                                        })
-                                        : row[col] ?? '-'}
+                                    {editingCell?.row === rowIdx && editingCell?.col === colIdx ? (
+                                        <div className="min-w-[100px] relative group">
+                                            <span className="relative inline-block">
+                                                {editValue || '-'}
+                                                <span 
+                                                    className="absolute -right-[2px] top-0 bottom-0 w-[2px] bg-blue-500"
+                                                    style={{
+                                                        animation: 'blink 1s step-end infinite',
+                                                    }}
+                                                />
+                                            </span>
+                                        </div>
+                                    ) : (
+                                        typeof row[col] === 'number'
+                                            ? Number(row[col]).toLocaleString('ru-RU', {
+                                                minimumFractionDigits: 0,
+                                                maximumFractionDigits: 2
+                                            })
+                                            : row[col] ?? '-'
+                                    )}
                                 </td>
                             ))}
                         </tr>
