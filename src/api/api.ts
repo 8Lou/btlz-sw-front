@@ -1,5 +1,4 @@
-// const API_URL = 'https://system10x.btlz-api.ru/api';
-const API_URL = 'http://localhost:3000/api';
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function login<T>(email: string, password: string): Promise<T> {
     return fetch(`${API_URL}/auth/login`, {
