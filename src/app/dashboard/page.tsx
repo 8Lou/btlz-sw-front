@@ -34,9 +34,13 @@ interface ApiError {
     message: string;
 }
 
+interface ErrorWithStatusCode {
+    statusCode: number;
+}
+
 export default function DashboardPage() {
     const router = useRouter();
-    const {isAuth, isLoading} = useAuth();
+    const {isAuth, isLoading, setLogout} = useAuth();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
     const [loading, setLoading] = useState(false);
@@ -61,6 +65,13 @@ export default function DashboardPage() {
         } catch (error) {
             const apiError = error as ApiError;
             setWorkspaces([]);
+            if (
+                (typeof error === 'object' && error !== null && 'statusCode' in error && (error as ErrorWithStatusCode).statusCode === 401) ||
+                (typeof apiError.message === 'string' && apiError.message.toLowerCase().includes('unauthorized'))
+            ) {
+                setLogout();
+                return router.push(routes.LOGIN);
+            }
             showToast(`Ошибка при загрузке пространств: ${apiError.message}`, 'error');
         } finally {
             setLoading(false);
@@ -73,9 +84,9 @@ export default function DashboardPage() {
         }
     }, [isAuth]);
 
-    const handleDeleteWorkspace = async (id: string) => {
+    const handleDeleteWorkspace = async (slug: string) => {
         try {
-            await deleteWorkspace<{ message: string }>(parseInt(id));
+            await deleteWorkspace<{ message: string }>(slug);
             showToast('Пространство успешно удалено', 'access');
             fetchWorkspaces();
         } catch (error) {
@@ -133,7 +144,6 @@ export default function DashboardPage() {
                         {workspaces.map(workspace => (
                             <SpaceCardView
                                 key={workspace.id}
-                                id={workspace.id.toString()}
                                 slug={workspace.slug}
                                 name={workspace.name}
                                 photoUrl={workspace.image ? `https://system10x.btlz-api.ru${workspace.image}` : ''}

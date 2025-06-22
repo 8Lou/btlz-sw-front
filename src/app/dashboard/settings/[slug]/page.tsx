@@ -2,25 +2,25 @@
 
 import React, {useState, useEffect} from 'react';
 import Image from 'next/image';
-import {Edit2, Trash2, UserPlus} from 'lucide-react';
+import {Edit2, Trash2, UserPlus, AlertTriangle} from 'lucide-react';
 import Button from '@/shared/ui/button/Button';
 import Input from '@/shared/ui/input/Input';
 import SpaceImagePlaceholder from "@/shared/ui/space-card/SpaceImagePlaceholder";
 import Modal from "@/shared/ui/modal/Modal";
 import {Select} from "@/shared/ui/select/Select";
-import { useParams } from 'next/navigation';
-import { getWorkspaces, updateWorkspace, uploadWorkspaceImage } from '@/api/api';
-import { useToast } from '@/hooks/ToastContext';
+import {useParams, useRouter} from 'next/navigation';
+import {
+    updateWorkspace,
+    uploadWorkspaceImage,
+    getWorkspaceBySlug,
+    addWbCabinetToken,
+    deleteWbCabinetToken
+} from '@/api/api';
+import {useToast} from '@/hooks/ToastContext';
 import Sidebar from "@/components/Sidebar";
-
-// Моковые данные для токенов
-const mockTokens = [
-    {id: 1, name: 'Ozon Client ID', token: 'ozon-client-id-123456789', status: 'active'},
-    {id: 2, name: 'Ozon API Key', token: 'ozon-api-key-987654321', status: 'active'},
-    {id: 3, name: 'Ozon Seller ID', token: 'ozon-seller-id-456789123', status: 'active'},
-    {id: 4, name: 'Ozon Campaign ID', token: 'ozon-campaign-id-789123456', status: 'active'},
-    {id: 5, name: 'Wildberries API Key', token: 'wb-api-key-123456789', status: 'inactive'},
-];
+import Spinner from "@/shared/ui/spinner/Spinner";
+import slugify from "slugify";
+import {routes} from "@/routes/routes";
 
 // Моковые данные для пользователей
 const mockUsers = [
@@ -28,13 +28,6 @@ const mockUsers = [
     {id: 2, name: 'Петр Петров', email: 'petr@example.com', role: 'manager', status: 'active'},
     {id: 3, name: 'Анна Сидорова', email: 'anna@example.com', role: 'viewer', status: 'inactive'},
 ];
-
-const MARKETPLACE_OPTIONS = ['Ozon', 'Wildberries'];
-
-const TOKEN_TYPE_OPTIONS = {
-    'Ozon': ['Client ID', 'API Key', 'Seller ID', 'Campaign ID'],
-    'Wildberries': ['API Key'],
-};
 
 const ROLE_OPTIONS = ['Администратор', 'Менеджер', 'Наблюдатель'];
 
@@ -47,19 +40,30 @@ interface Workspace {
     ownerId: number;
     createdAt: string;
     updatedAt: string;
-}
-
-interface WorkspacesResponse {
-    data: Workspace[];
+    wbCabinet?: WbToken[];
 }
 
 interface ApiError {
     message: string;
 }
 
+interface WorkspaceResponse {
+    success: boolean;
+    message: string;
+    data: Workspace;
+}
+
+interface WbToken {
+    sid: string;
+    name: string;
+    tradeMark: string;
+    status: string;
+}
+
 export default function SettingsPage() {
     const params = useParams();
-    const { showToast } = useToast();
+    const router = useRouter();
+    const {showToast} = useToast();
     const [isEditing, setIsEditing] = useState(false);
     const [spaceName, setSpaceName] = useState('');
     const [spaceDescription, setSpaceDescription] = useState('');
@@ -70,58 +74,84 @@ export default function SettingsPage() {
     const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false);
     const [isDeleteTokenModalOpen, setIsDeleteTokenModalOpen] = useState(false);
     const [isDeleteUserModalOpen, setIsDeleteUserModalOpen] = useState(false);
-    const [selectedMarketplace, setSelectedMarketplace] = useState('');
-    const [selectedTokenType, setSelectedTokenType] = useState('');
     const [tokenValue, setTokenValue] = useState('');
     const [newUserName, setNewUserName] = useState('');
     const [newUserEmail, setNewUserEmail] = useState('');
     const [newUserRole, setNewUserRole] = useState('');
-    const [tokenToDelete, setTokenToDelete] = useState<number | null>(null);
+    const [tokenToDelete, setTokenToDelete] = useState<string | null>(null);
     const [userToDelete, setUserToDelete] = useState<number | null>(null);
+    const slug = params?.slug;
+    const [isSaving, setIsSaving] = useState(false);
+    const [justUpdated, setJustUpdated] = useState(false);
+    const [notFound, setNotFound] = useState(false);
+    const [wbTokens, setWbTokens] = useState<WbToken[]>([]);
 
     useEffect(() => {
+        if (isSaving) return;
+        let retryTimeout: NodeJS.Timeout | null = null;
         const fetchWorkspaceData = async () => {
+            if (!slug) return;
             try {
                 setLoading(true);
-                const response = await getWorkspaces<WorkspacesResponse>();
-                const workspace = response.data.find(w => w.slug === params.slug);
-                if (workspace) {
-                    setSpaceName(workspace.name);
-                    setSpaceDescription(workspace.description);
-                    // TODO вынести `https://system10x.btlz-api.ru` в константу
-                    setSpacePhoto(workspace.image ? `https://system10x.btlz-api.ru${workspace.image}` : '');
-                    setWorkspaceId(workspace.id);
+                const workspace = await getWorkspaceBySlug<WorkspaceResponse>(slug);
+                setSpaceName(workspace.data.name);
+                setSpaceDescription(workspace.data.description);
+                setSpacePhoto(workspace.data.image ? process.env.NEXT_PUBLIC_API_URL + workspace.data.image : '');
+                setWorkspaceId(workspace.data.id);
+                setJustUpdated(false);
+                if (justUpdated) {
+                    const url = new URL(window.location.href);
+                    url.searchParams.delete('justUpdated');
+                    window.history.replaceState({}, '', url.pathname);
                 }
+                setWbTokens(workspace.data.wbCabinet || []);
             } catch (error) {
-                const apiError = error as ApiError;
-                showToast(apiError.message, 'error');
+                if (justUpdated) {
+                    retryTimeout = setTimeout(fetchWorkspaceData, 1000);
+                    const apiError = error as ApiError;
+                    showToast(apiError.message, 'error');
+                    return router.push(routes.DASHBOARD);
+                } else {
+                    setNotFound(true);
+                }
             } finally {
                 setLoading(false);
             }
         };
 
         fetchWorkspaceData();
-    }, [params.slug, showToast]);
+        return () => {
+            if (retryTimeout) clearTimeout(retryTimeout);
+        };
+    }, [slug, showToast, justUpdated, isSaving, router]);
 
     const handleSaveChanges = async () => {
-        if (!workspaceId) {
-            showToast('Ошибка: ID пространства не найден', 'error');
+        if (!slug) {
+            showToast('Ошибка: пространство не найдено', 'error');
             return;
         }
 
         try {
+            setIsSaving(true);
             setLoading(true);
-            await updateWorkspace<Workspace>(workspaceId, {
+            await updateWorkspace<Workspace>(slug, {
                 name: spaceName,
                 description: spaceDescription
             });
+            const newSlug = slugify(spaceName, {
+                lower: true,
+                strict: true,
+                locale: 'ru',
+            });
             showToast('Настройки успешно обновлены', 'access');
             setIsEditing(false);
+            return router.push(routes.SPACE_SETTINGS(newSlug));
         } catch (error) {
             const apiError = error as ApiError;
             showToast(apiError.message, 'error');
         } finally {
             setLoading(false);
+            setIsSaving(false);
         }
     };
 
@@ -143,7 +173,7 @@ export default function SettingsPage() {
 
             try {
                 setLoading(true);
-                const response = await uploadWorkspaceImage<Workspace>(workspaceId, file);
+                const response = await uploadWorkspaceImage<Workspace>(slug, file);
                 setSpacePhoto(response.image ? `${'https://system10x.btlz-api.ru'}${response.image}` : '');
                 showToast('Изображение успешно обновлено', 'access');
             } catch (error) {
@@ -155,19 +185,20 @@ export default function SettingsPage() {
         }
     };
 
-    const handleAddToken = () => {
-        // TODO: Add token to API
-        const newToken = {
-            id: mockTokens.length + 1,
-            name: `${selectedMarketplace} ${selectedTokenType}`,
-            token: tokenValue,
-            status: 'active'
-        };
-        mockTokens.push(newToken);
-        setIsAddTokenModalOpen(false);
-        setSelectedMarketplace('');
-        setSelectedTokenType('');
-        setTokenValue('');
+    const handleAddToken = async () => {
+        if (!tokenValue || !slug) return;
+        try {
+            setLoading(true);
+            const newCabinet = await addWbCabinetToken(tokenValue, slug);
+            setWbTokens(prev => [...prev, newCabinet]);
+            showToast('Токен успешно добавлен', 'access');
+            setIsAddTokenModalOpen(false);
+            setTokenValue('');
+        } catch (error) {
+            showToast(error instanceof Error ? error.message : 'Ошибка', 'error');
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleAddUser = () => {
@@ -185,20 +216,17 @@ export default function SettingsPage() {
         setNewUserRole('');
     };
 
-    const handleDeleteToken = (tokenId: number) => {
-        setTokenToDelete(tokenId);
-        setIsDeleteTokenModalOpen(true);
-    };
-
-    const confirmDeleteToken = () => {
-        if (tokenToDelete) {
-            const index = mockTokens.findIndex(token => token.id === tokenToDelete);
-            if (index !== -1) {
-                mockTokens.splice(index, 1);
-            }
+    const handleDeleteToken = async (sid: string) => {
+        try {
+            setLoading(true);
+            await deleteWbCabinetToken(sid);
+            setWbTokens(prev => prev.filter(token => token.sid !== sid));
+            showToast('Токен успешно удалён', 'access');
+        } catch (error) {
+            showToast(error instanceof Error ? error.message : 'Ошибка', 'error');
+        } finally {
+            setLoading(false);
         }
-        setIsDeleteTokenModalOpen(false);
-        setTokenToDelete(null);
     };
 
     const handleDeleteUser = (userId: number) => {
@@ -217,6 +245,8 @@ export default function SettingsPage() {
         setUserToDelete(null);
     };
 
+    const visibleWbTokens = wbTokens.filter(token => token.status !== 'UNKNOWN');
+
     if (loading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
@@ -225,9 +255,27 @@ export default function SettingsPage() {
         );
     }
 
+    if (notFound) {
+        return (
+            <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50">
+                <div className="flex flex-col items-center gap-4 p-8 bg-white rounded-lg shadow-md">
+                    <AlertTriangle className="w-12 h-12 text-yellow-500"/>
+                    <div className="text-2xl font-semibold text-gray-700">Рабочее пространство не найдено</div>
+                    <div className="text-gray-500 mb-4">Возможно, оно было удалено или вы ошиблись адресом.</div>
+                    <button
+                        onClick={() => router.push(routes.DASHBOARD)}
+                        className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
+                    >
+                        На главную
+                    </button>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <>
-            <Sidebar />
+            <Sidebar/>
             <div className="p-4 ml-11 mt-20">
                 <div className="flex flex-col gap-4 mb-4">
                     <h1 className="text-2xl ml-9 font-semibold">
@@ -288,7 +336,7 @@ export default function SettingsPage() {
                                                 variant="primary"
                                                 disabled={loading}
                                             >
-                                                {loading ? 'Сохранение...' : 'Сохранить'}
+                                                {loading ? <Spinner/> : 'Сохранить'}
                                             </Button>
                                         </div>
                                     </div>
@@ -330,7 +378,7 @@ export default function SettingsPage() {
                                         Название
                                     </th>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Токен
+                                        Торговая марка
                                     </th>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                         Статус
@@ -341,33 +389,42 @@ export default function SettingsPage() {
                                 </tr>
                                 </thead>
                                 <tbody className="bg-white divide-y divide-gray-200">
-                                {mockTokens.map((token) => (
-                                    <tr key={token.id}>
+                                {visibleWbTokens.map((token) => (
+                                    <tr key={token.sid}>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                                             {token.name}
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                            {token.token}
+                                            {token.tradeMark}
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <span
                                                 className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                                                    token.status === 'active'
+                                                    token.status === 'ACTIVE'
                                                         ? 'bg-green-100 text-green-800'
-                                                        : 'bg-red-100 text-red-800'
+                                                        : token.status === 'INVALID'
+                                                            ? 'bg-red-100 text-red-800'
+                                                            : token.status === 'REVOKED'
+                                                                ? 'bg-gray-200 text-gray-400'
+                                                                : token.status === 'EXPIRED'
+                                                                    ? 'bg-yellow-100 text-yellow-800'
+                                                                    : 'bg-gray-100 text-gray-500'
                                                 }`}>
-                                                {token.status === 'active' ? 'Активен' : 'Неактивен'}
+                                                {token.status === 'ACTIVE' && 'Активен'}
+                                                {token.status === 'INVALID' && 'Недействителен'}
+                                                {token.status === 'REVOKED' && 'Отозван'}
+                                                {token.status === 'EXPIRED' && 'Истёк'}
                                             </span>
                                         </td>
                                         <td className="flex justify-end px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                            <Button variant="ghost" size="sm" className="max-w-10 text-gray-500 hover:text-gray-700">
-                                                <Edit2 className="w-4 h-4"/>
-                                            </Button>
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
                                                 className="max-w-10 text-red-500 hover:text-red-700"
-                                                onClick={() => handleDeleteToken(token.id)}
+                                                onClick={() => {
+                                                    setTokenToDelete(token.sid);
+                                                    setIsDeleteTokenModalOpen(true);
+                                                }}
                                             >
                                                 <Trash2 className="w-4 h-4"/>
                                             </Button>
@@ -437,7 +494,8 @@ export default function SettingsPage() {
                                             </span>
                                         </td>
                                         <td className="flex justify-end px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                            <Button variant="ghost" size="sm" className="max-w-10 text-gray-500 hover:text-gray-700">
+                                            <Button variant="ghost" size="sm"
+                                                    className="max-w-10 text-gray-500 hover:text-gray-700">
                                                 <Edit2 className="w-4 h-4"/>
                                             </Button>
                                             <Button
@@ -462,33 +520,15 @@ export default function SettingsPage() {
                     onClose={() => setIsAddTokenModalOpen(false)}
                     title="Добавить токен"
                 >
-                    <div className="space-y-4">
-                        <div className="flex gap-2">
-                            <Select
-                                value={selectedMarketplace}
-                                onChange={(value) => {
-                                    setSelectedMarketplace(value);
-                                    setSelectedTokenType('');
-                                }}
-                                options={MARKETPLACE_OPTIONS}
-                                placeholder="Выберите маркетплейс"
+                    <div className="space-y-4 w-full">
+                        <div className="relative w-full">
+                            <label className="block text-sm text-gray-600 mb-1">Значение токена</label>
+                            <textarea
+                                value={tokenValue}
+                                onChange={(e) => setTokenValue(e.target.value)}
+                                placeholder="Введите значение токена"
+                                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 bg-gray-50 resize-y min-h-[80px]"
                             />
-                            {selectedMarketplace && (
-                                <Select
-                                    value={selectedTokenType}
-                                    onChange={setSelectedTokenType}
-                                    options={TOKEN_TYPE_OPTIONS[selectedMarketplace as keyof typeof TOKEN_TYPE_OPTIONS]}
-                                    placeholder="Выберите тип токена"
-                                />
-                            )}
-                            {selectedTokenType && (
-                                <Input
-                                    value={tokenValue}
-                                    onChange={(e) => setTokenValue(e.target.value)}
-                                    label="Значение токена"
-                                    placeholder="Введите значение токена"
-                                />
-                            )}
                         </div>
                         <div className="flex justify-end gap-2 mt-6">
                             <Button
@@ -500,7 +540,7 @@ export default function SettingsPage() {
                             <Button
                                 variant="primary"
                                 onClick={handleAddToken}
-                                disabled={!selectedMarketplace || !selectedTokenType || !tokenValue}
+                                disabled={!tokenValue}
                             >
                                 Добавить
                             </Button>
@@ -553,7 +593,10 @@ export default function SettingsPage() {
 
                 <Modal
                     isOpen={isDeleteTokenModalOpen}
-                    onClose={() => setIsDeleteTokenModalOpen(false)}
+                    onClose={() => {
+                        setIsDeleteTokenModalOpen(false);
+                        setTokenToDelete(null);
+                    }}
                     title="Удалить токен"
                 >
                     <div className="space-y-4">
@@ -563,13 +606,22 @@ export default function SettingsPage() {
                         <div className="flex justify-end gap-2 mt-6">
                             <Button
                                 variant="outline"
-                                onClick={() => setIsDeleteTokenModalOpen(false)}
+                                onClick={() => {
+                                    setIsDeleteTokenModalOpen(false);
+                                    setTokenToDelete(null);
+                                }}
                             >
                                 Отмена
                             </Button>
                             <Button
                                 variant="primary"
-                                onClick={confirmDeleteToken}
+                                onClick={async () => {
+                                    if (tokenToDelete) {
+                                        await handleDeleteToken(tokenToDelete);
+                                        setIsDeleteTokenModalOpen(false);
+                                        setTokenToDelete(null);
+                                    }
+                                }}
                                 className="bg-red-500 hover:bg-red-600"
                             >
                                 Удалить

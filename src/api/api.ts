@@ -110,8 +110,8 @@ export async function getWorkspaces<T>(): Promise<T> {
     return json;
 }
 
-export async function getWorkspaceById<T>(id: number): Promise<T> {
-    const res = await fetch(`${API_URL}/workspaces/${id}`, {
+export async function getWorkspaceBySlug<T>(slug: string | Array<string>): Promise<T> {
+    const res = await fetch(`${API_URL}/workspaces/${slug}`, {
         method: 'GET',
         headers: {
             'Content-Type': 'application/json',
@@ -133,7 +133,11 @@ export async function getWorkspaceById<T>(id: number): Promise<T> {
     return json;
 }
 
-export async function updateWorkspace<T>(id: number, data: { name: string; description: string; image?: File }): Promise<T> {
+export async function updateWorkspace<T>(slug: string | Array<string> | undefined, data: {
+    name: string;
+    description: string;
+    image?: File
+}): Promise<T> {
     const formData = new FormData();
     formData.append('name', data.name);
     formData.append('description', data.description);
@@ -141,7 +145,7 @@ export async function updateWorkspace<T>(id: number, data: { name: string; descr
         formData.append('image', data.image);
     }
 
-    const res = await fetch(`${API_URL}/workspaces/${id}`, {
+    const res = await fetch(`${API_URL}/workspaces/${slug}`, {
         method: 'PATCH',
         headers: {
             'Authorization': `Bearer ${localStorage.getItem('token')}`
@@ -163,8 +167,8 @@ export async function updateWorkspace<T>(id: number, data: { name: string; descr
     return json;
 }
 
-export async function deleteWorkspace<T>(id: number): Promise<T> {
-    const res = await fetch(`${API_URL}/workspaces/${id}`, {
+export async function deleteWorkspace<T>(slug: string): Promise<T> {
+    const res = await fetch(`${API_URL}/workspaces/${slug}`, {
         method: 'DELETE',
         headers: {
             'Content-Type': 'application/json',
@@ -186,11 +190,11 @@ export async function deleteWorkspace<T>(id: number): Promise<T> {
     return json;
 }
 
-export async function updateWorkspaceImage<T>(id: number, image: File): Promise<T> {
+export async function updateWorkspaceImage<T>(slug: string, image: File): Promise<T> {
     const formData = new FormData();
     formData.append('image', image);
 
-    const res = await fetch(`${API_URL}/workspaces/${id}`, {
+    const res = await fetch(`${API_URL}/workspaces/${slug}`, {
         method: 'PATCH',
         headers: {
             'Authorization': `Bearer ${localStorage.getItem('token')}`
@@ -212,11 +216,11 @@ export async function updateWorkspaceImage<T>(id: number, image: File): Promise<
     return json;
 }
 
-export async function uploadWorkspaceImage<T>(id: number, image: File): Promise<T> {
+export async function uploadWorkspaceImage<T>(slug: string | Array<string> | undefined, image: File): Promise<T> {
     const formData = new FormData();
     formData.append('image', image);
 
-    const res = await fetch(`${API_URL}/workspaces/${id}/image`, {
+    const res = await fetch(`${API_URL}/workspaces/${slug}/image`, {
         method: 'POST',
         headers: {
             'Authorization': `Bearer ${localStorage.getItem('token')}`
@@ -288,3 +292,33 @@ export const resetPassword = async <T>(token: string, password: string): Promise
 
     return response.json();
 };
+
+export async function addWbCabinetToken(token: string, workspaceSlug: string | Array<string> | undefined) {
+    const res = await fetch(`${API_URL}/wb-cabinet/add-token`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({ token, workspaceSlug })
+    });
+    if (!res.ok) {
+        const json = await res.json();
+        throw new Error(json.message || 'Ошибка при добавлении токена');
+    }
+    return res.json();
+}
+
+export async function deleteWbCabinetToken(sid: string) {
+    const res = await fetch(`${API_URL}/wb-cabinet/${sid}/token`, {
+        method: 'DELETE',
+        headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+    });
+    if (!res.ok) {
+        const json = await res.json();
+        throw new Error(json.message || 'Ошибка при удалении токена');
+    }
+    return res.json();
+}

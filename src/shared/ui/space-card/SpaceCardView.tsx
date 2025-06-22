@@ -12,14 +12,13 @@ import SpaceImagePlaceholder from './SpaceImagePlaceholder';
 import {getInitials} from "@/consts/getInitials";
 
 interface SpaceCardViewProps {
-    id: string;
     slug: string;
     name: string;
     photoUrl: string;
     onDelete: (id: string) => void;
 }
 
-const SpaceCardView = ({ id, slug, name, photoUrl, onDelete }: SpaceCardViewProps) => {
+const SpaceCardView = ({ slug, name, photoUrl, onDelete }: SpaceCardViewProps) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
@@ -29,7 +28,7 @@ const SpaceCardView = ({ id, slug, name, photoUrl, onDelete }: SpaceCardViewProp
     };
 
     const handleConfirmDelete = () => {
-        onDelete(id);
+        onDelete(slug);
         setIsDeleteModalOpen(false);
     };
 
