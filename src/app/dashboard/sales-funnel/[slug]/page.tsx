@@ -19,15 +19,15 @@ export default function ChecklistTable() {
     // TODO вынести конфиг
     const toggleColumnsConfig = [
         {
-            column: 'open_card_count',
-            hideColumns: ['open_card_count', 'open_card_dynamic', 'organic_percent', 'avg_position']
+            column: 'open_card_count', // Над какой колонкой генерируем кнопку скрытия
+            hideColumns: ['open_card_count', 'open_card_dynamic', 'organic_percent', 'avg_position'] // Колонки, которые будут скрываться при нажатии на кнопку
         },
     ];
 
     if (isLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <Spinner />
+                <Spinner size="6" color="blue-500" />
             </div>
         );
     }

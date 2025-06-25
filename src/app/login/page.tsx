@@ -85,7 +85,7 @@ export default function LoginPage() {
                         className="w-full"
                         disabled={loading}
                     >
-                        {loading ? <Spinner/> : 'Войти'}
+                        {loading ? <Spinner size="6" color="white"/> : 'Войти'}
                     </Button>
                 </form>
 

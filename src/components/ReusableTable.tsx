@@ -5,7 +5,7 @@ import {summableColumns} from "@/consts/summableColumns";
 import {russianColumnsNames} from "@/consts/russianColumnsNames";
 import {russianColumnsDescriptions} from "@/consts/russianColumnsDescriptions";
 import {getCellColor} from "@/utils/getCellColor";
-import {ChevronDown, ChevronsUpDown, ChevronUp, Info, Filter, Plus, Minus} from "lucide-react";
+import {ChevronDown, ChevronsUpDown, ChevronUp, Info, Plus, Minus} from "lucide-react";
 import {columnColors} from "@/consts/columnColors";
 import {Tooltip} from "@/shared/ui/tooltip/Tooltip";
 import Modal from "@/shared/ui/modal/Modal";
@@ -27,7 +27,54 @@ interface ReusableTableProps {
         hideColumns?: string[];
     }[];
     onCellEdit?: (rowIndex: number, column: string, value: number | string) => void;
+    isFilterPopupOpen?: boolean;
+    setIsFilterPopupOpen?: (open: boolean) => void;
 }
+
+function isIsoDate(val: unknown): boolean {
+    return typeof val === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(val);
+}
+
+function formatDateTime(val: string): string {
+    const date = new Date(val);
+    if (isNaN(date.getTime())) return val;
+    // Формат: ДД.ММ.ГГГГ ЧЧ:ММ
+    return date.toLocaleString('ru-RU', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+}
+
+// Столбцы, которые скрыты по умолчанию от пользователя
+const hiddenColumnsByDefault = [
+    'workspaceSlug',
+    'sid', 
+    'createdAt',
+    'updatedAt',
+    'averageLogistics',
+    'averageAcquiringRub',
+    'averageAcceptanceRub',
+    'averageStorage',
+    'buyoutPercentSpecial',
+    'boxDeliveryBase',
+    'boxDeliveryLiter',
+    'boxStorageBase',
+    'boxStorageLiter',
+    'buyoutPercentMan',
+    'percMpMan',
+    'deliveryMpWithBuyoutRubMan',
+    'hranenieRubMan',
+    'discountedPriceWithSpp',
+    'logisticPlanWithBuyoutPerc',
+    'perDayStorageFeeCalc',
+    'acquiringPerc',
+    'perDayStorageFeeReport',
+    'priemkaRub',
+    'hranenieRub'
+];
 
 export function ReusableTable({
                                   data,
@@ -37,9 +84,11 @@ export function ReusableTable({
                                   selectedProduct = 'all',
                                   dateRange = {from: '', to: ''},
                                   toggleColumns = [],
-                                  onCellEdit
+                                  onCellEdit,
+                                  isFilterPopupOpen = false,
+                                  setIsFilterPopupOpen = () => {}
                               }: ReusableTableProps) {
-    const [tableData] = useState<RowData[]>(data);
+    const [tableData, setTableData] = useState<RowData[]>(data);
     const [hoveredCol, setHoveredCol] = useState<number | null>(null);
     const [selectionStart, setSelectionStart] = useState<{ row: number; col: number } | null>(null);
     const [selectionEnd, setSelectionEnd] = useState<{ row: number; col: number } | null>(null);
@@ -51,12 +100,15 @@ export function ReusableTable({
     });
     const [initialSelection, setInitialSelection] = useState<{ row: number; col: number } | null>(null);
     const [selectedColumns] = useState<Set<string>>(new Set());
-    const [hiddenColumns, setHiddenColumns] = useState<Set<string>>(new Set());
+    const [hiddenColumns, setHiddenColumns] = useState<Set<string>>(new Set(hiddenColumnsByDefault));
     const [hiddenRows] = useState<Set<number>>(new Set());
-    const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
     const [editingCell, setEditingCell] = useState<{ row: number; col: number } | null>(null);
     const [editValue, setEditValue] = useState<string>('');
     const [isEditing, setIsEditing] = useState(false);
+
+    useEffect(() => {
+        setTableData(data);
+    }, [data]);
 
     const itemsPerPage = 31;
     const visibleColumns = columns.filter(col => !hiddenColumns.has(col));
@@ -382,10 +434,6 @@ export function ReusableTable({
         });
     };
 
-    const handleFilterButtonClick = () => {
-        setIsFilterPopupOpen(!isFilterPopupOpen);
-    };
-
     const handleColumnToggle = (column: string) => {
         setHiddenColumns(prev => {
             const newHidden = new Set(prev);
@@ -401,14 +449,6 @@ export function ReusableTable({
     return (
         <>
             <div className="rounded-lg shadow-3xl bg-white">
-                <div className="p-4 flex justify-end">
-                    <Button
-                        variant="outline"
-                        onClick={handleFilterButtonClick}>
-                        <Filter size={16} />
-                        Фильтр колонок
-                    </Button>
-                </div>
                 <Modal
                     isOpen={isFilterPopupOpen}
                     onClose={() => setIsFilterPopupOpen(false)}
@@ -583,7 +623,7 @@ export function ReusableTable({
                     {currentData.map((row, rowIdx) => (
                         <tr
                             key={rowIdx}
-                            className="hover:bg-gray-50 border-b border-gray-100 cursor-pointer select-none"
+                            className="hover:bg-gray-50 border-b border-gray-100 cursor-pointer select-none bg-white"
                             onDoubleClick={(e) => handleRowDoubleClick(rowIdx, e)}
                         >
                             <td 
@@ -640,7 +680,9 @@ export function ReusableTable({
                                                 minimumFractionDigits: 0,
                                                 maximumFractionDigits: 2
                                             })
-                                            : row[col] ?? '-'
+                                            : (isIsoDate(row[col])
+                                                ? formatDateTime(row[col] as string)
+                                                : row[col] ?? '-')
                                     )}
                                 </td>
                             ))}
@@ -649,10 +691,7 @@ export function ReusableTable({
                     </tbody>
                 </table>
             </div>
-            <div className="flex items-center justify-between mt-4 ml-9">
-                <div className="text-sm text-gray-700">
-                    Показано {startIndex + 1}-{Math.min(endIndex, sortedData.length)} из {sortedData.length} записей
-                </div>
+            <div className="flex items-center justify-between mt-4 ml-9 mb-24">
                 <div className="flex gap-2 items-center">
                     <Button
                         variant="outline"
@@ -673,6 +712,9 @@ export function ReusableTable({
                     >
                         Вперед
                     </Button>
+                </div>
+                <div className="text-sm text-gray-700">
+                    Показано {startIndex + 1}-{Math.min(endIndex, sortedData.length)} из {sortedData.length} записей
                 </div>
             </div>
         </>

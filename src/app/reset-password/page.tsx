@@ -108,7 +108,7 @@ function ResetPasswordContent() {
                             className="w-full"
                             disabled={loading}
                         >
-                            {loading ? <Spinner/> : 'Сохранить новый пароль'}
+                            {loading ? <Spinner size="6" color="white"/> : 'Сохранить новый пароль'}
                         </Button>
                     </form>
                 )}

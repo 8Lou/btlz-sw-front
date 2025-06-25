@@ -2,7 +2,7 @@
 
 import React, {useState, useEffect} from 'react';
 import Image from 'next/image';
-import {Edit2, Trash2, UserPlus, AlertTriangle} from 'lucide-react';
+import {Edit2, Trash2, UserPlus, AlertTriangle, FileCode2} from 'lucide-react';
 import Button from '@/shared/ui/button/Button';
 import Input from '@/shared/ui/input/Input';
 import SpaceImagePlaceholder from "@/shared/ui/space-card/SpaceImagePlaceholder";
@@ -21,6 +21,7 @@ import Sidebar from "@/components/Sidebar";
 import Spinner from "@/shared/ui/spinner/Spinner";
 import slugify from "slugify";
 import {routes} from "@/routes/routes";
+import {useAuthRedirect} from "@/hooks/useAuthRedirect";
 
 // Моковые данные для пользователей
 const mockUsers = [
@@ -63,6 +64,7 @@ interface WbToken {
 export default function SettingsPage() {
     const params = useParams();
     const router = useRouter();
+    const {isLoading} = useAuthRedirect();
     const {showToast} = useToast();
     const [isEditing, setIsEditing] = useState(false);
     const [spaceName, setSpaceName] = useState('');
@@ -247,10 +249,10 @@ export default function SettingsPage() {
 
     const visibleWbTokens = wbTokens.filter(token => token.status !== 'UNKNOWN');
 
-    if (loading) {
+    if (isLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+                <Spinner size="6" color="blue-500" />
             </div>
         );
     }
@@ -336,14 +338,14 @@ export default function SettingsPage() {
                                                 variant="primary"
                                                 disabled={loading}
                                             >
-                                                {loading ? <Spinner/> : 'Сохранить'}
+                                                {loading ? <Spinner size="6" color="white" /> : 'Сохранить'}
                                             </Button>
                                         </div>
                                     </div>
                                 ) : (
                                     <div className="w-full space-y-2">
-                                        <h2 className="text-xl font-medium text-gray-900">{spaceName}</h2>
-                                        <p className="text-gray-600">{spaceDescription}</p>
+                                        <h2 className="w-[30px] text-xl font-medium text-gray-900">{loading ? <Spinner size="6" color="blue-500" /> : spaceName}</h2>
+                                        <p className="w-[30px] text-gray-600">{loading ? <Spinner size="4" color="gray-300" /> :spaceDescription}</p>
                                         <Button
                                             onClick={() => setIsEditing(true)}
                                             variant="ghost"
@@ -367,6 +369,7 @@ export default function SettingsPage() {
                                 size="sm"
                                 onClick={() => setIsAddTokenModalOpen(true)}
                             >
+                                <FileCode2 size={16} />
                                 Добавить токен
                             </Button>
                         </div>

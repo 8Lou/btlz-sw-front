@@ -2,13 +2,11 @@
 
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
-import {useRouteVisibility} from '@/hooks/useRouteVisibility';
 import {routes} from '@/routes/routes';
 import {useAuth} from "@/contexts/AuthContext";
 import {LogOut} from 'lucide-react';
 import {useState, useRef, useEffect} from 'react';
 import Button from "@/shared/ui/button/Button";
-import {Select} from "@/shared/ui/select/Select";
 import {logout} from "@/api/api";
 import {ResponseMessage} from "@/types/auth";
 import {useToast} from "@/hooks/ToastContext";
@@ -24,10 +22,10 @@ const getInitials = (name: string) => {
 
 export default function Header() {
     const router = useRouter();
-    const showSidebar = useRouteVisibility(['/dashboard/settings', routes.SALES_FUNNEL, routes.UNIT]);
+    // const showSidebar = useRouteVisibility(['/dashboard/settings', routes.SALES_FUNNEL, routes.UNIT]);
     const {isAuth, setLogout, user} = useAuth();
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-    const [selectedSpace, setSelectedSpace] = useState<string>('Пространство 1');
+    // const [selectedSpace, setSelectedSpace] = useState<string>('Пространство 1');
     const dropdownRef = useRef<HTMLDivElement>(null);
     const {showToast} = useToast()
 
@@ -71,13 +69,13 @@ export default function Header() {
                     <div className="cursor-pointer flex items-center justify-between text-gray-400 transition">
                         {isAuth ? (
                             <>
-                                {showSidebar &&
-                                    <Select
-                                        value={selectedSpace}
-                                        onChange={(val) => setSelectedSpace(val)}
-                                        options={["Пространство 1", "Пространство 2", "Пространство 3"]}
-                                        placeholder="Пространство 1"
-                                    />}
+                                {/*{showSidebar &&*/}
+                                {/*    <Select*/}
+                                {/*        value={selectedSpace}*/}
+                                {/*        onChange={(val) => setSelectedSpace(val)}*/}
+                                {/*        options={["Пространство 1", "Пространство 2", "Пространство 3"]}*/}
+                                {/*        placeholder="Пространство 1"*/}
+                                {/*    />}*/}
                                 <div className="relative flex items-center gap-5" ref={dropdownRef}>
                                     {/*<div className="hover:text-blue-500">*/}
                                     {/*    <Bell/>*/}

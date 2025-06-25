@@ -322,3 +322,44 @@ export async function deleteWbCabinetToken(sid: string) {
     }
     return res.json();
 }
+
+export async function importUnitData(
+  workspaceSlug: string,
+  sid: string,
+  date: string,
+  headers: string[],
+  rows: Record<string, string | number | null>[]
+) {
+  const res = await fetch(
+    `${API_URL}/wb-unit-input/bulk?workspaceSlug=${workspaceSlug}&sid=${sid}&date=${date}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ headers, rows }),
+    }
+  );
+  const json = await res.json();
+  if (!res.ok) {
+    throw new Error(json.message || 'Ошибка импорта');
+  }
+  return json;
+}
+
+export async function getUnitData<T>(workspaceSlug: string): Promise<T> {
+    const res = await fetch(`${API_URL}/wb-unit?workspaceSlug=${workspaceSlug}`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+    });
+    const json = await res.json();
+    if (!res.ok) {
+        const message =
+            Array.isArray(json.message)
+                ? json.message.join(', ')
+                : json.message || `Ошибка ${res.status}`;
+        throw new Error(message);
+    }
+    return json;
+}

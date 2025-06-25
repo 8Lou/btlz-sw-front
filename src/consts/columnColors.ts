@@ -1,4 +1,24 @@
 export const columnColors: Record<string, string> = {
+
+    // Новые поля
+    averageLogistics: 'bg-slate-200',
+    averageAcquiringRub: 'bg-slate-200',
+    averageAcceptanceRub: 'bg-slate-200',
+    averageStorage: 'bg-slate-200',
+
+    boxDeliveryBase: 'bg-slate-200',
+    boxDeliveryLiter: 'bg-slate-200',
+    boxStorageBase: 'bg-slate-200',
+    boxStorageLiter: 'bg-slate-200',
+
+    buyoutPercentMan: 'bg-blue-200',
+    percMpMan: 'bg-slate-200',
+    deliveryMpWithBuyoutRubMan: 'bg-slate-200',
+    hranenieRubMan: 'bg-slate-200',
+
+    logisticPlanWithBuyoutPerc: 'bg-slate-200',
+
+    // Старые поля
     'open_card_count': 'bg-yellow-100',
     'open_card_dynamic': 'bg-yellow-100',
     'organic_percent': 'bg-yellow-100',
