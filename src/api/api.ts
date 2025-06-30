@@ -363,3 +363,79 @@ export async function getUnitData<T>(workspaceSlug: string): Promise<T> {
     }
     return json;
 }
+
+export type DeleteUnitSingle = {
+    workspaceSlug: string;
+    sid: string;
+    date: string;
+    nmId: string;
+};
+
+export type DeleteUnitMany = {
+    items: DeleteUnitSingle[];
+};
+
+export async function deleteUnitData<T>(body: DeleteUnitSingle | DeleteUnitMany): Promise<T> {
+    const res = await fetch(`${API_URL}/wb-unit-input/single`, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify(body),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+        throw new Error(json.message || 'Ошибка удаления');
+    }
+    return json;
+}
+
+export type UnitInputPayload = {
+  nm_id: number | string;
+  sebes_rub: number | string;
+  tax_type: string;
+  tax: number | string;
+  vat_perc: number | string;
+  [key: string]: string | number | undefined;
+};
+
+export async function addUnitData(
+  workspaceSlug: string,
+  sid: string,
+  date: string,
+  data: UnitInputPayload
+): Promise<{ message: string }> {
+  const res = await fetch(`${API_URL}/wb-unit-input/single?workspaceSlug=${workspaceSlug}&sid=${sid}&date=${date}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  const json = await res.json();
+  if (!res.ok) {
+    throw new Error(json.message || 'Ошибка добавления товара');
+  }
+  return json;
+}
+
+export type PatchUnitInputPayload = {
+  sid: string;
+  workspaceSlug: string;
+  date: string;
+  nmId: string | number;
+  field: string; // camelCase
+  value: string | number;
+};
+
+export async function patchUnitInput(payload: PatchUnitInputPayload): Promise<{ message: string }> {
+  const res = await fetch(`${API_URL}/wb-unit-input/single`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const json = await res.json();
+  if (!res.ok) {
+    throw new Error(json.message || 'Ошибка обновления');
+  }
+  return json;
+}

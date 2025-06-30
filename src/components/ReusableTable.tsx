@@ -12,7 +12,7 @@ import Modal from "@/shared/ui/modal/Modal";
 import Button from "@/shared/ui/button/Button";
 import {editableColumns} from "@/consts/editableColumns";
 
-type RowData = Record<string, string | number | null | undefined>;
+type RowData = Record<string, string | number | null>;
 type SortDirection = 'asc' | 'desc' | null;
 
 interface ReusableTableProps {
@@ -29,6 +29,9 @@ interface ReusableTableProps {
     onCellEdit?: (rowIndex: number, column: string, value: number | string) => void;
     isFilterPopupOpen?: boolean;
     setIsFilterPopupOpen?: (open: boolean) => void;
+    editMode?: boolean;
+    selectedItems?: RowData[];
+    setSelectedItems?: (items: RowData[]) => void;
 }
 
 function isIsoDate(val: unknown): boolean {
@@ -38,13 +41,11 @@ function isIsoDate(val: unknown): boolean {
 function formatDateTime(val: string): string {
     const date = new Date(val);
     if (isNaN(date.getTime())) return val;
-    // Формат: ДД.ММ.ГГГГ ЧЧ:ММ
+    // Формат: ДД.ММ.ГГГГ
     return date.toLocaleString('ru-RU', {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
     });
 }
 
@@ -54,26 +55,6 @@ const hiddenColumnsByDefault = [
     'sid', 
     'createdAt',
     'updatedAt',
-    'averageLogistics',
-    'averageAcquiringRub',
-    'averageAcceptanceRub',
-    'averageStorage',
-    'buyoutPercentSpecial',
-    'boxDeliveryBase',
-    'boxDeliveryLiter',
-    'boxStorageBase',
-    'boxStorageLiter',
-    'buyoutPercentMan',
-    'percMpMan',
-    'deliveryMpWithBuyoutRubMan',
-    'hranenieRubMan',
-    'discountedPriceWithSpp',
-    'logisticPlanWithBuyoutPerc',
-    'perDayStorageFeeCalc',
-    'acquiringPerc',
-    'perDayStorageFeeReport',
-    'priemkaRub',
-    'hranenieRub'
 ];
 
 export function ReusableTable({
@@ -86,7 +67,10 @@ export function ReusableTable({
                                   toggleColumns = [],
                                   onCellEdit,
                                   isFilterPopupOpen = false,
-                                  setIsFilterPopupOpen = () => {}
+                                  setIsFilterPopupOpen = () => {},
+                                  editMode = false,
+                                  selectedItems = [],
+                                  setSelectedItems = () => {}
                               }: ReusableTableProps) {
     const [tableData, setTableData] = useState<RowData[]>(data);
     const [hoveredCol, setHoveredCol] = useState<number | null>(null);
@@ -446,6 +430,14 @@ export function ReusableTable({
         });
     };
 
+    const handleSelectRow = (row: RowData, checked: boolean) => {
+        if (checked) {
+            setSelectedItems([...selectedItems, row]);
+        } else {
+            setSelectedItems(selectedItems.filter(item => item !== row));
+        }
+    };
+
     return (
         <>
             <div className="rounded-lg shadow-3xl bg-white">
@@ -501,6 +493,7 @@ export function ReusableTable({
                         </tr>
                     )}
                     <tr className="select-none shadow-[inset_0_-1px_0_#d1d5db]">
+                        {editMode && <th className="px-3 py-2 bg-gray-50"></th>}
                         <th 
                             className={`relative px-3 py-2 whitespace-nowrap bg-gray-50 cursor-pointer select-none ${
                                 isSelected(-2, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''
@@ -566,8 +559,8 @@ export function ReusableTable({
                             </th>
                         ))}
                     </tr>
-                    <tr className="select-none font-semibold shadow-[inset_0_-1px_0_#d1d5db]">
-                        <td 
+                    {!editMode && <tr className="select-none font-semibold shadow-[inset_0_-1px_0_#d1d5db]">
+                        <td
                             className={`px-3 py-2 whitespace-nowrap bg-gray-50  cursor-pointer select-none ${
                                 isSelected(-1, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''
                             }`}
@@ -617,7 +610,7 @@ export function ReusableTable({
                                     : ''}
                             </td>
                         ))}
-                    </tr>
+                    </tr>}
                     </thead>
                     <tbody>
                     {currentData.map((row, rowIdx) => (
@@ -626,10 +619,16 @@ export function ReusableTable({
                             className="hover:bg-gray-50 border-b border-gray-100 cursor-pointer select-none bg-white"
                             onDoubleClick={(e) => handleRowDoubleClick(rowIdx, e)}
                         >
-                            <td 
-                                className={`px-3 py-2 whitespace-nowrap bg-gray-50 cursor-pointer select-none ${
-                                    isSelected(rowIdx, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''
-                                }`}
+                            {editMode && (
+                                <td className="px-3 py-2 bg-gray-50">
+                                    <input
+                                        type="checkbox"
+                                        checked={selectedItems.includes(row)}
+                                        onChange={e => handleSelectRow(row, e.target.checked)}
+                                    />
+                                </td>
+                            )}
+                            <td className={`px-3 py-2 whitespace-nowrap bg-gray-50 cursor-pointer select-none ${isSelected(rowIdx, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''}`}
                                 onMouseDown={(e) => handleRowNumberMouseDown(rowIdx, e)}
                                 onMouseEnter={() => handleRowNumberMouseEnter(rowIdx)}
                                 onClick={(e) => handleRowNumberClick(rowIdx, e)}

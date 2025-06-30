@@ -8,6 +8,7 @@ interface SelectProps {
     options: string[];
     placeholder?: string;
     renderOption?: (value: string) => string;
+    variant?: 'default' | 'outline';
 }
 
 export function Select({
@@ -16,6 +17,7 @@ export function Select({
                            options,
                            placeholder = "Выбрать",
                            renderOption = (val) => val,
+                           variant = 'default',
                        }: SelectProps) {
     const [isOpen, setIsOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
@@ -38,12 +40,25 @@ export function Select({
         };
     }, []);
 
+    let variantClass = '';
+    switch (variant) {
+        case 'outline':
+            variantClass = 'border border-blue-300 text-blue-700 hover:bg-blue-50';
+            break;
+        default:
+            variantClass = '';
+    }
+
     return (
         <div ref={ref} className="relative inline-block text-left">
             <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className="cursor-pointer inline-flex justify-between items-center w-full px-4 py-2 text-sm text-gray-800 bg-white border border-gray-200 rounded-lg shadow-3xl ring-1 ring-gray-100 hover:shadow-2xl transition"
+                className={clsx(
+                  "cursor-pointer inline-flex justify-between items-center w-full px-4 py-2 text-sm bg-white rounded-lg shadow-3xl ring-1 ring-gray-100 hover:shadow-2xl transition",
+                  variant === 'default' && 'text-gray-800 border border-gray-200',
+                  variantClass
+                )}
             >
                 {renderOption(value) || placeholder}
                 <ChevronDown
@@ -55,13 +70,26 @@ export function Select({
             </button>
 
             {isOpen && (
-                <div className="absolute z-60 mt-2 w-full rounded-lg bg-white border border-gray-200 shadow-xl ring-1 ring-gray-100 max-h-60 overflow-auto">
-                    <ul className="py-1 text-sm text-gray-800">
+                <div
+                  className={clsx(
+                    "absolute z-60 mt-2 w-full rounded-lg bg-white shadow-xl ring-1 ring-gray-100 max-h-60 overflow-auto",
+                    variant === 'default' && 'border border-gray-200',
+                    variant === 'outline' && 'border border-blue-300 text-blue-700'
+                  )}
+                >
+                    <ul className={clsx(
+                      "py-1 text-sm",
+                      variant === 'default' && 'text-gray-800',
+                      variant === 'outline' && 'text-blue-700'
+                    )}>
                         {options.map((id) => (
                             <li key={id}>
                                 <button
                                     onClick={() => handleSelect(id)}
-                                    className="cursor-pointer block w-full text-left px-4 py-2 hover:bg-blue-50"
+                                    className={clsx(
+                                      "cursor-pointer block w-full text-left px-4 py-2",
+                                      variant === 'outline' ? 'hover:bg-blue-50' : 'hover:bg-blue-50'
+                                    )}
                                 >
                                     {renderOption(id)}
                                 </button>
