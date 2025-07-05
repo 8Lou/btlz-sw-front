@@ -344,8 +344,8 @@ export default function SettingsPage() {
                                     </div>
                                 ) : (
                                     <div className="w-full space-y-2">
-                                        <h2 className="w-[30px] text-xl font-medium text-gray-900">{loading ? <Spinner size="6" color="blue-500" /> : spaceName}</h2>
-                                        <p className="w-[30px] text-gray-600">{loading ? <Spinner size="4" color="gray-300" /> :spaceDescription}</p>
+                                        <h2 className="max-w-96 text-xl font-medium text-gray-900 flex justify-start">{loading ? <Spinner size="6" color="blue-500" /> : spaceName}</h2>
+                                        <p className="max-w-96 text-gray-600 flex justify-start">{loading ? <Spinner size="4" color="gray-300" /> :spaceDescription}</p>
                                         <Button
                                             onClick={() => setIsEditing(true)}
                                             variant="ghost"

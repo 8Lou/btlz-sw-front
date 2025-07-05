@@ -55,7 +55,7 @@ export function Select({
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
                 className={clsx(
-                  "cursor-pointer inline-flex justify-between items-center w-full px-4 py-2 text-sm bg-white rounded-lg shadow-3xl ring-1 ring-gray-100 hover:shadow-2xl transition",
+                  "cursor-pointer inline-flex justify-between items-center w-full px-4 py-2 bg-white rounded-lg shadow-3xl ring-1 ring-gray-100 transition",
                   variant === 'default' && 'text-gray-800 border border-gray-200',
                   variantClass
                 )}
@@ -72,13 +72,13 @@ export function Select({
             {isOpen && (
                 <div
                   className={clsx(
-                    "absolute z-60 mt-2 w-full rounded-lg bg-white shadow-xl ring-1 ring-gray-100 max-h-60 overflow-auto",
+                    "text-lg absolute z-60 mt-2 w-full rounded-lg bg-white shadow-xl ring-1 ring-gray-100 max-h-60 overflow-auto",
                     variant === 'default' && 'border border-gray-200',
                     variant === 'outline' && 'border border-blue-300 text-blue-700'
                   )}
                 >
                     <ul className={clsx(
-                      "py-1 text-sm",
+                      "py-1 text-lg",
                       variant === 'default' && 'text-gray-800',
                       variant === 'outline' && 'text-blue-700'
                     )}>

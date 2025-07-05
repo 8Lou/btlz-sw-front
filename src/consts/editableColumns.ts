@@ -1,5 +1,7 @@
 //Список редактируемых полей
 export const editableColumns = [
+    'date',
+    'nmId',
     'sebesRub',
     'markirovkaRub',
     'taxType',

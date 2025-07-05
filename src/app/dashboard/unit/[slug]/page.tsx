@@ -52,7 +52,7 @@ function UnitTable() {
     const [selectedFileName, setSelectedFileName] = useState('');
     const {workspace, loading: workspaceLoading, error: workspaceError} = useWorkspace();
     const [selectedCabinetSid, setSelectedCabinetSid] = useState<string>('');
-    const [cabinetTouched, setCabinetTouched] = useState(false);
+    const [, setCabinetTouched] = useState(false);
     const [parsedExcel, setParsedExcel] = useState<{ headers: string[], rows: UnitRow[] } | null>(null);
     const [isImporting, setIsImporting] = useState(false);
     const [isTableLoading, setIsTableLoading] = useState(false);
@@ -104,7 +104,6 @@ function UnitTable() {
         deliveryMpWithBuyoutRub: ''
     });
     const [isAdding, setIsAdding] = useState(false);
-    const [showEditHint, setShowEditHint] = useState(false);
 
     const NUMERIC_FIELDS = [
         "sebes_rub",
@@ -191,9 +190,8 @@ function UnitTable() {
         } finally {
             setIsTableLoading(false);
         }
-    }, [slug, showToast, router, hasNetworkError, hasRateLimitError]);
+    }, [slug, router, hasNetworkError, hasRateLimitError]);
 
-    // Сохраняем ссылку на функцию
     useEffect(() => {
         fetchTableDataRef.current = fetchTableData;
     }, [fetchTableData]);
@@ -426,7 +424,7 @@ function UnitTable() {
 
     // Разрешённые для PATCH поля (camelCase)
     const editableApiFields = [
-        'sebesRub', 'markirovkaRub', 'taxType', 'tax', 'vatPerc', 'additionalCosts', 'priemkaBaseL', 'drr',
+        'nmId', 'date', 'sebesRub', 'markirovkaRub', 'taxType', 'tax', 'vatPerc', 'additionalCosts', 'priemkaBaseL', 'drr',
         'discountedPrice', 'volume', 'spp', 'percMp', 'turnover', 'deliveryMpWithBuyoutRub', 'hranenieRub', 'buyoutPercent'
     ];
 
@@ -472,36 +470,30 @@ function UnitTable() {
         <>
             <Sidebar/>
             <div className="p-4 ml-11 mt-20">
-                <div className="flex flex-col gap-4">
-                    <h1 className="text-2xl ml-9 font-semibold">UNIT</h1>
-                    {workspaceLoading && <span className="w-1/10"><Spinner size="6" color="blue-500"/></span>}
-                    {workspace && <span className="ml-9 text-gray-500">{workspace.name}</span>}
-                    {workspaceError && <span className="ml-9 text-red-500">{workspaceError}</span>}
-                    <div className="ml-9 w-1/4">
-                        <Select
-                            variant="outline"
-                            value={selectedCabinetSid}
-                            onChange={val => {
-                                setSelectedCabinetSid(val);
-                                setCabinetTouched(true);
-                            }}
-                            options={workspace?.wbCabinet?.map(cab => cab.sid) || []}
-                            renderOption={sid => {
-                                const cab = workspace?.wbCabinet?.find(c => c.sid === sid);
-                                return cab ? cab.name : sid;
-                            }}
-                            placeholder="Выберите кабинет"
-                        />
-                        {cabinetTouched && !selectedCabinetSid && (
-                            <div className="text-xs text-red-500 mt-1 ml-1">Пожалуйста, выберите кабинет</div>
-                        )}
-                        <style jsx>{`
-                            .select-outline {
-                                border-color: #ef4444 !important;
-                            }
-                        `}</style>
+                <div>
+                    <div className="flex items-center gap-1">
+                        <h1 className="text-2xl mx-4 font-semibold">UNIT</h1>
+                        {workspaceLoading && <Spinner size="6" color="blue-500"/>}
+                        {workspace && <span className="text-gray-500">{workspace.name}</span>}
+                        {workspaceError && <span className="text-red-500">{workspaceError}</span>}
                     </div>
-                    <div className="ml-9 flex gap-4 justify-start">
+                    <div className="m-4 flex gap-4 justify-start">
+                        <div>
+                            <Select
+                                variant="outline"
+                                value={selectedCabinetSid}
+                                onChange={val => {
+                                    setSelectedCabinetSid(val);
+                                    setCabinetTouched(true);
+                                }}
+                                options={workspace?.wbCabinet?.map(cab => cab.sid) || []}
+                                renderOption={sid => {
+                                    const cab = workspace?.wbCabinet?.find(c => c.sid === sid);
+                                    return cab ? cab.name : sid;
+                                }}
+                                placeholder="Выберите кабинет"
+                            />
+                        </div>
                         <Button
                             variant={editMode ? 'primary' : 'outline'}
                             onClick={() => {
@@ -518,7 +510,6 @@ function UnitTable() {
                             <span className="ml-2">
                                 {editMode ? 'Выйти из режима редактирования' : 'Режим редактирования'}
                             </span>
-
                         </Button>
                         {editMode ?
                             <>
@@ -533,7 +524,7 @@ function UnitTable() {
                                     variant="ghost-danger"
                                     onClick={() => setIsDeleteModalOpen(true)}
                                     disabled={selectedItems.length === 0}
-                                    className="max-w-32 flex items-center gap-2"
+                                    className="cursor-pointer max-w-36 flex items-center gap-2"
                                 >
                                     <Trash2 size={16}/>
                                     Удалить {selectedItems.length}
@@ -564,62 +555,6 @@ function UnitTable() {
                         }
 
                     </div>
-                    {editMode && (
-                        <div className="ml-9 max-w-2xl">
-                            <button
-                                className={
-                                    `cursor-pointer flex items-center gap-2 text-blue-800 font-semibold rounded-lg px-3 py-2 transition-colors duration-200
-                                   focus:outline-none bg-blue-50 hover:bg-blue-100 active:bg-blue-200 border border-transparent`
-                                }
-                                style={{boxShadow: showEditHint ? '0 2px 8px 0 #dbeafe' : undefined}}
-                                onClick={() => setShowEditHint(v => !v)}
-                            >
-                                {showEditHint ? 'Скрыть подсказку по редактированию' : 'Показать, какие поля можно редактировать'}
-                                <span
-                                    className={`ml-1 transition-transform duration-300 ease-in-out ${showEditHint ? 'rotate-180' : ''}`}>▼</span>
-                            </button>
-                            <div
-                                style={{
-                                    maxHeight: showEditHint ? 400 : 0,
-                                    opacity: showEditHint ? 1 : 0,
-                                    transition: 'max-height 0.4s cubic-bezier(.4,0,.2,1), opacity 0.3s',
-                                    overflow: 'hidden',
-                                }}
-                            >
-                                <div
-                                    className="mt-2 p-4 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-900">
-                                    <div className="mb-2 font-semibold">Можно редактировать вручную только следующие
-                                        поля:
-                                    </div>
-                                    <ul className="list-disc ml-6 mb-2">
-                                        {[
-                                            'sebesRub',
-                                            'markirovkaRub',
-                                            'taxType',
-                                            'tax',
-                                            'vatPerc',
-                                            'additionalCosts',
-                                            'priemkaBaseL',
-                                            'drr',
-                                            'discountedPrice',
-                                            'volume',
-                                            'spp',
-                                            'turnover',
-                                            'deliveryMpWithBuyoutRubMan',
-                                            'hranenieRub',
-                                            'buyoutPercent',
-                                        ].map(field => (
-                                            <li key={field}>{russianColumnsNames[field] || field}</li>
-                                        ))}
-                                    </ul>
-                                    <div className="mt-2">
-                                        <span className="font-semibold">Enter</span> — применить, <span
-                                        className="font-semibold">Esc</span> — отмена
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
                 </div>
                 <Modal
                     isOpen={isImportModalOpen}
@@ -628,21 +563,20 @@ function UnitTable() {
                 >
                     <div className="flex flex-col gap-4">
                         <p>
-                            <span className="font-semibold text-yellow-600">Внимание:</span> импорт данных из Excel или
-                            Google Таблиц должен производиться по специальному&nbsp;
-                            <a href="/unit_example.xlsx" download className="text-blue-600 underline">шаблону</a>. Все
-                            поля обязательны для заполнения.
+                            <span className="font-semibold text-yellow-600">Внимание:</span> для успешного импорта
+                            данных из Excel или Google Таблиц,
+                            используйте наш <a
+                            href="https://docs.google.com/spreadsheets/d/1gNRjtfpguA7FEKv3W8qtPHIdgPgddqku9J1W3ExgtGI/edit?usp=sharing"
+                            className="text-blue-600 underline"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >шаблон Google Таблиц</a> или&nbsp;
+                            <a
+                                href="/unit_example.xlsx"
+                                className="text-blue-600 underline"
+                                download
+                            >скачайте шаблон Excel</a>.
                         </p>
-                        <Select
-                            value={selectedCabinetSid}
-                            onChange={val => setSelectedCabinetSid(val)}
-                            options={workspace?.wbCabinet?.map(cab => cab.sid) || []}
-                            renderOption={sid => {
-                                const cab = workspace?.wbCabinet?.find(c => c.sid === sid);
-                                return cab ? cab.name : sid;
-                            }}
-                            placeholder="Выберите кабинет"
-                        />
                         <Select
                             value={importType}
                             onChange={val => setImportType(val as 'excel' | 'google')}
@@ -713,7 +647,7 @@ function UnitTable() {
                             </Button>
                             <Button
                                 variant="primary"
-                                className="bg-red-600 hover:bg-red-700"
+                                className="cursor-pointer bg-red-600 hover:bg-red-700"
                                 disabled={isDeleting}
                                 onClick={async () => {
                                     setIsDeleting(true);

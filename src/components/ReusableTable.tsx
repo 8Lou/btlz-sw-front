@@ -22,8 +22,8 @@ interface ReusableTableProps {
     setCurrentPage: (page: (prev: number) => number) => void;
     selectedProduct?: string;
     dateRange?: { from: string; to: string };
-    toggleColumns?: { 
-        column: string; 
+    toggleColumns?: {
+        column: string;
         hideColumns?: string[];
     }[];
     onCellEdit?: (rowIndex: number, column: string, value: number | string) => void;
@@ -38,21 +38,10 @@ function isIsoDate(val: unknown): boolean {
     return typeof val === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(val);
 }
 
-function formatDateTime(val: string): string {
-    const date = new Date(val);
-    if (isNaN(date.getTime())) return val;
-    // Формат: ДД.ММ.ГГГГ
-    return date.toLocaleString('ru-RU', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-    });
-}
-
 // Столбцы, которые скрыты по умолчанию от пользователя
 const hiddenColumnsByDefault = [
     'workspaceSlug',
-    'sid', 
+    'sid',
     'createdAt',
     'updatedAt',
 ];
@@ -67,10 +56,12 @@ export function ReusableTable({
                                   toggleColumns = [],
                                   onCellEdit,
                                   isFilterPopupOpen = false,
-                                  setIsFilterPopupOpen = () => {},
+                                  setIsFilterPopupOpen = () => {
+                                  },
                                   editMode = false,
                                   selectedItems = [],
-                                  setSelectedItems = () => {}
+                                  setSelectedItems = () => {
+                                  }
                               }: ReusableTableProps) {
     const [tableData, setTableData] = useState<RowData[]>(data);
     const [hoveredCol, setHoveredCol] = useState<number | null>(null);
@@ -89,10 +80,68 @@ export function ReusableTable({
     const [editingCell, setEditingCell] = useState<{ row: number; col: number } | null>(null);
     const [editValue, setEditValue] = useState<string>('');
     const [isEditing, setIsEditing] = useState(false);
+    const [openSelect, setOpenSelect] = useState<{ row: number; col: number } | null>(null);
+    const [selectValue, setSelectValue] = useState<string>('');
 
     useEffect(() => {
         setTableData(data);
     }, [data]);
+
+    useEffect(() => {
+        const handleClickOutside = (e: MouseEvent) => {
+            if (openSelect && !(e.target as Element).closest('select')) {
+                setOpenSelect(null);
+                setSelectValue('');
+            }
+        };
+
+        if (openSelect) {
+            document.addEventListener('click', handleClickOutside);
+            return () => document.removeEventListener('click', handleClickOutside);
+        }
+    }, [openSelect]);
+
+    const getSelectOptions = (column: string): string[] => {
+        switch (column) {
+            case 'taxType':
+                return ['УСН', 'ОСН', 'Доход-расход'];
+            default:
+                return [];
+        }
+    };
+
+    const isSelectColumn = (column: string): boolean => {
+        return ['taxType'].includes(column);
+    };
+
+    const handleSelectCellClick = (rowIdx: number, colIdx: number, e: React.MouseEvent) => {
+        if (isDragging) return;
+        e.stopPropagation();
+
+        const column = visibleColumns[colIdx];
+        if (!isSelectColumn(column)) return;
+
+        if (rowIdx >= 0) {
+            setOpenSelect({ row: rowIdx, col: colIdx });
+            const currentValue = currentData[rowIdx][column];
+            setSelectValue(currentValue?.toString() || '');
+            return;
+        }
+    };
+
+    const handleSelectChange = (value: string) => {
+        if (!openSelect) return;
+        
+        const { row, col } = openSelect;
+        const column = visibleColumns[col];
+        
+        if (onCellEdit) {
+            onCellEdit(row, column, value);
+        }
+        
+        setOpenSelect(null);
+        setSelectValue('');
+    };
 
     const itemsPerPage = 31;
     const visibleColumns = columns.filter(col => !hiddenColumns.has(col));
@@ -157,10 +206,19 @@ export function ReusableTable({
         const column = visibleColumns[colIdx];
         if (!editableColumns.includes(column)) return;
 
+        if (isSelectColumn(column)) {
+            handleSelectCellClick(rowIdx, colIdx, e);
+            return;
+        }
+
         if (rowIdx >= 0) {
-            setEditingCell({ row: rowIdx, col: colIdx });
+            setEditingCell({row: rowIdx, col: colIdx});
             const currentValue = currentData[rowIdx][column];
-            setEditValue(currentValue?.toString() || '');
+            let valueToEdit = currentValue?.toString() || '';
+            if (isIsoDate(valueToEdit)) {
+                valueToEdit = valueToEdit.slice(0, 10);
+            }
+            setEditValue(valueToEdit);
             setIsEditing(true);
             return;
         }
@@ -221,7 +279,7 @@ export function ReusableTable({
         if (isDragging && initialSelection) {
             const startRow = Math.min(initialSelection.row, rowIdx);
             const endRow = Math.max(initialSelection.row, rowIdx);
-            
+
             setSelectionStart({row: startRow, col: 0});
             setSelectionEnd({row: endRow, col: columns.length - 1});
         }
@@ -268,7 +326,7 @@ export function ReusableTable({
         if (isDragging && initialSelection) {
             const startCol = Math.min(initialSelection.col, colIdx);
             const endCol = Math.max(initialSelection.col, colIdx);
-            
+
             setSelectionStart({row: -2, col: startCol});
             setSelectionEnd({row: currentData.length - 1, col: endCol});
         }
@@ -296,14 +354,14 @@ export function ReusableTable({
             }
 
             if (isEditing && editingCell) {
-                const { row, col } = editingCell;
+                const {row, col} = editingCell;
                 const column = visibleColumns[col];
 
                 if (e.key === 'Enter') {
                     e.preventDefault();
                     if (onCellEdit) {
-                        const value = typeof currentData[row][column] === 'number' 
-                            ? Number(editValue) 
+                        const value = typeof currentData[row][column] === 'number'
+                            ? Number(editValue)
                             : editValue;
                         onCellEdit(row, column, value);
                     }
@@ -402,18 +460,33 @@ export function ReusableTable({
         };
     }, [selectionStart, selectionEnd, currentData, columns, totals, editingCell, editValue, visibleColumns, isEditing]);
 
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                setEditingCell(null);
+                setEditValue('');
+                setIsEditing(false);
+                setOpenSelect(null);
+                setSelectValue('');
+            }
+        };
+
+        document.addEventListener('keydown', handleKeyDown);
+        return () => document.removeEventListener('keydown', handleKeyDown);
+    }, []);
+
     const toggleColumnVisibility = (column: string, hideColumns?: string[]) => {
         setHiddenColumns(prev => {
             const newHidden = new Set(prev);
             const columnsToToggle = hideColumns ? [...new Set([...hideColumns, column])] : [column];
             const allHidden = columnsToToggle.every(col => newHidden.has(col));
-            
+
             if (allHidden) {
                 columnsToToggle.forEach(col => newHidden.delete(col));
             } else {
                 columnsToToggle.forEach(col => newHidden.add(col));
             }
-            
+
             return newHidden;
         });
     };
@@ -438,6 +511,54 @@ export function ReusableTable({
         }
     };
 
+    const handleSelectAll = (checked: boolean) => {
+        if (checked) {
+            const newSelectedItems = [...selectedItems];
+            currentData.forEach(row => {
+                if (!selectedItems.includes(row)) {
+                    newSelectedItems.push(row);
+                }
+            });
+            setSelectedItems(newSelectedItems);
+        } else {
+            setSelectedItems(selectedItems.filter(item => !currentData.includes(item)));
+        }
+    };
+
+    const isAllSelected = currentData.length > 0 && currentData.every(row => selectedItems.includes(row));
+    const isPartiallySelected = currentData.some(row => selectedItems.includes(row)) && !isAllSelected;
+
+    const getColumnBackgroundColor = (column: string): string => {
+        if (!editMode) return '';
+        
+        // Обязательные поля
+        const requiredFields = ['workspaceSlug', 'sid', 'date', 'nmId', 'sebesRub', 'taxType', 'tax', 'vatPerc'];
+        if (requiredFields.includes(column)) {
+            return 'bg-red-200';
+        }
+        
+        // Менее обязательные поля
+        const lessRequiredFields = ['markirovkaRub', 'additionalCosts'];
+        if (lessRequiredFields.includes(column)) {
+            return 'bg-yellow-200';
+        }
+        
+        // Остальные поля
+        const otherFields = ['volume', 'delivery_mp_with_buyout_rub', 'hranenie_rub', 'turnover', 'priemka_base_l', 'buyout_percent', 'discounted_price', 'spp', 'perc_mp', 'drr'];
+        if (otherFields.includes(column)) {
+            return 'bg-green-100';
+        }
+        
+        return '';
+    };
+
+    const getColumnColor = (column: string): string => {
+        if (editMode) {
+            return '';
+        }
+        return columnColors[column] || '';
+    };
+
     return (
         <>
             <div className="rounded-lg shadow-3xl bg-white">
@@ -447,7 +568,7 @@ export function ReusableTable({
                     title="Фильтр колонок"
                 >
                     <div className="flex flex-col space-y-6 max-h-[60vh] overflow-y-auto pr-2">
-                        {Array.from({ length: Math.ceil(columns.length / 10) }).map((_, groupIndex) => (
+                        {Array.from({length: Math.ceil(columns.length / 10)}).map((_, groupIndex) => (
                             <div key={groupIndex} className="flex flex-col space-y-2">
                                 {columns.slice(groupIndex * 10, (groupIndex + 1) * 10).map((column) => (
                                     <label
@@ -484,7 +605,8 @@ export function ReusableTable({
                                                 variant="outline"
                                                 size="sm"
                                             >
-                                                {(toggleConfig.hideColumns ? [...toggleConfig.hideColumns, col] : [col]).every(c => hiddenColumns.has(c)) ? <Plus size={10}/> : <Minus size={10}/>}
+                                                {(toggleConfig.hideColumns ? [...toggleConfig.hideColumns, col] : [col]).every(c => hiddenColumns.has(c)) ?
+                                                    <Plus size={10}/> : <Minus size={10}/>}
                                             </Button>
                                         )}
                                     </th>
@@ -493,8 +615,25 @@ export function ReusableTable({
                         </tr>
                     )}
                     <tr className="select-none shadow-[inset_0_-1px_0_#d1d5db]">
-                        {editMode && <th className="px-3 py-2 bg-gray-50"></th>}
-                        <th 
+                        {editMode &&
+                            <th className="px-3 py-2 bg-gray-50">
+                                <div className="flex items-center gap-2">
+                                    {editMode && (
+                                        <input
+                                            type="checkbox"
+                                            checked={isAllSelected}
+                                            ref={(input) => {
+                                                if (input) {
+                                                    input.indeterminate = isPartiallySelected;
+                                                }
+                                            }}
+                                            onChange={(e) => handleSelectAll(e.target.checked)}
+                                            className="rounded text-blue-600 focus:ring-blue-500"
+                                        />
+                                    )}
+                                </div>
+                            </th>}
+                        <th
                             className={`relative px-3 py-2 whitespace-nowrap bg-gray-50 cursor-pointer select-none ${
                                 isSelected(-2, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''
                             }`}
@@ -524,12 +663,12 @@ export function ReusableTable({
                                 onMouseDown={(e) => handleColumnMouseDown(idx, e)}
                                 onClick={(e) => handleColumnClick(idx, e)}
                                 onDoubleClick={(e) => handleColumnClick(idx, e)}
-                                className={`relative px-3 py-2 whitespace-nowrap ${
+                                className={`relative px-3 py-2 whitespace-nowrap ${getColumnBackgroundColor(col)} ${
                                     selectedColumns.has(col)
                                         ? 'border-2 border-yellow-500 text-yellow-700'
                                         : isSelected(-2, idx)
                                             ? 'ring-2 ring-blue-500 bg-blue-200 text-blue-800 font-bold'
-                                            : columnColors[col]
+                                            : getColumnColor(col)
                                 }`}
                             >
                                 <div className="min-w-[100px] flex justify-between items-center gap-1">
@@ -586,7 +725,7 @@ export function ReusableTable({
                         {visibleColumns.map((col, idx) => (
                             <td
                                 key={idx}
-                                className={`px-3 py-2 whitespace-nowrap cursor-pointer ${
+                                className={`px-3 py-2 whitespace-nowrap cursor-pointer ${getColumnBackgroundColor(col)} ${
                                     isSelected(-1, idx) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''
                                 }`}
                                 onMouseDown={(e) => {
@@ -654,14 +793,14 @@ export function ReusableTable({
                                         }
                                     }}
                                     onClick={(e) => handleCellClick(rowIdx, colIdx, e)}
-                                    className={`select-none px-3 py-2 whitespace-nowrap ${
+                                    className={`select-none px-3 py-2 whitespace-nowrap ${getColumnBackgroundColor(col)} ${
                                         isSelected(rowIdx, colIdx)
                                             ? 'ring-blue-500 bg-blue-100 text-blue-700'
                                             : editingCell?.row === rowIdx && editingCell?.col === colIdx
                                             && getCellColor(visibleColumns[colIdx], row[visibleColumns[colIdx]])
-                                    } ${editableColumns.includes(col) ? 'cursor-text' : ''}`}
+                                    } ${editableColumns.includes(col) ? (isSelectColumn(col) ? 'cursor-pointer' : 'cursor-text') : ''}`}
                                 >
-                                    {editingCell?.row === rowIdx && editingCell?.col === colIdx ? (
+                                    {editingCell?.row === rowIdx && editingCell?.col === colIdx && !isSelectColumn(col) ? (
                                         <div className="min-w-[100px] relative group">
                                             <span className="relative inline-block">
                                                 {editValue || '-'}
@@ -673,6 +812,24 @@ export function ReusableTable({
                                                 />
                                             </span>
                                         </div>
+                                    ) : openSelect?.row === rowIdx && openSelect?.col === colIdx ? (
+                                        <div className="relative">
+                                            <select
+                                                value={selectValue}
+                                                onChange={(e) => handleSelectChange(e.target.value)}
+                                                onClick={(e) => e.stopPropagation()}
+                                                onMouseDown={(e) => e.stopPropagation()}
+                                                className="w-full p-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                autoFocus
+                                            >
+                                                <option value="">Выберите...</option>
+                                                {getSelectOptions(col).map((option) => (
+                                                    <option key={option} value={option}>
+                                                        {option}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </div>
                                     ) : (
                                         typeof row[col] === 'number'
                                             ? Number(row[col]).toLocaleString('ru-RU', {
@@ -680,7 +837,7 @@ export function ReusableTable({
                                                 maximumFractionDigits: 2
                                             })
                                             : (isIsoDate(row[col])
-                                                ? formatDateTime(row[col] as string)
+                                                ? (row[col] as string).slice(0, 10)
                                                 : row[col] ?? '-')
                                     )}
                                 </td>
