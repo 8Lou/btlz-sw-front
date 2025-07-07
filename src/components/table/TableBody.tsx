@@ -1,0 +1,138 @@
+import React from "react";
+import {editableColumns} from "@/components/table/configs/editableColumns";
+import {getCellColor} from "@/components/table/utils/getCellColor";
+import {TableBodyProps} from "@/components/table/types/types";
+
+export function TableBody({
+  currentData,
+  startIndex,
+  editMode,
+  selectedItems,
+  handleSelectRow,
+  isSelected,
+  handleRowNumberMouseDown,
+  handleRowNumberMouseEnter,
+  handleRowNumberClick,
+  isDragging,
+  setIsDragging,
+  setSelectionStart,
+  setSelectionEnd,
+  handleCellClick,
+  visibleColumns,
+  getColumnBackgroundColor,
+  editingCell,
+  editValue,
+  openSelect,
+  selectValue,
+  handleSelectChange,
+  getSelectOptions,
+  isSelectColumn,
+  isIsoDate,
+}: TableBodyProps) {
+  return (
+    <tbody>
+      {currentData.map((row, rowIdx) => (
+        <tr
+          key={rowIdx}
+          className="hover:bg-gray-50 border-b border-gray-100 cursor-pointer select-none bg-white"
+          onDoubleClick={(e) => handleRowNumberClick(rowIdx, e)}
+        >
+          {editMode && (
+            <td className="px-3 py-2 bg-gray-50">
+              <input
+                type="checkbox"
+                checked={selectedItems.includes(row)}
+                onChange={e => handleSelectRow(row, e.target.checked)}
+              />
+            </td>
+          )}
+          <td
+            className={`px-3 py-2 whitespace-nowrap bg-gray-50 cursor-pointer select-none ${isSelected(rowIdx, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''}`}
+            onMouseDown={(e) => handleRowNumberMouseDown(rowIdx, e)}
+            onMouseEnter={() => handleRowNumberMouseEnter(rowIdx)}
+            onClick={(e) => handleRowNumberClick(rowIdx, e)}
+          >
+            <div className="flex items-center gap-2">
+              <span className="w-5">{startIndex + rowIdx + 1}</span>
+            </div>
+          </td>
+          {visibleColumns.map((col, colIdx) => (
+            <td
+              key={colIdx}
+              onMouseDown={(e) => {
+                if (e.button === 0) {
+                  e.preventDefault();
+                  setIsDragging(true);
+                  setSelectionStart({ row: rowIdx, col: colIdx });
+                  setSelectionEnd({ row: rowIdx, col: colIdx });
+                }
+              }}
+              onMouseEnter={() => {
+                if (isDragging) {
+                  setSelectionEnd({ row: rowIdx, col: colIdx });
+                }
+              }}
+              onClick={(e) => handleCellClick(rowIdx, colIdx, e)}
+              className={`select-none px-3 py-2 whitespace-nowrap ${getColumnBackgroundColor(col)} ${
+                isSelected(rowIdx, colIdx)
+                  ? 'ring-blue-500 bg-blue-100 text-blue-700'
+                  : editingCell?.row === rowIdx && editingCell?.col === colIdx &&
+                    getCellColor(visibleColumns[colIdx], row[visibleColumns[colIdx]])
+              } ${
+                editMode && editableColumns.includes(col)
+                  ? isSelectColumn(col)
+                    ? 'cursor-pointer'
+                    : 'cursor-text'
+                  : 'cursor-pointer'
+              }`}
+            >
+              {editMode &&
+              editingCell?.row === rowIdx &&
+              editingCell?.col === colIdx &&
+              !isSelectColumn(col) ? (
+                <div className="min-w-[100px] relative group">
+                  <span className="relative inline-block">
+                    {editValue || '-'}
+                    <span
+                      className="absolute -right-[2px] top-0 bottom-0 w-[2px] bg-blue-500"
+                      style={{ animation: 'blink 1s step-end infinite' }}
+                    />
+                  </span>
+                </div>
+              ) :
+              openSelect?.row === rowIdx &&
+              openSelect?.col === colIdx ? (
+                <div className="relative">
+                  <select
+                    value={selectValue}
+                    onChange={(e) => handleSelectChange(e.target.value)}
+                    onClick={(e) => e.stopPropagation()}
+                    onMouseDown={(e) => e.stopPropagation()}
+                    className="w-full p-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    autoFocus
+                  >
+                    <option value="">Выберите...</option>
+                    {getSelectOptions(col).map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : typeof row[col] === 'number' ? (
+                Number(row[col]).toLocaleString('en-US', {
+                  minimumFractionDigits: 0,
+                  maximumFractionDigits: 2,
+                })
+              ) : isIsoDate(row[col]) ? (
+                (row[col] as string).slice(0, 10)
+              ) : (
+                row[col] ?? '-'
+              )}
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  );
+} 

@@ -24,7 +24,7 @@ import {
     patchUnitInput
 } from '@/api/api';
 import {routes} from '@/routes/routes';
-import {russianColumnsNames} from '@/consts/russianColumnsNames';
+import {russianColumnsNames} from "@/components/table/configs/russianColumnsNames";
 
 type UnitRow = Record<string, string | number | null>;
 

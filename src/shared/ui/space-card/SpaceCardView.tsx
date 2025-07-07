@@ -9,7 +9,7 @@ import Link from "next/link";
 import {routes} from "@/routes/routes";
 import SpaceCardMenu from './SpaceCardMenu';
 import SpaceImagePlaceholder from './SpaceImagePlaceholder';
-import {getInitials} from "@/consts/getInitials";
+import {getInitials} from "@/utils/getInitials";
 
 interface SpaceCardViewProps {
     slug: string;

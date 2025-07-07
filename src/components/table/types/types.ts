@@ -1,0 +1,80 @@
+import React from "react";
+
+export type RowData = Record<string, string | number | null>;
+export type SortDirection = 'asc' | 'desc' | null;
+
+export interface ReusableTableProps {
+    data: RowData[];
+    columns: string[];
+    currentPage: number;
+    setCurrentPage: (page: (prev: number) => number) => void;
+    selectedProduct?: string;
+    dateRange?: { from: string; to: string };
+    toggleColumns?: {
+        column: string;
+        hideColumns?: string[];
+    }[];
+    onCellEdit?: (rowIndex: number, column: string, value: number | string) => void;
+    isFilterPopupOpen?: boolean;
+    setIsFilterPopupOpen?: (open: boolean) => void;
+    editMode?: boolean;
+    selectedItems?: RowData[];
+    setSelectedItems?: (items: RowData[]) => void;
+}
+
+export interface TableHeaderProps {
+    columns: string[];
+    visibleColumns: string[];
+    editMode: boolean;
+    isAllSelected: boolean;
+    isPartiallySelected: boolean;
+    onSelectAll: (checked: boolean) => void;
+    onSort: (col: string) => void;
+    sortConfig: { key: string; direction: "asc" | "desc" | null };
+    selectedColumns: Set<string>;
+    isSelected: (rowIdx: number, colIdx: number) => boolean;
+    getColumnBackgroundColor: (col: string) => string;
+    getColumnColor: (col: string) => string;
+    hoveredCol: number | null;
+    setHoveredCol: (idx: number | null) => void;
+    handleColumnClick: (colIdx: number, e: React.MouseEvent) => void;
+    handleColumnMouseDown: (colIdx: number, e: React.MouseEvent) => void;
+    handleColumnMouseEnter: (colIdx: number) => void;
+    handleRowNumberClick: (rowIdx: number, e: React.MouseEvent) => void;
+    isDragging: boolean;
+    setIsDragging: (drag: boolean) => void;
+    setInitialSelection: (point: { row: number; col: number }) => void;
+    setSelectionStart: (point: { row: number; col: number }) => void;
+    setSelectionEnd: (point: { row: number; col: number }) => void;
+    toggleColumns: { column: string; hideColumns?: string[] }[];
+    hiddenColumns: Set<string>;
+    toggleColumnVisibility: (column: string, hideColumns?: string[]) => void;
+    totals: Record<string, number>
+}
+
+export interface TableBodyProps {
+    currentData: RowData[];
+    startIndex: number;
+    editMode: boolean;
+    selectedItems: RowData[];
+    handleSelectRow: (row: RowData, checked: boolean) => void;
+    isSelected: (rowIdx: number, colIdx: number) => boolean;
+    handleRowNumberMouseDown: (rowIdx: number, e: React.MouseEvent) => void;
+    handleRowNumberMouseEnter: (rowIdx: number) => void;
+    handleRowNumberClick: (rowIdx: number, e: React.MouseEvent) => void;
+    isDragging: boolean;
+    setIsDragging: (drag: boolean) => void;
+    setSelectionStart: (point: { row: number; col: number }) => void;
+    setSelectionEnd: (point: { row: number; col: number }) => void;
+    handleCellClick: (rowIdx: number, colIdx: number, e: React.MouseEvent) => void;
+    visibleColumns: string[];
+    getColumnBackgroundColor: (col: string) => string;
+    editingCell: { row: number; col: number } | null;
+    editValue: string;
+    openSelect: { row: number; col: number } | null;
+    selectValue: string;
+    handleSelectChange: (value: string) => void;
+    getSelectOptions: (col: string) => string[];
+    isSelectColumn: (col: string) => boolean;
+    isIsoDate: (val: unknown) => boolean;
+}

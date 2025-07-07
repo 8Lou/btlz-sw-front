@@ -8,6 +8,7 @@ import {SelectPeriod} from "@/shared/ui/select-period/SelectPeriod";
 import { useAuthRedirect } from '@/hooks/useAuthRedirect';
 import Spinner from "@/shared/ui/spinner/Spinner";
 import Sidebar from "@/components/Sidebar";
+import {toggleColumnsConfig} from "@/components/table/configs/toggleColumnsConfig";
 
 export default function ChecklistTable() {
     const [columns] = useState<string[]>(Object.keys(data[0]));
@@ -15,14 +16,6 @@ export default function ChecklistTable() {
     const [selectedProduct, setSelectedProduct] = useState<string>('all');
     const [dateRange, setDateRange] = useState({ from: '', to: '' });
     const { isAuth, isLoading } = useAuthRedirect();
-
-    // TODO вынести конфиг
-    const toggleColumnsConfig = [
-        {
-            column: 'open_card_count', // Над какой колонкой генерируем кнопку скрытия
-            hideColumns: ['open_card_count', 'open_card_dynamic', 'organic_percent', 'avg_position'] // Колонки, которые будут скрываться при нажатии на кнопку
-        },
-    ];
 
     if (isLoading) {
         return (
