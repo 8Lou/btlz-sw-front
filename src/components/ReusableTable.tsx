@@ -487,7 +487,7 @@ export function ReusableTable({
         }
 
         // Остальные поля
-        const otherFields = ['volume', 'delivery_mp_with_buyout_rub', 'hranenie_rub', 'turnover', 'priemka_base_l', 'buyout_percent', 'discounted_price', 'spp', 'perc_mp', 'drr'];
+        const otherFields = ['volume', 'deliveryMpWithBuyoutRub', 'hranenieRub', 'turnover', 'priemkaBaseL', 'buyoutPercent', 'discountedPrice', 'spp', 'percMp', 'drr'];
         if (otherFields.includes(column)) {
             return 'bg-green-100';
         }

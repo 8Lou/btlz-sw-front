@@ -16,5 +16,7 @@ export const editableColumns = [
     'turnover',
     'deliveryMpWithBuyoutRubMan',
     'hranenieRub',
-    'buyoutPercent'
+    'buyoutPercent',
+    'percMp',
+    'deliveryMpWithBuyoutRub'
 ]; 
