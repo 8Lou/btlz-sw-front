@@ -49,7 +49,9 @@ export interface TableHeaderProps {
     toggleColumns: { column: string; hideColumns?: string[] }[];
     hiddenColumns: Set<string>;
     toggleColumnVisibility: (column: string, hideColumns?: string[]) => void;
-    totals: Record<string, number>
+    totals: Record<string, number>;
+    lastAddedRowIdx?: number | null;
+    handleCancelAddRow?: () => void;
 }
 
 export interface TableBodyProps {
@@ -77,4 +79,5 @@ export interface TableBodyProps {
     getSelectOptions: (col: string) => string[];
     isSelectColumn: (col: string) => boolean;
     isIsoDate: (val: unknown) => boolean;
+    handleAddRow: () => void;
 }

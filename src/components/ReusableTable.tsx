@@ -13,6 +13,7 @@ import {hiddenColumnsByDefault} from "@/components/table/configs/hiddenColumnsBy
 import {isIsoDate} from "@/consts/isIsoDate";
 import {ReusableTableProps, RowData, SortDirection} from "@/components/table/types/types";
 import {getSelectOptions} from "@/components/table/utils/getSelectOptions";
+import {useToast} from "@/hooks/ToastContext";
 
 export function ReusableTable({
                                   data,
@@ -24,13 +25,12 @@ export function ReusableTable({
                                   toggleColumns = [],
                                   onCellEdit,
                                   isFilterPopupOpen = false,
-                                  setIsFilterPopupOpen = () => {
-                                  },
+                                  setIsFilterPopupOpen = () => {},
                                   editMode = false,
                                   selectedItems = [],
-                                  setSelectedItems = () => {
-                                  }
+                                  setSelectedItems = () => {}
                               }: ReusableTableProps) {
+    const { showToast } = useToast();
     const [tableData, setTableData] = useState<RowData[]>(data);
     const [hoveredCol, setHoveredCol] = useState<number | null>(null);
     const [selectionStart, setSelectionStart] = useState<{ row: number; col: number } | null>(null);
@@ -50,6 +50,7 @@ export function ReusableTable({
     const [isEditing, setIsEditing] = useState(false);
     const [openSelect, setOpenSelect] = useState<{ row: number; col: number } | null>(null);
     const [selectValue, setSelectValue] = useState<string>('');
+    const [lastAddedRowIdx, setLastAddedRowIdx] = useState<number | null>(null);
 
     useEffect(() => {
         setTableData(data);
@@ -502,6 +503,62 @@ export function ReusableTable({
         return columnColors[column] || '';
     };
 
+    const isRowEmpty = (row: RowData) => visibleColumns.every(col => !row[col]);
+
+    const handleAddRow = () => {
+        if (
+            lastAddedRowIdx !== null &&
+            tableData[lastAddedRowIdx] &&
+            isRowEmpty(tableData[lastAddedRowIdx])
+        ) {
+            showToast('Сначала заполните или удалите текущую пустую строку.', 'warning');
+            return;
+        }
+        setTableData(prev => {
+            const newRow: RowData = {};
+            visibleColumns.forEach(col => {
+                newRow[col] = '';
+            });
+            const newData = [...prev, newRow];
+            setSelectionStart({ row: newData.length - 1, col: 0 });
+            setSelectionEnd({ row: newData.length - 1, col: visibleColumns.length - 1 });
+            setLastAddedRowIdx(newData.length - 1);
+            return newData;
+        });
+        showToast('При добавлении товара обязательно заполните все поля, отмеченные красным цветом.', 'info');
+    };
+
+    const handleAddRowAfter = (rowIdx: number) => {
+        if (
+            lastAddedRowIdx !== null &&
+            tableData[lastAddedRowIdx] &&
+            isRowEmpty(tableData[lastAddedRowIdx])
+        ) {
+            showToast('Сначала заполните или удалите текущую пустую строку.', 'warning');
+            return;
+        }
+        setTableData(prev => {
+            const newRow: RowData = {};
+            visibleColumns.forEach(col => {
+                newRow[col] = '';
+            });
+            const newData = [...prev.slice(0, rowIdx + 1), newRow, ...prev.slice(rowIdx + 1)];
+            setSelectionStart({ row: rowIdx + 1, col: 0 });
+            setSelectionEnd({ row: rowIdx + 1, col: visibleColumns.length - 1 });
+            setLastAddedRowIdx(rowIdx + 1);
+            return newData;
+        });
+        showToast('При добавлении товара обязательно заполните все поля, отмеченные красным цветом.', 'info');
+    };
+
+    const handleCancelAddRow = () => {
+        if (lastAddedRowIdx !== null) {
+            setTableData(prev => prev.filter((_, idx) => idx !== lastAddedRowIdx));
+            setLastAddedRowIdx(null);
+            showToast('Добавление отменено.', 'info');
+        }
+    };
+
     return (
         <>
             <div className="rounded-lg shadow-3xl bg-white">
@@ -562,6 +619,8 @@ export function ReusableTable({
                         hiddenColumns={hiddenColumns}
                         toggleColumnVisibility={toggleColumnVisibility}
                         totals={totals}
+                        lastAddedRowIdx={lastAddedRowIdx}
+                        handleCancelAddRow={handleCancelAddRow}
                     />
                     <TableBody
                         currentData={currentData}
@@ -588,6 +647,8 @@ export function ReusableTable({
                         getSelectOptions={getSelectOptions}
                         isSelectColumn={isSelectColumn}
                         isIsoDate={isIsoDate}
+                        handleAddRow={handleAddRow}
+                        handleAddRowAfter={handleAddRowAfter}
                     />
                 </table>
             </div>

@@ -2,6 +2,8 @@ import React from "react";
 import {editableColumns} from "@/components/table/configs/editableColumns";
 import {getCellColor} from "@/components/table/utils/getCellColor";
 import {TableBodyProps} from "@/components/table/types/types";
+import Button from "@/shared/ui/button/Button";
+import {Plus} from "lucide-react";
 
 export function TableBody({
   currentData,
@@ -28,7 +30,8 @@ export function TableBody({
   getSelectOptions,
   isSelectColumn,
   isIsoDate,
-}: TableBodyProps) {
+  handleAddRowAfter
+}: TableBodyProps & { handleAddRowAfter: (rowIdx: number) => void }) {
   return (
     <tbody>
       {currentData.map((row, rowIdx) => (
@@ -38,12 +41,20 @@ export function TableBody({
           onDoubleClick={(e) => handleRowNumberClick(rowIdx, e)}
         >
           {editMode && (
-            <td className="px-3 py-2 bg-gray-50">
+            <td className="px-3 py-2 bg-gray-50 flex items-center gap-3">
               <input
+                  className="cursor-pointer"
                 type="checkbox"
                 checked={selectedItems.includes(row)}
                 onChange={e => handleSelectRow(row, e.target.checked)}
               />
+              <Button
+                onClick={() => handleAddRowAfter(rowIdx)}
+                variant="outline"
+                size="sm"
+              >
+                <Plus size={10} />
+              </Button>
             </td>
           )}
           <td
@@ -73,11 +84,14 @@ export function TableBody({
                 }
               }}
               onClick={(e) => handleCellClick(rowIdx, colIdx, e)}
-              className={`select-none px-3 py-2 whitespace-nowrap ${getColumnBackgroundColor(col)} ${
+              className={`select-none px-3 py-2 whitespace-nowrap ${
                 isSelected(rowIdx, colIdx)
                   ? 'ring-blue-500 bg-blue-100 text-blue-700'
-                  : editingCell?.row === rowIdx && editingCell?.col === colIdx &&
-                    getCellColor(visibleColumns[colIdx], row[visibleColumns[colIdx]])
+                  : getColumnBackgroundColor(col)
+              } ${
+                editingCell?.row === rowIdx && editingCell?.col === colIdx && !isSelected(rowIdx, colIdx)
+                  ? getCellColor(visibleColumns[colIdx], row[visibleColumns[colIdx]])
+                  : ''
               } ${
                 editMode && editableColumns.includes(col)
                   ? isSelectColumn(col)

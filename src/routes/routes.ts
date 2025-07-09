@@ -10,4 +10,5 @@ export const routes = {
     SPACE_SETTINGS: (slug: string) => `/dashboard/settings/${slug}`,
     SPACE_SALES_FUNNEL: (slug: string) => `/dashboard/sales-funnel/${slug}`,
     SPACE_UNIT: (slug: string) => `/dashboard/unit/${slug}`,
+    SPACE_DISTRIBUTIONS: (slug: string) => `/dashboard/distributions/${slug}`,
 } as const;
