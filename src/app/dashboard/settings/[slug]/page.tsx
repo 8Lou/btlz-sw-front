@@ -23,7 +23,6 @@ import slugify from "slugify";
 import {routes} from "@/routes/routes";
 import {useAuthRedirect} from "@/hooks/useAuthRedirect";
 
-// Моковые данные для пользователей
 const mockUsers = [
     {id: 1, name: 'Иван Иванов', email: 'ivan@example.com', role: 'admin', status: 'active'},
     {id: 2, name: 'Петр Петров', email: 'petr@example.com', role: 'manager', status: 'active'},

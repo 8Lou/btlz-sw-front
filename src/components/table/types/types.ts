@@ -15,6 +15,7 @@ export interface ReusableTableProps {
         hideColumns?: string[];
     }[];
     onCellEdit?: (rowIndex: number, column: string, value: number | string) => void;
+    onCellDateChange?: (rowIdx: number, col: string, value: string) => void;
     isFilterPopupOpen?: boolean;
     setIsFilterPopupOpen?: (open: boolean) => void;
     editMode?: boolean;
@@ -80,4 +81,5 @@ export interface TableBodyProps {
     isSelectColumn: (col: string) => boolean;
     isIsoDate: (val: unknown) => boolean;
     handleAddRow: () => void;
+    onCellDateChange?: (rowIdx: number, col: string, value: string) => void;
 }

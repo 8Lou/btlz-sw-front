@@ -60,7 +60,6 @@ export default function ChecklistTable() {
                     toggleColumns={toggleColumnsConfig}
                     onCellEdit={(rowIndex, column, value) => {
                         console.log(`Изменено значение в строке ${rowIndex}, колонке ${column}: ${value}`);
-                        // TODO: Добавить обработку изменений
                     }}
                 />
             </div>

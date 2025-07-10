@@ -14,6 +14,9 @@ import {isIsoDate} from "@/consts/isIsoDate";
 import {ReusableTableProps, RowData, SortDirection} from "@/components/table/types/types";
 import {getSelectOptions} from "@/components/table/utils/getSelectOptions";
 import {useToast} from "@/hooks/ToastContext";
+import {useTableData} from "@/components/table/hooks/useTableData";
+import {useTableSelection} from "@/components/table/hooks/useTableSelection";
+import {useTableEditing} from "@/components/table/hooks/useTableEditing";
 
 export function ReusableTable({
                                   data,
@@ -33,24 +36,16 @@ export function ReusableTable({
     const { showToast } = useToast();
     const [tableData, setTableData] = useState<RowData[]>(data);
     const [hoveredCol, setHoveredCol] = useState<number | null>(null);
-    const [selectionStart, setSelectionStart] = useState<{ row: number; col: number } | null>(null);
-    const [selectionEnd, setSelectionEnd] = useState<{ row: number; col: number } | null>(null);
-    const [isDragging, setIsDragging] = useState(false);
-    const [, setIsShiftPressed] = useState(false);
     const [sortConfig, setSortConfig] = useState<{ key: string; direction: SortDirection }>({
         key: '',
         direction: null,
     });
-    const [initialSelection, setInitialSelection] = useState<{ row: number; col: number } | null>(null);
     const [selectedColumns] = useState<Set<string>>(new Set());
     const [hiddenColumns, setHiddenColumns] = useState<Set<string>>(new Set(hiddenColumnsByDefault));
     const [hiddenRows] = useState<Set<number>>(new Set());
-    const [editingCell, setEditingCell] = useState<{ row: number; col: number } | null>(null);
-    const [editValue, setEditValue] = useState<string>('');
-    const [isEditing, setIsEditing] = useState(false);
+    const [lastAddedRowIdx, setLastAddedRowIdx] = useState<number | null>(null);
     const [openSelect, setOpenSelect] = useState<{ row: number; col: number } | null>(null);
     const [selectValue, setSelectValue] = useState<string>('');
-    const [lastAddedRowIdx, setLastAddedRowIdx] = useState<number | null>(null);
 
     useEffect(() => {
         setTableData(data);
@@ -106,17 +101,23 @@ export function ReusableTable({
     const itemsPerPage = 31;
     const visibleColumns = columns.filter(col => !hiddenColumns.has(col));
 
-    const filteredData = tableData.filter(row => {
-        const matchesProduct = selectedProduct === 'all' || row.nm_id === Number(selectedProduct);
-        const rowDate = new Date(row.date as string);
-        const fromDate = dateRange.from ? new Date(dateRange.from) : null;
-        const toDate = dateRange.to ? new Date(dateRange.to) : null;
-
-        const matchesDate = (!fromDate || rowDate >= fromDate) &&
-            (!toDate || rowDate <= toDate);
-
-        return matchesProduct && matchesDate;
-    }).filter((_, idx) => !hiddenRows.has(idx));
+    const {
+        sortedData,
+        currentData,
+        totals,
+        totalPages,
+        startIndex,
+        endIndex,
+    } = useTableData({
+        data: tableData,
+        columns,
+        currentPage,
+        itemsPerPage,
+        selectedProduct,
+        dateRange,
+        hiddenRows,
+        sortConfig,
+    });
 
     const handleSort = (key: string) => {
         let direction: SortDirection = 'asc';
@@ -126,154 +127,59 @@ export function ReusableTable({
         setSortConfig({key, direction});
     };
 
-    const calculateTotals = (data: RowData[]) => {
-        const totals: Record<string, number> = {};
-        summableColumns.forEach(col => {
-            totals[col] = data.reduce((sum, row) => {
-                const value = row[col];
-                return sum + (typeof value === 'number' ? value : 0);
-            }, 0);
-        });
-        return totals;
-    };
-
-    const sortedData = [...filteredData].sort((a, b) => {
-        if (!sortConfig.direction) return 0;
-        const aValue = a[sortConfig.key];
-        const bValue = b[sortConfig.key];
-        if (typeof aValue === 'number' && typeof bValue === 'number') {
-            return sortConfig.direction === 'asc' ? aValue - bValue : bValue - aValue;
-        }
-        return String(aValue).localeCompare(String(bValue));
+    const {
+        selectionStart,
+        selectionEnd,
+        isDragging,
+        setIsDragging,
+        setInitialSelection,
+        setSelectionStart,
+        setSelectionEnd,
+        isSelected,
+        handleCellClick: selectionHandleCellClick,
+        handleRowNumberClick,
+        handleRowNumberMouseDown,
+        handleRowNumberMouseEnter,
+        handleColumnClick,
+        handleColumnMouseDown,
+        handleColumnMouseEnter,
+    } = useTableSelection({
+        columnsLength: columns.length,
+        rowsLength: currentData.length,
     });
 
-    const totals = calculateTotals(filteredData);
-    const totalPages = Math.ceil(sortedData.length / itemsPerPage);
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage;
-    const currentData = sortedData.slice(startIndex, endIndex);
+    const {
+        editingCell,
+        editValue,
+        isEditing,
+        setEditValue,
+        startEditing,
+        finishEditing,
+        saveEdit,
+        cancelEdit,
+    } = useTableEditing({
+        onCellEdit,
+        visibleColumns,
+        currentData,
+        isIsoDate,
+    });
 
     const handleCellClick = (rowIdx: number, colIdx: number, e: React.MouseEvent) => {
         if (isDragging) return;
         e.stopPropagation();
 
         const column = visibleColumns[colIdx];
-        if (!editableColumns.includes(column)) return;
-
-        if (isSelectColumn(column)) {
-            handleSelectCellClick(rowIdx, colIdx, e);
-            return;
-        }
-
-        if (rowIdx >= 0) {
-            setEditingCell({row: rowIdx, col: colIdx});
-            const currentValue = currentData[rowIdx][column];
-            let valueToEdit = currentValue?.toString() || '';
-            if (isIsoDate(valueToEdit)) {
-                valueToEdit = valueToEdit.slice(0, 10);
+        if (editMode && editableColumns.includes(column)) {
+            if (isSelectColumn(column)) {
+                handleSelectCellClick(rowIdx, colIdx, e);
+                return;
             }
-            setEditValue(valueToEdit);
-            setIsEditing(true);
-            return;
-        }
-
-        if (e.shiftKey && initialSelection) {
-            if ((rowIdx >= 0 && initialSelection.row >= 0) ||
-                (rowIdx === -1 && initialSelection.row === -1) ||
-                (rowIdx === -2 && initialSelection.row === -2)) {
-                const rowStart = Math.min(initialSelection.row, rowIdx);
-                const rowEnd = Math.max(initialSelection.row, rowIdx);
-                const colStart = Math.min(initialSelection.col, colIdx);
-                const colEnd = Math.max(initialSelection.col, colIdx);
-
-                setSelectionStart({row: rowStart, col: colStart});
-                setSelectionEnd({row: rowEnd, col: colEnd});
+            if (rowIdx >= 0) {
+                startEditing(rowIdx, colIdx);
+                return;
             }
-        } else {
-            const point = {row: rowIdx, col: colIdx};
-            setInitialSelection(point);
-            setSelectionStart(point);
-            setSelectionEnd(point);
         }
-    };
-
-    const handleRowNumberClick = (rowIdx: number, e: React.MouseEvent) => {
-        if (isDragging) return;
-        e.preventDefault();
-        e.stopPropagation();
-
-        const point = {row: rowIdx, col: 0};
-        setInitialSelection(point);
-        setSelectionStart({row: rowIdx, col: 0});
-        setSelectionEnd({row: rowIdx, col: columns.length - 1});
-    };
-
-    const handleRowNumberMouseDown = (rowIdx: number, e: React.MouseEvent) => {
-        if (e.button === 0) {
-            e.preventDefault();
-            setIsDragging(true);
-            const point = {row: rowIdx, col: -1};
-            setInitialSelection(point);
-            setSelectionStart({row: rowIdx, col: 0});
-            setSelectionEnd({row: rowIdx, col: columns.length - 1});
-        }
-    };
-
-    const handleRowNumberMouseEnter = (rowIdx: number) => {
-        if (isDragging && initialSelection) {
-            const startRow = Math.min(initialSelection.row, rowIdx);
-            const endRow = Math.max(initialSelection.row, rowIdx);
-
-            setSelectionStart({row: startRow, col: 0});
-            setSelectionEnd({row: endRow, col: columns.length - 1});
-        }
-    };
-
-    const isSelected = (rowIdx: number, colIdx: number) => {
-        if (!selectionStart || !selectionEnd) return false;
-
-        const rowStart = Math.min(selectionStart.row, selectionEnd.row);
-        const rowEnd = Math.max(selectionStart.row, selectionEnd.row);
-        const colStart = Math.min(selectionStart.col, selectionEnd.col);
-        const colEnd = Math.max(selectionStart.col, selectionEnd.col);
-
-        if (colIdx === -1) {
-            return rowIdx >= rowStart && rowIdx <= rowEnd;
-        }
-
-        return rowIdx >= rowStart && rowIdx <= rowEnd && colIdx >= colStart && colIdx <= colEnd;
-    };
-
-    const handleColumnClick = (colIdx: number, e: React.MouseEvent) => {
-        if (isDragging) return;
-        e.preventDefault();
-        e.stopPropagation();
-
-        const point = {row: 0, col: colIdx};
-        setInitialSelection(point);
-        setSelectionStart({row: -2, col: colIdx});
-        setSelectionEnd({row: currentData.length - 1, col: colIdx});
-    };
-
-    const handleColumnMouseDown = (colIdx: number, e: React.MouseEvent) => {
-        if (e.button === 0) {
-            e.preventDefault();
-            setIsDragging(true);
-            const point = {row: 0, col: colIdx};
-            setInitialSelection(point);
-            setSelectionStart({row: -2, col: colIdx});
-            setSelectionEnd({row: currentData.length - 1, col: colIdx});
-        }
-    };
-
-    const handleColumnMouseEnter = (colIdx: number) => {
-        if (isDragging && initialSelection) {
-            const startCol = Math.min(initialSelection.col, colIdx);
-            const endCol = Math.max(initialSelection.col, colIdx);
-
-            setSelectionStart({row: -2, col: startCol});
-            setSelectionEnd({row: currentData.length - 1, col: endCol});
-        }
+        selectionHandleCellClick(rowIdx, colIdx, e);
     };
 
     useEffect(() => {
@@ -287,34 +193,18 @@ export function ReusableTable({
                 setSelectionStart(null);
                 setSelectionEnd(null);
                 setInitialSelection(null);
-                setEditingCell(null);
-                setIsEditing(false);
+                finishEditing();
             }
         };
 
         const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Shift') {
-                setIsShiftPressed(true);
-            }
-
             if (isEditing && editingCell) {
-                const {row, col} = editingCell;
-                const column = visibleColumns[col];
-
                 if (e.key === 'Enter') {
                     e.preventDefault();
-                    if (onCellEdit) {
-                        const value = typeof currentData[row][column] === 'number'
-                            ? Number(editValue)
-                            : editValue;
-                        onCellEdit(row, column, value);
-                    }
-                    setEditingCell(null);
-                    setIsEditing(false);
+                    saveEdit();
                 } else if (e.key === 'Escape') {
                     e.preventDefault();
-                    setEditingCell(null);
-                    setIsEditing(false);
+                    cancelEdit();
                 } else if (e.key === 'Backspace') {
                     e.preventDefault();
                     setEditValue(prev => prev.slice(0, -1));
@@ -369,18 +259,6 @@ export function ReusableTable({
             }
         };
 
-        const handleKeyUp = (e: KeyboardEvent) => {
-            if (e.key === 'Shift') {
-                setIsShiftPressed(false);
-            }
-        };
-
-        const handleVisibilityChange = () => {
-            if (document.hidden) {
-                setIsShiftPressed(false);
-            }
-        };
-
         const handleSelectStart = (e: Event) => {
             const target = e.target as HTMLElement;
             if (target.closest('table')) {
@@ -390,15 +268,11 @@ export function ReusableTable({
 
         window.addEventListener('mouseup', handleMouseUp);
         window.addEventListener('keydown', handleKeyDown);
-        window.addEventListener('keyup', handleKeyUp);
-        document.addEventListener('visibilitychange', handleVisibilityChange);
         document.addEventListener('mousedown', handleClickOutside);
         document.addEventListener('selectstart', handleSelectStart);
         return () => {
             window.removeEventListener('mouseup', handleMouseUp);
             window.removeEventListener('keydown', handleKeyDown);
-            window.removeEventListener('keyup', handleKeyUp);
-            document.removeEventListener('visibilitychange', handleVisibilityChange);
             document.removeEventListener('mousedown', handleClickOutside);
             document.removeEventListener('selectstart', handleSelectStart);
         };
@@ -407,10 +281,7 @@ export function ReusableTable({
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
-                setEditingCell(null);
-                setEditValue('');
-                setIsEditing(false);
-                setOpenSelect(null);
+                cancelEdit();
                 setSelectValue('');
             }
         };
@@ -559,6 +430,12 @@ export function ReusableTable({
         }
     };
 
+    const handleCellDateChange = (rowIdx: number, column: string, value: string) => {
+        if (onCellEdit) {
+            onCellEdit(rowIdx, column, value);
+        }
+    };
+
     return (
         <>
             <div className="rounded-lg shadow-3xl bg-white">
@@ -649,6 +526,7 @@ export function ReusableTable({
                         isIsoDate={isIsoDate}
                         handleAddRow={handleAddRow}
                         handleAddRowAfter={handleAddRowAfter}
+                        onCellDateChange={handleCellDateChange}
                     />
                 </table>
             </div>

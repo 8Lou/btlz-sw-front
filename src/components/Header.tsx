@@ -22,10 +22,8 @@ const getInitials = (name: string) => {
 
 export default function Header() {
     const router = useRouter();
-    // const showSidebar = useRouteVisibility(['/dashboard/settings', routes.SALES_FUNNEL, routes.UNIT]);
     const {isAuth, setLogout, user} = useAuth();
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-    // const [selectedSpace, setSelectedSpace] = useState<string>('Пространство 1');
     const dropdownRef = useRef<HTMLDivElement>(null);
     const {showToast} = useToast()
 

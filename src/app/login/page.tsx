@@ -45,7 +45,7 @@ export default function LoginPage() {
                 return router.push(routes.DASHBOARD);
             })
             .catch((err) => {
-                console.error('Login error:', err); // Debug log
+                console.error('Login error:', err);
                 showToast(`${err.message}`, 'error');
             })
             .finally(() => {

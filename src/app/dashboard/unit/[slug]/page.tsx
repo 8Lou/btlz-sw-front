@@ -320,7 +320,7 @@ function UnitTable() {
                 setIsAdding(false);
                 return;
             }
-            // Формируем тело запроса с нужными ключами
+
             const payload: UnitInputPayload = {
                 nm_id: Number(addForm.nmId) || addForm.nmId,
                 sebes_rub: Number(addForm.sebesRub) || addForm.sebesRub,

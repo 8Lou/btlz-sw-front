@@ -168,57 +168,57 @@ export default function DistributionsTable() {
         showToast('Импорт данных (макет)', 'info');
     };
 
-    // const handleFilter = () => {
-    //     showToast('Фильтр колонок (макет)', 'info');
-    // };
+    const handleCellDateChange = (rowIdx: number, col: string, value: string) => {
+        setData(prev => prev.map((row, idx) => idx === rowIdx ? { ...row, [col]: value } : row));
+    };
 
     return (
         <>
             <Sidebar/>
             <div className="p-4 ml-11 mt-20">
-                <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1">
                     <h1 className="text-2xl mx-4 font-semibold">Раздачи</h1>
                     <span className="text-gray-500">Название пространства</span>
-                </div>
+                    </div>
                 <div className="m-4 flex gap-4 justify-start items-center">
-                    <div>
-                        <Select
-                            variant="outline"
-                            value={selectedCabinetSid}
+                        <div>
+                            <Select
+                                variant="outline"
+                                value={selectedCabinetSid}
                             onChange={setSelectedCabinetSid}
                             options={CABINETS.map(c => c.sid)}
                             renderOption={sid => CABINETS.find(c => c.sid === sid)?.name || sid}
-                            placeholder="Выберите кабинет"
-                        />
-                    </div>
-                    <Button
-                        variant={editMode ? 'primary' : 'outline'}
+                                placeholder="Выберите кабинет"
+                            />
+                        </div>
+                        <Button
+                            variant={editMode ? 'primary' : 'outline'}
                         onClick={() => setEditMode(e => !e)}
                         className="flex items-center gap-2"
-                    >
-                        <Edit2 size={16}/>
-                        <span className="ml-2">
-                        {editMode ? 'Выйти из режима редактирования' : 'Режим редактирования'}
-                    </span>
-                    </Button>
+                        >
+                            <Edit2 size={16}/>
+                            <span className="ml-2">
+                                {editMode ? 'Выйти из режима редактирования' : 'Режим редактирования'}
+                            </span>
+                        </Button>
                     {editMode ? (
                         <>
-                            <Button
-                                variant="ghost-danger"
+                                <Button
+                                    variant="ghost-danger"
                                 onClick={handleDelete}
-                                disabled={selectedItems.length === 0}
-                                className="cursor-pointer max-w-36 flex items-center gap-2"
-                            >
-                                <Trash2 size={16}/>
-                                Удалить {selectedItems.length}
-                            </Button>
-                            <Button
+                                    disabled={selectedItems.length === 0}
+                                    className="cursor-pointer max-w-36 flex items-center gap-2"
+                                >
+                                    <Trash2 size={16}/>
+                                    Удалить {selectedItems.length}
+                                </Button>
+                                <Button
                                 variant="primary"
                                 onClick={handleSave}
                                 className="flex items-center gap-2"
                             >
                                 Сохранить
-                            </Button>
+                                </Button>
                             <Button
                                 variant="outline"
                                 onClick={handleCancel}
@@ -247,15 +247,16 @@ export default function DistributionsTable() {
                             {/*</Button>*/}
                         </>
                     )}
-                </div>
-                <ReusableTable
+                        </div>
+                        <ReusableTable
                     data={data}
                     columns={MOCK_COLUMNS}
-                    currentPage={currentPage}
-                    setCurrentPage={setCurrentPage}
-                    editMode={editMode}
-                    selectedItems={selectedItems}
-                    setSelectedItems={setSelectedItems}
+                            currentPage={currentPage}
+                            setCurrentPage={setCurrentPage}
+                            editMode={editMode}
+                            selectedItems={selectedItems}
+                            setSelectedItems={setSelectedItems}
+                    onCellDateChange={handleCellDateChange}
                 />
             </div>
         </>

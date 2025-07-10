@@ -2,7 +2,7 @@
 
 import {useState} from 'react';
 import Link from 'next/link';
-import {ChevronLeft, ChevronRight, FunnelPlus, ScanBarcode, Settings, TrendingUp} from 'lucide-react';
+import {ChevronLeft, ChevronRight, FunnelPlus, ScanBarcode, Settings, TrendingUp, BanknoteArrowUp} from 'lucide-react';
 import {motion, AnimatePresence} from 'framer-motion';
 import {routes} from "@/routes/routes";
 import {useParams} from "next/navigation";
@@ -20,6 +20,7 @@ export default function Sidebar() {
     const items = [
         {href: routes.SPACE_UNIT(slug), label: 'UNIT', icon: ScanBarcode},
         {href: routes.SPACE_DISTRIBUTIONS(slug), label: 'Раздачи', icon: TrendingUp},
+        {href: routes.SPACE_EXTERNAL_COSTS(slug), label: 'Внешние расходы', icon: BanknoteArrowUp},
         {href: routes.SPACE_SALES_FUNNEL(slug), label: 'Чек-лист', icon: FunnelPlus},
     ];
 

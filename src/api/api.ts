@@ -423,7 +423,7 @@ export type PatchUnitInputPayload = {
   workspaceSlug: string;
   date: string;
   nmId: string | number;
-  field: string; // camelCase
+  field: string;
   value: string | number;
 };
 
