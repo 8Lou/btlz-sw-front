@@ -12,13 +12,13 @@ import SpaceImagePlaceholder from './SpaceImagePlaceholder';
 import {getInitials} from "@/utils/getInitials";
 
 interface SpaceCardViewProps {
-    slug: string;
+    id: string;
     name: string;
     photoUrl: string;
     onDelete: (id: string) => void;
 }
 
-const SpaceCardView = ({ slug, name, photoUrl, onDelete }: SpaceCardViewProps) => {
+const SpaceCardView = ({ id, name, photoUrl, onDelete }: SpaceCardViewProps) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
@@ -28,7 +28,7 @@ const SpaceCardView = ({ slug, name, photoUrl, onDelete }: SpaceCardViewProps) =
     };
 
     const handleConfirmDelete = () => {
-        onDelete(slug);
+        onDelete(id);
         setIsDeleteModalOpen(false);
     };
 
@@ -51,7 +51,7 @@ const SpaceCardView = ({ slug, name, photoUrl, onDelete }: SpaceCardViewProps) =
         <>
             <div className="relative bg-white rounded-xl shadow-md overflow-hidden border-2 border-blue-500">
                 <div className="relative h-48 w-full">
-                    <Link href={routes.SPACE_SETTINGS(slug)}>
+                    <Link href={routes.SPACE_SETTINGS(id)}>
                         {renderImage()}
                     </Link>
                     <div className="absolute top-2 right-2">
@@ -62,7 +62,7 @@ const SpaceCardView = ({ slug, name, photoUrl, onDelete }: SpaceCardViewProps) =
                             <MoreVertical size={20} />
                         </div>
                         <SpaceCardMenu
-                            slug={slug}
+                            id={id}
                             isOpen={isMenuOpen}
                             onClose={() => setIsMenuOpen(false)}
                             onDelete={handleDeleteClick}
@@ -77,7 +77,7 @@ const SpaceCardView = ({ slug, name, photoUrl, onDelete }: SpaceCardViewProps) =
                         <h3 className="text-lg font-semibold text-gray-800">{name}</h3>
                     </div>
                     <div>
-                        <Link href={routes.SPACE_SETTINGS(slug)}>
+                        <Link href={routes.SPACE_SETTINGS(id)}>
                             <CircleArrowRight color="oklch(62.3% .214 259.815)" size={40} />
                         </Link>
                     </div>

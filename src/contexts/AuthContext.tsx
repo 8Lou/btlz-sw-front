@@ -8,10 +8,7 @@ interface AuthContextType {
     isLoading: boolean;
     setLogin: (token: string, user: User) => void;
     setLogout: () => void;
-    user: {
-        name: string;
-        email: string;
-    } | null;
+    user: User | null;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -27,7 +24,7 @@ export const useAuth = () => useContext(AuthContext);
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const [isAuth, setIsAuth] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
-    const [user, setUser] = useState<{ name: string; email: string; } | null>(null);
+    const [user, setUser] = useState<User | null>(null);
 
     useEffect(() => {
         const initializeAuth = async () => {

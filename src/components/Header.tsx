@@ -26,13 +26,14 @@ export default function Header() {
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
     const {showToast} = useToast()
+    const workspaceId = String(user?.workspaceIds?.[0]);
 
     const handleLogout = () => {
         logout<ResponseMessage>()
             .then((response) => {
                 setLogout()
                 showToast(response?.message, 'info');
-                router.push(routes.HOME);
+                router.push(routes.LOGIN);
             })
             .catch((error) => console.error(error))
         setIsDropdownOpen(false);
@@ -59,9 +60,6 @@ export default function Header() {
                     <nav className="space-x-4 sm:flex">
                         <Link href={routes.HOME} className="text-gray-600 hover:text-blue-500 transition">
                             Главная
-                        </Link>
-                        <Link href={routes.DASHBOARD} className="text-gray-600 hover:text-blue-500 transition">
-                            Панель управления
                         </Link>
                     </nav>
                     <div className="cursor-pointer flex items-center justify-between text-gray-400 transition">
@@ -94,6 +92,12 @@ export default function Header() {
                                                 <p className="text-sm font-medium text-gray-900">{user?.name}</p>
                                                 <p className="text-xs text-gray-500">{user?.email}</p>
                                             </div>
+                                            {user?.hasCabinets && <Link href={routes.SPACE_SETTINGS(workspaceId)}>
+                                                <Button
+                                                    variant="ghost">
+                                                    Настройки
+                                                </Button>
+                                            </Link>}
                                             <Button
                                                 variant="ghost-danger"
                                                 onClick={handleLogout}

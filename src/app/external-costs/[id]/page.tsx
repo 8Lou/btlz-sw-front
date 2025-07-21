@@ -93,10 +93,9 @@ export default function ExternalCostsTable() {
     return (
         <>
             <Sidebar/>
-            <div className="p-4 ml-11 mt-20">
+            <div className="p-4 ml-11 mt-24">
                 <div className="flex items-center gap-1">
                     <h1 className="text-2xl mx-4 font-semibold">Внешние расходы</h1>
-                    <span className="text-gray-500">Название пространства</span>
                 </div>
                 <div className="m-4 flex gap-4 justify-start items-center">
                     <div>

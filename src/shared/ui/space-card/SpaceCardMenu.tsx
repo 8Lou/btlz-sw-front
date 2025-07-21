@@ -5,13 +5,13 @@ import Link from 'next/link';
 import { routes } from '@/routes/routes';
 
 interface SpaceCardMenuProps {
-    slug: string;
+    id: string;
     isOpen: boolean;
     onClose: () => void;
     onDelete: () => void;
 }
 
-const SpaceCardMenu = ({ slug, isOpen, onClose, onDelete }: SpaceCardMenuProps) => {
+const SpaceCardMenu = ({ id, isOpen, onClose, onDelete }: SpaceCardMenuProps) => {
     const menuRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -34,7 +34,7 @@ const SpaceCardMenu = ({ slug, isOpen, onClose, onDelete }: SpaceCardMenuProps) 
             ref={menuRef}
             className="absolute right-0 mt-2 w-38 bg-white rounded-lg shadow-lg p-1 z-10"
         >
-            <Link href={routes.SPACE_SETTINGS(slug)}>
+            <Link href={routes.SPACE_SETTINGS(id)}>
                 <Button
                     variant="ghost"
                     className="text-gray-600 flex items-center gap-2"

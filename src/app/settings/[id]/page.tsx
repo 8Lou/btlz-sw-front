@@ -1,25 +1,20 @@
 'use client';
 
 import React, {useState, useEffect} from 'react';
-import Image from 'next/image';
 import {Edit2, Trash2, UserPlus, AlertTriangle, FileCode2} from 'lucide-react';
 import Button from '@/shared/ui/button/Button';
 import Input from '@/shared/ui/input/Input';
-import SpaceImagePlaceholder from "@/shared/ui/space-card/SpaceImagePlaceholder";
 import Modal from "@/shared/ui/modal/Modal";
 import {Select} from "@/shared/ui/select/Select";
 import {useParams, useRouter} from 'next/navigation';
 import {
-    updateWorkspace,
-    uploadWorkspaceImage,
-    getWorkspaceBySlug,
+    getWorkspaceByID,
     addWbCabinetToken,
     deleteWbCabinetToken
 } from '@/api/api';
 import {useToast} from '@/hooks/ToastContext';
 import Sidebar from "@/components/Sidebar";
 import Spinner from "@/shared/ui/spinner/Spinner";
-import slugify from "slugify";
 import {routes} from "@/routes/routes";
 import {useAuthRedirect} from "@/hooks/useAuthRedirect";
 
@@ -53,11 +48,20 @@ interface WorkspaceResponse {
     data: Workspace;
 }
 
+// Заменяю тип TokenStatus на enum
+enum TokenStatus {
+  ACTIVE = 'ACTIVE',
+  INVALID = 'INVALID',
+  REVOKED = 'REVOKED',
+  EXPIRED = 'EXPIRED',
+  UNKNOWN = 'UNKNOWN',
+}
+
 interface WbToken {
     sid: string;
     name: string;
     tradeMark: string;
-    status: string;
+    status: TokenStatus;
 }
 
 export default function SettingsPage() {
@@ -65,12 +69,8 @@ export default function SettingsPage() {
     const router = useRouter();
     const {isLoading} = useAuthRedirect();
     const {showToast} = useToast();
-    const [isEditing, setIsEditing] = useState(false);
-    const [spaceName, setSpaceName] = useState('');
-    const [spaceDescription, setSpaceDescription] = useState('');
-    const [spacePhoto, setSpacePhoto] = useState('');
-    const [loading, setLoading] = useState(true);
-    const [workspaceId, setWorkspaceId] = useState<number | null>(null);
+    const [, setLoading] = useState(true);
+    const [, setWorkspaceId] = useState<number | null>(null);
     const [isAddTokenModalOpen, setIsAddTokenModalOpen] = useState(false);
     const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false);
     const [isDeleteTokenModalOpen, setIsDeleteTokenModalOpen] = useState(false);
@@ -81,23 +81,23 @@ export default function SettingsPage() {
     const [newUserRole, setNewUserRole] = useState('');
     const [tokenToDelete, setTokenToDelete] = useState<string | null>(null);
     const [userToDelete, setUserToDelete] = useState<number | null>(null);
-    const slug = params?.slug;
-    const [isSaving, setIsSaving] = useState(false);
+    const id = params?.id;
+    const [isSaving, ] = useState(false);
     const [justUpdated, setJustUpdated] = useState(false);
     const [notFound, setNotFound] = useState(false);
     const [wbTokens, setWbTokens] = useState<WbToken[]>([]);
+    const [isTokensLoading, setIsTokensLoading] = useState(true);
+    const [tokensChanged, setTokensChanged] = useState(0);
 
     useEffect(() => {
         if (isSaving) return;
         let retryTimeout: NodeJS.Timeout | null = null;
         const fetchWorkspaceData = async () => {
-            if (!slug) return;
+            if (!id) return;
             try {
+                setIsTokensLoading(true);
                 setLoading(true);
-                const workspace = await getWorkspaceBySlug<WorkspaceResponse>(slug);
-                setSpaceName(workspace.data.name);
-                setSpaceDescription(workspace.data.description);
-                setSpacePhoto(workspace.data.image ? process.env.NEXT_PUBLIC_API_URL + workspace.data.image : '');
+                const workspace = await getWorkspaceByID<WorkspaceResponse>(id);
                 setWorkspaceId(workspace.data.id);
                 setJustUpdated(false);
                 if (justUpdated) {
@@ -117,6 +117,7 @@ export default function SettingsPage() {
                 }
             } finally {
                 setLoading(false);
+                setIsTokensLoading(false);
             }
         };
 
@@ -124,77 +125,17 @@ export default function SettingsPage() {
         return () => {
             if (retryTimeout) clearTimeout(retryTimeout);
         };
-    }, [slug, showToast, justUpdated, isSaving, router]);
-
-    const handleSaveChanges = async () => {
-        if (!slug) {
-            showToast('Ошибка: пространство не найдено', 'error');
-            return;
-        }
-
-        try {
-            setIsSaving(true);
-            setLoading(true);
-            await updateWorkspace<Workspace>(slug, {
-                name: spaceName,
-                description: spaceDescription
-            });
-            const newSlug = slugify(spaceName, {
-                lower: true,
-                strict: true,
-                locale: 'ru',
-            });
-            showToast('Настройки успешно обновлены', 'access');
-            setIsEditing(false);
-            return router.push(routes.SPACE_SETTINGS(newSlug));
-        } catch (error) {
-            const apiError = error as ApiError;
-            showToast(apiError.message, 'error');
-        } finally {
-            setLoading(false);
-            setIsSaving(false);
-        }
-    };
-
-    const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (file && workspaceId) {
-            // Проверка типа файла
-            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
-            if (!allowedTypes.includes(file.type)) {
-                showToast('Недопустимый формат файла. Разрешены только jpg, jpeg, png, gif', 'error');
-                return;
-            }
-
-            // Проверка размера файла (5MB)
-            if (file.size > 5 * 1024 * 1024) {
-                showToast('Размер файла превышает 5MB', 'error');
-                return;
-            }
-
-            try {
-                setLoading(true);
-                const response = await uploadWorkspaceImage<Workspace>(slug, file);
-                setSpacePhoto(response.image ? `${'https://system10x.btlz-api.ru'}${response.image}` : '');
-                showToast('Изображение успешно обновлено', 'access');
-            } catch (error) {
-                const apiError = error as ApiError;
-                showToast(apiError.message, 'error');
-            } finally {
-                setLoading(false);
-            }
-        }
-    };
+    }, [id, justUpdated, isSaving, router, tokensChanged]);
 
     const handleAddToken = async () => {
-        if (!tokenValue || !slug) return;
+        if (!tokenValue || !id) return;
         try {
             setLoading(true);
-            const newCabinet = await addWbCabinetToken(tokenValue, slug);
-            setWbTokens(prev => [...prev, newCabinet]);
+            await addWbCabinetToken(tokenValue, id);
             showToast('Токен успешно добавлен', 'access');
             setIsAddTokenModalOpen(false);
             setTokenValue('');
+            setTokensChanged(prev => prev + 1);
         } catch (error) {
             showToast(error instanceof Error ? error.message : 'Ошибка', 'error');
         } finally {
@@ -222,7 +163,8 @@ export default function SettingsPage() {
             setLoading(true);
             await deleteWbCabinetToken(sid);
             setWbTokens(prev => prev.filter(token => token.sid !== sid));
-            showToast('Токен успешно удалён', 'access');
+            showToast('Токен успешно деактивирован', 'access');
+            setTokensChanged(prev => prev + 1);
         } catch (error) {
             showToast(error instanceof Error ? error.message : 'Ошибка', 'error');
         } finally {
@@ -246,12 +188,10 @@ export default function SettingsPage() {
         setUserToDelete(null);
     };
 
-    const visibleWbTokens = wbTokens.filter(token => token.status !== 'UNKNOWN');
-
     if (isLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <Spinner size="6" color="blue-500" />
+                <Spinner size="8" color="blue-500" />
             </div>
         );
     }
@@ -277,87 +217,11 @@ export default function SettingsPage() {
     return (
         <>
             <Sidebar/>
-            <div className="p-4 ml-11 mt-20">
+            <div className="p-4 ml-11 mt-24">
                 <div className="flex flex-col gap-4 mb-4">
                     <h1 className="text-2xl ml-9 font-semibold">
-                        Настройки пространства
+                        Настройки
                     </h1>
-
-                    {/* Блок с фото и названием */}
-                    <div className="ml-5 bg-white rounded-lg shadow-sm p-6 mb-8">
-                        <div className="flex items-center gap-8">
-                            <div className="relative w-32 h-32">
-                                {spacePhoto ? (
-                                    <Image
-                                        src={spacePhoto}
-                                        alt={spaceName}
-                                        fill
-                                        className="object-cover rounded-lg"
-                                        unoptimized
-                                    />
-                                ) : (
-                                    <SpaceImagePlaceholder/>
-                                )}
-                                <input
-                                    type="file"
-                                    accept="image/*"
-                                    onChange={handlePhotoChange}
-                                    className="hidden"
-                                    id="photo-upload"
-                                />
-                                <label
-                                    htmlFor="photo-upload"
-                                    className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 hover:opacity-100 transition-opacity rounded-lg cursor-pointer"
-                                >
-                                    <Edit2 className="w-6 h-6 text-white"/>
-                                </label>
-                            </div>
-                            <div className="flex-1">
-                                {isEditing ? (
-                                    <div className="w-1/2 space-y-4">
-                                        <Input
-                                            value={spaceName}
-                                            onChange={(e) => setSpaceName(e.target.value)}
-                                            label="Название пространства"
-                                        />
-                                        <Input
-                                            value={spaceDescription}
-                                            onChange={(e) => setSpaceDescription(e.target.value)}
-                                            label="Описание пространства"
-                                        />
-                                        <div className="flex gap-2">
-                                            <Button
-                                                onClick={() => setIsEditing(false)}
-                                                variant="outline"
-                                            >
-                                                Отмена
-                                            </Button>
-                                            <Button
-                                                onClick={handleSaveChanges}
-                                                variant="primary"
-                                                disabled={loading}
-                                            >
-                                                {loading ? <Spinner size="6" color="white" /> : 'Сохранить'}
-                                            </Button>
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <div className="w-full space-y-2">
-                                        <h2 className="max-w-96 text-xl font-medium text-gray-900 flex justify-start">{loading ? <Spinner size="6" color="blue-500" /> : spaceName}</h2>
-                                        <p className="max-w-96 text-gray-600 flex justify-start">{loading ? <Spinner size="4" color="gray-300" /> :spaceDescription}</p>
-                                        <Button
-                                            onClick={() => setIsEditing(true)}
-                                            variant="ghost"
-                                            className="flex justify-between max-w-[200px] text-gray-500 hover:text-gray-700"
-                                        >
-                                            <Edit2 className="w-4 h-4 mr-2"/>
-                                            Изменить настройки
-                                        </Button>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
 
                     {/* Блок с токенами */}
                     <div className="ml-5 bg-white rounded-lg shadow-sm p-6 mb-8">
@@ -373,6 +237,7 @@ export default function SettingsPage() {
                             </Button>
                         </div>
                         <div className="overflow-x-auto">
+
                             <table className="min-w-full divide-y divide-gray-200">
                                 <thead>
                                 <tr>
@@ -391,7 +256,15 @@ export default function SettingsPage() {
                                 </tr>
                                 </thead>
                                 <tbody className="bg-white divide-y divide-gray-200">
-                                {visibleWbTokens.map((token) => (
+                                {isTokensLoading ? (
+                                   <tr>
+                                     <td colSpan={4} className="py-8">
+                                       <div className="w-full flex justify-center items-center">
+                                         <Spinner size="8" color="blue-500" />
+                                       </div>
+                                     </td>
+                                   </tr>
+                                 ) : wbTokens.map((token) => (
                                     <tr key={token.sid}>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                                             {token.name}
@@ -402,31 +275,35 @@ export default function SettingsPage() {
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <span
                                                 className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                                                    token.status === 'ACTIVE'
+                                                    token.status === TokenStatus.ACTIVE
                                                         ? 'bg-green-100 text-green-800'
-                                                        : token.status === 'INVALID'
+                                                        : token.status === TokenStatus.INVALID
                                                             ? 'bg-red-100 text-red-800'
-                                                            : token.status === 'REVOKED'
+                                                            : token.status === TokenStatus.REVOKED
                                                                 ? 'bg-gray-200 text-gray-400'
-                                                                : token.status === 'EXPIRED'
+                                                                : token.status === TokenStatus.EXPIRED
                                                                     ? 'bg-yellow-100 text-yellow-800'
-                                                                    : 'bg-gray-100 text-gray-500'
+                                                                    : token.status === TokenStatus.UNKNOWN
+                                                                        ? 'bg-neutral-200 text-neutral-500'
+                                                                        : 'bg-gray-100 text-gray-500'
                                                 }`}>
-                                                {token.status === 'ACTIVE' && 'Активен'}
-                                                {token.status === 'INVALID' && 'Недействителен'}
-                                                {token.status === 'REVOKED' && 'Отозван'}
-                                                {token.status === 'EXPIRED' && 'Истёк'}
+                                                {token.status === TokenStatus.ACTIVE && 'Активен'}
+                                                {token.status === TokenStatus.INVALID && 'Недействителен'}
+                                                {token.status === TokenStatus.REVOKED && 'Отозван'}
+                                                {token.status === TokenStatus.EXPIRED && 'Истёк'}
+                                                {token.status === TokenStatus.UNKNOWN && 'Деактивирован'}
                                             </span>
                                         </td>
                                         <td className="flex justify-end px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
-                                                className="max-w-10 text-red-500 hover:text-red-700"
+                                                className={`max-w-10 ${token.status === TokenStatus.UNKNOWN ? 'text-gray-500 hover:text-gray-700' : 'text-red-500 hover:text-red-700'}`}
                                                 onClick={() => {
                                                     setTokenToDelete(token.sid);
                                                     setIsDeleteTokenModalOpen(true);
                                                 }}
+                                                disabled={token.status === TokenStatus.UNKNOWN}
                                             >
                                                 <Trash2 className="w-4 h-4"/>
                                             </Button>
@@ -599,11 +476,11 @@ export default function SettingsPage() {
                         setIsDeleteTokenModalOpen(false);
                         setTokenToDelete(null);
                     }}
-                    title="Удалить токен"
+                    title="Деактивировать токен"
                 >
                     <div className="space-y-4">
                         <p className="text-gray-600">
-                            Вы уверены, что хотите удалить этот токен? Это действие нельзя отменить.
+                            Вы уверены, что хотите деактивировать этот токен? Это действие нельзя отменить.
                         </p>
                         <div className="flex justify-end gap-2 mt-6">
                             <Button
@@ -626,7 +503,7 @@ export default function SettingsPage() {
                                 }}
                                 className="bg-red-500 hover:bg-red-600"
                             >
-                                Удалить
+                                Деактивировать
                             </Button>
                         </div>
                     </div>

@@ -75,7 +75,7 @@ export default function ForgotPassword() {
                             className="w-full"
                             disabled={loading}
                         >
-                            {loading ? <Spinner size="6" color="white" /> : 'Восстановить пароль'}
+                            {loading ? <Spinner size="8" color="white" /> : 'Восстановить пароль'}
                         </Button>
 
                         <div className="text-center">

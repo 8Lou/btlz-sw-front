@@ -1,8 +1,8 @@
 export const russianColumnsNames: Record<string, string> = {
     date: "Дата",
     nmId: "SKU",
-    workspaceSlug: "Слаг рабочей области",
-    sid: "Идентификатор записи",
+    workspaceId: "ID рабочей области",
+    sid: "Кабинет",
     createdAt: "Создано",
     updatedAt: "Обновлено",
     averageLogistics: "Средняя логистика",

@@ -347,7 +347,7 @@ export function ReusableTable({
         if (!editMode) return '';
 
         // Обязательные поля
-        const requiredFields = ['workspaceSlug', 'sid', 'date', 'nmId', 'sebesRub', 'taxType', 'tax', 'vatPerc'];
+        const requiredFields = ['workspaceId', 'date', 'nmId', 'sebesRub', 'taxType', 'tax', 'vatPerc'];
         if (requiredFields.includes(column)) {
             return 'bg-red-200';
         }

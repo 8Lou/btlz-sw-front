@@ -79,21 +79,21 @@ export function TableBody({
             const isDateField = calendarDateColumns.includes(col);
             const isEditingDate = datePickerCell && datePickerCell.row === rowIdx && datePickerCell.col === colIdx;
             return (
-              <td
-                key={colIdx}
-                onMouseDown={(e) => {
-                  if (e.button === 0) {
-                    e.preventDefault();
-                    setIsDragging(true);
-                    setSelectionStart({ row: rowIdx, col: colIdx });
-                    setSelectionEnd({ row: rowIdx, col: colIdx });
-                  }
-                }}
-                onMouseEnter={() => {
-                  if (isDragging) {
-                    setSelectionEnd({ row: rowIdx, col: colIdx });
-                  }
-                }}
+            <td
+              key={colIdx}
+              onMouseDown={(e) => {
+                if (e.button === 0) {
+                  e.preventDefault();
+                  setIsDragging(true);
+                  setSelectionStart({ row: rowIdx, col: colIdx });
+                  setSelectionEnd({ row: rowIdx, col: colIdx });
+                }
+              }}
+              onMouseEnter={() => {
+                if (isDragging) {
+                  setSelectionEnd({ row: rowIdx, col: colIdx });
+                }
+              }}
                 onClick={(e) => {
                   if (editMode && isDateField) {
                     setDatePickerCell({ row: rowIdx, col: colIdx });
@@ -102,21 +102,21 @@ export function TableBody({
                   }
                 }}
                 className={`select-none px-3 py-2 whitespace-nowrap ${
-                  isSelected(rowIdx, colIdx)
-                    ? 'ring-blue-500 bg-blue-100 text-blue-700'
+                isSelected(rowIdx, colIdx)
+                  ? 'ring-blue-500 bg-blue-100 text-blue-700'
                     : getColumnBackgroundColor(col)
                 } ${
                   editingCell?.row === rowIdx && editingCell?.col === colIdx && !isSelected(rowIdx, colIdx)
                     ? getCellColor(visibleColumns[colIdx], row[visibleColumns[colIdx]])
                     : ''
-                } ${
-                  editMode && editableColumns.includes(col)
-                    ? isSelectColumn(col)
-                      ? 'cursor-pointer'
-                      : 'cursor-text'
-                    : 'cursor-pointer'
-                }`}
-              >
+              } ${
+                editMode && editableColumns.includes(col)
+                  ? isSelectColumn(col)
+                    ? 'cursor-pointer'
+                    : 'cursor-text'
+                  : 'cursor-pointer'
+              }`}
+            >
                 {editMode && isDateField && isEditingDate ? (
                   <DatePicker
                     selected={row[col] ? new Date(row[col] as string) : null}
@@ -138,50 +138,50 @@ export function TableBody({
                   // остальной рендер ячейки
                   isDateField && row[col] ? format(new Date(row[col] as string), 'dd.MM.yyyy') :
                   editMode &&
-                  editingCell?.row === rowIdx &&
-                  editingCell?.col === colIdx &&
-                  !isSelectColumn(col) ? (
-                    <div className="min-w-[100px] relative group">
-                      <span className="relative inline-block">
-                        {editValue || '-'}
-                        <span
-                          className="absolute -right-[2px] top-0 bottom-0 w-[2px] bg-blue-500"
-                          style={{ animation: 'blink 1s step-end infinite' }}
-                        />
-                      </span>
-                    </div>
-                  ) :
-                  openSelect?.row === rowIdx &&
-                  openSelect?.col === colIdx ? (
-                    <div className="relative">
-                      <select
-                        value={selectValue}
-                        onChange={(e) => handleSelectChange(e.target.value)}
-                        onClick={(e) => e.stopPropagation()}
-                        onMouseDown={(e) => e.stopPropagation()}
-                        className="w-full p-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        autoFocus
-                      >
-                        <option value="">Выберите...</option>
-                        {getSelectOptions(col).map((option) => (
-                          <option key={option} value={option}>
-                            {option}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  ) : typeof row[col] === 'number' ? (
-                    Number(row[col]).toLocaleString('en-US', {
-                      minimumFractionDigits: 0,
-                      maximumFractionDigits: 2,
-                    })
-                  ) : isIsoDate(row[col]) ? (
-                    (row[col] as string).slice(0, 10)
-                  ) : (
-                    row[col] ?? '-'
+              editingCell?.row === rowIdx &&
+              editingCell?.col === colIdx &&
+              !isSelectColumn(col) ? (
+                <div className="min-w-[100px] relative group">
+                  <span className="relative inline-block">
+                    {editValue || '-'}
+                    <span
+                      className="absolute -right-[2px] top-0 bottom-0 w-[2px] bg-blue-500"
+                      style={{ animation: 'blink 1s step-end infinite' }}
+                    />
+                  </span>
+                </div>
+              ) :
+              openSelect?.row === rowIdx &&
+              openSelect?.col === colIdx ? (
+                <div className="relative">
+                  <select
+                    value={selectValue}
+                    onChange={(e) => handleSelectChange(e.target.value)}
+                    onClick={(e) => e.stopPropagation()}
+                    onMouseDown={(e) => e.stopPropagation()}
+                    className="w-full p-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    autoFocus
+                  >
+                    <option value="">Выберите...</option>
+                    {getSelectOptions(col).map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : typeof row[col] === 'number' ? (
+                Number(row[col]).toLocaleString('en-US', {
+                  minimumFractionDigits: 0,
+                  maximumFractionDigits: 2,
+                })
+              ) : isIsoDate(row[col]) ? (
+                (row[col] as string).slice(0, 10)
+              ) : (
+                row[col] ?? '-'
                   )
                 }
-              </td>
+            </td>
             );
           })}
         </tr>

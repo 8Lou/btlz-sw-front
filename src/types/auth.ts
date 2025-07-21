@@ -2,6 +2,8 @@ export interface User {
     id: number;
     email: string;
     name: string;
+    hasCabinets: boolean;
+    workspaceIds: number[];
 }
 
 export interface LoginResponse {

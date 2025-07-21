@@ -9,19 +9,19 @@ import {useParams} from "next/navigation";
 
 export default function Sidebar() {
     const params = useParams();
-    const slug = params?.slug as string;
+    const id = params?.id as string;
 
     const [expanded, setExpanded] = useState(false);
     
-    if (!slug) {
+    if (!id) {
         return null;
     }
 
     const items = [
-        {href: routes.SPACE_UNIT(slug), label: 'UNIT', icon: ScanBarcode},
-        {href: routes.SPACE_DISTRIBUTIONS(slug), label: 'Раздачи', icon: TrendingUp},
-        {href: routes.SPACE_EXTERNAL_COSTS(slug), label: 'Внешние расходы', icon: BanknoteArrowUp},
-        {href: routes.SPACE_SALES_FUNNEL(slug), label: 'Чек-лист', icon: FunnelPlus},
+        {href: routes.SPACE_UNIT(id), label: 'UNIT', icon: ScanBarcode},
+        {href: routes.SPACE_DISTRIBUTIONS(id), label: 'Раздачи', icon: TrendingUp},
+        {href: routes.SPACE_EXTERNAL_COSTS(id), label: 'Внешние расходы', icon: BanknoteArrowUp},
+        {href: routes.SPACE_SALES_FUNNEL(id), label: 'Чек-лист', icon: FunnelPlus},
     ];
 
     return (
@@ -68,7 +68,7 @@ export default function Sidebar() {
 
             <nav className="mt-4">
                 <Link
-                    href={routes.SPACE_SETTINGS(slug)}
+                    href={routes.SPACE_SETTINGS(id)}
                     className="flex items-center px-4 py-2 text-gray-500 hover:text-blue-500 hover:bg-gray-100 transition"
                 >
                     <div className="mx-1 flex-shrink-0">

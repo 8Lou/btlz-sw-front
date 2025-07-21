@@ -110,8 +110,8 @@ export async function getWorkspaces<T>(): Promise<T> {
     return json;
 }
 
-export async function getWorkspaceBySlug<T>(slug: string | Array<string>): Promise<T> {
-    const res = await fetch(`${API_URL}/workspaces/${slug}`, {
+export async function getWorkspaceByID<T>(id: string | Array<string>): Promise<T> {
+    const res = await fetch(`${API_URL}/workspaces/${id}`, {
         method: 'GET',
         headers: {
             'Content-Type': 'application/json',
@@ -133,7 +133,7 @@ export async function getWorkspaceBySlug<T>(slug: string | Array<string>): Promi
     return json;
 }
 
-export async function updateWorkspace<T>(slug: string | Array<string> | undefined, data: {
+export async function updateWorkspace<T>(id: string | number | undefined, data: {
     name: string;
     description: string;
     image?: File
@@ -145,7 +145,7 @@ export async function updateWorkspace<T>(slug: string | Array<string> | undefine
         formData.append('image', data.image);
     }
 
-    const res = await fetch(`${API_URL}/workspaces/${slug}`, {
+    const res = await fetch(`${API_URL}/workspaces/${id}`, {
         method: 'PATCH',
         headers: {
             'Authorization': `Bearer ${localStorage.getItem('token')}`
@@ -167,8 +167,8 @@ export async function updateWorkspace<T>(slug: string | Array<string> | undefine
     return json;
 }
 
-export async function deleteWorkspace<T>(slug: string): Promise<T> {
-    const res = await fetch(`${API_URL}/workspaces/${slug}`, {
+export async function deleteWorkspace<T>(id: string): Promise<T> {
+    const res = await fetch(`${API_URL}/workspaces/${id}`, {
         method: 'DELETE',
         headers: {
             'Content-Type': 'application/json',
@@ -190,11 +190,11 @@ export async function deleteWorkspace<T>(slug: string): Promise<T> {
     return json;
 }
 
-export async function updateWorkspaceImage<T>(slug: string, image: File): Promise<T> {
+export async function updateWorkspaceImage<T>(id: string, image: File): Promise<T> {
     const formData = new FormData();
     formData.append('image', image);
 
-    const res = await fetch(`${API_URL}/workspaces/${slug}`, {
+    const res = await fetch(`${API_URL}/workspaces/${id}`, {
         method: 'PATCH',
         headers: {
             'Authorization': `Bearer ${localStorage.getItem('token')}`
@@ -216,11 +216,11 @@ export async function updateWorkspaceImage<T>(slug: string, image: File): Promis
     return json;
 }
 
-export async function uploadWorkspaceImage<T>(slug: string | Array<string> | undefined, image: File): Promise<T> {
+export async function uploadWorkspaceImage<T>(id: string | number | undefined, image: File): Promise<T> {
     const formData = new FormData();
     formData.append('image', image);
 
-    const res = await fetch(`${API_URL}/workspaces/${slug}/image`, {
+    const res = await fetch(`${API_URL}/workspaces/${id}/image`, {
         method: 'POST',
         headers: {
             'Authorization': `Bearer ${localStorage.getItem('token')}`
@@ -293,14 +293,14 @@ export const resetPassword = async <T>(token: string, password: string): Promise
     return response.json();
 };
 
-export async function addWbCabinetToken(token: string, workspaceSlug: string | Array<string> | undefined) {
+export async function addWbCabinetToken(token: string, workspaceId: string | Array<string>) {
     const res = await fetch(`${API_URL}/wb-cabinet/add-token`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${localStorage.getItem('token')}`
         },
-        body: JSON.stringify({ token, workspaceSlug })
+        body: JSON.stringify({ token, workspaceId })
     });
     if (!res.ok) {
         const json = await res.json();
@@ -324,14 +324,14 @@ export async function deleteWbCabinetToken(sid: string) {
 }
 
 export async function importUnitData(
-  workspaceSlug: string,
+  workspaceId: number,
   sid: string,
   date: string,
   headers: string[],
   rows: Record<string, string | number | null>[]
 ) {
   const res = await fetch(
-    `${API_URL}/wb-unit-input/bulk?workspaceSlug=${workspaceSlug}&sid=${sid}&date=${date}`,
+    `${API_URL}/wb-unit-input/bulk?workspaceId=${workspaceId}&sid=${sid}&date=${date}`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -345,8 +345,8 @@ export async function importUnitData(
   return json;
 }
 
-export async function getUnitData<T>(workspaceSlug: string): Promise<T> {
-    const res = await fetch(`${API_URL}/wb-unit?workspaceSlug=${workspaceSlug}`, {
+export async function getUnitData<T>(workspaceId: number): Promise<T> {
+    const res = await fetch(`${API_URL}/wb-unit?workspaceId=${workspaceId}`, {
         method: 'GET',
         headers: {
             'Content-Type': 'application/json',
@@ -365,7 +365,7 @@ export async function getUnitData<T>(workspaceSlug: string): Promise<T> {
 }
 
 export type DeleteUnitSingle = {
-    workspaceSlug: string;
+    workspaceId: number;
     sid: string;
     date: string;
     nmId: string;
@@ -401,12 +401,12 @@ export type UnitInputPayload = {
 };
 
 export async function addUnitData(
-  workspaceSlug: string,
+  workspaceId: number,
   sid: string,
   date: string,
   data: UnitInputPayload
 ): Promise<{ message: string }> {
-  const res = await fetch(`${API_URL}/wb-unit-input/single?workspaceSlug=${workspaceSlug}&sid=${sid}&date=${date}`, {
+  const res = await fetch(`${API_URL}/wb-unit-input/single?workspaceId=${workspaceId}&sid=${sid}&date=${date}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
@@ -420,7 +420,7 @@ export async function addUnitData(
 
 export type PatchUnitInputPayload = {
   sid: string;
-  workspaceSlug: string;
+  workspaceId: number;
   date: string;
   nmId: string | number;
   field: string;

@@ -1,6 +1,5 @@
 export const hiddenColumnsByDefault = [
-    'workspaceSlug',
-    'sid',
+    'workspaceId',
     'createdAt',
     'updatedAt',
 ];

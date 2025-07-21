@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { getWorkspaceBySlug } from '@/api/api';
+import { getWorkspaceByID } from '@/api/api';
 import { useParams } from 'next/navigation';
 
 interface WbCabinet {
@@ -39,17 +39,17 @@ const WorkspaceContext = createContext<WorkspaceContextType | undefined>(undefin
 
 export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
   const params = useParams();
-  const slug = params?.slug as string;
+  const id = params?.id as string;
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fetchWorkspace = async () => {
-    if (!slug) return;
+    if (!id) return;
     setLoading(true);
     setError(null);
     try {
-      const res = await getWorkspaceBySlug<WorkspaceResponse>(slug);
+      const res = await getWorkspaceByID<WorkspaceResponse>(id);
       setWorkspace(res.data);
     } catch (e) {
       if (e instanceof Error) {
@@ -65,7 +65,7 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     fetchWorkspace();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug]);
+  }, [id]);
 
   return (
     <WorkspaceContext.Provider value={{ workspace, loading, error, refresh: fetchWorkspace }}>

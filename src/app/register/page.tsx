@@ -9,17 +9,20 @@ import Button from "@/shared/ui/button/Button";
 import {register} from "@/api/api";
 import {useToast} from "@/hooks/ToastContext";
 import {ResponseMessage} from "@/types/auth";
+import Spinner from "@/shared/ui/spinner/Spinner";
 
 export default function RegistrationPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [passwordConfirm, setPasswordConfirm] = useState('');
     const [name, setName] = useState('');
+    const [loading, setLoading] = useState(false);
     const router = useRouter();
     const { showToast } = useToast()
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        setLoading(true)
         register<ResponseMessage>(email, name, password)
             .then((response) => {
                 if (password !== passwordConfirm) {
@@ -37,6 +40,9 @@ export default function RegistrationPage() {
             .catch((err) => {
                 showToast(err.message, 'error');
             })
+            .finally(() => {
+                setLoading(false);
+            });
     };
 
     return (
@@ -81,8 +87,8 @@ export default function RegistrationPage() {
                         onChange={e => setPasswordConfirm(e.target.value)}
                         required
                     />
-                    <Button type="submit" className="w-full">
-                        Зарегистрироваться
+                    <Button type="submit" className="w-full" disabled={loading}>
+                        {loading ? <Spinner size="8" color="white"/> : 'Зарегистрироваться'}
                     </Button>
                 </form>
                 <div className="flex items-center justify-center mt-6 text-center text-sm text-gray-600">

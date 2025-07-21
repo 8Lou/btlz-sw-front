@@ -40,7 +40,7 @@ function UnitTable() {
     const params = useParams();
     const router = useRouter();
     const {showToast} = useToast();
-    const slug = params?.slug as string;
+    const id = Number(params?.id);
     const [columns, setColumns] = useState<string[]>([]);
     const [tableData, setTableData] = useState<UnitRow[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
@@ -50,7 +50,7 @@ function UnitTable() {
     const [sheetUrl, setSheetUrl] = useState('');
     const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
     const [selectedFileName, setSelectedFileName] = useState('');
-    const {workspace, loading: workspaceLoading, error: workspaceError} = useWorkspace();
+    const {workspace, error: workspaceError} = useWorkspace();
     const [selectedCabinetSid, setSelectedCabinetSid] = useState<string>('');
     const [, setCabinetTouched] = useState(false);
     const [parsedExcel, setParsedExcel] = useState<{ headers: string[], rows: UnitRow[] } | null>(null);
@@ -144,11 +144,11 @@ function UnitTable() {
     }
 
     const fetchTableData = React.useCallback(async () => {
-        if (!slug || hasNetworkError || hasRateLimitError) return;
+        if (!id || isNaN(id) || hasNetworkError || hasRateLimitError) return;
 
         try {
             setIsTableLoading(true);
-            const data = await getUnitData<UnitRow[]>(slug);
+            const data = await getUnitData<UnitRow[]>(id);
 
             setTableData(data);
             if (data.length > 0) {
@@ -190,20 +190,20 @@ function UnitTable() {
         } finally {
             setIsTableLoading(false);
         }
-    }, [slug, router, hasNetworkError, hasRateLimitError]);
+    }, [id, router, hasNetworkError, hasRateLimitError]);
 
     useEffect(() => {
         fetchTableDataRef.current = fetchTableData;
     }, [fetchTableData]);
 
     useEffect(() => {
-        if (slug) {
+        if (id) {
             fetchTableData();
         }
-    }, [slug, fetchTableData]);
+    }, [id, fetchTableData]);
 
     const importUnitData = async (headers: string[], rows: UnitRow[]) => {
-        if (!selectedCabinetSid || !slug) {
+        if (!selectedCabinetSid || !id || isNaN(id)) {
             showToast('Выберите кабинет', 'error');
             return;
         }
@@ -211,7 +211,7 @@ function UnitTable() {
         setIsImporting(true);
         try {
             const normalizedRows = normalizeRows(rows);
-            const response = await apiImportUnitData(slug, selectedCabinetSid, date, headers, normalizedRows);
+            const response = await apiImportUnitData(id, selectedCabinetSid, date, headers, normalizedRows);
             showToast(response.message, 'access');
             setIsImportModalOpen(false);
             setSheetUrl('');
@@ -254,7 +254,7 @@ function UnitTable() {
     };
 
     const handleImportFromGoogleSheet = async () => {
-        if (!selectedCabinetSid || !slug) {
+        if (!selectedCabinetSid || !id || isNaN(id)) {
             showToast('Выберите кабинет', 'error');
             return;
         }
@@ -368,7 +368,7 @@ function UnitTable() {
                 }
             });
             await addUnitData(
-                slug,
+                id,
                 selectedCabinetSid,
                 addForm.date,
                 payload
@@ -431,7 +431,7 @@ function UnitTable() {
     const handleCellEdit = async (rowIndex: number, column: string, value: string | number) => {
         try {
             const row = tableData[rowIndex];
-            if (!row.sid || !row.workspaceSlug || !row.date || !row.nmId) {
+            if (!row.sid || !row.workspaceId || !row.date || !row.nmId) {
                 showToast('Не хватает данных для обновления', 'error');
                 return;
             }
@@ -440,8 +440,8 @@ function UnitTable() {
                 return;
             }
             await patchUnitInput({
-                sid: String(row.sid),
-                workspaceSlug: String(row.workspaceSlug),
+                sid: String(row.sid || selectedCabinetSid),
+                workspaceId: typeof row.workspaceId === 'string' ? Number(row.workspaceId) : row.workspaceId || id,
                 date: String(row.date),
                 nmId: String(row.nmId),
                 field: column,
@@ -457,24 +457,22 @@ function UnitTable() {
     if (isLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <Spinner size="6" color="blue-500"/>
+                <Spinner size="8" color="blue-500"/>
             </div>
         );
     }
 
     if (!isAuth) return null;
 
-    if (!slug) return null
+    if (!id) return null
 
     return (
         <>
             <Sidebar/>
-            <div className="p-4 ml-11 mt-20">
+            <div className="p-4 ml-11 mt-24">
                 <div>
                     <div className="flex items-center gap-1">
                         <h1 className="text-2xl mx-4 font-semibold">UNIT</h1>
-                        {workspaceLoading && <Spinner size="6" color="blue-500"/>}
-                        {workspace && <span className="text-gray-500">{workspace.name}</span>}
                         {workspaceError && <span className="text-red-500">{workspaceError}</span>}
                     </div>
                     <div className="m-4 flex gap-4 justify-start">
@@ -608,7 +606,7 @@ function UnitTable() {
                                     onClick={handleFileImport}
                                     disabled={isImporting}
                                 >
-                                    {isImporting ? <Spinner size="6" color="white"/> : 'Импортировать'}
+                                    {isImporting ? <Spinner size="8" color="white"/> : 'Импортировать'}
                                 </Button>
                             </div>
                         )}
@@ -621,7 +619,7 @@ function UnitTable() {
                                     onChange={e => setSheetUrl(e.target.value)}
                                 />
                                 <Button onClick={handleImportFromGoogleSheet} disabled={isImporting}>
-                                    {isImporting ? <Spinner size="6" color="white"/> : 'Импортировать'}
+                                    {isImporting ? <Spinner size="8" color="white"/> : 'Импортировать'}
                                 </Button>
                             </div>
                         )}
@@ -656,7 +654,7 @@ function UnitTable() {
                                         if (selectedItems.length === 1) {
                                             const item = selectedItems[0];
                                             body = {
-                                                workspaceSlug: String(item.workspaceSlug || slug),
+                                                workspaceId: typeof item.workspaceId === 'string' ? Number(item.workspaceId) : item.workspaceId || id,
                                                 sid: String(item.sid),
                                                 date: String(item.date),
                                                 nmId: String(item.nm_id || item.nmId)
@@ -664,7 +662,7 @@ function UnitTable() {
                                         } else {
                                             body = {
                                                 items: selectedItems.map(item => ({
-                                                    workspaceSlug: String(item.workspaceSlug || slug),
+                                                    workspaceId: typeof item.workspaceId === 'string' ? Number(item.workspaceId) : item.workspaceId || id,
                                                     sid: String(item.sid),
                                                     date: String(item.date),
                                                     nmId: String(item.nm_id || item.nmId)
@@ -684,7 +682,7 @@ function UnitTable() {
                                     }
                                 }}
                             >
-                                {isDeleting ? <Spinner size="6" color="white"/> : 'Удалить'}
+                                {isDeleting ? <Spinner size="8" color="white"/> : 'Удалить'}
                             </Button>
                         </div>
                     </div>
@@ -709,14 +707,14 @@ function UnitTable() {
                             />
                         ))}
                         <Button onClick={handleAddSubmit} disabled={isAdding}>
-                            {isAdding ? <Spinner size="6" color="white"/> : 'Добавить'}
+                            {isAdding ? <Spinner size="8" color="white"/> : 'Добавить'}
                         </Button>
                     </div>
                 </Modal>
                 <div className="mt-4">
                     {isTableLoading ? (
                         <div className="flex justify-center items-center min-h-[200px]">
-                            <Spinner size="6" color="blue-500"/>
+                            <Spinner size="8" color="blue-500"/>
                         </div>
                     ) : hasNetworkError ? (
                         <div className="flex flex-col justify-center items-center min-h-[200px] gap-4">
@@ -734,7 +732,7 @@ function UnitTable() {
                     ) : hasRateLimitError ? (
                         <div className="flex flex-col justify-center items-center min-h-[200px] gap-4">
                             <p className="text-gray-600">Слишком много запросов. Повторите через 15 минут...</p>
-                            <Spinner size="6" color="blue-500"/>
+                            <Spinner size="8" color="blue-500"/>
                         </div>
                     ) : tableData.length > 0 ? (
                         <ReusableTable

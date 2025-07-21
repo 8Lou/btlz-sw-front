@@ -1,6 +1,6 @@
 'use client';
 
-import React, {useState, useEffect} from 'react';
+import React, {useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {motion} from 'framer-motion';
 import {login} from "@/api/api";
@@ -18,14 +18,8 @@ export default function LoginPage() {
     const [loading, setLoading] = useState(false);
     const [password, setPassword] = useState('');
     const router = useRouter();
-    const {showToast} = useToast()
-    const {setLogin, isAuth} = useAuth()
-
-    useEffect(() => {
-        if (isAuth) {
-            router.push(routes.DASHBOARD);
-        }
-    }, [isAuth, router]);
+    const {showToast} = useToast();
+    const {setLogin} = useAuth();
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -42,7 +36,14 @@ export default function LoginPage() {
                 localStorage.setItem('token', token);
 
                 setLogin(token, response?.data?.user);
-                return router.push(routes.DASHBOARD);
+
+                const workspaceId = String(response?.data?.user?.workspaceIds?.[0]);
+
+                if (response?.data?.user?.hasCabinets) {
+                    router.push(routes.SPACE_SETTINGS(workspaceId));
+                } else {
+                    router.push(routes.WELCOME);
+                }
             })
             .catch((err) => {
                 console.error('Login error:', err);
@@ -84,8 +85,9 @@ export default function LoginPage() {
                         type="submit"
                         className="w-full"
                         disabled={loading}
+                        size="lg"
                     >
-                        {loading ? <Spinner size="6" color="white"/> : 'Войти'}
+                        {loading ? <Spinner size="8" color="white"/> : 'Войти'}
                     </Button>
                 </form>
 

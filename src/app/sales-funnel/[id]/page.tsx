@@ -20,7 +20,7 @@ export default function ChecklistTable() {
     if (isLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <Spinner size="6" color="blue-500" />
+                <Spinner size="8" color="blue-500" />
             </div>
         );
     }
@@ -30,10 +30,10 @@ export default function ChecklistTable() {
     return (
         <>
             <Sidebar />
-            <div className="p-4 ml-11 mt-20">
+            <div className="p-4 ml-11 mt-24">
                 <div className="flex flex-col gap-4 mb-4">
-                    <h1 className="text-2xl ml-9 font-semibold">Чек-лист</h1>
-                    <div className="flex gap-4 ml-9 items-center">
+                    <h1 className="text-2xl ml-4 font-semibold">Чек-лист</h1>
+                    <div className="flex gap-4 ml-4 items-center">
                         <Select
                             value={selectedProduct}
                             onChange={(val) => setSelectedProduct(val)}

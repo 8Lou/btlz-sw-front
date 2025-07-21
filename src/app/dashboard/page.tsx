@@ -144,7 +144,7 @@ export default function DashboardPage() {
                         {workspaces.map(workspace => (
                             <SpaceCardView
                                 key={workspace.id}
-                                slug={workspace.slug}
+                                id={String(workspace.id)}
                                 name={workspace.name}
                                 photoUrl={workspace.image ? `https://system10x.btlz-api.ru${workspace.image}` : ''}
                                 onDelete={handleDeleteWorkspace}

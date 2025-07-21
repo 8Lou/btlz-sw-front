@@ -40,7 +40,7 @@ const Button = ({ variant = 'primary', size = 'md', children, className = '', on
             sizeClass = 'px-4 py-2';
             break;
         case 'lg':
-            sizeClass = 'px-6 py-3 text-lg';
+            sizeClass = 'px-6 py-3 text-lg h-12';
             break;
     }
 
