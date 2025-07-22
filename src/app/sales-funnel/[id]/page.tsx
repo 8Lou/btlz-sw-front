@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import data from '@/mocks/checkListData.json';
-import {ReusableTable} from "@/components/ReusableTable";
+import {ReusableTable} from "@/components/table/ReusableTable";
 import {Select} from "@/shared/ui/select/Select";
 import {SelectPeriod} from "@/shared/ui/select-period/SelectPeriod";
 import { useAuthRedirect } from '@/hooks/useAuthRedirect';

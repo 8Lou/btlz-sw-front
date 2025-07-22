@@ -364,6 +364,133 @@ export async function getUnitData<T>(workspaceId: number): Promise<T> {
     return json;
 }
 
+export async function getExternalCostsData<T>(workspaceId: number): Promise<T> {
+    const res = await fetch(`${API_URL}/wb-external-costs?workspaceId=${workspaceId}`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+    });
+    const json = await res.json();
+    if (!res.ok) {
+        const message =
+            Array.isArray(json.message)
+                ? json.message.join(', ')
+                : json.message || `Ошибка ${res.status}`;
+        throw new Error(message);
+    }
+    return json;
+}
+
+export async function importExternalCostsData(
+  workspaceId: number,
+  sid: string,
+  date: string,
+  headers: string[],
+  rows: Record<string, string | number | null>[]
+): Promise<{ message: string }> {
+  const res = await fetch(`${API_URL}/wb-external-costs/bulk?workspaceId=${workspaceId}&sid=${sid}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`
+    },
+    body: JSON.stringify({
+      date,
+      headers,
+      rows
+    })
+  });
+
+  const json = await res.json();
+
+  if (!res.ok) {
+    throw new Error(json.message || 'Ошибка импорта данных');
+  }
+
+  return json;
+}
+
+export async function deleteExternalCost({
+  workspaceId,
+  sid,
+  nmId,
+  dateIntegration,
+  source,
+  costs,
+  comment
+}: {
+  workspaceId: number;
+  sid: string;
+  nmId: string | number;
+  dateIntegration: string;
+  source: string;
+  costs: number;
+  comment: string;
+}): Promise<{ message: string }> {
+  const res = await fetch(`${API_URL}/wb-external-costs/single?workspaceId=${workspaceId}&sid=${sid}`, {
+    method: 'DELETE',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`
+    },
+    body: JSON.stringify({
+      source,
+      nmId,
+      dateIntegration,
+      costs,
+      comment
+    })
+  });
+  const json = await res.json();
+  if (!res.ok) {
+    throw new Error(json.message || 'Ошибка удаления внешней затраты');
+  }
+  return json;
+}
+
+export async function addExternalCost({
+  workspaceId,
+  sid,
+  nmId,
+  source,
+  dateIntegration,
+  dateEnd,
+  costs,
+  comment
+}: {
+  workspaceId: number;
+  sid: string;
+  nmId: string | number;
+  source: string;
+  dateIntegration: string;
+  dateEnd: string;
+  costs: number;
+  comment: string;
+}): Promise<{ message: string }> {
+  const res = await fetch(`${API_URL}/wb-external-costs/single?workspaceId=${workspaceId}&sid=${sid}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`
+    },
+    body: JSON.stringify({
+      nmId,
+      source,
+      dateIntegration,
+      dateEnd,
+      costs,
+      comment
+    })
+  });
+  const json = await res.json();
+  if (!res.ok) {
+    throw new Error(json.message || 'Ошибка добавления внешней затраты');
+  }
+  return json;
+}
+
 export type DeleteUnitSingle = {
     workspaceId: number;
     sid: string;

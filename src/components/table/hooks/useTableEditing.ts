@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { RowData } from '../types/types';
+import { Row } from '../types/types';
 
 export interface EditingCell {
   row: number;
@@ -9,7 +9,7 @@ export interface EditingCell {
 interface UseTableEditingProps {
   onCellEdit?: (row: number, column: string, value: string | number) => void;
   visibleColumns: string[];
-  currentData: RowData[];
+  currentData: Row[];
   isIsoDate: (val: string) => boolean;
 }
 

@@ -1,13 +1,13 @@
 'use client';
 
-import {ReusableTable} from "@/components/ReusableTable";
+import {ReusableTable} from "@/components/table/ReusableTable";
 import React, {useState} from "react";
 import Button from "@/shared/ui/button/Button";
 import {Select} from "@/shared/ui/select/Select";
 import {useToast} from "@/hooks/ToastContext";
 import {Edit2, Trash2, Download} from "lucide-react";
 import Sidebar from "@/components/Sidebar";
-import type { RowData } from "@/components/table/types/types";
+import type { Row } from "@/components/table/types/types";
 
 const MOCK_COLUMNS = [
     'srid',
@@ -140,7 +140,7 @@ export default function DistributionsTable() {
     const [originalData, setOriginalData] = useState<DistributionRow[]>(MOCK_DATA);
     const [currentPage, setCurrentPage] = useState(1);
     const [editMode, setEditMode] = useState(false);
-    const [selectedItems, setSelectedItems] = useState<RowData[]>([]);
+    const [selectedItems, setSelectedItems] = useState<Row[]>([]);
     const [selectedCabinetSid, setSelectedCabinetSid] = useState('');
     const { showToast } = useToast();
 

@@ -14,8 +14,8 @@ const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-xl shadow-xl w-full max-w-md relative">
+        <div className="w-fit-content fixed inset-0 bg-black/30 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div className="bg-white rounded-xl shadow-xl w-full min-w-fit max-w-full relative" style={{ width: 'fit-content' }}>
                 <div className="flex items-center justify-between p-4">
                     <h2 className="text-xl font-semibold text-gray-800">{title}</h2>
                     <button

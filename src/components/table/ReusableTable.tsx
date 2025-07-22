@@ -11,12 +11,13 @@ import {summableColumns} from "@/components/table/configs/summableColumns";
 import {columnColors} from "@/components/table/configs/columnColors";
 import {hiddenColumnsByDefault} from "@/components/table/configs/hiddenColumnsByDefault";
 import {isIsoDate} from "@/consts/isIsoDate";
-import {ReusableTableProps, RowData, SortDirection} from "@/components/table/types/types";
+import {ReusableTableProps, Row, SortDirection} from "@/components/table/types/types";
 import {getSelectOptions} from "@/components/table/utils/getSelectOptions";
 import {useToast} from "@/hooks/ToastContext";
 import {useTableData} from "@/components/table/hooks/useTableData";
 import {useTableSelection} from "@/components/table/hooks/useTableSelection";
 import {useTableEditing} from "@/components/table/hooks/useTableEditing";
+import {allowedFieldsForEdit} from "@/components/table/configs/allowedFieldsForEdit";
 
 export function ReusableTable({
                                   data,
@@ -34,7 +35,7 @@ export function ReusableTable({
                                   setSelectedItems = () => {}
                               }: ReusableTableProps) {
     const { showToast } = useToast();
-    const [tableData, setTableData] = useState<RowData[]>(data);
+    const [tableData, setTableData] = useState<Row[]>(data);
     const [hoveredCol, setHoveredCol] = useState<number | null>(null);
     const [sortConfig, setSortConfig] = useState<{ key: string; direction: SortDirection }>({
         key: '',
@@ -318,7 +319,7 @@ export function ReusableTable({
         });
     };
 
-    const handleSelectRow = (row: RowData, checked: boolean) => {
+    const handleSelectRow = (row: Row, checked: boolean) => {
         if (checked) {
             setSelectedItems([...selectedItems, row]);
         } else {
@@ -346,25 +347,10 @@ export function ReusableTable({
     const getColumnBackgroundColor = (column: string): string => {
         if (!editMode) return '';
 
-        // Обязательные поля
-        const requiredFields = ['workspaceId', 'date', 'nmId', 'sebesRub', 'taxType', 'tax', 'vatPerc'];
-        if (requiredFields.includes(column)) {
-            return 'bg-red-200';
+        if (allowedFieldsForEdit.includes(column)) {
+            return 'bg-white';
         }
-
-        // Менее обязательные поля
-        const lessRequiredFields = ['markirovkaRub', 'additionalCosts'];
-        if (lessRequiredFields.includes(column)) {
-            return 'bg-yellow-200';
-        }
-
-        // Остальные поля
-        const otherFields = ['volume', 'deliveryMpWithBuyoutRub', 'hranenieRub', 'turnover', 'priemkaBaseL', 'buyoutPercent', 'discountedPrice', 'spp', 'percMp', 'drr'];
-        if (otherFields.includes(column)) {
-            return 'bg-green-100';
-        }
-
-        return '';
+        return 'bg-gray-200';
     };
 
     const getColumnColor = (column: string): string => {
@@ -374,7 +360,7 @@ export function ReusableTable({
         return columnColors[column] || '';
     };
 
-    const isRowEmpty = (row: RowData) => visibleColumns.every(col => !row[col]);
+    const isRowEmpty = (row: Row) => visibleColumns.every(col => !row[col]);
 
     const handleAddRow = () => {
         if (
@@ -386,7 +372,7 @@ export function ReusableTable({
             return;
         }
         setTableData(prev => {
-            const newRow: RowData = {};
+            const newRow: Row = {};
             visibleColumns.forEach(col => {
                 newRow[col] = '';
             });
@@ -409,7 +395,7 @@ export function ReusableTable({
             return;
         }
         setTableData(prev => {
-            const newRow: RowData = {};
+            const newRow: Row = {};
             visibleColumns.forEach(col => {
                 newRow[col] = '';
             });

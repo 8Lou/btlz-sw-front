@@ -40,6 +40,11 @@ export const columnColors: Record<string, string> = {
     buyoutsCount: 'bg-blue-200',
     clickToOrderConversion: 'bg-blue-200',
     buyoutPercentMan: 'bg-blue-200',
+    source: 'bg-blue-200',
+    dateIntegration: 'bg-blue-200',
+    dateEnd: 'bg-blue-200',
+    comment: 'bg-blue-200',
+    costs: 'bg-blue-200',
 
     // bg-blue-100
     orderPromoPrice: 'bg-blue-100',

@@ -1,20 +1,19 @@
 'use client';
 
-import {ReusableTable} from "@/components/ReusableTable";
+import {ReusableTable} from "@/components/table/ReusableTable";
 import React, {useState, useEffect, useRef} from "react";
 import {useAuthRedirect} from '@/hooks/useAuthRedirect';
 import Spinner from "@/shared/ui/spinner/Spinner";
 import {useParams, useRouter} from 'next/navigation';
 import Sidebar from '@/components/Sidebar';
-import * as XLSX from 'xlsx';
 import Modal from '@/shared/ui/modal/Modal';
 import {Select} from '@/shared/ui/select/Select';
 import Button from "@/shared/ui/button/Button";
 import {Download, Filter, Edit2, Trash2, Plus} from "lucide-react";
 import Input from "@/shared/ui/input/Input";
 import {useWorkspace} from '@/contexts/WorkspaceContext';
-import {WorkspaceProvider} from '@/contexts/WorkspaceContext';
 import {useToast} from "@/hooks/ToastContext";
+import {ImportDataModal} from '@/components/ImportDataModal';
 import {
     getUnitData,
     importUnitData as apiImportUnitData,
@@ -25,42 +24,30 @@ import {
 } from '@/api/api';
 import {routes} from '@/routes/routes';
 import {russianColumnsNames} from "@/components/table/configs/russianColumnsNames";
+import {normalizeRows} from "@/utils/normalizeRows";
+import {Row} from "@/components/table/types/types";
+import ConfirmDeleteModal from '@/shared/ui/modal/ConfirmDeleteModal';
 
-type UnitRow = Record<string, string | number | null>;
-
-export default function UnitTablePageWrapper() {
-    return (
-        <WorkspaceProvider>
-            <UnitTable/>
-        </WorkspaceProvider>
-    );
-}
-
-function UnitTable() {
+export default function UnitTable() {
     const params = useParams();
     const router = useRouter();
     const {showToast} = useToast();
     const id = Number(params?.id);
     const [columns, setColumns] = useState<string[]>([]);
-    const [tableData, setTableData] = useState<UnitRow[]>([]);
+    const [tableData, setTableData] = useState<Row[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
     const {isAuth, isLoading} = useAuthRedirect();
     const [isImportModalOpen, setIsImportModalOpen] = useState(false);
-    const [importType, setImportType] = useState<'excel' | 'google'>('excel');
-    const [sheetUrl, setSheetUrl] = useState('');
     const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
-    const [selectedFileName, setSelectedFileName] = useState('');
     const {workspace, error: workspaceError} = useWorkspace();
     const [selectedCabinetSid, setSelectedCabinetSid] = useState<string>('');
-    const [, setCabinetTouched] = useState(false);
-    const [parsedExcel, setParsedExcel] = useState<{ headers: string[], rows: UnitRow[] } | null>(null);
     const [isImporting, setIsImporting] = useState(false);
     const [isTableLoading, setIsTableLoading] = useState(false);
     const [hasNetworkError, setHasNetworkError] = useState(false);
     const [hasRateLimitError, setHasRateLimitError] = useState(false);
     const fetchTableDataRef = useRef<(() => void) | null>(null);
     const [editMode, setEditMode] = useState(false);
-    const [selectedItems, setSelectedItems] = useState<UnitRow[]>([]);
+    const [selectedItems, setSelectedItems] = useState<Row[]>([]);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -104,51 +91,13 @@ function UnitTable() {
         deliveryMpWithBuyoutRub: ''
     });
     const [isAdding, setIsAdding] = useState(false);
-
-    const NUMERIC_FIELDS = [
-        "sebes_rub",
-        "markirovka_rub",
-        "tax",
-        "vat_perc",
-        "additional_costs",
-        "priemka_base_l",
-        "drr",
-        "discounted_price",
-        "volume",
-        "spp",
-        "perc_mp",
-        "turnover",
-        "delivery_mp_with_buyout_rub",
-        "hranenie_rub",
-        "buyout_percent"
-    ];
-
-    function normalizeRows(rows: UnitRow[]): UnitRow[] {
-        return rows.map(row => {
-            const newRow = {...row};
-            NUMERIC_FIELDS.forEach(field => {
-                if (newRow[field] !== undefined && newRow[field] !== null && newRow[field] !== '') {
-                    const value = String(newRow[field])
-                        .replace(/[^0-9,.-]/g, '')
-                        .replace(',', '.');
-                    if (value === '' || value === '-' || value === '.' || value === ',') {
-                        newRow[field] = null;
-                    } else {
-                        const num = Number(value);
-                        newRow[field] = isNaN(num) ? null : num;
-                    }
-                }
-            });
-            return newRow;
-        });
-    }
-
+    
     const fetchTableData = React.useCallback(async () => {
         if (!id || isNaN(id) || hasNetworkError || hasRateLimitError) return;
 
         try {
             setIsTableLoading(true);
-            const data = await getUnitData<UnitRow[]>(id);
+            const data = await getUnitData<Row[]>(id);
 
             setTableData(data);
             if (data.length > 0) {
@@ -202,7 +151,7 @@ function UnitTable() {
         }
     }, [id, fetchTableData]);
 
-    const importUnitData = async (headers: string[], rows: UnitRow[]) => {
+    const importUnitData = async (headers: string[], rows: Row[]) => {
         if (!selectedCabinetSid || !id || isNaN(id)) {
             showToast('Выберите кабинет', 'error');
             return;
@@ -214,8 +163,6 @@ function UnitTable() {
             const response = await apiImportUnitData(id, selectedCabinetSid, date, headers, normalizedRows);
             showToast(response.message, 'access');
             setIsImportModalOpen(false);
-            setSheetUrl('');
-            setSelectedFileName('');
             fetchTableData();
         } catch (e: unknown) {
             showToast(e instanceof Error ? e.message : 'Ошибка импорта', 'error');
@@ -224,84 +171,8 @@ function UnitTable() {
         }
     };
 
-    const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        setSelectedFileName(file.name);
-        const reader = new FileReader();
-        reader.onload = (evt) => {
-            if (!evt.target?.result) return;
-            const bstr = evt.target.result as string;
-            const wb = XLSX.read(bstr, {type: 'binary'});
-            const wsname = wb.SheetNames[0];
-            const ws = wb.Sheets[wsname];
-            const dataArr = XLSX.utils.sheet_to_json<string[]>(ws, {header: 1});
-            if (dataArr.length > 0) {
-                const headers = dataArr[0] as string[];
-                const rows = dataArr.slice(1)
-                    .map((row: unknown[]) => {
-                        const obj: UnitRow = {};
-                        headers.forEach((col, idx) => {
-                            obj[col] = row[idx] as string | number;
-                        });
-                        return obj;
-                    })
-                    .filter(rowObj => Object.values(rowObj).some(val => val !== undefined && val !== null && val !== ''));
-                setParsedExcel({headers, rows});
-            }
-        };
-        reader.readAsBinaryString(file);
-    };
-
-    const handleImportFromGoogleSheet = async () => {
-        if (!selectedCabinetSid || !id || isNaN(id)) {
-            showToast('Выберите кабинет', 'error');
-            return;
-        }
-        setIsImporting(true);
-        try {
-            const match = sheetUrl.match(/\/d\/([a-zA-Z0-9-_]+)/);
-            if (!match) {
-                showToast('Невалидная ссылка Google Таблицы', 'error');
-                return;
-            }
-            const sheetId = match[1];
-            const csvUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv`;
-            const response = await fetch(csvUrl);
-            const csvText = await response.text();
-            const wb = XLSX.read(csvText, {type: 'binary'});
-            const wsname = wb.SheetNames[0];
-            const ws = wb.Sheets[wsname];
-            const dataArr = XLSX.utils.sheet_to_json<string[]>(ws, {header: 1});
-            if (dataArr.length > 0) {
-                const headers = dataArr[0] as string[];
-                const rows = dataArr.slice(1).map((row: unknown[]) => {
-                    const obj: UnitRow = {};
-                    headers.forEach((col, idx) => {
-                        obj[col] = row[idx] as string | number;
-                    });
-                    return obj;
-                }).filter(rowObj => Object.values(rowObj).some(val => val !== undefined && val !== null && val !== ''));
-                await importUnitData(headers, rows);
-            }
-        } catch {
-            showToast('Ошибка импорта из Google Таблиц', 'error');
-        } finally {
-            setIsImporting(false);
-        }
-    };
-
     const handleFilterButtonClick = () => {
         setIsFilterPopupOpen(!isFilterPopupOpen);
-    };
-
-    const handleFileImport = () => {
-        if (!selectedCabinetSid) {
-            showToast('Выберите кабинет', 'error');
-            return;
-        }
-        if (!parsedExcel) return;
-        importUnitData(parsedExcel.headers, parsedExcel.rows);
     };
 
     const handleAddFormChange = (field: string, value: string) => {
@@ -454,6 +325,41 @@ function UnitTable() {
         }
     };
 
+    const handleDeleteConfirmed = async () => {
+        setIsDeleting(true);
+        try {
+            let body;
+            if (selectedItems.length === 1) {
+                const item = selectedItems[0];
+                body = {
+                    workspaceId: typeof item.workspaceId === 'string' ? Number(item.workspaceId) : item.workspaceId || id,
+                    sid: String(item.sid),
+                    date: String(item.date),
+                    nmId: String(item.nm_id || item.nmId)
+                };
+            } else {
+                body = {
+                    items: selectedItems.map(item => ({
+                        workspaceId: typeof item.workspaceId === 'string' ? Number(item.workspaceId) : item.workspaceId || id,
+                        sid: String(item.sid),
+                        date: String(item.date),
+                        nmId: String(item.nm_id || item.nmId)
+                    }))
+                };
+            }
+            await deleteUnitData(body);
+            showToast('Удаление успешно', 'access');
+            setIsDeleteModalOpen(false);
+            setEditMode(false);
+            setSelectedItems([]);
+            fetchTableData();
+        } catch (e) {
+            showToast(e instanceof Error ? e.message : 'Ошибка удаления', 'error');
+        } finally {
+            setIsDeleting(false);
+        }
+    };
+
     if (isLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
@@ -480,12 +386,11 @@ function UnitTable() {
                             <Select
                                 variant="outline"
                                 value={selectedCabinetSid}
-                                onChange={val => {
+                                onChange={(val: string) => {
                                     setSelectedCabinetSid(val);
-                                    setCabinetTouched(true);
                                 }}
                                 options={workspace?.wbCabinet?.map(cab => cab.sid) || []}
-                                renderOption={sid => {
+                                renderOption={(sid: string) => {
                                     const cab = workspace?.wbCabinet?.find(c => c.sid === sid);
                                     return cab ? cab.name : sid;
                                 }}
@@ -495,7 +400,6 @@ function UnitTable() {
                         <Button
                             variant={editMode ? 'primary' : 'outline'}
                             onClick={() => {
-                                setCabinetTouched(true);
                                 if (!selectedCabinetSid) {
                                     showToast('Выберите кабинет', 'error');
                                     return;
@@ -512,7 +416,7 @@ function UnitTable() {
                         {editMode ?
                             <>
                                 <Button
-                                    variant="primary"
+                                    variant="outline"
                                     onClick={() => setIsAddModalOpen(true)}
                                     className="flex items-center gap-2"
                                 >
@@ -533,7 +437,6 @@ function UnitTable() {
                                 <Button
                                     variant="outline"
                                     onClick={() => {
-                                        setCabinetTouched(true);
                                         if (!selectedCabinetSid) {
                                             showToast('Выберите кабинет', 'error');
                                             return;
@@ -554,139 +457,23 @@ function UnitTable() {
 
                     </div>
                 </div>
-                <Modal
+                <ImportDataModal
                     isOpen={isImportModalOpen}
                     onClose={() => setIsImportModalOpen(false)}
+                    onImport={importUnitData}
+                    isImporting={isImporting}
                     title="Импорт данных"
-                >
-                    <div className="flex flex-col gap-4">
-                        <p>
-                            <span className="font-semibold text-yellow-600">Внимание:</span> для успешного импорта
-                            данных из Excel или Google Таблиц,
-                            используйте наш <a
-                            href="https://docs.google.com/spreadsheets/d/1gNRjtfpguA7FEKv3W8qtPHIdgPgddqku9J1W3ExgtGI/edit?usp=sharing"
-                            className="text-blue-600 underline"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >шаблон Google Таблиц</a> или&nbsp;
-                            <a
-                                href="/unit_example.xlsx"
-                                className="text-blue-600 underline"
-                                download
-                            >скачайте шаблон Excel</a>.
-                        </p>
-                        <Select
-                            value={importType}
-                            onChange={val => setImportType(val as 'excel' | 'google')}
-                            options={['excel', 'google']}
-                            renderOption={val => val === 'excel' ? 'Excel файл' : 'Google Sheets'}
-                        />
-                        {importType === 'excel' && (
-                            <div className="flex flex-col gap-4">
-                                <label>Загрузите Excel файл (.xlsx, .xls):</label>
-                                <input
-                                    id="excel-file-input"
-                                    type="file"
-                                    accept=".xlsx, .xls"
-                                    onChange={handleFileUpload}
-                                    className="hidden"
-                                />
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    onClick={() => document.getElementById('excel-file-input')?.click()}
-                                >
-                                    <Download size={16} className="mr-2"/>
-                                    Выбрать файл
-                                </Button>
-                                {selectedFileName && (
-                                    <span className="text-sm text-gray-600 truncate max-w-xs">{selectedFileName}</span>
-                                )}
-                                <Button
-                                    onClick={handleFileImport}
-                                    disabled={isImporting}
-                                >
-                                    {isImporting ? <Spinner size="8" color="white"/> : 'Импортировать'}
-                                </Button>
-                            </div>
-                        )}
-                        {importType === 'google' && (
-                            <div className="flex flex-col gap-4">
-                                <Input
-                                    label="Вставьте ссылку на Google Таблицу:"
-                                    placeholder="https://docs.google.com/spreadsheets/d/..."
-                                    value={sheetUrl}
-                                    onChange={e => setSheetUrl(e.target.value)}
-                                />
-                                <Button onClick={handleImportFromGoogleSheet} disabled={isImporting}>
-                                    {isImporting ? <Spinner size="8" color="white"/> : 'Импортировать'}
-                                </Button>
-                            </div>
-                        )}
-                    </div>
-                </Modal>
-                <Modal
+                    excelTemplateUrl="/unit_example.xlsx"
+                    googleTemplateUrl="https://docs.google.com/spreadsheets/d/1gNRjtfpguA7FEKv3W8qtPHIdgPgddqku9J1W3ExgtGI/edit?usp=sharing"
+                    acceptedFileTypes=".xlsx, .xls"
+                />
+                <ConfirmDeleteModal
                     isOpen={isDeleteModalOpen}
                     onClose={() => setIsDeleteModalOpen(false)}
-                    title="Подтверждение удаления"
-                >
-                    <div className="p-4">
-                        <p className="text-gray-600 mb-6">
-                            Вы уверены, что хотите удалить {selectedItems.length} товаров? Это действие нельзя будет
-                            отменить.
-                        </p>
-                        <div className="flex justify-end gap-4">
-                            <Button
-                                variant="outline"
-                                onClick={() => setIsDeleteModalOpen(false)}
-                                disabled={isDeleting}
-                            >
-                                Отмена
-                            </Button>
-                            <Button
-                                variant="primary"
-                                className="cursor-pointer bg-red-600 hover:bg-red-700"
-                                disabled={isDeleting}
-                                onClick={async () => {
-                                    setIsDeleting(true);
-                                    try {
-                                        let body;
-                                        if (selectedItems.length === 1) {
-                                            const item = selectedItems[0];
-                                            body = {
-                                                workspaceId: typeof item.workspaceId === 'string' ? Number(item.workspaceId) : item.workspaceId || id,
-                                                sid: String(item.sid),
-                                                date: String(item.date),
-                                                nmId: String(item.nm_id || item.nmId)
-                                            };
-                                        } else {
-                                            body = {
-                                                items: selectedItems.map(item => ({
-                                                    workspaceId: typeof item.workspaceId === 'string' ? Number(item.workspaceId) : item.workspaceId || id,
-                                                    sid: String(item.sid),
-                                                    date: String(item.date),
-                                                    nmId: String(item.nm_id || item.nmId)
-                                                }))
-                                            };
-                                        }
-                                        await deleteUnitData(body);
-                                        showToast('Удаление успешно', 'access');
-                                        setIsDeleteModalOpen(false);
-                                        setEditMode(false);
-                                        setSelectedItems([]);
-                                        fetchTableData();
-                                    } catch (e) {
-                                        showToast(e instanceof Error ? e.message : 'Ошибка удаления', 'error');
-                                    } finally {
-                                        setIsDeleting(false);
-                                    }
-                                }}
-                            >
-                                {isDeleting ? <Spinner size="8" color="white"/> : 'Удалить'}
-                            </Button>
-                        </div>
-                    </div>
-                </Modal>
+                    onConfirm={handleDeleteConfirmed}
+                    isLoading={isDeleting}
+                    count={selectedItems.length}
+                />
                 <Modal
                     isOpen={isAddModalOpen}
                     onClose={() => setIsAddModalOpen(false)}

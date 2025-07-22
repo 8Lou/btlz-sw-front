@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { RowData, SortDirection } from '../types/types';
+import { Row, SortDirection } from '../types/types';
 import { summableColumns } from '../configs/summableColumns';
 
 interface UseTableDataProps {
-  data: RowData[];
+  data: Row[];
   columns: string[];
   currentPage: number;
   itemsPerPage: number;

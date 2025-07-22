@@ -1,13 +1,11 @@
-import React from "react";
+import React, {useState} from "react";
 import {editableColumns} from "@/components/table/configs/editableColumns";
 import {getCellColor} from "@/components/table/utils/getCellColor";
 import {TableBodyProps} from "@/components/table/types/types";
-import Button from "@/shared/ui/button/Button";
-import {Plus} from "lucide-react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { ru } from 'date-fns/locale';
-import {calendarDateColumns} from "@/components/table/configs/calendarDateColumns";
+import {dateLittleEndianFormat} from "@/components/table/configs/dateLittleEndianFormat";
 import { format } from 'date-fns';
 
 export function TableBody({
@@ -35,10 +33,9 @@ export function TableBody({
   getSelectOptions,
   isSelectColumn,
   isIsoDate,
-  handleAddRowAfter,
   onCellDateChange
 }: TableBodyProps & { handleAddRowAfter: (rowIdx: number) => void; lastAddedRowIdx?: number | null; handleCancelAddRow?: () => void; onCellDateChange?: (rowIdx: number, col: string, value: string) => void }) {
-  const [datePickerCell, setDatePickerCell] = React.useState<{ row: number; col: number } | null>(null);
+  const [datePickerCell, setDatePickerCell] = useState<{ row: number; col: number } | null>(null);
 
   return (
     <tbody>
@@ -56,13 +53,14 @@ export function TableBody({
                 checked={selectedItems.includes(row)}
                 onChange={e => handleSelectRow(row, e.target.checked)}
               />
-              <Button
-                onClick={() => handleAddRowAfter(rowIdx)}
-                variant="outline"
-                size="sm"
-              >
-                <Plus size={10} />
-              </Button>
+              {/*TODO Скрыта кнопка добавления строки*/}
+              {/*<Button*/}
+              {/*  onClick={() => handleAddRowAfter(rowIdx)}*/}
+              {/*  variant="outline"*/}
+              {/*  size="sm"*/}
+              {/*>*/}
+              {/*  <Plus size={10} />*/}
+              {/*</Button>*/}
             </td>
           )}
           <td
@@ -76,7 +74,7 @@ export function TableBody({
             </div>
           </td>
           {visibleColumns.map((col, colIdx) => {
-            const isDateField = calendarDateColumns.includes(col);
+            const isDateField = dateLittleEndianFormat.includes(col);
             const isEditingDate = datePickerCell && datePickerCell.row === rowIdx && datePickerCell.col === colIdx;
             return (
             <td

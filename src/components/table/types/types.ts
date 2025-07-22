@@ -1,10 +1,10 @@
 import React from "react";
 
-export type RowData = Record<string, string | number | null>;
+export type Row = Record<string, string | number | null>;
 export type SortDirection = 'asc' | 'desc' | null;
 
 export interface ReusableTableProps {
-    data: RowData[];
+    data: Row[];
     columns: string[];
     currentPage: number;
     setCurrentPage: (page: (prev: number) => number) => void;
@@ -19,8 +19,8 @@ export interface ReusableTableProps {
     isFilterPopupOpen?: boolean;
     setIsFilterPopupOpen?: (open: boolean) => void;
     editMode?: boolean;
-    selectedItems?: RowData[];
-    setSelectedItems?: (items: RowData[]) => void;
+    selectedItems?: Row[];
+    setSelectedItems?: (items: Row[]) => void;
 }
 
 export interface TableHeaderProps {
@@ -56,11 +56,11 @@ export interface TableHeaderProps {
 }
 
 export interface TableBodyProps {
-    currentData: RowData[];
+    currentData: Row[];
     startIndex: number;
     editMode: boolean;
-    selectedItems: RowData[];
-    handleSelectRow: (row: RowData, checked: boolean) => void;
+    selectedItems: Row[];
+    handleSelectRow: (row: Row, checked: boolean) => void;
     isSelected: (rowIdx: number, colIdx: number) => boolean;
     handleRowNumberMouseDown: (rowIdx: number, e: React.MouseEvent) => void;
     handleRowNumberMouseEnter: (rowIdx: number) => void;

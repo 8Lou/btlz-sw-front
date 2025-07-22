@@ -126,5 +126,10 @@ export const russianColumnsNames: Record<string, string> = {
     maxDrr: "Макс. ДРР",
     targetMarg: "Расчёт по Марже",
     targetDrr: "Расчёт по ДРР",
-    calcDrrMarg: "Рассчитанная маржа по ДРР"
+    calcDrrMarg: "Рассчитанная маржа по ДРР",
+    dateIntegration: "Дата поста/рилс",
+    dateEnd: "Дата окончания",
+    costs: "Затраты",
+    source: "Источник",
+    comment: "Комментарий",
 };
