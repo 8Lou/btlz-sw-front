@@ -69,7 +69,7 @@ export default function SettingsPage() {
     const router = useRouter();
     const {isLoading} = useAuthRedirect();
     const {showToast} = useToast();
-    const [, setLoading] = useState(true);
+    const [loading, setLoading] = useState(true);
     const [, setWorkspaceId] = useState<number | null>(null);
     const [isAddTokenModalOpen, setIsAddTokenModalOpen] = useState(false);
     const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false);
@@ -196,6 +196,7 @@ export default function SettingsPage() {
         );
     }
 
+    // TODO сделать страницу 404 и 500
     if (notFound) {
         return (
             <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50">
@@ -404,7 +405,20 @@ export default function SettingsPage() {
                             <label className="block text-sm text-gray-600 mb-1">Значение токена</label>
                             <textarea
                                 value={tokenValue}
-                                onChange={(e) => setTokenValue(e.target.value)}
+                                onChange={(e) => setTokenValue(e.target.value.replace(/[\s\.]/g, ""))}
+                                onKeyDown={(e) => {
+                                    if (e.key === " " || e.key === ".") {
+                                        e.preventDefault();
+                                    }
+                                }}
+                                onPaste={(e) => {
+                                    e.preventDefault();
+                                    const text = e.clipboardData.getData("text").replace(/[\s\.]/g, "");
+                                    setTokenValue(tokenValue + text);
+                                }}
+                                autoCorrect="off"
+                                autoCapitalize="off"
+                                spellCheck={false}
                                 placeholder="Введите значение токена"
                                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 bg-gray-50 resize-y min-h-[80px]"
                             />
@@ -421,7 +435,7 @@ export default function SettingsPage() {
                                 onClick={handleAddToken}
                                 disabled={!tokenValue}
                             >
-                                Добавить
+                                {loading ? <Spinner size="8" color="white"/> : 'Добавить'}
                             </Button>
                         </div>
                     </div>
