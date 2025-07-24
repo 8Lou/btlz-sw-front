@@ -39,7 +39,6 @@ export const columnColors: Record<string, string> = {
     promoCount: 'bg-blue-200',
     buyoutsCount: 'bg-blue-200',
     clickToOrderConversion: 'bg-blue-200',
-    buyoutPercentMan: 'bg-blue-200',
     source: 'bg-blue-200',
     dateIntegration: 'bg-blue-200',
     dateEnd: 'bg-blue-200',
@@ -87,6 +86,7 @@ export const columnColors: Record<string, string> = {
     deliveryMpWithBuyoutRubMan: 'bg-sky-200',
     hranenieRubMan: 'bg-sky-200',
     logisticPlanWithBuyoutPerc: 'bg-sky-200',
+    buyoutPercentMan: 'bg-sky-200',
 
     // bg-purple-200
     valuationCount: 'bg-purple-200',

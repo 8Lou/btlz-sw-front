@@ -413,7 +413,7 @@ export default function SettingsPage() {
                                 }}
                                 onPaste={(e) => {
                                     e.preventDefault();
-                                    const text = e.clipboardData.getData("text").replace(/[\s\.]/g, "");
+                                    const text = e.clipboardData.getData("text");
                                     setTokenValue(tokenValue + text);
                                 }}
                                 autoCorrect="off"

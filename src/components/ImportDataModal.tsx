@@ -8,6 +8,7 @@ import { Download } from "lucide-react";
 import Input from "@/shared/ui/input/Input";
 import Spinner from "@/shared/ui/spinner/Spinner";
 import * as XLSX from 'xlsx';
+import {useToast} from "@/hooks/ToastContext";
 
 export type ImportType = 'excel' | 'google';
 
@@ -37,6 +38,7 @@ export function ImportDataModal<T = Record<string, string | number | null>>({
   acceptedFileTypes = ".xlsx, .xls",
   isImporting = false
 }: ImportDataModalProps<T>) {
+  const {showToast} = useToast();
   const [importType, setImportType] = useState<ImportType>('excel');
   const [sheetUrl, setSheetUrl] = useState('');
   const [selectedFileName, setSelectedFileName] = useState('');
@@ -138,7 +140,7 @@ export function ImportDataModal<T = Record<string, string | number | null>>({
         handleClose();
       }
     } catch (error) {
-      console.error('Google Sheets import error:', error);
+      showToast('Ошибка импорта из Google Таблиц, пожалуйста проверьте открыт ли доступ к файлу по ссылке', 'error');
       throw error;
     } finally {
       setLocalIsImporting(false);

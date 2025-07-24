@@ -9,7 +9,7 @@ import Sidebar from '@/components/Sidebar';
 import Modal from '@/shared/ui/modal/Modal';
 import {Select} from '@/shared/ui/select/Select';
 import Button from "@/shared/ui/button/Button";
-import {Download, Filter, Edit2, Trash2, Plus} from "lucide-react";
+import {Download} from "lucide-react";
 import Input from "@/shared/ui/input/Input";
 import {useWorkspace} from '@/contexts/WorkspaceContext';
 import {useToast} from "@/hooks/ToastContext";
@@ -40,6 +40,7 @@ export default function UnitTable() {
     const [currentPage, setCurrentPage] = useState(1);
     const {isAuth, isLoading} = useAuthRedirect();
     const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+    const [isImportModalEditOpen, setIsImportModalEditOpen] = useState(false);
     const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
     const {workspace, error: workspaceError} = useWorkspace();
     const [selectedCabinetSid, setSelectedCabinetSid] = useState<string>('');
@@ -173,9 +174,9 @@ export default function UnitTable() {
         }
     };
 
-    const handleFilterButtonClick = () => {
-        setIsFilterPopupOpen(!isFilterPopupOpen);
-    };
+    // const handleFilterButtonClick = () => {
+    //     setIsFilterPopupOpen(!isFilterPopupOpen);
+    // };
 
     const handleAddFormChange = (field: string, value: string) => {
         setAddForm(prev => ({...prev, [field]: value}));
@@ -295,6 +296,7 @@ export default function UnitTable() {
         }
     };
 
+    // TODO вынести
     // Разрешённые для PATCH поля (camelCase)
     const editableApiFields = [
         'nmId', 'date', 'sebesRub', 'markirovkaRub', 'taxType', 'tax', 'vatPerc', 'additionalCosts', 'priemkaBaseL', 'drr',
@@ -362,17 +364,17 @@ export default function UnitTable() {
         }
     };
 
-    const handleEditMode = () => {
-        if (!selectedCabinetSid) {
-            showToast('Выберите кабинет', 'error');
-            return;
-        }
-        setEditMode(prev => !prev);
-        setSelectedItems([]);
-        if (!editMode) showToast('Вы в режиме редактирования!\n' +
-            'Белые поля — можно менять, серые — только для просмотра.\n' +
-            'Записи также можно удалить при необходимости.', 'info');
-    }
+    // const handleEditMode = () => {
+    //     if (!selectedCabinetSid) {
+    //         showToast('Выберите кабинет', 'error');
+    //         return;
+    //     }
+    //     setEditMode(prev => !prev);
+    //     setSelectedItems([]);
+    //     if (!editMode) showToast('Вы в режиме редактирования!\n' +
+    //         'Белые поля — можно менять, серые — только для просмотра.\n' +
+    //         'Записи также можно удалить при необходимости.', 'info');
+    // }
 
     if (isLoading) {
         return (
@@ -397,7 +399,6 @@ export default function UnitTable() {
                     </div>
                 </div>
                 <div className="m-4 flex gap-4 justify-start">
-                    <div>
                         <Select
                             variant="outline"
                             value={selectedCabinetSid}
@@ -411,57 +412,69 @@ export default function UnitTable() {
                             }}
                             placeholder="Выберите кабинет"
                         />
-                    </div>
-                    <Button
-                        variant={editMode ? 'primary' : 'outline'}
-                        onClick={handleEditMode}
-                    >
-                        <Edit2 size={16}/>
-                        <span className="ml-2">
-                                {editMode ? 'Выйти из режима редактирования' : 'Режим редактирования'}
-                            </span>
-                    </Button>
-                    {editMode ?
-                        <>
-                            <Button
-                                variant="outline"
-                                onClick={() => setIsAddModalOpen(true)}
-                                className="flex items-center gap-2"
-                            >
-                                <Plus/> Добавить товар
-                            </Button>
-                            <Button
-                                variant="ghost-danger"
-                                onClick={() => setIsDeleteModalOpen(true)}
-                                disabled={selectedItems.length === 0}
-                                className="cursor-pointer max-w-36 flex items-center gap-2"
-                            >
-                                <Trash2 size={16}/>
-                                Удалить {selectedItems.length}
-                            </Button>
-                        </>
-                        :
-                        <>
-                            <Button
-                                variant="outline"
-                                onClick={() => {
-                                    if (!selectedCabinetSid) {
-                                        showToast('Выберите кабинет', 'error');
-                                        return;
-                                    }
-                                    setIsImportModalOpen(true);
-                                }}>
-                                <Download size={16}/>
-                                Импорт данных
-                            </Button>
-                            {tableData.length > 0 && <Button
-                                variant="outline"
-                                onClick={handleFilterButtonClick}>
-                                <Filter size={16}/>
-                                Фильтр колонок
-                            </Button>}
-                        </>
-                    }
+                        <Button
+                            variant="outline"
+                            onClick={() => {
+                                if (!selectedCabinetSid) {
+                                    showToast('Выберите кабинет', 'error');
+                                    return;
+                                }
+                                setIsImportModalOpen(true);
+                            }}>
+                            <Download size={16}/>
+                            Добавить новые товары
+                        </Button>
+
+                        <Button
+                            variant="outline"
+                            onClick={() => {
+                                if (!selectedCabinetSid) {
+                                    showToast('Выберите кабинет', 'error');
+                                    return;
+                                }
+                                setIsImportModalEditOpen(true);
+                            }}>
+                            <Download size={16}/>
+                            Редактировать существующие товары
+                        </Button>
+                    {/*<Button*/}
+                    {/*    variant={editMode ? 'primary' : 'outline'}*/}
+                    {/*    onClick={handleEditMode}*/}
+                    {/*>*/}
+                    {/*    <Edit2 size={16}/>*/}
+                    {/*    <span className="ml-2">*/}
+                    {/*            {editMode ? 'Выйти из режима редактирования' : 'Режим редактирования'}*/}
+                    {/*    </span>*/}
+                    {/*</Button>*/}
+                    {/*{editMode ?*/}
+                    {/*    <>*/}
+                    {/*        <Button*/}
+                    {/*            variant="outline"*/}
+                    {/*            onClick={() => setIsAddModalOpen(true)}*/}
+                    {/*            className="flex items-center gap-2"*/}
+                    {/*        >*/}
+                    {/*            <Plus/> Добавить товар*/}
+                    {/*        </Button>*/}
+                    {/*        <Button*/}
+                    {/*            variant="ghost-danger"*/}
+                    {/*            onClick={() => setIsDeleteModalOpen(true)}*/}
+                    {/*            disabled={selectedItems.length === 0}*/}
+                    {/*            className="cursor-pointer max-w-36 flex items-center gap-2"*/}
+                    {/*        >*/}
+                    {/*            <Trash2 size={16}/>*/}
+                    {/*            Удалить {selectedItems.length}*/}
+                    {/*        </Button>*/}
+                    {/*    </>*/}
+                    {/*    :*/}
+                    {/*    <>*/}
+                    {/*        {tableData.length > 0 && <Button*/}
+                    {/*            variant="outline"*/}
+                    {/*            onClick={handleFilterButtonClick}>*/}
+                    {/*            <Filter size={16}/>*/}
+                    {/*            Фильтр колонок*/}
+                    {/*        </Button>}*/}
+                    {/*    </>*/}
+                    {/*}*/}
 
                 </div>
                 <ImportDataModal
@@ -469,7 +482,17 @@ export default function UnitTable() {
                     onClose={() => setIsImportModalOpen(false)}
                     onImport={importUnitData}
                     isImporting={isImporting}
-                    title="Импорт данных"
+                    title="Добавить новые товары"
+                    excelTemplateUrl="/unit_add_new_items_example.xlsx"
+                    googleTemplateUrl="https://docs.google.com/spreadsheets/d/1kyd3hz5z3x8UtmVyFA8exWsOg9nELGcxkvzrge7Eyns/edit?gid=0#gid=0"
+                    acceptedFileTypes=".xlsx, .xls"
+                />
+                <ImportDataModal
+                    isOpen={isImportModalEditOpen}
+                    onClose={() => setIsImportModalEditOpen(false)}
+                    onImport={importUnitData}
+                    isImporting={isImporting}
+                    title="Редактировать существующие товары"
                     excelTemplateUrl="/unit_example.xlsx"
                     googleTemplateUrl="https://docs.google.com/spreadsheets/d/1gNRjtfpguA7FEKv3W8qtPHIdgPgddqku9J1W3ExgtGI/edit?usp=sharing"
                     acceptedFileTypes=".xlsx, .xls"
