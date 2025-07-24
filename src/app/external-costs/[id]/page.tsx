@@ -194,6 +194,19 @@ export default function ExternalCostsTable() {
         }
     };
 
+    // TODO унифицировать кнопки управления и их функции, модальные окна, убрать дублирование кода
+    const handleEditMode = () => {
+        if (!selectedCabinetSid) {
+            showToast('Выберите кабинет', 'error');
+            return;
+        }
+        setEditMode(prev => !prev);
+        setSelectedItems([]);
+        if (!editMode) showToast('Вы в режиме редактирования!\n' +
+            'Белые поля — можно менять, серые — только для просмотра.\n' +
+            'Записи также можно удалить при необходимости.', 'info');
+    }
+
     return (
         <>
             <Sidebar/>
@@ -220,14 +233,7 @@ export default function ExternalCostsTable() {
                     </div>
                     <Button
                         variant={editMode ? 'primary' : 'outline'}
-                        onClick={() => {
-                            if (!selectedCabinetSid) {
-                                showToast('Выберите кабинет', 'error');
-                                return;
-                            }
-                            setEditMode(prev => !prev);
-                            setSelectedItems([]);
-                        }}
+                        onClick={handleEditMode}
                         className="flex items-center gap-2"
                     >
                         <Edit2 size={16}/>

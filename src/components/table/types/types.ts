@@ -21,6 +21,8 @@ export interface ReusableTableProps {
     editMode?: boolean;
     selectedItems?: Row[];
     setSelectedItems?: (items: Row[]) => void;
+    editableColumns?: string[];
+    allowedFieldsForEdit?: string[];
 }
 
 export interface TableHeaderProps {

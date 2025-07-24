@@ -18,10 +18,4 @@ export const allowedFieldsForEdit = [
     'spp',
     'percMp',
     'drr',
-    'source',
-    'dateIntegration',
-    'dateEnd',
-    'costs',
-    'source',
-    'comment'
 ];

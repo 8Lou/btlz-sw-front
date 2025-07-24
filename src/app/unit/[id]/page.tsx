@@ -27,6 +27,8 @@ import {russianColumnsNames} from "@/components/table/configs/russianColumnsName
 import {normalizeRows} from "@/utils/normalizeRows";
 import {Row} from "@/components/table/types/types";
 import ConfirmDeleteModal from '@/shared/ui/modal/ConfirmDeleteModal';
+import {allowedFieldsForEdit} from "@/components/table/configs/allowedFieldsForEdit";
+import {editableColumns} from "@/components/table/configs/editableColumns";
 
 export default function UnitTable() {
     const params = useParams();
@@ -360,6 +362,18 @@ export default function UnitTable() {
         }
     };
 
+    const handleEditMode = () => {
+        if (!selectedCabinetSid) {
+            showToast('Выберите кабинет', 'error');
+            return;
+        }
+        setEditMode(prev => !prev);
+        setSelectedItems([]);
+        if (!editMode) showToast('Вы в режиме редактирования!\n' +
+            'Белые поля — можно менять, серые — только для просмотра.\n' +
+            'Записи также можно удалить при необходимости.', 'info');
+    }
+
     if (isLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
@@ -381,81 +395,74 @@ export default function UnitTable() {
                         <h1 className="text-2xl mx-4 font-semibold">UNIT</h1>
                         {workspaceError && <span className="text-red-500">{workspaceError}</span>}
                     </div>
-                    <div className="m-4 flex gap-4 justify-start">
-                        <div>
-                            <Select
-                                variant="outline"
-                                value={selectedCabinetSid}
-                                onChange={(val: string) => {
-                                    setSelectedCabinetSid(val);
-                                }}
-                                options={workspace?.wbCabinet?.map(cab => cab.sid) || []}
-                                renderOption={(sid: string) => {
-                                    const cab = workspace?.wbCabinet?.find(c => c.sid === sid);
-                                    return cab ? cab.name : sid;
-                                }}
-                                placeholder="Выберите кабинет"
-                            />
-                        </div>
-                        <Button
-                            variant={editMode ? 'primary' : 'outline'}
-                            onClick={() => {
-                                if (!selectedCabinetSid) {
-                                    showToast('Выберите кабинет', 'error');
-                                    return;
-                                }
-                                setEditMode((prev) => !prev);
-                                setSelectedItems([]);
+                </div>
+                <div className="m-4 flex gap-4 justify-start">
+                    <div>
+                        <Select
+                            variant="outline"
+                            value={selectedCabinetSid}
+                            onChange={(val: string) => {
+                                setSelectedCabinetSid(val);
                             }}
-                        >
-                            <Edit2 size={16}/>
-                            <span className="ml-2">
+                            options={workspace?.wbCabinet?.map(cab => cab.sid) || []}
+                            renderOption={(sid: string) => {
+                                const cab = workspace?.wbCabinet?.find(c => c.sid === sid);
+                                return cab ? cab.name : sid;
+                            }}
+                            placeholder="Выберите кабинет"
+                        />
+                    </div>
+                    <Button
+                        variant={editMode ? 'primary' : 'outline'}
+                        onClick={handleEditMode}
+                    >
+                        <Edit2 size={16}/>
+                        <span className="ml-2">
                                 {editMode ? 'Выйти из режима редактирования' : 'Режим редактирования'}
                             </span>
-                        </Button>
-                        {editMode ?
-                            <>
-                                <Button
-                                    variant="outline"
-                                    onClick={() => setIsAddModalOpen(true)}
-                                    className="flex items-center gap-2"
-                                >
-                                    <Plus/> Добавить товар
-                                </Button>
-                                <Button
-                                    variant="ghost-danger"
-                                    onClick={() => setIsDeleteModalOpen(true)}
-                                    disabled={selectedItems.length === 0}
-                                    className="cursor-pointer max-w-36 flex items-center gap-2"
-                                >
-                                    <Trash2 size={16}/>
-                                    Удалить {selectedItems.length}
-                                </Button>
-                            </>
-                            :
-                            <>
-                                <Button
-                                    variant="outline"
-                                    onClick={() => {
-                                        if (!selectedCabinetSid) {
-                                            showToast('Выберите кабинет', 'error');
-                                            return;
-                                        }
-                                        setIsImportModalOpen(true);
-                                    }}>
-                                    <Download size={16}/>
-                                    Импорт данных
-                                </Button>
-                                {tableData.length > 0 && <Button
-                                    variant="outline"
-                                    onClick={handleFilterButtonClick}>
-                                    <Filter size={16}/>
-                                    Фильтр колонок
-                                </Button>}
-                            </>
-                        }
+                    </Button>
+                    {editMode ?
+                        <>
+                            <Button
+                                variant="outline"
+                                onClick={() => setIsAddModalOpen(true)}
+                                className="flex items-center gap-2"
+                            >
+                                <Plus/> Добавить товар
+                            </Button>
+                            <Button
+                                variant="ghost-danger"
+                                onClick={() => setIsDeleteModalOpen(true)}
+                                disabled={selectedItems.length === 0}
+                                className="cursor-pointer max-w-36 flex items-center gap-2"
+                            >
+                                <Trash2 size={16}/>
+                                Удалить {selectedItems.length}
+                            </Button>
+                        </>
+                        :
+                        <>
+                            <Button
+                                variant="outline"
+                                onClick={() => {
+                                    if (!selectedCabinetSid) {
+                                        showToast('Выберите кабинет', 'error');
+                                        return;
+                                    }
+                                    setIsImportModalOpen(true);
+                                }}>
+                                <Download size={16}/>
+                                Импорт данных
+                            </Button>
+                            {tableData.length > 0 && <Button
+                                variant="outline"
+                                onClick={handleFilterButtonClick}>
+                                <Filter size={16}/>
+                                Фильтр колонок
+                            </Button>}
+                        </>
+                    }
 
-                    </div>
                 </div>
                 <ImportDataModal
                     isOpen={isImportModalOpen}
@@ -533,6 +540,8 @@ export default function UnitTable() {
                             editMode={editMode}
                             selectedItems={selectedItems}
                             setSelectedItems={setSelectedItems}
+                            editableColumns={editableColumns}
+                            allowedFieldsForEdit={allowedFieldsForEdit}
                         />
                     ) : (
                         <div className="flex flex-col items-center justify-center min-h-[200px] text-gray-400 text-sm">

@@ -5,7 +5,6 @@ import Modal from "@/shared/ui/modal/Modal";
 import Button from "@/shared/ui/button/Button";
 import { TableHeader } from "@/components/table/TableHeader";
 import { TableBody } from "@/components/table/TableBody";
-import {editableColumns} from "@/components/table/configs/editableColumns";
 import {russianColumnsNames} from "@/components/table/configs/russianColumnsNames";
 import {summableColumns} from "@/components/table/configs/summableColumns";
 import {columnColors} from "@/components/table/configs/columnColors";
@@ -17,7 +16,6 @@ import {useToast} from "@/hooks/ToastContext";
 import {useTableData} from "@/components/table/hooks/useTableData";
 import {useTableSelection} from "@/components/table/hooks/useTableSelection";
 import {useTableEditing} from "@/components/table/hooks/useTableEditing";
-import {allowedFieldsForEdit} from "@/components/table/configs/allowedFieldsForEdit";
 
 export function ReusableTable({
                                   data,
@@ -32,7 +30,9 @@ export function ReusableTable({
                                   setIsFilterPopupOpen = () => {},
                                   editMode = false,
                                   selectedItems = [],
-                                  setSelectedItems = () => {}
+                                  setSelectedItems = () => {},
+                                  editableColumns = [],
+                                  allowedFieldsForEdit = [],
                               }: ReusableTableProps) {
     const { showToast } = useToast();
     const [tableData, setTableData] = useState<Row[]>(data);
