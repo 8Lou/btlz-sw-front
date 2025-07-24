@@ -161,7 +161,7 @@ export function ImportDataModal<T = Record<string, string | number | null>>({
       onClose={handleClose}
       title={title}
     >
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 max-w-[450px]">
         <p>
           <span className="font-semibold text-yellow-600">Внимание:</span> для успешного импорта
           данных из Excel или Google Таблиц, используйте наш{' '}

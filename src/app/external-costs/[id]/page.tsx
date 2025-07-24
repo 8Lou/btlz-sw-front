@@ -295,21 +295,21 @@ export default function ExternalCostsTable() {
                     <div style={{ minWidth: 'fit-content' }}>
                         <div className="flex flex-row gap-4 p-4 items-end overflow-x-auto min-w-fit">
                             <Input
-                                label="Артикул (nmId)"
+                                label="SKU"
                                 value={addForm.nmId}
                                 onChange={e => handleAddFormChange('nmId', e.target.value)}
                                 required
                                 className="w-40"
                             />
                             <Input
-                                label="Источник (source)"
+                                label="Источник"
                                 value={addForm.source}
                                 onChange={e => handleAddFormChange('source', e.target.value)}
                                 required
                                 className="w-40"
                             />
                             <Input
-                                label="Дата интеграции"
+                                label="Дата поста/рилс"
                                 type="date"
                                 value={addForm.dateIntegration}
                                 onChange={e => handleAddFormChange('dateIntegration', e.target.value)}
@@ -325,7 +325,7 @@ export default function ExternalCostsTable() {
                                 className="w-40"
                             />
                             <Input
-                                label="Затраты (costs)"
+                                label="Затраты"
                                 type="number"
                                 value={addForm.costs}
                                 onChange={e => handleAddFormChange('costs', e.target.value)}
