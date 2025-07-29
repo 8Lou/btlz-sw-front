@@ -1,7 +1,5 @@
 import React from "react";
-import {X} from "lucide-react";
-import {Tooltip} from "@/shared/ui/tooltip/Tooltip";
-import {russianColumnsDescriptions} from "@/components/table/configs/russianColumnsDescriptions";
+import {ChevronDown, ChevronsUpDown, ChevronUp, X} from "lucide-react";
 import {russianColumnsNames} from "@/components/table/configs/russianColumnsNames";
 import {summableColumns} from "@/components/table/configs/summableColumns";
 import {TableHeaderProps} from "@/components/table/types/types";
@@ -13,14 +11,14 @@ export function TableHeader({
                                 isAllSelected,
                                 isPartiallySelected,
                                 onSelectAll,
-                                // onSort,
-                                // sortConfig,
+                                onSort,
+                                sortConfig,
                                 selectedColumns,
                                 isSelected,
                                 getColumnBackgroundColor,
                                 getColumnColor,
-                                hoveredCol,
-                                setHoveredCol,
+                                // hoveredCol,
+                                // setHoveredCol,
                                 handleColumnClick,
                                 handleColumnMouseDown,
                                 handleColumnMouseEnter,
@@ -37,16 +35,16 @@ export function TableHeader({
                                 lastAddedRowIdx,
                                 handleCancelAddRow
                             }: TableHeaderProps) {
-    // const getSortIcon = (column: string) => {
-    //     if (sortConfig.key !== column) return <ChevronsUpDown size={15}/>;
-    //     return sortConfig.direction === "asc" ? (
-    //         <ChevronUp size={15}/>
-    //     ) : sortConfig.direction === "desc" ? (
-    //         <ChevronDown size={15}/>
-    //     ) : (
-    //         <ChevronsUpDown size={15}/>
-    //     );
-    // };
+    const getSortIcon = (column: string) => {
+        if (sortConfig.key !== column) return <ChevronsUpDown size={15}/>;
+        return sortConfig.direction === "asc" ? (
+            <ChevronUp size={15}/>
+        ) : sortConfig.direction === "desc" ? (
+            <ChevronDown size={15}/>
+        ) : (
+            <ChevronsUpDown size={15}/>
+        );
+    };
 
     return (
         <thead className="text-gray-800 bg-white sticky top-0 z-10">
@@ -185,7 +183,7 @@ export function TableHeader({
                     onMouseDown={(e) => handleColumnMouseDown(idx, e)}
                     onClick={(e) => handleColumnClick(idx, e)}
                     onDoubleClick={(e) => handleColumnClick(idx, e)}
-                    className={`min-w-[100px] relative p-3 whitespace-nowrap ${getColumnBackgroundColor(col)} ${
+                    className={`min-w-[100px] relative p-3 whitespace-nowrap group ${getColumnBackgroundColor(col)} ${
                         selectedColumns.has(col)
                             ? "border-2 border-yellow-500 text-yellow-700"
                             : isSelected(-2, idx)
@@ -193,29 +191,31 @@ export function TableHeader({
                                 : getColumnColor(col)
                     }`}
                 >
-                    <div
-                        className="flex items-center gap-1 break-words whitespace-pre-line text-center text-xs"
-                    >
-                        <span
-                            className="relative cursor-pointer break-words w-full"
-                            onMouseEnter={() => setHoveredCol(idx)}
-                            onMouseLeave={() => setHoveredCol(null)}
-                        >
+                    <div className="max-w-[100px] w-full flex items-center break-words whitespace-pre-line text-center">
+                        {/* <div className="relative mb-1">
+                            <Info
+                                size={15}
+                                className="cursor-help"
+                                onMouseEnter={() => setHoveredCol(idx)}
+                                onMouseLeave={() => setHoveredCol(null)}
+                            />
+                            {hoveredCol === idx && russianColumnsDescriptions[col] && (
+                                <Tooltip text={russianColumnsDescriptions[col]} />
+                            )}
+                        </div> */}
+                        <span className="break-words w-full">
                             {russianColumnsNames[col] || col}
                         </span>
-                        {hoveredCol === idx && russianColumnsDescriptions[col] && (
-                            <Tooltip text={russianColumnsDescriptions[col]}/>
-                        )}
-                        {/*<span*/}
-                        {/*    className="text-xs cursor-pointer rounded-xl"*/}
-                        {/*    onClick={(e) => {*/}
-                        {/*        e.stopPropagation();*/}
-                        {/*        if (isDragging) return;*/}
-                        {/*        onSort(col);*/}
-                        {/*    }}*/}
-                        {/*>*/}
-                        {/*{getSortIcon(col)}*/}
-                        {/*</span>*/}
+                        <span
+                            className="text-xs cursor-pointer rounded-xl opacity-0 group-hover:opacity-100 transition-opacity"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                if (isDragging) return;
+                                onSort(col);
+                            }}
+                        >
+                            {getSortIcon(col)}
+                        </span>
                     </div>
                 </th>
             ))}

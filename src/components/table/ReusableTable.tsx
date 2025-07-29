@@ -425,23 +425,25 @@ export function ReusableTable({
     const handleFilterButtonClick = () => {
         setIsFilterPopupOpen(!isFilterPopupOpen);
     };
-
-    // Функция для вычисления суммы выделенных ячеек
+  
     function getSelectedCellsSum() {
         let sum = 0;
+        let count = 0;
         for (let rowIdx = 0; rowIdx < currentData.length; rowIdx++) {
             for (let colIdx = 0; colIdx < visibleColumns.length; colIdx++) {
                 if (isSelected(rowIdx, colIdx)) {
                     const value = currentData[rowIdx][visibleColumns[colIdx]];
                     if (typeof value === 'number') {
                         sum += value;
+                        count++;
                     } else if (!isNaN(Number(value)) && value !== null && value !== "") {
                         sum += Number(value);
+                        count++;
                     }
                 }
             }
         }
-        return sum;
+        return { sum, count, average: count > 0 ? sum / count : 0 };
     }
 
     return (
@@ -545,10 +547,11 @@ export function ReusableTable({
                     />
                 </table>
             </div>
-            {/* Сумма выделенных ячеек */}
             <div className="flex justify-end mt-2 mr-6">
                 <div className="bg-gray-100 rounded px-4 py-2 text-sm text-gray-700 shadow inline-block">
-                    Сумма выделенных ячеек: <span className="font-bold">{getSelectedCellsSum()}</span>
+                    Сумма: <span className="font-bold">{getSelectedCellsSum().sum}</span> | 
+                    Среднее: <span className="font-bold">{getSelectedCellsSum().average.toFixed(2)}</span> | 
+                    Количество: <span className="font-bold">{getSelectedCellsSum().count}</span>
                 </div>
             </div>
             <div className="flex items-center justify-between mt-4 ml-9 mb-24">
