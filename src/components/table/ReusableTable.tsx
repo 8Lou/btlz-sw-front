@@ -16,6 +16,7 @@ import {useToast} from "@/hooks/ToastContext";
 import {useTableData} from "@/components/table/hooks/useTableData";
 import {useTableSelection} from "@/components/table/hooks/useTableSelection";
 import {useTableEditing} from "@/components/table/hooks/useTableEditing";
+import {Filter} from "lucide-react";
 
 export function ReusableTable({
                                   data,
@@ -26,8 +27,6 @@ export function ReusableTable({
                                   dateRange = {from: '', to: ''},
                                   toggleColumns = [],
                                   onCellEdit,
-                                  isFilterPopupOpen = false,
-                                  setIsFilterPopupOpen = () => {},
                                   editMode = false,
                                   selectedItems = [],
                                   setSelectedItems = () => {},
@@ -47,6 +46,7 @@ export function ReusableTable({
     const [lastAddedRowIdx, setLastAddedRowIdx] = useState<number | null>(null);
     const [openSelect, setOpenSelect] = useState<{ row: number; col: number } | null>(null);
     const [selectValue, setSelectValue] = useState<string>('');
+    const [isFilterPopupOpen, setIsFilterPopupOpen] = useState<boolean>(false);
 
     useEffect(() => {
         setTableData(data);
@@ -422,9 +422,38 @@ export function ReusableTable({
         }
     };
 
+    const handleFilterButtonClick = () => {
+        setIsFilterPopupOpen(!isFilterPopupOpen);
+    };
+
+    // Функция для вычисления суммы выделенных ячеек
+    function getSelectedCellsSum() {
+        let sum = 0;
+        for (let rowIdx = 0; rowIdx < currentData.length; rowIdx++) {
+            for (let colIdx = 0; colIdx < visibleColumns.length; colIdx++) {
+                if (isSelected(rowIdx, colIdx)) {
+                    const value = currentData[rowIdx][visibleColumns[colIdx]];
+                    if (typeof value === 'number') {
+                        sum += value;
+                    } else if (!isNaN(Number(value)) && value !== null && value !== "") {
+                        sum += Number(value);
+                    }
+                }
+            }
+        }
+        return sum;
+    }
+
     return (
-        <>
-            <div className="rounded-lg shadow-3xl bg-white">
+        <div className="bg-white">
+            {tableData.length > 0 &&
+                <div
+                    className="cursor-pointer m-4 text-blue-500 absolute top-12 right-4"
+                    onClick={handleFilterButtonClick}>
+                    <Filter size={16}/>
+                </div>
+            }
+            <div className="rounded-lg shadow-3xl ">
                 <Modal
                     isOpen={isFilterPopupOpen}
                     onClose={() => setIsFilterPopupOpen(false)}
@@ -516,6 +545,12 @@ export function ReusableTable({
                     />
                 </table>
             </div>
+            {/* Сумма выделенных ячеек */}
+            <div className="flex justify-end mt-2 mr-6">
+                <div className="bg-gray-100 rounded px-4 py-2 text-sm text-gray-700 shadow inline-block">
+                    Сумма выделенных ячеек: <span className="font-bold">{getSelectedCellsSum()}</span>
+                </div>
+            </div>
             <div className="flex items-center justify-between mt-4 ml-9 mb-24">
                 <div className="flex gap-2 items-center">
                     <Button
@@ -542,6 +577,6 @@ export function ReusableTable({
                     Показано {startIndex + 1}-{Math.min(endIndex, sortedData.length)} из {sortedData.length} записей
                 </div>
             </div>
-        </>
+        </div>
     )
 }

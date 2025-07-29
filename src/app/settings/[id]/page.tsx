@@ -13,7 +13,6 @@ import {
     deleteWbCabinetToken
 } from '@/api/api';
 import {useToast} from '@/hooks/ToastContext';
-import Sidebar from "@/components/Sidebar";
 import Spinner from "@/shared/ui/spinner/Spinner";
 import {routes} from "@/routes/routes";
 import {useAuthRedirect} from "@/hooks/useAuthRedirect";
@@ -177,6 +176,11 @@ export default function SettingsPage() {
         setIsDeleteUserModalOpen(true);
     };
 
+    const closeTokenModal = () => {
+        setIsAddTokenModalOpen(false)
+        setTokenValue('');
+    }
+
     const confirmDeleteUser = () => {
         if (userToDelete) {
             const index = mockUsers.findIndex(user => user.id === userToDelete);
@@ -217,8 +221,7 @@ export default function SettingsPage() {
 
     return (
         <>
-            <Sidebar/>
-            <div className="p-4 ml-11 mt-24">
+            <div className="p-4 ml-11 mt-24 h-screen">
                 <div className="flex flex-col gap-4 mb-4">
                     <h1 className="text-2xl ml-9 font-semibold">
                         Настройки
@@ -397,7 +400,7 @@ export default function SettingsPage() {
 
                 <Modal
                     isOpen={isAddTokenModalOpen}
-                    onClose={() => setIsAddTokenModalOpen(false)}
+                    onClose={closeTokenModal}
                     title="Добавить токен"
                 >
                     <div className="space-y-4 w-full">
@@ -405,15 +408,15 @@ export default function SettingsPage() {
                             <label className="block text-sm text-gray-600 mb-1">Значение токена</label>
                             <textarea
                                 value={tokenValue}
-                                onChange={(e) => setTokenValue(e.target.value.replace(/[\s\.]/g, ""))}
+                                onChange={(e) => setTokenValue(e.target.value.replace(/\s/g, ""))}
                                 onKeyDown={(e) => {
-                                    if (e.key === " " || e.key === ".") {
+                                    if (e.key === " ") {
                                         e.preventDefault();
                                     }
                                 }}
                                 onPaste={(e) => {
                                     e.preventDefault();
-                                    const text = e.clipboardData.getData("text");
+                                    const text = e.clipboardData.getData("text").replace(/\s/g, "");
                                     setTokenValue(tokenValue + text);
                                 }}
                                 autoCorrect="off"
@@ -426,7 +429,7 @@ export default function SettingsPage() {
                         <div className="flex justify-end gap-2 mt-6">
                             <Button
                                 variant="outline"
-                                onClick={() => setIsAddTokenModalOpen(false)}
+                                onClick={closeTokenModal}
                             >
                                 Отмена
                             </Button>

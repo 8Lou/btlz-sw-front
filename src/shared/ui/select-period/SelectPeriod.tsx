@@ -12,9 +12,10 @@ interface DateRange {
 interface SelectPeriodProps {
     value: DateRange;
     onChange: (range: DateRange) => void;
+    variant?: 'default' | 'outline';
 }
 
-export function SelectPeriod({ value, onChange }: SelectPeriodProps) {
+export function SelectPeriod({ value, onChange, variant = 'default' }: SelectPeriodProps) {
     const [isOpen, setIsOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
 
@@ -29,18 +30,31 @@ export function SelectPeriod({ value, onChange }: SelectPeriodProps) {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
+    let variantClass = '';
+    switch (variant) {
+        case 'outline':
+            variantClass = 'border border-blue-300 text-blue-700 hover:bg-blue-50';
+            break;
+        default:
+            variantClass = '';
+    }
+
     return (
         <div ref={ref} className="relative inline-block text-left w-[250px]">
             <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className="cursor-pointer inline-flex justify-between items-center w-full px-4 py-2 text-sm text-gray-800 bg-white border border-gray-200 rounded-lg shadow-3xl ring-1 ring-gray-100 hover:shadow-2xl transition"
+                className={clsx(
+                  "cursor-pointer inline-flex justify-between items-center w-full px-4 py-2 bg-white rounded-lg shadow-3xl ring-1 ring-gray-100 transition",
+                  variant === 'default' && 'text-gray-800 border border-gray-200',
+                  variantClass
+                )}
             >
-        <span>
-          {value.from && value.to
-              ? `${value.from} — ${value.to}`
-              : 'Выбрать период'}
-        </span>
+                <span>
+                  {value.from && value.to
+                      ? `${value.from} — ${value.to}`
+                      : 'Выбрать период'}
+                </span>
                 <ChevronDown
                     className={clsx(
                         'w-4 h-4 ml-2 transition-transform duration-200',
@@ -50,8 +64,16 @@ export function SelectPeriod({ value, onChange }: SelectPeriodProps) {
             </button>
 
             {isOpen && (
-                <div className="absolute z-60 mt-2 w-full rounded-lg bg-white border border-gray-200 shadow-xl ring-1 ring-gray-100 p-4">
-                    <div className="flex flex-col gap-2 text-sm text-gray-700">
+                <div className={clsx(
+                  "absolute z-60 mt-2 w-full rounded-lg bg-white shadow-xl ring-1 ring-gray-100 p-4",
+                  variant === 'default' && 'border border-gray-200',
+                  variant === 'outline' && 'border border-blue-300 text-blue-700'
+                )}>
+                    <div className={clsx(
+                      "flex flex-col gap-2 text-sm",
+                      variant === 'default' && 'text-gray-700',
+                      variant === 'outline' && 'text-blue-700'
+                    )}>
                         <label className="flex flex-col">
                             С:
                             <input

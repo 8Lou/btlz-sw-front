@@ -5,7 +5,6 @@ import React, {useState, useEffect, useRef} from "react";
 import {useAuthRedirect} from '@/hooks/useAuthRedirect';
 import Spinner from "@/shared/ui/spinner/Spinner";
 import {useParams, useRouter} from 'next/navigation';
-import Sidebar from '@/components/Sidebar';
 import Modal from '@/shared/ui/modal/Modal';
 import {Select} from '@/shared/ui/select/Select';
 import Button from "@/shared/ui/button/Button";
@@ -29,6 +28,7 @@ import {Row} from "@/components/table/types/types";
 import ConfirmDeleteModal from '@/shared/ui/modal/ConfirmDeleteModal';
 import {allowedFieldsForEdit} from "@/components/table/configs/allowedFieldsForEdit";
 import {editableColumns} from "@/components/table/configs/editableColumns";
+import LayoutTablePage from "@/shared/ui/layouts/LayoutTablePage";
 
 export default function UnitTable() {
     const params = useParams();
@@ -41,7 +41,6 @@ export default function UnitTable() {
     const {isAuth, isLoading} = useAuthRedirect();
     const [isImportModalOpen, setIsImportModalOpen] = useState(false);
     const [isImportModalEditOpen, setIsImportModalEditOpen] = useState(false);
-    const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
     const {workspace, error: workspaceError} = useWorkspace();
     const [selectedCabinetSid, setSelectedCabinetSid] = useState<string>('');
     const [isImporting, setIsImporting] = useState(false);
@@ -173,10 +172,6 @@ export default function UnitTable() {
             setIsImporting(false);
         }
     };
-
-    // const handleFilterButtonClick = () => {
-    //     setIsFilterPopupOpen(!isFilterPopupOpen);
-    // };
 
     const handleAddFormChange = (field: string, value: string) => {
         setAddForm(prev => ({...prev, [field]: value}));
@@ -389,190 +384,179 @@ export default function UnitTable() {
     if (!id) return null
 
     return (
-        <>
-            <Sidebar/>
-            <div className="p-4 ml-11 mt-24">
-                <div>
-                    <div className="flex items-center gap-1">
-                        <h1 className="text-2xl mx-4 font-semibold">UNIT</h1>
-                        {workspaceError && <span className="text-red-500">{workspaceError}</span>}
-                    </div>
-                </div>
-                <div className="m-4 flex gap-4 justify-start">
-                        <Select
-                            variant="outline"
-                            value={selectedCabinetSid}
-                            onChange={(val: string) => {
-                                setSelectedCabinetSid(val);
-                            }}
-                            options={workspace?.wbCabinet?.map(cab => cab.sid) || []}
-                            renderOption={(sid: string) => {
-                                const cab = workspace?.wbCabinet?.find(c => c.sid === sid);
-                                return cab ? cab.name : sid;
-                            }}
-                            placeholder="Выберите кабинет"
-                        />
-                        <Button
-                            variant="outline"
-                            onClick={() => {
-                                if (!selectedCabinetSid) {
-                                    showToast('Выберите кабинет', 'error');
-                                    return;
-                                }
-                                setIsImportModalOpen(true);
-                            }}>
-                            <Download size={16}/>
-                            Добавить новые товары
-                        </Button>
-
-                        <Button
-                            variant="outline"
-                            onClick={() => {
-                                if (!selectedCabinetSid) {
-                                    showToast('Выберите кабинет', 'error');
-                                    return;
-                                }
-                                setIsImportModalEditOpen(true);
-                            }}>
-                            <Download size={16}/>
-                            Редактировать существующие товары
-                        </Button>
-                    {/*<Button*/}
-                    {/*    variant={editMode ? 'primary' : 'outline'}*/}
-                    {/*    onClick={handleEditMode}*/}
-                    {/*>*/}
-                    {/*    <Edit2 size={16}/>*/}
-                    {/*    <span className="ml-2">*/}
-                    {/*            {editMode ? 'Выйти из режима редактирования' : 'Режим редактирования'}*/}
-                    {/*    </span>*/}
-                    {/*</Button>*/}
-                    {/*{editMode ?*/}
-                    {/*    <>*/}
-                    {/*        <Button*/}
-                    {/*            variant="outline"*/}
-                    {/*            onClick={() => setIsAddModalOpen(true)}*/}
-                    {/*            className="flex items-center gap-2"*/}
-                    {/*        >*/}
-                    {/*            <Plus/> Добавить товар*/}
-                    {/*        </Button>*/}
-                    {/*        <Button*/}
-                    {/*            variant="ghost-danger"*/}
-                    {/*            onClick={() => setIsDeleteModalOpen(true)}*/}
-                    {/*            disabled={selectedItems.length === 0}*/}
-                    {/*            className="cursor-pointer max-w-36 flex items-center gap-2"*/}
-                    {/*        >*/}
-                    {/*            <Trash2 size={16}/>*/}
-                    {/*            Удалить {selectedItems.length}*/}
-                    {/*        </Button>*/}
-                    {/*    </>*/}
-                    {/*    :*/}
-                    {/*    <>*/}
-                    {/*        {tableData.length > 0 && <Button*/}
-                    {/*            variant="outline"*/}
-                    {/*            onClick={handleFilterButtonClick}>*/}
-                    {/*            <Filter size={16}/>*/}
-                    {/*            Фильтр колонок*/}
-                    {/*        </Button>}*/}
-                    {/*    </>*/}
-                    {/*}*/}
-
-                </div>
-                <ImportDataModal
-                    isOpen={isImportModalOpen}
-                    onClose={() => setIsImportModalOpen(false)}
-                    onImport={importUnitData}
-                    isImporting={isImporting}
-                    title="Добавить новые товары"
-                    excelTemplateUrl="/unit_add_new_items_example.xlsx"
-                    googleTemplateUrl="https://docs.google.com/spreadsheets/d/1kyd3hz5z3x8UtmVyFA8exWsOg9nELGcxkvzrge7Eyns/edit?gid=0#gid=0"
-                    acceptedFileTypes=".xlsx, .xls"
-                />
-                <ImportDataModal
-                    isOpen={isImportModalEditOpen}
-                    onClose={() => setIsImportModalEditOpen(false)}
-                    onImport={importUnitData}
-                    isImporting={isImporting}
-                    title="Редактировать существующие товары"
-                    excelTemplateUrl="/unit_example.xlsx"
-                    googleTemplateUrl="https://docs.google.com/spreadsheets/d/1gNRjtfpguA7FEKv3W8qtPHIdgPgddqku9J1W3ExgtGI/edit?usp=sharing"
-                    acceptedFileTypes=".xlsx, .xls"
-                />
-                <ConfirmDeleteModal
-                    isOpen={isDeleteModalOpen}
-                    onClose={() => setIsDeleteModalOpen(false)}
-                    onConfirm={handleDeleteConfirmed}
-                    isLoading={isDeleting}
-                    count={selectedItems.length}
-                />
-                <Modal
-                    isOpen={isAddModalOpen}
-                    onClose={() => setIsAddModalOpen(false)}
-                    title="Добавить товар"
-                >
-                    <div className="flex flex-col gap-4 max-h-[70vh] overflow-y-auto p-1">
-                        {Object.keys(addForm).map((field) => (
-                            <Input
-                                key={field}
-                                label={
-                                    russianColumnsNames[field] ?
-                                        `${russianColumnsNames[field]}${['sebesRub', 'taxType', 'tax', 'vatPerc'].includes(field) ? '*' : ''}` :
-                                        `${field}${['sebesRub', 'taxType', 'tax', 'vatPerc'].includes(field) ? '*' : ''}`
-                                }
-                                value={addForm[field]}
-                                onChange={e => handleAddFormChange(field, e.target.value)}
-                                required={['sebesRub', 'taxType', 'tax', 'vatPerc'].includes(field)}
-                            />
-                        ))}
-                        <Button onClick={handleAddSubmit} disabled={isAdding}>
-                            {isAdding ? <Spinner size="8" color="white"/> : 'Добавить'}
-                        </Button>
-                    </div>
-                </Modal>
-                <div className="mt-4">
-                    {isTableLoading ? (
-                        <div className="flex justify-center items-center min-h-[200px]">
-                            <Spinner size="8" color="blue-500"/>
-                        </div>
-                    ) : hasNetworkError ? (
-                        <div className="flex flex-col justify-center items-center min-h-[200px] gap-4">
-                            <p className="text-gray-600">Ошибка подключения к серверу</p>
-                            <Button
-                                onClick={() => {
-                                    setHasNetworkError(false);
-                                    fetchTableData();
-                                }}
-                                variant="outline"
-                            >
-                                Повторить
-                            </Button>
-                        </div>
-                    ) : hasRateLimitError ? (
-                        <div className="flex flex-col justify-center items-center min-h-[200px] gap-4">
-                            <p className="text-gray-600">Слишком много запросов. Повторите через 15 минут...</p>
-                            <Spinner size="8" color="blue-500"/>
-                        </div>
-                    ) : tableData.length > 0 ? (
-                        <ReusableTable
-                            data={tableData}
-                            columns={columns}
-                            currentPage={currentPage}
-                            setCurrentPage={setCurrentPage}
-                            onCellEdit={handleCellEdit}
-                            isFilterPopupOpen={isFilterPopupOpen}
-                            setIsFilterPopupOpen={setIsFilterPopupOpen}
-                            editMode={editMode}
-                            selectedItems={selectedItems}
-                            setSelectedItems={setSelectedItems}
-                            editableColumns={editableColumns}
-                            allowedFieldsForEdit={allowedFieldsForEdit}
-                        />
-                    ) : (
-                        <div className="flex flex-col items-center justify-center min-h-[200px] text-gray-400 text-sm">
-                            Нет данных
-                        </div>
-                    )}
+        <LayoutTablePage>
+            <div>
+                <div className="flex items-center gap-1">
+                    <h1 className="text-2xl mx-4 font-semibold">UNIT</h1>
+                    {workspaceError && <span className="text-red-500">{workspaceError}</span>}
                 </div>
             </div>
-        </>
+            <div className="m-4 flex gap-4 justify-start">
+                <Select
+                    variant="outline"
+                    value={selectedCabinetSid}
+                    onChange={(val: string) => {
+                        setSelectedCabinetSid(val);
+                    }}
+                    options={workspace?.wbCabinet?.map(cab => cab.sid) || []}
+                    renderOption={(sid: string) => {
+                        const cab = workspace?.wbCabinet?.find(c => c.sid === sid);
+                        return cab ? cab.name : sid;
+                    }}
+                    placeholder="Выберите кабинет"
+                />
+                <Button
+                    variant="outline"
+                    onClick={() => {
+                        if (!selectedCabinetSid) {
+                            showToast('Выберите кабинет', 'error');
+                            return;
+                        }
+                        setIsImportModalOpen(true);
+                    }}>
+                    <Download size={16}/>
+                    Добавить новые товары
+                </Button>
+
+                <Button
+                    variant="outline"
+                    onClick={() => {
+                        if (!selectedCabinetSid) {
+                            showToast('Выберите кабинет', 'error');
+                            return;
+                        }
+                        setIsImportModalEditOpen(true);
+                    }}>
+                    <Download size={16}/>
+                    Редактировать существующие товары
+                </Button>
+                {/*<Button*/}
+                {/*    variant={editMode ? 'primary' : 'outline'}*/}
+                {/*    onClick={handleEditMode}*/}
+                {/*>*/}
+                {/*    <Edit2 size={16}/>*/}
+                {/*    <span className="ml-2">*/}
+                {/*            {editMode ? 'Выйти из режима редактирования' : 'Режим редактирования'}*/}
+                {/*    </span>*/}
+                {/*</Button>*/}
+                {/*{editMode ?*/}
+                {/*    <>*/}
+                {/*        <Button*/}
+                {/*            variant="outline"*/}
+                {/*            onClick={() => setIsAddModalOpen(true)}*/}
+                {/*            className="flex items-center gap-2"*/}
+                {/*        >*/}
+                {/*            <Plus/> Добавить товар*/}
+                {/*        </Button>*/}
+                {/*        <Button*/}
+                {/*            variant="ghost-danger"*/}
+                {/*            onClick={() => setIsDeleteModalOpen(true)}*/}
+                {/*            disabled={selectedItems.length === 0}*/}
+                {/*            className="cursor-pointer max-w-36 flex items-center gap-2"*/}
+                {/*        >*/}
+                {/*            <Trash2 size={16}/>*/}
+                {/*            Удалить {selectedItems.length}*/}
+                {/*        </Button>*/}
+                {/*    </>*/}
+                {/*    :*/}
+                {/*    <>*/}
+                {/*    </>*/}
+                {/*}*/}
+
+            </div>
+            <ImportDataModal
+                isOpen={isImportModalOpen}
+                onClose={() => setIsImportModalOpen(false)}
+                onImport={importUnitData}
+                isImporting={isImporting}
+                title="Добавить новые товары"
+                excelTemplateUrl="/unit_add_new_items_example.xlsx"
+                googleTemplateUrl="https://docs.google.com/spreadsheets/d/1kyd3hz5z3x8UtmVyFA8exWsOg9nELGcxkvzrge7Eyns/edit?gid=0#gid=0"
+                acceptedFileTypes=".xlsx, .xls"
+            />
+            <ImportDataModal
+                isOpen={isImportModalEditOpen}
+                onClose={() => setIsImportModalEditOpen(false)}
+                onImport={importUnitData}
+                isImporting={isImporting}
+                title="Редактировать существующие товары"
+                excelTemplateUrl="/unit_example.xlsx"
+                googleTemplateUrl="https://docs.google.com/spreadsheets/d/1gNRjtfpguA7FEKv3W8qtPHIdgPgddqku9J1W3ExgtGI/edit?usp=sharing"
+                acceptedFileTypes=".xlsx, .xls"
+            />
+            <ConfirmDeleteModal
+                isOpen={isDeleteModalOpen}
+                onClose={() => setIsDeleteModalOpen(false)}
+                onConfirm={handleDeleteConfirmed}
+                isLoading={isDeleting}
+                count={selectedItems.length}
+            />
+            <Modal
+                isOpen={isAddModalOpen}
+                onClose={() => setIsAddModalOpen(false)}
+                title="Добавить товар"
+            >
+                <div className="flex flex-col gap-4 max-h-[70vh] overflow-y-auto p-1">
+                    {Object.keys(addForm).map((field) => (
+                        <Input
+                            key={field}
+                            label={
+                                russianColumnsNames[field] ?
+                                    `${russianColumnsNames[field]}${['sebesRub', 'taxType', 'tax', 'vatPerc'].includes(field) ? '*' : ''}` :
+                                    `${field}${['sebesRub', 'taxType', 'tax', 'vatPerc'].includes(field) ? '*' : ''}`
+                            }
+                            value={addForm[field]}
+                            onChange={e => handleAddFormChange(field, e.target.value)}
+                            required={['sebesRub', 'taxType', 'tax', 'vatPerc'].includes(field)}
+                        />
+                    ))}
+                    <Button onClick={handleAddSubmit} disabled={isAdding}>
+                        {isAdding ? <Spinner size="8" color="white"/> : 'Добавить'}
+                    </Button>
+                </div>
+            </Modal>
+            <div className="mt-4">
+                {isTableLoading ? (
+                    <div className="flex justify-center items-center min-h-[200px]">
+                        <Spinner size="8" color="blue-500"/>
+                    </div>
+                ) : hasNetworkError ? (
+                    <div className="flex flex-col justify-center items-center min-h-[200px] gap-4">
+                        <p className="text-gray-600">Ошибка подключения к серверу</p>
+                        <Button
+                            onClick={() => {
+                                setHasNetworkError(false);
+                                fetchTableData();
+                            }}
+                            variant="outline"
+                        >
+                            Повторить
+                        </Button>
+                    </div>
+                ) : hasRateLimitError ? (
+                    <div className="flex flex-col justify-center items-center min-h-[200px] gap-4">
+                        <p className="text-gray-600">Слишком много запросов. Повторите через 15 минут...</p>
+                        <Spinner size="8" color="blue-500"/>
+                    </div>
+                ) : tableData.length > 0 ? (
+                    <ReusableTable
+                        data={tableData}
+                        columns={columns}
+                        currentPage={currentPage}
+                        setCurrentPage={setCurrentPage}
+                        onCellEdit={handleCellEdit}
+                        editMode={editMode}
+                        selectedItems={selectedItems}
+                        setSelectedItems={setSelectedItems}
+                        editableColumns={editableColumns}
+                        allowedFieldsForEdit={allowedFieldsForEdit}
+                    />
+                ) : (
+                    <div className="flex flex-col items-center justify-center min-h-[200px] text-gray-400 text-sm">
+                        Нет данных
+                    </div>
+                )}
+            </div>
+        </LayoutTablePage>
     );
 }

@@ -16,8 +16,6 @@ export interface ReusableTableProps {
     }[];
     onCellEdit?: (rowIndex: number, column: string, value: number | string) => void;
     onCellDateChange?: (rowIdx: number, col: string, value: string) => void;
-    isFilterPopupOpen?: boolean;
-    setIsFilterPopupOpen?: (open: boolean) => void;
     editMode?: boolean;
     selectedItems?: Row[];
     setSelectedItems?: (items: Row[]) => void;

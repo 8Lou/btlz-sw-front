@@ -5,7 +5,6 @@ import Button from "@/shared/ui/button/Button";
 import {Select} from "@/shared/ui/select/Select";
 import {useToast} from "@/hooks/ToastContext";
 import {Edit2, Trash2, Download, Plus} from "lucide-react";
-import Sidebar from "@/components/Sidebar";
 import type { Row } from "@/components/table/types/types";
 import {useWorkspace} from "@/contexts/WorkspaceContext";
 import {ImportDataModal} from "@/components/ImportDataModal";
@@ -18,6 +17,7 @@ import { deleteExternalCost } from '@/api/api';
 import { addExternalCost } from '@/api/api';
 import Modal from '@/shared/ui/modal/Modal';
 import Input from '@/shared/ui/input/Input';
+import LayoutTablePage from "@/shared/ui/layouts/LayoutTablePage";
 
 export default function ExternalCostsTable() {
     const [data, setData] = useState<Row[]>([]);
@@ -208,193 +208,190 @@ export default function ExternalCostsTable() {
     }
 
     return (
-        <>
-            <Sidebar/>
-            <div className="p-4 ml-11 mt-24">
-                <div className="flex items-center gap-1">
-                    <h1 className="text-2xl mx-4 font-semibold">Внешние расходы</h1>
-                    {workspaceError && <span className="text-red-500">{workspaceError}</span>}
+        <LayoutTablePage>
+            <div className="flex items-center gap-1">
+                <h1 className="text-2xl mx-4 font-semibold">Внешние расходы</h1>
+                {workspaceError && <span className="text-red-500">{workspaceError}</span>}
+            </div>
+            <div className="m-4 flex gap-4 justify-start items-center">
+                <div>
+                    <Select
+                        variant="outline"
+                        value={selectedCabinetSid}
+                        onChange={val => {
+                            setSelectedCabinetSid(val);
+                        }}
+                        options={workspace?.wbCabinet?.map(cab => cab.sid) || []}
+                        renderOption={sid => {
+                            const cab = workspace?.wbCabinet?.find(c => c.sid === sid);
+                            return cab ? cab.name : sid;
+                        }}
+                        placeholder="Выберите кабинет"
+                    />
                 </div>
-                <div className="m-4 flex gap-4 justify-start items-center">
-                    <div>
-                        <Select
-                            variant="outline"
-                            value={selectedCabinetSid}
-                            onChange={val => {
-                                setSelectedCabinetSid(val);
-                            }}
-                            options={workspace?.wbCabinet?.map(cab => cab.sid) || []}
-                            renderOption={sid => {
-                                const cab = workspace?.wbCabinet?.find(c => c.sid === sid);
-                                return cab ? cab.name : sid;
-                            }}
-                            placeholder="Выберите кабинет"
-                        />
-                    </div>
-                    <Button
-                        variant={editMode ? 'primary' : 'outline'}
-                        onClick={handleEditMode}
-                        className="flex items-center gap-2"
-                    >
-                        <Edit2 size={16}/>
-                        <span className="ml-2">
+                <Button
+                    variant={editMode ? 'primary' : 'outline'}
+                    onClick={handleEditMode}
+                    className="flex items-center gap-2"
+                >
+                    <Edit2 size={16}/>
+                    <span className="ml-2">
                         {editMode ? 'Выйти из режима редактирования' : 'Режим редактирования'}
                     </span>
-                    </Button>
-                    {editMode ? (
-                        <>
-                            <Button
-                                variant="outline"
-                                onClick={() => setIsAddModalOpen(true)}
-                                className="flex items-center gap-2"
-                            >
-                                <Plus/> Добавить расход
-                            </Button>
-                            <Button
-                                variant="ghost-danger"
-                                onClick={handleDelete}
-                                disabled={selectedItems.length === 0}
-                                className="cursor-pointer max-w-36 flex items-center gap-2"
-                            >
-                                <Trash2 size={16}/>
-                                Удалить {selectedItems.length}
-                            </Button>
-                        </>
-                    ) : (
-                        <>
-                            <Button
-                                variant="outline"
-                                onClick={() => {
-                                    if (!selectedCabinetSid) {
-                                        showToast('Выберите кабинет', 'error');
-                                        return;
-                                    }
-                                    setIsImportModalOpen(true);
-                                }}>
-                                <Download size={16}/>
-                                Импорт данных
-                            </Button>
-                        </>
-                    )}
-                </div>
-                <ImportDataModal
-                    isOpen={isImportModalOpen}
-                    onClose={() => setIsImportModalOpen(false)}
-                    onImport={handleImportExternalCostsData}
-                    isImporting={isImporting}
-                    title="Импорт данных"
-                    excelTemplateUrl="/external_costs_example.xlsx"
-                    googleTemplateUrl="https://docs.google.com/spreadsheets/d/1fToVtTM2eMCMh_tY-DJLrX-_GoQj9V0WtR_M_S8ID9c/edit?gid=0#gid=0"
-                    acceptedFileTypes=".xlsx, .xls"
-                />
-                <Modal
-                    isOpen={isAddModalOpen}
-                    onClose={() => setIsAddModalOpen(false)}
-                    title="Добавить внешний расход"
-                >
-                    <div style={{ minWidth: 'fit-content' }}>
-                        <div className="flex flex-row gap-4 p-4 items-end overflow-x-auto min-w-fit">
-                            <Input
-                                label="SKU"
-                                value={addForm.nmId}
-                                onChange={e => handleAddFormChange('nmId', e.target.value)}
-                                required
-                                className="w-40"
-                            />
-                            <Input
-                                label="Источник"
-                                value={addForm.source}
-                                onChange={e => handleAddFormChange('source', e.target.value)}
-                                required
-                                className="w-40"
-                            />
-                            <Input
-                                label="Дата поста/рилс"
-                                type="date"
-                                value={addForm.dateIntegration}
-                                onChange={e => handleAddFormChange('dateIntegration', e.target.value)}
-                                required
-                                className="w-40"
-                            />
-                            <Input
-                                label="Дата окончания"
-                                type="date"
-                                value={addForm.dateEnd}
-                                onChange={e => handleAddFormChange('dateEnd', e.target.value)}
-                                required
-                                className="w-40"
-                            />
-                            <Input
-                                label="Затраты"
-                                type="number"
-                                value={addForm.costs}
-                                onChange={e => handleAddFormChange('costs', e.target.value)}
-                                required
-                                className="w-40"
-                            />
-                            <Input
-                                label="Комментарий"
-                                value={addForm.comment}
-                                onChange={e => handleAddFormChange('comment', e.target.value)}
-                                className="w-60"
-                            />
-                            <Button
-                                onClick={handleAddSubmit}
-                                disabled={isAdding}
-                                className="h-10"
-                            >
-                                {isAdding ? <Spinner size="8" color="white"/> : 'Добавить'}
-                            </Button>
-                        </div>
-                    </div>
-                </Modal>
-                <ConfirmDeleteModal
-                    isOpen={isDeleteModalOpen}
-                    onClose={() => setIsDeleteModalOpen(false)}
-                    onConfirm={handleDeleteConfirmed}
-                    isLoading={isDeleting}
-                    count={selectedItems.length}
-                />
-                <div className="mt-4">
-                    {isTableLoading ? (
-                        <div className="flex justify-center items-center min-h-[200px]">
-                            <Spinner size="8" color="blue-500"/>
-                        </div>
-                    ) : hasNetworkError ? (
-                        <div className="flex flex-col justify-center items-center min-h-[200px] gap-4">
-                            <p className="text-gray-600">Ошибка подключения к серверу</p>
-                            <Button
-                                onClick={() => {
-                                    setHasNetworkError(false);
-                                    fetchTableData();
-                                }}
-                                variant="outline"
-                            >
-                                Повторить
-                            </Button>
-                        </div>
-                    ) : hasRateLimitError ? (
-                        <div className="flex flex-col justify-center items-center min-h-[200px] gap-4">
-                            <p className="text-gray-600">Слишком много запросов. Повторите через 15 минут...</p>
-                            <Spinner size="8" color="blue-500"/>
-                        </div>
-                    ) : data.length > 0 ? (
-                        <ReusableTable
-                            data={data}
-                            columns={columns}
-                            currentPage={currentPage}
-                            setCurrentPage={setCurrentPage}
-                            editMode={editMode}
-                            selectedItems={selectedItems}
-                            setSelectedItems={setSelectedItems}
-                        />
-                    ) : (
-                        <div className="flex flex-col items-center justify-center min-h-[200px] text-gray-400 text-sm">
-                            Нет данных
-                        </div>
-                    )}
-                </div>
+                </Button>
+                {editMode ? (
+                    <>
+                        <Button
+                            variant="outline"
+                            onClick={() => setIsAddModalOpen(true)}
+                            className="flex items-center gap-2"
+                        >
+                            <Plus/> Добавить расход
+                        </Button>
+                        <Button
+                            variant="ghost-danger"
+                            onClick={handleDelete}
+                            disabled={selectedItems.length === 0}
+                            className="cursor-pointer max-w-36 flex items-center gap-2"
+                        >
+                            <Trash2 size={16}/>
+                            Удалить {selectedItems.length}
+                        </Button>
+                    </>
+                ) : (
+                    <>
+                        <Button
+                            variant="outline"
+                            onClick={() => {
+                                if (!selectedCabinetSid) {
+                                    showToast('Выберите кабинет', 'error');
+                                    return;
+                                }
+                                setIsImportModalOpen(true);
+                            }}>
+                            <Download size={16}/>
+                            Импорт данных
+                        </Button>
+                    </>
+                )}
             </div>
-        </>
+            <ImportDataModal
+                isOpen={isImportModalOpen}
+                onClose={() => setIsImportModalOpen(false)}
+                onImport={handleImportExternalCostsData}
+                isImporting={isImporting}
+                title="Импорт данных"
+                excelTemplateUrl="/external_costs_example.xlsx"
+                googleTemplateUrl="https://docs.google.com/spreadsheets/d/1fToVtTM2eMCMh_tY-DJLrX-_GoQj9V0WtR_M_S8ID9c/edit?gid=0#gid=0"
+                acceptedFileTypes=".xlsx, .xls"
+            />
+            <Modal
+                isOpen={isAddModalOpen}
+                onClose={() => setIsAddModalOpen(false)}
+                title="Добавить внешний расход"
+            >
+                <div style={{ minWidth: 'fit-content' }}>
+                    <div className="flex flex-row gap-4 p-4 items-end overflow-x-auto min-w-fit">
+                        <Input
+                            label="SKU"
+                            value={addForm.nmId}
+                            onChange={e => handleAddFormChange('nmId', e.target.value)}
+                            required
+                            className="w-40"
+                        />
+                        <Input
+                            label="Источник"
+                            value={addForm.source}
+                            onChange={e => handleAddFormChange('source', e.target.value)}
+                            required
+                            className="w-40"
+                        />
+                        <Input
+                            label="Дата поста/рилс"
+                            type="date"
+                            value={addForm.dateIntegration}
+                            onChange={e => handleAddFormChange('dateIntegration', e.target.value)}
+                            required
+                            className="w-40"
+                        />
+                        <Input
+                            label="Дата окончания"
+                            type="date"
+                            value={addForm.dateEnd}
+                            onChange={e => handleAddFormChange('dateEnd', e.target.value)}
+                            required
+                            className="w-40"
+                        />
+                        <Input
+                            label="Затраты"
+                            type="number"
+                            value={addForm.costs}
+                            onChange={e => handleAddFormChange('costs', e.target.value)}
+                            required
+                            className="w-40"
+                        />
+                        <Input
+                            label="Комментарий"
+                            value={addForm.comment}
+                            onChange={e => handleAddFormChange('comment', e.target.value)}
+                            className="w-60"
+                        />
+                        <Button
+                            onClick={handleAddSubmit}
+                            disabled={isAdding}
+                            className="h-10"
+                        >
+                            {isAdding ? <Spinner size="8" color="white"/> : 'Добавить'}
+                        </Button>
+                    </div>
+                </div>
+            </Modal>
+            <ConfirmDeleteModal
+                isOpen={isDeleteModalOpen}
+                onClose={() => setIsDeleteModalOpen(false)}
+                onConfirm={handleDeleteConfirmed}
+                isLoading={isDeleting}
+                count={selectedItems.length}
+            />
+            <div className="mt-4">
+                {isTableLoading ? (
+                    <div className="flex justify-center items-center min-h-[200px]">
+                        <Spinner size="8" color="blue-500"/>
+                    </div>
+                ) : hasNetworkError ? (
+                    <div className="flex flex-col justify-center items-center min-h-[200px] gap-4">
+                        <p className="text-gray-600">Ошибка подключения к серверу</p>
+                        <Button
+                            onClick={() => {
+                                setHasNetworkError(false);
+                                fetchTableData();
+                            }}
+                            variant="outline"
+                        >
+                            Повторить
+                        </Button>
+                    </div>
+                ) : hasRateLimitError ? (
+                    <div className="flex flex-col justify-center items-center min-h-[200px] gap-4">
+                        <p className="text-gray-600">Слишком много запросов. Повторите через 15 минут...</p>
+                        <Spinner size="8" color="blue-500"/>
+                    </div>
+                ) : data.length > 0 ? (
+                    <ReusableTable
+                        data={data}
+                        columns={columns}
+                        currentPage={currentPage}
+                        setCurrentPage={setCurrentPage}
+                        editMode={editMode}
+                        selectedItems={selectedItems}
+                        setSelectedItems={setSelectedItems}
+                    />
+                ) : (
+                    <div className="flex flex-col items-center justify-center min-h-[200px] text-gray-400 text-sm">
+                        Нет данных
+                    </div>
+                )}
+            </div>
+        </LayoutTablePage>
     );
 }

@@ -1,18 +1,20 @@
 'use client';
 
-import {useState} from 'react';
+import React, { forwardRef } from "react";
 import Link from 'next/link';
-import {ChevronLeft, ChevronRight, FunnelPlus, ScanBarcode, Settings, TrendingUp, BanknoteArrowUp} from 'lucide-react';
+import {FunnelPlus, ScanBarcode, Settings, TrendingUp, BanknoteArrowUp} from 'lucide-react';
 import {motion, AnimatePresence} from 'framer-motion';
 import {routes} from "@/routes/routes";
 import {useParams} from "next/navigation";
 
-export default function Sidebar() {
+interface SidebarProps {
+    setOpenSidebar: (open: boolean) => void;
+}
+
+const Sidebar = forwardRef(function Sidebar(props: SidebarProps, ref: React.Ref<HTMLDivElement>) {
     const params = useParams();
     const id = params?.id as string;
 
-    const [expanded, setExpanded] = useState(false);
-    
     if (!id) {
         return null;
     }
@@ -26,20 +28,14 @@ export default function Sidebar() {
 
     return (
         <motion.aside
-            animate={{width: expanded ? 200 : 60}}
-            transition={{duration: 0.25}}
-            className="fixed z-50 h-screen bg-white shadow-lg top-0 left-0 overflow-hidden flex flex-col"
+            initial={{ width: 0, opacity: 0, x: -40 }}
+            animate={{ width: 200, opacity: 1, x: 0 }}
+            exit={{ width: 0, opacity: 0, x: -40 }}
+            transition={{ duration: 0.25 }}
+            className="fixed z-20 h-screen bg-white shadow-lg top-0 left-0 overflow-hidden flex flex-col"
+            ref={ref}
         >
-            <div className="flex justify-end p-3">
-                <button
-                    onClick={() => setExpanded(!expanded)}
-                    className="cursor-pointer p-2 rounded-md text-gray-500 hover:text-blue-500 hover:bg-gray-100 transition"
-                    aria-label="Toggle Sidebar"
-                >
-                    {expanded ? <ChevronLeft size={20}/> : <ChevronRight size={20}/>}
-                </button>
-            </div>
-            <nav className="flex flex-col mt-4 space-y-1 flex-grow">
+            <nav className="flex flex-col mt-28 space-y-1 flex-grow">
                 {items.map(({href, label, icon: Icon}) => (
                     <Link
                         key={href}
@@ -50,17 +46,16 @@ export default function Sidebar() {
                             <Icon size={20}/>
                         </div>
                         <AnimatePresence initial={false}>
-                            {expanded && (
-                                <motion.span
-                                    initial={{opacity: 0, width: 0}}
-                                    animate={{opacity: 1, width: 'auto'}}
-                                    exit={{opacity: 0, width: 0}}
-                                    transition={{duration: 0.2}}
-                                    className="ml-3 text-sm overflow-hidden whitespace-nowrap"
-                                >
-                                    {label}
-                                </motion.span>
-                            )}
+                            <motion.span
+                                initial={{opacity: 0, width: 0}}
+                                animate={{opacity: 1, width: 'auto'}}
+                                exit={{opacity: 0, width: 0}}
+                                transition={{duration: 0.2}}
+                                className="ml-3 text-sm overflow-hidden whitespace-nowrap"
+                                onClick={() => props.setOpenSidebar(false)}
+                            >
+                                {label}
+                            </motion.span>
                         </AnimatePresence>
                     </Link>
                 ))}
@@ -75,20 +70,21 @@ export default function Sidebar() {
                         <Settings size={20}/>
                     </div>
                     <AnimatePresence initial={false}>
-                        {expanded && (
-                            <motion.span
-                                initial={{opacity: 0, width: 0}}
-                                animate={{opacity: 1, width: 'auto'}}
-                                exit={{opacity: 0, width: 0}}
-                                transition={{duration: 0.2}}
-                                className="ml-3 text-sm overflow-hidden whitespace-nowrap"
-                            >
-                                Настройки
-                            </motion.span>
-                        )}
+                        <motion.span
+                            initial={{opacity: 0, width: 0}}
+                            animate={{opacity: 1, width: 'auto'}}
+                            exit={{opacity: 0, width: 0}}
+                            transition={{duration: 0.2}}
+                            className="ml-3 text-sm overflow-hidden whitespace-nowrap"
+                            onClick={() => props.setOpenSidebar(false)}
+                        >
+                            Настройки
+                        </motion.span>
                     </AnimatePresence>
                 </Link>
             </nav>
         </motion.aside>
     );
-}
+});
+
+export default Sidebar;

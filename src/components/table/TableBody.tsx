@@ -46,7 +46,7 @@ export function TableBody({
           onDoubleClick={(e) => handleRowNumberClick(rowIdx, e)}
         >
           {editMode && (
-            <td className="px-3 py-2 bg-gray-50 flex items-center gap-3">
+            <td className="w-[20px] px-3 py-2 bg-gray-50 flex items-center gap-3">
               <input
                   className="cursor-pointer"
                 type="checkbox"
@@ -64,7 +64,7 @@ export function TableBody({
             </td>
           )}
           <td
-            className={`px-3 py-2 whitespace-nowrap bg-gray-50 cursor-pointer select-none ${isSelected(rowIdx, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''}`}
+            className={`w-[20px] px-3 py-2 whitespace-nowrap bg-gray-50 cursor-pointer select-none ${isSelected(rowIdx, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''}`}
             onMouseDown={(e) => handleRowNumberMouseDown(rowIdx, e)}
             onMouseEnter={() => handleRowNumberMouseEnter(rowIdx)}
             onClick={(e) => handleRowNumberClick(rowIdx, e)}
@@ -99,7 +99,7 @@ export function TableBody({
                     handleCellClick(rowIdx, colIdx, e);
                   }
                 }}
-                className={`select-none px-3 py-2 whitespace-nowrap ${
+                className={`max-w-[100px] select-none px-3 py-2 whitespace-nowrap text-xs text-center ${
                 isSelected(rowIdx, colIdx)
                   ? 'ring-blue-500 bg-blue-100 text-blue-700'
                     : getColumnBackgroundColor(col)
@@ -136,9 +136,9 @@ export function TableBody({
                   // остальной рендер ячейки
                   isDateField && row[col] ? format(new Date(row[col] as string), 'dd.MM.yyyy') :
                   editMode &&
-              editingCell?.row === rowIdx &&
-              editingCell?.col === colIdx &&
-              !isSelectColumn(col) ? (
+                  editingCell?.row === rowIdx &&
+                  editingCell?.col === colIdx &&
+                  !isSelectColumn(col) ? (
                 <div className="min-w-[100px] relative group">
                   <span className="relative inline-block">
                     {editValue || '-'}
