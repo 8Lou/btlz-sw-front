@@ -1,8 +1,12 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { getWorkspaceByID } from '@/api/api';
-import { useParams } from 'next/navigation';
+import {getWorkspaceByID, logout} from '@/api/api';
+import {useParams, useRouter} from 'next/navigation';
+import {useToast} from "@/hooks/ToastContext";
+import {ResponseMessage} from "@/types/types";
+import {routes} from "@/routes/routes";
+import {useAuth} from "@/contexts/AuthContext";
 
 interface WbCabinet {
   sid: string;
@@ -30,6 +34,11 @@ interface WorkspaceResponse {
   data: Workspace;
 }
 
+interface ApiError {
+  statusCode?: number;
+  message?: string;
+}
+
 interface WorkspaceContextType {
   workspace: Workspace | null;
   loading: boolean;
@@ -41,6 +50,9 @@ const WorkspaceContext = createContext<WorkspaceContextType | undefined>(undefin
 
 export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
   const params = useParams();
+  const {showToast} = useToast();
+  const {setLogout} = useAuth();
+  const router = useRouter();
   const id = params?.id as string;
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [loading, setLoading] = useState(false);
@@ -58,6 +70,16 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
         setError(e.message);
       } else {
         setError('Ошибка загрузки пространства');
+      }
+      if ((e as ApiError)?.statusCode === 401 || (e as ApiError)?.message?.includes('Unauthorized')) {
+        showToast('Сессия закончена, произвожу выход...', 'info');
+        logout<ResponseMessage>()
+            .then((response) => {
+              setLogout()
+              showToast(response?.message, 'info');
+              router.push(routes.LOGIN);
+            })
+            .catch((error) => console.error(error))
       }
     } finally {
       setLoading(false);

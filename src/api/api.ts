@@ -1,3 +1,5 @@
+import {UnitMode} from "@/types/types";
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function login<T>(email: string, password: string): Promise<T> {
@@ -328,10 +330,11 @@ export async function importUnitData(
   sid: string,
   date: string,
   headers: string[],
-  rows: Record<string, string | number | null>[]
+  rows: Record<string, string | number | null>[],
+  mode: UnitMode.ADD | UnitMode.EDIT
 ) {
   const res = await fetch(
-    `${API_URL}/wb-unit-input/bulk?workspaceId=${workspaceId}&sid=${sid}&date=${date}`,
+    `${API_URL}/wb-unit-input/bulk?workspaceId=${workspaceId}&sid=${sid}&date=${date}&mode=${mode}`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

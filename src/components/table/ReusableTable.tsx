@@ -345,12 +345,12 @@ export function ReusableTable({
     const isPartiallySelected = currentData.some(row => selectedItems.includes(row)) && !isAllSelected;
 
     const getColumnBackgroundColor = (column: string): string => {
-        if (!editMode) return '';
+        // if (!editMode) return '';
 
         if (allowedFieldsForEdit.includes(column)) {
             return 'bg-white';
         }
-        return 'bg-gray-200';
+        return 'bg-gray-100';
     };
 
     const getColumnColor = (column: string): string => {
@@ -496,7 +496,6 @@ export function ReusableTable({
                         sortConfig={sortConfig}
                         selectedColumns={selectedColumns}
                         isSelected={isSelected}
-                        getColumnBackgroundColor={getColumnBackgroundColor}
                         getColumnColor={getColumnColor}
                         hoveredCol={hoveredCol}
                         setHoveredCol={setHoveredCol}

@@ -34,7 +34,6 @@ export interface TableHeaderProps {
     sortConfig: { key: string; direction: "asc" | "desc" | null };
     selectedColumns: Set<string>;
     isSelected: (rowIdx: number, colIdx: number) => boolean;
-    getColumnBackgroundColor: (col: string) => string;
     getColumnColor: (col: string) => string;
     hoveredCol: number | null;
     setHoveredCol: (idx: number | null) => void;

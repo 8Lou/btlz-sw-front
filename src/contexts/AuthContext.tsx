@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import {User} from "@/types/auth";
+import {User} from "@/types/types";
 
 interface AuthContextType {
     isAuth: boolean;

@@ -29,6 +29,7 @@ import ConfirmDeleteModal from '@/shared/ui/modal/ConfirmDeleteModal';
 import {allowedFieldsForEdit} from "@/components/table/configs/allowedFieldsForEdit";
 import {editableColumns} from "@/components/table/configs/editableColumns";
 import LayoutTablePage from "@/shared/ui/layouts/LayoutTablePage";
+import {UnitMode} from "@/types/types";
 
 export default function UnitTable() {
     const params = useParams();
@@ -93,7 +94,7 @@ export default function UnitTable() {
         deliveryMpWithBuyoutRub: ''
     });
     const [isAdding, setIsAdding] = useState(false);
-    
+
     const fetchTableData = React.useCallback(async () => {
         if (!id || isNaN(id) || hasNetworkError || hasRateLimitError) return;
 
@@ -153,7 +154,7 @@ export default function UnitTable() {
         }
     }, [id, fetchTableData]);
 
-    const importUnitData = async (headers: string[], rows: Row[]) => {
+    const importUnitData = async (headers: string[], rows: Row[], unitInputMode: UnitMode.ADD | UnitMode.EDIT) => {
         if (!selectedCabinetSid || !id || isNaN(id)) {
             showToast('Выберите кабинет', 'error');
             return;
@@ -162,7 +163,7 @@ export default function UnitTable() {
         setIsImporting(true);
         try {
             const normalizedRows = normalizeRows(rows);
-            const response = await apiImportUnitData(id, selectedCabinetSid, date, headers, normalizedRows);
+            const response = await apiImportUnitData(id, selectedCabinetSid, date, headers, normalizedRows, unitInputMode);
             showToast(response.message, 'access');
             setIsImportModalOpen(false);
             fetchTableData();
@@ -467,7 +468,7 @@ export default function UnitTable() {
             <ImportDataModal
                 isOpen={isImportModalOpen}
                 onClose={() => setIsImportModalOpen(false)}
-                onImport={importUnitData}
+                onImport={(headers, rows) => importUnitData(headers, rows, UnitMode.ADD)}
                 isImporting={isImporting}
                 title="Добавить новые товары"
                 excelTemplateUrl="/unit_add_new_items_example.xlsx"
@@ -477,7 +478,7 @@ export default function UnitTable() {
             <ImportDataModal
                 isOpen={isImportModalEditOpen}
                 onClose={() => setIsImportModalEditOpen(false)}
-                onImport={importUnitData}
+                onImport={(headers, rows) => importUnitData(headers, rows, UnitMode.EDIT)}
                 isImporting={isImporting}
                 title="Редактировать существующие товары"
                 excelTemplateUrl="/unit_example.xlsx"

@@ -10,7 +10,7 @@ import {useAuth} from "@/contexts/AuthContext";
 import Spinner from "@/shared/ui/spinner/Spinner";
 import Input from "@/shared/ui/input/Input";
 import Button from "@/shared/ui/button/Button";
-import {LoginResponse} from "@/types/auth";
+import {LoginResponse} from "@/types/types";
 import Link from "next/link";
 
 export default function LoginPage() {

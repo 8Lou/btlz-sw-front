@@ -15,7 +15,6 @@ export function TableHeader({
                                 sortConfig,
                                 selectedColumns,
                                 isSelected,
-                                getColumnBackgroundColor,
                                 getColumnColor,
                                 // hoveredCol,
                                 // setHoveredCol,
@@ -183,7 +182,7 @@ export function TableHeader({
                     onMouseDown={(e) => handleColumnMouseDown(idx, e)}
                     onClick={(e) => handleColumnClick(idx, e)}
                     onDoubleClick={(e) => handleColumnClick(idx, e)}
-                    className={`min-w-[100px] relative p-3 whitespace-nowrap group ${getColumnBackgroundColor(col)} ${
+                    className={`min-w-[100px] relative p-3 whitespace-nowrap group ${
                         selectedColumns.has(col)
                             ? "border-2 border-yellow-500 text-yellow-700"
                             : isSelected(-2, idx)

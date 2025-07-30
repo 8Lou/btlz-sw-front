@@ -8,7 +8,7 @@ import {LogOut, Menu, X, ArrowUp} from 'lucide-react';
 import {useState, useRef, useEffect} from 'react';
 import Button from "@/shared/ui/button/Button";
 import {logout} from "@/api/api";
-import {ResponseMessage} from "@/types/auth";
+import {ResponseMessage} from "@/types/types";
 import {useToast} from "@/hooks/ToastContext";
 import Sidebar from "@/components/Sidebar";
 import { motion, AnimatePresence } from "framer-motion";

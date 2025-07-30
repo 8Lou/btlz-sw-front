@@ -99,7 +99,7 @@ export function TableBody({
                     handleCellClick(rowIdx, colIdx, e);
                   }
                 }}
-                className={`max-w-[100px] select-none px-3 py-2 whitespace-nowrap text-xs text-center ${
+                className={`truncate max-w-[100px] select-none px-3 py-2 whitespace-nowrap text-xs text-center ${
                 isSelected(rowIdx, colIdx)
                   ? 'ring-blue-500 bg-blue-100 text-blue-700'
                     : getColumnBackgroundColor(col)

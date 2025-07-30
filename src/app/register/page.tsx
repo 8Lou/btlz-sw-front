@@ -8,7 +8,7 @@ import Input from "@/shared/ui/input/Input";
 import Button from "@/shared/ui/button/Button";
 import {register} from "@/api/api";
 import {useToast} from "@/hooks/ToastContext";
-import {ResponseMessage} from "@/types/auth";
+import {ResponseMessage} from "@/types/types";
 import Spinner from "@/shared/ui/spinner/Spinner";
 
 export default function RegistrationPage() {
