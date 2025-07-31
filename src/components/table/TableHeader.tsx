@@ -190,7 +190,7 @@ export function TableHeader({
                                 : getColumnColor(col)
                     }`}
                 >
-                    <div className="max-w-[100px] w-full flex items-center break-words whitespace-pre-line text-center">
+                    <div className="w-[100px] m-auto flex justify-center items-center break-words whitespace-pre-line text-center">
                         {/* <div className="relative mb-1">
                             <Info
                                 size={15}
