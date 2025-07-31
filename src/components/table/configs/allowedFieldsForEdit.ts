@@ -1,4 +1,5 @@
 export const allowedFieldsForEdit = [
+    // Поля ручного ввода (белые)
     'workspaceId',
     'date',
     'nmId',
@@ -9,13 +10,10 @@ export const allowedFieldsForEdit = [
     'markirovkaRub',
     'additionalCosts',
     'volume',
-    'deliveryMpWithBuyoutRub',
-    'hranenieRub',
-    'turnover',
     'priemkaBaseL',
-    'buyoutPercent',
-    'discountedPrice',
-    'spp',
-    'percMp',
     'drr',
+    'addPercMp',
+    'targetMarg',
+    'targetMargWithDrr',
+    'targetDrr'
 ];

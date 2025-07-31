@@ -51,6 +51,7 @@ export const columnColors: Record<string, string> = {
     maxOrderPrice: 'bg-purple-100',
     maxDrr: 'bg-purple-100',
     targetMarg: 'bg-yellow-100',
+    priceBeforeSpp: 'bg-yellow-100',
     priceWithSpp: 'bg-yellow-100',
     profit: 'bg-yellow-100',
     unitRoi: 'bg-yellow-100',

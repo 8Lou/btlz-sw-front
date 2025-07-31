@@ -1,4 +1,6 @@
 export const hiddenColumnsByDefault = [
+    // Список технических полей или полей которые не нужно отображать пользователю
+  
     // Unit
     'workspaceId',
     'createdAt',
@@ -17,5 +19,7 @@ export const hiddenColumnsByDefault = [
     'percMpMan',
     'deliveryMpWithBuyoutRubMan',
     'hranenieRubMan',
-    'logisticPlanWithBuyoutPerc'
+    'logisticPlanWithBuyoutPerc',
+    'volume',
+    'perDayStorageFeeCalc'
 ];
