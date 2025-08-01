@@ -3,6 +3,8 @@ import {ChevronDown, ChevronsUpDown, ChevronUp, X} from "lucide-react";
 import {russianColumnsNames} from "@/components/table/configs/russianColumnsNames";
 import {summableColumns} from "@/components/table/configs/summableColumns";
 import {TableHeaderProps} from "@/components/table/types/types";
+import {russianColumnsDescriptions} from "@/components/table/configs/russianColumnsDescriptions";
+import {Tooltip} from "@/shared/ui/tooltip/Tooltip";
 
 export function TableHeader({
                                 // columns,
@@ -16,8 +18,8 @@ export function TableHeader({
                                 selectedColumns,
                                 isSelected,
                                 getColumnColor,
-                                // hoveredCol,
-                                // setHoveredCol,
+                                hoveredCol,
+                                setHoveredCol,
                                 handleColumnClick,
                                 handleColumnMouseDown,
                                 handleColumnMouseEnter,
@@ -191,20 +193,16 @@ export function TableHeader({
                     }`}
                 >
                     <div className="w-[100px] m-auto flex justify-center items-center break-words whitespace-pre-line text-center">
-                        {/* <div className="relative mb-1">
-                            <Info
-                                size={15}
-                                className="cursor-help"
-                                onMouseEnter={() => setHoveredCol(idx)}
-                                onMouseLeave={() => setHoveredCol(null)}
-                            />
-                            {hoveredCol === idx && russianColumnsDescriptions[col] && (
-                                <Tooltip text={russianColumnsDescriptions[col]} />
-                            )}
-                        </div> */}
-                        <span className="break-words w-full">
+                        <div className="relative mb-1">
+                        </div>
+                        <span className="break-words w-full"
+                              onMouseEnter={() => setHoveredCol(idx)}
+                              onMouseLeave={() => setHoveredCol(null)}>
                             {russianColumnsNames[col] || col}
                         </span>
+                        {hoveredCol === idx && russianColumnsDescriptions[col] && (
+                            <Tooltip text={russianColumnsDescriptions[col]} />
+                        )}
                         <span
                             className="text-xs cursor-pointer rounded-xl opacity-0 group-hover:opacity-100 transition-opacity"
                             onClick={(e) => {

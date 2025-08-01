@@ -548,7 +548,7 @@ export function ReusableTable({
             </div>
             <div className="flex justify-end mt-2 mr-6">
                 <div className="bg-gray-100 rounded px-4 py-2 text-sm text-gray-700 shadow inline-block">
-                    Сумма: <span className="font-bold">{getSelectedCellsSum().sum}</span> | 
+                    Сумма: <span className="font-bold">{getSelectedCellsSum().sum.toFixed(2)}</span> | 
                     Среднее: <span className="font-bold">{getSelectedCellsSum().average.toFixed(2)}</span> | 
                     Количество: <span className="font-bold">{getSelectedCellsSum().count}</span>
                 </div>
