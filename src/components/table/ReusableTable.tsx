@@ -1,6 +1,6 @@
 'use client';
 
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useState, useMemo} from 'react';
 import Modal from "@/shared/ui/modal/Modal";
 import Button from "@/shared/ui/button/Button";
 import { TableHeader } from "@/components/table/TableHeader";
@@ -8,7 +8,6 @@ import { TableBody } from "@/components/table/TableBody";
 import {russianColumnsNames} from "@/components/table/configs/russianColumnsNames";
 import {summableColumns} from "@/components/table/configs/summableColumns";
 import {columnColors} from "@/components/table/configs/columnColors";
-import {hiddenColumnsByDefault} from "@/components/table/configs/hiddenColumnsByDefault";
 import {isIsoDate} from "@/consts/isIsoDate";
 import {ReusableTableProps, Row, SortDirection} from "@/components/table/types/types";
 import {getSelectOptions} from "@/components/table/utils/getSelectOptions";
@@ -16,7 +15,8 @@ import {useToast} from "@/hooks/ToastContext";
 import {useTableData} from "@/components/table/hooks/useTableData";
 import {useTableSelection} from "@/components/table/hooks/useTableSelection";
 import {useTableEditing} from "@/components/table/hooks/useTableEditing";
-import {Filter} from "lucide-react";
+import Spinner from "@/shared/ui/spinner/Spinner";
+import { FooterTableControlPanel } from './FooterTableControlPanel';
 
 export function ReusableTable({
                                   data,
@@ -32,6 +32,12 @@ export function ReusableTable({
                                   setSelectedItems = () => {},
                                   editableColumns = [],
                                   allowedFieldsForEdit = [],
+                                  hiddenColumns = new Set(),
+                                  setHiddenColumns = () => {},
+                                  isTableLoading = false,
+                                  hasNetworkError = false,
+                                  hasRateLimitError = false,
+                                  onRetry = () => {},
                               }: ReusableTableProps) {
     const { showToast } = useToast();
     const [tableData, setTableData] = useState<Row[]>(data);
@@ -41,7 +47,6 @@ export function ReusableTable({
         direction: null,
     });
     const [selectedColumns] = useState<Set<string>>(new Set());
-    const [hiddenColumns, setHiddenColumns] = useState<Set<string>>(new Set(hiddenColumnsByDefault));
     const [hiddenRows] = useState<Set<number>>(new Set());
     const [lastAddedRowIdx, setLastAddedRowIdx] = useState<number | null>(null);
     const [openSelect, setOpenSelect] = useState<{ row: number; col: number } | null>(null);
@@ -100,7 +105,7 @@ export function ReusableTable({
     };
 
     const itemsPerPage = 31;
-    const visibleColumns = columns.filter(col => !hiddenColumns.has(col));
+    const visibleColumns = useMemo(() => columns.filter(col => !hiddenColumns.has(col)), [columns, hiddenColumns]);
 
     const {
         sortedData,
@@ -421,10 +426,6 @@ export function ReusableTable({
             onCellEdit(rowIdx, column, value);
         }
     };
-
-    const handleFilterButtonClick = () => {
-        setIsFilterPopupOpen(!isFilterPopupOpen);
-    };
   
     function getSelectedCellsSum() {
         let sum = 0;
@@ -447,138 +448,134 @@ export function ReusableTable({
     }
 
     return (
-        <div className="bg-white">
-            {tableData.length > 0 &&
-                <div
-                    className="cursor-pointer m-4 text-blue-500 absolute top-12 right-4"
-                    onClick={handleFilterButtonClick}>
-                    <Filter size={16}/>
+        <div className="mt-52">
+            {isTableLoading ? (
+                <div className="flex justify-center items-center min-h-[200px]">
+                    <Spinner size="8" color="blue-500"/>
                 </div>
-            }
-            <div className="rounded-lg shadow-3xl ">
-                <Modal
-                    isOpen={isFilterPopupOpen}
-                    onClose={() => setIsFilterPopupOpen(false)}
-                    title="Фильтр колонок"
-                >
-                    <div className="flex flex-col space-y-6 max-h-[60vh] overflow-y-auto pr-2">
-                        {Array.from({length: Math.ceil(columns.length / 10)}).map((_, groupIndex) => (
-                            <div key={groupIndex} className="flex flex-col space-y-2">
-                                {columns.slice(groupIndex * 10, (groupIndex + 1) * 10).map((column) => (
-                                    <label
-                                        key={column}
-                                        className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded"
-                                    >
-                                        <input
-                                            type="checkbox"
-                                            checked={!hiddenColumns.has(column)}
-                                            onChange={() => handleColumnToggle(column)}
-                                            className="rounded text-blue-600 focus:ring-blue-500"
-                                        />
-                                        <span className="text-sm">
-                                            {russianColumnsNames[column] || column}
-                                        </span>
-                                    </label>
+            ) : hasNetworkError ? (
+                <div className="flex flex-col justify-center items-center min-h-[200px] gap-4">
+                    <p className="text-gray-600">Ошибка подключения к серверу</p>
+                    <Button
+                        onClick={onRetry}
+                        variant="outline"
+                    >
+                        Повторить
+                    </Button>
+                </div>
+            ) : hasRateLimitError ? (
+                <div className="flex flex-col justify-center items-center min-h-[200px] gap-4">
+                    <p className="text-gray-600">Слишком много запросов. Повторите через 15 минут...</p>
+                    <Spinner size="8" color="blue-500"/>
+                </div>
+            ) : data.length > 0 ? (
+                <>
+                    <div className="rounded-lg shadow-3xl bg-white mb-52">
+                        <Modal
+                            isOpen={isFilterPopupOpen}
+                            onClose={() => setIsFilterPopupOpen(false)}
+                            title="Фильтр колонок"
+                        >
+                            <div className="flex flex-col space-y-6 max-h-[60vh] overflow-y-auto pr-2">
+                                {Array.from({length: Math.ceil(columns.length / 10)}).map((_, groupIndex) => (
+                                    <div key={groupIndex} className="flex flex-col space-y-2">
+                                        {columns.slice(groupIndex * 10, (groupIndex + 1) * 10).map((column) => (
+                                            <label
+                                                key={column}
+                                                className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded"
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    checked={!hiddenColumns.has(column)}
+                                                    onChange={() => handleColumnToggle(column)}
+                                                    className="rounded text-blue-600 focus:ring-blue-500"
+                                                />
+                                                <span className="text-sm">
+                                                    {russianColumnsNames[column] || column}
+                                                </span>
+                                            </label>
+                                        ))}
+                                    </div>
                                 ))}
                             </div>
-                        ))}
+                        </Modal>
+                        <table className="min-w-[1500px] w-full text-sm text-left shadow select-none">
+                            <TableHeader
+                                columns={columns}
+                                visibleColumns={visibleColumns}
+                                editMode={editMode}
+                                isAllSelected={isAllSelected}
+                                isPartiallySelected={isPartiallySelected}
+                                onSelectAll={handleSelectAll}
+                                onSort={handleSort}
+                                sortConfig={sortConfig}
+                                selectedColumns={selectedColumns}
+                                isSelected={isSelected}
+                                getColumnColor={getColumnColor}
+                                hoveredCol={hoveredCol}
+                                setHoveredCol={setHoveredCol}
+                                handleColumnClick={handleColumnClick}
+                                handleColumnMouseDown={handleColumnMouseDown}
+                                handleColumnMouseEnter={handleColumnMouseEnter}
+                                handleRowNumberClick={handleRowNumberClick}
+                                isDragging={isDragging}
+                                setIsDragging={setIsDragging}
+                                setInitialSelection={setInitialSelection}
+                                setSelectionStart={setSelectionStart}
+                                setSelectionEnd={setSelectionEnd}
+                                toggleColumns={toggleColumns}
+                                hiddenColumns={hiddenColumns}
+                                toggleColumnVisibility={toggleColumnVisibility}
+                                totals={totals}
+                                lastAddedRowIdx={lastAddedRowIdx}
+                                handleCancelAddRow={handleCancelAddRow}
+                            />
+                            <TableBody
+                                currentData={currentData}
+                                startIndex={startIndex}
+                                editMode={editMode}
+                                selectedItems={selectedItems}
+                                handleSelectRow={handleSelectRow}
+                                isSelected={isSelected}
+                                handleRowNumberMouseDown={handleRowNumberMouseDown}
+                                handleRowNumberMouseEnter={handleRowNumberMouseEnter}
+                                handleRowNumberClick={handleRowNumberClick}
+                                isDragging={isDragging}
+                                setIsDragging={setIsDragging}
+                                setSelectionStart={setSelectionStart}
+                                setSelectionEnd={setSelectionEnd}
+                                handleCellClick={handleCellClick}
+                                visibleColumns={visibleColumns}
+                                getColumnBackgroundColor={getColumnBackgroundColor}
+                                editingCell={editingCell}
+                                editValue={editValue}
+                                openSelect={openSelect}
+                                selectValue={selectValue}
+                                handleSelectChange={handleSelectChange}
+                                getSelectOptions={getSelectOptions}
+                                isSelectColumn={isSelectColumn}
+                                isIsoDate={isIsoDate}
+                                handleAddRow={handleAddRow}
+                                handleAddRowAfter={handleAddRowAfter}
+                                onCellDateChange={handleCellDateChange}
+                            />
+                        </table>
                     </div>
-                </Modal>
-                <table className="min-w-[1500px] w-full text-sm text-left shadow select-none">
-                    <TableHeader
-                        columns={columns}
-                        visibleColumns={visibleColumns}
-                        editMode={editMode}
-                        isAllSelected={isAllSelected}
-                        isPartiallySelected={isPartiallySelected}
-                        onSelectAll={handleSelectAll}
-                        onSort={handleSort}
-                        sortConfig={sortConfig}
-                        selectedColumns={selectedColumns}
-                        isSelected={isSelected}
-                        getColumnColor={getColumnColor}
-                        hoveredCol={hoveredCol}
-                        setHoveredCol={setHoveredCol}
-                        handleColumnClick={handleColumnClick}
-                        handleColumnMouseDown={handleColumnMouseDown}
-                        handleColumnMouseEnter={handleColumnMouseEnter}
-                        handleRowNumberClick={handleRowNumberClick}
-                        isDragging={isDragging}
-                        setIsDragging={setIsDragging}
-                        setInitialSelection={setInitialSelection}
-                        setSelectionStart={setSelectionStart}
-                        setSelectionEnd={setSelectionEnd}
-                        toggleColumns={toggleColumns}
-                        hiddenColumns={hiddenColumns}
-                        toggleColumnVisibility={toggleColumnVisibility}
-                        totals={totals}
-                        lastAddedRowIdx={lastAddedRowIdx}
-                        handleCancelAddRow={handleCancelAddRow}
-                    />
-                    <TableBody
-                        currentData={currentData}
+                    <FooterTableControlPanel
+                        getSelectedCellsSum={getSelectedCellsSum}
+                        currentPage={currentPage}
+                        setCurrentPage={setCurrentPage}
+                        totalPages={totalPages}
                         startIndex={startIndex}
-                        editMode={editMode}
-                        selectedItems={selectedItems}
-                        handleSelectRow={handleSelectRow}
-                        isSelected={isSelected}
-                        handleRowNumberMouseDown={handleRowNumberMouseDown}
-                        handleRowNumberMouseEnter={handleRowNumberMouseEnter}
-                        handleRowNumberClick={handleRowNumberClick}
-                        isDragging={isDragging}
-                        setIsDragging={setIsDragging}
-                        setSelectionStart={setSelectionStart}
-                        setSelectionEnd={setSelectionEnd}
-                        handleCellClick={handleCellClick}
-                        visibleColumns={visibleColumns}
-                        getColumnBackgroundColor={getColumnBackgroundColor}
-                        editingCell={editingCell}
-                        editValue={editValue}
-                        openSelect={openSelect}
-                        selectValue={selectValue}
-                        handleSelectChange={handleSelectChange}
-                        getSelectOptions={getSelectOptions}
-                        isSelectColumn={isSelectColumn}
-                        isIsoDate={isIsoDate}
-                        handleAddRow={handleAddRow}
-                        handleAddRowAfter={handleAddRowAfter}
-                        onCellDateChange={handleCellDateChange}
+                        endIndex={endIndex}
+                        sortedDataLength={sortedData.length}
                     />
-                </table>
-            </div>
-            <div className="flex justify-end mt-2 mr-6">
-                <div className="bg-gray-100 rounded px-4 py-2 text-sm text-gray-700 shadow inline-block">
-                    Сумма: <span className="font-bold">{getSelectedCellsSum().sum.toFixed(2)}</span> | 
-                    Среднее: <span className="font-bold">{getSelectedCellsSum().average.toFixed(2)}</span> | 
-                    Количество: <span className="font-bold">{getSelectedCellsSum().count}</span>
+                </>
+            ) : (
+                <div className="flex flex-col items-center justify-center min-h-[200px] text-gray-400 text-sm">
+                    Нет данных
                 </div>
-            </div>
-            <div className="flex items-center justify-between mt-4 ml-9 mb-24">
-                <div className="flex gap-2 items-center">
-                    <Button
-                        variant="outline"
-                        onClick={() => setCurrentPage((prev: number) => Math.max(prev - 1, 1))}
-                        disabled={currentPage === 1}
-                        className={currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""}
-                    >
-                        Назад
-                    </Button>
-                    <span className="px-3 py-1">
-                        Страница {currentPage} из {totalPages}
-                    </span>
-                    <Button
-                        variant="outline"
-                        onClick={() => setCurrentPage((prev: number) => Math.min(prev + 1, totalPages))}
-                        disabled={currentPage === totalPages}
-                        className={currentPage === totalPages ? "opacity-50 cursor-not-allowed" : ""}
-                    >
-                        Вперед
-                    </Button>
-                </div>
-                <div className="text-sm text-gray-700">
-                    Показано {startIndex + 1}-{Math.min(endIndex, sortedData.length)} из {sortedData.length} записей
-                </div>
-            </div>
+            )}
         </div>
     )
 }

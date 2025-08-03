@@ -6,11 +6,9 @@ import {useAuthRedirect} from '@/hooks/useAuthRedirect';
 import Spinner from "@/shared/ui/spinner/Spinner";
 import {useParams, useRouter} from 'next/navigation';
 import Modal from '@/shared/ui/modal/Modal';
-import {Select} from '@/shared/ui/select/Select';
 import Button from "@/shared/ui/button/Button";
 import {Download} from "lucide-react";
 import Input from "@/shared/ui/input/Input";
-import {useWorkspace} from '@/contexts/WorkspaceContext';
 import {useToast} from "@/hooks/ToastContext";
 import {ImportDataModal} from '@/components/ImportDataModal';
 import {
@@ -30,6 +28,8 @@ import {allowedFieldsForEdit} from "@/components/table/configs/allowedFieldsForE
 import {editableColumns} from "@/components/table/configs/editableColumns";
 import LayoutTablePage from "@/shared/ui/layouts/LayoutTablePage";
 import {UnitMode} from "@/types/types";
+import {hiddenColumnsByDefault} from "@/components/table/configs/hiddenColumnsByDefault";
+import {HeaderTableControlPanel} from "@/components/table/HeaderTableControlPanel";
 
 export default function UnitTable() {
     const params = useParams();
@@ -42,7 +42,6 @@ export default function UnitTable() {
     const {isAuth, isLoading} = useAuthRedirect();
     const [isImportModalOpen, setIsImportModalOpen] = useState(false);
     const [isImportModalEditOpen, setIsImportModalEditOpen] = useState(false);
-    const {workspace, error: workspaceError} = useWorkspace();
     const [selectedCabinetSid, setSelectedCabinetSid] = useState<string>('');
     const [isImporting, setIsImporting] = useState(false);
     const [isTableLoading, setIsTableLoading] = useState(false);
@@ -54,6 +53,7 @@ export default function UnitTable() {
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [hiddenColumns, setHiddenColumns] = useState<Set<string>>(new Set(hiddenColumnsByDefault));
     const [addForm, setAddForm] = useState<Record<string, string>>({
         date: new Date().toISOString().slice(0, 10),
         nmId: '',
@@ -153,6 +153,18 @@ export default function UnitTable() {
             fetchTableData();
         }
     }, [id, fetchTableData]);
+
+    const handleColumnToggle = (column: string) => {
+        setHiddenColumns(prev => {
+            const newHidden = new Set(prev);
+            if (newHidden.has(column)) {
+                newHidden.delete(column);
+            } else {
+                newHidden.add(column);
+            }
+            return newHidden;
+        });
+    };
 
     const importUnitData = async (headers: string[], rows: Row[], unitInputMode: UnitMode.ADD | UnitMode.EDIT) => {
         if (!selectedCabinetSid || !id || isNaN(id)) {
@@ -386,85 +398,74 @@ export default function UnitTable() {
 
     return (
         <LayoutTablePage>
-            <div>
-                <div className="flex items-center gap-1">
-                    <h1 className="text-2xl mx-4 font-semibold">UNIT</h1>
-                    {workspaceError && <span className="text-red-500">{workspaceError}</span>}
-                </div>
-            </div>
-            <div className="m-4 flex gap-4 justify-start">
-                <Select
-                    variant="outline"
-                    value={selectedCabinetSid}
-                    onChange={(val: string) => {
-                        setSelectedCabinetSid(val);
-                    }}
-                    options={workspace?.wbCabinet?.map(cab => cab.sid) || []}
-                    renderOption={(sid: string) => {
-                        const cab = workspace?.wbCabinet?.find(c => c.sid === sid);
-                        return cab ? cab.name : sid;
-                    }}
-                    placeholder="Выберите кабинет"
-                />
-                <Button
-                    variant="outline"
-                    onClick={() => {
-                        if (!selectedCabinetSid) {
-                            showToast('Выберите кабинет', 'error');
-                            return;
-                        }
-                        setIsImportModalOpen(true);
-                    }}>
-                    <Download size={16}/>
-                    Добавить новые товары
-                </Button>
+            <HeaderTableControlPanel
+                pageName="UNIT"
+                buttons={<>
+                    <Button
+                        variant="outline"
+                        onClick={() => {
+                            if (!selectedCabinetSid) {
+                                showToast('Выберите кабинет', 'error');
+                                return;
+                            }
+                            setIsImportModalOpen(true);
+                        }}>
+                        <Download size={16}/>
+                        Добавить новые товары
+                    </Button>
 
-                <Button
-                    variant="outline"
-                    onClick={() => {
-                        if (!selectedCabinetSid) {
-                            showToast('Выберите кабинет', 'error');
-                            return;
-                        }
-                        setIsImportModalEditOpen(true);
-                    }}>
-                    <Download size={16}/>
-                    Редактировать существующие товары
-                </Button>
-                {/*<Button*/}
-                {/*    variant={editMode ? 'primary' : 'outline'}*/}
-                {/*    onClick={handleEditMode}*/}
-                {/*>*/}
-                {/*    <Edit2 size={16}/>*/}
-                {/*    <span className="ml-2">*/}
-                {/*            {editMode ? 'Выйти из режима редактирования' : 'Режим редактирования'}*/}
-                {/*    </span>*/}
-                {/*</Button>*/}
-                {/*{editMode ?*/}
-                {/*    <>*/}
-                {/*        <Button*/}
-                {/*            variant="outline"*/}
-                {/*            onClick={() => setIsAddModalOpen(true)}*/}
-                {/*            className="flex items-center gap-2"*/}
-                {/*        >*/}
-                {/*            <Plus/> Добавить товар*/}
-                {/*        </Button>*/}
-                {/*        <Button*/}
-                {/*            variant="ghost-danger"*/}
-                {/*            onClick={() => setIsDeleteModalOpen(true)}*/}
-                {/*            disabled={selectedItems.length === 0}*/}
-                {/*            className="cursor-pointer max-w-36 flex items-center gap-2"*/}
-                {/*        >*/}
-                {/*            <Trash2 size={16}/>*/}
-                {/*            Удалить {selectedItems.length}*/}
-                {/*        </Button>*/}
-                {/*    </>*/}
-                {/*    :*/}
-                {/*    <>*/}
-                {/*    </>*/}
-                {/*}*/}
-
-            </div>
+                    <Button
+                        variant="outline"
+                        onClick={() => {
+                            if (!selectedCabinetSid) {
+                                showToast('Выберите кабинет', 'error');
+                                return;
+                            }
+                            setIsImportModalEditOpen(true);
+                        }}>
+                        <Download size={16}/>
+                        Редактировать существующие товары
+                    </Button>
+                </>}
+                selectedCabinetSid={selectedCabinetSid}
+                setSelectedCabinetSid={setSelectedCabinetSid}
+                tableDataLength={tableData.length}
+                columns={columns}
+                hiddenColumns={hiddenColumns}
+                handleColumnToggle={handleColumnToggle}
+            />
+            {/*<Button*/}
+            {/*    variant={editMode ? 'primary' : 'outline'}*/}
+            {/*    onClick={handleEditMode}*/}
+            {/*>*/}
+            {/*    <Edit2 size={16}/>*/}
+            {/*    <span className="ml-2">*/}
+            {/*            {editMode ? 'Выйти из режима редактирования' : 'Режим редактирования'}*/}
+            {/*    </span>*/}
+            {/*</Button>*/}
+            {/*{editMode ?*/}
+            {/*    <>*/}
+            {/*        <Button*/}
+            {/*            variant="outline"*/}
+            {/*            onClick={() => setIsAddModalOpen(true)}*/}
+            {/*            className="flex items-center gap-2"*/}
+            {/*        >*/}
+            {/*            <Plus/> Добавить товар*/}
+            {/*        </Button>*/}
+            {/*        <Button*/}
+            {/*            variant="ghost-danger"*/}
+            {/*            onClick={() => setIsDeleteModalOpen(true)}*/}
+            {/*            disabled={selectedItems.length === 0}*/}
+            {/*            className="cursor-pointer max-w-36 flex items-center gap-2"*/}
+            {/*        >*/}
+            {/*            <Trash2 size={16}/>*/}
+            {/*            Удалить {selectedItems.length}*/}
+            {/*        </Button>*/}
+            {/*    </>*/}
+            {/*    :*/}
+            {/*    <>*/}
+            {/*    </>*/}
+            {/*}*/}
             <ImportDataModal
                 isOpen={isImportModalOpen}
                 onClose={() => setIsImportModalOpen(false)}
@@ -516,48 +517,27 @@ export default function UnitTable() {
                     </Button>
                 </div>
             </Modal>
-            <div className="mt-4">
-                {isTableLoading ? (
-                    <div className="flex justify-center items-center min-h-[200px]">
-                        <Spinner size="8" color="blue-500"/>
-                    </div>
-                ) : hasNetworkError ? (
-                    <div className="flex flex-col justify-center items-center min-h-[200px] gap-4">
-                        <p className="text-gray-600">Ошибка подключения к серверу</p>
-                        <Button
-                            onClick={() => {
-                                setHasNetworkError(false);
-                                fetchTableData();
-                            }}
-                            variant="outline"
-                        >
-                            Повторить
-                        </Button>
-                    </div>
-                ) : hasRateLimitError ? (
-                    <div className="flex flex-col justify-center items-center min-h-[200px] gap-4">
-                        <p className="text-gray-600">Слишком много запросов. Повторите через 15 минут...</p>
-                        <Spinner size="8" color="blue-500"/>
-                    </div>
-                ) : tableData.length > 0 ? (
-                    <ReusableTable
-                        data={tableData}
-                        columns={columns}
-                        currentPage={currentPage}
-                        setCurrentPage={setCurrentPage}
-                        onCellEdit={handleCellEdit}
-                        editMode={editMode}
-                        selectedItems={selectedItems}
-                        setSelectedItems={setSelectedItems}
-                        editableColumns={editableColumns}
-                        allowedFieldsForEdit={allowedFieldsForEdit}
-                    />
-                ) : (
-                    <div className="flex flex-col items-center justify-center min-h-[200px] text-gray-400 text-sm">
-                        Нет данных
-                    </div>
-                )}
-            </div>
+            <ReusableTable
+                data={tableData}
+                columns={columns}
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPage}
+                onCellEdit={handleCellEdit}
+                editMode={editMode}
+                selectedItems={selectedItems}
+                setSelectedItems={setSelectedItems}
+                editableColumns={editableColumns}
+                allowedFieldsForEdit={allowedFieldsForEdit}
+                hiddenColumns={hiddenColumns}
+                setHiddenColumns={setHiddenColumns}
+                isTableLoading={isTableLoading}
+                hasNetworkError={hasNetworkError}
+                hasRateLimitError={hasRateLimitError}
+                onRetry={() => {
+                    setHasNetworkError(false);
+                    fetchTableData();
+                }}
+            />
         </LayoutTablePage>
     );
 }

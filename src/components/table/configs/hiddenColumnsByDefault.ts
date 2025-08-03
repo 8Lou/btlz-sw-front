@@ -22,4 +22,7 @@ export const hiddenColumnsByDefault = [
     'logisticPlanWithBuyoutPerc',
     'volume',
     'perDayStorageFeeCalc'
+
+    // External costs
+
 ];

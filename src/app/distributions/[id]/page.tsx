@@ -3,11 +3,11 @@
 import {ReusableTable} from "@/components/table/ReusableTable";
 import React, {useState} from "react";
 import Button from "@/shared/ui/button/Button";
-import {Select} from "@/shared/ui/select/Select";
 import {useToast} from "@/hooks/ToastContext";
 import {Edit2, Trash2, Download} from "lucide-react";
 import type { Row } from "@/components/table/types/types";
 import LayoutTablePage from "@/shared/ui/layouts/LayoutTablePage";
+import {HeaderTableControlPanel} from "@/components/table/HeaderTableControlPanel";
 
 const MOCK_COLUMNS = [
     'srid',
@@ -127,12 +127,6 @@ const MOCK_DATA = [
     }
 ];
 
-const CABINETS = [
-    { sid: 'cab1', name: 'Кабинет 1' },
-    { sid: 'cab2', name: 'Кабинет 2' },
-    { sid: 'cab3', name: 'Кабинет 3' },
-];
-
 type DistributionRow = typeof MOCK_DATA[number];
 
 export default function DistributionsTable() {
@@ -174,77 +168,62 @@ export default function DistributionsTable() {
 
     return (
         <LayoutTablePage>
-            <div className="flex items-center gap-1">
-                <h1 className="text-2xl mx-4 font-semibold">Раздачи</h1>
-            </div>
-            <div className="m-4 flex gap-4 justify-start items-center">
-                <div>
-                    <Select
-                        variant="outline"
-                        value={selectedCabinetSid}
-                        onChange={setSelectedCabinetSid}
-                        options={CABINETS.map(c => c.sid)}
-                        renderOption={sid => CABINETS.find(c => c.sid === sid)?.name || sid}
-                        placeholder="Выберите кабинет"
-                    />
-                </div>
-                <Button
-                    variant={editMode ? 'primary' : 'outline'}
-                    onClick={() => setEditMode(e => !e)}
-                    className="flex items-center gap-2"
-                >
-                    <Edit2 size={16}/>
-                    <span className="ml-2">
+            <HeaderTableControlPanel
+                pageName="Раздачи"
+                buttons={<>
+                    <Button
+                        variant={editMode ? 'primary' : 'outline'}
+                        onClick={() => setEditMode(e => !e)}
+                        className="flex items-center gap-2"
+                    >
+                        <Edit2 size={16}/>
+                        <span className="ml-2">
                                 {editMode ? 'Выйти из режима редактирования' : 'Режим редактирования'}
                             </span>
-                </Button>
-                {editMode ? (
-                    <>
-                        <Button
-                            variant="ghost-danger"
-                            onClick={handleDelete}
-                            disabled={selectedItems.length === 0}
-                            className="cursor-pointer max-w-36 flex items-center gap-2"
-                        >
-                            <Trash2 size={16}/>
-                            Удалить {selectedItems.length}
-                        </Button>
-                        <Button
-                            variant="primary"
-                            onClick={handleSave}
-                            className="flex items-center gap-2"
-                        >
-                            Сохранить
-                        </Button>
-                        <Button
-                            variant="outline"
-                            onClick={handleCancel}
-                            className="flex items-center gap-2"
-                        >
-                            Отмена
-                        </Button>
-                    </>
-                ) : (
-                    <>
-                        <Button
-                            variant="outline"
-                            onClick={handleImport}
-                            className="flex items-center gap-2"
-                        >
-                            <Download size={16}/>
-                            Импорт данных
-                        </Button>
-                        {/*<Button*/}
-                        {/*    variant="outline"*/}
-                        {/*    onClick={handleFilter}*/}
-                        {/*    className="flex items-center gap-2"*/}
-                        {/*>*/}
-                        {/*    <Filter size={16}/>*/}
-                        {/*    Фильтр колонок*/}
-                        {/*</Button>*/}
-                    </>
-                )}
-            </div>
+                    </Button>
+                    {editMode ? (
+                        <>
+                            <Button
+                                variant="ghost-danger"
+                                onClick={handleDelete}
+                                disabled={selectedItems.length === 0}
+                                className="cursor-pointer max-w-36 flex items-center gap-2"
+                            >
+                                <Trash2 size={16}/>
+                                Удалить {selectedItems.length}
+                            </Button>
+                            <Button
+                                variant="primary"
+                                onClick={handleSave}
+                                className="flex items-center gap-2"
+                            >
+                                Сохранить
+                            </Button>
+                            <Button
+                                variant="outline"
+                                onClick={handleCancel}
+                                className="flex items-center gap-2"
+                            >
+                                Отмена
+                            </Button>
+                        </>
+                    ) : (
+                        <>
+                            <Button
+                                variant="outline"
+                                onClick={handleImport}
+                                className="flex items-center gap-2"
+                            >
+                                <Download size={16}/>
+                                Импорт данных
+                            </Button>
+                        </>
+                    )}
+                </>}
+                selectedCabinetSid={selectedCabinetSid}
+                setSelectedCabinetSid={setSelectedCabinetSid}
+                tableDataLength={data.length}
+            />
             <ReusableTable
                 data={data}
                 columns={MOCK_COLUMNS}

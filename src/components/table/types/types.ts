@@ -21,6 +21,12 @@ export interface ReusableTableProps {
     setSelectedItems?: (items: Row[]) => void;
     editableColumns?: string[];
     allowedFieldsForEdit?: string[];
+    hiddenColumns?: Set<string>;
+    setHiddenColumns?: (columns: Set<string> | ((prev: Set<string>) => Set<string>)) => void;
+    isTableLoading?: boolean;
+    hasNetworkError?: boolean;
+    hasRateLimitError?: boolean;
+    onRetry?: () => void;
 }
 
 export interface TableHeaderProps {
