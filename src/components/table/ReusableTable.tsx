@@ -108,7 +108,6 @@ export function ReusableTable({
     const visibleColumns = useMemo(() => columns.filter(col => !hiddenColumns.has(col)), [columns, hiddenColumns]);
 
     const {
-        sortedData,
         currentData,
         totals,
         totalPages,
@@ -568,7 +567,7 @@ export function ReusableTable({
                         totalPages={totalPages}
                         startIndex={startIndex}
                         endIndex={endIndex}
-                        sortedDataLength={sortedData.length}
+                        sortedDataLength={data.length}
                     />
                 </>
             ) : (
