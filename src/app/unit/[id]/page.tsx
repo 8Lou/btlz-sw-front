@@ -27,7 +27,7 @@ import ConfirmDeleteModal from '@/shared/ui/modal/ConfirmDeleteModal';
 import {allowedFieldsForEdit} from "@/components/table/configs/allowedFieldsForEdit";
 import {editableColumns} from "@/components/table/configs/editableColumns";
 import LayoutTablePage from "@/shared/ui/layouts/LayoutTablePage";
-import {UnitMode} from "@/types/types";
+import {UnitMode} from "@/shared/types/types";
 import {hiddenColumnsByDefault} from "@/components/table/configs/hiddenColumnsByDefault";
 import {HeaderTableControlPanel} from "@/components/table/HeaderTableControlPanel";
 

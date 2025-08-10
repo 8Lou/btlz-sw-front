@@ -9,7 +9,7 @@ import {russianColumnsNames} from "@/components/table/configs/russianColumnsName
 import {summableColumns} from "@/components/table/configs/summableColumns";
 import {columnColors} from "@/components/table/configs/columnColors";
 import {isIsoDate} from "@/consts/isIsoDate";
-import {ReusableTableProps, Row, SortDirection} from "@/components/table/types/types";
+import {ReusableTableProps, Row, SortDirection, LocalChange} from "@/components/table/types/types";
 import {getSelectOptions} from "@/components/table/utils/getSelectOptions";
 import {useToast} from "@/hooks/ToastContext";
 import {useTableData} from "@/components/table/hooks/useTableData";
@@ -30,7 +30,6 @@ export function ReusableTable({
                                   editMode = false,
                                   selectedItems = [],
                                   setSelectedItems = () => {},
-                                  editableColumns = [],
                                   allowedFieldsForEdit = [],
                                   hiddenColumns = new Set(),
                                   setHiddenColumns = () => {},
@@ -38,6 +37,9 @@ export function ReusableTable({
                                   hasNetworkError = false,
                                   hasRateLimitError = false,
                                   onRetry = () => {},
+                                  getConditionalCellColor,
+                                  canEditCell,
+                                  onLocalChangesChange,
                               }: ReusableTableProps) {
     const { showToast } = useToast();
     const [tableData, setTableData] = useState<Row[]>(data);
@@ -52,10 +54,168 @@ export function ReusableTable({
     const [openSelect, setOpenSelect] = useState<{ row: number; col: number } | null>(null);
     const [selectValue, setSelectValue] = useState<string>('');
     const [isFilterPopupOpen, setIsFilterPopupOpen] = useState<boolean>(false);
+    
+    // Локальные изменения для промежуточного сохранения
+    const [localChanges, setLocalChanges] = useState<LocalChange[]>([]);
 
     useEffect(() => {
         setTableData(data);
     }, [data]);
+
+    // Уведомляем родительский компонент об изменениях
+    useEffect(() => {
+        if (onLocalChangesChange && localChanges.length > 0) {
+            onLocalChangesChange(localChanges);
+        }
+    }, [localChanges, onLocalChangesChange]);
+
+    // Список числовых полей
+    const NUMERIC_FIELDS = [
+        'count',
+        'priceWithSpp', 
+        'promosCosts',
+        'spp',
+        'priceWithoutSpp',
+        'sum',
+        'promoTotalCost',
+        'sebesRub',
+        'markirovkaRub',
+        'tax',
+        'vatPerc',
+        'additionalCosts',
+        'priemkaBaseL',
+        'drr',
+        'discountedPrice',
+        'volume',
+        'percMp',
+        'turnover',
+        'deliveryMpWithBuyoutRub',
+        'hranenieRub',
+        'buyoutPercent',
+        // Русские названия
+        'Кол-во',
+        'Цена с СПП за 1 шт',
+        'Затраты',
+        'СПП',
+        'Цена без СПП за шт',
+        'Итого сумма',
+        'Итого затраты'
+    ];
+
+    // Список булевых полей
+    const BOOLEAN_FIELDS = [
+        'review',
+        'cashback',
+        'isReturned',
+        // Русские названия
+        'Отзыв',
+        'Выплачен кешбэк',
+        'Возврат'
+    ];
+
+    // Функция валидации числовых полей
+    const validateNumericField = (column: string, value: string | number | boolean): { isValid: boolean; errorMessage?: string } => {
+        if (!NUMERIC_FIELDS.includes(column)) {
+            return { isValid: true };
+        }
+
+        // Разрешаем пустую строку
+        if (value === '' || value === null || value === undefined) {
+            return { isValid: true };
+        }
+
+        // Проверяем, что значение является числом
+        const numValue = typeof value === 'number' ? value : parseFloat(String(value));
+        if (isNaN(numValue)) {
+            return { 
+                isValid: false, 
+                errorMessage: `Поле "${column}" должно содержать только числа` 
+            };
+        }
+
+        // Проверяем, что значение не отрицательное
+        if (numValue < 0) {
+            return { 
+                isValid: false, 
+                errorMessage: `Поле "${column}" не может быть отрицательным` 
+            };
+        }
+
+        return { isValid: true };
+    };
+
+    // Функция валидации булевых полей
+    const validateBooleanField = (column: string, value: string | number | boolean): { isValid: boolean; errorMessage?: string } => {
+        if (!BOOLEAN_FIELDS.includes(column)) {
+            return { isValid: true };
+        }
+
+        // Разрешаем пустую строку
+        if (value === '' || value === null || value === undefined) {
+            return { isValid: true };
+        }
+
+        // Проверяем, что значение является "Да" или "Нет"
+        if (value !== 'Да' && value !== 'Нет') {
+            return { 
+                isValid: false, 
+                errorMessage: `Поле "${column}" может быть только "Да" или "Нет"` 
+            };
+        }
+
+        return { isValid: true };
+    };
+
+    const handleLocalCellEdit = (rowIdx: number, column: string, value: string | number | boolean) => {
+        const row = tableData[rowIdx];
+        if (!row || !row.id) return;
+
+        const rowId = row.id as string;
+        
+        console.log(`=== Редактирование ячейки ===`);
+        console.log(`rowIdx: ${rowIdx}, column: ${column}, value: ${value}`);
+        console.log(`rowId: ${rowId}`);
+        
+        // Валидируем значение для числовых полей
+        const numericValidation = validateNumericField(column, value);
+        if (!numericValidation.isValid) {
+            // Не показываем уведомление при вводе, только при сохранении
+            return;
+        }
+
+        // Валидируем значение для булевых полей
+        const booleanValidation = validateBooleanField(column, value);
+        if (!booleanValidation.isValid) {
+            // Не показываем уведомление при вводе, только при сохранении
+            return;
+        }
+        
+        // Обновляем данные в таблице
+        setTableData(prev => prev.map((item, idx) => 
+            idx === rowIdx ? { ...item, [column]: value as string | number | null } : item
+        ));
+
+        // Обновляем локальные изменения
+        setLocalChanges(prev => {
+            const existingChangeIndex = prev.findIndex(change => change.id === rowId);
+            
+            if (existingChangeIndex >= 0) {
+                // Обновляем существующее изменение
+                const updatedChanges = [...prev];
+                updatedChanges[existingChangeIndex] = {
+                    ...updatedChanges[existingChangeIndex],
+                    [column]: value
+                };
+                console.log(`Обновлено существующее изменение:`, updatedChanges[existingChangeIndex]);
+                return updatedChanges;
+            } else {
+                // Добавляем новое изменение
+                const newChange = { id: rowId, [column]: value };
+                console.log(`Добавлено новое изменение:`, newChange);
+                return [...prev, newChange];
+            }
+        });
+    };
 
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {
@@ -98,6 +258,8 @@ export function ReusableTable({
 
         if (onCellEdit) {
             onCellEdit(row, column, value);
+        } else {
+            handleLocalCellEdit(row, column, value);
         }
 
         setOpenSelect(null);
@@ -157,13 +319,14 @@ export function ReusableTable({
         editingCell,
         editValue,
         isEditing,
+        validationError,
         setEditValue,
         startEditing,
         finishEditing,
         saveEdit,
         cancelEdit,
     } = useTableEditing({
-        onCellEdit,
+        onCellEdit: onCellEdit || handleLocalCellEdit,
         visibleColumns,
         currentData,
         isIsoDate,
@@ -174,7 +337,17 @@ export function ReusableTable({
         e.stopPropagation();
 
         const column = visibleColumns[colIdx];
-        if (editMode && editableColumns.includes(column)) {
+        const row = currentData[rowIdx];
+        
+        // Если мы в режиме редактирования и есть активная редактируемая ячейка
+        if (editMode && isEditing && editingCell) {
+            // Если кликнули на другую ячейку, сохраняем изменения в текущей
+            if (editingCell.row !== rowIdx || editingCell.col !== colIdx) {
+                saveEdit();
+            }
+        }
+        
+        if (editMode && !(canEditCell) || !(canEditCell) || canEditCell(column, row)) {
             if (isSelectColumn(column)) {
                 handleSelectCellClick(rowIdx, colIdx, e);
                 return;
@@ -198,24 +371,28 @@ export function ReusableTable({
                 setSelectionStart(null);
                 setSelectionEnd(null);
                 setInitialSelection(null);
-                finishEditing();
+                // Если есть активная редактируемая ячейка, сохраняем изменения
+                if (isEditing && editingCell) {
+                    saveEdit();
+                } else {
+                    finishEditing();
+                }
             }
         };
 
         const handleKeyDown = (e: KeyboardEvent) => {
             if (isEditing && editingCell) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    saveEdit();
-                } else if (e.key === 'Escape') {
+                if (e.key === 'Escape') {
                     e.preventDefault();
                     cancelEdit();
                 } else if (e.key === 'Backspace') {
                     e.preventDefault();
-                    setEditValue(prev => prev.slice(0, -1));
+                    const newValue = editValue.slice(0, -1);
+                    setEditValue(newValue);
                 } else if (e.key.length === 1) {
                     e.preventDefault();
-                    setEditValue(prev => prev + e.key);
+                    const newValue = editValue + e.key;
+                    setEditValue(newValue);
                 }
                 return;
             }
@@ -358,9 +535,9 @@ export function ReusableTable({
     };
 
     const getColumnColor = (column: string): string => {
-        if (editMode) {
-            return '';
-        }
+        // if (editMode) {
+        //     return '';
+        // }
         return columnColors[column] || '';
     };
 
@@ -420,9 +597,28 @@ export function ReusableTable({
         }
     };
 
+    // Эффект для обработки отмены редактирования
+    useEffect(() => {
+        if (!editMode && localChanges.length > 0) {
+            // Если выходим из режима редактирования и есть локальные изменения, сбрасываем их
+            setLocalChanges([]);
+            setTableData(data);
+        }
+    }, [editMode, data, localChanges.length]);
+
+    // Эффект для сброса локальных изменений при изменении данных
+    useEffect(() => {
+        setTableData(data);
+        if (!editMode) {
+            setLocalChanges([]);
+        }
+    }, [data, editMode]);
+
     const handleCellDateChange = (rowIdx: number, column: string, value: string) => {
         if (onCellEdit) {
             onCellEdit(rowIdx, column, value);
+        } else {
+            handleLocalCellEdit(rowIdx, column, value);
         }
     };
   
@@ -546,8 +742,11 @@ export function ReusableTable({
                                 handleCellClick={handleCellClick}
                                 visibleColumns={visibleColumns}
                                 getColumnBackgroundColor={getColumnBackgroundColor}
+                                getConditionalCellColor={getConditionalCellColor}
+                                canEditCell={canEditCell}
                                 editingCell={editingCell}
                                 editValue={editValue}
+                                validationError={validationError}
                                 openSelect={openSelect}
                                 selectValue={selectValue}
                                 handleSelectChange={handleSelectChange}
@@ -557,6 +756,7 @@ export function ReusableTable({
                                 handleAddRow={handleAddRow}
                                 handleAddRowAfter={handleAddRowAfter}
                                 onCellDateChange={handleCellDateChange}
+                                onLocalCellEdit={handleLocalCellEdit}
                             />
                         </table>
                     </div>

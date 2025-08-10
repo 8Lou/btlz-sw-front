@@ -19,4 +19,4 @@ export const editableColumns = [
     'buyoutPercent',
     'percMp',
     'deliveryMpWithBuyoutRub'
-]; 
+];

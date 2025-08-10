@@ -11,6 +11,6 @@ export const routes = {
     SPACE_SETTINGS: (id: string) => `/settings/${id}`,
     SPACE_SALES_FUNNEL: (id: string) => `/sales-funnel/${id}`,
     SPACE_UNIT: (id: string) => `/unit/${id}`,
-    SPACE_DISTRIBUTIONS: (id: string) => `/distributions/${id}`,
+    SPACE_PROMOTIONS: (id: string) => `/promotions/${id}`,
     SPACE_EXTERNAL_COSTS: (id: string) => `/external-costs/${id}`,
 } as const;

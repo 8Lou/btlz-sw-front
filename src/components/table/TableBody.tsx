@@ -25,6 +25,8 @@ export function TableBody({
   handleCellClick,
   visibleColumns,
   getColumnBackgroundColor,
+  getConditionalCellColor,
+  canEditCell,
   editingCell,
   editValue,
   openSelect,
@@ -102,13 +104,13 @@ export function TableBody({
                 className={`truncate max-w-[100px] select-none px-3 py-2 whitespace-nowrap text-xs text-center ${
                 isSelected(rowIdx, colIdx)
                   ? 'ring-blue-500 bg-blue-100 text-blue-700'
-                    : getColumnBackgroundColor(col)
+                    : (getConditionalCellColor ? getConditionalCellColor(col, row) : getColumnBackgroundColor(col))
                 } ${
                   editingCell?.row === rowIdx && editingCell?.col === colIdx && !isSelected(rowIdx, colIdx)
                     ? getCellColor(visibleColumns[colIdx], row[visibleColumns[colIdx]])
                     : ''
               } ${
-                editMode && editableColumns.includes(col)
+                editMode && (getConditionalCellColor ? (canEditCell ? canEditCell(col, row) : editableColumns.includes(col)) : editableColumns.includes(col))
                   ? isSelectColumn(col)
                     ? 'cursor-pointer'
                     : 'cursor-text'

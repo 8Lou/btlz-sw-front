@@ -4,7 +4,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import {getWorkspaceByID, logout} from '@/api/api';
 import {useParams, useRouter} from 'next/navigation';
 import {useToast} from "@/hooks/ToastContext";
-import {ResponseMessage} from "@/types/types";
+import {ResponseMessage} from "@/shared/types/types";
 import {routes} from "@/routes/routes";
 import {useAuth} from "@/contexts/AuthContext";
 

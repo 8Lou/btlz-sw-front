@@ -22,10 +22,10 @@ export const HeaderTableControlPanel = ({
     buttons, 
     selectedCabinetSid, 
     setSelectedCabinetSid,
-    tableDataLength,
+    tableDataLength = 0,
     columns = [],
     hiddenColumns = new Set(),
-    handleColumnToggle
+    handleColumnToggle,
 }: TableControlPanelProps) => {
     const [collapsed, setCollapsed] = useState(false);
     const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
@@ -76,7 +76,7 @@ export const HeaderTableControlPanel = ({
                         {buttons}
                     </>
                 </div>
-                {tableDataLength && tableDataLength > 0 && handleFilterButtonClick && (
+                {tableDataLength > 0 && handleFilterButtonClick && (
                     <div
                         className="cursor-pointer m-4 text-blue-500 absolute top-12 right-4"
                         onClick={handleFilterButtonClick}>

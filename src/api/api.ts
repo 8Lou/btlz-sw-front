@@ -1,4 +1,4 @@
-import {UnitMode} from "@/types/types";
+import {UnitMode} from "@/shared/types/types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -383,6 +383,169 @@ export async function getExternalCostsData<T>(workspaceId: number): Promise<T> {
                 : json.message || `Ошибка ${res.status}`;
         throw new Error(message);
     }
+    return json;
+}
+
+export async function getPromotionData<T>(workspaceId: number): Promise<T> {
+    const res = await fetch(`${API_URL}/wb-promotion?workspaceId=${workspaceId}`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+    });
+
+    const json = await res.json();
+
+    if (!res.ok) {
+        const message =
+            Array.isArray(json.message)
+                ? json.message.join(', ')
+                : json.message || `Ошибка ${res.status}`;
+        console.error('getPromotionData error:', message);
+        throw new Error(message);
+    }
+    
+    console.log('=== getPromotionData completed ===');
+    return json;
+}
+
+export async function createPromotionBySrid<T>(
+    workspaceId: number, 
+    srid: string, 
+    sid: string,
+    data?: {
+        promosCosts?: number;
+        comment?: string;
+        contractor?: string;
+        review?: boolean;
+        cashback?: boolean;
+    }
+): Promise<T> {
+    interface RequestBody {
+        srid: string;
+        sid: string;
+        promosCosts?: number;
+        comment?: string;
+        contractor?: string;
+        review?: boolean;
+        cashback?: boolean;
+    }
+
+    const body: RequestBody = { srid, sid };
+    
+    // Добавляем дополнительные данные, если они предоставлены
+    if (data) {
+        if (data.promosCosts !== undefined) body.promosCosts = data.promosCosts;
+        if (data.comment !== undefined) body.comment = data.comment;
+        if (data.contractor !== undefined) body.contractor = data.contractor;
+        if (data.review !== undefined) body.review = data.review;
+        if (data.cashback !== undefined) body.cashback = data.cashback;
+    }
+
+    const res = await fetch(`${API_URL}/wb-promotion/create-by-srid?workspaceId=${workspaceId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify(body),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+        const message =
+            Array.isArray(json.message)
+                ? json.message.join(', ')
+                : json.message || `Ошибка ${res.status}`;
+        throw new Error(message);
+    }
+    return json;
+}
+
+export async function createPromotionByDateNmId<T>(
+    data: Array<{
+        workspaceId: string;
+        sid: string;
+        date: string;
+        nmId: string;
+        count: number;
+        priceWithSpp: number;
+        promosCosts: number;
+        comment?: string;
+        contractor?: string;
+        review?: boolean;
+        cashback?: boolean;
+    }>
+): Promise<T> {
+    const res = await fetch(`${API_URL}/wb-promotion/create-by-date-nm-id`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify(data),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+        const message =
+            Array.isArray(json.message)
+                ? json.message.join(', ')
+                : json.message || `Ошибка ${res.status}`;
+        throw new Error(message);
+    }
+    return json;
+}
+
+export async function deletePromotions<T>(ids: string[]): Promise<T> {
+    const res = await fetch(`${API_URL}/wb-promotion`, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({ ids }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+        const message =
+            Array.isArray(json.message)
+                ? json.message.join(', ')
+                : json.message || `Ошибка ${res.status}`;
+        throw new Error(message);
+    }
+    return json;
+}
+
+export async function updatePromotions<T>(
+    data: Array<{
+        id: string;
+        [key: string]: string | number | boolean | null;
+    }>
+): Promise<T> {
+
+    const requestBody = JSON.stringify(data);
+
+    const res = await fetch(`${API_URL}/wb-promotion`, {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: requestBody,
+    });
+
+    const json = await res.json();
+
+    if (!res.ok) {
+        const message =
+            Array.isArray(json.message)
+                ? json.message.join(', ')
+                : json.message || `Ошибка ${res.status}`;
+        console.error('updatePromotions error:', message);
+        throw new Error(message);
+    }
+    
+    console.log('=== updatePromotions completed successfully ===');
     return json;
 }
 

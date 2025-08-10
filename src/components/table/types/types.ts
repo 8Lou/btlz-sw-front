@@ -3,6 +3,11 @@ import React from "react";
 export type Row = Record<string, string | number | null>;
 export type SortDirection = 'asc' | 'desc' | null;
 
+export interface LocalChange {
+    id: string;
+    [key: string]: string | number | boolean | null;
+}
+
 export interface ReusableTableProps {
     data: Row[];
     columns: string[];
@@ -27,6 +32,11 @@ export interface ReusableTableProps {
     hasNetworkError?: boolean;
     hasRateLimitError?: boolean;
     onRetry?: () => void;
+    getConditionalCellColor?: (col: string, row: Row) => string;
+    canEditCell?: (col: string, row: Row) => boolean;
+    // Новые пропсы для локального промежуточного сохранения
+    onLocalChangesChange?: (changes: LocalChange[]) => void;
+    onCancelEdit?: () => void;
 }
 
 export interface TableHeaderProps {
@@ -77,8 +87,11 @@ export interface TableBodyProps {
     handleCellClick: (rowIdx: number, colIdx: number, e: React.MouseEvent) => void;
     visibleColumns: string[];
     getColumnBackgroundColor: (col: string) => string;
+    getConditionalCellColor?: (col: string, row: Row) => string;
+    canEditCell?: (col: string, row: Row) => boolean;
     editingCell: { row: number; col: number } | null;
     editValue: string;
+    validationError?: string | null;
     openSelect: { row: number; col: number } | null;
     selectValue: string;
     handleSelectChange: (value: string) => void;
@@ -87,4 +100,5 @@ export interface TableBodyProps {
     isIsoDate: (val: unknown) => boolean;
     handleAddRow: () => void;
     onCellDateChange?: (rowIdx: number, col: string, value: string) => void;
+    onLocalCellEdit?: (rowIdx: number, column: string, value: string | number | boolean) => void;
 }

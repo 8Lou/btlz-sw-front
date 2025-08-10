@@ -21,7 +21,7 @@ const Sidebar = forwardRef(function Sidebar(props: SidebarProps, ref: React.Ref<
 
     const items = [
         {href: routes.SPACE_UNIT(id), label: 'UNIT', icon: ScanBarcode},
-        {href: routes.SPACE_DISTRIBUTIONS(id), label: 'Раздачи', icon: TrendingUp},
+        {href: routes.SPACE_PROMOTIONS(id), label: 'Раздачи', icon: TrendingUp},
         {href: routes.SPACE_EXTERNAL_COSTS(id), label: 'Внешние расходы', icon: BanknoteArrowUp},
         {href: routes.SPACE_SALES_FUNNEL(id), label: 'Чек-лист', icon: FunnelPlus},
     ];
