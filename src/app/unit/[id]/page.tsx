@@ -1,4 +1,4 @@
-import UnitPage from '@/pages/unit/UnitPage';
+import UnitPage from '../page';
 
 export default function Unit() {
  return <UnitPage />

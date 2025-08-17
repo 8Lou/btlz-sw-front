@@ -1,0 +1,553 @@
+'use client';
+
+import {ReusableTable} from "@/components/table/ReusableTable";
+import React, {useState, useEffect, useRef} from "react";
+import {useAuthRedirect} from '@/hooks/useAuthRedirect';
+import Spinner from "@/shared/ui/spinner/Spinner";
+import {useParams, useRouter} from 'next/navigation';
+import Modal from '@/shared/ui/modal/Modal';
+import Button from "@/shared/ui/button/Button";
+import {Download} from "lucide-react";
+import Input from "@/shared/ui/input/Input";
+import {useToast} from "@/hooks/ToastContext";
+import {ImportDataModal} from '@/components/ImportDataModal';
+import {
+    getUnitData,
+    importUnitData as apiImportUnitData,
+    deleteUnitData,
+    addUnitData,
+    UnitInputPayload,
+    patchUnitInput
+} from '@/api/api';
+import {routes} from '@/routes/routes';
+import {normalizeRows} from "@/utils/normalizeRows";
+import {Row} from "@/components/table/types/types";
+import ConfirmDeleteModal from '@/shared/ui/modal/ConfirmDeleteModal';
+import LayoutTablePage from "@/shared/ui/layouts/LayoutTablePage";
+
+import {UnitMode} from "@/shared/types/types";
+import {HeaderTableControlPanel} from "@/components/table/HeaderTableControlPanel";
+import {hiddenColumns as hiddenColumnsConfig} from "./table-configs/hiddenColumns";
+import {columnColors} from "./table-configs/columnColors";
+import {russianColumnsNames} from "./table-configs/russianColumnsNames";
+import {allowedFieldsForEdit} from "./table-configs/allowedFieldsForEdit";
+import {editableColumns} from "./table-configs/editableColumns";
+import {dateLittleEndianFormat} from "./table-configs/dateLittleEndianFormat";
+import {russianColumnsDescriptions} from "./table-configs/russianColumnsDescriptions";
+
+export default function Unit() {
+    const params = useParams();
+    const router = useRouter();
+    const {showToast} = useToast();
+    const id = Number(params?.id);
+    const [columns, setColumns] = useState<string[]>([]);
+    const [tableData, setTableData] = useState<Row[]>([]);
+    const [currentPage, setCurrentPage] = useState(1);
+    const {isAuth, isLoading} = useAuthRedirect();
+    const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+    const [isImportModalEditOpen, setIsImportModalEditOpen] = useState(false);
+    const [selectedCabinetSid, setSelectedCabinetSid] = useState<string>('');
+    const [isImporting, setIsImporting] = useState(false);
+    const [isTableLoading, setIsTableLoading] = useState(false);
+    const [hasNetworkError, setHasNetworkError] = useState(false);
+    const [hasRateLimitError, setHasRateLimitError] = useState(false);
+    const fetchTableDataRef = useRef<(() => void) | null>(null);
+    const [editMode, setEditMode] = useState(false);
+    const [selectedItems, setSelectedItems] = useState<Row[]>([]);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [hiddenColumns, setHiddenColumns] = useState<Set<string>>(new Set(hiddenColumnsConfig));
+    const [addForm, setAddForm] = useState<Record<string, string>>({
+        date: new Date().toISOString().slice(0, 10),
+        nmId: '',
+        sebesRub: '',
+        taxType: '',
+        tax: '',
+        vatPerc: '',
+        averageLogistics: '',
+        averageAcquiringRub: '',
+        averageAcceptanceRub: '',
+        averageStorage: '',
+        buyoutPercentSpecial: '',
+        boxDeliveryBase: '',
+        boxDeliveryLiter: '',
+        boxStorageBase: '',
+        boxStorageLiter: '',
+        buyoutPercent: '',
+        buyoutPercentMan: '',
+        turnover: '',
+        percMp: '',
+        percMpMan: '',
+        discountedPrice: '',
+        volume: '',
+        spp: '',
+        markirovkaRub: '',
+        additionalCosts: '',
+        priemkaBaseL: '',
+        drr: '',
+        deliveryMpWithBuyoutRubMan: '',
+        hranenieRubMan: '',
+        discountedPriceWithSpp: '',
+        logisticPlanWithBuyoutPerc: '',
+        perDayStorageFeeCalc: '',
+        acquiringPerc: '',
+        perDayStorageFeeReport: '',
+        priemkaRub: '',
+        hranenieRub: '',
+        deliveryMpWithBuyoutRub: ''
+    });
+    const [isAdding, setIsAdding] = useState(false);
+
+    const fetchTableData = React.useCallback(async () => {
+        if (!id || isNaN(id) || hasNetworkError || hasRateLimitError) return;
+
+        try {
+            setIsTableLoading(true);
+            const data = await getUnitData<Row[]>(id);
+
+            setTableData(data);
+            if (data.length > 0) {
+                setColumns(Object.keys(data[0]));
+            } else {
+                setColumns([]);
+            }
+            setCurrentPage(1);
+            setHasNetworkError(false);
+            setHasRateLimitError(false);
+        } catch (error) {
+            const apiError = error as { statusCode?: number; message?: string };
+            setTableData([]);
+            setColumns([]);
+            setCurrentPage(1);
+
+            const errorMessage = apiError.message || 'Ошибка загрузки данных';
+            showToast(errorMessage, 'error');
+
+            if (errorMessage.includes('fetch') || errorMessage.includes('network') ||
+                errorMessage.includes('Failed to fetch') || errorMessage.includes('NetworkError') ||
+                apiError.statusCode === 401 || errorMessage.includes('Unauthorized')) {
+                setHasNetworkError(true);
+                if (apiError.statusCode === 401 || errorMessage.includes('Unauthorized')) {
+                    try {
+                        router.replace(routes.HOME);
+                    } catch {
+                        window.location.href = routes.HOME;
+                    }
+                }
+            } else if (apiError.statusCode === 429 || errorMessage.includes('Too Many Requests')) {
+                setHasRateLimitError(true);
+                try {
+                    router.replace(routes.HOME);
+                } catch {
+                    window.location.href = routes.HOME;
+                }
+            }
+        } finally {
+            setIsTableLoading(false);
+        }
+    }, [id, router, hasNetworkError, hasRateLimitError, showToast]);
+
+    useEffect(() => {
+        fetchTableDataRef.current = fetchTableData;
+    }, [fetchTableData]);
+
+    useEffect(() => {
+        if (id) {
+            fetchTableData();
+        }
+    }, [id, fetchTableData]);
+
+    const handleColumnToggle = (column: string) => {
+        setHiddenColumns(prev => {
+            const newHidden = new Set(prev);
+            if (newHidden.has(column)) {
+                newHidden.delete(column);
+            } else {
+                newHidden.add(column);
+            }
+            return newHidden;
+        });
+    };
+
+    const importUnitData = async (headers: string[], rows: Row[], unitInputMode: UnitMode.ADD | UnitMode.EDIT) => {
+        if (!selectedCabinetSid || !id || isNaN(id)) {
+            showToast('Выберите кабинет', 'error');
+            return;
+        }
+        const date = new Date().toISOString().slice(0, 10);
+        setIsImporting(true);
+        try {
+            const normalizedRows = normalizeRows(rows);
+            const response = await apiImportUnitData(id, selectedCabinetSid, date, headers, normalizedRows, unitInputMode);
+            showToast(response.message, 'access');
+            setIsImportModalOpen(false);
+            fetchTableData();
+        } catch (e: unknown) {
+            showToast(e instanceof Error ? e.message : 'Ошибка импорта', 'error');
+        } finally {
+            setIsImporting(false);
+        }
+    };
+
+    const handleAddFormChange = (field: string, value: string) => {
+        setAddForm(prev => ({...prev, [field]: value}));
+    };
+
+    const handleAddSubmit = async () => {
+        if (!addForm.sebesRub || !addForm.taxType || !addForm.tax || !addForm.vatPerc) {
+            showToast('Заполните обязательные поля (со звездочкой *)', 'error');
+            return;
+        }
+        setIsAdding(true);
+        try {
+            if (!selectedCabinetSid) {
+                showToast('Выберите кабинет', 'error');
+                setIsAdding(false);
+                return;
+            }
+
+            const payload: UnitInputPayload = {
+                nm_id: Number(addForm.nmId) || addForm.nmId,
+                sebes_rub: Number(addForm.sebesRub) || addForm.sebesRub,
+                tax_type: addForm.taxType,
+                tax: Number(addForm.tax) || addForm.tax,
+                vat_perc: Number(addForm.vatPerc) || addForm.vatPerc,
+            };
+
+            const optionalFields: Record<string, string> = {
+                average_logistics: addForm.averageLogistics,
+                average_acquiring_rub: addForm.averageAcquiringRub,
+                average_acceptance_rub: addForm.averageAcceptanceRub,
+                average_storage: addForm.averageStorage,
+                buyout_percent_special: addForm.buyoutPercentSpecial,
+                box_delivery_base: addForm.boxDeliveryBase,
+                box_delivery_liter: addForm.boxDeliveryLiter,
+                box_storage_base: addForm.boxStorageBase,
+                box_storage_liter: addForm.boxStorageLiter,
+                buyout_percent: addForm.buyoutPercent,
+                buyout_percent_man: addForm.buyoutPercentMan,
+                turnover: addForm.turnover,
+                perc_mp: addForm.percMp,
+                perc_mp_man: addForm.percMpMan,
+                discounted_price: addForm.discountedPrice,
+                volume: addForm.volume,
+                spp: addForm.spp,
+                markirovka_rub: addForm.markirovkaRub,
+                additional_costs: addForm.additionalCosts,
+                priemka_base_l: addForm.priemkaBaseL,
+                drr: addForm.drr,
+                delivery_mp_with_buyout_rub_man: addForm.deliveryMpWithBuyoutRubMan,
+                hranenie_rub_man: addForm.hranenieRubMan,
+                discounted_price_with_spp: addForm.discountedPriceWithSpp,
+                logistic_plan_with_buyout_perc: addForm.logisticPlanWithBuyoutPerc,
+                per_day_storage_fee_calc: addForm.perDayStorageFeeCalc,
+                acquiring_perc: addForm.acquiringPerc,
+                per_day_storage_fee_report: addForm.perDayStorageFeeReport,
+                priemka_rub: addForm.priemkaRub,
+                hranenie_rub: addForm.hranenieRub,
+                delivery_mp_with_buyout_rub: addForm.deliveryMpWithBuyoutRub,
+            };
+            Object.entries(optionalFields).forEach(([key, value]) => {
+                if (value !== undefined && value !== null && value !== '') {
+                    payload[key] = value;
+                }
+            });
+            await addUnitData(
+                id,
+                selectedCabinetSid,
+                addForm.date,
+                payload
+            );
+            showToast('Товар добавлен', 'access');
+            setIsAddModalOpen(false);
+            setAddForm({
+                date: new Date().toISOString().slice(0, 10),
+                nmId: '',
+                sebesRub: '',
+                taxType: '',
+                tax: '',
+                vatPerc: '',
+                averageLogistics: '',
+                averageAcquiringRub: '',
+                averageAcceptanceRub: '',
+                averageStorage: '',
+                buyoutPercentSpecial: '',
+                boxDeliveryBase: '',
+                boxDeliveryLiter: '',
+                boxStorageBase: '',
+                boxStorageLiter: '',
+                buyoutPercent: '',
+                buyoutPercentMan: '',
+                turnover: '',
+                percMp: '',
+                percMpMan: '',
+                discountedPrice: '',
+                volume: '',
+                spp: '',
+                markirovkaRub: '',
+                additionalCosts: '',
+                priemkaBaseL: '',
+                drr: '',
+                deliveryMpWithBuyoutRubMan: '',
+                hranenieRubMan: '',
+                discountedPriceWithSpp: '',
+                logisticPlanWithBuyoutPerc: '',
+                perDayStorageFeeCalc: '',
+                acquiringPerc: '',
+                perDayStorageFeeReport: '',
+                priemkaRub: '',
+                hranenieRub: '',
+                deliveryMpWithBuyoutRub: ''
+            });
+            fetchTableData();
+        } catch {
+            showToast('Ошибка добавления товара', 'error');
+        } finally {
+            setIsAdding(false);
+        }
+    };
+
+    // TODO вынести
+    // Разрешённые для PATCH поля (camelCase)
+    const editableApiFields = [
+        'nmId', 'date', 'sebesRub', 'markirovkaRub', 'taxType', 'tax', 'vatPerc', 'additionalCosts', 'priemkaBaseL', 'drr',
+        'discountedPrice', 'volume', 'spp', 'percMp', 'turnover', 'deliveryMpWithBuyoutRub', 'hranenieRub', 'buyoutPercent'
+    ];
+
+    const handleCellEdit = async (rowIndex: number, column: string, value: string | number) => {
+        try {
+            const row = tableData[rowIndex];
+            if (!row.sid || !row.workspaceId || !row.date || !row.nmId) {
+                showToast('Не хватает данных для обновления', 'error');
+                return;
+            }
+            if (!editableApiFields.includes(column)) {
+                showToast('Это поле нельзя редактировать', 'error');
+                return;
+            }
+            await patchUnitInput({
+                sid: String(row.sid || selectedCabinetSid),
+                workspaceId: typeof row.workspaceId === 'string' ? Number(row.workspaceId) : row.workspaceId || id,
+                date: String(row.date),
+                nmId: String(row.nmId),
+                field: column,
+                value,
+            });
+            showToast('Значение обновлено', 'access');
+            fetchTableData();
+        } catch {
+            showToast('Ошибка обновления', 'error');
+        }
+    };
+
+    const handleDeleteConfirmed = async () => {
+        setIsDeleting(true);
+        try {
+            let body;
+            if (selectedItems.length === 1) {
+                const item = selectedItems[0];
+                body = {
+                    workspaceId: typeof item.workspaceId === 'string' ? Number(item.workspaceId) : item.workspaceId || id,
+                    sid: String(item.sid),
+                    date: String(item.date),
+                    nmId: String(item.nm_id || item.nmId)
+                };
+            } else {
+                body = {
+                    items: selectedItems.map(item => ({
+                        workspaceId: typeof item.workspaceId === 'string' ? Number(item.workspaceId) : item.workspaceId || id,
+                        sid: String(item.sid),
+                        date: String(item.date),
+                        nmId: String(item.nm_id || item.nmId)
+                    }))
+                };
+            }
+            await deleteUnitData(body);
+            showToast('Удаление успешно', 'access');
+            setIsDeleteModalOpen(false);
+            setEditMode(false);
+            setSelectedItems([]);
+            fetchTableData();
+        } catch (e) {
+            showToast(e instanceof Error ? e.message : 'Ошибка удаления', 'error');
+        } finally {
+            setIsDeleting(false);
+        }
+    };
+
+    // const handleEditMode = () => {
+    //     if (!selectedCabinetSid) {
+    //         showToast('Выберите кабинет', 'error');
+    //         return;
+    //     }
+    //     setEditMode(prev => !prev);
+    //     setSelectedItems([]);
+    //     if (!editMode) showToast('Вы в режиме редактирования!\n' +
+    //         'Белые поля — можно менять, серые — только для просмотра.\n' +
+    //         'Записи также можно удалить при необходимости.', 'info');
+    // }
+
+    //TODO вынести
+    if (isLoading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <Spinner size="8" color="blue-500"/>
+            </div>
+        );
+    }
+
+    if (!isAuth) return null;
+
+    if (!id) return null
+
+    return (
+        <LayoutTablePage>
+            <HeaderTableControlPanel
+                pageName="UNIT"
+                russianColumnsNames={russianColumnsNames}
+                buttons={<>
+                    <Button
+                        variant="outline"
+                        onClick={() => {
+                            if (!selectedCabinetSid) {
+                                showToast('Выберите кабинет', 'error');
+                                return;
+                            }
+                            setIsImportModalOpen(true);
+                        }}>
+                        <Download size={16}/>
+                        Добавить новые товары
+                    </Button>
+
+                    <Button
+                        variant="outline"
+                        onClick={() => {
+                            if (!selectedCabinetSid) {
+                                showToast('Выберите кабинет', 'error');
+                                return;
+                            }
+                            setIsImportModalEditOpen(true);
+                        }}>
+                        <Download size={16}/>
+                        Редактировать существующие товары
+                    </Button>
+                </>}
+                selectedCabinetSid={selectedCabinetSid}
+                setSelectedCabinetSid={(sid: string | number) => setSelectedCabinetSid(String(sid))}
+                tableDataLength={tableData.length}
+                columns={columns}
+                hiddenColumns={hiddenColumns}
+                handleColumnToggle={handleColumnToggle}
+            />
+            {/*<Button*/}
+            {/*    variant={editMode ? 'primary' : 'outline'}*/}
+            {/*    onClick={handleEditMode}*/}
+            {/*>*/}
+            {/*    <Edit2 size={16}/>*/}
+            {/*    <span className="ml-2">*/}
+            {/*            {editMode ? 'Выйти из режима редактирования' : 'Режим редактирования'}*/}
+            {/*    </span>*/}
+            {/*</Button>*/}
+            {/*{editMode ?*/}
+            {/*    <>*/}
+            {/*        <Button*/}
+            {/*            variant="outline"*/}
+            {/*            onClick={() => setIsAddModalOpen(true)}*/}
+            {/*            className="flex items-center gap-2"*/}
+            {/*        >*/}
+            {/*            <Plus/> Добавить товар*/}
+            {/*        </Button>*/}
+            {/*        <Button*/}
+            {/*            variant="ghost-danger"*/}
+            {/*            onClick={() => setIsDeleteModalOpen(true)}*/}
+            {/*            disabled={selectedItems.length === 0}*/}
+            {/*            className="cursor-pointer max-w-36 flex items-center gap-2"*/}
+            {/*        >*/}
+            {/*            <Trash2 size={16}/>*/}
+            {/*            Удалить {selectedItems.length}*/}
+            {/*        </Button>*/}
+            {/*    </>*/}
+            {/*    :*/}
+            {/*    <>*/}
+            {/*    </>*/}
+            {/*}*/}
+            <ImportDataModal
+                isOpen={isImportModalOpen}
+                onClose={() => setIsImportModalOpen(false)}
+                onImport={(headers, rows) => importUnitData(headers, rows, UnitMode.ADD)}
+                isImporting={isImporting}
+                title="Добавить новые товары"
+                excelTemplateUrl="/unit_add_new_items_example.xlsx"
+                googleTemplateUrl="https://docs.google.com/spreadsheets/d/1kyd3hz5z3x8UtmVyFA8exWsOg9nELGcxkvzrge7Eyns/edit?gid=0#gid=0"
+                acceptedFileTypes=".xlsx, .xls"
+            />
+            <ImportDataModal
+                isOpen={isImportModalEditOpen}
+                onClose={() => setIsImportModalEditOpen(false)}
+                onImport={(headers, rows) => importUnitData(headers, rows, UnitMode.EDIT)}
+                isImporting={isImporting}
+                title="Редактировать существующие товары"
+                excelTemplateUrl="/unit_example.xlsx"
+                googleTemplateUrl="https://docs.google.com/spreadsheets/d/1gNRjtfpguA7FEKv3W8qtPHIdgPgddqku9J1W3ExgtGI/edit?usp=sharing"
+                acceptedFileTypes=".xlsx, .xls"
+            />
+            <ConfirmDeleteModal
+                isOpen={isDeleteModalOpen}
+                onClose={() => setIsDeleteModalOpen(false)}
+                onConfirm={handleDeleteConfirmed}
+                isLoading={isDeleting}
+                count={selectedItems.length}
+            />
+            <Modal
+                isOpen={isAddModalOpen}
+                onClose={() => setIsAddModalOpen(false)}
+                title="Добавить товар"
+            >
+                <div className="flex flex-col gap-4 max-h-[70vh] overflow-y-auto p-1">
+                    {Object.keys(addForm).map((field) => (
+                        <Input
+                            key={field}
+                            label={
+                                russianColumnsNames[field] ?
+                                    `${russianColumnsNames[field]}${['sebesRub', 'taxType', 'tax', 'vatPerc'].includes(field) ? '*' : ''}` :
+                                    `${field}${['sebesRub', 'taxType', 'tax', 'vatPerc'].includes(field) ? '*' : ''}`
+                            }
+                            value={addForm[field]}
+                            onChange={e => handleAddFormChange(field, e.target.value)}
+                            required={['sebesRub', 'taxType', 'tax', 'vatPerc'].includes(field)}
+                        />
+                    ))}
+                    <Button onClick={handleAddSubmit} disabled={isAdding}>
+                        {isAdding ? <Spinner size="8" color="white"/> : 'Добавить'}
+                    </Button>
+                </div>
+            </Modal>
+            <ReusableTable
+                data={tableData}
+                columns={columns}
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPage}
+                onCellEdit={handleCellEdit}
+                editMode={editMode}
+                selectedItems={selectedItems}
+                setSelectedItems={setSelectedItems}
+                editableColumns={editableColumns}
+                allowedFieldsForEdit={allowedFieldsForEdit}
+                columnColors={columnColors}
+                russianColumnsNames={russianColumnsNames}
+                russianColumnsDescriptions={russianColumnsDescriptions}
+                dateLittleEndianFormat={dateLittleEndianFormat}
+                hiddenColumns={hiddenColumns}
+                setHiddenColumns={setHiddenColumns}
+                isTableLoading={isTableLoading}
+                hasNetworkError={hasNetworkError}
+                hasRateLimitError={hasRateLimitError}
+                onRetry={() => {
+                    setHasNetworkError(false);
+                    fetchTableData();
+                }}
+            />
+        </LayoutTablePage>
+    );
+}

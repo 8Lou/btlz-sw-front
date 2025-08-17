@@ -1,4 +1,4 @@
-import PromotionsPage from "@/pages/promotions/PromotionsPage";
+import PromotionsPage from "../page";
 
 export default function Promotions() {
     return <PromotionsPage />

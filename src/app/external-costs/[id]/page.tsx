@@ -1,4 +1,4 @@
-import ExternalCostsPage from "@/pages/external-costs/ExternalCostsPage";
+import ExternalCostsPage from "../page";
 
 export default function ExternalCostsTable() {
     return <ExternalCostsPage />;

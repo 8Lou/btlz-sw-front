@@ -1,4 +1,4 @@
-import SalesFunnelPage from "@/pages/sales-funnel/SalesFunnelPage";
+import SalesFunnelPage from "../page";
 
 export default function SalesFunnel() {
     return <SalesFunnelPage />
