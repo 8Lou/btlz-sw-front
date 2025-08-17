@@ -24,9 +24,6 @@ export interface ReusableTableProps {
     editMode?: boolean;
     selectedItems?: Row[];
     setSelectedItems?: (items: Row[]) => void;
-    editableColumns?: string[];
-    allowedFieldsForEdit?: string[];
-    hiddenColumns?: Set<string>;
     setHiddenColumns?: (columns: Set<string> | ((prev: Set<string>) => Set<string>)) => void;
     isTableLoading?: boolean;
     hasNetworkError?: boolean;
@@ -34,9 +31,29 @@ export interface ReusableTableProps {
     onRetry?: () => void;
     getConditionalCellColor?: (col: string, row: Row) => string;
     canEditCell?: (col: string, row: Row) => boolean;
-    // Новые пропсы для локального промежуточного сохранения
     onLocalChangesChange?: (changes: LocalChange[]) => void;
     onCancelEdit?: () => void;
+    editableColumns?: string[];
+    allowedFieldsForEdit?: string[];
+    hiddenColumns?: Set<string>;
+    russianColumnsNames?: Record<string, string>;
+    russianColumnsDescriptions?: Record<string, string>;
+    columnColors?: Record<string, string>;
+    summableColumns?: string[];
+    dateLittleEndianFormat?: string[];
+}
+
+export interface TableControlPanelProps {
+    pageName: string;
+    buttons: React.ReactNode;
+    selectedCabinetSid: string | number;
+    setSelectedCabinetSid: (sid: string | number) => void;
+    tableDataLength?: number;
+    columns?: string[];
+    hiddenColumns?: Set<string>;
+    handleColumnToggle?: (column: string) => void;
+    workspaceError?: string | null;
+    russianColumnsNames?: Record<string, string>;
 }
 
 export interface TableHeaderProps {
@@ -68,6 +85,9 @@ export interface TableHeaderProps {
     totals: Record<string, number>;
     lastAddedRowIdx?: number | null;
     handleCancelAddRow?: () => void;
+    russianColumnsDescriptions?: Record<string, string>;
+    summableColumns?: string[];
+    russianColumnsNames?: Record<string, string>;
 }
 
 export interface TableBodyProps {
@@ -101,4 +121,6 @@ export interface TableBodyProps {
     handleAddRow: () => void;
     onCellDateChange?: (rowIdx: number, col: string, value: string) => void;
     onLocalCellEdit?: (rowIdx: number, column: string, value: string | number | boolean) => void;
+    editableColumns?: string[];
+    dateLittleEndianFormat?: string[];
 }

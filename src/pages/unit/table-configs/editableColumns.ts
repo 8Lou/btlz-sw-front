@@ -1,5 +1,5 @@
-//Список редактируемых полей
 export const editableColumns = [
+    // Unit
     'date',
     'nmId',
     'sebesRub',
@@ -14,7 +14,6 @@ export const editableColumns = [
     'volume',
     'spp',
     'turnover',
-    'deliveryMpWithBuyoutRubMan',
     'hranenieRub',
     'buyoutPercent',
     'percMp',

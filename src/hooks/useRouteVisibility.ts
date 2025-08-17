@@ -5,7 +5,7 @@ export function useRouteVisibility(visibleOn: string | string[]) {
 
     const routes = Array.isArray(visibleOn) ? visibleOn : [visibleOn];
 
-    const isVisible = routes.some((route) => pathname.startsWith(route));
+    const isVisible = pathname ? routes.some((route) => pathname.startsWith(route)) : false;
 
     return isVisible;
 }

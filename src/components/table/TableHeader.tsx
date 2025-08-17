@@ -1,9 +1,6 @@
 import React from "react";
 import {ChevronDown, ChevronsUpDown, ChevronUp, X} from "lucide-react";
-import {russianColumnsNames} from "@/components/table/configs/russianColumnsNames";
-import {summableColumns} from "@/components/table/configs/summableColumns";
 import {TableHeaderProps} from "@/components/table/types/types";
-import {russianColumnsDescriptions} from "@/components/table/configs/russianColumnsDescriptions";
 import {Tooltip} from "@/shared/ui/tooltip/Tooltip";
 
 export function TableHeader({
@@ -34,7 +31,10 @@ export function TableHeader({
                                 // toggleColumnVisibility,
                                 totals,
                                 lastAddedRowIdx,
-                                handleCancelAddRow
+                                handleCancelAddRow,
+                                russianColumnsNames,
+                                russianColumnsDescriptions,
+                                summableColumns
                             }: TableHeaderProps) {
     const getSortIcon = (column: string) => {
         if (sortConfig.key !== column) return <ChevronsUpDown size={15}/>;
@@ -90,7 +90,7 @@ export function TableHeader({
                     onClick={(e) => handleColumnClick(idx, e)}
                     onDoubleClick={(e) => handleColumnClick(idx, e)}
                 >
-                    {summableColumns.includes(col)
+                    {summableColumns?.includes(col)
                         ? totals[col]?.toLocaleString('ru-RU', {
                             maximumFractionDigits: 2
                         })
@@ -192,15 +192,13 @@ export function TableHeader({
                                 : getColumnColor(col)
                     }`}
                 >
-                    <div className="w-[100px] m-auto flex justify-center items-center break-words whitespace-pre-line text-center">
-                        <div className="relative mb-1">
-                        </div>
+                    <div className="min-w-[50px] max-w-[110px] m-auto flex justify-center items-center break-words whitespace-pre-line text-center">
                         <span className="break-words w-full"
                               onMouseEnter={() => setHoveredCol(idx)}
                               onMouseLeave={() => setHoveredCol(null)}>
-                            {russianColumnsNames[col] || col}
+                            {!(russianColumnsNames) || russianColumnsNames[col] || col}
                         </span>
-                        {hoveredCol === idx && russianColumnsDescriptions[col] && (
+                        {hoveredCol === idx && russianColumnsDescriptions?.[col] && (
                             <Tooltip text={russianColumnsDescriptions[col]} />
                         )}
                         <span

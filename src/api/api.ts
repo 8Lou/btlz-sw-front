@@ -732,3 +732,68 @@ export async function patchUnitInput(payload: PatchUnitInputPayload): Promise<{ 
   }
   return json;
 }
+
+export async function getWbChecklistRange<T>({
+    nmId,
+    startDate,
+    endDate,
+    workspaceId
+}: {
+    nmId: string | number;
+    startDate?: string;
+    endDate?: string;
+    workspaceId: number;
+}): Promise<T> {
+    const params = new URLSearchParams({
+        nmId: String(nmId),
+        workspaceId: String(workspaceId)
+    });
+    
+    if (startDate) params.append('startDate', startDate);
+    if (endDate) params.append('endDate', endDate);
+    
+    const res = await fetch(
+        `${API_URL}/wb-checklist/range?${params.toString()}`,
+        {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            }
+        }
+    );
+
+    const json = await res.json();
+
+    if (!res.ok) {
+        const message =
+            Array.isArray(json.message)
+                ? json.message.join(', ')
+                : json.message || `Ошибка ${res.status}`;
+        throw new Error(message);
+    }
+
+    return json;
+}
+
+export async function getWbCard<T>(id: string): Promise<T> {
+    const res = await fetch(`${API_URL}/wb-cards/${id}`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+    });
+
+    const json = await res.json();
+
+    if (!res.ok) {
+        const message =
+            Array.isArray(json.message)
+                ? json.message.join(', ')
+                : json.message || `Ошибка ${res.status}`;
+        throw new Error(message);
+    }
+
+    return json;
+}

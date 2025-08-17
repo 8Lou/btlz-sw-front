@@ -1,11 +1,9 @@
 import React, {useState} from "react";
-import {editableColumns} from "@/components/table/configs/editableColumns";
 import {getCellColor} from "@/components/table/utils/getCellColor";
 import {TableBodyProps} from "@/components/table/types/types";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { ru } from 'date-fns/locale';
-import {dateLittleEndianFormat} from "@/components/table/configs/dateLittleEndianFormat";
 import { format } from 'date-fns';
 
 export function TableBody({
@@ -35,7 +33,9 @@ export function TableBody({
   getSelectOptions,
   isSelectColumn,
   isIsoDate,
-  onCellDateChange
+  onCellDateChange,
+  editableColumns,
+  dateLittleEndianFormat,
 }: TableBodyProps & { handleAddRowAfter: (rowIdx: number) => void; lastAddedRowIdx?: number | null; handleCancelAddRow?: () => void; onCellDateChange?: (rowIdx: number, col: string, value: string) => void }) {
   const [datePickerCell, setDatePickerCell] = useState<{ row: number; col: number } | null>(null);
 
@@ -76,7 +76,7 @@ export function TableBody({
             </div>
           </td>
           {visibleColumns.map((col, colIdx) => {
-            const isDateField = dateLittleEndianFormat.includes(col);
+            const isDateField = dateLittleEndianFormat?.includes(col);
             const isEditingDate = datePickerCell && datePickerCell.row === rowIdx && datePickerCell.col === colIdx;
             return (
             <td
@@ -110,7 +110,7 @@ export function TableBody({
                     ? getCellColor(visibleColumns[colIdx], row[visibleColumns[colIdx]])
                     : ''
               } ${
-                editMode && (getConditionalCellColor ? (canEditCell ? canEditCell(col, row) : editableColumns.includes(col)) : editableColumns.includes(col))
+                editMode && (getConditionalCellColor ? (canEditCell ? canEditCell(col, row) : editableColumns?.includes(col)) : editableColumns?.includes(col))
                   ? isSelectColumn(col)
                     ? 'cursor-pointer'
                     : 'cursor-text'

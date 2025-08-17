@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { Row, SortDirection } from '../types/types';
-import { summableColumns } from '../configs/summableColumns';
 
 interface UseTableDataProps {
   data: Row[];
@@ -11,6 +10,7 @@ interface UseTableDataProps {
   dateRange: { from: string; to: string };
   hiddenRows: Set<number>;
   sortConfig: { key: string; direction: SortDirection };
+  summableColumns?: string[];
 }
 
 export function useTableData({
@@ -21,6 +21,7 @@ export function useTableData({
   dateRange,
   hiddenRows,
   sortConfig,
+  summableColumns
 }: UseTableDataProps) {
   // Фильтрация
   const filteredData = useMemo(() => {
@@ -56,7 +57,7 @@ export function useTableData({
   // Totals
   const totals = useMemo(() => {
     const totalsObj: Record<string, number> = {};
-    summableColumns.forEach(col => {
+    summableColumns?.forEach(col => {
       totalsObj[col] = filteredData.reduce((sum, row) => {
         const value = row[col];
         return sum + (typeof value === 'number' ? value : 0);

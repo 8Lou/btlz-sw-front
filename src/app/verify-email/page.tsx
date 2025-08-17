@@ -17,7 +17,7 @@ function VerifyEmailContent() {
     const verifyEmailToken = async () => {
       if (isVerified) return;
       
-      const token = searchParams.get('token');
+      const token = searchParams?.get('token');
       
       if (!token) {
         showToast('Токен подтверждения не найден', 'error');

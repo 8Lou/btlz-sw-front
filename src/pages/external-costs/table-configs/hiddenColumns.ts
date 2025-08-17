@@ -1,7 +1,4 @@
-export const hiddenColumnsByDefault = [
-    // Список технических полей или полей которые не нужно отображать пользователю
-  
-    // Unit
+export const hiddenColumns = [
     'workspaceId',
     'createdAt',
     'updatedAt',
@@ -22,7 +19,4 @@ export const hiddenColumnsByDefault = [
     'logisticPlanWithBuyoutPerc',
     'volume',
     'perDayStorageFeeCalc'
-
-    // External costs
-
 ];

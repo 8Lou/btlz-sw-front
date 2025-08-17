@@ -18,7 +18,7 @@ function ResetPasswordContent() {
     const [loading, setLoading] = useState(false);
     const [isReset, setIsReset] = useState(false);
 
-    const token = searchParams.get('token');
+    const token = searchParams?.get('token');
 
     useEffect(() => {
         if (!token) {

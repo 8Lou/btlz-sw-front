@@ -4,18 +4,8 @@ import React, {useEffect, useState} from "react";
 import {useWorkspace} from "@/contexts/WorkspaceContext";
 import {Filter} from "lucide-react";
 import Modal from '@/shared/ui/modal/Modal';
-import {russianColumnsNames} from "@/components/table/configs/russianColumnsNames";
-
-interface TableControlPanelProps {
-    pageName: string;
-    buttons: React.ReactNode;
-    selectedCabinetSid: string;
-    setSelectedCabinetSid: (sid: string) => void;
-    tableDataLength?: number;
-    columns?: string[];
-    hiddenColumns?: Set<string>;
-    handleColumnToggle?: (column: string) => void;
-}
+import Spinner from "@/shared/ui/spinner/Spinner";
+import {TableControlPanelProps} from "@/components/table/types/types";
 
 export const HeaderTableControlPanel = ({
     pageName,
@@ -26,10 +16,50 @@ export const HeaderTableControlPanel = ({
     columns = [],
     hiddenColumns = new Set(),
     handleColumnToggle,
+    workspaceError,
+    russianColumnsNames
 }: TableControlPanelProps) => {
     const [collapsed, setCollapsed] = useState(false);
     const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
-    const {workspace, error: workspaceError} = useWorkspace();
+    const {workspace} = useWorkspace();
+
+    // Restore selectedCabinetSid from localStorage on mount
+    useEffect(() => {
+        try {
+            const savedSid = localStorage.getItem('wb:lastSid');
+            if (savedSid && !selectedCabinetSid) {
+                setSelectedCabinetSid(savedSid);
+            }
+        } catch (e) {
+            console.warn('Failed to restore cabinet sid from localStorage:', e);
+        }
+    }, [selectedCabinetSid, setSelectedCabinetSid]);
+
+    // Auto-select first cabinet if none selected and workspace loaded
+    useEffect(() => {
+        if (workspace?.wbCabinet && workspace.wbCabinet.length > 0 && !selectedCabinetSid) {
+            const firstCabinetSid = workspace.wbCabinet[0].sid;
+            setSelectedCabinetSid(firstCabinetSid);
+            
+            // Save to localStorage
+            try {
+                localStorage.setItem('wb:lastSid', String(firstCabinetSid));
+            } catch (e) {
+                console.warn('Failed to save cabinet sid to localStorage:', e);
+            }
+        }
+    }, [workspace, selectedCabinetSid, setSelectedCabinetSid]);
+
+    // Save selectedCabinetSid to localStorage when it changes
+    useEffect(() => {
+        if (selectedCabinetSid) {
+            try {
+                localStorage.setItem('wb:lastSid', String(selectedCabinetSid));
+            } catch (e) {
+                console.warn('Failed to save cabinet sid to localStorage:', e);
+            }
+        }
+    }, [selectedCabinetSid]);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -59,19 +89,23 @@ export const HeaderTableControlPanel = ({
                     </div>
                 </div>
                 <div className="m-4 flex gap-4 justify-start">
-                    <Select
-                        variant="outline"
-                        value={selectedCabinetSid}
-                        onChange={(val: string) => {
-                            setSelectedCabinetSid(val);
-                        }}
-                        options={workspace?.wbCabinet?.map(cab => cab.sid) || []}
-                        renderOption={(sid: string) => {
-                            const cab = workspace?.wbCabinet?.find(c => c.sid === sid);
-                            return cab ? cab.name : sid;
-                        }}
-                        placeholder="Выберите кабинет"
-                    />
+                    {!workspace ? (
+                        <Spinner size="8" color="blue-500" />
+                    ) : (
+                        <Select
+                            variant="outline"
+                            value={String(selectedCabinetSid)}
+                            onChange={(val: string) => {
+                                setSelectedCabinetSid(val);
+                            }}
+                            options={workspace?.wbCabinet?.map(cab => String(cab.sid)) || []}
+                            renderOption={(sid: string) => {
+                                const cab = workspace?.wbCabinet?.find(c => String(c.sid) === sid);
+                                return cab ? cab.name : sid;
+                            }}
+                            placeholder="Выберите кабинет"
+                        />
+                    )}
                     <>
                         {buttons}
                     </>
@@ -104,7 +138,7 @@ export const HeaderTableControlPanel = ({
                                         className="rounded text-blue-600 focus:ring-blue-500"
                                     />
                                     <span className="text-sm">
-                                        {russianColumnsNames[column] || column}
+                                        {!(russianColumnsNames) || russianColumnsNames[column] || column}
                                     </span>
                                 </label>
                             ))}

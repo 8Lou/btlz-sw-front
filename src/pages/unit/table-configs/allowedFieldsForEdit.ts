@@ -1,6 +1,5 @@
 export const allowedFieldsForEdit = [
-    // Поля ручного ввода (белые)
-    'workspaceId',
+    // Unit
     'date',
     'nmId',
     'sebesRub',
