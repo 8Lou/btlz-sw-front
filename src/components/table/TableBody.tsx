@@ -135,7 +135,6 @@ export function TableBody({
                     inline={false}
                   />
                 ) :
-                  // остальной рендер ячейки
                   isDateField && row[col] ? format(new Date(row[col] as string), 'dd.MM.yyyy') :
                   editMode &&
                   editingCell?.row === rowIdx &&

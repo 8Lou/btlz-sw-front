@@ -281,7 +281,7 @@ export default function SalesFunnelPage() {
                             const item = Array.isArray(cardData) 
                                 ? cardData.find(item => (item.nmId || item.nmid || item.nm_id) === id)
                                 : cardData;
-                            return item?.name || `Товар ${id}`;
+                            return item?.name ? `${item.nmId || item.nmid || item.nm_id} - ${item.name}` : `Товар ${id}`;
                         }}
                     />
                     <SelectPeriod
