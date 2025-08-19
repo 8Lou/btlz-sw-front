@@ -20,6 +20,7 @@ import LayoutTablePage from "@/shared/ui/layouts/LayoutTablePage";
 import {HeaderTableControlPanel} from "@/components/table/HeaderTableControlPanel";
 import {hiddenColumns as hiddenColumnsConfig} from "./table-configs/hiddenColumns";
 import {russianColumnsNames} from "./table-configs/russianColumnsNames";
+import {columnColors} from "@/app/external-costs/table-configs/columnColors";
 
 export default function ExternalCostsPage() {
     const [data, setData] = useState<Row[]>([]);
@@ -372,6 +373,8 @@ export default function ExternalCostsPage() {
                 isTableLoading={isTableLoading}
                 hasNetworkError={hasNetworkError}
                 hasRateLimitError={hasRateLimitError}
+                russianColumnsNames={russianColumnsNames}
+                columnColors={columnColors}
                 onRetry={() => {
                     setHasNetworkError(false);
                     fetchTableData();
