@@ -29,7 +29,7 @@ export default function ForgotPassword() {
             setLoading(true);
             await requestPasswordReset<{ message: string }>(email);
             setIsSubmitted(true);
-            showToast('Инструкции по восстановлению пароля отправлены на ваш email', 'access');
+            showToast('Инструкции по восстановлению пароля отправлены на ваш email. Пожалуйста, проверьте также папку “Спам” или “Промоакции”, если письмо не пришло в течение нескольких минут', 'access');
         } catch (error) {
             showToast(error instanceof Error ? error.message : 'Ошибка при запросе восстановления пароля', 'error');
         } finally {

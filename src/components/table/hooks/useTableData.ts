@@ -23,9 +23,9 @@ export function useTableData({
   sortConfig,
   summableColumns
 }: UseTableDataProps) {
-  // Фильтрация
   const filteredData = useMemo(() => {
-    return data.filter(row => {
+    const safeData = Array.isArray(data) ? data : [];
+    return safeData.filter(row => {
       const matchesProduct = selectedProduct === 'all' || row.nm_id === Number(selectedProduct);
       const rowDate = new Date(row.date as string);
       const fromDate = dateRange.from ? new Date(dateRange.from) : null;
@@ -54,7 +54,6 @@ export function useTableData({
   const endIndex = startIndex + itemsPerPage;
   const currentData = useMemo(() => sortedData.slice(startIndex, endIndex), [sortedData, startIndex, endIndex]);
 
-  // Totals
   const totals = useMemo(() => {
     const totalsObj: Record<string, number> = {};
     summableColumns?.forEach(col => {
@@ -64,7 +63,7 @@ export function useTableData({
       }, 0);
     });
     return totalsObj;
-  }, [filteredData]);
+  }, [filteredData, summableColumns]);
 
   return {
     filteredData,

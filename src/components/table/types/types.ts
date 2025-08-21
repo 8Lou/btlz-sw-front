@@ -41,6 +41,7 @@ export interface ReusableTableProps {
     columnColors?: Record<string, string>;
     summableColumns?: string[];
     dateLittleEndianFormat?: string[];
+    totalCount?: number;
 }
 
 export interface TableControlPanelProps {

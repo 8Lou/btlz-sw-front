@@ -348,8 +348,18 @@ export async function importUnitData(
   return json;
 }
 
-export async function getUnitData<T>(workspaceId: number): Promise<T> {
-    const res = await fetch(`${API_URL}/wb-unit?workspaceId=${workspaceId}`, {
+export async function getUnitData<T>(workspaceId: number, page?: number, limit?: number): Promise<T> {
+    let url = `${API_URL}/wb-unit?workspaceId=${workspaceId}`;
+
+    if (page && page > 0) {
+        url += `&page=${page}`;
+    }
+    
+    if (limit && limit > 0) {
+        url += `&limit=${limit}`;
+    }
+    
+    const res = await fetch(url, {
         method: 'GET',
         headers: {
             'Content-Type': 'application/json',

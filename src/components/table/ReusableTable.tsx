@@ -43,6 +43,7 @@ export function ReusableTable({
                                   summableColumns,
                                   editableColumns,
                                   dateLittleEndianFormat,
+                                  totalCount,
                               }: ReusableTableProps) {
     const { showToast } = useToast();
     const [tableData, setTableData] = useState<Row[]>(data);
@@ -60,7 +61,7 @@ export function ReusableTable({
     const [localChanges, setLocalChanges] = useState<LocalChange[]>([]);
 
     useEffect(() => {
-        setTableData(data);
+        setTableData(data || []);
     }, [data]);
 
     useEffect(() => {
@@ -251,7 +252,6 @@ export function ReusableTable({
         totals,
         totalPages,
         startIndex,
-        endIndex,
     } = useTableData({
         data: tableData,
         columns,
@@ -704,7 +704,7 @@ export function ReusableTable({
                                 russianColumnsDescriptions={russianColumnsDescriptions}
                             />
                             <TableBody
-                                currentData={currentData}
+                                currentData={data || []}
                                 startIndex={startIndex}
                                 editMode={editMode}
                                 selectedItems={selectedItems}
@@ -744,10 +744,10 @@ export function ReusableTable({
                         getSelectedCellsSum={getSelectedCellsSum}
                         currentPage={currentPage}
                         setCurrentPage={setCurrentPage}
-                        totalPages={totalPages}
-                        startIndex={startIndex}
-                        endIndex={endIndex}
-                        sortedDataLength={data.length}
+                        totalPages={totalCount ? Math.ceil(totalCount / itemsPerPage) : totalPages}
+                        startIndex={(currentPage - 1) * itemsPerPage}
+                        endIndex={Math.min(currentPage * itemsPerPage, totalCount || data.length)}
+                        sortedDataLength={totalCount || data.length}
                     />
                 </>
             ) : (

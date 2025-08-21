@@ -43,6 +43,8 @@ export default function Unit() {
     const [columns, setColumns] = useState<string[]>([]);
     const [tableData, setTableData] = useState<Row[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage] = useState(31);
+    const [totalCount, setTotalCount] = useState(0);
     const {isAuth, isLoading} = useAuthRedirect();
     const [isImportModalOpen, setIsImportModalOpen] = useState(false);
     const [isImportModalEditOpen, setIsImportModalEditOpen] = useState(false);
@@ -99,24 +101,79 @@ export default function Unit() {
     });
     const [isAdding, setIsAdding] = useState(false);
 
-    const fetchTableData = React.useCallback(async () => {
-        if (!id || isNaN(id) || hasNetworkError || hasRateLimitError) return;
+    const [allData, setAllData] = useState<Row[]>([]);
+    const allDataRef = useRef<Row[]>([]);
+
+    const fetchAllData = React.useCallback(async (page: number = 1) => {
+        if (!id || isNaN(id)) {
+            return;
+        }
 
         try {
             setIsTableLoading(true);
-            const data = await getUnitData<Row[]>(id);
-
-            setTableData(data);
+            const response = await getUnitData<Row[]>(id, page, itemsPerPage);
+            let data: Row[];
+            let total: number;
+            let hasNext: boolean = false;
+            
+            if (Array.isArray(response)) {
+                data = response;
+                total = data.length;
+            } else if (response && typeof response === 'object' && 'data' in response) {
+                const paginatedResponse = response as {
+                    data: Row[]; 
+                    pagination?: { 
+                        total: number; 
+                        page?: number;
+                        limit?: number;
+                        hasNext?: boolean;
+                    } 
+                };
+                data = paginatedResponse.data || [];
+                total = paginatedResponse.pagination?.total || data.length;
+                hasNext = paginatedResponse.pagination?.hasNext || false;
+            } else {
+                data = [];
+                total = 0;
+            }
+            
+            console.log('🔍 Data processing results:', {
+                dataLength: data.length,
+                total: total,
+                hasNext: hasNext
+            });
+            
+            if (page === 1) {
+                setAllData(data);
+                allDataRef.current = data;
+                setTotalCount(total);
+                setCurrentPage(1);
+            } else {
+                setAllData(prev => {
+                    const newData = [...prev, ...data];
+                    allDataRef.current = newData;
+                    console.log('📈 Data accumulation:', { 
+                        previous: prev.length, 
+                        new: data.length, 
+                        total: newData.length 
+                    });
+                    return newData;
+                });
+                setCurrentPage(page);
+            }
+            
             if (data.length > 0) {
                 setColumns(Object.keys(data[0]));
             } else {
                 setColumns([]);
             }
-            setCurrentPage(1);
+            
             setHasNetworkError(false);
             setHasRateLimitError(false);
         } catch (error) {
+            console.error('💥 fetchAllData error:', error);
             const apiError = error as { statusCode?: number; message?: string };
+            setAllData([]);
             setTableData([]);
             setColumns([]);
             setCurrentPage(1);
@@ -146,17 +203,38 @@ export default function Unit() {
         } finally {
             setIsTableLoading(false);
         }
-    }, [id, router, hasNetworkError, hasRateLimitError, showToast]);
+    }, [id, router, showToast, itemsPerPage]);
 
     useEffect(() => {
-        fetchTableDataRef.current = fetchTableData;
-    }, [fetchTableData]);
+        if (allData.length > 0) {
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const paginatedData = allData.slice(startIndex, endIndex);
 
-    useEffect(() => {
-        if (id) {
-            fetchTableData();
+            setTableData(paginatedData);
+        } else {
+            setTableData([]);
         }
-    }, [id, fetchTableData]);
+    }, [allData, currentPage, itemsPerPage]);
+
+    useEffect(() => {
+        fetchTableDataRef.current = fetchAllData;
+    }, [fetchAllData]);
+
+    useEffect(() => {
+        if (id && !hasNetworkError && !hasRateLimitError) {
+            fetchAllData();
+        }
+    }, [id, hasNetworkError, hasRateLimitError, fetchAllData]);
+
+    const handlePageChange = React.useCallback(async (page: number | ((prev: number) => number)) => {
+        const newPage = typeof page === 'function' ? page(currentPage) : page;
+        if (newPage > currentPage) {
+            await fetchAllData(newPage);
+        } else {
+            setCurrentPage(newPage);
+        }
+    }, [currentPage, fetchAllData, itemsPerPage]);
 
     const handleColumnToggle = (column: string) => {
         setHiddenColumns(prev => {
@@ -182,7 +260,7 @@ export default function Unit() {
             const response = await apiImportUnitData(id, selectedCabinetSid, date, headers, normalizedRows, unitInputMode);
             showToast(response.message, 'access');
             setIsImportModalOpen(false);
-            fetchTableData();
+            fetchAllData();
         } catch (e: unknown) {
             showToast(e instanceof Error ? e.message : 'Ошибка импорта', 'error');
         } finally {
@@ -300,7 +378,7 @@ export default function Unit() {
                 hranenieRub: '',
                 deliveryMpWithBuyoutRub: ''
             });
-            fetchTableData();
+            fetchAllData();
         } catch {
             showToast('Ошибка добавления товара', 'error');
         } finally {
@@ -335,7 +413,7 @@ export default function Unit() {
                 value,
             });
             showToast('Значение обновлено', 'access');
-            fetchTableData();
+            fetchAllData();
         } catch {
             showToast('Ошибка обновления', 'error');
         }
@@ -368,7 +446,7 @@ export default function Unit() {
             setIsDeleteModalOpen(false);
             setEditMode(false);
             setSelectedItems([]);
-            fetchTableData();
+            fetchAllData();
         } catch (e) {
             showToast(e instanceof Error ? e.message : 'Ошибка удаления', 'error');
         } finally {
@@ -527,7 +605,7 @@ export default function Unit() {
                 data={tableData}
                 columns={columns}
                 currentPage={currentPage}
-                setCurrentPage={setCurrentPage}
+                setCurrentPage={handlePageChange}
                 onCellEdit={handleCellEdit}
                 editMode={editMode}
                 selectedItems={selectedItems}
@@ -545,8 +623,9 @@ export default function Unit() {
                 hasRateLimitError={hasRateLimitError}
                 onRetry={() => {
                     setHasNetworkError(false);
-                    fetchTableData();
+                    fetchAllData();
                 }}
+                totalCount={totalCount}
             />
         </LayoutTablePage>
     );
