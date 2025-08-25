@@ -10,6 +10,7 @@ import LayoutTablePage from "@/shared/ui/layouts/LayoutTablePage";
 import {HeaderTableControlPanel} from "@/components/table/HeaderTableControlPanel";
 import {useWorkspace} from "@/contexts/WorkspaceContext";
 import {getWbCard, getWbChecklistRange} from '@/api/api';
+import {ChecklistPaginationResponse} from '@/shared/types/types';
 import {russianColumnsNames} from "./table-configs/russianColumnsNames";
 import {summableColumns} from "./table-configs/summableColumns";
 import {dateLittleEndianFormat} from "./table-configs/dateLittleEndianFormat";
@@ -36,9 +37,13 @@ type CardData = CardItem | CardItem[];
 
 type ChecklistData = Record<string, string | number | null>[];
 
+type ChecklistResponse = ChecklistData | ChecklistPaginationResponse;
+
 export default function SalesFunnelPage() {
     const [columns, setColumns] = useState<string[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage] = useState(31);
+    const [totalCount, setTotalCount] = useState(0);
     const [selectedProduct, setSelectedProduct] = useState<string>('');
     const [dateRange, setDateRange] = useState({from: '', to: ''});
     const {isAuth, isLoading} = useAuthRedirect();
@@ -47,6 +52,7 @@ export default function SalesFunnelPage() {
     const [isCardLoading, setIsCardLoading] = useState(false);
     const [productName, setProductName] = useState<string>('');
     const [tableData, setTableData] = useState<ChecklistData>([]);
+    const [allData, setAllData] = useState<ChecklistData>([]);
     const [hiddenColumnsState, setHiddenColumnsState] = useState<Set<string>>(new Set(hiddenColumns));
     const [isTableLoading, setIsTableLoading] = useState(false);
     const {workspace, error: workspaceError} = useWorkspace();
@@ -125,25 +131,43 @@ export default function SalesFunnelPage() {
         }
     }, [selectedCabinetSid, isCardLoading, extractCardInfo, nmIdKey]);
 
-    const loadChecklistData = useCallback(async () => {
+    const loadChecklistData = useCallback(async (page: number = 1) => {
         if (!selectedProduct || !workspace?.id) return;
 
         try {
             setIsTableLoading(true);
             const params = {
                 nmId: selectedProduct,
-                workspaceId: workspace.id
+                workspaceId: workspace.id,
+                page,
+                limit: itemsPerPage
             } as {
                 nmId: string | number;
                 workspaceId: number;
                 startDate?: string;
                 endDate?: string;
+                page: number;
+                limit: number;
             };
 
             if (dateRange.from) params.startDate = dateRange.from;
             if (dateRange.to) params.endDate = dateRange.to;
 
-            const data = await getWbChecklistRange<ChecklistData>(params);
+            const response = await getWbChecklistRange<ChecklistResponse>(params);
+            
+            let data: ChecklistData;
+            let total: number;
+            
+            if (Array.isArray(response)) {
+                data = response;
+                total = data.length;
+            } else if (response && typeof response === 'object' && 'data' in response) {
+                data = (response as ChecklistPaginationResponse).data || [];
+                total = (response as ChecklistPaginationResponse).pagination?.total || data.length;
+            } else {
+                data = [];
+                total = 0;
+            }
 
             const cleanedData = data.map(row => {
                 const cleanedRow: Record<string, string | number | null> = {};
@@ -156,7 +180,18 @@ export default function SalesFunnelPage() {
                 return cleanedRow;
             });
 
-            setTableData(cleanedData);
+            if (page === 1) {
+                setAllData(cleanedData);
+                setTotalCount(total);
+                setCurrentPage(1);
+            } else {
+                setAllData(prev => {
+                    const newData = [...prev, ...cleanedData];
+                    return newData;
+                });
+                setCurrentPage(page);
+            }
+
             if (cleanedData.length > 0) {
                 const cols = Object.keys(cleanedData[0]);
                 setColumns(cols);
@@ -166,7 +201,16 @@ export default function SalesFunnelPage() {
         } finally {
             setIsTableLoading(false);
         }
-    }, [selectedProduct, dateRange, workspace?.id]);
+    }, [selectedProduct, dateRange, workspace?.id, itemsPerPage]);
+
+    const handlePageChange = useCallback(async (page: number | ((prev: number) => number)) => {
+        const newPage = typeof page === 'function' ? page(currentPage) : page;
+        if (newPage > currentPage) {
+            await loadChecklistData(newPage);
+        } else {
+            setCurrentPage(newPage);
+        }
+    }, [currentPage, loadChecklistData]);
 
     useEffect(() => {
         try {
@@ -239,6 +283,17 @@ export default function SalesFunnelPage() {
         }
     }, [selectedProduct, workspace?.id, loadChecklistData]);
 
+    useEffect(() => {
+        if (allData.length > 0) {
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const paginatedData = allData.slice(startIndex, endIndex);
+            setTableData(paginatedData);
+        } else {
+            setTableData([]);
+        }
+    }, [allData, currentPage, itemsPerPage, totalCount]);
+
     if (isLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
@@ -260,6 +315,8 @@ export default function SalesFunnelPage() {
                         value={selectedProduct}
                         onChange={(val) => {
                             setSelectedProduct(val);
+                            setCurrentPage(1);
+                            setAllData([]);
                             if (cardData) {
                                 const item = Array.isArray(cardData) 
                                     ? cardData.find(item => String(item.nmId || item.nmid || item.nm_id) === val)
@@ -290,6 +347,7 @@ export default function SalesFunnelPage() {
                         onChange={(range) => {
                             setDateRange(range);
                             setCurrentPage(1);
+                            setAllData([]);
                         }}
                     />
                 </>}
@@ -305,7 +363,7 @@ export default function SalesFunnelPage() {
                 data={tableData}
                 columns={columns}
                 currentPage={currentPage}
-                setCurrentPage={setCurrentPage}
+                setCurrentPage={handlePageChange}
                 selectedProduct="all"
                 dateRange={dateRange}
                 summableColumns={summableColumns}
@@ -316,6 +374,7 @@ export default function SalesFunnelPage() {
                 hiddenColumns={hiddenColumnsState}
                 setHiddenColumns={setHiddenColumnsState}
                 isTableLoading={isTableLoading}
+                totalCount={totalCount}
                 onCellEdit={(rowIndex, column, value) => {
                     console.log(`Изменено значение в строке ${rowIndex}, колонке ${column}: ${value}`);
                 }}

@@ -743,35 +743,51 @@ export async function patchUnitInput(payload: PatchUnitInputPayload): Promise<{ 
   return json;
 }
 
+/**
+ * Получает данные checklist с поддержкой пагинации
+ * @param nmId - ID товара
+ * @param workspaceId - ID рабочего пространства
+ * @param startDate - Начальная дата (опционально)
+ * @param endDate - Конечная дата (опционально)
+ * @param page - Номер страницы (по умолчанию 1)
+ * @param limit - Количество элементов на странице (по умолчанию 10)
+ * @returns Promise с данными и метаданными пагинации
+ */
 export async function getWbChecklistRange<T>({
     nmId,
     startDate,
     endDate,
-    workspaceId
+    workspaceId,
+    page = 1,
+    limit = 10
 }: {
     nmId: string | number;
     startDate?: string;
     endDate?: string;
     workspaceId: number;
+    page?: number;
+    limit?: number;
 }): Promise<T> {
     const params = new URLSearchParams({
         nmId: String(nmId),
-        workspaceId: String(workspaceId)
+        workspaceId: String(workspaceId),
+        page: String(page),
+        limit: String(limit)
     });
     
     if (startDate) params.append('startDate', startDate);
     if (endDate) params.append('endDate', endDate);
     
-    const res = await fetch(
-        `${API_URL}/wb-checklist/range?${params.toString()}`,
-        {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${localStorage.getItem('token')}`
-            }
+    const url = `${API_URL}/wb-checklist/range?${params.toString()}`;
+    console.log('🌐 API URL (checklist):', url);
+    
+    const res = await fetch(url, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
         }
-    );
+    });
 
     const json = await res.json();
 
