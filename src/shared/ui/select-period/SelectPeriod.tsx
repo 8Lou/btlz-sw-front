@@ -45,7 +45,7 @@ export function SelectPeriod({ value, onChange, variant = 'default' }: SelectPer
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
                 className={clsx(
-                  "cursor-pointer inline-flex justify-between items-center w-full px-4 py-2 bg-white rounded-lg shadow-3xl ring-1 ring-gray-100 transition",
+                  "cursor-pointer text-sm inline-flex justify-between items-center w-full px-4 py-2 bg-white rounded-lg shadow-3xl ring-1 ring-gray-100 transition",
                   variant === 'default' && 'text-gray-800 border border-gray-200',
                   variantClass
                 )}

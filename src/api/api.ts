@@ -415,8 +415,6 @@ export async function getPromotionData<T>(workspaceId: number): Promise<T> {
         console.error('getPromotionData error:', message);
         throw new Error(message);
     }
-    
-    console.log('=== getPromotionData completed ===');
     return json;
 }
 
@@ -750,7 +748,7 @@ export async function patchUnitInput(payload: PatchUnitInputPayload): Promise<{ 
  * @param startDate - Начальная дата (опционально)
  * @param endDate - Конечная дата (опционально)
  * @param page - Номер страницы (по умолчанию 1)
- * @param limit - Количество элементов на странице (по умолчанию 10)
+ * @param limit - Количество товаров на странице (по умолчанию 10)
  * @returns Promise с данными и метаданными пагинации
  */
 export async function getWbChecklistRange<T>({
@@ -779,7 +777,6 @@ export async function getWbChecklistRange<T>({
     if (endDate) params.append('endDate', endDate);
     
     const url = `${API_URL}/wb-checklist/range?${params.toString()}`;
-    console.log('🌐 API URL (checklist):', url);
     
     const res = await fetch(url, {
         method: 'GET',

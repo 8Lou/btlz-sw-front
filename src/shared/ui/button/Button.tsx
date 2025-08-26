@@ -40,13 +40,13 @@ const Button = ({ variant = 'primary', size = 'md', children, className = '', on
             sizeClass = 'px-4 py-2';
             break;
         case 'lg':
-            sizeClass = 'px-6 py-3 text-lg h-12';
+            sizeClass = 'px-6 py-3 text-sm h-12';
             break;
     }
 
     return (
         <button
-            className={`cursor-pointer flex gap-2 items-center justify-center transition font-medium ${variantClass} ${sizeClass} ${className} rounded-lg transition-colors duration-200`}
+            className={`cursor-pointer text-sm flex gap-2 items-center justify-center transition font-medium ${variantClass} ${sizeClass} ${className} rounded-lg transition-colors duration-200`}
             onClick={onClick}
             {...props}
             disabled={disabled}

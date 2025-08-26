@@ -34,7 +34,8 @@ export function TableHeader({
                                 handleCancelAddRow,
                                 russianColumnsNames,
                                 russianColumnsDescriptions,
-                                summableColumns
+                                summableColumns,
+                                total
                             }: TableHeaderProps) {
     const getSortIcon = (column: string) => {
         if (sortConfig.key !== column) return <ChevronsUpDown size={15}/>;
@@ -48,10 +49,10 @@ export function TableHeader({
     };
 
     return (
-        <thead className="text-gray-800 bg-white sticky top-0 z-10">
-        {!editMode && <tr className="select-none font-semibold">
+        <thead className="text-gray-800 bg-white sticky top-0 z-10 border border-black">
+        {total && !editMode && <tr className="select-none font-semibold border-b border-black">
             <td
-                className={`px-3 py-2 whitespace-nowrap bg-gray-50  cursor-pointer select-none`}
+                className={`px-3 py-2 whitespace-nowrap bg-gray-50 cursor-pointer select-none border-r border-black`}
                 onMouseDown={(e) => {
                     if (e.button === 0) {
                         e.preventDefault();
@@ -74,8 +75,7 @@ export function TableHeader({
             {visibleColumns.map((col, idx) => (
                 <td
                     key={idx}
-                    className={`px-3 py-2 whitespace-nowrap cursor-pointer
-                    }`}
+                    className={`px-3 py-2 whitespace-nowrap cursor-pointer border-r border-black`}
                     onMouseDown={(e) => {
                         if (e.button === 0) {
                             e.preventDefault();
@@ -126,9 +126,9 @@ export function TableHeader({
         {/*        })}*/}
         {/*    </tr>*/}
         {/*)}*/}
-        <tr className="select-none shadow-[inset_0_-1px_0_#d1d5db]">
+        <tr className="select-none shadow-[inset_0_-1px_0_#d1d5db] border-b border-black">
             {editMode && (
-                <th className="w-[20px] px-3 py-2 bg-gray-50">
+                <th className="w-[20px] px-3 py-2 bg-gray-50 border-r border-black">
                     <div className="flex items-center gap-2">
                         <input
                             type="checkbox"
@@ -145,7 +145,7 @@ export function TableHeader({
                           <button
                             type="button"
                             onClick={handleCancelAddRow}
-                            className="cursor-pointer ml-3 text-gray-400 hover:text-red-500 text-lg"
+                            className="cursor-pointer ml-3 text-gray-400 hover:text-red-500 text-sm"
                             title="Отменить добавление строки"
                           >
                             <X size={16}/>
@@ -155,7 +155,7 @@ export function TableHeader({
                 </th>
             )}
             <th
-                className={`relative w-[20px] px-3 py-2 whitespace-nowrap bg-gray-50 cursor-pointer select-none ${
+                className={`relative w-[20px] px-3 py-2 whitespace-nowrap bg-gray-50 cursor-pointer select-none border-r border-black ${
                     isSelected(-2, -1) ? "ring-blue-500 bg-blue-100 text-blue-700" : ""
                 }`}
                 onMouseDown={(e) => {
@@ -184,7 +184,7 @@ export function TableHeader({
                     onMouseDown={(e) => handleColumnMouseDown(idx, e)}
                     onClick={(e) => handleColumnClick(idx, e)}
                     onDoubleClick={(e) => handleColumnClick(idx, e)}
-                    className={`min-w-[100px] relative p-3 whitespace-nowrap group ${
+                    className={`relative p-1 whitespace-nowrap group border-r border-black ${
                         selectedColumns.has(col)
                             ? "border-2 border-yellow-500 text-yellow-700"
                             : isSelected(-2, idx)
@@ -192,7 +192,7 @@ export function TableHeader({
                                 : getColumnColor(col)
                     }`}
                 >
-                    <div className="min-w-[50px] max-w-[110px] m-auto flex justify-center items-center break-words whitespace-pre-line text-center">
+                    <div className="min-w-[50px] max-w-[150px] m-auto flex justify-center items-center break-words whitespace-pre-line text-center">
                         <span className="break-words w-full"
                               onMouseEnter={() => setHoveredCol(idx)}
                               onMouseLeave={() => setHoveredCol(null)}>
@@ -202,7 +202,7 @@ export function TableHeader({
                             <Tooltip text={russianColumnsDescriptions[col]} />
                         )}
                         <span
-                            className="text-xs cursor-pointer rounded-xl opacity-0 group-hover:opacity-100 transition-opacity"
+                            className="text-sm cursor-pointer rounded-xl opacity-0 group-hover:opacity-100 transition-opacity"
                             onClick={(e) => {
                                 e.stopPropagation();
                                 if (isDragging) return;

@@ -44,6 +44,7 @@ export function ReusableTable({
                                   editableColumns,
                                   dateLittleEndianFormat,
                                   totalCount,
+                                  total = false,
                               }: ReusableTableProps) {
     const { showToast } = useToast();
     const [tableData, setTableData] = useState<Row[]>(data);
@@ -347,7 +348,6 @@ export function ReusableTable({
                 setSelectionStart(null);
                 setSelectionEnd(null);
                 setInitialSelection(null);
-                // Если есть активная редактируемая ячейка, сохраняем изменения
                 if (isEditing && editingCell) {
                     saveEdit();
                 } else {
@@ -702,6 +702,7 @@ export function ReusableTable({
                                 summableColumns={summableColumns}
                                 russianColumnsNames={russianColumnsNames}
                                 russianColumnsDescriptions={russianColumnsDescriptions}
+                                total={total}
                             />
                             <TableBody
                                 currentData={data || []}

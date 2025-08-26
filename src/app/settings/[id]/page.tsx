@@ -227,7 +227,6 @@ export default function SettingsPage() {
                         Настройки
                     </h1>
 
-                    {/* Блок с токенами */}
                     <div className="ml-5 bg-white rounded-lg shadow-sm p-6 mb-8">
                         <div className="flex justify-between items-center mb-6">
                             <h2 className="text-lg font-medium text-gray-900">Токены API</h2>

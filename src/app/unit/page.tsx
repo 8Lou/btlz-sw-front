@@ -43,7 +43,7 @@ export default function Unit() {
     const [columns, setColumns] = useState<string[]>([]);
     const [tableData, setTableData] = useState<Row[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage] = useState(31);
+    const [itemsPerPage, setItemsPerPage] = useState(100);
     const [totalCount, setTotalCount] = useState(0);
     const {isAuth, isLoading} = useAuthRedirect();
     const [isImportModalOpen, setIsImportModalOpen] = useState(false);
@@ -114,7 +114,6 @@ export default function Unit() {
             const response = await getUnitData<Row[]>(id, page, itemsPerPage);
             let data: Row[];
             let total: number;
-            let hasNext: boolean = false;
             
             if (Array.isArray(response)) {
                 data = response;
@@ -131,17 +130,10 @@ export default function Unit() {
                 };
                 data = paginatedResponse.data || [];
                 total = paginatedResponse.pagination?.total || data.length;
-                hasNext = paginatedResponse.pagination?.hasNext || false;
             } else {
                 data = [];
                 total = 0;
             }
-            
-            console.log('🔍 Data processing results:', {
-                dataLength: data.length,
-                total: total,
-                hasNext: hasNext
-            });
             
             if (page === 1) {
                 setAllData(data);
@@ -152,11 +144,6 @@ export default function Unit() {
                 setAllData(prev => {
                     const newData = [...prev, ...data];
                     allDataRef.current = newData;
-                    console.log('📈 Data accumulation:', { 
-                        previous: prev.length, 
-                        new: data.length, 
-                        total: newData.length 
-                    });
                     return newData;
                 });
                 setCurrentPage(page);
@@ -227,6 +214,12 @@ export default function Unit() {
         }
     }, [id, hasNetworkError, hasRateLimitError, fetchAllData]);
 
+    useEffect(() => {
+        if (id && !hasNetworkError && !hasRateLimitError && allData.length === 0) {
+            fetchAllData();
+        }
+    }, [itemsPerPage, id, hasNetworkError, hasRateLimitError, fetchAllData, allData.length]);
+
     const handlePageChange = React.useCallback(async (page: number | ((prev: number) => number)) => {
         const newPage = typeof page === 'function' ? page(currentPage) : page;
         if (newPage > currentPage) {
@@ -234,7 +227,14 @@ export default function Unit() {
         } else {
             setCurrentPage(newPage);
         }
-    }, [currentPage, fetchAllData, itemsPerPage]);
+    }, [currentPage, fetchAllData]);
+
+    const handleItemsPerPageChange = React.useCallback((newItemsPerPage: number) => {
+        setItemsPerPage(newItemsPerPage);
+        setCurrentPage(1);
+        setAllData([]);
+        allDataRef.current = [];
+    }, []);
 
     const handleColumnToggle = (column: string) => {
         setHiddenColumns(prev => {
@@ -517,6 +517,8 @@ export default function Unit() {
                 columns={columns}
                 hiddenColumns={hiddenColumns}
                 handleColumnToggle={handleColumnToggle}
+                itemsPerPage={itemsPerPage}
+                setItemsPerPage={handleItemsPerPageChange}
             />
             {/*<Button*/}
             {/*    variant={editMode ? 'primary' : 'outline'}*/}

@@ -4,6 +4,7 @@ export const hiddenColumns = [
     'updatedAt',
     'id',
     'sid',
+    'date',
     'averageLogistics',
     'averageAcquiringRub',
     'averageAcceptanceRub',

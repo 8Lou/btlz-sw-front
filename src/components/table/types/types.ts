@@ -42,6 +42,7 @@ export interface ReusableTableProps {
     summableColumns?: string[];
     dateLittleEndianFormat?: string[];
     totalCount?: number;
+    total?: boolean;
 }
 
 export interface TableControlPanelProps {
@@ -55,6 +56,8 @@ export interface TableControlPanelProps {
     handleColumnToggle?: (column: string) => void;
     workspaceError?: string | null;
     russianColumnsNames?: Record<string, string>;
+    itemsPerPage?: number;
+    setItemsPerPage?: (itemsPerPage: number) => void;
 }
 
 export interface TableHeaderProps {
@@ -89,6 +92,7 @@ export interface TableHeaderProps {
     russianColumnsDescriptions?: Record<string, string>;
     summableColumns?: string[];
     russianColumnsNames?: Record<string, string>;
+    total?: boolean;
 }
 
 export interface TableBodyProps {

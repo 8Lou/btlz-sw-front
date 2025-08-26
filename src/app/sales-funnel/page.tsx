@@ -108,7 +108,6 @@ export default function SalesFunnelPage() {
         try {
             setIsCardLoading(true);
             const card = await getWbCard<CardData>(String(selectedCabinetSid));
-            console.log(card)
             setCardData(card);
 
             const cardInfo = extractCardInfo(card);
@@ -378,6 +377,7 @@ export default function SalesFunnelPage() {
                 onCellEdit={(rowIndex, column, value) => {
                     console.log(`Изменено значение в строке ${rowIndex}, колонке ${column}: ${value}`);
                 }}
+                total={true}
             />
         </LayoutTablePage>
     );

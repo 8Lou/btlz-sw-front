@@ -29,7 +29,7 @@ const Sidebar = forwardRef(function Sidebar(props: SidebarProps, ref: React.Ref<
     return (
         <motion.aside
             initial={{ width: 0, opacity: 0, x: -40 }}
-            animate={{ width: 200, opacity: 1, x: 0 }}
+            animate={{ width: 220, opacity: 1, x: 0 }}
             exit={{ width: 0, opacity: 0, x: -40 }}
             transition={{ duration: 0.25 }}
             className="fixed z-30 h-screen bg-white shadow-lg top-0 left-0 overflow-hidden flex flex-col"
@@ -51,7 +51,7 @@ const Sidebar = forwardRef(function Sidebar(props: SidebarProps, ref: React.Ref<
                                 animate={{opacity: 1, width: 'auto'}}
                                 exit={{opacity: 0, width: 0}}
                                 transition={{duration: 0.2}}
-                                className="ml-3 text-sm overflow-hidden whitespace-nowrap"
+                                className="ml-3 text-base font-bold overflow-hidden whitespace-nowrap"
                                 onClick={() => props.setOpenSidebar(false)}
                             >
                                 {label}

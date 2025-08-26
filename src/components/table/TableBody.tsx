@@ -40,15 +40,15 @@ export function TableBody({
   const [datePickerCell, setDatePickerCell] = useState<{ row: number; col: number } | null>(null);
 
   return (
-    <tbody>
+    <tbody className="border border-black">
       {currentData.map((row, rowIdx) => (
         <tr
           key={rowIdx}
-          className="hover:bg-gray-50 border-b border-gray-100 cursor-pointer select-none bg-white"
+          className="group hover:bg-gray-200 border-b border-black cursor-pointer select-none bg-white transition-colors duration-150"
           onDoubleClick={(e) => handleRowNumberClick(rowIdx, e)}
         >
           {editMode && (
-            <td className="w-[20px] px-3 py-2 bg-gray-50 flex items-center gap-3">
+            <td className="w-[20px] px-3 py-2 bg-gray-50 group-hover:bg-gray-200 flex items-center gap-3 transition-colors duration-150 border-r border-black">
               <input
                   className="cursor-pointer"
                 type="checkbox"
@@ -66,7 +66,7 @@ export function TableBody({
             </td>
           )}
           <td
-            className={`w-[20px] px-3 py-2 whitespace-nowrap bg-gray-50 cursor-pointer select-none ${isSelected(rowIdx, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''}`}
+            className={`w-[20px] px-3 py-2 whitespace-nowrap bg-gray-50 group-hover:bg-gray-200 cursor-pointer select-none transition-colors duration-150 border-r border-black ${isSelected(rowIdx, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''}`}
             onMouseDown={(e) => handleRowNumberMouseDown(rowIdx, e)}
             onMouseEnter={() => handleRowNumberMouseEnter(rowIdx)}
             onClick={(e) => handleRowNumberClick(rowIdx, e)}
@@ -101,7 +101,7 @@ export function TableBody({
                     handleCellClick(rowIdx, colIdx, e);
                   }
                 }}
-                className={`truncate max-w-[100px] select-none px-3 py-2 whitespace-nowrap text-xs text-center ${
+                className={`truncate max-w-[100px] select-none px-3 py-2 whitespace-nowrap text-sm text-center transition-colors duration-150 border-r border-black ${
                 isSelected(rowIdx, colIdx)
                   ? 'ring-blue-500 bg-blue-100 text-blue-700'
                     : (getConditionalCellColor ? getConditionalCellColor(col, row) : getColumnBackgroundColor(col))
@@ -115,7 +115,7 @@ export function TableBody({
                     ? 'cursor-pointer'
                     : 'cursor-text'
                   : 'cursor-pointer'
-              }`}
+              } group-hover:bg-gray-200`}
             >
                 {editMode && isDateField && isEditingDate ? (
                   <DatePicker

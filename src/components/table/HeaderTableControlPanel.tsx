@@ -17,13 +17,14 @@ export const HeaderTableControlPanel = ({
     hiddenColumns = new Set(),
     handleColumnToggle,
     workspaceError,
-    russianColumnsNames
+    russianColumnsNames,
+    itemsPerPage = 100,
+    setItemsPerPage
 }: TableControlPanelProps) => {
     const [collapsed, setCollapsed] = useState(false);
     const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
     const {workspace} = useWorkspace();
 
-    // Restore selectedCabinetSid from localStorage on mount
     useEffect(() => {
         try {
             const savedSid = localStorage.getItem('wb:lastSid');
@@ -35,13 +36,11 @@ export const HeaderTableControlPanel = ({
         }
     }, [selectedCabinetSid, setSelectedCabinetSid]);
 
-    // Auto-select first cabinet if none selected and workspace loaded
     useEffect(() => {
         if (workspace?.wbCabinet && workspace.wbCabinet.length > 0 && !selectedCabinetSid) {
             const firstCabinetSid = workspace.wbCabinet[0].sid;
             setSelectedCabinetSid(firstCabinetSid);
-            
-            // Save to localStorage
+
             try {
                 localStorage.setItem('wb:lastSid', String(firstCabinetSid));
             } catch (e) {
@@ -50,7 +49,6 @@ export const HeaderTableControlPanel = ({
         }
     }, [workspace, selectedCabinetSid, setSelectedCabinetSid]);
 
-    // Save selectedCabinetSid to localStorage when it changes
     useEffect(() => {
         if (selectedCabinetSid) {
             try {
@@ -106,15 +104,28 @@ export const HeaderTableControlPanel = ({
                             placeholder="Выберите кабинет"
                         />
                     )}
+                    {setItemsPerPage && (
+                        <Select
+                            variant="outline"
+                            value={String(itemsPerPage)}
+                            onChange={(val: string) => {
+                                setItemsPerPage(Number(val));
+                            }}
+                            options={['10', '50', '100', '500']}
+                            renderOption={(val: string) => `${val} товаров`}
+                            placeholder="Товаров на странице"
+                        />
+                    )}
                     <>
                         {buttons}
                     </>
                 </div>
                 {tableDataLength > 0 && handleFilterButtonClick && (
                     <div
-                        className="cursor-pointer m-4 text-blue-500 absolute top-12 right-4"
+                        className="flex text-center gap-2 items-center cursor-pointer m-4 text-blue-500 absolute top-12 right-4"
                         onClick={handleFilterButtonClick}>
                         <Filter size={16}/>
+                        Настроить колонки
                     </div>
                 )}
             </motion.div>

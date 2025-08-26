@@ -280,20 +280,12 @@ export default function PromotionsPage() {
 
         try {
             setIsLoading(true);
-            
-            console.log('=== Сохранение изменений ===');
-            console.log('localChanges:', localChanges);
-            
-            // Валидируем все изменения перед отправкой
             for (const change of localChanges) {
                 for (const [key, value] of Object.entries(change)) {
                     if (key === 'id') continue;
-                    
-                    // Получаем английское название поля из маппинга
                     const apiField = COLUMN_MAPPING[key];
                     if (!apiField) continue;
-                    
-                    // Валидируем числовые поля
+
                     const numericValidation = validateNumericField(apiField, value);
                     if (!numericValidation.isValid) {
                         showToast('Невалидное значение', 'error');
@@ -339,12 +331,9 @@ export default function PromotionsPage() {
                         apiChange[apiField] = value;
                     }
                 });
-
-                console.log('Преобразовано изменение:', change, 'в:', apiChange);
                 return apiChange;
             });
 
-            console.log('Отправляем на сервер:', apiChanges);
             await updatePromotions(apiChanges);
             await fetchData();
             setLocalChanges([]);
@@ -459,19 +448,16 @@ export default function PromotionsPage() {
         ];
 
         if (hasSrid(row)) {
-            // Запись с SRID
             return sridEditableColumns.includes(column)
                 ? 'bg-white'
                 : 'bg-gray-100';
         } else {
-            // Запись без SRID
             return skuEditableColumns.includes(column)
                 ? 'bg-white'
                 : 'bg-gray-100';
         }
     };
 
-    // Функция для определения возможности редактирования ячейки
     const canEditCell = (column: string, row: Row): boolean => {
         const sridEditableColumns = [
             'Затраты',
