@@ -618,7 +618,7 @@ export function ReusableTable({
     }
 
     return (
-        <div className="mt-52">
+        <div className="mt-60 mx-6">
             {isTableLoading ? (
                 <div className="flex justify-center items-center min-h-[200px]">
                     <Spinner size="8" color="blue-500"/>
@@ -638,9 +638,9 @@ export function ReusableTable({
                     <p className="text-gray-600">Слишком много запросов. Повторите через 15 минут...</p>
                     <Spinner size="8" color="blue-500"/>
                 </div>
-            ) : data.length > 0 ? (
-                <>
-                    <div className="rounded-lg shadow-3xl bg-white mb-52">
+            ) : currentData.length > 0 ? (
+                <div className="bg-white p-4 rounded-lg shadow-lg border border-gray-100 mb-58">
+                    <div className="overflow-x-auto">
                         <Modal
                             isOpen={isFilterPopupOpen}
                             onClose={() => setIsFilterPopupOpen(false)}
@@ -669,7 +669,7 @@ export function ReusableTable({
                                 ))}
                             </div>
                         </Modal>
-                        <table className="min-w-[1500px] w-full text-sm text-left shadow select-none">
+                        <table className="min-w-[1500px] w-full text-sm text-left select-none">
                             <TableHeader
                                 columns={columns}
                                 visibleColumns={visibleColumns}
@@ -705,7 +705,7 @@ export function ReusableTable({
                                 total={total}
                             />
                             <TableBody
-                                currentData={data || []}
+                                currentData={currentData}
                                 startIndex={startIndex}
                                 editMode={editMode}
                                 selectedItems={selectedItems}
@@ -747,10 +747,10 @@ export function ReusableTable({
                         setCurrentPage={setCurrentPage}
                         totalPages={totalCount ? Math.ceil(totalCount / itemsPerPage) : totalPages}
                         startIndex={(currentPage - 1) * itemsPerPage}
-                        endIndex={Math.min(currentPage * itemsPerPage, totalCount || data.length)}
-                        sortedDataLength={totalCount || data.length}
+                        endIndex={Math.min(currentPage * itemsPerPage, totalCount || currentData.length)}
+                        sortedDataLength={totalCount || currentData.length}
                     />
-                </>
+                </div>
             ) : (
                 <div className="flex flex-col items-center justify-center min-h-[200px] text-gray-400 text-sm">
                     Нет данных

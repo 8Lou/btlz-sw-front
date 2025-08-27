@@ -2,7 +2,6 @@ export const russianColumnsDescriptions: Record<string, string> = {
     // Unit
     date: "Дата выгрузки данных",
     sid: "Уникальный идентификатор записи",
-    nmId: "SKU",
     sebesRub: "Себестоимость, стоимость закупки товара в руб на 1 шт",
     markirovkaRub: "Затраты на фуллфилмент или самостоятельную маркировку товара",
     basePercMp: "Процент комиссии ВБ по предмету",

@@ -80,54 +80,56 @@ export const HeaderTableControlPanel = ({
                 animate={collapsed ? { height: 0, y: -25, opacity: 0 } : { height: 25, y: 0, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 500, damping: 30 }}
             >
-                <div>
-                    <div className="flex items-center gap-1">
-                        <h1 className="text-2xl mx-4 font-semibold">{pageName}</h1>
-                        {workspaceError && <span className="text-red-500">{workspaceError}</span>}
+                <div className="mx-6 bg-white rounded-lg shadow-lg border border-gray-100">
+                    <div>
+                        <div className="flex items-center gap-1">
+                            <h1 className="text-2xl ml-4 mt-4 font-semibold">{pageName}</h1>
+                            {workspaceError && <span className="text-red-500">{workspaceError}</span>}
+                        </div>
                     </div>
-                </div>
-                <div className="m-4 flex gap-4 justify-start">
-                    {!workspace ? (
-                        <Spinner size="8" color="blue-500" />
-                    ) : (
-                        <Select
-                            variant="outline"
-                            value={String(selectedCabinetSid)}
-                            onChange={(val: string) => {
-                                setSelectedCabinetSid(val);
-                            }}
-                            options={workspace?.wbCabinet?.map(cab => String(cab.sid)) || []}
-                            renderOption={(sid: string) => {
-                                const cab = workspace?.wbCabinet?.find(c => String(c.sid) === sid);
-                                return cab ? cab.name : sid;
-                            }}
-                            placeholder="Выберите кабинет"
-                        />
-                    )}
-                    {setItemsPerPage && (
-                        <Select
-                            variant="outline"
-                            value={String(itemsPerPage)}
-                            onChange={(val: string) => {
-                                setItemsPerPage(Number(val));
-                            }}
-                            options={['10', '50', '100', '500']}
-                            renderOption={(val: string) => `${val} товаров`}
-                            placeholder="Товаров на странице"
-                        />
-                    )}
-                    <>
-                        {buttons}
-                    </>
-                </div>
-                {tableDataLength > 0 && handleFilterButtonClick && (
-                    <div
-                        className="flex text-center gap-2 items-center cursor-pointer m-4 text-blue-500 absolute top-12 right-4"
-                        onClick={handleFilterButtonClick}>
-                        <Filter size={16}/>
-                        Настроить колонки
+                    <div className="m-4 flex gap-4 justify-start">
+                        {!workspace ? (
+                            <Spinner size="8" color="blue-500" />
+                        ) : (
+                            <Select
+                                variant="outline"
+                                value={String(selectedCabinetSid)}
+                                onChange={(val: string) => {
+                                    setSelectedCabinetSid(val);
+                                }}
+                                options={workspace?.wbCabinet?.map(cab => String(cab.sid)) || []}
+                                renderOption={(sid: string) => {
+                                    const cab = workspace?.wbCabinet?.find(c => String(c.sid) === sid);
+                                    return cab ? cab.name : sid;
+                                }}
+                                placeholder="Выберите кабинет"
+                            />
+                        )}
+                        {setItemsPerPage && (
+                            <Select
+                                variant="outline"
+                                value={String(itemsPerPage)}
+                                onChange={(val: string) => {
+                                    setItemsPerPage(Number(val));
+                                }}
+                                options={['10', '50', '100', '500']}
+                                renderOption={(val: string) => `${val} товаров`}
+                                placeholder="Товаров на странице"
+                            />
+                        )}
+                        <>
+                            {buttons}
+                        </>
                     </div>
-                )}
+                    {tableDataLength > 0 && handleFilterButtonClick && (
+                        <div
+                            className="flex text-center gap-2 items-center cursor-pointer m-4 text-blue-500 absolute top-14 right-6"
+                            onClick={handleFilterButtonClick}>
+                            <Filter size={16}/>
+                            Настроить колонки
+                        </div>
+                    )}
+                </div>
             </motion.div>
             <Modal
                 isOpen={isFilterPopupOpen || false}

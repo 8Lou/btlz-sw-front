@@ -21,18 +21,11 @@ export const FooterTableControlPanel = ({
     endIndex,
     sortedDataLength
 }: FooterTableControlPanelProps) => {
-    const [collapsed, setCollapsed] = useState(true); // Начинаем со скрытого состояния
-    
-    // Функция для определения, нужно ли показывать футер для коротких таблиц
-    const shouldShowFooterForShortTable = (recordCount: number, screenHeight: number): boolean => {
-        // Рассчитываем соотношение записей к высоте экрана
-        const recordsPerScreen = recordCount / (screenHeight / 100); // записей на 100px экрана
-        
-        // console.log('Records per 100px screen:', recordsPerScreen);
-        // console.log('Record count:', recordCount, 'Screen height:', screenHeight);
+    const [collapsed, setCollapsed] = useState(true);
 
-        // Если записей мало относительно экрана - показываем футер сразу
-        // Адаптировано под популярные разрешения:
+    const shouldShowFooterForShortTable = (recordCount: number, screenHeight: number): boolean => {
+        const recordsPerScreen = recordCount / (screenHeight / 100); // записей на 100px экрана
+
         // HD 1280×720, WXGA 1366×768, Full HD 1920×1080, WQHD 2560×1440, UWQHD 3100×1440, 4K 3840×2160, 8K 7680×4320
         
         if (recordsPerScreen <= 0.3) {
@@ -70,9 +63,7 @@ export const FooterTableControlPanel = ({
             const scrollY = window.scrollY;
             const windowHeight = window.innerHeight;
             const documentHeight = document.documentElement.scrollHeight;
-            
-            // НАСТРОЙКА: Измените значение 50 на нужное количество пикселей
-            // для регулировки насколько далеко от низа экрана показывать футер
+
             const distanceFromBottom = documentHeight - (scrollY + windowHeight);
             
             // console.log('distanceFromBottom:', distanceFromBottom);
@@ -133,46 +124,48 @@ export const FooterTableControlPanel = ({
         <motion.div
             // НАСТРОЙКА: Измените z-20 на нужное значение для регулировки слоя
             // НАСТРОЙКА: Измените bottom-0 на top-0 если нужно прикрепить к верху
-            className="fixed z-20 bottom-20 left-0 right-0 bg-white"
+            className="fixed z-20 bottom-20 left-0 right-0"
             initial={false}
             // НАСТРОЙКА: Измените y: 100 на нужное значение для регулировки
             // насколько далеко футер уходит вниз при скрытии
             animate={collapsed ? { y: 100, opacity: 0 } : { y: 0, opacity: 1 }}
             transition={{ type: "spring", stiffness: 500, damping: 30 }}
         >
-            <div className="p-4">
-                {/* Сумма выделенных ячеек */}
-                <div className="flex justify-end mb-4">
-                    <div className="bg-gray-100 rounded px-4 py-2 text-sm text-gray-700 shadow inline-block">
-                        Сумма: <span className="font-bold">{getSelectedCellsSum().sum.toFixed(2)}</span> |
-                        Среднее: <span className="font-bold">{getSelectedCellsSum().average.toFixed(2)}</span> |
-                        Количество: <span className="font-bold">{getSelectedCellsSum().count}</span>
+            <div className="mx-6 bg-white rounded-lg shadow-lg border border-gray-100">
+                <div className="p-4">
+                    {/* Сумма выделенных ячеек */}
+                    <div className="flex justify-end mb-4">
+                        <div className="bg-gray-100 rounded px-4 py-2 text-sm text-gray-700 shadow inline-block">
+                            Сумма: <span className="font-bold">{getSelectedCellsSum().sum.toFixed(2)}</span> |
+                            Среднее: <span className="font-bold">{getSelectedCellsSum().average.toFixed(2)}</span> |
+                            Количество: <span className="font-bold">{getSelectedCellsSum().count}</span>
+                        </div>
                     </div>
-                </div>
-                <div className="flex items-center justify-between">
-                    <div className="flex gap-2 items-center">
-                        <Button
-                            variant="outline"
-                            onClick={() => setCurrentPage((prev: number) => Math.max(prev - 1, 1))}
-                            disabled={currentPage === 1}
-                            className={currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""}
-                        >
-                            Назад
-                        </Button>
-                        <span className="px-3 py-1">
-                            Страница {currentPage} из {totalPages}
-                        </span>
-                        <Button
-                            variant="outline"
-                            onClick={() => setCurrentPage((prev: number) => Math.min(prev + 1, totalPages))}
-                            disabled={currentPage === totalPages}
-                            className={currentPage === totalPages ? "opacity-50 cursor-not-allowed" : ""}
-                        >
-                            Вперед
-                        </Button>
-                    </div>
-                    <div className="text-sm text-gray-700">
-                        Показано {startIndex + 1}-{Math.min(endIndex, sortedDataLength)} из {sortedDataLength} записей
+                    <div className="flex items-center justify-between">
+                        <div className="flex gap-2 items-center">
+                            <Button
+                                variant="outline"
+                                onClick={() => setCurrentPage((prev: number) => Math.max(prev - 1, 1))}
+                                disabled={currentPage === 1}
+                                className={currentPage === 1 ? "opacity-50 cursor-not-allowed" : ""}
+                            >
+                                Назад
+                            </Button>
+                            <span className="px-3 py-1">
+                                Страница {currentPage} из {totalPages}
+                            </span>
+                            <Button
+                                variant="outline"
+                                onClick={() => setCurrentPage((prev: number) => Math.min(prev + 1, totalPages))}
+                                disabled={currentPage === totalPages}
+                                className={currentPage === totalPages ? "opacity-50 cursor-not-allowed" : ""}
+                            >
+                                Вперед
+                            </Button>
+                        </div>
+                        <div className="text-sm text-gray-700">
+                            Показано {startIndex + 1}-{Math.min(endIndex, sortedDataLength)} из {sortedDataLength} записей
+                        </div>
                     </div>
                 </div>
             </div>
