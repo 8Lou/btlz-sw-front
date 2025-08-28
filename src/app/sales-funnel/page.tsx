@@ -374,9 +374,6 @@ export default function SalesFunnelPage() {
                 setHiddenColumns={setHiddenColumnsState}
                 isTableLoading={isTableLoading}
                 totalCount={totalCount}
-                onCellEdit={(rowIndex, column, value) => {
-                    console.log(`Изменено значение в строке ${rowIndex}, колонке ${column}: ${value}`);
-                }}
                 total={true}
             />
         </LayoutTablePage>

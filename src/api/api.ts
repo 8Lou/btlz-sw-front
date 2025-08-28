@@ -553,7 +553,7 @@ export async function updatePromotions<T>(
         throw new Error(message);
     }
     
-    console.log('=== updatePromotions completed successfully ===');
+    
     return json;
 }
 

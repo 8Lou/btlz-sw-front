@@ -2,7 +2,6 @@ import React from "react";
 import {ChevronDown, ChevronsUpDown, ChevronUp, X} from "lucide-react";
 import {TableHeaderProps} from "@/components/table/types/types";
 import {Tooltip} from "@/shared/ui/tooltip/Tooltip";
-import { useEffect } from "react";
 
 export function TableHeader({
                                 // columns,
@@ -49,68 +48,18 @@ export function TableHeader({
         );
     };
 
-    // Функция для ограничения переносов строк до максимум 3 строк без точек
+
     const limitLineBreaks = (text: string, maxLines: number = 3) => {
         if (!text) return text;
         
         const lines = text.split('\n');
         if (lines.length <= maxLines) return text;
         
-        // Оставляем только первые maxLines строк без точек
         return lines.slice(0, maxLines).join('\n');
     };
 
-    // Функция для расчета оптимальной ширины колонки
-    const getOptimalColumnWidth = (text: string) => {
-        if (!text) return 60; // уменьшенная минимальная ширина
-        
-        const lines = text.split('\n');
-        const maxLineLength = Math.max(...lines.map(line => line.length));
-        
-        // Отладочная информация
-        console.log(`Column: "${text}", maxLineLength: ${maxLineLength}`);
-        
-        // Если текст очень короткий - минимальная ширина
-        if (maxLineLength <= 3) {
-            console.log(`Returning 50px for "${text}"`);
-            return 50;
-        }
-        
-        // Если текст короткий - минимальная ширина
-        if (maxLineLength <= 6) {
-            console.log(`Returning 70px for "${text}"`);
-            return 70;
-        }
-        
-        // Если текст средний - средняя ширина
-        if (maxLineLength <= 10) {
-            console.log(`Returning 85px for "${text}"`);
-            return 85;
-        }
-        
-        // Если текст средний-длинный - средняя ширина
-        if (maxLineLength <= 15) {
-            console.log(`Returning 100px for "${text}"`);
-            return 100;
-        }
-        
-        // Если текст длинный - ограниченная ширина для 3 переносов
-        const charWidth = 6; // уменьшенная ширина символа
-        const padding = 30; // увеличенные отступы для иконки сортировки
-        const calculatedWidth = Math.min(maxLineLength * charWidth + padding, 150);
-        
-        console.log(`Calculated width: ${calculatedWidth}px for "${text}"`);
-        return Math.max(70, calculatedWidth);
-    };
 
-    // Отладочная информация
-    useEffect(() => {
-        visibleColumns.forEach((col, idx) => {
-            const text = String(!(russianColumnsNames) || russianColumnsNames[col] || col);
-            const width = getOptimalColumnWidth(text);
-            console.log(`Column ${idx}: "${text}" -> width: ${width}px`);
-        });
-    }, [visibleColumns, russianColumnsNames]);
+
 
     return (
         <thead className="text-gray-800 bg-white sticky top-0 z-10 border border-black">
@@ -139,7 +88,7 @@ export function TableHeader({
             {visibleColumns.map((col, idx) => (
                 <td
                     key={idx}
-                    className={`px-3 py-2 whitespace-nowrap cursor-pointer border-r border-black`}
+                    className={`px-3 py-2 whitespace-nowrap cursor-pointer border-r border-black min-w-[55px] max-w-[150px]`}
                     onMouseDown={(e) => {
                         if (e.button === 0) {
                             e.preventDefault();
@@ -248,7 +197,7 @@ export function TableHeader({
                     onMouseDown={(e) => handleColumnMouseDown(idx, e)}
                     onClick={(e) => handleColumnClick(idx, e)}
                     onDoubleClick={(e) => handleColumnClick(idx, e)}
-                    className={`relative p-1 whitespace-nowrap group border-r border-black ${
+                    className={`relative p-1 whitespace-nowrap group border-r border-black min-w-[55px] max-w-[150px] min-h-[55px] ${
                         selectedColumns.has(col)
                             ? "border-2 border-yellow-500 text-yellow-700"
                             : isSelected(-2, idx)
@@ -257,15 +206,7 @@ export function TableHeader({
                     }`}
                 >
                     <div 
-                        className="cursor-pointer flex flex-col justify-center items-center break-words whitespace-pre-line text-center relative"
-                        style={{ 
-                            width: `${getOptimalColumnWidth(String(!(russianColumnsNames) || russianColumnsNames[col] || col))}px !important`,
-                            minWidth: `${getOptimalColumnWidth(String(!(russianColumnsNames) || russianColumnsNames[col] || col))}px !important`,
-                            maxWidth: `${getOptimalColumnWidth(String(!(russianColumnsNames) || russianColumnsNames[col] || col))}px !important`,
-                            minHeight: '50px',
-                            paddingTop: '8px',
-                            paddingBottom: '8px'
-                        }}
+                        className="cursor-pointer flex flex-col justify-center items-center break-words whitespace-pre-line text-center relative min-w-[55px] max-w-[150px] w-full min-h-[55px] py-2"
                     >
                         <span 
                             className="break-words line-clamp-3 w-fit"
@@ -280,7 +221,7 @@ export function TableHeader({
                         )}
                     </div>
                     <span
-                        className="text-sm cursor-pointer rounded-xl opacity-0 group-hover:opacity-100 transition-opacity absolute top-5 right-0 bg-white shadow-sm border border-gray-200 p-1 z-10"
+                        className="text-sm cursor-pointer rounded-xl opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-0 right-0 shadow-sm p-1 z-10"
                         onClick={(e) => {
                             e.stopPropagation();
                             if (isDragging) return;

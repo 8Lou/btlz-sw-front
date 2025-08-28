@@ -101,7 +101,7 @@ export function TableBody({
                     handleCellClick(rowIdx, colIdx, e);
                   }
                 }}
-                className={`truncate max-w-[100px] select-none px-3 py-2 whitespace-nowrap text-sm text-center transition-colors duration-150 border-r border-black ${
+                className={`truncate select-none px-3 py-2 whitespace-nowrap text-sm text-center transition-colors duration-150 border-r border-black min-w-[55px] max-w-[150px] ${
                 isSelected(rowIdx, colIdx)
                   ? 'ring-blue-500 bg-blue-100 text-blue-700'
                     : (getConditionalCellColor ? getConditionalCellColor(col, row) : getColumnBackgroundColor(col))
@@ -140,7 +140,7 @@ export function TableBody({
                   editingCell?.row === rowIdx &&
                   editingCell?.col === colIdx &&
                   !isSelectColumn(col) ? (
-                <div className="min-w-[100px] relative group">
+                <div className="min-w-[55px] max-w-[150px] relative group">
                   <span className="relative inline-block">
                     {editValue || '-'}
                     <span

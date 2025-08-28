@@ -266,9 +266,12 @@ export function ReusableTable({
     });
 
     const handleSort = (key: string) => {
-        let direction: SortDirection = 'asc';
+        let direction: SortDirection;
+
         if (sortConfig.key === key) {
             direction = sortConfig.direction === 'asc' ? 'desc' : sortConfig.direction === 'desc' ? null : 'asc';
+        } else {
+            direction = 'asc';
         }
         setSortConfig({key, direction});
     };

@@ -37,16 +37,42 @@ export function useTableData({
 
   // Сортировка
   const sortedData = useMemo(() => {
-    if (!sortConfig.direction) return filteredData;
-    return [...filteredData].sort((a, b) => {
+    // Проверяем, что есть ключ для сортировки
+    if (!sortConfig.key || !sortConfig.direction) {
+      if (sortConfig.key) {
+        console.log(`🔄 Сортировка отключена для колонки "${sortConfig.key}" - возвращаем исходные данные`);
+      }
+      return filteredData;
+    }
+    
+    // Логируем исходные данные (первые 5 значений)
+    const originalValues = filteredData.slice(0, 5).map(row => row[sortConfig.key]);
+    console.log(`📊 Исходные данные колонки "${sortConfig.key}":`, originalValues);
+    
+    // Выполняем сортировку
+    const sorted = [...filteredData].sort((a, b) => {
       const aValue = a[sortConfig.key];
       const bValue = b[sortConfig.key];
+      
       if (typeof aValue === 'number' && typeof bValue === 'number') {
-        return sortConfig.direction === 'asc' ? aValue - bValue : bValue - aValue;
+        const result = sortConfig.direction === 'asc' ? aValue - bValue : bValue - aValue;
+        console.log(`🔍 Сравнение: ${aValue} ${sortConfig.direction === 'asc' ? '<' : '>'} ${bValue} = ${result}`);
+        return result;
       }
-      return String(aValue).localeCompare(String(bValue));
+      
+      const result = sortConfig.direction === 'asc' 
+        ? String(aValue).localeCompare(String(bValue))
+        : String(bValue).localeCompare(String(aValue));
+      console.log(`🔍 Сравнение строк: "${aValue}" ${sortConfig.direction === 'asc' ? '<' : '>'} "${bValue}" = ${result}`);
+      return result;
     });
-  }, [filteredData, sortConfig]);
+    
+    // Логируем отсортированные данные (первые 5 значений)
+    const sortedValues = sorted.slice(0, 5).map(row => row[sortConfig.key]);
+    console.log(`✅ Отсортированные данные колонки "${sortConfig.key}" (${sortConfig.direction}):`, sortedValues);
+    
+    return sorted;
+  }, [filteredData, sortConfig.key, sortConfig.direction]);
 
   // Пагинация
   const totalPages = useMemo(() => Math.ceil(sortedData.length / itemsPerPage), [sortedData, itemsPerPage]);
