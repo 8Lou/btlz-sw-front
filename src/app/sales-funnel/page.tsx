@@ -42,7 +42,7 @@ type ChecklistResponse = ChecklistData | ChecklistPaginationResponse;
 export default function SalesFunnelPage() {
     const [columns, setColumns] = useState<string[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage] = useState(31);
+    const [itemsPerPage] = useState(100);
     const [totalCount, setTotalCount] = useState(0);
     const [selectedProduct, setSelectedProduct] = useState<string>('');
     const [dateRange, setDateRange] = useState({from: '', to: ''});

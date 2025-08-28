@@ -245,7 +245,7 @@ export function ReusableTable({
         setSelectValue('');
     };
 
-    const itemsPerPage = 31;
+    const itemsPerPage = 100;
     const visibleColumns = useMemo(() => columns.filter(col => !hiddenColumns.has(col)), [columns, hiddenColumns]);
 
     const {

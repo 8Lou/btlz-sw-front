@@ -34,6 +34,7 @@ import {allowedFieldsForEdit} from "./table-configs/allowedFieldsForEdit";
 import {editableColumns} from "./table-configs/editableColumns";
 import {dateLittleEndianFormat} from "./table-configs/dateLittleEndianFormat";
 import {russianColumnsDescriptions} from "./table-configs/russianColumnsDescriptions";
+import {getConditionalCellColor} from "./table-configs/conditionalCellColors";
 
 export default function Unit() {
     const params = useParams();
@@ -628,6 +629,7 @@ export default function Unit() {
                     fetchAllData();
                 }}
                 totalCount={totalCount}
+                getConditionalCellColor={getConditionalCellColor}
             />
         </LayoutTablePage>
     );
