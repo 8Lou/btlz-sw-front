@@ -5,6 +5,18 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { ru } from 'date-fns/locale';
 import { format } from 'date-fns';
+import {
+  formatAsPercentage, 
+  formatAsReadyPercentage, 
+  isDecimalPercentageField, 
+  isReadyPercentageField,
+  formatPercentageTwoDecimals,
+  formatPercentageOneDecimal,
+  formatPercentageZeroDecimals,
+  isPercentageTwoDecimalField,
+  isPercentageOneDecimalField,
+  isPercentageZeroDecimalField
+} from "@/components/table/shared/configs/percentageFields";
 
 export function TableBody({
   currentData,
@@ -169,12 +181,22 @@ export function TableBody({
                     ))}
                   </select>
                 </div>
-              ) : typeof row[col] === 'number' ? (
-                Number(row[col]).toLocaleString('en-US', {
-                  minimumFractionDigits: 0,
-                  maximumFractionDigits: 2,
-                })
-              ) : isIsoDate(row[col]) ? (
+                              ) : isPercentageTwoDecimalField(col) ? (
+                  formatPercentageTwoDecimals(row[col], isDecimalPercentageField(col))
+                ) : isPercentageOneDecimalField(col) ? (
+                  formatPercentageOneDecimal(row[col], isDecimalPercentageField(col))
+                ) : isPercentageZeroDecimalField(col) ? (
+                  formatPercentageZeroDecimals(row[col], isDecimalPercentageField(col))
+                ) : isDecimalPercentageField(col) ? (
+                  formatAsPercentage(row[col])
+                ) : isReadyPercentageField(col) ? (
+                  formatAsReadyPercentage(row[col])
+                ) : typeof row[col] === 'number' ? (
+                  Number(row[col]).toLocaleString('en-US', {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 2,
+                  })
+                ) : isIsoDate(row[col]) ? (
                 (row[col] as string).slice(0, 10)
               ) : (
                 row[col] ?? '-'

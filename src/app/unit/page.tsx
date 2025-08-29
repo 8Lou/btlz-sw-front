@@ -191,7 +191,7 @@ export default function Unit() {
         } finally {
             setIsTableLoading(false);
         }
-    }, [id, router, showToast, itemsPerPage]);
+    }, [id, router, itemsPerPage]);
 
     useEffect(() => {
         if (allData.length > 0) {
