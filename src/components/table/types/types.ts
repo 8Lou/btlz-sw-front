@@ -43,6 +43,13 @@ export interface ReusableTableProps {
     dateLittleEndianFormat?: string[];
     totalCount?: number;
     total?: boolean;
+    columnGroups?: Array<{
+        type: 'group' | 'single';
+        title?: string;
+        columns: string[];
+        color?: string;
+        span: number;
+    }>;
 }
 
 export interface TableControlPanelProps {
@@ -93,6 +100,13 @@ export interface TableHeaderProps {
     summableColumns?: string[];
     russianColumnsNames?: Record<string, string>;
     total?: boolean;
+    columnGroups?: Array<{
+        type: 'group' | 'single';
+        title?: string;
+        columns: string[];
+        color?: string;
+        span: number;
+    }>;
 }
 
 export interface TableBodyProps {

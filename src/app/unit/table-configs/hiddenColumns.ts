@@ -18,6 +18,13 @@ export const hiddenColumns = [
     'deliveryMpWithBuyoutRubMan',
     'hranenieRubMan',
     'logisticPlanWithBuyoutPerc',
+    'drr',
+    'orderPromoPrice',
+    'costPerBuyout',
+    'expensesWithAdv',
+    'profitWithoutAdv',
+    'margWithAdv',
+    'forPay',
 ];
 
 export default function Config() { return null; }

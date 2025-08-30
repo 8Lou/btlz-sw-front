@@ -17,6 +17,10 @@ import {
   isPercentageOneDecimalField,
   isPercentageZeroDecimalField
 } from "@/components/table/shared/configs/percentageFields";
+import {
+  formatAsRubles,
+  isRubleField
+} from "@/components/table/shared/configs/rubleFields";
 
 export function TableBody({
   currentData,
@@ -191,6 +195,8 @@ export function TableBody({
                   formatAsPercentage(row[col])
                 ) : isReadyPercentageField(col) ? (
                   formatAsReadyPercentage(row[col])
+                ) : isRubleField(col) ? (
+                  formatAsRubles(row[col])
                 ) : typeof row[col] === 'number' ? (
                   Number(row[col]).toLocaleString('en-US', {
                     minimumFractionDigits: 0,

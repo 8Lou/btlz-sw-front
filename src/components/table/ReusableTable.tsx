@@ -45,6 +45,7 @@ export function ReusableTable({
                                   dateLittleEndianFormat,
                                   totalCount,
                                   total = false,
+                                  columnGroups,
                               }: ReusableTableProps) {
     const { showToast } = useToast();
     const [tableData, setTableData] = useState<Row[]>(data);
@@ -706,6 +707,7 @@ export function ReusableTable({
                                 russianColumnsNames={russianColumnsNames}
                                 russianColumnsDescriptions={russianColumnsDescriptions}
                                 total={total}
+                                columnGroups={columnGroups}
                             />
                             <TableBody
                                 currentData={currentData}

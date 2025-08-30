@@ -64,7 +64,7 @@ export const russianColumnsNames: Record<string, string> = {
     "ordersCount": "Заказов, шт.",
     "orderPrice": "Цена заказа",
     "cartToOrderConversion": "% заказ",
-    "promoSum": "Раздачи",
+    "promoSum": "Раздачи, руб",
     "promoCount": "Раздачи, шт.",
     "promoTotalCost": "Затраты на раздачи",
     "clickToOrderConversion": "CR Карт",

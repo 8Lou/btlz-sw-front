@@ -1,7 +1,7 @@
 'use client';
 
 import {ReusableTable} from "@/components/table/ReusableTable";
-import React, {useState, useEffect, useRef} from "react";
+import React, {useState, useEffect, useRef, useMemo} from "react";
 import {useAuthRedirect} from '@/hooks/useAuthRedirect';
 import Spinner from "@/shared/ui/spinner/Spinner";
 import {useParams, useRouter} from 'next/navigation';
@@ -35,6 +35,7 @@ import {editableColumns} from "./table-configs/editableColumns";
 import {dateLittleEndianFormat} from "./table-configs/dateLittleEndianFormat";
 import {russianColumnsDescriptions} from "./table-configs/russianColumnsDescriptions";
 import {getConditionalCellColor} from "./table-configs/conditionalCellColors";
+import {getGroupStructure} from "./table-configs/columnGroups";
 
 export default function Unit() {
     const params = useParams();
@@ -104,6 +105,12 @@ export default function Unit() {
 
     const [allData, setAllData] = useState<Row[]>([]);
     const allDataRef = useRef<Row[]>([]);
+
+    // Вычисляем структуру групп колонок
+    const columnGroupsStructure = useMemo(() => {
+        const visibleColumns = columns.filter(col => !hiddenColumns.has(col));
+        return getGroupStructure(visibleColumns);
+    }, [columns, hiddenColumns]);
 
     const fetchAllData = React.useCallback(async (page: number = 1) => {
         if (!id || isNaN(id)) {
@@ -630,6 +637,7 @@ export default function Unit() {
                 }}
                 totalCount={totalCount}
                 getConditionalCellColor={getConditionalCellColor}
+                columnGroups={columnGroupsStructure}
             />
         </LayoutTablePage>
     );
