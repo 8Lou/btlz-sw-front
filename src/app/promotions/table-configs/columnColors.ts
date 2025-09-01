@@ -1,22 +1,22 @@
 export const columnColors: Record<string, string> = {
     // Promotions
     'srid': 'bg-blue-500 text-white',
-    'Баркод': 'bg-blue-500 text-white',
-    'Артикул': 'bg-blue-500 text-white',
-    'Дата': 'bg-blue-500 text-white',
-    'SKU': 'bg-blue-500 text-white',
-    'Кол-во': 'bg-blue-500 text-white',
-    'Цена с СПП за 1 шт': 'bg-blue-500 text-white',
-    'Затраты': 'bg-blue-500 text-white',
-    'Комментарий': 'bg-blue-500 text-white',
-    'Подрядчик': 'bg-blue-500 text-white',
-    'Отзыв': 'bg-blue-500 text-white',
-    'Выплачен кешбэк': 'bg-blue-500 text-white',
-    'Возврат': 'bg-blue-500 text-white',
-    'СПП': 'bg-blue-500 text-white',
-    'Цена без СПП за шт': 'bg-blue-500 text-white',
-    'Итого сумма': 'bg-blue-500 text-white',
-    'Итого затраты': 'bg-blue-500 text-white'
+    'barcode': 'bg-blue-500 text-white',
+    'vendorCode': 'bg-blue-500 text-white',
+    'date': 'bg-blue-500 text-white',
+    'nmId': 'bg-blue-500 text-white',
+    'count': 'bg-blue-500 text-white',
+    'priceWithSpp': 'bg-blue-500 text-white',
+    'promosCosts': 'bg-blue-500 text-white',
+    'comment': 'bg-blue-500 text-white',
+    'contractor': 'bg-blue-500 text-white',
+    'review': 'bg-blue-500 text-white',
+    'cashback': 'bg-blue-500 text-white',
+    'isReturned': 'bg-blue-500 text-white',
+    'spp': 'bg-blue-500 text-white',
+    'priceWithoutSpp': 'bg-blue-500 text-white',
+    'sum': 'bg-blue-500 text-white',
+    'promoTotalCost': 'bg-blue-500 text-white'
 };
 
 export default function Config() { return null; }

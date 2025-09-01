@@ -1,7 +1,7 @@
 export const routes = {
     HOME: '/',
     DASHBOARD: '/dashboard',
-    SALES_FUNNEL: '/sales-funnel',
+    CHECKLIST: '/checklist',
     UNIT: '/unit',
     LOGIN: '/login',
     REGISTER: '/register',
@@ -9,7 +9,7 @@ export const routes = {
     SETTINGS: '/settings',
     WELCOME: '/welcome',
     SPACE_SETTINGS: (id: string) => `/settings/${id}`,
-    SPACE_SALES_FUNNEL: (id: string) => `/sales-funnel/${id}`,
+    SPACE_SALES_FUNNEL: (id: string) => `/checklist/${id}`,
     SPACE_UNIT: (id: string) => `/unit/${id}`,
     SPACE_PROMOTIONS: (id: string) => `/promotions/${id}`,
     SPACE_EXTERNAL_COSTS: (id: string) => `/external-costs/${id}`,

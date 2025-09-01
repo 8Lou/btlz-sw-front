@@ -13,7 +13,6 @@ import {getWbCard, getWbChecklistRange} from '@/api/api';
 import {ChecklistPaginationResponse} from '@/shared/types/types';
 import {russianColumnsNames} from "./table-configs/russianColumnsNames";
 import {summableColumns} from "./table-configs/summableColumns";
-import {dateLittleEndianFormat} from "./table-configs/dateLittleEndianFormat";
 import {toggleColumnsConfig} from "./table-configs/toggleColumnsConfig";
 import {hiddenColumns} from "./table-configs/hiddenColumns";
 import {columnColors} from "./table-configs/columnColors";
@@ -367,7 +366,6 @@ export default function SalesFunnelPage() {
                 dateRange={dateRange}
                 summableColumns={summableColumns}
                 russianColumnsNames={russianColumnsNames}
-                dateLittleEndianFormat={dateLittleEndianFormat}
                 toggleColumns={toggleColumnsConfig}
                 columnColors={columnColors}
                 hiddenColumns={hiddenColumnsState}

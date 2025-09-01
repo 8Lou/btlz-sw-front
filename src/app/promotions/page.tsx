@@ -16,61 +16,10 @@ import {PromotionData, AddPromotionsFormData} from "@/shared/types/types";
 import {LocalChange} from "@/components/table/types/types";
 import {russianColumnsNames} from "./table-configs/russianColumnsNames";
 import {columnColors} from "./table-configs/columnColors";
+import {hiddenColumns as hiddenColumnsConfig} from "@/app/promotions/table-configs/hiddenColumns";
 
-const mapApiDataToTableData = (apiData: PromotionData[]) => {
-    return apiData.map(item => {
-        let formattedDate = '';
-        if (item.date) {
-            try {
-                if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(item.date)) {
-                    const date = new Date(item.date);
-                    if (!isNaN(date.getTime())) {
-                        formattedDate = date.toISOString().slice(0, 10);
-                    } else {
-                        formattedDate = item.date.slice(0, 10);
-                    }
-                } else {
-                    const date = new Date(item.date);
-                    if (!isNaN(date.getTime())) {
-                        formattedDate = date.toISOString().slice(0, 10);
-                    } else {
-                        formattedDate = item.date.slice(0, 10);
-                    }
-                }
-            } catch {
-                formattedDate = item.date.slice(0, 10);
-            }
-        }
-
-        // Создаем объект с русскими названиями колонок
-        const mappedItem: Record<string, string | number | null> = {
-            id: item.id, // Добавляем ID для удаления
-        };
-
-        // Маппим все поля из API в русские названия
-        Object.entries(COLUMN_MAPPING).forEach(([russianColumn, englishField]) => {
-            if (englishField === 'date') {
-                mappedItem[russianColumn] = formattedDate;
-            } else if (englishField === 'review' || englishField === 'cashback' || englishField === 'isReturned') {
-                // Булевые поля
-                const value = item[englishField as keyof PromotionData];
-                const boolValue: string = Boolean(value) ? 'Да' : 'Нет';
-                mappedItem[russianColumn] = boolValue;
-            } else if (englishField === 'count' || englishField === 'priceWithSpp' || englishField === 'promosCosts' || 
-                       englishField === 'spp' || englishField === 'priceWithoutSpp' || englishField === 'sum' || 
-                       englishField === 'promoTotalCost') {
-                // Числовые поля
-                const value = item[englishField as keyof PromotionData];
-                mappedItem[russianColumn] = typeof value === 'number' ? value : parseFloat(value as string) || 0;
-            } else {
-                // Строковые поля
-                const value = item[englishField as keyof PromotionData];
-                mappedItem[russianColumn] = String(value || '');
-            }
-        });
-
-        return mappedItem;
-    });
+const processApiData = (apiData: PromotionData[]) => {
+    return apiData as unknown as Record<string, string | number | null>[];
 };
 
 interface resultAddPromotions {
@@ -79,51 +28,7 @@ interface resultAddPromotions {
     created: number;
 }
 
-//TODO вынести в отдельный конфиг
-// Маппинг русских названий колонок в английские названия полей API
-const COLUMN_MAPPING: Record<string, string> = {
-    'srid': 'srid',
-    'Баркод': 'barcode',
-    'Артикул': 'vendorCode',
-    'Дата': 'date',
-    'SKU': 'nmId',
-    'Кол-во': 'count',
-    'Цена с СПП за 1 шт': 'priceWithSpp',
-    'Затраты': 'promosCosts',
-    'Комментарий': 'comment',
-    'Подрядчик': 'contractor',
-    'Отзыв': 'review',
-    'Выплачен кешбэк': 'cashback',
-    'Возврат': 'isReturned',
-    'СПП': 'spp',
-    'Цена без СПП за шт': 'priceWithoutSpp',
-    'Итого сумма': 'sum',
-    'Итого затраты': 'promoTotalCost'
-};
-
-//TODO вынести в отдельный конфиг
-const COLUMNS = [
-    'srid',
-    'Баркод',
-    'Артикул',
-    'Дата',
-    'SKU',
-    'Кол-во',
-    'Цена с СПП за 1 шт',
-    'Затраты',
-    'Комментарий',
-    'Подрядчик',
-    'Отзыв',
-    'Выплачен кешбэк',
-    'Возврат',
-    'СПП',
-    'Цена без СПП за шт',
-    'Итого сумма',
-    'Итого затраты'
-];
-
-type DistributionRow = ReturnType<typeof mapApiDataToTableData>[number];
-
+type DistributionRow = ReturnType<typeof processApiData>[number];
 
 export default function PromotionsPage() {
     const params = useParams();
@@ -131,6 +36,7 @@ export default function PromotionsPage() {
     const workspaceId = Number(params?.id);
     const [data, setData] = useState<DistributionRow[]>([]);
     const [originalData, setOriginalData] = useState<DistributionRow[]>([]);
+    const [columns, setColumns] = useState<string[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [editMode, setEditMode] = useState(false);
     const [selectedItems, setSelectedItems] = useState<Row[]>([]);
@@ -139,6 +45,7 @@ export default function PromotionsPage() {
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [localChanges, setLocalChanges] = useState<LocalChange[]>([]);
+    const [hiddenColumns, setHiddenColumns] = useState<Set<string>>(new Set(hiddenColumnsConfig));
 
     const fetchData = useCallback(async () => {
         if (!workspaceId || isNaN(workspaceId)) {
@@ -151,9 +58,51 @@ export default function PromotionsPage() {
             setIsLoading(true);
             setError(null);
             const apiData = await getPromotionData<PromotionData[]>(workspaceId);
-            const mappedData = mapApiDataToTableData(apiData);
-            setData(mappedData);
-            setOriginalData(mappedData);
+            const processedData = processApiData(apiData);
+            setData(processedData);
+            setOriginalData(processedData);
+            if (processedData.length > 0) {
+                //TODO вынести в отдельный конфиг и чекнуть бэк
+                const orderedColumns = [
+                    'id',
+                    'srid', 
+                    'barcode', 
+                    'vendorCode', 
+                    'date', 
+                    'nmId', 
+                    'count', 
+                    'priceWithSpp', 
+                    'promosCosts', 
+                    'comment', 
+                    'contractor', 
+                    'review', 
+                    'cashback', 
+                    'isReturned',
+                    'spp',
+                    'priceWithoutSpp', 
+                    'sum', 
+                    'promoTotalCost',
+                    'workspaceId',
+                    'sid',
+                    'updatedAt',
+                    'title',
+                    'brand',
+                    'subjectName'
+                ];
+
+                const allKeys = new Set<string>();
+                processedData.forEach(item => {
+                    Object.keys(item).forEach(key => allKeys.add(key));
+                });
+
+                const availableColumns = orderedColumns.filter(col => allKeys.has(col));
+
+                const extraColumns = Array.from(allKeys).filter(key => !orderedColumns.includes(key));
+                
+                setColumns([...availableColumns, ...extraColumns]);
+            } else {
+                setColumns([]);
+            }
         } catch (err) {
             const errorMessage = err instanceof Error ? err.message : 'Ошибка загрузки данных';
             setError(errorMessage);
@@ -210,7 +159,6 @@ export default function PromotionsPage() {
         'sum',
         'promoTotalCost'
     ];
-
     //TODO вынести в отдельный конфиг
     // Список булевых полей для валидации
     const BOOLEAN_FIELDS = [
@@ -218,19 +166,34 @@ export default function PromotionsPage() {
         'cashback',
         'isReturned'
     ];
+    //TODO вынести в отдельный конфиг
+    const sridEditableColumns = [
+        'promosCosts',
+        'comment',
+        'contractor',
+        'review',
+        'cashback'
+    ];
+    //TODO вынести в отдельный конфиг
+    const skuEditableColumns = [
+        'count',
+        'priceWithSpp',
+        'promosCosts',
+        'comment',
+        'contractor',
+        'review',
+        'cashback'
+    ];
 
-    // Функция валидации числовых полей
     const validateNumericField = (column: string, value: string | number | boolean | null): { isValid: boolean; errorMessage?: string } => {
         if (!NUMERIC_FIELDS.includes(column)) {
             return { isValid: true };
         }
 
-        // Разрешаем пустую строку, null, undefined
         if (value === '' || value === null || value === undefined) {
             return { isValid: true };
         }
 
-        // Проверяем, что значение является числом
         const numValue = typeof value === 'number' ? value : parseFloat(String(value));
         if (isNaN(numValue)) {
             return { 
@@ -239,7 +202,6 @@ export default function PromotionsPage() {
             };
         }
 
-        // Проверяем, что значение не отрицательное
         if (numValue < 0) {
             return { 
                 isValid: false, 
@@ -250,18 +212,15 @@ export default function PromotionsPage() {
         return { isValid: true };
     };
 
-    // Функция валидации булевых полей
     const validateBooleanField = (column: string, value: string | number | boolean | null): { isValid: boolean; errorMessage?: string } => {
         if (!BOOLEAN_FIELDS.includes(column)) {
             return { isValid: true };
         }
 
-        // Разрешаем пустую строку, null, undefined
         if (value === '' || value === null || value === undefined) {
             return { isValid: true };
         }
 
-        // Проверяем, что значение является "Да" или "Нет"
         if (value !== 'Да' && value !== 'Нет') {
             return { 
                 isValid: false, 
@@ -283,18 +242,15 @@ export default function PromotionsPage() {
             for (const change of localChanges) {
                 for (const [key, value] of Object.entries(change)) {
                     if (key === 'id') continue;
-                    const apiField = COLUMN_MAPPING[key];
-                    if (!apiField) continue;
 
-                    const numericValidation = validateNumericField(apiField, value);
+                    const numericValidation = validateNumericField(key, value);
                     if (!numericValidation.isValid) {
                         showToast('Невалидное значение', 'error');
                         setIsLoading(false);
                         return;
                     }
 
-                    // Валидируем булевые поля
-                    const booleanValidation = validateBooleanField(apiField, value);
+                   const booleanValidation = validateBooleanField(key, value);
                     if (!booleanValidation.isValid) {
                         showToast('Невалидное значение', 'error');
                         setIsLoading(false);
@@ -302,33 +258,21 @@ export default function PromotionsPage() {
                     }
                 }
             }
-            
-            // Преобразуем русские названия полей в английские для API
+
             const apiChanges = localChanges.map(change => {
                 const apiChange: { id: string; [key: string]: string | number | boolean | null } = { id: change.id };
                 
                 Object.entries(change).forEach(([key, value]) => {
-                    if (key === 'id') return; // ID уже добавлен
-                    
-                    // Получаем английское название поля из маппинга
-                    const apiField = COLUMN_MAPPING[key];
-                    if (!apiField) {
-                        console.warn(`Неизвестное поле: ${key}`);
-                        return;
-                    }
-                    
-                    // Обработка специальных полей
-                    if (apiField === 'review' || apiField === 'cashback' || apiField === 'isReturned') {
-                        // Преобразуем 'Да'/'Нет' в boolean
-                        apiChange[apiField] = value === 'Да' || value === true;
-                    } else if (apiField === 'count' || apiField === 'priceWithSpp' || apiField === 'promosCosts' || 
-                               apiField === 'spp' || apiField === 'priceWithoutSpp' || apiField === 'sum' || 
-                               apiField === 'promoTotalCost') {
-                        // Преобразуем в число
-                        apiChange[apiField] = typeof value === 'string' ? parseFloat(value) || 0 : Number(value) || 0;
+                    if (key === 'id') return;
+
+                    if (key === 'review' || key === 'cashback' || key === 'isReturned') {
+                        apiChange[key] = value === 'Да' || value === true;
+                    } else if (key === 'count' || key === 'priceWithSpp' || key === 'promosCosts' || 
+                               key === 'spp' || key === 'priceWithoutSpp' || key === 'sum' || 
+                               key === 'promoTotalCost') {
+                        apiChange[key] = typeof value === 'string' ? parseFloat(value) || 0 : Number(value) || 0;
                     } else {
-                        // Остальные поля как есть
-                        apiChange[apiField] = value;
+                        apiChange[key] = value;
                     }
                 });
                 return apiChange;
@@ -354,13 +298,11 @@ export default function PromotionsPage() {
             
             for (const item of newData) {
                 if (item._inputMode === 'srid' && item.srid) {
-                    // Для режима SRID
                     if (!selectedCabinetSid) {
                         showToast('Пожалуйста, выберите кабинет', 'error');
                         return;
                     }
                     
-                    // Подготавливаем данные для отправки
                     const promotionData = {
                         promosCosts: item.promosCosts ? parseFloat(item.promosCosts) : undefined,
                         comment: item.comment,
@@ -377,13 +319,11 @@ export default function PromotionsPage() {
                         showToast(result.message, 'access');
                     }
                 } else if (item._inputMode === 'sku' && item.sku && item.date) {
-                    // Для режима SKU и даты - используем новый API
                     if (!selectedCabinetSid) {
                         showToast('Пожалуйста, выберите кабинет', 'error');
                         return;
                     }
 
-                    // Подготавливаем данные для нового API
                     const promotionData = {
                         workspaceId: workspaceId.toString(),
                         sid: selectedCabinetSid,
@@ -408,11 +348,11 @@ export default function PromotionsPage() {
                     }
                 }
             }
-            await fetchData(); // Refresh data after successful addition
+            await fetchData();
         } catch (err) {
             const errorMessage = err instanceof Error ? err.message : 'Ошибка добавления раздач';
             showToast(errorMessage, 'error');
-            throw err; // Re-throw to be handled by the modal
+            throw err;
         } finally {
             setIsLoading(false);
         }
@@ -427,26 +367,7 @@ export default function PromotionsPage() {
         return typeof srid === 'string' && srid.trim() !== '';
     };
 
-    // Функция для условного подкрашивания ячеек в зависимости от наличия SRID
     const getConditionalCellColor = (column: string, row: Row): string => {
-        const sridEditableColumns = [
-            'Затраты',
-            'Комментарий',
-            'Подрядчик',
-            'Отзыв',
-            'Выплачен кешбэк'
-        ];
-
-        const skuEditableColumns = [
-            'Кол-во',
-            'Цена с СПП за 1 шт',
-            'Затраты',
-            'Комментарий',
-            'Подрядчик',
-            'Отзыв',
-            'Выплачен кешбэк'
-        ];
-
         if (hasSrid(row)) {
             return sridEditableColumns.includes(column)
                 ? 'bg-white'
@@ -459,23 +380,6 @@ export default function PromotionsPage() {
     };
 
     const canEditCell = (column: string, row: Row): boolean => {
-        const sridEditableColumns = [
-            'Затраты',
-            'Комментарий',
-            'Подрядчик',
-            'Отзыв',
-            'Выплачен кешбэк'
-        ];
-
-        const skuEditableColumns = [
-            'Кол-во',
-            'Цена с СПП за 1 шт',
-            'Затраты',
-            'Комментарий',
-            'Подрядчик',
-            'Отзыв',
-            'Выплачен кешбэк'
-        ];
 
         if (hasSrid(row)) {
             return sridEditableColumns.includes(column);
@@ -566,7 +470,7 @@ export default function PromotionsPage() {
             />
             <ReusableTable
                 data={data}
-                columns={COLUMNS}
+                columns={columns}
                 currentPage={currentPage}
                 setCurrentPage={setCurrentPage}
                 editMode={editMode}
@@ -581,6 +485,8 @@ export default function PromotionsPage() {
                 onCancelEdit={handleCancel}
                 russianColumnsNames={russianColumnsNames}
                 columnColors={columnColors}
+                hiddenColumns={hiddenColumns}
+                setHiddenColumns={setHiddenColumns}
             />
             <AddPromotionsModal
                 isOpen={isAddModalOpen}

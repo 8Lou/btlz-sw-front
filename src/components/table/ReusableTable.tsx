@@ -42,10 +42,10 @@ export function ReusableTable({
                                   russianColumnsDescriptions,
                                   summableColumns,
                                   editableColumns,
-                                  dateLittleEndianFormat,
                                   totalCount,
                                   total = false,
                                   columnGroups,
+                                  isBlockBoundary,
                               }: ReusableTableProps) {
     const { showToast } = useToast();
     const [tableData, setTableData] = useState<Row[]>(data);
@@ -708,6 +708,7 @@ export function ReusableTable({
                                 russianColumnsDescriptions={russianColumnsDescriptions}
                                 total={total}
                                 columnGroups={columnGroups}
+                                isBlockBoundary={isBlockBoundary}
                             />
                             <TableBody
                                 currentData={currentData}
@@ -742,7 +743,7 @@ export function ReusableTable({
                                 onCellDateChange={handleCellDateChange}
                                 onLocalCellEdit={handleLocalCellEdit}
                                 editableColumns={editableColumns}
-                                dateLittleEndianFormat={dateLittleEndianFormat}
+                                isBlockBoundary={isBlockBoundary}
                             />
                         </table>
                     </div>

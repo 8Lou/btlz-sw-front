@@ -46,7 +46,7 @@ export const READY_PERCENTAGE_FIELDS = [
     'vatPerc',
 ];
 
-// (0.2 → 20%)
+// (0.2 → 20.00%)
 export const formatAsPercentage = (value: string | number | null): string => {
     if (value === null || value === undefined || value === '') {
         return '-';
@@ -58,16 +58,16 @@ export const formatAsPercentage = (value: string | number | null): string => {
         return String(value);
     }
 
-    // (0.2 → 20%)
+    // (0.2 → 20.00%)
     const percentage = numValue * 100;
 
     return `${percentage.toLocaleString('ru-RU', {
-        minimumFractionDigits: 0,
+        minimumFractionDigits: 2,
         maximumFractionDigits: 2
     })}%`;
 };
 
-// (20 → 20%)
+// (20 → 20.00%)
 export const formatAsReadyPercentage = (value: string | number | null): string => {
     if (value === null || value === undefined || value === '') {
         return '-';
@@ -80,7 +80,7 @@ export const formatAsReadyPercentage = (value: string | number | null): string =
     }
 
     return `${numValue.toLocaleString('ru-RU', {
-        minimumFractionDigits: 0,
+        minimumFractionDigits: 2,
         maximumFractionDigits: 2
     })}%`;
 };
@@ -180,8 +180,8 @@ export const formatPercentageOneDecimal = (value: string | number | null, isDeci
     const percentage = isDecimal ? numValue * 100 : numValue;
 
     return `${percentage.toLocaleString('ru-RU', {
-        minimumFractionDigits: 1,
-        maximumFractionDigits: 1
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
     })}%`;
 };
 
@@ -198,7 +198,10 @@ export const formatPercentageZeroDecimals = (value: string | number | null, isDe
 
     const percentage = isDecimal ? numValue * 100 : numValue;
 
-    return `${Math.round(percentage).toLocaleString('ru-RU')}%`;
+    return `${percentage.toLocaleString('ru-RU', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    })}%`;
 };
 
 export const isPercentageTwoDecimalField = (columnKey: string): boolean => {

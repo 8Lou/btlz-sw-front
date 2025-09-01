@@ -21,6 +21,7 @@ import {
   formatAsRubles,
   isRubleField
 } from "@/components/table/shared/configs/rubleFields";
+import {dateLittleEndianFormat} from "@/components/table/shared/configs/dateLittleEndianFormat";
 
 export function TableBody({
   currentData,
@@ -51,20 +52,20 @@ export function TableBody({
   isIsoDate,
   onCellDateChange,
   editableColumns,
-  dateLittleEndianFormat,
-}: TableBodyProps & { handleAddRowAfter: (rowIdx: number) => void; lastAddedRowIdx?: number | null; handleCancelAddRow?: () => void; onCellDateChange?: (rowIdx: number, col: string, value: string) => void }) {
+  isBlockBoundary,
+}: TableBodyProps) {
   const [datePickerCell, setDatePickerCell] = useState<{ row: number; col: number } | null>(null);
 
   return (
-    <tbody className="border border-black">
+    <tbody className="border border-gray-200">
       {currentData.map((row, rowIdx) => (
         <tr
           key={rowIdx}
-          className="group hover:bg-gray-200 border-b border-black cursor-pointer select-none bg-white transition-colors duration-150"
+          className="group hover:bg-gray-200 border-b border-gray-200 cursor-pointer select-none bg-white transition-colors duration-150"
           onDoubleClick={(e) => handleRowNumberClick(rowIdx, e)}
         >
           {editMode && (
-            <td className="w-[20px] px-3 py-2 bg-gray-50 group-hover:bg-gray-200 flex items-center gap-3 transition-colors duration-150 border-r border-black">
+            <td className="w-[20px] px-3 py-2 bg-gray-50 group-hover:bg-gray-200 flex items-center gap-3 transition-colors duration-150 border-r border-gray-200">
               <input
                   className="cursor-pointer"
                 type="checkbox"
@@ -82,7 +83,7 @@ export function TableBody({
             </td>
           )}
           <td
-            className={`w-[20px] px-3 py-2 whitespace-nowrap bg-gray-50 group-hover:bg-gray-200 cursor-pointer select-none transition-colors duration-150 border-r border-black ${isSelected(rowIdx, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''}`}
+            className={`w-[20px] px-3 py-2 whitespace-nowrap bg-gray-50 group-hover:bg-gray-200 cursor-pointer select-none transition-colors duration-150 border-r border-gray-200 ${isSelected(rowIdx, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''}`}
             onMouseDown={(e) => handleRowNumberMouseDown(rowIdx, e)}
             onMouseEnter={() => handleRowNumberMouseEnter(rowIdx)}
             onClick={(e) => handleRowNumberClick(rowIdx, e)}
@@ -117,7 +118,11 @@ export function TableBody({
                     handleCellClick(rowIdx, colIdx, e);
                   }
                 }}
-                className={`truncate select-none px-3 py-2 whitespace-nowrap text-sm text-center transition-colors duration-150 border-r border-black min-w-[55px] max-w-[150px] ${
+                className={`truncate select-none px-3 py-2 whitespace-nowrap text-sm text-center transition-colors duration-150 min-w-[55px] max-w-[150px] ${
+                  isBlockBoundary && isBlockBoundary(col)
+                    ? 'border-r-1 border-black'
+                    : 'border-r border-gray-200'
+                } ${
                 isSelected(rowIdx, colIdx)
                   ? 'ring-blue-500 bg-blue-100 text-blue-700'
                     : (getConditionalCellColor ? getConditionalCellColor(col, row) : getColumnBackgroundColor(col))

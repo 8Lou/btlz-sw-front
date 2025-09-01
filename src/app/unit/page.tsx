@@ -32,10 +32,10 @@ import {columnColors} from "./table-configs/columnColors";
 import {russianColumnsNames} from "./table-configs/russianColumnsNames";
 import {allowedFieldsForEdit} from "./table-configs/allowedFieldsForEdit";
 import {editableColumns} from "./table-configs/editableColumns";
-import {dateLittleEndianFormat} from "./table-configs/dateLittleEndianFormat";
 import {russianColumnsDescriptions} from "./table-configs/russianColumnsDescriptions";
 import {getConditionalCellColor} from "./table-configs/conditionalCellColors";
 import {getGroupStructure} from "./table-configs/columnGroups";
+import {isBlockBoundary} from "./table-configs/columnSeparators";
 
 export default function Unit() {
     const params = useParams();
@@ -625,7 +625,6 @@ export default function Unit() {
                 columnColors={columnColors}
                 russianColumnsNames={russianColumnsNames}
                 russianColumnsDescriptions={russianColumnsDescriptions}
-                dateLittleEndianFormat={dateLittleEndianFormat}
                 hiddenColumns={hiddenColumns}
                 setHiddenColumns={setHiddenColumns}
                 isTableLoading={isTableLoading}
@@ -638,6 +637,7 @@ export default function Unit() {
                 totalCount={totalCount}
                 getConditionalCellColor={getConditionalCellColor}
                 columnGroups={columnGroupsStructure}
+                isBlockBoundary={isBlockBoundary}
             />
         </LayoutTablePage>
     );

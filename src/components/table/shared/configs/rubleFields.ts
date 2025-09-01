@@ -34,7 +34,14 @@ export const RUBLE_FIELDS = [
     'averageAcceptanceRub',
     'deliveryMpWithBuyoutRubMan',
     'hranenieRubMan',
-
+    // Promotions
+    'priceWithSpp',
+    'promosCosts',
+    'priceWithoutSpp',
+    'sum',
+    'promoTotalCost',
+    // ExternalCosts
+    'costs',
     // Check list поля
     'cpmAuto',
     'cpcAuto',

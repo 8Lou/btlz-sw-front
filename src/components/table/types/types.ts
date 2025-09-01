@@ -40,7 +40,6 @@ export interface ReusableTableProps {
     russianColumnsDescriptions?: Record<string, string>;
     columnColors?: Record<string, string>;
     summableColumns?: string[];
-    dateLittleEndianFormat?: string[];
     totalCount?: number;
     total?: boolean;
     columnGroups?: Array<{
@@ -50,6 +49,7 @@ export interface ReusableTableProps {
         color?: string;
         span: number;
     }>;
+    isBlockBoundary?: (columnKey: string) => boolean;
 }
 
 export interface TableControlPanelProps {
@@ -107,6 +107,7 @@ export interface TableHeaderProps {
         color?: string;
         span: number;
     }>;
+    isBlockBoundary?: (columnKey: string) => boolean;
 }
 
 export interface TableBodyProps {
@@ -142,4 +143,8 @@ export interface TableBodyProps {
     onLocalCellEdit?: (rowIdx: number, column: string, value: string | number | boolean) => void;
     editableColumns?: string[];
     dateLittleEndianFormat?: string[];
+    handleAddRowAfter: (rowIdx: number) => void;
+    lastAddedRowIdx?: number | null;
+    handleCancelAddRow?: () => void;
+    isBlockBoundary?: (columnKey: string) => boolean;
 }
