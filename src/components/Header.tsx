@@ -86,7 +86,7 @@ export default function Header() {
             <motion.header
                 className="fixed z-30 top-0 w-full bg-white shadow-md"
                 initial={false}
-                animate={collapsed ? { height: 48, y: -40, opacity: 0.8 } : { height: 72, y: 0, opacity: 1 }}
+                animate={collapsed ? { height: 48, y: -50, opacity: 0.8 } : { height: 72, y: 0, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 200, damping: 30 }}
             >
                 <div className="relative mx-auto px-4 py-4 flex justify-between items-center h-full">
