@@ -47,7 +47,6 @@ interface WorkspaceResponse {
     data: Workspace;
 }
 
-// Заменяю тип TokenStatus на enum
 enum TokenStatus {
   ACTIVE = 'ACTIVE',
   INVALID = 'INVALID',
@@ -200,7 +199,7 @@ export default function SettingsPage() {
         );
     }
 
-    // TODO сделать страницу 404 и 500
+    // TODO make 404 and 500 pages
     if (notFound) {
         return (
             <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50">

@@ -72,7 +72,7 @@ export function ReusableTable({
         }
     }, [localChanges, onLocalChangesChange]);
 
-    //TODO вынести в отдельный конфиг
+    //TODO move to a separate config
     const NUMERIC_FIELDS = [
         'count',
         'priceWithSpp', 
@@ -104,7 +104,7 @@ export function ReusableTable({
         'Итого затраты'
     ];
 
-    //TODO вынести в отдельный конфиг
+    //TODO move to a separate config
     const BOOLEAN_FIELDS = [
         'review',
         'cashback',
@@ -727,7 +727,7 @@ export function ReusableTable({
                                 handleCellClick={handleCellClick}
                                 visibleColumns={visibleColumns}
                                 getColumnBackgroundColor={getColumnBackgroundColor}
-                                getConditionalCellColor={getConditionalCellColor}
+                                getConditionalCellColor={getConditionalCellColor ? (col, row) => getConditionalCellColor(col, row, currentData) : undefined}
                                 canEditCell={canEditCell}
                                 editingCell={editingCell}
                                 editValue={editValue}

@@ -16,7 +16,6 @@ export function useTableSelection({ columnsLength, rowsLength }: UseTableSelecti
   const [initialSelection, setInitialSelection] = useState<SelectionPoint | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
-  // Проверка, выделена ли ячейка/строка/столбец
   const isSelected = (rowIdx: number, colIdx: number) => {
     if (!selectionStart || !selectionEnd) return false;
     const rowStart = Math.min(selectionStart.row, selectionEnd.row);
@@ -29,7 +28,6 @@ export function useTableSelection({ columnsLength, rowsLength }: UseTableSelecti
     return rowIdx >= rowStart && rowIdx <= rowEnd && colIdx >= colStart && colIdx <= colEnd;
   };
 
-  // Методы для выделения
   const handleCellClick = (rowIdx: number, colIdx: number, e: React.MouseEvent) => {
     if (isDragging) return;
     e.stopPropagation();

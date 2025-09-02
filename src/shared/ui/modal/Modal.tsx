@@ -14,15 +14,12 @@ interface ModalProps {
 const Modal = ({ isOpen, onClose, title, children, size = 'md' }: ModalProps) => {
     useEffect(() => {
         if (isOpen) {
-            // Блокируем скролл основной страницы
             document.body.style.overflow = 'hidden';
-            // Сохраняем текущую позицию скролла
             const scrollY = window.scrollY;
             document.body.style.position = 'fixed';
             document.body.style.top = `-${scrollY}px`;
             document.body.style.width = '100%';
         } else {
-            // Восстанавливаем скролл
             const scrollY = document.body.style.top;
             document.body.style.position = '';
             document.body.style.top = '';
@@ -33,7 +30,6 @@ const Modal = ({ isOpen, onClose, title, children, size = 'md' }: ModalProps) =>
             }
         }
 
-        // Очистка при размонтировании
         return () => {
             document.body.style.overflow = '';
             document.body.style.position = '';

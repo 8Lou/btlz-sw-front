@@ -62,7 +62,7 @@ export default function PromotionsPage() {
             setData(processedData);
             setOriginalData(processedData);
             if (processedData.length > 0) {
-                //TODO вынести в отдельный конфиг и чекнуть бэк
+                //TODO move to a separate config и чекнуть бэк
                 const orderedColumns = [
                     'id',
                     'srid', 
@@ -148,8 +148,7 @@ export default function PromotionsPage() {
         showToast('Изменения отменены', 'info');
     };
 
-    //TODO вынести в отдельный конфиг
-    // Список числовых полей для валидации
+    //TODO move to a separate config
     const NUMERIC_FIELDS = [
         'count',
         'priceWithSpp', 
@@ -159,14 +158,13 @@ export default function PromotionsPage() {
         'sum',
         'promoTotalCost'
     ];
-    //TODO вынести в отдельный конфиг
-    // Список булевых полей для валидации
+    //TODO move to a separate config
     const BOOLEAN_FIELDS = [
         'review',
         'cashback',
         'isReturned'
     ];
-    //TODO вынести в отдельный конфиг
+    //TODO move to a separate config
     const sridEditableColumns = [
         'promosCosts',
         'comment',
@@ -174,7 +172,7 @@ export default function PromotionsPage() {
         'review',
         'cashback'
     ];
-    //TODO вынести в отдельный конфиг
+    //TODO move to a separate config
     const skuEditableColumns = [
         'count',
         'priceWithSpp',

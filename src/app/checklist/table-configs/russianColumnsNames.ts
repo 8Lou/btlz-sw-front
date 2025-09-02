@@ -42,7 +42,7 @@ export const russianColumnsNames: Record<string, string> = {
     "externalCosts": "Расходы",
     "externalSources": "Источники",
     "advPercent": "ДРР",
-    "advSum": "ДРР",
+    "advSum": "ДРР, р.",
     "valuationCount": "Ниже 3 из 5, шт.",
     "cardRating": "Рейтинг",
     "localization": "% Лок.",

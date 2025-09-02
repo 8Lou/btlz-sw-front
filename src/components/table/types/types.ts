@@ -29,7 +29,7 @@ export interface ReusableTableProps {
     hasNetworkError?: boolean;
     hasRateLimitError?: boolean;
     onRetry?: () => void;
-    getConditionalCellColor?: (col: string, row: Row) => string;
+    getConditionalCellColor?: (col: string, row: Row, data?: Row[]) => string;
     canEditCell?: (col: string, row: Row) => boolean;
     onLocalChangesChange?: (changes: LocalChange[]) => void;
     onCancelEdit?: () => void;
@@ -127,7 +127,7 @@ export interface TableBodyProps {
     handleCellClick: (rowIdx: number, colIdx: number, e: React.MouseEvent) => void;
     visibleColumns: string[];
     getColumnBackgroundColor: (col: string) => string;
-    getConditionalCellColor?: (col: string, row: Row) => string;
+    getConditionalCellColor?: (col: string, row: Row, data?: Row[]) => string;
     canEditCell?: (col: string, row: Row) => boolean;
     editingCell: { row: number; col: number } | null;
     editValue: string;

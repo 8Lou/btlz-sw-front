@@ -5,7 +5,7 @@ import { Eye, EyeOff } from 'lucide-react';
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
     label: string;
-    togglePassword?: boolean; // включить/выключить возможность скрытия пароля
+    togglePassword?: boolean;
 }
 
 const Input = ({ label, togglePassword = false, type, ...props }: InputProps) => {

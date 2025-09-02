@@ -16,6 +16,7 @@ import {summableColumns} from "./table-configs/summableColumns";
 import {toggleColumnsConfig} from "./table-configs/toggleColumnsConfig";
 import {hiddenColumns} from "./table-configs/hiddenColumns";
 import {columnColors} from "./table-configs/columnColors";
+import {getConditionalCellColor} from "./table-configs/conditionalCellColors";
 
 type CardItem = {
     nmId?: string | number;
@@ -38,7 +39,7 @@ type ChecklistData = Record<string, string | number | null>[];
 
 type ChecklistResponse = ChecklistData | ChecklistPaginationResponse;
 
-export default function SalesFunnelPage() {
+export default function ChecklistPage() {
     const [columns, setColumns] = useState<string[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage] = useState(100);
@@ -373,6 +374,7 @@ export default function SalesFunnelPage() {
                 isTableLoading={isTableLoading}
                 totalCount={totalCount}
                 total={true}
+                getConditionalCellColor={getConditionalCellColor}
             />
         </LayoutTablePage>
     );

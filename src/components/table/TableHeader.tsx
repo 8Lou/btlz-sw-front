@@ -73,7 +73,6 @@ export function TableHeader({
                             key={`group-${groupIdx}`}
                             colSpan={group.span}
                             className={`px-3 py-2 text-center font-semibold ${group.color || 'bg-gray-100'} ${
-                                // Проверяем последнюю колонку в группе для черной границы
                                 isBlockBoundary && isBlockBoundary(group.columns[group.columns.length - 1])
                                     ? 'border-r-1 border-black'
                                     : 'border-r border-gray-200'
@@ -314,9 +313,8 @@ export function TableHeader({
                                 </span>
                         </th>
                     );
-                }).filter(Boolean) // Убираем null элементы
+                }).filter(Boolean)
             ) : (
-                // Стандартный рендеринг без групп
                 visibleColumns.map((col, idx) => (
                     <th
                         key={idx}

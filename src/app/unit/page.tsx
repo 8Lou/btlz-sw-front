@@ -106,7 +106,6 @@ export default function Unit() {
     const [allData, setAllData] = useState<Row[]>([]);
     const allDataRef = useRef<Row[]>([]);
 
-    // Вычисляем структуру групп колонок
     const columnGroupsStructure = useMemo(() => {
         const visibleColumns = columns.filter(col => !hiddenColumns.has(col));
         return getGroupStructure(visibleColumns);
@@ -394,8 +393,7 @@ export default function Unit() {
         }
     };
 
-    // TODO вынести
-    // Разрешённые для PATCH поля (camelCase)
+    // TODO move to a separate config
     const editableApiFields = [
         'nmId', 'date', 'sebesRub', 'markirovkaRub', 'taxType', 'tax', 'vatPerc', 'additionalCosts', 'priemkaBaseL', 'drr',
         'discountedPrice', 'volume', 'spp', 'percMp', 'turnover', 'deliveryMpWithBuyoutRub', 'hranenieRub', 'buyoutPercent'
@@ -474,7 +472,7 @@ export default function Unit() {
     //         'Записи также можно удалить при необходимости.', 'info');
     // }
 
-    //TODO вынести
+    //TODO move to a separate config
     if (isLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center">

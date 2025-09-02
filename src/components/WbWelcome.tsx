@@ -41,7 +41,6 @@ export default function WbWelcome() {
       }
     }, 1200);
     try {
-      // Ждём окончания анимации (steps.length * 1200)
       await new Promise(res => setTimeout(res, steps.length * 1200));
       if (!token || !workspaceId) throw new Error('Введите токен и убедитесь, что рабочее пространство выбрано');
       await addWbCabinetToken(token, workspaceId);

@@ -442,7 +442,6 @@ export async function createPromotionBySrid<T>(
 
     const body: RequestBody = { srid, sid };
     
-    // Добавляем дополнительные данные, если они предоставлены
     if (data) {
         if (data.promosCosts !== undefined) body.promosCosts = data.promosCosts;
         if (data.comment !== undefined) body.comment = data.comment;

@@ -36,10 +36,8 @@ export const AddPromotionsModal = ({
     const handleSubmit = async () => {
         const validData = formData.filter(form => {
             if (inputMode === 'srid') {
-                // Для режима SRID проверяем только обязательные поля
                 return form.srid && form.srid.trim() !== '';
             } else {
-                // Для режима SKU проверяем обязательные поля
                 return form.sku && form.sku.trim() !== '' && form.date && form.date.trim() !== '';
             }
         });
@@ -49,7 +47,6 @@ export const AddPromotionsModal = ({
             return;
         }
 
-        // Дополнительная валидация для режима SKU
         if (inputMode === 'sku') {
             const invalidData = validData.filter(form => {
                 return !form.sku || !form.date || !form.count || !form.priceWithSpp || !form.promosCosts;
@@ -60,7 +57,6 @@ export const AddPromotionsModal = ({
                 return;
             }
 
-            // Проверка корректности числовых значений
             const invalidNumbers = validData.filter(form => {
                 const count = parseInt(form.count || '0');
                 const priceWithSpp = parseFloat(form.priceWithSpp || '0');
@@ -77,7 +73,6 @@ export const AddPromotionsModal = ({
 
         setIsSubmitting(true);
         try {
-            // Добавляем информацию о режиме ввода к данным
             const dataWithMode = validData.map(item => ({
                 ...item,
                 _inputMode: inputMode
@@ -106,14 +101,12 @@ export const AddPromotionsModal = ({
 
     const toggleDeleteMode = () => {
         if (isDeleteMode) {
-            // Если уже в режиме удаления и есть выбранные записи - удаляем их
             if (selectedRows.length > 0) {
                 removeSelectedRows();
             } else {
                 showToast('Пожалуйста, выберите записи для удаления', 'warning');
             }
         } else {
-            // Активируем режим удаления
             setIsDeleteMode(true);
             setSelectedRows([]);
         }
@@ -292,17 +285,15 @@ export const AddPromotionsModal = ({
                                     </div>
                                 </div>
 
-                                {/* Single line inputs with animation */}
                                 <motion.div 
                                     className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:gap-3 lg:items-end lg:overflow-visible lg:pb-2 lg:min-w-max w-full"
-                                    key={inputMode} // Key для анимации при смене режима
+                                    key={inputMode}
                                     initial={{ opacity: 0, x: -20 }}
                                     animate={{ opacity: 1, x: 0 }}
                                     exit={{ opacity: 0, x: 20 }}
                                     transition={{ duration: 0.4, ease: "easeInOut" }}
                                 >
                                     {inputMode === 'srid' ? (
-                                        // Режим SRID - только нужные поля
                                         <>
                                             <motion.div 
                                                 className="ml-1 lg:w-40 lg:flex-shrink-0 w-full"
@@ -390,7 +381,6 @@ export const AddPromotionsModal = ({
                                             </motion.div>
                                         </>
                                     ) : (
-                                        // Режим SKU и даты - другие поля
                                         <>
                                             <motion.div 
                                                 className="ml-1 lg:w-40 lg:flex-shrink-0 w-full"
@@ -526,7 +516,6 @@ export const AddPromotionsModal = ({
                     </AnimatePresence>
                 </motion.div>
 
-                {/* Add Row and Delete Buttons */}
                 <motion.div 
                     className="flex items-center justify-between pt-4"
                     initial={{ opacity: 0, y: 20 }}
@@ -575,7 +564,6 @@ export const AddPromotionsModal = ({
                     </div>
                 </motion.div>
 
-                {/* Action Buttons */}
                 <motion.div 
                     className="flex justify-end gap-4 pt-4"
                     initial={{ opacity: 0, y: 20 }}
