@@ -1,6 +1,3 @@
-// Конфигурация полей, которые нужно форматировать как рубли
-// Округляет до целых чисел и добавляет " р."
-
 export const RUBLE_FIELDS = [
     // Unit поля
     'sebesRub',
@@ -77,6 +74,7 @@ export const RUBLE_FIELDS = [
     'promoSum',
     'promoTotalCost',
     'percMpRub',
+    'unitExpenses'
 ];
 
 export const formatAsRubles = (value: string | number | null): string => {
