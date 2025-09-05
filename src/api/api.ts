@@ -348,7 +348,20 @@ export async function importUnitData(
   return json;
 }
 
-export async function getUnitData<T>(workspaceId: number, page?: number, limit?: number): Promise<T> {
+export async function getUnitData<T>(
+    workspaceId: number, 
+    page?: number, 
+    limit?: number,
+    filters?: {
+        nmId?: number;
+        brand?: string;
+        subjectName?: string;
+        vendorCode?: string;
+        tags?: string;
+        sebesRub?: boolean;
+        fulfillment?: boolean;
+    }
+): Promise<T> {
     let url = `${API_URL}/wb-unit?workspaceId=${workspaceId}`;
 
     if (page && page > 0) {
@@ -357,6 +370,30 @@ export async function getUnitData<T>(workspaceId: number, page?: number, limit?:
     
     if (limit && limit > 0) {
         url += `&limit=${limit}`;
+    }
+
+    if (filters) {
+        if (filters.nmId !== undefined) {
+            url += `&nmId=${filters.nmId}`;
+        }
+        if (filters.brand) {
+            url += `&brand=${encodeURIComponent(filters.brand)}`;
+        }
+        if (filters.subjectName) {
+            url += `&subjectName=${encodeURIComponent(filters.subjectName)}`;
+        }
+        if (filters.vendorCode) {
+            url += `&vendorCode=${encodeURIComponent(filters.vendorCode)}`;
+        }
+        if (filters.tags) {
+            url += `&tags=${encodeURIComponent(filters.tags)}`;
+        }
+        if (filters.sebesRub !== undefined) {
+            url += `&sebesRub=${filters.sebesRub}`;
+        }
+        if (filters.fulfillment !== undefined) {
+            url += `&fulfillment=${filters.fulfillment}`;
+        }
     }
     
     const res = await fetch(url, {

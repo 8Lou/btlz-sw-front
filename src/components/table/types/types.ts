@@ -55,6 +55,7 @@ export interface ReusableTableProps {
 export interface TableControlPanelProps {
     pageName: string;
     buttons: React.ReactNode;
+    filters?: React.ReactNode;
     selectedCabinetSid: string | number;
     setSelectedCabinetSid: (sid: string | number) => void;
     tableDataLength?: number;

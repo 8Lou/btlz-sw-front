@@ -2,25 +2,26 @@ import {motion} from "framer-motion";
 import {Select} from "@/shared/ui/select/Select";
 import React, {useEffect, useState} from "react";
 import {useWorkspace} from "@/contexts/WorkspaceContext";
-import {Filter} from "lucide-react";
+import {Settings} from "lucide-react";
 import Modal from '@/shared/ui/modal/Modal';
 import Spinner from "@/shared/ui/spinner/Spinner";
 import {TableControlPanelProps} from "@/components/table/types/types";
 
 export const HeaderTableControlPanel = ({
-    pageName,
-    buttons, 
-    selectedCabinetSid, 
-    setSelectedCabinetSid,
-    tableDataLength = 0,
-    columns = [],
-    hiddenColumns = new Set(),
-    handleColumnToggle,
-    workspaceError,
-    russianColumnsNames,
-    itemsPerPage = 100,
-    setItemsPerPage
-}: TableControlPanelProps) => {
+                                            pageName,
+                                            buttons,
+                                            filters,
+                                            selectedCabinetSid,
+                                            setSelectedCabinetSid,
+                                            tableDataLength = 0,
+                                            columns = [],
+                                            hiddenColumns = new Set(),
+                                            handleColumnToggle,
+                                            workspaceError,
+                                            russianColumnsNames,
+                                            itemsPerPage = 100,
+                                            setItemsPerPage
+                                        }: TableControlPanelProps) => {
     const [collapsed, setCollapsed] = useState(false);
     const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
     const {workspace} = useWorkspace();
@@ -77,8 +78,8 @@ export const HeaderTableControlPanel = ({
             <motion.div
                 className="fixed z-20 top-24 w-full"
                 initial={false}
-                animate={collapsed ? { height: 0, y: -25, opacity: 0 } : { height: 25, y: 0, opacity: 1 }}
-                transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                animate={collapsed ? {height: 0, y: -25, opacity: 0} : {height: 25, y: 0, opacity: 1}}
+                transition={{type: "spring", stiffness: 500, damping: 30}}
             >
                 <div className="mx-6 bg-white rounded-lg shadow-lg border border-gray-100">
                     <div>
@@ -89,7 +90,7 @@ export const HeaderTableControlPanel = ({
                     </div>
                     <div className="m-4 flex gap-4 justify-start">
                         {!workspace ? (
-                            <Spinner size="8" color="blue-500" />
+                            <Spinner size="8" color="blue-500"/>
                         ) : (
                             <Select
                                 variant="outline"
@@ -121,11 +122,12 @@ export const HeaderTableControlPanel = ({
                             {buttons}
                         </>
                     </div>
+                    {filters}
                     {tableDataLength > 0 && handleFilterButtonClick && (
                         <div
                             className="flex text-center gap-2 items-center cursor-pointer m-4 text-blue-500 absolute top-14 right-6"
                             onClick={handleFilterButtonClick}>
-                            <Filter size={16}/>
+                            <Settings size={16}/>
                             Настроить колонки
                         </div>
                     )}
@@ -134,7 +136,7 @@ export const HeaderTableControlPanel = ({
             <Modal
                 isOpen={isFilterPopupOpen || false}
                 onClose={() => handleFilterButtonClick?.()}
-                title="Фильтр колонок"
+                title="Настройка колонок"
             >
                 <div className="flex flex-col space-y-6 max-h-[60vh] overflow-y-auto pr-2">
                     {Array.from({length: Math.ceil(columns.length / 10)}).map((_, groupIndex) => (

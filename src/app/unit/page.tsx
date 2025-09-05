@@ -7,7 +7,6 @@ import Spinner from "@/shared/ui/spinner/Spinner";
 import {useParams, useRouter} from 'next/navigation';
 import Modal from '@/shared/ui/modal/Modal';
 import Button from "@/shared/ui/button/Button";
-import {Download} from "lucide-react";
 import Input from "@/shared/ui/input/Input";
 import {useToast} from "@/hooks/ToastContext";
 import {ImportDataModal} from '@/components/ImportDataModal';
@@ -17,13 +16,16 @@ import {
     deleteUnitData,
     addUnitData,
     UnitInputPayload,
-    patchUnitInput
+    patchUnitInput,
+    getWbCard
 } from '@/api/api';
 import {routes} from '@/routes/routes';
 import {normalizeRows} from "@/utils/normalizeRows";
 import {Row} from "@/components/table/types/types";
 import ConfirmDeleteModal from '@/shared/ui/modal/ConfirmDeleteModal';
 import LayoutTablePage from "@/shared/ui/layouts/LayoutTablePage";
+import { UnitActionButtons } from './components/UnitActionButtons';
+import { UnitFilters } from './components/UnitFilters';
 
 import {UnitMode} from "@/shared/types/types";
 import {HeaderTableControlPanel} from "@/components/table/HeaderTableControlPanel";
@@ -36,6 +38,14 @@ import {russianColumnsDescriptions} from "./table-configs/russianColumnsDescript
 import {getConditionalCellColor} from "./table-configs/conditionalCellColors";
 import {getGroupStructure} from "./table-configs/columnGroups";
 import {isBlockBoundary} from "./table-configs/columnSeparators";
+
+interface WbCard {
+    nmId: string | number;
+    name: string;
+    brand: string;
+    subjectName: string;
+    tags: string[];
+}
 
 export default function Unit() {
     const params = useParams();
@@ -62,6 +72,30 @@ export default function Unit() {
     const [isDeleting, setIsDeleting] = useState(false);
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [hiddenColumns, setHiddenColumns] = useState<Set<string>>(new Set(hiddenColumnsConfig));
+    const [filterOptions, setFilterOptions] = useState<{
+        nmIds: number[];
+        brands: string[];
+        subjectNames: string[];
+        tags: string[];
+    }>({
+        nmIds: [],
+        brands: [],
+        subjectNames: [],
+        tags: []
+    });
+    const [filters, setFilters] = useState<{
+        nmId?: number;
+        brand?: string;
+        subjectName?: string;
+        vendorCode?: string;
+        tags?: string;
+        sebesRub?: boolean;
+        fulfillment?: boolean;
+    }>({});
+    
+    const [isFiltersVisible, setIsFiltersVisible] = useState(false);
+
+
     const [addForm, setAddForm] = useState<Record<string, string>>({
         date: new Date().toISOString().slice(0, 10),
         nmId: '',
@@ -118,22 +152,22 @@ export default function Unit() {
 
         try {
             setIsTableLoading(true);
-            const response = await getUnitData<Row[]>(id, page, itemsPerPage);
+            const response = await getUnitData<Row[]>(id, page, itemsPerPage, filters);
             let data: Row[];
             let total: number;
-            
+
             if (Array.isArray(response)) {
                 data = response;
                 total = data.length;
             } else if (response && typeof response === 'object' && 'data' in response) {
                 const paginatedResponse = response as {
-                    data: Row[]; 
-                    pagination?: { 
-                        total: number; 
+                    data: Row[];
+                    pagination?: {
+                        total: number;
                         page?: number;
                         limit?: number;
                         hasNext?: boolean;
-                    } 
+                    }
                 };
                 data = paginatedResponse.data || [];
                 total = paginatedResponse.pagination?.total || data.length;
@@ -141,7 +175,7 @@ export default function Unit() {
                 data = [];
                 total = 0;
             }
-            
+
             if (page === 1) {
                 setAllData(data);
                 allDataRef.current = data;
@@ -155,13 +189,13 @@ export default function Unit() {
                 });
                 setCurrentPage(page);
             }
-            
+
             if (data.length > 0) {
                 setColumns(Object.keys(data[0]));
             } else {
                 setColumns([]);
             }
-            
+
             setHasNetworkError(false);
             setHasRateLimitError(false);
         } catch (error) {
@@ -197,7 +231,53 @@ export default function Unit() {
         } finally {
             setIsTableLoading(false);
         }
-    }, [id, router, itemsPerPage]);
+    }, [id, router, itemsPerPage, filters, showToast]);
+
+    const loadFilterOptions = React.useCallback(async () => {
+        try {
+            const response = await getWbCard<WbCard[]>(selectedCabinetSid);
+
+            if (response && Array.isArray(response)) {
+                const cards = response;
+
+                const nmIds = [...new Set(cards.map((card: WbCard) => Number(card.nmId)).filter(Boolean))] as number[];
+                const brands = [...new Set(cards.map((card: WbCard) => card.brand).filter(Boolean))] as string[];
+                const subjectNames = [...new Set(cards.map((card: WbCard) => card.subjectName).filter(Boolean))] as string[];
+                const allTags = cards.flatMap((card: WbCard) => card.tags || []).filter(Boolean);
+                const tags = [...new Set(allTags)] as string[];
+
+                const newFilterOptions = {
+                    nmIds: nmIds.sort((a, b) => a - b),
+                    brands: brands.sort(),
+                    subjectNames: subjectNames.sort(),
+                    tags: tags.sort()
+                };
+                setFilterOptions(newFilterOptions);
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки опций фильтров:', error);
+        }
+    }, [id, selectedCabinetSid]);
+
+    useEffect(() => {
+        if (id && !isNaN(id) && selectedCabinetSid) {
+            loadFilterOptions();
+        }
+    }, [id, loadFilterOptions, selectedCabinetSid]);
+
+    const handleFilterChange = React.useCallback((key: string, value: string | number | boolean | undefined) => {
+        setFilters(prev => ({
+            ...prev,
+            [key]: value === '' ? undefined : value
+        }));
+        setCurrentPage(1);
+
+        if (!isFiltersVisible && value !== undefined && value !== '') {
+            setIsFiltersVisible(true);
+        }
+    }, [isFiltersVisible]);
+
+    const hasActiveFilters = Object.values(filters).some(value => value !== undefined && value !== '');
 
     useEffect(() => {
         if (allData.length > 0) {
@@ -490,33 +570,28 @@ export default function Unit() {
             <HeaderTableControlPanel
                 pageName="UNIT"
                 russianColumnsNames={russianColumnsNames}
-                buttons={<>
-                    <Button
-                        variant="outline"
-                        onClick={() => {
-                            if (!selectedCabinetSid) {
-                                showToast('Выберите кабинет', 'error');
-                                return;
-                            }
-                            setIsImportModalOpen(true);
-                        }}>
-                        <Download size={16}/>
-                        Добавить новые товары
-                    </Button>
-
-                    <Button
-                        variant="outline"
-                        onClick={() => {
-                            if (!selectedCabinetSid) {
-                                showToast('Выберите кабинет', 'error');
-                                return;
-                            }
-                            setIsImportModalEditOpen(true);
-                        }}>
-                        <Download size={16}/>
-                        Редактировать существующие товары
-                    </Button>
-                </>}
+                //TODO move to a separate component
+                buttons={
+                    <UnitActionButtons
+                        hasActiveFilters={hasActiveFilters}
+                        isFiltersVisible={isFiltersVisible}
+                        filters={filters}
+                        selectedCabinetSid={selectedCabinetSid}
+                        showToast={showToast}
+                        setIsFiltersVisible={setIsFiltersVisible}
+                        setIsImportModalOpen={setIsImportModalOpen}
+                        setIsImportModalEditOpen={setIsImportModalEditOpen}
+                    />
+                }
+                //TODO move  to a separate component
+                filters={
+                    <UnitFilters
+                        isFiltersVisible={isFiltersVisible}
+                        filters={filters}
+                        filterOptions={filterOptions}
+                        handleFilterChange={handleFilterChange}
+                    />
+                }
                 selectedCabinetSid={selectedCabinetSid}
                 setSelectedCabinetSid={(sid: string | number) => setSelectedCabinetSid(String(sid))}
                 tableDataLength={tableData.length}
@@ -609,34 +684,38 @@ export default function Unit() {
                     </Button>
                 </div>
             </Modal>
-            <ReusableTable
-                data={tableData}
-                columns={columns}
-                currentPage={currentPage}
-                setCurrentPage={handlePageChange}
-                onCellEdit={handleCellEdit}
-                editMode={editMode}
-                selectedItems={selectedItems}
-                setSelectedItems={setSelectedItems}
-                editableColumns={editableColumns}
-                allowedFieldsForEdit={allowedFieldsForEdit}
-                columnColors={columnColors}
-                russianColumnsNames={russianColumnsNames}
-                russianColumnsDescriptions={russianColumnsDescriptions}
-                hiddenColumns={hiddenColumns}
-                setHiddenColumns={setHiddenColumns}
-                isTableLoading={isTableLoading}
-                hasNetworkError={hasNetworkError}
-                hasRateLimitError={hasRateLimitError}
-                onRetry={() => {
-                    setHasNetworkError(false);
-                    fetchAllData();
-                }}
-                totalCount={totalCount}
-                getConditionalCellColor={getConditionalCellColor}
-                columnGroups={columnGroupsStructure}
-                isBlockBoundary={isBlockBoundary}
-            />
+            <div className={`transition-all duration-500 ease-in-out ${
+                isFiltersVisible ? 'pt-0.5' : ''
+            }`}>
+                <ReusableTable
+                    data={tableData}
+                    columns={columns}
+                    currentPage={currentPage}
+                    setCurrentPage={handlePageChange}
+                    onCellEdit={handleCellEdit}
+                    editMode={editMode}
+                    selectedItems={selectedItems}
+                    setSelectedItems={setSelectedItems}
+                    editableColumns={editableColumns}
+                    allowedFieldsForEdit={allowedFieldsForEdit}
+                    columnColors={columnColors}
+                    russianColumnsNames={russianColumnsNames}
+                    russianColumnsDescriptions={russianColumnsDescriptions}
+                    hiddenColumns={hiddenColumns}
+                    setHiddenColumns={setHiddenColumns}
+                    isTableLoading={isTableLoading}
+                    hasNetworkError={hasNetworkError}
+                    hasRateLimitError={hasRateLimitError}
+                    onRetry={() => {
+                        setHasNetworkError(false);
+                        fetchAllData();
+                    }}
+                    totalCount={totalCount}
+                    getConditionalCellColor={getConditionalCellColor}
+                    columnGroups={columnGroupsStructure}
+                    isBlockBoundary={isBlockBoundary}
+                />
+            </div>
         </LayoutTablePage>
     );
 }

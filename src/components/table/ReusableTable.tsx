@@ -425,7 +425,7 @@ export function ReusableTable({
 
         const handleSelectStart = (e: Event) => {
             const target = e.target as HTMLElement;
-            if (target.closest('table')) {
+            if (target && typeof target.closest === 'function' && target.closest('table')) {
                 e.preventDefault();
             }
         };
@@ -648,7 +648,7 @@ export function ReusableTable({
                         <Modal
                             isOpen={isFilterPopupOpen}
                             onClose={() => setIsFilterPopupOpen(false)}
-                            title="Фильтр колонок"
+                            title="Настройка колонок"
                         >
                             <div className="flex flex-col space-y-6 max-h-[60vh] overflow-y-auto pr-2">
                                 {Array.from({length: Math.ceil(columns.length / 10)}).map((_, groupIndex) => (

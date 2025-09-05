@@ -5,6 +5,7 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { ru } from 'date-fns/locale';
 import { format } from 'date-fns';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import {
   formatAsPercentage, 
   formatAsReadyPercentage, 
@@ -22,6 +23,55 @@ import {
   isRubleField
 } from "@/components/table/shared/configs/rubleFields";
 import {dateLittleEndianFormat} from "@/components/table/shared/configs/dateLittleEndianFormat";
+
+interface TagsCellProps {
+  tags: string[];
+}
+
+function TagsCell({ tags }: TagsCellProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  
+  if (!tags || tags.length === 0) {
+    return <span>-</span>;
+  }
+
+  const displayTags = isExpanded ? tags : tags.slice(0, 2);
+  const hasMoreTags = tags.length > 2;
+
+  return (
+    <div className="flex flex-wrap gap-1 items-center">
+      {displayTags.map((tag, index) => (
+        <span
+          key={index}
+          className="inline-block px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full"
+        >
+          {tag}
+        </span>
+      ))}
+      {hasMoreTags && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsExpanded(!isExpanded);
+          }}
+          className="flex items-center text-xs text-gray-500 hover:text-gray-700 ml-1"
+        >
+          {isExpanded ? (
+            <>
+              <ChevronDown size={12} className="mr-1" />
+              Скрыть
+            </>
+          ) : (
+            <>
+              <ChevronRight size={12} className="mr-1" />
+              +{tags.length - 2}
+            </>
+          )}
+        </button>
+      )}
+    </div>
+  );
+}
 
 export function TableBody({
   currentData,
@@ -118,7 +168,7 @@ export function TableBody({
                     handleCellClick(rowIdx, colIdx, e);
                   }
                 }}
-                className={`truncate select-none px-3 py-2 whitespace-nowrap text-sm text-center transition-colors duration-150 min-w-[55px] max-w-[150px] ${
+                className={`${col === 'tags' ? '' : 'truncate'} select-none px-3 py-2 ${col === 'tags' ? 'whitespace-normal' : 'whitespace-nowrap'} text-sm text-center transition-colors duration-150 min-w-[55px] ${col === 'tags' ? 'max-w-[200px]' : 'max-w-[150px]'} ${
                   isBlockBoundary && isBlockBoundary(col)
                     ? 'border-r-1 border-black'
                     : 'border-r border-gray-200'
@@ -209,6 +259,8 @@ export function TableBody({
                   })
                 ) : isIsoDate(row[col]) ? (
                 (row[col] as string).slice(0, 10)
+              ) : col === 'tags' && Array.isArray(row[col]) ? (
+                <TagsCell tags={row[col] as string[]} />
               ) : (
                 row[col] ?? '-'
                   )
