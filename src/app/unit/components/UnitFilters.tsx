@@ -2,6 +2,8 @@
 
 import React from 'react';
 import { Select } from '../../../shared/ui/select/Select';
+import Button from '../../../shared/ui/button/Button';
+import { RotateCcw } from 'lucide-react';
 
 interface UnitFiltersProps {
   isFiltersVisible: boolean;
@@ -17,10 +19,12 @@ interface UnitFiltersProps {
   filterOptions: {
     nmIds: number[];
     brands: string[];
+    vendorCodes: string[];
     subjectNames: string[];
     tags: string[];
   };
   handleFilterChange: (key: string, value: string | number | boolean | undefined) => void;
+  onResetFilters: () => void;
 }
 
 export function UnitFilters({
@@ -28,6 +32,7 @@ export function UnitFilters({
   filters,
   filterOptions,
   handleFilterChange,
+  onResetFilters,
 }: UnitFiltersProps) {
   return (
     <div
@@ -49,8 +54,20 @@ export function UnitFilters({
             value={filters.nmId?.toString() || ''}
             onChange={(value: string) => handleFilterChange('nmId', value ? Number(value) : undefined)}
             options={['', ...filterOptions.nmIds.map(nmId => nmId.toString())]}
-            placeholder="Все артикулы"
+            placeholder="Все SKU"
             className="min-w-[150px]"
+          />
+        </div>
+
+        <div className={`flex flex-col gap-2 transition-all duration-300 delay-75 ${isFiltersVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}>
+          <label className="text-sm font-medium text-gray-700">Выбрать Артикул продавца</label>
+          <Select
+              variant="outline"
+              value={filters.vendorCode || ''}
+              onChange={(value: string) => handleFilterChange('vendorCode', value)}
+              options={['', ...filterOptions.vendorCodes]}
+              placeholder="Все артикулы продавца"
+              className="min-w-[150px]"
           />
         </div>
 
@@ -110,6 +127,17 @@ export function UnitFilters({
               <span className="text-sm">Фулфилмент заполнен</span>
             </label>
           </div>
+        </div>
+
+        <div className={`flex items-end transition-all duration-300 delay-400 ${isFiltersVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}>
+          <Button
+            variant="outline"
+            onClick={onResetFilters}
+            className="flex items-center gap-2"
+          >
+            <RotateCcw size={16} />
+            Сбросить фильтры
+          </Button>
         </div>
       </div>
     </div>

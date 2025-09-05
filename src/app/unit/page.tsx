@@ -44,6 +44,7 @@ interface WbCard {
     name: string;
     brand: string;
     subjectName: string;
+    vendorCode?: string;
     tags: string[];
 }
 
@@ -75,11 +76,13 @@ export default function Unit() {
     const [filterOptions, setFilterOptions] = useState<{
         nmIds: number[];
         brands: string[];
+        vendorCodes: string[];
         subjectNames: string[];
         tags: string[];
     }>({
         nmIds: [],
         brands: [],
+        vendorCodes: [],
         subjectNames: [],
         tags: []
     });
@@ -242,6 +245,7 @@ export default function Unit() {
 
                 const nmIds = [...new Set(cards.map((card: WbCard) => Number(card.nmId)).filter(Boolean))] as number[];
                 const brands = [...new Set(cards.map((card: WbCard) => card.brand).filter(Boolean))] as string[];
+                const vendorCodes = [...new Set(cards.map((card: WbCard) => card.vendorCode).filter(Boolean))] as string[];
                 const subjectNames = [...new Set(cards.map((card: WbCard) => card.subjectName).filter(Boolean))] as string[];
                 const allTags = cards.flatMap((card: WbCard) => card.tags || []).filter(Boolean);
                 const tags = [...new Set(allTags)] as string[];
@@ -249,6 +253,7 @@ export default function Unit() {
                 const newFilterOptions = {
                     nmIds: nmIds.sort((a, b) => a - b),
                     brands: brands.sort(),
+                    vendorCodes: vendorCodes.sort(),
                     subjectNames: subjectNames.sort(),
                     tags: tags.sort()
                 };
@@ -276,6 +281,11 @@ export default function Unit() {
             setIsFiltersVisible(true);
         }
     }, [isFiltersVisible]);
+
+    const handleResetFilters = React.useCallback(() => {
+        setFilters({});
+        setCurrentPage(1);
+    }, []);
 
     const hasActiveFilters = Object.values(filters).some(value => value !== undefined && value !== '');
 
@@ -570,7 +580,6 @@ export default function Unit() {
             <HeaderTableControlPanel
                 pageName="UNIT"
                 russianColumnsNames={russianColumnsNames}
-                //TODO move to a separate component
                 buttons={
                     <UnitActionButtons
                         hasActiveFilters={hasActiveFilters}
@@ -583,13 +592,13 @@ export default function Unit() {
                         setIsImportModalEditOpen={setIsImportModalEditOpen}
                     />
                 }
-                //TODO move  to a separate component
                 filters={
                     <UnitFilters
                         isFiltersVisible={isFiltersVisible}
                         filters={filters}
                         filterOptions={filterOptions}
                         handleFilterChange={handleFilterChange}
+                        onResetFilters={handleResetFilters}
                     />
                 }
                 selectedCabinetSid={selectedCabinetSid}

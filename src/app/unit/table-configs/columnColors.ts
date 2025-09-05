@@ -6,6 +6,7 @@ export const columnColors: Record<string, string> = {
     brand: 'bg-green-100',
     subjectName: 'bg-green-100',
     tags: 'bg-green-100',
+    vendorCode: 'bg-green-100',
     markirovkaRub: 'bg-green-100',
     basePercMp: 'bg-sky-100',
     addPercMp: 'bg-sky-100',
