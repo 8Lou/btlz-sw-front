@@ -73,10 +73,13 @@ export function useTableData({
     return sorted;
   }, [filteredData, sortConfig.key, sortConfig.direction]);
 
-  const totalPages = useMemo(() => Math.ceil(sortedData.length / itemsPerPage), [sortedData, itemsPerPage]);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const currentData = useMemo(() => sortedData.slice(startIndex, endIndex), [sortedData, startIndex, endIndex]);
+  const totalPages = useMemo(() => itemsPerPage === 0 ? 1 : Math.ceil(sortedData.length / itemsPerPage), [sortedData, itemsPerPage]);
+  const startIndex = itemsPerPage === 0 ? 0 : (currentPage - 1) * itemsPerPage;
+  const endIndex = itemsPerPage === 0 ? sortedData.length : startIndex + itemsPerPage;
+  const currentData = useMemo(() => {
+    const result = itemsPerPage === 0 ? sortedData : sortedData.slice(startIndex, endIndex);
+    return result;
+  }, [sortedData, startIndex, endIndex, itemsPerPage]);
 
   const totals = useMemo(() => {
     const totalsObj: Record<string, number> = {};

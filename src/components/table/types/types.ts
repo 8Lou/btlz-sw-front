@@ -41,6 +41,7 @@ export interface ReusableTableProps {
     columnColors?: Record<string, string>;
     summableColumns?: string[];
     totalCount?: number;
+    totalPages?: number;
     total?: boolean;
     columnGroups?: Array<{
         type: 'group' | 'single';

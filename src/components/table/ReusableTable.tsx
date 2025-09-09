@@ -43,6 +43,7 @@ export function ReusableTable({
                                   summableColumns,
                                   editableColumns,
                                   totalCount,
+                                  totalPages,
                                   total = false,
                                   columnGroups,
                                   isBlockBoundary,
@@ -62,8 +63,18 @@ export function ReusableTable({
     const [isFilterPopupOpen, setIsFilterPopupOpen] = useState<boolean>(false);
     const [localChanges, setLocalChanges] = useState<LocalChange[]>([]);
 
+    const itemsPerPage = 0;
+
     useEffect(() => {
         setTableData(data || []);
+        console.log('📋 ReusableTable данные обновлены:', {
+            receivedData: data?.length || 0,
+            displayedData: (data || []).length,
+            currentPage,
+            totalCount,
+            totalPages,
+            itemsPerPage
+        });
     }, [data]);
 
     useEffect(() => {
@@ -246,13 +257,11 @@ export function ReusableTable({
         setSelectValue('');
     };
 
-    const itemsPerPage = 100;
     const visibleColumns = useMemo(() => columns.filter(col => !hiddenColumns.has(col)), [columns, hiddenColumns]);
 
     const {
         currentData,
         totals,
-        totalPages,
         startIndex,
     } = useTableData({
         data: tableData,
@@ -643,7 +652,7 @@ export function ReusableTable({
                     <Spinner size="8" color="blue-500"/>
                 </div>
             ) : currentData.length > 0 ? (
-                <div className="bg-white p-4 rounded-lg shadow-lg border border-gray-100 mb-58">
+                <div className="bg-white p-4 rounded-lg shadow-lg border border-gray-100 mb-20">
                     <div className="overflow-x-auto">
                         <Modal
                             isOpen={isFilterPopupOpen}
@@ -751,10 +760,10 @@ export function ReusableTable({
                         getSelectedCellsSum={getSelectedCellsSum}
                         currentPage={currentPage}
                         setCurrentPage={setCurrentPage}
-                        totalPages={totalCount ? Math.ceil(totalCount / itemsPerPage) : totalPages}
-                        startIndex={(currentPage - 1) * itemsPerPage}
-                        endIndex={Math.min(currentPage * itemsPerPage, totalCount || currentData.length)}
-                        sortedDataLength={totalCount || currentData.length}
+                        totalPages={totalPages || (totalCount ? Math.ceil(totalCount / itemsPerPage) : 1)}
+                        startIndex={currentData.length}
+                        endIndex={totalCount || 0}
+                        sortedDataLength={totalCount || 0}
                     />
                 </div>
             ) : (

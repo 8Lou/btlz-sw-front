@@ -26,6 +26,8 @@ export const hiddenColumns = [
     'margWithAdv',
     'forPay',
     'vendorCode',
+    'fulfillment',
+    'itemsWithoutData'
 ];
 
 export default function Config() { return null; }

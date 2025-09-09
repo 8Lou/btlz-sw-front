@@ -351,7 +351,7 @@ export async function importUnitData(
 export async function getUnitData<T>(
     workspaceId: number, 
     page?: number, 
-    limit?: number,
+    nmIdCount?: number,
     filters?: {
         nmId?: number;
         brand?: string;
@@ -360,6 +360,7 @@ export async function getUnitData<T>(
         tags?: string;
         sebesRub?: boolean;
         fulfillment?: boolean;
+        itemsWithoutData?: boolean;
     }
 ): Promise<T> {
     let url = `${API_URL}/wb-unit?workspaceId=${workspaceId}`;
@@ -368,8 +369,8 @@ export async function getUnitData<T>(
         url += `&page=${page}`;
     }
     
-    if (limit && limit > 0) {
-        url += `&limit=${limit}`;
+    if (nmIdCount && nmIdCount > 0) {
+        url += `&nmIdCount=${nmIdCount}`;
     }
 
     if (filters) {
@@ -393,6 +394,9 @@ export async function getUnitData<T>(
         }
         if (filters.fulfillment !== undefined) {
             url += `&fulfillment=${filters.fulfillment}`;
+        }
+        if (filters.itemsWithoutData !== undefined) {
+            url += `&itemsWithoutData=${filters.itemsWithoutData}`;
         }
     }
     
