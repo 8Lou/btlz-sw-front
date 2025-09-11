@@ -51,6 +51,7 @@ export function ReusableTable({
     const { showToast } = useToast();
     const [tableData, setTableData] = useState<Row[]>(data);
     const [hoveredCol, setHoveredCol] = useState<number | null>(null);
+    const [selectedCell, setSelectedCell] = useState<{ row: number; col: number } | null>(null);
     const [sortConfig, setSortConfig] = useState<{ key: string; direction: SortDirection }>({
         key: '',
         direction: null,
@@ -67,14 +68,6 @@ export function ReusableTable({
 
     useEffect(() => {
         setTableData(data || []);
-        console.log('📋 ReusableTable данные обновлены:', {
-            receivedData: data?.length || 0,
-            displayedData: (data || []).length,
-            currentPage,
-            totalCount,
-            totalPages,
-            itemsPerPage
-        });
     }, [data]);
 
     useEffect(() => {
@@ -328,6 +321,8 @@ export function ReusableTable({
         if (isDragging) return;
         e.stopPropagation();
 
+        setSelectedCell({ row: rowIdx, col: colIdx });
+
         const column = visibleColumns[colIdx];
         const row = currentData[rowIdx];
 
@@ -337,7 +332,7 @@ export function ReusableTable({
             }
         }
         
-        if (editMode && !(canEditCell) || !(canEditCell) || canEditCell(column, row)) {
+        if (editMode && (canEditCell ? canEditCell(column, row) : true)) {
             if (isSelectColumn(column)) {
                 handleSelectCellClick(rowIdx, colIdx, e);
                 return;
@@ -653,7 +648,7 @@ export function ReusableTable({
                 </div>
             ) : currentData.length > 0 ? (
                 <div className="bg-white p-4 rounded-lg shadow-lg border border-gray-100 mb-20">
-                    <div className="overflow-x-auto">
+                    <div className="overflow-auto max-h-[calc(100vh-200px)]">
                         <Modal
                             isOpen={isFilterPopupOpen}
                             onClose={() => setIsFilterPopupOpen(false)}
@@ -753,6 +748,7 @@ export function ReusableTable({
                                 onLocalCellEdit={handleLocalCellEdit}
                                 editableColumns={editableColumns}
                                 isBlockBoundary={isBlockBoundary}
+                                selectedCell={selectedCell}
                             />
                         </table>
                     </div>

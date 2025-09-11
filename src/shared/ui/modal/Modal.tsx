@@ -79,7 +79,7 @@ const Modal = ({ isOpen, onClose, title, children, size = 'md' }: ModalProps) =>
                 className={`bg-white rounded-xl shadow-xl w-full min-w-0 ${getSizeClasses()} relative max-h-[95vh] overflow-hidden`}
             >
                 <div className="flex items-center justify-between p-4 border-b border-gray-200">
-                    <h2 className="text-xl font-semibold text-gray-800">{title}</h2>
+                    <h2 className="text-lg font-semibold text-gray-800">{title}</h2>
                     <button
                         onClick={onClose}
                         className="cursor-pointer text-gray-500 hover:text-gray-700 transition-colors"

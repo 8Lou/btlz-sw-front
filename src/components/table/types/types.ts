@@ -67,6 +67,8 @@ export interface TableControlPanelProps {
     russianColumnsNames?: Record<string, string>;
     itemsPerPage?: number;
     setItemsPerPage?: (itemsPerPage: number) => void;
+    productImage?: string;
+    productName?: string;
 }
 
 export interface TableHeaderProps {
@@ -149,4 +151,5 @@ export interface TableBodyProps {
     lastAddedRowIdx?: number | null;
     handleCancelAddRow?: () => void;
     isBlockBoundary?: (columnKey: string) => boolean;
+    selectedCell?: { row: number; col: number } | null;
 }

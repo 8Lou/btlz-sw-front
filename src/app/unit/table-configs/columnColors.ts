@@ -2,6 +2,7 @@ export const columnColors: Record<string, string> = {
     // Unit
     date: 'bg-green-100',
     nmId: 'bg-green-100',
+    basket: 'bg-green-100',
     sebesRub: 'bg-green-100',
     brand: 'bg-green-100',
     subjectName: 'bg-green-100',

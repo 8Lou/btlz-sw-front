@@ -20,16 +20,8 @@ import {getConditionalCellColor} from "./table-configs/conditionalCellColors";
 
 type CardItem = {
     nmId?: string | number;
-    nmid?: string | number;
-    nm_id?: string | number;
     name?: string;
-    nms?: Array<string | number>;
-    products?: Array<{
-        nmId?: string | number;
-        nmid?: string | number;
-        nm_id?: string | number;
-        name?: string;
-    }>;
+    vendorCode?: string;
     [key: string]: unknown;
 };
 
@@ -50,8 +42,10 @@ export default function ChecklistPage() {
     const [selectedCabinetSid, setSelectedCabinetSid] = useState<string | number>('');
     const [cardData, setCardData] = useState<CardData | null>(null);
     const [isCardLoading, setIsCardLoading] = useState(false);
-    const [productName, setProductName] = useState<string>('');
+    const [productName, setProductName] = useState<string>('Товар');
+    const [productImage, setProductImage] = useState<string>('https://basket-01.wb.ru/vol1/part1/');
     const [tableData, setTableData] = useState<ChecklistData>([]);
+
     const [allData, setAllData] = useState<ChecklistData>([]);
     const [hiddenColumnsState, setHiddenColumnsState] = useState<Set<string>>(new Set(hiddenColumns));
     const [isTableLoading, setIsTableLoading] = useState(false);
@@ -71,23 +65,25 @@ export default function ChecklistPage() {
         });
     };
 
-    const extractCardInfo = useCallback((card: CardData | null): { nmId: string | null; name: string | null } => {
-        if (!card) return {nmId: null, name: null};
+    const extractCardInfo = useCallback((card: CardData | null): { nmId: string | null; name: string | null; image: string | null } => {
+        if (!card) return {nmId: null, name: null, image: null};
 
         const cardItem = Array.isArray(card) ? card[0] : card;
-        if (!cardItem) return {nmId: null, name: null};
+        if (!cardItem) return {nmId: null, name: null, image: null};
 
         if (cardItem.nmId || cardItem.nmid || cardItem.nm_id) {
             return {
                 nmId: String(cardItem.nmId || cardItem.nmid || cardItem.nm_id),
-                name: cardItem.name || null
+                name: cardItem.name || null,
+                image: typeof cardItem.basket === 'string' ? cardItem.basket : null
             };
         }
 
         if (Array.isArray(cardItem.nms) && cardItem.nms[0]) {
             return {
                 nmId: String(cardItem.nms[0]),
-                name: cardItem.name || null
+                name: cardItem.name || null,
+                image: typeof cardItem.basket === 'string' ? cardItem.basket : null
             };
         }
 
@@ -95,11 +91,12 @@ export default function ChecklistPage() {
             const product = cardItem.products[0];
             return {
                 nmId: String(product.nmId || product.nmid || product.nm_id),
-                name: product.name || cardItem.name || null
+                name: product.name || cardItem.vendorCode || null,
+                image: typeof product.basket === 'string' ? product.basket : (typeof cardItem.basket === 'string' ? cardItem.basket : null)
             };
         }
 
-        return {nmId: null, name: null};
+        return {nmId: null, name: null, image: null};
     }, []);
 
     const loadCardData = useCallback(async () => {
@@ -111,9 +108,12 @@ export default function ChecklistPage() {
             setCardData(card);
 
             const cardInfo = extractCardInfo(card);
+            console.log(cardInfo);
+            
             if (cardInfo.nmId && !selectedProduct) {
                 setSelectedProduct(cardInfo.nmId);
                 setProductName(cardInfo.name || '');
+                setProductImage(cardInfo.image || '');
                 try {
                     localStorage.setItem(nmIdKey, cardInfo.nmId);
                     if (cardInfo.name) {
@@ -122,6 +122,9 @@ export default function ChecklistPage() {
                 } catch (e) {
                     console.warn('Failed to save nmId to localStorage:', e);
                 }
+            } else if (cardInfo.nmId && selectedProduct && cardInfo.nmId === selectedProduct) {
+                setProductName(cardInfo.name || '');
+                setProductImage(cardInfo.image || '');
             }
         } catch (e: unknown) {
             console.error('Failed to load card data:', e);
@@ -308,6 +311,8 @@ export default function ChecklistPage() {
             <HeaderTableControlPanel
                 pageName="Чек-лист"
                 russianColumnsNames={russianColumnsNames}
+                productImage={productImage}
+                productName={productName}
                 buttons={<>
                     <Select
                         variant="outline"
@@ -320,10 +325,11 @@ export default function ChecklistPage() {
                                 const item = Array.isArray(cardData) 
                                     ? cardData.find(item => String(item.nmId || item.nmid || item.nm_id) === val)
                                     : cardData;
-                                if (item?.name) {
-                                    setProductName(item.name);
+                                if (item?.vendorCode) {
+                                    setProductName(item.vendorCode);
+                                    setProductImage(typeof item.basket === 'string' ? item.basket : '');
                                     try {
-                                        localStorage.setItem('wb:lastProductName', item.name);
+                                        localStorage.setItem('wb:lastProductName', item.vendorCode);
                                     } catch (e) {
                                         console.warn('Failed to save product name to localStorage:', e);
                                     }
@@ -337,7 +343,7 @@ export default function ChecklistPage() {
                             const item = Array.isArray(cardData) 
                                 ? cardData.find(item => (item.nmId || item.nmid || item.nm_id) === id)
                                 : cardData;
-                            return item?.name ? `${item.nmId || item.nmid || item.nm_id} - ${item.name}` : `Товар ${id}`;
+                            return item?.vendorCode ? `${item.nmId || item.nmid || item.nm_id} - ${item.vendorCode}` : `Товар ${id}`;
                         }}
                     />
                     <SelectPeriod

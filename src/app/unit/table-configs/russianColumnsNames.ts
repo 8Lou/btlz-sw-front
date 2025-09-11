@@ -3,6 +3,7 @@ export const russianColumnsNames: Record<string, string> = {
     date: "Дата",
     sid: "Кабинет",
     nmId: "SKU",
+    basket: "Фото",
     vendorCode: "Артикул продавца",
     brand: "Бренд",
     subjectName: "Категория",

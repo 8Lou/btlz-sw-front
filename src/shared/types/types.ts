@@ -1,10 +1,5 @@
 // It is shared types
 
-export enum UnitMode {
-    ADD = 'add',
-    EDIT = 'edit',
-}
-
 export interface User {
     id: number;
     email: string;

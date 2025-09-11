@@ -27,7 +27,6 @@ import LayoutTablePage from "@/shared/ui/layouts/LayoutTablePage";
 import { UnitActionButtons } from './UnitActionButtons';
 import { UnitFilters } from './UnitFilters';
 
-import {UnitMode} from "@/shared/types/types";
 import {HeaderTableControlPanel} from "@/components/table/HeaderTableControlPanel";
 import {hiddenColumns as hiddenColumnsConfig} from "../table-configs/hiddenColumns";
 import {columnColors} from "../table-configs/columnColors";
@@ -414,7 +413,7 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
         });
     };
 
-    const importUnitData = async (headers: string[], rows: Row[], unitInputMode: UnitMode.ADD | UnitMode.EDIT) => {
+    const importUnitData = async (headers: string[], rows: Row[]) => {
         if (!selectedCabinetSid || !id || isNaN(id)) {
             showToast('Выберите кабинет', 'error');
             return;
@@ -423,7 +422,7 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
         setIsImporting(true);
         try {
             const normalizedRows = normalizeRows(rows);
-            const response = await apiImportUnitData(id, selectedCabinetSid, date, headers, normalizedRows, unitInputMode);
+            const response = await apiImportUnitData(id, selectedCabinetSid, date, headers, normalizedRows);
             showToast(response.message, 'access');
             setIsImportModalOpen(false);
             fetchAllData();
@@ -646,7 +645,6 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
                         showToast={showToast}
                         setIsFiltersVisible={setIsFiltersVisible}
                         setIsImportModalOpen={setIsImportModalOpen}
-                        setIsImportModalEditOpen={setIsImportModalEditOpen}
                     />
                 }
                 filters={
@@ -669,9 +667,9 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
             <ImportDataModal
                 isOpen={isImportModalOpen}
                 onClose={() => setIsImportModalOpen(false)}
-                onImport={(headers, rows) => importUnitData(headers, rows, UnitMode.ADD)}
+                onImport={(headers, rows) => importUnitData(headers, rows)}
                 isImporting={isImporting}
-                title="Добавить новые товары"
+                title="Импорт товаров"
                 excelTemplateUrl="/unit_add_new_items_example.xlsx"
                 googleTemplateUrl="https://docs.google.com/spreadsheets/d/1kyd3hz5z3x8UtmVyFA8exWsOg9nELGcxkvzrge7Eyns/edit?gid=0#gid=0"
                 acceptedFileTypes=".xlsx, .xls"
@@ -679,9 +677,9 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
             <ImportDataModal
                 isOpen={isImportModalEditOpen}
                 onClose={() => setIsImportModalEditOpen(false)}
-                onImport={(headers, rows) => importUnitData(headers, rows, UnitMode.EDIT)}
+                onImport={(headers, rows) => importUnitData(headers, rows)}
                 isImporting={isImporting}
-                title="Редактировать существующие товары"
+                title="Импорт товаров"
                 excelTemplateUrl="/unit_example.xlsx"
                 googleTemplateUrl="https://docs.google.com/spreadsheets/d/1gNRjtfpguA7FEKv3W8qtPHIdgPgddqku9J1W3ExgtGI/edit?usp=sharing"
                 acceptedFileTypes=".xlsx, .xls"

@@ -22,7 +22,6 @@ interface UnitActionButtonsProps {
   showToast: (message: string, type?: ToastType) => void;
   setIsFiltersVisible: (visible: boolean) => void;
   setIsImportModalOpen: (open: boolean) => void;
-  setIsImportModalEditOpen: (open: boolean) => void;
 }
 
 export function UnitActionButtons({
@@ -33,7 +32,6 @@ export function UnitActionButtons({
   showToast,
   setIsFiltersVisible,
   setIsImportModalOpen,
-  setIsImportModalEditOpen,
 }: UnitActionButtonsProps) {
   return (
     <>
@@ -62,20 +60,7 @@ export function UnitActionButtons({
           setIsImportModalOpen(true);
         }}>
         <Download size={16}/>
-        Добавить новые товары
-      </Button>
-
-      <Button
-        variant="outline"
-        onClick={() => {
-          if (!selectedCabinetSid) {
-            showToast('Выберите кабинет', 'error');
-            return;
-          }
-          setIsImportModalEditOpen(true);
-        }}>
-        <Download size={16}/>
-        Редактировать существующие товары
+        Редактировать / добавить новые товары
       </Button>
     </>
   );

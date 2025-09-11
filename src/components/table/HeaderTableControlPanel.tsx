@@ -20,7 +20,9 @@ export const HeaderTableControlPanel = ({
                                             workspaceError,
                                             russianColumnsNames,
                                             itemsPerPage = 100,
-                                            setItemsPerPage
+                                            setItemsPerPage,
+                                            productImage,
+                                            productName
                                         }: TableControlPanelProps) => {
     const [collapsed, setCollapsed] = useState(false);
     const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
@@ -82,11 +84,21 @@ export const HeaderTableControlPanel = ({
                 transition={{type: "spring", stiffness: 500, damping: 30}}
             >
                 <div className="mx-6 bg-white rounded-lg shadow-lg border border-gray-100">
-                    <div>
+                    <div className="ml-4 mt-4 flex items-center gap-4">
                         <div className="flex items-center gap-1">
-                            <h1 className="text-2xl ml-4 mt-4 font-semibold">{pageName}</h1>
+                            <h1 className="text-2xl font-semibold">{pageName}</h1>
                             {workspaceError && <span className="text-red-500">{workspaceError}</span>}
                         </div>
+                        {productImage && productName && (
+                            <div className="flex items-center gap-3">
+                                <img
+                                    src={productImage + 'images/c246x328/1.webp'}
+                                    alt="Товар"
+                                    className="w-12 h-12 object-cover rounded border border-gray-200"
+                                />
+                                <span className="text-lg font-medium text-gray-700">{productName}</span>
+                            </div>
+                        )}
                     </div>
                     <div className="m-4 flex gap-4 justify-start">
                         {!workspace ? (

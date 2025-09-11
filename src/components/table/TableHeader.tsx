@@ -60,7 +60,7 @@ export function TableHeader({
     };
 
     return (
-        <thead className="text-gray-800 bg-white sticky top-0 z-10 border border-gray-200">
+        <thead className="text-gray-800 bg-white sticky top-0 z-10 border border-gray-200 text-xs">
         {columnGroups && columnGroups.length > 0 && (
             <tr className="select-none border-b border-gray-200">
                 {editMode && (
@@ -84,7 +84,7 @@ export function TableHeader({
                         <th
                             key={`single-${groupIdx}`}
                             rowSpan={2}
-                            className={`relative px-3 py-2 text-center font-semibold min-w-[55px] max-w-[150px] group ${
+                            className={`relative px-2 py-1 text-center font-semibold min-w-[40px] max-w-[80px] group ${
                                 isBlockBoundary && isBlockBoundary(group.columns[0])
                                     ? 'border-r-1 border-black'
                                     : 'border-r border-gray-200'
@@ -98,7 +98,7 @@ export function TableHeader({
                             onClick={(e) => handleColumnClick(visibleColumns.indexOf(group.columns[0]), e)}
                             onDoubleClick={(e) => handleColumnClick(visibleColumns.indexOf(group.columns[0]), e)}
                         >
-                            <div className="cursor-pointer flex flex-col justify-center items-center break-words whitespace-pre-line text-center relative min-w-[55px] max-w-[150px] w-full py-2">
+                            <div className="cursor-pointer flex flex-col justify-center items-center break-words whitespace-pre-line text-center relative min-w-[40px] max-w-[80px] w-full py-1">
                                 <span 
                                     className="break-words line-clamp-3 w-fit"
                                     onMouseEnter={() => setHoveredCol(visibleColumns.indexOf(group.columns[0]))}
@@ -151,7 +151,7 @@ export function TableHeader({
             {visibleColumns.map((col, idx) => (
                 <td
                     key={idx}
-                    className={`px-3 py-2 whitespace-nowrap cursor-pointer min-w-[55px] max-w-[150px] ${
+                    className={`px-2 py-1 whitespace-nowrap cursor-pointer min-w-[40px] max-w-[80px] ${
                         isBlockBoundary && isBlockBoundary(col)
                             ? 'border-r-1 border-black'
                             : 'border-r border-gray-200'
@@ -274,7 +274,7 @@ export function TableHeader({
                             onMouseDown={(e) => handleColumnMouseDown(idx, e)}
                             onClick={(e) => handleColumnClick(idx, e)}
                             onDoubleClick={(e) => handleColumnClick(idx, e)}
-                            className={`relative p-1 whitespace-nowrap group min-w-[55px] max-w-[150px] min-h-[55px] ${
+                            className={`relative p-1 whitespace-nowrap group min-w-[40px] max-w-[80px] min-h-[40px] ${
                                 isBlockBoundary && isBlockBoundary(col)
                                     ? 'border-r-1 border-black'
                                     : 'border-r border-gray-200'
@@ -287,7 +287,7 @@ export function TableHeader({
                             }`}
                         >
                             <div 
-                                className="cursor-pointer flex flex-col justify-center items-center break-words whitespace-pre-line text-center relative min-w-[55px] max-w-[150px] w-full min-h-[55px] py-2"
+                                className="cursor-pointer flex flex-col justify-center items-center break-words whitespace-pre-line text-center relative min-w-[40px] max-w-[80px] w-full min-h-[40px] py-1"
                             >
                                 <span 
                                     className="break-words line-clamp-3 w-fit"
@@ -322,7 +322,7 @@ export function TableHeader({
                         onMouseDown={(e) => handleColumnMouseDown(idx, e)}
                         onClick={(e) => handleColumnClick(idx, e)}
                         onDoubleClick={(e) => handleColumnClick(idx, e)}
-                        className={`relative p-1 whitespace-nowrap group min-w-[55px] max-w-[150px] min-h-[55px] ${
+                        className={`relative p-1 whitespace-nowrap group min-w-[40px] max-w-[80px] min-h-[40px] ${
                             isBlockBoundary && isBlockBoundary(col)
                                 ? 'border-r-1 border-black'
                                 : 'border-r border-gray-200'
@@ -335,7 +335,7 @@ export function TableHeader({
                         }`}
                     >
                         <div 
-                            className="cursor-pointer flex flex-col justify-center items-center break-words whitespace-pre-line text-center relative min-w-[55px] max-w-[150px] w-full min-h-[55px] py-2"
+                            className="cursor-pointer flex flex-col justify-center items-center break-words whitespace-pre-line text-center relative min-w-[40px] max-w-[80px] w-full min-h-[40px] py-1"
                         >
                             <span 
                                 className="break-words line-clamp-3 w-fit"

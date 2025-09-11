@@ -24,6 +24,34 @@ import {
 } from "@/components/table/shared/configs/rubleFields";
 import {dateLittleEndianFormat} from "@/components/table/shared/configs/dateLittleEndianFormat";
 
+interface ImageCellProps {
+  imageUrl: string;
+}
+
+function ImageCell({ imageUrl }: ImageCellProps) {
+  const [imageError, setImageError] = useState(false);
+  
+  if (!imageUrl || imageUrl === '') {
+    return <span className="text-gray-400">-</span>;
+  }
+
+  if (imageError) {
+    return <span className="text-red-400 text-xs">Ошибка загрузки</span>;
+  }
+
+  return (
+    <div className="flex items-center justify-center">
+      <img
+        src={imageUrl+'images/c246x328/1.webp'}
+        alt="Товар"
+        className="w-10 h-10 object-cover rounded border border-gray-200"
+        onError={() => setImageError(true)}
+        onLoad={() => setImageError(false)}
+      />
+    </div>
+  );
+}
+
 interface TagsCellProps {
   tags: string[];
 }
@@ -103,6 +131,7 @@ export function TableBody({
   onCellDateChange,
   editableColumns,
   isBlockBoundary,
+  selectedCell,
 }: TableBodyProps) {
   const [datePickerCell, setDatePickerCell] = useState<{ row: number; col: number } | null>(null);
 
@@ -111,11 +140,11 @@ export function TableBody({
       {currentData.map((row, rowIdx) => (
         <tr
           key={rowIdx}
-          className="group hover:bg-gray-200 border-b border-gray-200 cursor-pointer select-none bg-white transition-colors duration-150"
+          className="group hover:bg-gray-50 border-b border-gray-200 cursor-pointer select-none bg-white transition-colors duration-150"
           onDoubleClick={(e) => handleRowNumberClick(rowIdx, e)}
         >
           {editMode && (
-            <td className="w-[20px] px-3 py-2 bg-gray-50 group-hover:bg-gray-200 flex items-center gap-3 transition-colors duration-150 border-r border-gray-200">
+            <td className="w-[20px] px-3 py-2 bg-gray-50 group-hover:bg-gray-50 flex items-center gap-3 transition-colors duration-150 border-r border-gray-200">
               <input
                   className="cursor-pointer"
                 type="checkbox"
@@ -133,7 +162,7 @@ export function TableBody({
             </td>
           )}
           <td
-            className={`w-[20px] px-3 py-2 whitespace-nowrap bg-gray-50 group-hover:bg-gray-200 cursor-pointer select-none transition-colors duration-150 border-r border-gray-200 ${isSelected(rowIdx, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''}`}
+            className={`w-[20px] px-3 py-2 whitespace-nowrap bg-gray-50 group-hover:bg-gray-50 cursor-pointer select-none transition-colors duration-150 border-r border-gray-200 ${isSelected(rowIdx, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''}`}
             onMouseDown={(e) => handleRowNumberMouseDown(rowIdx, e)}
             onMouseEnter={() => handleRowNumberMouseEnter(rowIdx)}
             onClick={(e) => handleRowNumberClick(rowIdx, e)}
@@ -168,14 +197,16 @@ export function TableBody({
                     handleCellClick(rowIdx, colIdx, e);
                   }
                 }}
-                className={`${col === 'tags' ? '' : 'truncate'} select-none px-3 py-2 ${col === 'tags' ? 'whitespace-normal' : 'whitespace-nowrap'} text-sm text-center transition-colors duration-150 min-w-[55px] ${col === 'tags' ? 'max-w-[200px]' : 'max-w-[150px]'} ${
+                className={`${col === 'tags' ? '' : col === 'basket' ? '' : 'truncate'} select-none ${col === 'basket' ? 'px-0 py-0' : 'px-2 py-1'} ${col === 'tags' ? 'whitespace-normal' : col === 'basket' ? 'whitespace-nowrap' : 'whitespace-nowrap'} text-xs text-center transition-colors duration-150 min-w-[40px] ${col === 'tags' ? 'max-w-[120px]' : col === 'basket' ? 'max-w-[60px]' : 'max-w-[80px]'} ${
                   isBlockBoundary && isBlockBoundary(col)
                     ? 'border-r-1 border-black'
                     : 'border-r border-gray-200'
                 } ${
-                isSelected(rowIdx, colIdx)
-                  ? 'ring-blue-500 bg-blue-100 text-blue-700'
-                    : (getConditionalCellColor ? getConditionalCellColor(col, row) : getColumnBackgroundColor(col))
+                  (getConditionalCellColor ? getConditionalCellColor(col, row) : getColumnBackgroundColor(col))
+                } ${
+                  selectedCell?.row === rowIdx && selectedCell?.col === colIdx
+                    ? 'outline-2 outline-blue-500 outline-offset-[-2px]'
+                    : ''
                 } ${
                   editingCell?.row === rowIdx && editingCell?.col === colIdx && !isSelected(rowIdx, colIdx)
                     ? getCellColor(visibleColumns[colIdx], row[visibleColumns[colIdx]])
@@ -186,7 +217,9 @@ export function TableBody({
                     ? 'cursor-pointer'
                     : 'cursor-text'
                   : 'cursor-pointer'
-              } group-hover:bg-gray-200`}
+              } ${
+                'group-hover:bg-gray-50'
+              }`}
             >
                 {editMode && isDateField && isEditingDate ? (
                   <DatePicker
@@ -211,7 +244,7 @@ export function TableBody({
                   editingCell?.row === rowIdx &&
                   editingCell?.col === colIdx &&
                   !isSelectColumn(col) ? (
-                <div className="min-w-[55px] max-w-[150px] relative group">
+                <div className="min-w-[40px] max-w-[80px] relative group">
                   <span className="relative inline-block">
                     {editValue || '-'}
                     <span
@@ -261,6 +294,8 @@ export function TableBody({
                 (row[col] as string).slice(0, 10)
               ) : col === 'tags' && Array.isArray(row[col]) ? (
                 <TagsCell tags={row[col] as string[]} />
+              ) : col === 'basket' && typeof row[col] === 'string' && row[col] ? (
+                <ImageCell imageUrl={row[col] as string} />
               ) : (
                 row[col] ?? '-'
                   )
