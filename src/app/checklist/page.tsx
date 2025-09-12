@@ -1,6 +1,8 @@
 'use client';
 
-import React, {useState, useEffect, useMemo, useCallback} from 'react';
+import React, {useState, useEffect, useMemo, useCallback, Suspense} from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { flushSync } from 'react-dom';
 import {ReusableTable} from "@/components/table/ReusableTable";
 import {Select} from "@/shared/ui/select/Select";
 import {SelectPeriod} from "@/shared/ui/select-period/SelectPeriod";
@@ -31,7 +33,10 @@ type ChecklistData = Record<string, string | number | null>[];
 
 type ChecklistResponse = ChecklistData | ChecklistPaginationResponse;
 
-export default function ChecklistPage() {
+function ChecklistPageContent() {
+    const searchParams = useSearchParams();
+    const router = useRouter();
+    
     const [columns, setColumns] = useState<string[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage] = useState(100);
@@ -49,9 +54,21 @@ export default function ChecklistPage() {
     const [allData, setAllData] = useState<ChecklistData>([]);
     const [hiddenColumnsState, setHiddenColumnsState] = useState<Set<string>>(new Set(hiddenColumns));
     const [isTableLoading, setIsTableLoading] = useState(false);
+    const [isPageLoading, setIsPageLoading] = useState(false);
+    const [previousPage, setPreviousPage] = useState<number | null>(null);
     const {workspace, error: workspaceError} = useWorkspace();
 
     const nmIdKey = useMemo(() => 'wb:lastNmId', []);
+
+    const updateURL = useCallback((page: number) => {
+        const params = new URLSearchParams(searchParams.toString());
+        if (page > 1) {
+            params.set('page', page.toString());
+        } else {
+            params.delete('page');
+        }
+        router.push(`/checklist?${params.toString()}`, { scroll: false });
+    }, [searchParams, router]);
 
     const handleColumnToggle = (column: string) => {
         setHiddenColumnsState(prev => {
@@ -144,7 +161,7 @@ export default function ChecklistPage() {
         } finally {
             setIsCardLoading(false);
         }
-    }, [selectedCabinetSid, isCardLoading, extractCardInfo, nmIdKey]);
+    }, [selectedCabinetSid, isCardLoading, extractCardInfo, nmIdKey, cardData, selectedProduct]);
 
     const loadChecklistData = useCallback(async (page: number = 1) => {
         if (!selectedProduct || !workspace?.id) return;
@@ -195,17 +212,8 @@ export default function ChecklistPage() {
                 return cleanedRow;
             });
 
-            if (page === 1) {
-                setAllData(cleanedData);
-                setTotalCount(total);
-                setCurrentPage(1);
-            } else {
-                setAllData(prev => {
-                    const newData = [...prev, ...cleanedData];
-                    return newData;
-                });
-                setCurrentPage(page);
-            }
+            setAllData(cleanedData);
+            setTotalCount(total);
 
             if (cleanedData.length > 0) {
                 const cols = Object.keys(cleanedData[0]);
@@ -220,14 +228,42 @@ export default function ChecklistPage() {
 
     const handlePageChange = useCallback(async (page: number | ((prev: number) => number)) => {
         const newPage = typeof page === 'function' ? page(currentPage) : page;
-        if (newPage > currentPage) {
-            await loadChecklistData(newPage);
-        } else {
-            setCurrentPage(newPage);
+
+        const isPageChanged = newPage !== currentPage;
+        console.log('📄 Page change detected:', {
+            from: currentPage,
+            to: newPage,
+            isPageChanged,
+            previousPage
+        });
+        
+        if (!isPageChanged) {
+            console.log('⚠️ Same page, skipping');
+            return;
         }
-    }, [currentPage, loadChecklistData]);
+
+        setPreviousPage(currentPage);
+        
+        flushSync(() => {
+            setAllData([]);
+            setIsPageLoading(true);
+            setCurrentPage(newPage);
+        });
+        
+        updateURL(newPage);
+        await loadChecklistData(newPage);
+        setIsPageLoading(false);
+    }, [loadChecklistData, updateURL, currentPage, previousPage]);
 
     useEffect(() => {
+        const pageFromURL = searchParams.get('page');
+        if (pageFromURL) {
+            const page = parseInt(pageFromURL, 10);
+            if (page > 0) {
+                setCurrentPage(page);
+            }
+        }
+        
         try {
             const savedNmId = localStorage.getItem(nmIdKey);
             const savedProductName = localStorage.getItem('wb:lastProductName');
@@ -245,7 +281,9 @@ export default function ChecklistPage() {
         } catch (e) {
             console.warn('Failed to restore product data from localStorage:', e);
         }
-    }, [nmIdKey]);
+        
+        return () => {};
+    }, [nmIdKey, searchParams]);
 
     useEffect(() => {
         if (selectedCabinetSid) {
@@ -298,21 +336,20 @@ export default function ChecklistPage() {
     }, [selectedProduct, nmIdKey]);
 
     useEffect(() => {
-        if (selectedProduct && workspace?.id) {
-            loadChecklistData();
+        if (selectedProduct && workspace?.id && !isPageLoading) {
+            loadChecklistData(currentPage);
         }
-    }, [selectedProduct, workspace?.id, loadChecklistData]);
+    }, [selectedProduct, workspace?.id, loadChecklistData, currentPage, isPageLoading]);
 
     useEffect(() => {
-        if (allData.length > 0) {
-            const startIndex = (currentPage - 1) * itemsPerPage;
-            const endIndex = startIndex + itemsPerPage;
-            const paginatedData = allData.slice(startIndex, endIndex);
-            setTableData(paginatedData);
-        } else {
-            setTableData([]);
-        }
-    }, [allData, currentPage, itemsPerPage, totalCount]);
+        console.log('📊 Setting tableData:', {
+            allDataLength: allData.length,
+            currentPage,
+            isPageLoading,
+            isTableLoading
+        });
+        setTableData(allData);
+    }, [allData, currentPage, isPageLoading, isTableLoading]);
 
     if (isLoading) {
         return (
@@ -338,6 +375,7 @@ export default function ChecklistPage() {
                         onChange={(val) => {
                             setSelectedProduct(val);
                             setCurrentPage(1);
+                            updateURL(1);
                             setAllData([]);
                             if (cardData) {
                                 const item = Array.isArray(cardData) 
@@ -373,6 +411,7 @@ export default function ChecklistPage() {
                         onChange={(range) => {
                             setDateRange(range);
                             setCurrentPage(1);
+                            updateURL(1);
                             setAllData([]);
                         }}
                     />
@@ -386,6 +425,7 @@ export default function ChecklistPage() {
                 handleColumnToggle={handleColumnToggle}
             />
             <ReusableTable
+                key={`table-${currentPage}`}
                 data={tableData}
                 columns={columns}
                 currentPage={currentPage}
@@ -398,11 +438,24 @@ export default function ChecklistPage() {
                 columnColors={columnColors}
                 hiddenColumns={hiddenColumnsState}
                 setHiddenColumns={setHiddenColumnsState}
-                isTableLoading={isTableLoading}
+                isTableLoading={isTableLoading || isPageLoading}
                 totalCount={totalCount}
+                totalPages={Math.ceil(totalCount / itemsPerPage)}
                 total={true}
                 getConditionalCellColor={getConditionalCellColor}
             />
         </LayoutTablePage>
+    );
+}
+
+export default function ChecklistPage() {
+    return (
+        <Suspense fallback={
+            <div className="min-h-screen flex items-center justify-center">
+                <Spinner size="8" color="blue-500"/>
+            </div>
+        }>
+            <ChecklistPageContent />
+        </Suspense>
     );
 }

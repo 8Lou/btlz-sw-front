@@ -64,7 +64,7 @@ export function ReusableTable({
     const [isFilterPopupOpen, setIsFilterPopupOpen] = useState<boolean>(false);
     const [localChanges, setLocalChanges] = useState<LocalChange[]>([]);
 
-    const itemsPerPage = 0;
+    const itemsPerPage = 100;
 
     useEffect(() => {
         setTableData(data || []);
@@ -647,7 +647,7 @@ export function ReusableTable({
                     <Spinner size="8" color="blue-500"/>
                 </div>
             ) : currentData.length > 0 ? (
-                <div className="bg-white p-4 rounded-lg shadow-lg border border-gray-100 mb-20">
+                <div className="bg-white p-4 rounded-lg shadow-lg border border-gray-100 mb-20 transition-opacity duration-200">
                     <div className="overflow-auto max-h-[calc(100vh-200px)]">
                         <Modal
                             isOpen={isFilterPopupOpen}

@@ -25,7 +25,8 @@ export function useTableData({
 }: UseTableDataProps) {
   const filteredData = useMemo(() => {
     const safeData = Array.isArray(data) ? data : [];
-    return safeData.filter(row => {
+    
+    const filtered = safeData.filter(row => {
       const matchesProduct = selectedProduct === 'all' || row.nm_id === Number(selectedProduct);
       const rowDate = new Date(row.date as string);
       const fromDate = dateRange.from ? new Date(dateRange.from) : null;
@@ -33,6 +34,8 @@ export function useTableData({
       const matchesDate = (!fromDate || rowDate >= fromDate) && (!toDate || rowDate <= toDate);
       return matchesProduct && matchesDate;
     }).filter((_, idx) => !hiddenRows.has(idx));
+    
+    return filtered;
   }, [data, selectedProduct, dateRange, hiddenRows]);
 
   const sortedData = useMemo(() => {
@@ -74,12 +77,28 @@ export function useTableData({
   }, [filteredData, sortConfig.key, sortConfig.direction]);
 
   const totalPages = useMemo(() => itemsPerPage === 0 ? 1 : Math.ceil(sortedData.length / itemsPerPage), [sortedData, itemsPerPage]);
-  const startIndex = itemsPerPage === 0 ? 0 : (currentPage - 1) * itemsPerPage;
-  const endIndex = itemsPerPage === 0 ? sortedData.length : startIndex + itemsPerPage;
+  
+  const isServerPaginated = sortedData.length <= itemsPerPage;
+  
+  const startIndex = isServerPaginated ? 0 : (itemsPerPage === 0 ? 0 : (currentPage - 1) * itemsPerPage);
+  const endIndex = isServerPaginated ? sortedData.length : (itemsPerPage === 0 ? sortedData.length : startIndex + itemsPerPage);
+  
   const currentData = useMemo(() => {
-    const result = itemsPerPage === 0 ? sortedData : sortedData.slice(startIndex, endIndex);
+    const result = isServerPaginated ? sortedData : (itemsPerPage === 0 ? sortedData : sortedData.slice(startIndex, endIndex));
+    
+    console.log('🔍 useTableData currentData:', {
+      dataLength: data.length,
+      sortedDataLength: sortedData.length,
+      startIndex,
+      endIndex,
+      itemsPerPage,
+      isServerPaginated,
+      currentDataLength: result.length,
+      currentPage
+    });
+    
     return result;
-  }, [sortedData, startIndex, endIndex, itemsPerPage]);
+  }, [sortedData, startIndex, endIndex, itemsPerPage, isServerPaginated, data.length, currentPage]);
 
   const totals = useMemo(() => {
     const totalsObj: Record<string, number> = {};
