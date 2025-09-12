@@ -218,7 +218,9 @@ export function TableBody({
                     : 'cursor-text'
                   : 'cursor-pointer'
               } ${
-                'group-hover:bg-gray-50'
+                (getConditionalCellColor ? getConditionalCellColor(col, row) : getColumnBackgroundColor(col))
+                  ? ''
+                  : 'group-hover:bg-gray-50'
               }`}
             >
                 {editMode && isDateField && isEditingDate ? (
