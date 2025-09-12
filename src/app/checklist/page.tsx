@@ -119,12 +119,25 @@ export default function ChecklistPage() {
                     if (cardInfo.name) {
                         localStorage.setItem('wb:lastProductName', cardInfo.name);
                     }
+                    if (cardInfo.image) {
+                        localStorage.setItem('wb:lastProductImage', cardInfo.image);
+                    }
                 } catch (e) {
-                    console.warn('Failed to save nmId to localStorage:', e);
+                    console.warn('Failed to save product data to localStorage:', e);
                 }
             } else if (cardInfo.nmId && selectedProduct && cardInfo.nmId === selectedProduct) {
                 setProductName(cardInfo.name || '');
                 setProductImage(cardInfo.image || '');
+                try {
+                    if (cardInfo.name) {
+                        localStorage.setItem('wb:lastProductName', cardInfo.name);
+                    }
+                    if (cardInfo.image) {
+                        localStorage.setItem('wb:lastProductImage', cardInfo.image);
+                    }
+                } catch (e) {
+                    console.warn('Failed to save product data to localStorage:', e);
+                }
             }
         } catch (e: unknown) {
             console.error('Failed to load card data:', e);
@@ -218,14 +231,19 @@ export default function ChecklistPage() {
         try {
             const savedNmId = localStorage.getItem(nmIdKey);
             const savedProductName = localStorage.getItem('wb:lastProductName');
+            const savedProductImage = localStorage.getItem('wb:lastProductImage');
+            
             if (savedNmId) {
                 setSelectedProduct(savedNmId);
             }
             if (savedProductName) {
                 setProductName(savedProductName);
             }
+            if (savedProductImage) {
+                setProductImage(savedProductImage);
+            }
         } catch (e) {
-            console.warn('Failed to restore nmId from localStorage:', e);
+            console.warn('Failed to restore product data from localStorage:', e);
         }
     }, [nmIdKey]);
 
@@ -325,13 +343,16 @@ export default function ChecklistPage() {
                                 const item = Array.isArray(cardData) 
                                     ? cardData.find(item => String(item.nmId || item.nmid || item.nm_id) === val)
                                     : cardData;
-                                if (item?.vendorCode) {
-                                    setProductName(item.vendorCode);
+                                if (item?.name || item?.vendorCode) {
+                                    setProductName(item.name || item.vendorCode || '');
                                     setProductImage(typeof item.basket === 'string' ? item.basket : '');
                                     try {
-                                        localStorage.setItem('wb:lastProductName', item.vendorCode);
+                                        localStorage.setItem('wb:lastProductName', item.name || item.vendorCode || '');
+                                        if (typeof item.basket === 'string') {
+                                            localStorage.setItem('wb:lastProductImage', item.basket);
+                                        }
                                     } catch (e) {
-                                        console.warn('Failed to save product name to localStorage:', e);
+                                        console.warn('Failed to save product data to localStorage:', e);
                                     }
                                 }
                             }
