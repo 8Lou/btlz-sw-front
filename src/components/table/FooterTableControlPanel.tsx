@@ -19,7 +19,7 @@ export const FooterTableControlPanel = ({
     endIndex,
 }: FooterTableControlPanelProps) => {
     return (
-        <div className="sticky bottom-0 z-20 bg-white border-t border-gray-200 shadow-lg">
+        <div className="sticky bottom-0 z-30 bg-white border-t border-gray-200 shadow-lg">
             <div className="p-4">
                 <div className="flex justify-end mb-4">
                     <div className="bg-gray-100 rounded px-4 py-2 text-sm text-gray-700 shadow inline-block">

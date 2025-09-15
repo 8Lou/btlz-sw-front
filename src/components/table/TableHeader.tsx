@@ -2,6 +2,8 @@ import React from "react";
 import {ChevronDown, ChevronsUpDown, ChevronUp, X} from "lucide-react";
 import {TableHeaderProps} from "@/components/table/types/types";
 import {Tooltip} from "@/shared/ui/tooltip/Tooltip";
+import {isGroupedColumn} from "@/app/unit/table-configs/columnGroups";
+import "./styles/grouped-columns.css";
 
 export function TableHeader({
                                 // columns,
@@ -60,19 +62,19 @@ export function TableHeader({
     };
 
     return (
-        <thead className="text-gray-800 bg-white sticky top-0 z-10 border border-gray-200 text-xs">
+        <thead className="text-gray-800 bg-white sticky top-0 z-50 border border-gray-200 text-xs">
         {columnGroups && columnGroups.length > 0 && (
             <tr className="select-none border-b border-gray-200">
                 {editMode && (
                     <th rowSpan={2} className="w-[20px] px-3 py-2 bg-gray-50 border-r border-gray-200"></th>
                 )}
-                <th rowSpan={2} className="relative w-[20px] px-3 py-2 whitespace-nowrap bg-gray-50 border-r border-gray-200">№</th>
+                <th rowSpan={2} className="w-[20px] px-3 py-2 whitespace-nowrap bg-gray-50 border-r border-gray-200 sticky left-0 top-0 z-50 shadow-lg">№</th>
                 {columnGroups.map((group, groupIdx) => (
                     group.type === 'group' ? (
                         <th
                             key={`group-${groupIdx}`}
                             colSpan={group.span}
-                            className={`px-3 py-2 text-center font-semibold ${group.color || 'bg-gray-100'} ${
+                            className={`px-3 py-2 text-center font-semibold ${group.color || 'bg-gray-100'} grouped-column-header ${
                                 isBlockBoundary && isBlockBoundary(group.columns[group.columns.length - 1])
                                     ? 'border-r-1 border-black'
                                     : 'border-r border-gray-200'
@@ -84,7 +86,7 @@ export function TableHeader({
                         <th
                             key={`single-${groupIdx}`}
                             rowSpan={2}
-                            className={`relative px-2 py-1 text-center font-semibold min-w-[40px] max-w-[80px] group ${
+                            className={`relative px-2 py-1 text-center font-semibold ${isGroupedColumn(group.columns[0]) ? 'grouped-column-header' : 'regular-column-header'} group ${
                                 isBlockBoundary && isBlockBoundary(group.columns[0])
                                     ? 'border-r-1 border-black'
                                     : 'border-r border-gray-200'
@@ -92,19 +94,26 @@ export function TableHeader({
                                 selectedColumns.has(group.columns[0])
                                     ? "border-2 border-yellow-500 text-yellow-700"
                                     : getColumnColor(group.columns[0])
+                            } ${
+                                group.columns[0] === '№' ? 'sticky left-0 top-0 z-50 bg-white shadow-lg' :
+                                group.columns[0] === 'basket' ? 'sticky left-[43px] top-0 z-50 bg-green-100 shadow-lg' :
+                                group.columns[0] === 'nmId' ? 'sticky left-[89px] top-0 z-50 bg-green-100 shadow-lg ' : ''
                             }`}
                             onMouseEnter={() => handleColumnMouseEnter(visibleColumns.indexOf(group.columns[0]))}
                             onMouseDown={(e) => handleColumnMouseDown(visibleColumns.indexOf(group.columns[0]), e)}
                             onClick={(e) => handleColumnClick(visibleColumns.indexOf(group.columns[0]), e)}
                             onDoubleClick={(e) => handleColumnClick(visibleColumns.indexOf(group.columns[0]), e)}
                         >
-                            <div className="cursor-pointer flex flex-col justify-center items-center break-words whitespace-pre-line text-center relative min-w-[40px] max-w-[80px] w-full py-1">
+                            <div className={`cursor-pointer flex flex-col justify-center items-center break-words whitespace-pre-line text-center relative ${isGroupedColumn(group.columns[0]) ? 'grouped-column-container' : 'regular-column-container'} w-full py-1`}>
                                 <span 
-                                    className="break-words line-clamp-3 w-fit"
+                                    className={`break-words ${isGroupedColumn(group.columns[0]) ? 'grouped-column-text' : 'regular-column-text'} w-fit`}
                                     onMouseEnter={() => setHoveredCol(visibleColumns.indexOf(group.columns[0]))}
                                     onMouseLeave={() => setHoveredCol(null)}
                                 >
-                                    {limitLineBreaks(String(!(russianColumnsNames) || russianColumnsNames[group.columns[0]] || group.columns[0]))}
+                                    {isGroupedColumn(group.columns[0]) 
+                                        ? limitLineBreaks(String(!(russianColumnsNames) || russianColumnsNames[group.columns[0]] || group.columns[0]), 2)
+                                        : limitLineBreaks(String(!(russianColumnsNames) || russianColumnsNames[group.columns[0]] || group.columns[0]))
+                                    }
                                 </span>
                                 
                                 {hoveredCol === visibleColumns.indexOf(group.columns[0]) && russianColumnsDescriptions?.[group.columns[0]] && (
@@ -236,7 +245,7 @@ export function TableHeader({
             )}
             {(!columnGroups || columnGroups.length === 0) && (
                 <th
-                    className={`relative w-[20px] px-3 py-2 whitespace-nowrap bg-gray-50 cursor-pointer select-none border-r border-gray-200 ${
+                    className={`w-[20px] px-3 py-2 whitespace-nowrap bg-gray-50 cursor-pointer select-none border-r border-gray-200 sticky left-0 z-50 shadow-lg ${
                         isSelected(-2, -1) ? "ring-blue-500 bg-blue-100 text-blue-700" : ""
                     }`}
                     onMouseDown={(e) => {
@@ -274,7 +283,7 @@ export function TableHeader({
                             onMouseDown={(e) => handleColumnMouseDown(idx, e)}
                             onClick={(e) => handleColumnClick(idx, e)}
                             onDoubleClick={(e) => handleColumnClick(idx, e)}
-                            className={`relative p-1 whitespace-nowrap group min-w-[40px] max-w-[80px] min-h-[40px] ${
+                            className={`relative group ${isGroupedColumn(col) ? 'grouped-column-header' : 'regular-column-header'} min-h-[40px] ${
                                 isBlockBoundary && isBlockBoundary(col)
                                     ? 'border-r-1 border-black'
                                     : 'border-r border-gray-200'
@@ -284,17 +293,24 @@ export function TableHeader({
                                     : isSelected(-2, idx)
                                         ? "ring-2 ring-blue-500 bg-blue-200 text-blue-800 font-bold"
                                         : getColumnColor(col)
+                            } ${
+                            col === '№' ? 'sticky left-0 top-0 z-50 bg-white shadow-lg' :
+                            col === 'basket' ? 'sticky left-[43px] top-0 z-50 bg-green-100 shadow-lg' :
+                            col === 'nmId' ? 'sticky left-[89px] top-0 z-50 bg-green-100 shadow-lg ' : ''
                             }`}
                         >
                             <div 
-                                className="cursor-pointer flex flex-col justify-center items-center break-words whitespace-pre-line text-center relative min-w-[40px] max-w-[80px] w-full min-h-[40px] py-1"
+                                className={`cursor-pointer flex flex-col justify-center items-center break-words whitespace-pre-line text-center relative ${isGroupedColumn(col) ? 'grouped-column-container' : 'regular-column-container'} min-h-[40px] py-1`}
                             >
                                 <span 
-                                    className="break-words line-clamp-3 w-fit"
+                                    className={`break-words ${isGroupedColumn(col) ? 'grouped-column-text' : 'regular-column-text'}`}
                                     onMouseEnter={() => setHoveredCol(idx)}
                                     onMouseLeave={() => setHoveredCol(null)}
                                 >
-                                    {limitLineBreaks(String(!(russianColumnsNames) || russianColumnsNames[col] || col))}
+                                    {isGroupedColumn(col) 
+                                        ? limitLineBreaks(String(!(russianColumnsNames) || russianColumnsNames[col] || col), 2)
+                                        : limitLineBreaks(String(!(russianColumnsNames) || russianColumnsNames[col] || col))
+                                    }
                                 </span>
                                 
                                 {hoveredCol === idx && russianColumnsDescriptions?.[col] && (

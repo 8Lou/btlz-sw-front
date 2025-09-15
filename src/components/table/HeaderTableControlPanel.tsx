@@ -78,7 +78,7 @@ export const HeaderTableControlPanel = ({
     return (
         <>
             <motion.div
-                className="fixed z-20 top-24 w-full"
+                className="fixed z-60 top-24 w-full"
                 initial={false}
                 animate={collapsed ? {height: 0, y: -25, opacity: 0} : {height: 25, y: 0, opacity: 1}}
                 transition={{type: "spring", stiffness: 500, damping: 30}}

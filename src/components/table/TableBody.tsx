@@ -162,7 +162,7 @@ export function TableBody({
             </td>
           )}
           <td
-            className={`w-[20px] px-3 py-2 whitespace-nowrap bg-gray-50 group-hover:bg-gray-50 cursor-pointer select-none transition-colors duration-150 border-r border-gray-200 ${isSelected(rowIdx, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''}`}
+            className={`w-[20px] px-3 py-2 whitespace-nowrap bg-gray-50 group-hover:bg-gray-50 cursor-pointer select-none transition-colors duration-150 border-r border-gray-200 sticky left-0 z-30 shadow-lg ${isSelected(rowIdx, -1) ? 'ring-blue-500 bg-blue-100 text-blue-700' : ''}`}
             onMouseDown={(e) => handleRowNumberMouseDown(rowIdx, e)}
             onMouseEnter={() => handleRowNumberMouseEnter(rowIdx)}
             onClick={(e) => handleRowNumberClick(rowIdx, e)}
@@ -217,6 +217,10 @@ export function TableBody({
                     ? 'cursor-pointer'
                     : 'cursor-text'
                   : 'cursor-pointer'
+              } ${
+                col === '№' ? 'sticky left-0 z-30 bg-white shadow-lg' :
+                col === 'basket' ? 'sticky left-[43px] z-30 bg-white shadow-lg' :
+                col === 'nmId' ? 'sticky left-[89px] z-30 bg-white shadow-lg ' : ''
               } ${
                 (getConditionalCellColor ? getConditionalCellColor(col, row) : getColumnBackgroundColor(col))
                   ? ''

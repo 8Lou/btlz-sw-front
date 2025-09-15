@@ -240,7 +240,13 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
             setCurrentPage(page);
 
             if (data.length > 0) {
-                setColumns(Object.keys(data[0]));
+                const allColumns = Object.keys(data[0]);
+                const fixedOrder = ['№', 'basket', 'nmId'];
+                const orderedColumns = [
+                    ...fixedOrder.filter(col => allColumns.includes(col)),
+                    ...allColumns.filter(col => !fixedOrder.includes(col))
+                ];
+                setColumns(orderedColumns);
             } else {
                 setColumns([]);
             }
@@ -380,8 +386,12 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
     const totalPages = totalCount ? Math.ceil(totalCount / nmIdCount) : 1;
 
     useEffect(() => {
-        setTableData(allData);
-    }, [allData]);
+        const dataWithRowNumbers = allData.map((row, index) => ({
+            ...row,
+            '№': (currentPage - 1) * nmIdCount + index + 1
+        }));
+        setTableData(dataWithRowNumbers);
+    }, [allData, currentPage, nmIdCount]);
 
     useEffect(() => {
         fetchTableDataRef.current = fetchAllData;

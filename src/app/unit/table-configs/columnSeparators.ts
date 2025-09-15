@@ -1,5 +1,5 @@
 export const COLUMN_SEPARATORS = [
-    'nmId',
+    // 'nmId',
     'markirovkaRub',
     'priemkaRub',
     'discountedPriceWithSpp',

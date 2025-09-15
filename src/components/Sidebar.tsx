@@ -32,7 +32,7 @@ const Sidebar = forwardRef(function Sidebar(props: SidebarProps, ref: React.Ref<
             animate={{ width: 220, opacity: 1, x: 0 }}
             exit={{ width: 0, opacity: 0, x: -40 }}
             transition={{ duration: 0.25 }}
-            className="fixed z-30 h-screen bg-white shadow-lg top-0 left-0 overflow-hidden flex flex-col"
+            className="fixed z-70 h-screen bg-white shadow-lg top-0 left-0 overflow-hidden flex flex-col"
             ref={ref}
         >
             <nav className="flex flex-col mt-28 space-y-1 flex-grow">
