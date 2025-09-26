@@ -36,7 +36,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
     return (
         <ToastContext.Provider value={{ showToast }}>
             {children}
-            <div className="fixed right-4 top-4 z-50 flex flex-col gap-2 max-w-sm">
+            <div className="fixed right-4 top-4 z-90 flex flex-col gap-2 max-w-sm">
                 <AnimatePresence>
                     {toasts.map(({ id, message, type }) => (
                         <motion.div
