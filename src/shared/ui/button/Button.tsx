@@ -16,16 +16,16 @@ const Button = ({ variant = 'primary', size = 'md', children, className = '', on
 
     switch (variant) {
         case 'primary':
-            variantClass = 'bg-blue-500 text-white hover:bg-blue-600';
+            variantClass = 'bg-[#762ADA] text-white active:bg-[#5911B7]';
             break;
         case 'outline':
             variantClass = 'border border-blue-300 text-blue-700 hover:bg-blue-50';
             break;
         case 'ghost':
-            variantClass = 'w-full text-left text-sm hover:bg-gray-100 rounded-lg';
+            variantClass = 'w-full text-left text-sm hover:bg-gray-100';
             break;
         case 'ghost-danger':
-            variantClass = 'w-full text-left text-sm text-red-500 hover:bg-red-50 rounded-lg';
+            variantClass = 'w-full text-left text-sm text-red-500 hover:bg-red-50';
             break;
         case 'link':
             variantClass = 'text-blue-500 hover:text-blue-600';
@@ -40,13 +40,31 @@ const Button = ({ variant = 'primary', size = 'md', children, className = '', on
             sizeClass = 'px-4 py-2';
             break;
         case 'lg':
-            sizeClass = 'px-6 py-3 text-sm h-12';
+            sizeClass = 'px-6 py-3 text-base h-12';
             break;
     }
 
+    if (disabled) {
+        switch (variant) {
+            case 'primary':
+                variantClass = 'bg-[#EBEDF2] text-[#99A1B7]';
+                break;
+            case 'outline':
+                variantClass = 'border border-gray-300 text-gray-400 bg-gray-50';
+                break;
+            case 'ghost':
+            case 'ghost-danger':
+            case 'link':
+                variantClass = 'text-gray-400';
+                break;
+        }
+    }
+
+    const stateClass = disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer';
+
     return (
         <button
-            className={`cursor-pointer text-sm flex gap-2 items-center justify-center transition font-medium ${variantClass} ${sizeClass} ${className} rounded-lg transition-colors duration-200`}
+            className={`${stateClass} text-sm flex gap-2 items-center justify-center transition font-medium ${variantClass} ${sizeClass} ${className} rounded-md transition-colors duration-200`}
             onClick={onClick}
             {...props}
             disabled={disabled}

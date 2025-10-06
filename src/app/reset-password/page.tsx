@@ -1,13 +1,14 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { resetPassword } from '@/api/api';
 import { useToast } from '@/hooks/ToastContext';
 import { routes } from '@/routes/routes';
 import Button from '@/shared/ui/button/Button';
-import Input from '@/shared/ui/input/Input';
 import Spinner from "@/shared/ui/spinner/Spinner";
+import Input from '@/shared/ui/input/Input';
+import Logo10X from "../../../public/images/icons/Logo10X";
 
 function ResetPasswordContent() {
     const router = useRouter();
@@ -65,53 +66,65 @@ function ResetPasswordContent() {
     }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-2xl font-semibold text-gray-800 mb-6 text-center">
-                    Сброс пароля
-        </h1>
-                
-                {isReset ? (
-                    <div className="text-center">
-                        <p className="text-gray-600 mb-6">
-                            Ваш пароль успешно изменен. Сейчас вы будете перенаправлены на страницу входа.
-                        </p>
-                    </div>
-                ) : (
-                    <form onSubmit={handleSubmit} className="space-y-6">
-                        <div>
-                            <Input
-                                type="password"
-                                label="Новый пароль"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                placeholder="Введите новый пароль"
-                                required
-                                togglePassword={true}
-                            />
-                        </div>
+    <div className="min-h-screen flex">
+      <div className="w-1/2 relative flex items-center justify-center overflow-hidden">
+        <img 
+          src="/images/backgrounds/login_background.png"
+          alt="Login Background" 
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute top-16 left-16 z-20 flex gap-3 items-center">
+            <Logo10X width={96} height={39}/>
+          <span className="text-logo">
+            Автоматизированная система аналитики
+          </span>
+        </div>
+      </div>
 
-                        <div>
-                            <Input
-                                type="password"
-                                label="Подтвердите пароль"
-                                value={confirmPassword}
-                                onChange={(e) => setConfirmPassword(e.target.value)}
-                                placeholder="Повторите новый пароль"
-                                required
-                                togglePassword={true}
-                            />
-                        </div>
+      <div className="w-1/2 flex items-center justify-center">
+        <div className="w-full max-w-md">
+          <h1 className="text-2xl font-semibold text-gray-800 mb-6 text-center">
+            Сброс пароля
+          </h1>
+          
+          {isReset ? (
+            <div className="text-center">
+              <p className="text-gray-600 mb-6">
+                Ваш пароль успешно изменен. Сейчас вы будете перенаправлены на страницу входа.
+              </p>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <Input
+                label="Новый пароль"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Введите новый пароль"
+                togglePassword={true}
+                required
+              />
 
-                        <Button
-                            type="submit"
-                            className="w-full"
-                            disabled={loading}
-                        >
-                            {loading ? <Spinner size="8" color="white"/> : 'Сохранить новый пароль'}
-                        </Button>
-                    </form>
-                )}
+              <Input
+                label="Подтвердите пароль"
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Повторите новый пароль"
+                togglePassword={true}
+                required
+              />
+
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={loading}
+              >
+                {loading ? <Spinner size="8" color="white"/> : 'Сохранить новый пароль'}
+              </Button>
+            </form>
+          )}
+        </div>
       </div>
     </div>
   );

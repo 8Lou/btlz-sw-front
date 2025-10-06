@@ -1,4 +1,3 @@
-import {motion} from "framer-motion";
 import {Select} from "@/shared/ui/select/Select";
 import React, {useEffect, useState} from "react";
 import {useWorkspace} from "@/contexts/WorkspaceContext";
@@ -24,7 +23,6 @@ export const HeaderTableControlPanel = ({
                                             productImage,
                                             productName
                                         }: TableControlPanelProps) => {
-    const [collapsed, setCollapsed] = useState(false);
     const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
     const {workspace} = useWorkspace();
 
@@ -62,14 +60,6 @@ export const HeaderTableControlPanel = ({
         }
     }, [selectedCabinetSid]);
 
-    useEffect(() => {
-        const handleScroll = () => {
-            if (window.scrollY > 25) setCollapsed(true);
-            else setCollapsed(false);
-        };
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
 
     const handleFilterButtonClick = () => {
         setIsFilterPopupOpen(!isFilterPopupOpen);
@@ -77,12 +67,7 @@ export const HeaderTableControlPanel = ({
 
     return (
         <>
-            <motion.div
-                className="fixed z-60 top-24 w-full"
-                initial={false}
-                animate={collapsed ? {height: 0, y: -25, opacity: 0} : {height: 25, y: 0, opacity: 1}}
-                transition={{type: "spring", stiffness: 500, damping: 30}}
-            >
+            <div className="">
                 <div className="mx-6 bg-white rounded-lg shadow-lg border border-gray-100">
                     <div className="ml-4 mt-4 flex items-center gap-4">
                         <div className="flex items-center gap-1">
@@ -144,7 +129,7 @@ export const HeaderTableControlPanel = ({
                         </div>
                     )}
                 </div>
-            </motion.div>
+            </div>
             <Modal
                 isOpen={isFilterPopupOpen || false}
                 onClose={() => handleFilterButtonClick?.()}

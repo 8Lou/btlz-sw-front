@@ -2,7 +2,6 @@
 
 import React, {useState} from 'react';
 import {useRouter} from 'next/navigation';
-import {motion} from 'framer-motion';
 import {login} from "@/api/api";
 import {useToast} from "@/hooks/ToastContext";
 import {routes} from "@/routes/routes";
@@ -12,6 +11,7 @@ import Input from "@/shared/ui/input/Input";
 import Button from "@/shared/ui/button/Button";
 import {LoginResponse} from "@/shared/types/types";
 import Link from "next/link";
+import Logo10X from "../../../public/images/icons/Logo10X";
 
 export default function LoginPage() {
     const [email, setEmail] = useState('');
@@ -55,57 +55,70 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
-            <motion.div
-                initial={{opacity: 0, scale: 0.95}}
-                animate={{opacity: 1, scale: 1}}
-                transition={{duration: 0.5, ease: 'easeOut'}}
-                className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8"
-            >
-                <h1 className="text-2xl font-semibold text-gray-800 mb-6 text-center">
-                    Вход в систему
-                </h1>
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    <Input
-                        label="Email"
-                        type="email"
-                        value={email}
-                        onChange={e => setEmail(e.target.value)}
-                        required
-                    />
-                    <Input
-                        label="Пароль"
-                        type="password"
-                        value={password}
-                        onChange={e => setPassword(e.target.value)}
-                        togglePassword={true}
-                        required
-                    />
-                    <Button
-                        type="submit"
-                        className="w-full"
-                        disabled={loading}
-                        size="lg"
-                    >
-                        {loading ? <Spinner size="8" color="white"/> : 'Войти'}
-                    </Button>
-                </form>
-
-                <div className="mt-5 text-center space-y-2">
-                    <Link 
-                        href={routes.REGISTER}
-                        className="text-blue-500 hover:text-blue-600 text-sm block"
-                    >
-                        Создать аккаунт
-                    </Link>
-                    <Link 
-                        href={routes.FORGOT_PASSWORD}
-                        className="text-blue-500 hover:text-blue-600 text-sm block"
-                    >
-                        Забыли пароль?
-                    </Link>
+        <div className="min-h-screen flex">
+            <div className="w-1/2 relative flex items-center justify-center overflow-hidden">
+                <img 
+                    src="/images/backgrounds/login_background.png"
+                    alt="Login Background" 
+                    className="absolute inset-0 w-full h-full object-cover"
+                />
+                <div className="absolute top-16 left-16 z-20 flex gap-3 items-center">
+                    <Logo10X width={96} height={39}/>
+                    <span className="text-logo">
+                        Автоматизированная система аналитики
+                    </span>
                 </div>
-            </motion.div>
+            </div>
+
+            <div className="w-1/2 flex items-center justify-center max-w-[350px] m-auto">
+                <div className="w-full max-w-md">
+                    <h1 className="text-2xl font-semibold text-gray-800 text-center">
+                        Авторизация
+                    </h1>
+                    <form onSubmit={handleSubmit} className="mt-16 space-y-4">
+                        <Input
+                            placeholder="Email"
+                            type="email"
+                            value={email}
+                            onChange={e => setEmail(e.target.value)}
+                            required
+                        />
+                        <div>
+                            <Input
+                                placeholder="Пароль"
+                                type="password"
+                                value={password}
+                                onChange={e => setPassword(e.target.value)}
+                                togglePassword={true}
+                                required
+                            />
+                            <Link
+                                href={routes.FORGOT_PASSWORD}
+                                className="mt-1 text-[#762ADA] text-sm block text-right"
+                            >
+                                Забыли пароль?
+                            </Link>
+                        </div>
+                        <Button
+                            type="submit"
+                            className="mt-16 w-full"
+                            disabled={loading}
+                            size="lg"
+                        >
+                            {loading ? <Spinner size="8" color="white"/> : 'Войти'}
+                        </Button>
+                        <div className="mt-8 text-sm space-y-2 flex items-center gap-2 justify-center">
+                            Впервые тут?
+                            <Link
+                                href={routes.REGISTER}
+                                className="text-[#762ADA] block"
+                            >
+                                Зарегистрируйтесь
+                            </Link>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
     );
 }

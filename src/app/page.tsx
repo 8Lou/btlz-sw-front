@@ -1,14 +1,29 @@
+'use client';
+
+import { useAuth } from '@/contexts/AuthContext';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { routes } from '@/routes/routes';
+
 export default function Home() {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
-        <h1 className="text-2xl font-semibold text-gray-800 mb-6 text-center">
-          Главная страница
-        </h1>
-        <p className="text-gray-600 mb-4 text-center">
-          10X - CRM система для маркетплейсов
-        </p>
-      </div>
-    </div>
-  );
+  const { isAuth, isLoading, user } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isLoading) {
+      if (isAuth && user) {
+        const workspaceId = String(user.workspaceIds?.[0]);
+        
+        if (user.hasCabinets) {
+          router.push(routes.SPACE_SETTINGS(workspaceId));
+        } else {
+          router.push(routes.WELCOME);
+        }
+      } else {
+        router.push(routes.LOGIN);
+      }
+    }
+  }, [isAuth, isLoading, user, router]);
+  
+  return null;
 }

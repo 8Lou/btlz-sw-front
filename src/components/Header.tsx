@@ -4,13 +4,12 @@ import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {routes} from '@/routes/routes';
 import {useAuth} from "@/contexts/AuthContext";
-import {LogOut, Menu, X, ArrowUp} from 'lucide-react';
+import {LogOut, ArrowUp} from 'lucide-react';
 import {useState, useRef, useEffect} from 'react';
 import Button from "@/shared/ui/button/Button";
 import {logout} from "@/api/api";
 import {ResponseMessage} from "@/shared/types/types";
 import {useToast} from "@/hooks/ToastContext";
-import Sidebar from "@/components/Sidebar";
 import { motion, AnimatePresence } from "framer-motion";
 
 const getInitials = (name: string) => {
@@ -26,24 +25,12 @@ export default function Header() {
     const router = useRouter();
     const {isAuth, setLogout, user} = useAuth();
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-    const [openSidebar, setOpenSidebar] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
     const {showToast} = useToast()
     const workspaceId = String(user?.workspaceIds?.[0]);
 
-    const sidebarRef = useRef<HTMLDivElement>(null);
     const [collapsed, setCollapsed] = useState(false);
 
-    useEffect(() => {
-        if (!openSidebar) return;
-        function handleClickOutside(event: MouseEvent) {
-            if (sidebarRef.current && !sidebarRef.current.contains(event.target as Node)) {
-                setOpenSidebar(false);
-            }
-        }
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, [openSidebar]);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -78,76 +65,17 @@ export default function Header() {
 
     return (
         <>
-            <AnimatePresence>
-                {openSidebar && (
-                    <Sidebar ref={sidebarRef} setOpenSidebar={setOpenSidebar} key="sidebar" />
-                )}
-            </AnimatePresence>
             <motion.header
-                className="fixed z-80 top-0 w-full bg-white shadow-md"
+                className="fixed z-70 top-0 right-0 bg-white shadow-md"
                 initial={false}
                 animate={collapsed ? { height: 48, y: -50, opacity: 0.8 } : { height: 72, y: 0, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 200, damping: 30 }}
             >
-                <div className="relative mx-auto px-4 py-4 flex justify-between items-center h-full">
-                    <div className="flex gap-4">
-                                <button className="cursor-pointer">
-                                  <motion.div
-                                    initial={false}
-                                    animate={{ rotate: openSidebar ? 180 : 0 }}
-                                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                                    className="flex items-center"
-                                  >
-                                    <AnimatePresence mode="wait" initial={false}>
-                                      {!openSidebar ? (
-                                        <motion.span
-                                          key="menu"
-                                          initial={{ opacity: 0, rotate: -90, scale: 0.7 }}
-                                          animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                                          exit={{ opacity: 0, rotate: 90, scale: 0.7 }}
-                                          transition={{ duration: 0.2 }}
-                                          onClick={() => setOpenSidebar(true)}
-                                        >
-                                          <Menu />
-                                        </motion.span>
-                                      ) : (
-                                        <motion.span
-                                          key="close"
-                                          initial={{ opacity: 0, rotate: 90, scale: 0.7 }}
-                                          animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                                          exit={{ opacity: 0, rotate: -90, scale: 0.7 }}
-                                          transition={{ duration: 0.2 }}
-                                          onClick={() => setOpenSidebar(false)}
-                                        >
-                                          <X />
-                                        </motion.span>
-                                      )}
-                                    </AnimatePresence>
-                                  </motion.div>
-                                </button>
-                                <Link href={routes.HOME} className="text-xl font-semibold text-gray-800">
-                                    10X
-                                </Link>
-                            </div>
-                    <nav className="space-x-4 sm:flex">
-                                <Link href={routes.HOME} className="text-gray-600 hover:text-blue-500 transition">
-                                    Главная
-                                </Link>
-                            </nav>
+                <div className="relative mx-auto px-4 py-4 flex justify-end items-center h-full">
                     <div className="cursor-pointer flex items-center justify-between text-gray-400 transition">
                                 {isAuth ? (
                                     <>
-                                        {/*{showSidebar &&*/}
-                                        {/*    <Select*/}
-                                        {/*        value={selectedSpace}*/}
-                                        {/*        onChange={(val) => setSelectedSpace(val)}*/}
-                                        {/*        options={["Пространство 1", "Пространство 2", "Пространство 3"]}*/}
-                                        {/*        placeholder="Пространство 1"*/}
-                                        {/*    />}*/}
                                         <div className="relative flex items-center gap-5" ref={dropdownRef}>
-                                            {/*<div className="hover:text-blue-500">*/}
-                                            {/*    <Bell/>*/}
-                                            {/*</div>*/}
                                             <button
                                                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                                                 className="flex items-center gap-2 hover:opacity-80 transition"

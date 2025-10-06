@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import EyeIcon from "../../../../public/images/icons/EyeIcon";
+import EyeSlashIcon from "../../../../public/images/icons/EyeSlashIcon";
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-    label: string;
+    label?: string;
     togglePassword?: boolean;
 }
 
@@ -14,20 +15,24 @@ const Input = ({ label, togglePassword = false, type, ...props }: InputProps) =>
 
     return (
         <div className="relative">
-            <label className="block text-sm text-gray-600 mb-1">{label}</label>
+            {label && <label className="block text-sm text-gray-600 mb-1">{label}</label>}
             <input
                 {...props}
                 type={isPassword ? (showPassword ? 'text' : 'password') : type}
-                className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 bg-gray-50"
+                className="w-full px-3 py-2 pr-10 border border-[#DBDFE9] rounded-md focus:outline-none focus:ring-2 focus:ring-[#762ADA] bg-[#F9F9F9]"
             />
             {isPassword && (
                 <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute cursor-pointer right-3 top-9 text-gray-500 hover:text-gray-700"
+                    className="absolute cursor-pointer right-3 top-3.5 text-gray-500 hover:text-gray-700"
                     tabIndex={-1}
                 >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    {showPassword ? (
+                        <EyeIcon color="#99A1B7" width={17} height={15} />
+                    ) : (
+                        <EyeSlashIcon color="#99A1B7" width={17} height={15} />
+                    )}
                 </button>
             )}
         </div>

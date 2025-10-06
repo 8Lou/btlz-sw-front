@@ -1,11 +1,11 @@
 import type {Metadata} from "next";
 import {Geist, Geist_Mono} from "next/font/google";
+import {Inter} from "next/font/google";
 import "./globals.css";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import {ToastProvider} from "@/hooks/ToastContext";
 import {AuthProvider} from "@/contexts/AuthContext";
 import {WorkspaceProvider} from "@/contexts/WorkspaceContext";
+import ConditionalLayout from "@/components/ConditionalLayout";
 
 const geistSans = Geist({
     variable: "--font-geist-sans",
@@ -15,6 +15,12 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
     variable: "--font-geist-mono",
     subsets: ["latin"],
+});
+
+const inter = Inter({
+    variable: "--font-inter",
+    subsets: ["latin", "cyrillic"],
+    display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -27,6 +33,8 @@ export default function RootLayout({
                                    }: Readonly<{
     children: React.ReactNode;
 }>) {
+    const showHeader = true;
+    const showSidebar = true;
     return (
         <html lang="en" suppressHydrationWarning={true}>
         <head>
@@ -34,15 +42,15 @@ export default function RootLayout({
             <title>10X</title>
         </head>
         <body
-            className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+            className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} antialiased`}
         >
         <AuthProvider>
             <ToastProvider>
-                <Header/>
-                    <WorkspaceProvider>
+                <WorkspaceProvider>
+                    <ConditionalLayout showHeader={showHeader} showSidebar={showSidebar}>
                         {children}
-                    </WorkspaceProvider>
-                <Footer/>
+                    </ConditionalLayout>
+                </WorkspaceProvider>
             </ToastProvider>
         </AuthProvider>
         </body>

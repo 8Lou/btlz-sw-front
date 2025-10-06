@@ -626,7 +626,7 @@ export function ReusableTable({
     }
 
     return (
-        <div className="mt-60 mx-6">
+        <div className="m-6 w-[1000px] h-[1000px] border border-gray-300 rounded-lg overflow-auto">
             {isTableLoading ? (
                 <div className="flex justify-center items-center min-h-[200px]">
                     <Spinner size="8" color="blue-500"/>
@@ -648,7 +648,7 @@ export function ReusableTable({
                 </div>
             ) : currentData.length > 0 ? (
                 <div className="bg-white p-4 rounded-lg shadow-lg border border-gray-100 mb-20 transition-opacity duration-200">
-                    <div className="overflow-auto max-h-[calc(100vh-200px)]">
+                    <div className="overflow-auto">
                         <Modal
                             isOpen={isFilterPopupOpen}
                             onClose={() => setIsFilterPopupOpen(false)}
@@ -677,7 +677,7 @@ export function ReusableTable({
                                 ))}
                             </div>
                         </Modal>
-                        <table className="min-w-[1500px] w-full text-sm text-left select-none">
+                        <table className="min-w-[2000px] text-sm text-left select-none" style={{ width: 'max-content' }}>
                             <TableHeader
                                 columns={columns}
                                 visibleColumns={visibleColumns}

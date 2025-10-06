@@ -220,7 +220,7 @@ export default function SettingsPage() {
 
     return (
         <>
-            <div className="p-4 ml-11 mt-24 h-screen">
+            <div className="p-4 ml-11 mt-24">
                 <div className="flex flex-col gap-4 mb-4">
                     <h1 className="text-2xl ml-9 font-semibold">
                         Настройки

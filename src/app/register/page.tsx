@@ -1,15 +1,16 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import {routes} from "@/routes/routes";
-import Input from "@/shared/ui/input/Input";
 import Button from "@/shared/ui/button/Button";
 import {register} from "@/api/api";
 import {useToast} from "@/hooks/ToastContext";
 import {ResponseMessage} from "@/shared/types/types";
 import Spinner from "@/shared/ui/spinner/Spinner";
+import Input from "@/shared/ui/input/Input";
+import Link from "next/link";
+import Logo10X from "../../../public/images/icons/Logo10X";
 
 export default function RegistrationPage() {
     const [email, setEmail] = useState('');
@@ -22,18 +23,19 @@ export default function RegistrationPage() {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        setLoading(true)
+
+        if (password !== passwordConfirm) {
+            showToast('Пароли не совпадают', 'warning');
+            return;
+        }
+        
+        setLoading(true);
         register<ResponseMessage>(email, name, password)
             .then((response) => {
-                if (password !== passwordConfirm) {
-                    showToast('Пароли не совпадают', 'warning');
-                    return;
-                }
                 if (response.success) {
                     showToast(response.message, 'access');
                     router.push(routes.LOGIN);
-                }
-                if (!response.success) {
+                } else {
                     showToast(response.message, 'warning');
                 }
             })
@@ -46,58 +48,76 @@ export default function RegistrationPage() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
-            <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.5 }}
-                className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8"
-            >
-                <h1 className="text-2xl font-semibold text-gray-800 mb-6 text-center">
-                    Регистрация
-                </h1>
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    <Input
-                        label="Имя"
-                        type="text"
-                        value={name}
-                        onChange={e => setName(e.target.value)}
-                        required
-                    />
-                    <Input
-                        label="Email"
-                        type="email"
-                        value={email}
-                        onChange={e => setEmail(e.target.value)}
-                        required
-                    />
-                    <Input
-                        label="Пароль"
-                        type="password"
-                        value={password}
-                        togglePassword={true}
-                        onChange={e => setPassword(e.target.value)}
-                        required
-                    />
-                    <Input
-                        label="Повторите пароль"
-                        type="password"
-                        value={passwordConfirm}
-                        togglePassword={true}
-                        onChange={e => setPasswordConfirm(e.target.value)}
-                        required
-                    />
-                    <Button type="submit" className="w-full" disabled={loading}>
-                        {loading ? <Spinner size="8" color="white"/> : 'Зарегистрироваться'}
-                    </Button>
-                </form>
-                <div className="flex items-center justify-center mt-6 text-center text-sm text-gray-600">
-                    Уже есть аккаунт?{' '}
-                    <Button type="button" variant="link" onClick={() => router.push(routes.LOGIN)}>
-                        Войти
-                    </Button>
+        <div className="min-h-screen flex">
+            <div className="w-1/2 relative flex items-center justify-center overflow-hidden">
+                <img 
+                    src="/images/backgrounds/login_background.png"
+                    alt="Login Background" 
+                    className="absolute inset-0 w-full h-full object-cover"
+                />
+                <div className="absolute top-16 left-16 z-20 flex gap-3 items-center">
+                    <Logo10X width={96} height={39}/>
+                    <span className="text-logo">
+                        Автоматизированная система аналитики
+                    </span>
                 </div>
-            </motion.div>
+            </div>
+
+            <div className="w-1/2 flex items-center justify-center max-w-[350px] m-auto">
+                <div className="w-full max-w-md">
+                    <h1 className="text-2xl font-semibold text-gray-800 mb-6 text-center">
+                        Регистрация
+                    </h1>
+                    <form onSubmit={handleSubmit} className="mt-16 space-y-4">
+                        <Input
+                            placeholder="Ваше Имя"
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            required
+                        />
+                        <Input
+                            placeholder="Ваш Email"
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
+                        />
+                        <Input
+                            placeholder="Придумайте пароль"
+                            type="password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            togglePassword={true}
+                            required
+                        />
+                        <Input
+                            placeholder="Повторите пароль"
+                            type="password"
+                            value={passwordConfirm}
+                            onChange={(e) => setPasswordConfirm(e.target.value)}
+                            togglePassword={true}
+                            required
+                        />
+                        <Button
+                            type="submit"
+                            className="mt-16 w-full"
+                            disabled={loading || !name || !email || !password || !passwordConfirm}
+                            size="lg"
+                        >
+                            {loading ? <Spinner size="8" color="white"/> : 'Зарегистрироваться'}
+                        </Button>
+                    </form>
+                    <div className="mt-8 text-sm space-y-2 flex items-center gap-2 justify-center">
+                        Уже были у нас?
+                        <Link
+                            href={routes.LOGIN}
+                            className="text-[#762ADA] block"
+                        >
+                            Войдите
+                        </Link>
+                    </div>
+                </div>
+            </div>
         </div>
     );
 }

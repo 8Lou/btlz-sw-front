@@ -725,7 +725,7 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
                     </Button>
                 </div>
             </Modal>
-            <div className={`transition-all duration-500 ease-in-out ${
+            <div className={`overflow-auto transition-all duration-500 ease-in-out ${
                 isFiltersVisible ? 'pt-0.5' : ''
             }`}>
                 <ReusableTable

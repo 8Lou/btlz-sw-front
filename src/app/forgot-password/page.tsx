@@ -1,14 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { requestPasswordReset } from '@/api/api';
 import { useToast } from '@/hooks/ToastContext';
 import { routes } from '@/routes/routes';
 import Button from '@/shared/ui/button/Button';
-import Input from '@/shared/ui/input/Input';
 import Link from 'next/link';
 import Spinner from "@/shared/ui/spinner/Spinner";
+import Input from '@/shared/ui/input/Input';
+import Logo10X from "../../../public/images/icons/Logo10X";
 
 export default function ForgotPassword() {
     const router = useRouter();
@@ -38,56 +39,71 @@ export default function ForgotPassword() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
-            <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
-                <h1 className="text-2xl font-semibold text-gray-800 mb-6 text-center">
-                    Восстановление пароля
-                </h1>
-                
-                {isSubmitted ? (
-                    <div className="text-center">
-                        <p className="text-gray-600 mb-6">
-                            Мы отправили инструкции по восстановлению пароля на ваш email.
-                            Пожалуйста, проверьте вашу почту.
-                        </p>
-                        <Button
-                            onClick={() => router.push(routes.LOGIN)}
-                            className="w-full"
-                        >
-                            Вернуться на страницу входа
-                        </Button>
-                    </div>
-                ) : (
-                    <form onSubmit={handleSubmit} className="space-y-6">
-                        <div>
+        <div className="min-h-screen flex">
+            <div className="w-1/2 relative flex items-center justify-center overflow-hidden">
+                <img 
+                    src="/images/backgrounds/login_background.png"
+                    alt="Login Background" 
+                    className="absolute inset-0 w-full h-full object-cover"
+                />
+                <div className="absolute top-16 left-16 z-20 flex gap-3 items-center">
+                    <Logo10X width={96} height={39}/>
+                    <span className="text-logo">
+                        Автоматизированная система аналитики
+                    </span>
+                </div>
+            </div>
+
+            <div className={`w-1/2 flex items-center justify-center max-w-[${isSubmitted ? 550 : 350}px] m-auto`}>
+                <div className="w-full max-w-md">
+                    <h1 className="text-2xl font-semibold text-gray-800 mb-8 text-center">
+                        Восстановление доступа
+                    </h1>
+                    {!isSubmitted && <div className="text-sm text-center">Введите email, указанный при регистрации</div>}
+                    
+                    {isSubmitted ? (
+                        <div className="text-center">
+                            <p className="text-gray-600 mb-6">
+                                Мы выслали инструкцию по восстановлению доступа на {email}
+                            </p>
+                            <Button
+                                onClick={() => router.push(routes.LOGIN)}
+                                className="mt-16 w-[150px] m-auto justify-center"
+                                size="lg"
+                            >
+                                Ок
+                            </Button>
+                        </div>
+                    ) : (
+                        <form onSubmit={handleSubmit} className="mt-16 space-y-4">
                             <Input
                                 type="email"
-                                label="Email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                placeholder="Введите ваш email"
+                                placeholder="Email"
                                 required
                             />
-                        </div>
 
-                        <Button
-                            type="submit"
-                            className="w-full"
-                            disabled={loading}
-                        >
-                            {loading ? <Spinner size="8" color="white" /> : 'Восстановить пароль'}
-                        </Button>
-
-                        <div className="text-center">
-                            <Link 
-                                href={routes.LOGIN}
-                                className="text-blue-500 hover:text-blue-600 text-sm"
+                            <Button
+                                type="submit"
+                                className="mt-16 w-full"
+                                disabled={loading || !email.trim()}
+                                size="lg"
                             >
-                                Вернуться на страницу входа
-                            </Link>
-                        </div>
-                    </form>
-                )}
+                                {loading ? <Spinner size="8" color="white" /> : 'Подтвердить'}
+                            </Button>
+
+                            <div className="mt-8 text-sm space-y-2 flex items-center gap-2 justify-center">
+                                <Link 
+                                    href={routes.LOGIN}
+                                    className="text-[#762ADA] block"
+                                >
+                                    Назад
+                                </Link>
+                            </div>
+                        </form>
+                    )}
+                </div>
             </div>
         </div>
     );
