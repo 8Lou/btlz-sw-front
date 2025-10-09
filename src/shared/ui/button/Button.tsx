@@ -15,11 +15,13 @@ const Button = ({ variant = 'primary', size = 'md', children, className = '', on
     let sizeClass = '';
 
     switch (variant) {
+        //dont change
         case 'primary':
             variantClass = 'bg-[#762ADA] text-white active:bg-[#5911B7]';
             break;
+        //dont change
         case 'outline':
-            variantClass = 'border border-blue-300 text-blue-700 hover:bg-blue-50';
+            variantClass = 'border border-[#DBDFE9] text-[#4B5675] active:bg-[#F9F9F9]';
             break;
         case 'ghost':
             variantClass = 'w-full text-left text-sm hover:bg-gray-100';
@@ -37,9 +39,11 @@ const Button = ({ variant = 'primary', size = 'md', children, className = '', on
             sizeClass = 'px-2 py-1 text-sm';
             break;
         case 'md':
-            sizeClass = 'px-4 py-2';
+            //dont change
+            sizeClass = 'py-[9px] text-sm/3';
             break;
         case 'lg':
+            //dont change
             sizeClass = 'px-6 py-3 text-base h-12';
             break;
     }

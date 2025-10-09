@@ -16,7 +16,7 @@ import OPIUIcon from "../../public/images/icons/OPIUIcon";
 import FinReportSKUIcon from "../../public/images/icons/FinReportSKUIcon";
 import JamIcon from "../../public/images/icons/JamIcon";
 import StockIcon from "../../public/images/icons/StockIcon";
-import TelegramReportIcon from "../../public/images/icons/TelegramReport";
+import TelegramReportIcon from "../../public/images/icons/TelegramReportIcon";
 import PlanningIcon from "../../public/images/icons/PlanningIcon";
 import ExternalCostsIcon from "../../public/images/icons/ExternalCostsIcon";
 import TgIcon from "../../public/images/icons/TgIcon";
@@ -45,7 +45,7 @@ export default function Sidebar() {
     };
 
     const items = [
-        {href: '', label: 'РНП', icon: RNPIcon},
+        {href: routes.SPACE_RNP(id), label: 'РНП', icon: RNPIcon},
         {href: routes.SPACE_SALES_FUNNEL(id), label: 'Чек-лист', icon: ChecklistIcon},
         {href: '', label: 'Сводный чек-лист', icon: ChecklistIcon},
         {href: routes.SPACE_UNIT(id), label: 'Unit', icon: UnitIcon},
@@ -109,7 +109,7 @@ export default function Sidebar() {
                     const isActive = isActiveRoute(href);
                     return (
                         <motion.div
-                            key={href}
+                            key={`${href}-${index}-${label}`}
                             initial={false}
                             animate={{
                                 justifyContent: isCollapsed ? "center" : "flex-start"

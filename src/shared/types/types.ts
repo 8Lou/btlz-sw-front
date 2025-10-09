@@ -1,4 +1,9 @@
-// It is shared types
+export interface IconProps {
+    color?: string;
+    width?: string | number;
+    height?: string | number;
+    className?: string;
+}
 
 export interface User {
     id: number;

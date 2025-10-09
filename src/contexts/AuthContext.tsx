@@ -28,6 +28,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     useEffect(() => {
         const initializeAuth = async () => {
+            if (typeof window === 'undefined') {
+                setIsLoading(false);
+                return;
+            }
+            
             const token = localStorage.getItem('token');
             const savedUser = localStorage.getItem('user');
 
@@ -59,8 +64,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             return;
         }
         try {
-            localStorage.setItem('token', token);
-            localStorage.setItem('user', JSON.stringify(user));
+            if (typeof window !== 'undefined') {
+                localStorage.setItem('token', token);
+                localStorage.setItem('user', JSON.stringify(user));
+            }
             setIsAuth(true);
             setUser(user);
         } catch (error) {
@@ -69,8 +76,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     const setLogout = () => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
+        if (typeof window !== 'undefined') {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+        }
         setIsAuth(false);
         setUser(null);
     };

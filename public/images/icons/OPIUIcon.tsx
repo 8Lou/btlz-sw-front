@@ -1,15 +1,13 @@
 import * as React from "react";
+import { IconProps } from "@/shared/types/types";
 
-interface IconProps {
-    color?: string;
-}
-
-const OPIUIcon = ({color = "#000"}: IconProps) => (
+const OPIUIcon = ({ width = 20, height = 20, color = "#99A1B7", className = "" }: IconProps) => (
     <svg
         xmlns="http://www.w3.org/2000/svg"
-        width="20"
-        height="20"
+        width={width}
+        height={height}
         fill="none"
+        className={className}
         viewBox="0 0 20 20"
     >
         <path

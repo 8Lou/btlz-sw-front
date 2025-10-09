@@ -67,8 +67,8 @@ export const HeaderTableControlPanel = ({
 
     return (
         <>
-            <div className="">
-                <div className="mx-6 bg-white rounded-lg shadow-lg border border-gray-100">
+            <div>
+                <div className="mx-6">
                     <div className="ml-4 mt-4 flex items-center gap-4">
                         <div className="flex items-center gap-1">
                             <h1 className="text-2xl font-semibold">{pageName}</h1>

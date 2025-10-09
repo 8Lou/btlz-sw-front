@@ -24,11 +24,11 @@ export default function ConditionalLayout({
   const finalShowSidebar = showSidebar && !shouldHideHeader;
 
   return (
-    <div className="flex">
+    <div className="flex min-h-screen">
       {finalShowSidebar && <Sidebar />}
       {finalShowHeader && <Header />}
       <motion.div
-        className="flex-1"
+        className="flex-1 min-w-0 overflow-hidden"
         transition={{
           duration: 0.3,
           ease: "easeInOut"
