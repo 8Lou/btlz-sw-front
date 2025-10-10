@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Row } from '../types/types';
-import { useToast } from "@/hooks/ToastContext";
+import { useToast } from '../../../contexts/ToastContext/ToastContext';
 
 export interface EditingCell {
   row: number;
@@ -16,7 +16,7 @@ interface UseTableEditingProps {
 
 const NUMERIC_FIELDS = [
   'count',
-  'priceWithSpp', 
+  'priceWithSpp',
   'promosCosts',
   'spp',
   'priceWithoutSpp',
@@ -38,13 +38,12 @@ const NUMERIC_FIELDS = [
   'buyoutPercent',
 ];
 
-const BOOLEAN_FIELDS = [
-  'review',
-  'cashback',
-  'isReturned',
-];
+const BOOLEAN_FIELDS = ['review', 'cashback', 'isReturned'];
 
-const validateNumericField = (column: string, value: string): { isValid: boolean; errorMessage?: string } => {
+const validateNumericField = (
+  column: string,
+  value: string,
+): { isValid: boolean; errorMessage?: string } => {
   if (!NUMERIC_FIELDS.includes(column)) {
     return { isValid: true };
   }
@@ -55,23 +54,26 @@ const validateNumericField = (column: string, value: string): { isValid: boolean
 
   const numValue = parseFloat(value);
   if (isNaN(numValue)) {
-    return { 
-      isValid: false, 
-      errorMessage: `Поле "${column}" должно содержать только числа` 
+    return {
+      isValid: false,
+      errorMessage: `Поле "${column}" должно содержать только числа`,
     };
   }
 
   if (numValue < 0) {
-    return { 
-      isValid: false, 
-      errorMessage: `Поле "${column}" не может быть отрицательным` 
+    return {
+      isValid: false,
+      errorMessage: `Поле "${column}" не может быть отрицательным`,
     };
   }
 
   return { isValid: true };
 };
 
-const validateBooleanField = (column: string, value: string): { isValid: boolean; errorMessage?: string } => {
+const validateBooleanField = (
+  column: string,
+  value: string,
+): { isValid: boolean; errorMessage?: string } => {
   if (!BOOLEAN_FIELDS.includes(column)) {
     return { isValid: true };
   }
@@ -81,9 +83,9 @@ const validateBooleanField = (column: string, value: string): { isValid: boolean
   }
 
   if (value !== 'Да' && value !== 'Нет') {
-    return { 
-      isValid: false, 
-      errorMessage: `Поле "${column}" может быть только "Да" или "Нет"` 
+    return {
+      isValid: false,
+      errorMessage: `Поле "${column}" может быть только "Да" или "Нет"`,
     };
   }
 
@@ -129,14 +131,14 @@ export function useTableEditing({
       const numericValidation = validateNumericField(column, editValue);
       if (!numericValidation.isValid) {
         setValidationError(numericValidation.errorMessage || 'Некорректное значение');
-        showToast(numericValidation.errorMessage || 'Некорректное значение', 'error');
+        showToast(numericValidation.errorMessage || 'Некорректное значение', ToastType.Error);
         return;
       }
 
       const booleanValidation = validateBooleanField(column, editValue);
       if (!booleanValidation.isValid) {
         setValidationError(booleanValidation.errorMessage || 'Некорректное значение');
-        showToast(booleanValidation.errorMessage || 'Некорректное значение', 'error');
+        showToast(booleanValidation.errorMessage || 'Некорректное значение', ToastType.Error);
         return;
       }
 
@@ -146,7 +148,7 @@ export function useTableEditing({
         if (NUMERIC_FIELDS.includes(column)) {
           value = editValue === '' ? 0 : Number(editValue);
         }
-        
+
         onCellEdit(row, column, value);
       }
     }
@@ -190,4 +192,4 @@ export function useTableEditing({
     saveEdit,
     cancelEdit,
   };
-} 
+}

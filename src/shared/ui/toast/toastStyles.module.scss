@@ -1,0 +1,75 @@
+.fixedNote {
+  position: fixed;
+  top: 54px;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: auto;
+}
+
+.loginNote {
+  position: absolute;
+  width: 350px;
+
+  .toast {
+    border-radius: 12px;
+    border-width: 0;
+    position: absolute;
+    width: 100%;
+
+    .icon {
+      display: none;
+    }
+
+    .message {
+      width: 100%;
+      text-align: center;
+    }
+  }
+
+  .error {
+    color: #f8285a;
+  }
+}
+
+.access {
+  background-color: #eafff1;
+  border-color: #22c55e;
+
+  path {
+    stroke: #22c55e;
+  }
+}
+
+.warning {
+  background-color: #fff8dd;
+  border-color: #facc15;
+  path {
+    stroke: #facc15;
+  }
+}
+.error {
+  background-color: #ffeef3;
+  border-color: #ef4444;
+  path {
+    stroke: #ef4444;
+  }
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  border-radius: 100px;
+  border-width: 1px;
+  border-style: solid;
+  padding: 12px 24px 12px 12px;
+
+  .icon {
+    margin-right: 10px;
+  }
+
+  .message {
+    font-size: 14px;
+    line-height: 14px;
+    font-weight: 500;
+  }
+}

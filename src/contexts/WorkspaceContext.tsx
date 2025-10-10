@@ -1,12 +1,13 @@
-"use client";
+'use client';
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import {getWorkspaceByID, logout} from '@/api/api';
-import {useParams, useRouter} from 'next/navigation';
-import {useToast} from "@/hooks/ToastContext";
-import {ResponseMessage} from "@/shared/types/types";
-import {routes} from "@/routes/routes";
-import {useAuth} from "@/contexts/AuthContext";
+import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import { getWorkspaceByID, logout } from '@/api/api';
+import { useParams, useRouter } from 'next/navigation';
+import { useToast } from 'ToastContext/ToastContext';
+import { ResponseMessage } from '@/shared/types/types';
+import { routes } from '@/routes/routes';
+import { useAuth } from '@/contexts/AuthContext';
+import { ToastType } from '@/contexts/ToastContext/types';
 
 interface WbCabinet {
   sid: string;
@@ -50,8 +51,8 @@ const WorkspaceContext = createContext<WorkspaceContextType | undefined>(undefin
 
 export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
   const params = useParams();
-  const {showToast} = useToast();
-  const {setLogout} = useAuth();
+  const { showToast } = useToast();
+  const { setLogout } = useAuth();
   const router = useRouter();
   const id = params?.id as string;
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
@@ -71,15 +72,18 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
       } else {
         setError('Ошибка загрузки пространства');
       }
-      if ((e as ApiError)?.statusCode === 401 || (e as ApiError)?.message?.includes('Unauthorized')) {
-        showToast('Сессия закончена, произвожу выход...', 'info');
+      if (
+        (e as ApiError)?.statusCode === 401 ||
+        (e as ApiError)?.message?.includes('Unauthorized')
+      ) {
+        showToast('Сессия закончена, произвожу выход...', ToastType.Access);
         logout<ResponseMessage>()
-            .then((response) => {
-              setLogout()
-              showToast(response?.message, 'info');
-              router.push(routes.LOGIN);
-            })
-            .catch((error) => console.error(error))
+          .then((response) => {
+            setLogout();
+            showToast(response?.message, ToastType.Access);
+            router.push(routes.LOGIN);
+          })
+          .catch((error) => console.error(error));
       }
     } finally {
       setLoading(false);
@@ -102,4 +106,4 @@ export const useWorkspace = () => {
   const ctx = useContext(WorkspaceContext);
   if (!ctx) throw new Error('useWorkspace должен использоваться внутри WorkspaceProvider');
   return ctx;
-}; 
+};

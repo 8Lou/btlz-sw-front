@@ -2,9 +2,8 @@
 
 import React from 'react';
 import Button from '../../../shared/ui/button/Button';
-import { Filter, Download } from 'lucide-react';
-
-type ToastType = 'error' | 'access' | 'info' | 'warning';
+import { Download, Filter } from 'lucide-react';
+import { ToastType } from '@/contexts/ToastContext/types';
 
 interface UnitActionButtonsProps {
   hasActiveFilters: boolean;
@@ -36,16 +35,16 @@ export function UnitActionButtons({
   return (
     <>
       <Button
-        variant={hasActiveFilters ? "primary" : "outline"}
+        variant={hasActiveFilters ? 'primary' : 'outline'}
         onClick={() => {
           setIsFiltersVisible(!isFiltersVisible);
         }}
       >
-        <Filter size={16} className="mr-2"/>
+        <Filter size={16} className="mr-2" />
         {isFiltersVisible ? 'Скрыть фильтры' : 'Показать фильтры'}
         {hasActiveFilters && (
           <span className="ml-2 bg-red-500 text-white text-xs rounded-full px-2 py-1">
-            {Object.values(filters).filter(value => value !== undefined && value !== '').length}
+            {Object.values(filters).filter((value) => value !== undefined && value !== '').length}
           </span>
         )}
       </Button>
@@ -54,12 +53,13 @@ export function UnitActionButtons({
         variant="outline"
         onClick={() => {
           if (!selectedCabinetSid) {
-            showToast('Выберите кабинет', 'error');
+            showToast('Выберите кабинет', ToastType.Error);
             return;
           }
           setIsImportModalOpen(true);
-        }}>
-        <Download size={16}/>
+        }}
+      >
+        <Download size={16} />
         Редактировать / добавить новые товары
       </Button>
     </>

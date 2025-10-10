@@ -5,181 +5,174 @@ import Input from '../input/Input';
 import Button from '../button/Button';
 import { Upload } from 'lucide-react';
 import { createWorkspace } from '@/api/api';
-import { useToast } from '@/hooks/ToastContext';
+import { useToast } from '../../../contexts/ToastContext/ToastContext';
 import Image from 'next/image';
+import { ToastType } from '@/contexts/ToastContext/types';
 
 interface SpaceCardProps {
-    initialData?: {
-        spaceName: string;
-        spaceDescription: string;
-        photoUrl?: string;
-    };
-    onSuccess?: () => void;
+  initialData?: {
+    spaceName: string;
+    spaceDescription: string;
+    photoUrl?: string;
+  };
+  onSuccess?: () => void;
 }
 
 interface ApiError {
-    message: string;
+  message: string;
 }
 
 const SpaceCard = ({ initialData, onSuccess }: SpaceCardProps) => {
-    const [spaceName, setSpaceName] = useState(initialData?.spaceName || '');
-    const [spaceDescription, setSpaceDescription] = useState(initialData?.spaceDescription || '');
-    const [photoPreview, setPhotoPreview] = useState<string>(initialData?.photoUrl || '');
-    const [errors, setErrors] = useState<Record<string, string>>({});
-    const [loading, setLoading] = useState(false);
-    const { showToast } = useToast();
+  const [spaceName, setSpaceName] = useState(initialData?.spaceName || '');
+  const [spaceDescription, setSpaceDescription] = useState(initialData?.spaceDescription || '');
+  const [photoPreview, setPhotoPreview] = useState<string>(initialData?.photoUrl || '');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(false);
+  const { showToast } = useToast();
 
-    const validateForm = () => {
-        const newErrors: Record<string, string> = {};
-        
-        if (!spaceName.trim()) {
-            newErrors.spaceName = 'Введите название пространства';
-        }
+  const validateForm = () => {
+    const newErrors: Record<string, string> = {};
 
-        if (!spaceDescription.trim()) {
-            newErrors.spaceDescription = 'Введите описание пространства';
-        }
+    if (!spaceName.trim()) {
+      newErrors.spaceName = 'Введите название пространства';
+    }
 
-        setErrors(newErrors);
-        return Object.keys(newErrors).length === 0;
-    };
+    if (!spaceDescription.trim()) {
+      newErrors.spaceDescription = 'Введите описание пространства';
+    }
 
-    const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setPhotoPreview(reader.result as string);
-            };
-            reader.readAsDataURL(file);
-            setErrors(prev => ({ ...prev, photo: '' }));
-        }
-    };
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
-    const handleSubmit = async () => {
-        if (!validateForm()) {
-            return;
-        }
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPhotoPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+      setErrors((prev) => ({ ...prev, photo: '' }));
+    }
+  };
 
-        try {
-            setLoading(true);
-            await createWorkspace<{ 
-                message: string;
-                data: { 
-                    id: number; 
-                    name: string; 
-                    description: string;
-                } 
-            }>({
-                name: spaceName,
-                description: spaceDescription
-            });
+  const handleSubmit = async () => {
+    if (!validateForm()) {
+      return;
+    }
 
-            showToast('Пространство успешно создано', 'access');
-            
-            // Reset form
-            setSpaceName('');
-            setSpaceDescription('');
-            setPhotoPreview('');
-            setErrors({});
+    try {
+      setLoading(true);
+      await createWorkspace<{
+        message: string;
+        data: {
+          id: number;
+          name: string;
+          description: string;
+        };
+      }>({
+        name: spaceName,
+        description: spaceDescription,
+      });
 
-            // Notify parent component
-            onSuccess?.();
-        } catch (error) {
-            const apiError = error as ApiError;
-            showToast(`Ошибка: ${apiError.message}`, 'error');
-        } finally {
-            setLoading(false);
-        }
-    };
+      showToast('Пространство успешно создано', ToastType.Access);
 
-    return (
-        <div className="w-full overflow-hidden">
-            <div className="space-y-4 m-1">
-                <Input
-                    label="Название пространства"
-                    value={spaceName}
-                    onChange={(e) => {
-                        setSpaceName(e.target.value);
-                        setErrors(prev => ({ ...prev, spaceName: '' }));
-                    }}
-                    placeholder="Введите название"
-                    required
-                    className={errors.spaceName ? 'border-red-500' : ''}
-                />
-                {errors.spaceName && (
-                    <p className="text-red-500 text-sm -mt-2">{errors.spaceName}</p>
-                )}
+      // Reset form
+      setSpaceName('');
+      setSpaceDescription('');
+      setPhotoPreview('');
+      setErrors({});
 
-                <Input
-                    label="Описание пространства"
-                    value={spaceDescription}
-                    onChange={(e) => {
-                        setSpaceDescription(e.target.value);
-                        setErrors(prev => ({ ...prev, spaceDescription: '' }));
-                    }}
-                    placeholder="Введите описание"
-                    required
-                    className={errors.spaceDescription ? 'border-red-500' : ''}
-                />
-                {errors.spaceDescription && (
-                    <p className="text-red-500 text-sm -mt-2">{errors.spaceDescription}</p>
-                )}
+      // Notify parent component
+      onSuccess?.();
+    } catch (error) {
+      const apiError = error as ApiError;
+      showToast(`Ошибка: ${apiError.message}`, ToastType.Error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-                <div className="space-y-2">
-                    <label className="block text-sm text-gray-600">Фото пространства (необязательно)</label>
-                    <div className="relative">
-                        <input
-                            type="file"
-                            accept="image/*"
-                            onChange={handlePhotoChange}
-                            className="hidden"
-                            id="photo-upload"
-                        />
-                        <label
-                            htmlFor="photo-upload"
-                            className={`flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer transition-colors ${
-                                errors.photo 
-                                    ? 'border-red-500 hover:border-red-600' 
-                                    : 'border-gray-300 hover:border-blue-500'
-                            }`}
-                        >
-                            {photoPreview ? (
-                                <div className="relative w-full h-full">
-                                    <Image
-                                        src={photoPreview}
-                                        alt="Preview"
-                                        fill
-                                        className="object-cover rounded-lg"
-                                    />
-                                </div>
-                            ) : (
-                                <div className="flex flex-col items-center">
-                                    <Upload className="w-8 h-8 text-gray-400 mb-2" />
-                                    <span className="text-sm text-gray-500 text-center">
-                                        Нажмите для загрузки фото,
-                                        <p>поддерживаются форматы только:</p>
-                                        <p>jpg, jpeg, png, gif</p>
-                                    </span>
-                                </div>
-                            )}
-                        </label>
-                    </div>
-                    {errors.photo && (
-                        <p className="text-red-500 text-sm">{errors.photo}</p>
-                    )}
+  return (
+    <div className="w-full overflow-hidden">
+      <div className="space-y-4 m-1">
+        <Input
+          label="Название пространства"
+          value={spaceName}
+          onChange={(e) => {
+            setSpaceName(e.target.value);
+            setErrors((prev) => ({ ...prev, spaceName: '' }));
+          }}
+          placeholder="Введите название"
+          required
+          className={errors.spaceName ? 'border-red-500' : ''}
+        />
+        {errors.spaceName && <p className="text-red-500 text-sm -mt-2">{errors.spaceName}</p>}
+
+        <Input
+          label="Описание пространства"
+          value={spaceDescription}
+          onChange={(e) => {
+            setSpaceDescription(e.target.value);
+            setErrors((prev) => ({ ...prev, spaceDescription: '' }));
+          }}
+          placeholder="Введите описание"
+          required
+          className={errors.spaceDescription ? 'border-red-500' : ''}
+        />
+        {errors.spaceDescription && (
+          <p className="text-red-500 text-sm -mt-2">{errors.spaceDescription}</p>
+        )}
+
+        <div className="space-y-2">
+          <label className="block text-sm text-gray-600">Фото пространства (необязательно)</label>
+          <div className="relative">
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handlePhotoChange}
+              className="hidden"
+              id="photo-upload"
+            />
+            <label
+              htmlFor="photo-upload"
+              className={`flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer transition-colors ${
+                errors.photo
+                  ? 'border-red-500 hover:border-red-600'
+                  : 'border-gray-300 hover:border-blue-500'
+              }`}
+            >
+              {photoPreview ? (
+                <div className="relative w-full h-full">
+                  <Image
+                    src={photoPreview}
+                    alt="Preview"
+                    fill
+                    className="object-cover rounded-lg"
+                  />
                 </div>
-
-                <Button
-                    onClick={handleSubmit}
-                    className="w-full mt-4"
-                    disabled={loading}
-                >
-                    {loading ? 'Создание...' : 'Добавить пространство'}
-                </Button>
-            </div>
+              ) : (
+                <div className="flex flex-col items-center">
+                  <Upload className="w-8 h-8 text-gray-400 mb-2" />
+                  <span className="text-sm text-gray-500 text-center">
+                    Нажмите для загрузки фото,
+                    <p>поддерживаются форматы только:</p>
+                    <p>jpg, jpeg, png, gif</p>
+                  </span>
+                </div>
+              )}
+            </label>
+          </div>
+          {errors.photo && <p className="text-red-500 text-sm">{errors.photo}</p>}
         </div>
-    );
+
+        <Button onClick={handleSubmit} className="w-full mt-4" disabled={loading}>
+          {loading ? 'Создание...' : 'Добавить пространство'}
+        </Button>
+      </div>
+    </div>
+  );
 };
 
-export default SpaceCard; 
+export default SpaceCard;
