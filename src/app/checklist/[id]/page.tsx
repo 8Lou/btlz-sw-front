@@ -1,5 +1,5 @@
-import SalesFunnelPage from "../page";
+import SalesFunnelPage from '../page';
 
 export default function SalesFunnel() {
-    return <SalesFunnelPage />
+  return <SalesFunnelPage />;
 }

@@ -13,7 +13,7 @@ export default function Home() {
     if (!isLoading) {
       if (isAuth && user) {
         const workspaceId = String(user.workspaceIds?.[0]);
-        
+
         if (user.hasCabinets) {
           router.push(routes.SPACE_SETTINGS(workspaceId));
         } else {
@@ -24,6 +24,6 @@ export default function Home() {
       }
     }
   }, [isAuth, isLoading, user, router]);
-  
+
   return null;
 }

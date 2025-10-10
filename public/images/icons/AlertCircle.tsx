@@ -1,12 +1,7 @@
 import React from 'react';
 import { IconProps } from '@/shared/types/types';
 
-const AlertCircle = ({
-  width = 24,
-  height = 24,
-  color,
-  className = '',
-}: IconProps) => {
+const AlertCircle = ({ width = 24, height = 24, color, className = '' }: IconProps) => {
   return (
     <svg
       className={className || ''}

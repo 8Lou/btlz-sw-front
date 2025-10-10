@@ -32,9 +32,11 @@ export function useTableSelection({ columnsLength, rowsLength }: UseTableSelecti
     if (isDragging) return;
     e.stopPropagation();
     if (e.shiftKey && initialSelection) {
-      if ((rowIdx >= 0 && initialSelection.row >= 0) ||
+      if (
+        (rowIdx >= 0 && initialSelection.row >= 0) ||
         (rowIdx === -1 && initialSelection.row === -1) ||
-        (rowIdx === -2 && initialSelection.row === -2)) {
+        (rowIdx === -2 && initialSelection.row === -2)
+      ) {
         const rowStart = Math.min(initialSelection.row, rowIdx);
         const rowEnd = Math.max(initialSelection.row, rowIdx);
         const colStart = Math.min(initialSelection.col, colIdx);
@@ -128,4 +130,4 @@ export function useTableSelection({ columnsLength, rowsLength }: UseTableSelecti
     handleColumnMouseDown,
     handleColumnMouseEnter,
   };
-} 
+}

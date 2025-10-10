@@ -1,5 +1,5 @@
 'use client';
-import React, {ReactNode} from 'react';
+import React, { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import Header from './Header';
@@ -13,13 +13,13 @@ interface ConditionalLayoutProps {
   showSidebar?: boolean;
 }
 
-export default function ConditionalLayout({ 
-  children, 
-  showHeader = true, 
-  showSidebar = true 
+export default function ConditionalLayout({
+  children,
+  showHeader = true,
+  showSidebar = true,
 }: ConditionalLayoutProps) {
   const pathname = usePathname();
-  const shouldHideHeader = authRoutes.some(route => pathname?.startsWith(route));
+  const shouldHideHeader = authRoutes.some((route) => pathname?.startsWith(route));
   const finalShowHeader = showHeader && !shouldHideHeader;
   const finalShowSidebar = showSidebar && !shouldHideHeader;
 
@@ -31,7 +31,7 @@ export default function ConditionalLayout({
         className="flex-1 min-w-0 overflow-hidden"
         transition={{
           duration: 0.3,
-          ease: "easeInOut"
+          ease: 'easeInOut',
         }}
       >
         {children}

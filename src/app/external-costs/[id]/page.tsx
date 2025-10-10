@@ -1,5 +1,5 @@
-import ExternalCostsPage from "../page";
+import ExternalCostsPage from '../page';
 
 export default function ExternalCostsTable() {
-    return <ExternalCostsPage />;
+  return <ExternalCostsPage />;
 }

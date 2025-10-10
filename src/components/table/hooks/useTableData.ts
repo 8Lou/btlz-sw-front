@@ -21,20 +21,22 @@ export function useTableData({
   dateRange,
   hiddenRows,
   sortConfig,
-  summableColumns
+  summableColumns,
 }: UseTableDataProps) {
   const filteredData = useMemo(() => {
     const safeData = Array.isArray(data) ? data : [];
-    
-    const filtered = safeData.filter(row => {
-      const matchesProduct = selectedProduct === 'all' || row.nm_id === Number(selectedProduct);
-      const rowDate = new Date(row.date as string);
-      const fromDate = dateRange.from ? new Date(dateRange.from) : null;
-      const toDate = dateRange.to ? new Date(dateRange.to) : null;
-      const matchesDate = (!fromDate || rowDate >= fromDate) && (!toDate || rowDate <= toDate);
-      return matchesProduct && matchesDate;
-    }).filter((_, idx) => !hiddenRows.has(idx));
-    
+
+    const filtered = safeData
+      .filter((row) => {
+        const matchesProduct = selectedProduct === 'all' || row.nm_id === Number(selectedProduct);
+        const rowDate = new Date(row.date as string);
+        const fromDate = dateRange.from ? new Date(dateRange.from) : null;
+        const toDate = dateRange.to ? new Date(dateRange.to) : null;
+        const matchesDate = (!fromDate || rowDate >= fromDate) && (!toDate || rowDate <= toDate);
+        return matchesProduct && matchesDate;
+      })
+      .filter((_, idx) => !hiddenRows.has(idx));
+
     return filtered;
   }, [data, selectedProduct, dateRange, hiddenRows]);
 
@@ -49,11 +51,11 @@ export function useTableData({
 
       const aIsNull = aValue === null || aValue === undefined || aValue === '';
       const bIsNull = bValue === null || bValue === undefined || bValue === '';
-      
+
       if (aIsNull && bIsNull) {
         return 0;
       }
-      
+
       if (sortConfig.direction === 'asc') {
         if (aIsNull) return 1;
         if (bIsNull) return -1;
@@ -66,26 +68,42 @@ export function useTableData({
         const result = sortConfig.direction === 'asc' ? aValue - bValue : bValue - aValue;
         return result;
       }
-      
-      const result = sortConfig.direction === 'asc' 
-        ? String(aValue).localeCompare(String(bValue))
-        : String(bValue).localeCompare(String(aValue));
+
+      const result =
+        sortConfig.direction === 'asc'
+          ? String(aValue).localeCompare(String(bValue))
+          : String(bValue).localeCompare(String(aValue));
       return result;
     });
 
     return sorted;
   }, [filteredData, sortConfig.key, sortConfig.direction]);
 
-  const totalPages = useMemo(() => itemsPerPage === 0 ? 1 : Math.ceil(sortedData.length / itemsPerPage), [sortedData, itemsPerPage]);
-  
+  const totalPages = useMemo(
+    () => (itemsPerPage === 0 ? 1 : Math.ceil(sortedData.length / itemsPerPage)),
+    [sortedData, itemsPerPage],
+  );
+
   const isServerPaginated = sortedData.length <= itemsPerPage;
-  
-  const startIndex = isServerPaginated ? 0 : (itemsPerPage === 0 ? 0 : (currentPage - 1) * itemsPerPage);
-  const endIndex = isServerPaginated ? sortedData.length : (itemsPerPage === 0 ? sortedData.length : startIndex + itemsPerPage);
-  
+
+  const startIndex = isServerPaginated
+    ? 0
+    : itemsPerPage === 0
+      ? 0
+      : (currentPage - 1) * itemsPerPage;
+  const endIndex = isServerPaginated
+    ? sortedData.length
+    : itemsPerPage === 0
+      ? sortedData.length
+      : startIndex + itemsPerPage;
+
   const currentData = useMemo(() => {
-    const result = isServerPaginated ? sortedData : (itemsPerPage === 0 ? sortedData : sortedData.slice(startIndex, endIndex));
-    
+    const result = isServerPaginated
+      ? sortedData
+      : itemsPerPage === 0
+        ? sortedData
+        : sortedData.slice(startIndex, endIndex);
+
     console.log('🔍 useTableData currentData:', {
       dataLength: data.length,
       sortedDataLength: sortedData.length,
@@ -94,15 +112,15 @@ export function useTableData({
       itemsPerPage,
       isServerPaginated,
       currentDataLength: result.length,
-      currentPage
+      currentPage,
     });
-    
+
     return result;
   }, [sortedData, startIndex, endIndex, itemsPerPage, isServerPaginated, data.length, currentPage]);
 
   const totals = useMemo(() => {
     const totalsObj: Record<string, number> = {};
-    summableColumns?.forEach(col => {
+    summableColumns?.forEach((col) => {
       totalsObj[col] = filteredData.reduce((sum, row) => {
         const value = row[col];
         return sum + (typeof value === 'number' ? value : 0);
@@ -120,4 +138,4 @@ export function useTableData({
     startIndex,
     endIndex,
   };
-} 
+}

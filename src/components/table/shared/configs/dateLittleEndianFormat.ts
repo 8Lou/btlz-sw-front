@@ -1,10 +1,11 @@
 export const dateLittleEndianFormat = [
-    // Unit
-    'date',
-    // ExternalCosts
-    'dateIntegration',
-    'dateEnd',
-
+  // Unit
+  'date',
+  // ExternalCosts
+  'dateIntegration',
+  'dateEnd',
 ];
 
-export default function Config() { return null; }
+export default function Config() {
+  return null;
+}

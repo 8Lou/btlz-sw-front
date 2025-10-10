@@ -1,28 +1,25 @@
-import React, {useState} from "react";
-import {getCellColor} from "@/components/table/utils/getCellColor";
-import {TableBodyProps} from "@/components/table/types/types";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
+import React, { useState } from 'react';
+import { getCellColor } from '@/components/table/utils/getCellColor';
+import { TableBodyProps } from '@/components/table/types/types';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 import { ru } from 'date-fns/locale';
 import { format } from 'date-fns';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import {
-  formatAsPercentage, 
-  formatAsReadyPercentage, 
-  isDecimalPercentageField, 
+  formatAsPercentage,
+  formatAsReadyPercentage,
+  isDecimalPercentageField,
   isReadyPercentageField,
   formatPercentageTwoDecimals,
   formatPercentageOneDecimal,
   formatPercentageZeroDecimals,
   isPercentageTwoDecimalField,
   isPercentageOneDecimalField,
-  isPercentageZeroDecimalField
-} from "@/components/table/shared/configs/percentageFields";
-import {
-  formatAsRubles,
-  isRubleField
-} from "@/components/table/shared/configs/rubleFields";
-import {dateLittleEndianFormat} from "@/components/table/shared/configs/dateLittleEndianFormat";
+  isPercentageZeroDecimalField,
+} from '@/components/table/shared/configs/percentageFields';
+import { formatAsRubles, isRubleField } from '@/components/table/shared/configs/rubleFields';
+import { dateLittleEndianFormat } from '@/components/table/shared/configs/dateLittleEndianFormat';
 
 interface ImageCellProps {
   imageUrl: string;
@@ -30,7 +27,7 @@ interface ImageCellProps {
 
 function ImageCell({ imageUrl }: ImageCellProps) {
   const [imageError, setImageError] = useState(false);
-  
+
   if (!imageUrl || imageUrl === '') {
     return <span className="text-gray-400">-</span>;
   }
@@ -42,7 +39,7 @@ function ImageCell({ imageUrl }: ImageCellProps) {
   return (
     <div className="flex items-center justify-center">
       <img
-        src={imageUrl+'images/c246x328/1.webp'}
+        src={imageUrl + 'images/c246x328/1.webp'}
         alt="Товар"
         className="w-10 h-10 object-cover rounded border border-gray-200"
         onError={() => setImageError(true)}
@@ -58,7 +55,7 @@ interface TagsCellProps {
 
 function TagsCell({ tags }: TagsCellProps) {
   const [isExpanded, setIsExpanded] = useState(false);
-  
+
   if (!tags || tags.length === 0) {
     return <span>-</span>;
   }
@@ -91,8 +88,7 @@ function TagsCell({ tags }: TagsCellProps) {
             </>
           ) : (
             <>
-              <ChevronRight size={12} className="mr-1" />
-              +{tags.length - 2}
+              <ChevronRight size={12} className="mr-1" />+{tags.length - 2}
             </>
           )}
         </button>
@@ -146,10 +142,10 @@ export function TableBody({
           {editMode && (
             <td className="w-[20px] px-3 py-2 bg-gray-50 group-hover:bg-gray-50 flex items-center gap-3 transition-colors duration-150 border-r border-gray-200">
               <input
-                  className="cursor-pointer"
+                className="cursor-pointer"
                 type="checkbox"
                 checked={selectedItems.includes(row)}
-                onChange={e => handleSelectRow(row, e.target.checked)}
+                onChange={(e) => handleSelectRow(row, e.target.checked)}
               />
               {/*TODO Скрыта кнопка добавления строки*/}
               {/*<Button*/}
@@ -173,23 +169,24 @@ export function TableBody({
           </td>
           {visibleColumns.map((col, colIdx) => {
             const isDateField = dateLittleEndianFormat?.includes(col);
-            const isEditingDate = datePickerCell && datePickerCell.row === rowIdx && datePickerCell.col === colIdx;
+            const isEditingDate =
+              datePickerCell && datePickerCell.row === rowIdx && datePickerCell.col === colIdx;
             return (
-            <td
-              key={colIdx}
-              onMouseDown={(e) => {
-                if (e.button === 0) {
-                  e.preventDefault();
-                  setIsDragging(true);
-                  setSelectionStart({ row: rowIdx, col: colIdx });
-                  setSelectionEnd({ row: rowIdx, col: colIdx });
-                }
-              }}
-              onMouseEnter={() => {
-                if (isDragging) {
-                  setSelectionEnd({ row: rowIdx, col: colIdx });
-                }
-              }}
+              <td
+                key={colIdx}
+                onMouseDown={(e) => {
+                  if (e.button === 0) {
+                    e.preventDefault();
+                    setIsDragging(true);
+                    setSelectionStart({ row: rowIdx, col: colIdx });
+                    setSelectionEnd({ row: rowIdx, col: colIdx });
+                  }
+                }}
+                onMouseEnter={() => {
+                  if (isDragging) {
+                    setSelectionEnd({ row: rowIdx, col: colIdx });
+                  }
+                }}
                 onClick={(e) => {
                   if (editMode && isDateField) {
                     setDatePickerCell({ row: rowIdx, col: colIdx });
@@ -202,35 +199,52 @@ export function TableBody({
                     ? 'border-r-1 border-black'
                     : 'border-r border-gray-200'
                 } ${
-                  (getConditionalCellColor ? getConditionalCellColor(col, row) : getColumnBackgroundColor(col))
+                  getConditionalCellColor
+                    ? getConditionalCellColor(col, row)
+                    : getColumnBackgroundColor(col)
                 } ${
                   selectedCell?.row === rowIdx && selectedCell?.col === colIdx
                     ? 'outline-2 outline-blue-500 outline-offset-[-2px]'
                     : ''
                 } ${
-                  editingCell?.row === rowIdx && editingCell?.col === colIdx && !isSelected(rowIdx, colIdx)
+                  editingCell?.row === rowIdx &&
+                  editingCell?.col === colIdx &&
+                  !isSelected(rowIdx, colIdx)
                     ? getCellColor(visibleColumns[colIdx], row[visibleColumns[colIdx]])
                     : ''
-              } ${
-                editMode && (getConditionalCellColor ? (canEditCell ? canEditCell(col, row) : editableColumns?.includes(col)) : editableColumns?.includes(col))
-                  ? isSelectColumn(col)
-                    ? 'cursor-pointer'
-                    : 'cursor-text'
-                  : 'cursor-pointer'
-              } ${
-                col === '№' ? 'sticky left-0 z-30 bg-white shadow-lg' :
-                col === 'basket' ? 'sticky left-[43px] z-30 bg-white shadow-lg' :
-                col === 'nmId' ? 'sticky left-[89px] z-30 bg-white shadow-lg ' : ''
-              } ${
-                (getConditionalCellColor ? getConditionalCellColor(col, row) : getColumnBackgroundColor(col))
-                  ? ''
-                  : 'group-hover:bg-gray-50'
-              }`}
-            >
+                } ${
+                  editMode &&
+                  (getConditionalCellColor
+                    ? canEditCell
+                      ? canEditCell(col, row)
+                      : editableColumns?.includes(col)
+                    : editableColumns?.includes(col))
+                    ? isSelectColumn(col)
+                      ? 'cursor-pointer'
+                      : 'cursor-text'
+                    : 'cursor-pointer'
+                } ${
+                  col === '№'
+                    ? 'sticky left-0 z-30 bg-white shadow-lg'
+                    : col === 'basket'
+                      ? 'sticky left-[43px] z-30 bg-white shadow-lg'
+                      : col === 'nmId'
+                        ? 'sticky left-[89px] z-30 bg-white shadow-lg '
+                        : ''
+                } ${
+                  (
+                    getConditionalCellColor
+                      ? getConditionalCellColor(col, row)
+                      : getColumnBackgroundColor(col)
+                  )
+                    ? ''
+                    : 'group-hover:bg-gray-50'
+                }`}
+              >
                 {editMode && isDateField && isEditingDate ? (
                   <DatePicker
                     selected={row[col] ? new Date(row[col] as string) : null}
-                    onChange={date => {
+                    onChange={(date) => {
                       setDatePickerCell(null);
                       if (onCellDateChange && date) {
                         onCellDateChange(rowIdx, col, (date as Date).toISOString().slice(0, 10));
@@ -244,42 +258,40 @@ export function TableBody({
                     open
                     inline={false}
                   />
-                ) :
-                  isDateField && row[col] ? format(new Date(row[col] as string), 'dd.MM.yyyy') :
-                  editMode &&
+                ) : isDateField && row[col] ? (
+                  format(new Date(row[col] as string), 'dd.MM.yyyy')
+                ) : editMode &&
                   editingCell?.row === rowIdx &&
                   editingCell?.col === colIdx &&
                   !isSelectColumn(col) ? (
-                <div className="min-w-[40px] max-w-[80px] relative group">
-                  <span className="relative inline-block">
-                    {editValue || '-'}
-                    <span
-                      className="absolute -right-[2px] top-0 bottom-0 w-[2px] bg-blue-500"
-                      style={{ animation: 'blink 1s step-end infinite' }}
-                    />
-                  </span>
-                </div>
-              ) :
-              openSelect?.row === rowIdx &&
-              openSelect?.col === colIdx ? (
-                <div className="relative">
-                  <select
-                    value={selectValue}
-                    onChange={(e) => handleSelectChange(e.target.value)}
-                    onClick={(e) => e.stopPropagation()}
-                    onMouseDown={(e) => e.stopPropagation()}
-                    className="w-full p-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    autoFocus
-                  >
-                    <option value="">Выберите...</option>
-                    {getSelectOptions(col).map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                              ) : isPercentageTwoDecimalField(col) ? (
+                  <div className="min-w-[40px] max-w-[80px] relative group">
+                    <span className="relative inline-block">
+                      {editValue || '-'}
+                      <span
+                        className="absolute -right-[2px] top-0 bottom-0 w-[2px] bg-blue-500"
+                        style={{ animation: 'blink 1s step-end infinite' }}
+                      />
+                    </span>
+                  </div>
+                ) : openSelect?.row === rowIdx && openSelect?.col === colIdx ? (
+                  <div className="relative">
+                    <select
+                      value={selectValue}
+                      onChange={(e) => handleSelectChange(e.target.value)}
+                      onClick={(e) => e.stopPropagation()}
+                      onMouseDown={(e) => e.stopPropagation()}
+                      className="w-full p-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      autoFocus
+                    >
+                      <option value="">Выберите...</option>
+                      {getSelectOptions(col).map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ) : isPercentageTwoDecimalField(col) ? (
                   formatPercentageTwoDecimals(row[col], isDecimalPercentageField(col))
                 ) : isPercentageOneDecimalField(col) ? (
                   formatPercentageOneDecimal(row[col], isDecimalPercentageField(col))
@@ -297,20 +309,19 @@ export function TableBody({
                     maximumFractionDigits: 2,
                   })
                 ) : isIsoDate(row[col]) ? (
-                (row[col] as string).slice(0, 10)
-              ) : col === 'tags' && Array.isArray(row[col]) ? (
-                <TagsCell tags={row[col] as string[]} />
-              ) : col === 'basket' && typeof row[col] === 'string' && row[col] ? (
-                <ImageCell imageUrl={row[col] as string} />
-              ) : (
-                row[col] ?? '-'
-                  )
-                }
-            </td>
+                  (row[col] as string).slice(0, 10)
+                ) : col === 'tags' && Array.isArray(row[col]) ? (
+                  <TagsCell tags={row[col] as string[]} />
+                ) : col === 'basket' && typeof row[col] === 'string' && row[col] ? (
+                  <ImageCell imageUrl={row[col] as string} />
+                ) : (
+                  (row[col] ?? '-')
+                )}
+              </td>
             );
           })}
         </tr>
       ))}
     </tbody>
   );
-} 
+}

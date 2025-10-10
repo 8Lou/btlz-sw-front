@@ -3,11 +3,11 @@
 import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { getWorkspaceByID, logout } from '@/api/api';
 import { useParams, useRouter } from 'next/navigation';
-import { useToast } from 'ToastContext/ToastContext';
 import { ResponseMessage } from '@/shared/types/types';
 import { routes } from '@/routes/routes';
 import { useAuth } from '@/contexts/AuthContext';
 import { ToastType } from '@/contexts/ToastContext/types';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
 
 interface WbCabinet {
   sid: string;

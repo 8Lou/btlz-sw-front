@@ -1,12 +1,14 @@
 export const hiddenColumns = [
-    'workspaceId',
-    'updatedAt',
-    'id',
-    'sid',
-    'date',
-    'title',
-    'brand',
-    'subjectName'
+  'workspaceId',
+  'updatedAt',
+  'id',
+  'sid',
+  'date',
+  'title',
+  'brand',
+  'subjectName',
 ];
 
-export default function Config() { return null; }
+export default function Config() {
+  return null;
+}

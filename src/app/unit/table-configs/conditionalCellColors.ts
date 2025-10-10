@@ -1,7 +1,6 @@
-import { Row } from "@/components/table/types/types";
+import { Row } from '@/components/table/types/types';
 
 export const getConditionalCellColor = (column: string, row: Row, allData?: Row[]): string => {
-
   if (column === 'turnover') {
     const value = row[column];
     const numValue = typeof value === 'number' ? value : Number(value);
@@ -40,7 +39,6 @@ export const getConditionalCellColor = (column: string, row: Row, allData?: Row[
     }
 
     if (numValue >= 1.1) {
-
       if (numValue >= 1.1 && numValue < 2) {
         return 'bg-red-100';
       } else if (numValue >= 2 && numValue < 3) {
@@ -58,9 +56,13 @@ export const getConditionalCellColor = (column: string, row: Row, allData?: Row[
   if (column === 'buyoutPercent') {
     const buyoutPercent = row['buyoutPercent'];
     const buyoutPercentSpecial = row['buyoutPercentSpecial'];
-    
-    const buyoutPercentValue = typeof buyoutPercent === 'number' ? buyoutPercent : Number(buyoutPercent);
-    const buyoutPercentSpecialValue = typeof buyoutPercentSpecial === 'number' ? buyoutPercentSpecial : Number(buyoutPercentSpecial);
+
+    const buyoutPercentValue =
+      typeof buyoutPercent === 'number' ? buyoutPercent : Number(buyoutPercent);
+    const buyoutPercentSpecialValue =
+      typeof buyoutPercentSpecial === 'number'
+        ? buyoutPercentSpecial
+        : Number(buyoutPercentSpecial);
 
     if (isNaN(buyoutPercentValue) || isNaN(buyoutPercentSpecialValue)) {
       return '';
@@ -155,13 +157,13 @@ export const getConditionalCellColor = (column: string, row: Row, allData?: Row[
 
     if (numValue > 0 && allData && allData.length > 0) {
       const positiveValues = allData
-        .map(r => {
+        .map((r) => {
           const val = r[column];
           const num = typeof val === 'number' ? val : Number(val);
           return isNaN(num) || num <= 0 ? null : num;
         })
-        .filter(val => val !== null) as number[];
-      
+        .filter((val) => val !== null) as number[];
+
       if (positiveValues.length > 0) {
         const maxValue = Math.max(...positiveValues);
 
@@ -185,11 +187,11 @@ export const getConditionalCellColor = (column: string, row: Row, allData?: Row[
       return 'bg-green-100';
     }
   }
-  
+
   if (column === 'margWithAdv') {
     const value = row[column];
     const numValue = typeof value === 'number' ? value : Number(value);
-    
+
     if (isNaN(numValue)) {
       return '';
     }
@@ -200,13 +202,13 @@ export const getConditionalCellColor = (column: string, row: Row, allData?: Row[
 
     if (numValue > 0 && allData && allData.length > 0) {
       const positiveValues = allData
-        .map(r => {
+        .map((r) => {
           const val = r[column];
           const num = typeof val === 'number' ? val : Number(val);
           return isNaN(num) || num <= 0 ? null : num;
         })
-        .filter(val => val !== null) as number[];
-      
+        .filter((val) => val !== null) as number[];
+
       if (positiveValues.length > 0) {
         const maxValue = Math.max(...positiveValues);
 
@@ -245,13 +247,13 @@ export const getConditionalCellColor = (column: string, row: Row, allData?: Row[
 
     if (numValue > 0 && allData && allData.length > 0) {
       const positiveValues = allData
-        .map(r => {
+        .map((r) => {
           const val = r[column];
           const num = typeof val === 'number' ? val : Number(val);
           return isNaN(num) || num <= 0 ? null : num;
         })
-        .filter(val => val !== null) as number[];
-      
+        .filter((val) => val !== null) as number[];
+
       if (positiveValues.length > 0) {
         const maxValue = Math.max(...positiveValues);
 
@@ -290,15 +292,14 @@ export const getConditionalCellColor = (column: string, row: Row, allData?: Row[
 
     if (numValue > 0 && allData && allData.length > 0) {
       const positiveValues = allData
-        .map(r => {
+        .map((r) => {
           const val = r[column];
           const num = typeof val === 'number' ? val : Number(val);
           return isNaN(num) || num <= 0 ? null : num;
         })
-        .filter(val => val !== null) as number[];
-      
-      if (positiveValues.length > 0) {
+        .filter((val) => val !== null) as number[];
 
+      if (positiveValues.length > 0) {
         const maxValue = Math.max(...positiveValues);
 
         const percentile = numValue / maxValue;

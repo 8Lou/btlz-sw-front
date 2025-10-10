@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode } from 'react';
 
 interface LayoutWithSidebarProps {
   children: ReactNode;
@@ -6,4 +6,4 @@ interface LayoutWithSidebarProps {
 
 export default function LayoutTablePage({ children }: LayoutWithSidebarProps) {
   return children;
-} 
+}

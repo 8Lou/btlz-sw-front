@@ -1,326 +1,327 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function login<T>(email: string, password: string): Promise<T> {
-    return fetch(`${API_URL}/auth/login`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email, password }),
-    })
-        .then(async (res) => {
-            if (!res.ok) {
-                const error = await res.json();
-                throw new Error(error.message || 'Ошибка авторизации');
-            }
-            return res.json();
-        });
+  return fetch(`${API_URL}/auth/login`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ email, password }),
+  }).then(async (res) => {
+    if (!res.ok) {
+      const error = await res.json();
+      throw new Error(error.message || 'Ошибка авторизации');
+    }
+    return res.json();
+  });
 }
 
 export async function register<T>(email: string, name: string, password: string): Promise<T> {
-    const res = await fetch(`${API_URL}/auth/register`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email, name, password }),
-    });
+  const res = await fetch(`${API_URL}/auth/register`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ email, name, password }),
+  });
 
-    const json = await res.json();
+  const json = await res.json();
 
-    if (!res.ok) {
-        const message =
-            Array.isArray(json.message)
-                ? json.message.join(', ')
-                : json.message || `Ошибка ${res.status}`;
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
 
-        throw new Error(message);
-    }
+    throw new Error(message);
+  }
 
-    return json;
+  return json;
 }
 
 export async function logout<T>(): Promise<T> {
-    const res = await fetch(`${API_URL}/auth/logout`, {
-        method: 'POST',
-        headers: {
-            Authorization: `Bearer ${localStorage.getItem('token')}`
-        }
-    });
+  const res = await fetch(`${API_URL}/auth/logout`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+  });
 
-    if (!res.ok) {
-        throw new Error(`Error ${res.status}: ${res.statusText}`);
-    }
+  if (!res.ok) {
+    throw new Error(`Error ${res.status}: ${res.statusText}`);
+  }
 
-    return res.json();
+  return res.json();
 }
 
-export async function createWorkspace<T>(data: { name: string; description?: string; image?: File }): Promise<T> {
-    const formData = new FormData();
-    formData.append('name', data.name);
-    if (data.description) {
-        formData.append('description', data.description);
-    }
-    if (data.image) {
-        formData.append('image', data.image);
-    }
+export async function createWorkspace<T>(data: {
+  name: string;
+  description?: string;
+  image?: File;
+}): Promise<T> {
+  const formData = new FormData();
+  formData.append('name', data.name);
+  if (data.description) {
+    formData.append('description', data.description);
+  }
+  if (data.image) {
+    formData.append('image', data.image);
+  }
 
-    const res = await fetch(`${API_URL}/workspaces`, {
-        method: 'POST',
-        headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: formData,
-    });
+  const res = await fetch(`${API_URL}/workspaces`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+    body: formData,
+  });
 
-    const json = await res.json();
+  const json = await res.json();
 
-    if (!res.ok) {
-        const message =
-            Array.isArray(json.message)
-                ? json.message.join(', ')
-                : json.message || `Ошибка ${res.status}`;
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
 
-        throw new Error(message);
-    }
+    throw new Error(message);
+  }
 
-    return json;
+  return json;
 }
 
 export async function getWorkspaces<T>(): Promise<T> {
-    const res = await fetch(`${API_URL}/workspaces`, {
-        method: 'GET',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-    });
+  const res = await fetch(`${API_URL}/workspaces`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+  });
 
-    const json = await res.json();
+  const json = await res.json();
 
-    if (!res.ok) {
-        const message =
-            Array.isArray(json.message)
-                ? json.message.join(', ')
-                : json.message || `Ошибка ${res.status}`;
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
 
-        throw new Error(message);
-    }
+    throw new Error(message);
+  }
 
-    return json;
+  return json;
 }
 
 export async function getWorkspaceByID<T>(id: string | Array<string>): Promise<T> {
-    const res = await fetch(`${API_URL}/workspaces/${id}`, {
-        method: 'GET',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-    });
+  const res = await fetch(`${API_URL}/workspaces/${id}`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+  });
 
-    const json = await res.json();
+  const json = await res.json();
 
-    if (!res.ok) {
-        const message =
-            Array.isArray(json.message)
-                ? json.message.join(', ')
-                : json.message || `Ошибка ${res.status}`;
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
 
-        throw new Error(message);
-    }
+    throw new Error(message);
+  }
 
-    return json;
+  return json;
 }
 
-export async function updateWorkspace<T>(id: string | number | undefined, data: {
+export async function updateWorkspace<T>(
+  id: string | number | undefined,
+  data: {
     name: string;
     description: string;
-    image?: File
-}): Promise<T> {
-    const formData = new FormData();
-    formData.append('name', data.name);
-    formData.append('description', data.description);
-    if (data.image) {
-        formData.append('image', data.image);
-    }
+    image?: File;
+  },
+): Promise<T> {
+  const formData = new FormData();
+  formData.append('name', data.name);
+  formData.append('description', data.description);
+  if (data.image) {
+    formData.append('image', data.image);
+  }
 
-    const res = await fetch(`${API_URL}/workspaces/${id}`, {
-        method: 'PATCH',
-        headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: formData,
-    });
+  const res = await fetch(`${API_URL}/workspaces/${id}`, {
+    method: 'PATCH',
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+    body: formData,
+  });
 
-    const json = await res.json();
+  const json = await res.json();
 
-    if (!res.ok) {
-        const message =
-            Array.isArray(json.message)
-                ? json.message.join(', ')
-                : json.message || `Ошибка ${res.status}`;
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
 
-        throw new Error(message);
-    }
+    throw new Error(message);
+  }
 
-    return json;
+  return json;
 }
 
 export async function deleteWorkspace<T>(id: string): Promise<T> {
-    const res = await fetch(`${API_URL}/workspaces/${id}`, {
-        method: 'DELETE',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-    });
+  const res = await fetch(`${API_URL}/workspaces/${id}`, {
+    method: 'DELETE',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+  });
 
-    const json = await res.json();
+  const json = await res.json();
 
-    if (!res.ok) {
-        const message =
-            Array.isArray(json.message)
-                ? json.message.join(', ')
-                : json.message || `Ошибка ${res.status}`;
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
 
-        throw new Error(message);
-    }
+    throw new Error(message);
+  }
 
-    return json;
+  return json;
 }
 
 export async function updateWorkspaceImage<T>(id: string, image: File): Promise<T> {
-    const formData = new FormData();
-    formData.append('image', image);
+  const formData = new FormData();
+  formData.append('image', image);
 
-    const res = await fetch(`${API_URL}/workspaces/${id}`, {
-        method: 'PATCH',
-        headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: formData,
-    });
+  const res = await fetch(`${API_URL}/workspaces/${id}`, {
+    method: 'PATCH',
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+    body: formData,
+  });
 
-    const json = await res.json();
+  const json = await res.json();
 
-    if (!res.ok) {
-        const message =
-            Array.isArray(json.message)
-                ? json.message.join(', ')
-                : json.message || `Ошибка ${res.status}`;
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
 
-        throw new Error(message);
-    }
+    throw new Error(message);
+  }
 
-    return json;
+  return json;
 }
 
-export async function uploadWorkspaceImage<T>(id: string | number | undefined, image: File): Promise<T> {
-    const formData = new FormData();
-    formData.append('image', image);
+export async function uploadWorkspaceImage<T>(
+  id: string | number | undefined,
+  image: File,
+): Promise<T> {
+  const formData = new FormData();
+  formData.append('image', image);
 
-    const res = await fetch(`${API_URL}/workspaces/${id}/image`, {
-        method: 'POST',
-        headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: formData,
-    });
+  const res = await fetch(`${API_URL}/workspaces/${id}/image`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+    body: formData,
+  });
 
-    const json = await res.json();
+  const json = await res.json();
 
-    if (!res.ok) {
-        const message =
-            Array.isArray(json.message)
-                ? json.message.join(', ')
-                : json.message || `Ошибка ${res.status}`;
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
 
-        throw new Error(message);
-    }
+    throw new Error(message);
+  }
 
-    return json;
+  return json;
 }
 
 export const verifyEmail = async <T>(token: string): Promise<T> => {
-    const response = await fetch(`${API_URL}/auth/verify-email`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ token }),
-    });
+  const response = await fetch(`${API_URL}/auth/verify-email`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ token }),
+  });
 
-    if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || 'Ошибка при подтверждении email');
-    }
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.message || 'Ошибка при подтверждении email');
+  }
 
-    return response.json();
+  return response.json();
 };
 
 export const requestPasswordReset = async <T>(email: string): Promise<T> => {
-    const response = await fetch(`${API_URL}/auth/request-password-reset`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email }),
-    });
+  const response = await fetch(`${API_URL}/auth/request-password-reset`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ email }),
+  });
 
-    if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || 'Ошибка при запросе восстановления пароля');
-    }
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.message || 'Ошибка при запросе восстановления пароля');
+  }
 
-    return response.json();
+  return response.json();
 };
 
 export const resetPassword = async <T>(token: string, password: string): Promise<T> => {
-    const response = await fetch(`${API_URL}/auth/reset-password`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ token, password }),
-    });
+  const response = await fetch(`${API_URL}/auth/reset-password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ token, password }),
+  });
 
-    if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || 'Ошибка при сбросе пароля');
-    }
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.message || 'Ошибка при сбросе пароля');
+  }
 
-    return response.json();
+  return response.json();
 };
 
 export async function addWbCabinetToken(token: string, workspaceId: string | Array<string>) {
-    const res = await fetch(`${API_URL}/wb-cabinet/add-token`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: JSON.stringify({ token, workspaceId })
-    });
-    if (!res.ok) {
-        const json = await res.json();
-        throw new Error(json.message || 'Ошибка при добавлении токена');
-    }
-    return res.json();
+  const res = await fetch(`${API_URL}/wb-cabinet/add-token`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+    body: JSON.stringify({ token, workspaceId }),
+  });
+  if (!res.ok) {
+    const json = await res.json();
+    throw new Error(json.message || 'Ошибка при добавлении токена');
+  }
+  return res.json();
 }
 
 export async function deleteWbCabinetToken(sid: string) {
-    const res = await fetch(`${API_URL}/wb-cabinet/${sid}/token`, {
-        method: 'DELETE',
-        headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-    });
-    if (!res.ok) {
-        const json = await res.json();
-        throw new Error(json.message || 'Ошибка при удалении токена');
-    }
-    return res.json();
+  const res = await fetch(`${API_URL}/wb-cabinet/${sid}/token`, {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+  });
+  if (!res.ok) {
+    const json = await res.json();
+    throw new Error(json.message || 'Ошибка при удалении токена');
+  }
+  return res.json();
 }
 
 export async function importUnitData(
@@ -328,7 +329,7 @@ export async function importUnitData(
   sid: string,
   date: string,
   headers: string[],
-  rows: Record<string, string | number | null>[]
+  rows: Record<string, string | number | null>[],
 ) {
   const res = await fetch(
     `${API_URL}/wb-unit-input/bulk?workspaceId=${workspaceId}&sid=${sid}&date=${date}`,
@@ -336,7 +337,7 @@ export async function importUnitData(
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ headers, rows }),
-    }
+    },
   );
   const json = await res.json();
   if (!res.ok) {
@@ -346,252 +347,243 @@ export async function importUnitData(
 }
 
 export async function getUnitData<T>(
-    workspaceId: number, 
-    page?: number, 
-    nmIdCount?: number,
-    filters?: {
-        nmId?: number;
-        brand?: string;
-        subjectName?: string;
-        vendorCode?: string;
-        tags?: string;
-        sebesRub?: boolean;
-        fulfillment?: boolean;
-        itemsWithoutData?: boolean;
-    }
+  workspaceId: number,
+  page?: number,
+  nmIdCount?: number,
+  filters?: {
+    nmId?: number;
+    brand?: string;
+    subjectName?: string;
+    vendorCode?: string;
+    tags?: string;
+    sebesRub?: boolean;
+    fulfillment?: boolean;
+    itemsWithoutData?: boolean;
+  },
 ): Promise<T> {
-    let url = `${API_URL}/wb-unit?workspaceId=${workspaceId}`;
+  let url = `${API_URL}/wb-unit?workspaceId=${workspaceId}`;
 
-    if (page && page > 0) {
-        url += `&page=${page}`;
-    }
-    
-    if (nmIdCount && nmIdCount > 0) {
-        url += `&nmIdCount=${nmIdCount}`;
-    }
+  if (page && page > 0) {
+    url += `&page=${page}`;
+  }
 
-    if (filters) {
-        if (filters.nmId !== undefined) {
-            url += `&nmId=${filters.nmId}`;
-        }
-        if (filters.brand) {
-            url += `&brand=${encodeURIComponent(filters.brand)}`;
-        }
-        if (filters.subjectName) {
-            url += `&subjectName=${encodeURIComponent(filters.subjectName)}`;
-        }
-        if (filters.vendorCode) {
-            url += `&vendorCode=${encodeURIComponent(filters.vendorCode)}`;
-        }
-        if (filters.tags) {
-            url += `&tags=${encodeURIComponent(filters.tags)}`;
-        }
-        if (filters.sebesRub !== undefined) {
-            url += `&sebesRub=${filters.sebesRub}`;
-        }
-        if (filters.fulfillment !== undefined) {
-            url += `&fulfillment=${filters.fulfillment}`;
-        }
-        if (filters.itemsWithoutData !== undefined) {
-            url += `&itemsWithoutData=${filters.itemsWithoutData}`;
-        }
+  if (nmIdCount && nmIdCount > 0) {
+    url += `&nmIdCount=${nmIdCount}`;
+  }
+
+  if (filters) {
+    if (filters.nmId !== undefined) {
+      url += `&nmId=${filters.nmId}`;
     }
-    
-    const res = await fetch(url, {
-        method: 'GET',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-    });
-    const json = await res.json();
-    if (!res.ok) {
-        const message =
-            Array.isArray(json.message)
-                ? json.message.join(', ')
-                : json.message || `Ошибка ${res.status}`;
-        throw new Error(message);
+    if (filters.brand) {
+      url += `&brand=${encodeURIComponent(filters.brand)}`;
     }
-    return json;
+    if (filters.subjectName) {
+      url += `&subjectName=${encodeURIComponent(filters.subjectName)}`;
+    }
+    if (filters.vendorCode) {
+      url += `&vendorCode=${encodeURIComponent(filters.vendorCode)}`;
+    }
+    if (filters.tags) {
+      url += `&tags=${encodeURIComponent(filters.tags)}`;
+    }
+    if (filters.sebesRub !== undefined) {
+      url += `&sebesRub=${filters.sebesRub}`;
+    }
+    if (filters.fulfillment !== undefined) {
+      url += `&fulfillment=${filters.fulfillment}`;
+    }
+    if (filters.itemsWithoutData !== undefined) {
+      url += `&itemsWithoutData=${filters.itemsWithoutData}`;
+    }
+  }
+
+  const res = await fetch(url, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+  });
+  const json = await res.json();
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
+    throw new Error(message);
+  }
+  return json;
 }
 
 export async function getExternalCostsData<T>(workspaceId: number): Promise<T> {
-    const res = await fetch(`${API_URL}/wb-external-costs?workspaceId=${workspaceId}`, {
-        method: 'GET',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-    });
-    const json = await res.json();
-    if (!res.ok) {
-        const message =
-            Array.isArray(json.message)
-                ? json.message.join(', ')
-                : json.message || `Ошибка ${res.status}`;
-        throw new Error(message);
-    }
-    return json;
+  const res = await fetch(`${API_URL}/wb-external-costs?workspaceId=${workspaceId}`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+  });
+  const json = await res.json();
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
+    throw new Error(message);
+  }
+  return json;
 }
 
 export async function getPromotionData<T>(workspaceId: number): Promise<T> {
-    const res = await fetch(`${API_URL}/wb-promotion?workspaceId=${workspaceId}`, {
-        method: 'GET',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-    });
+  const res = await fetch(`${API_URL}/wb-promotion?workspaceId=${workspaceId}`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+  });
 
-    const json = await res.json();
+  const json = await res.json();
 
-    if (!res.ok) {
-        const message =
-            Array.isArray(json.message)
-                ? json.message.join(', ')
-                : json.message || `Ошибка ${res.status}`;
-        console.error('getPromotionData error:', message);
-        throw new Error(message);
-    }
-    return json;
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
+    console.error('getPromotionData error:', message);
+    throw new Error(message);
+  }
+  return json;
 }
 
 export async function createPromotionBySrid<T>(
-    workspaceId: number, 
-    srid: string, 
-    sid: string,
-    data?: {
-        promosCosts?: number;
-        comment?: string;
-        contractor?: string;
-        review?: boolean;
-        cashback?: boolean;
-    }
+  workspaceId: number,
+  srid: string,
+  sid: string,
+  data?: {
+    promosCosts?: number;
+    comment?: string;
+    contractor?: string;
+    review?: boolean;
+    cashback?: boolean;
+  },
 ): Promise<T> {
-    interface RequestBody {
-        srid: string;
-        sid: string;
-        promosCosts?: number;
-        comment?: string;
-        contractor?: string;
-        review?: boolean;
-        cashback?: boolean;
-    }
+  interface RequestBody {
+    srid: string;
+    sid: string;
+    promosCosts?: number;
+    comment?: string;
+    contractor?: string;
+    review?: boolean;
+    cashback?: boolean;
+  }
 
-    const body: RequestBody = { srid, sid };
-    
-    if (data) {
-        if (data.promosCosts !== undefined) body.promosCosts = data.promosCosts;
-        if (data.comment !== undefined) body.comment = data.comment;
-        if (data.contractor !== undefined) body.contractor = data.contractor;
-        if (data.review !== undefined) body.review = data.review;
-        if (data.cashback !== undefined) body.cashback = data.cashback;
-    }
+  const body: RequestBody = { srid, sid };
 
-    const res = await fetch(`${API_URL}/wb-promotion/create-by-srid?workspaceId=${workspaceId}`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: JSON.stringify(body),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-        const message =
-            Array.isArray(json.message)
-                ? json.message.join(', ')
-                : json.message || `Ошибка ${res.status}`;
-        throw new Error(message);
-    }
-    return json;
+  if (data) {
+    if (data.promosCosts !== undefined) body.promosCosts = data.promosCosts;
+    if (data.comment !== undefined) body.comment = data.comment;
+    if (data.contractor !== undefined) body.contractor = data.contractor;
+    if (data.review !== undefined) body.review = data.review;
+    if (data.cashback !== undefined) body.cashback = data.cashback;
+  }
+
+  const res = await fetch(`${API_URL}/wb-promotion/create-by-srid?workspaceId=${workspaceId}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+    body: JSON.stringify(body),
+  });
+  const json = await res.json();
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
+    throw new Error(message);
+  }
+  return json;
 }
 
 export async function createPromotionByDateNmId<T>(
-    data: Array<{
-        workspaceId: string;
-        sid: string;
-        date: string;
-        nmId: string;
-        count: number;
-        priceWithSpp: number;
-        promosCosts: number;
-        comment?: string;
-        contractor?: string;
-        review?: boolean;
-        cashback?: boolean;
-    }>
+  data: Array<{
+    workspaceId: string;
+    sid: string;
+    date: string;
+    nmId: string;
+    count: number;
+    priceWithSpp: number;
+    promosCosts: number;
+    comment?: string;
+    contractor?: string;
+    review?: boolean;
+    cashback?: boolean;
+  }>,
 ): Promise<T> {
-    const res = await fetch(`${API_URL}/wb-promotion/create-by-date-nm-id`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: JSON.stringify(data),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-        const message =
-            Array.isArray(json.message)
-                ? json.message.join(', ')
-                : json.message || `Ошибка ${res.status}`;
-        throw new Error(message);
-    }
-    return json;
+  const res = await fetch(`${API_URL}/wb-promotion/create-by-date-nm-id`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+    body: JSON.stringify(data),
+  });
+  const json = await res.json();
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
+    throw new Error(message);
+  }
+  return json;
 }
 
 export async function deletePromotions<T>(ids: string[]): Promise<T> {
-    const res = await fetch(`${API_URL}/wb-promotion`, {
-        method: 'DELETE',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: JSON.stringify({ ids }),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-        const message =
-            Array.isArray(json.message)
-                ? json.message.join(', ')
-                : json.message || `Ошибка ${res.status}`;
-        throw new Error(message);
-    }
-    return json;
+  const res = await fetch(`${API_URL}/wb-promotion`, {
+    method: 'DELETE',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+    body: JSON.stringify({ ids }),
+  });
+  const json = await res.json();
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
+    throw new Error(message);
+  }
+  return json;
 }
 
 export async function updatePromotions<T>(
-    data: Array<{
-        id: string;
-        [key: string]: string | number | boolean | null;
-    }>
+  data: Array<{
+    id: string;
+    [key: string]: string | number | boolean | null;
+  }>,
 ): Promise<T> {
+  const requestBody = JSON.stringify(data);
 
-    const requestBody = JSON.stringify(data);
+  const res = await fetch(`${API_URL}/wb-promotion`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+    body: requestBody,
+  });
 
-    const res = await fetch(`${API_URL}/wb-promotion`, {
-        method: 'PATCH',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: requestBody,
-    });
+  const json = await res.json();
 
-    const json = await res.json();
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
+    console.error('updatePromotions error:', message);
+    throw new Error(message);
+  }
 
-    if (!res.ok) {
-        const message =
-            Array.isArray(json.message)
-                ? json.message.join(', ')
-                : json.message || `Ошибка ${res.status}`;
-        console.error('updatePromotions error:', message);
-        throw new Error(message);
-    }
-    
-    
-    return json;
+  return json;
 }
 
 export async function importExternalCostsData(
@@ -599,20 +591,23 @@ export async function importExternalCostsData(
   sid: string,
   date: string,
   headers: string[],
-  rows: Record<string, string | number | null>[]
+  rows: Record<string, string | number | null>[],
 ): Promise<{ message: string }> {
-  const res = await fetch(`${API_URL}/wb-external-costs/bulk?workspaceId=${workspaceId}&sid=${sid}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${localStorage.getItem('token')}`
+  const res = await fetch(
+    `${API_URL}/wb-external-costs/bulk?workspaceId=${workspaceId}&sid=${sid}`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${localStorage.getItem('token')}`,
+      },
+      body: JSON.stringify({
+        date,
+        headers,
+        rows,
+      }),
     },
-    body: JSON.stringify({
-      date,
-      headers,
-      rows
-    })
-  });
+  );
 
   const json = await res.json();
 
@@ -630,7 +625,7 @@ export async function deleteExternalCost({
   dateIntegration,
   source,
   costs,
-  comment
+  comment,
 }: {
   workspaceId: number;
   sid: string;
@@ -640,20 +635,23 @@ export async function deleteExternalCost({
   costs: number;
   comment: string;
 }): Promise<{ message: string }> {
-  const res = await fetch(`${API_URL}/wb-external-costs/single?workspaceId=${workspaceId}&sid=${sid}`, {
-    method: 'DELETE',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${localStorage.getItem('token')}`
+  const res = await fetch(
+    `${API_URL}/wb-external-costs/single?workspaceId=${workspaceId}&sid=${sid}`,
+    {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${localStorage.getItem('token')}`,
+      },
+      body: JSON.stringify({
+        source,
+        nmId,
+        dateIntegration,
+        costs,
+        comment,
+      }),
     },
-    body: JSON.stringify({
-      source,
-      nmId,
-      dateIntegration,
-      costs,
-      comment
-    })
-  });
+  );
   const json = await res.json();
   if (!res.ok) {
     throw new Error(json.message || 'Ошибка удаления внешней затраты');
@@ -669,7 +667,7 @@ export async function addExternalCost({
   dateIntegration,
   dateEnd,
   costs,
-  comment
+  comment,
 }: {
   workspaceId: number;
   sid: string;
@@ -680,21 +678,24 @@ export async function addExternalCost({
   costs: number;
   comment: string;
 }): Promise<{ message: string }> {
-  const res = await fetch(`${API_URL}/wb-external-costs/single?workspaceId=${workspaceId}&sid=${sid}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${localStorage.getItem('token')}`
+  const res = await fetch(
+    `${API_URL}/wb-external-costs/single?workspaceId=${workspaceId}&sid=${sid}`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${localStorage.getItem('token')}`,
+      },
+      body: JSON.stringify({
+        nmId,
+        source,
+        dateIntegration,
+        dateEnd,
+        costs,
+        comment,
+      }),
     },
-    body: JSON.stringify({
-      nmId,
-      source,
-      dateIntegration,
-      dateEnd,
-      costs,
-      comment
-    })
-  });
+  );
   const json = await res.json();
   if (!res.ok) {
     throw new Error(json.message || 'Ошибка добавления внешней затраты');
@@ -703,30 +704,30 @@ export async function addExternalCost({
 }
 
 export type DeleteUnitSingle = {
-    workspaceId: number;
-    sid: string;
-    date: string;
-    nmId: string;
+  workspaceId: number;
+  sid: string;
+  date: string;
+  nmId: string;
 };
 
 export type DeleteUnitMany = {
-    items: DeleteUnitSingle[];
+  items: DeleteUnitSingle[];
 };
 
 export async function deleteUnitData<T>(body: DeleteUnitSingle | DeleteUnitMany): Promise<T> {
-    const res = await fetch(`${API_URL}/wb-unit-input/single`, {
-        method: 'DELETE',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: JSON.stringify(body),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-        throw new Error(json.message || 'Ошибка удаления');
-    }
-    return json;
+  const res = await fetch(`${API_URL}/wb-unit-input/single`, {
+    method: 'DELETE',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+    body: JSON.stringify(body),
+  });
+  const json = await res.json();
+  if (!res.ok) {
+    throw new Error(json.message || 'Ошибка удаления');
+  }
+  return json;
 }
 
 export type UnitInputPayload = {
@@ -742,13 +743,16 @@ export async function addUnitData(
   workspaceId: number,
   sid: string,
   date: string,
-  data: UnitInputPayload
+  data: UnitInputPayload,
 ): Promise<{ message: string }> {
-  const res = await fetch(`${API_URL}/wb-unit-input/single?workspaceId=${workspaceId}&sid=${sid}&date=${date}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  });
+  const res = await fetch(
+    `${API_URL}/wb-unit-input/single?workspaceId=${workspaceId}&sid=${sid}&date=${date}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    },
+  );
   const json = await res.json();
   if (!res.ok) {
     throw new Error(json.message || 'Ошибка добавления товара');
@@ -789,71 +793,69 @@ export async function patchUnitInput(payload: PatchUnitInputPayload): Promise<{ 
  * @returns Promise с данными и метаданными пагинации
  */
 export async function getWbChecklistRange<T>({
-    nmId,
-    startDate,
-    endDate,
-    workspaceId,
-    page = 1,
-    limit = 10
+  nmId,
+  startDate,
+  endDate,
+  workspaceId,
+  page = 1,
+  limit = 10,
 }: {
-    nmId: string | number;
-    startDate?: string;
-    endDate?: string;
-    workspaceId: number;
-    page?: number;
-    limit?: number;
+  nmId: string | number;
+  startDate?: string;
+  endDate?: string;
+  workspaceId: number;
+  page?: number;
+  limit?: number;
 }): Promise<T> {
-    const params = new URLSearchParams({
-        nmId: String(nmId),
-        workspaceId: String(workspaceId),
-        page: String(page),
-        limit: String(limit)
-    });
-    
-    if (startDate) params.append('startDate', startDate);
-    if (endDate) params.append('endDate', endDate);
-    
-    const url = `${API_URL}/wb-checklist/range?${params.toString()}`;
-    
-    const res = await fetch(url, {
-        method: 'GET',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-    });
+  const params = new URLSearchParams({
+    nmId: String(nmId),
+    workspaceId: String(workspaceId),
+    page: String(page),
+    limit: String(limit),
+  });
 
-    const json = await res.json();
+  if (startDate) params.append('startDate', startDate);
+  if (endDate) params.append('endDate', endDate);
 
-    if (!res.ok) {
-        const message =
-            Array.isArray(json.message)
-                ? json.message.join(', ')
-                : json.message || `Ошибка ${res.status}`;
-        throw new Error(message);
-    }
+  const url = `${API_URL}/wb-checklist/range?${params.toString()}`;
 
-    return json;
+  const res = await fetch(url, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+  });
+
+  const json = await res.json();
+
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
+    throw new Error(message);
+  }
+
+  return json;
 }
 
 export async function getWbCard<T>(id: string): Promise<T> {
-    const res = await fetch(`${API_URL}/wb-cards/${id}`, {
-        method: 'GET',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-    });
+  const res = await fetch(`${API_URL}/wb-cards/${id}`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+  });
 
-    const json = await res.json();
+  const json = await res.json();
 
-    if (!res.ok) {
-        const message =
-            Array.isArray(json.message)
-                ? json.message.join(', ')
-                : json.message || `Ошибка ${res.status}`;
-        throw new Error(message);
-    }
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
+    throw new Error(message);
+  }
 
-    return json;
+  return json;
 }

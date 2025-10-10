@@ -5,113 +5,101 @@ import Image from 'next/image';
 import { MoreVertical, CircleArrowRight } from 'lucide-react';
 import Modal from '@/shared/ui/modal/Modal';
 import Button from '@/shared/ui/button/Button';
-import Link from "next/link";
-import {routes} from "@/routes/routes";
+import Link from 'next/link';
+import { routes } from '@/routes/routes';
 import SpaceCardMenu from './SpaceCardMenu';
 import SpaceImagePlaceholder from './SpaceImagePlaceholder';
-import {getInitials} from "@/utils/getInitials";
+import { getInitials } from '@/utils/getInitials';
 
 interface SpaceCardViewProps {
-    id: string;
-    name: string;
-    photoUrl: string;
-    onDelete: (id: string) => void;
+  id: string;
+  name: string;
+  photoUrl: string;
+  onDelete: (id: string) => void;
 }
 
 const SpaceCardView = ({ id, name, photoUrl, onDelete }: SpaceCardViewProps) => {
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
-    const handleDeleteClick = () => {
-        setIsMenuOpen(false);
-        setIsDeleteModalOpen(true);
-    };
+  const handleDeleteClick = () => {
+    setIsMenuOpen(false);
+    setIsDeleteModalOpen(true);
+  };
 
-    const handleConfirmDelete = () => {
-        onDelete(id);
-        setIsDeleteModalOpen(false);
-    };
+  const handleConfirmDelete = () => {
+    onDelete(id);
+    setIsDeleteModalOpen(false);
+  };
 
-    const renderImage = () => {
-        if (photoUrl && photoUrl !== '/default-space.jpg') {
-            return (
-                <Image
-                    src={photoUrl}
-                    alt={name}
-                    fill
-                    className="object-cover"
-                />
-            );
-        }
+  const renderImage = () => {
+    if (photoUrl && photoUrl !== '/default-space.jpg') {
+      return <Image src={photoUrl} alt={name} fill className="object-cover" />;
+    }
 
-        return <SpaceImagePlaceholder />;
-    };
+    return <SpaceImagePlaceholder />;
+  };
 
-    return (
-        <>
-            <div className="relative bg-white rounded-xl shadow-md overflow-hidden border-2 border-blue-500">
-                <div className="relative h-48 w-full">
-                    <Link href={routes.SPACE_SETTINGS(id)}>
-                        {renderImage()}
-                    </Link>
-                    <div className="absolute top-2 right-2">
-                        <div
-                            onClick={() => setIsMenuOpen(!isMenuOpen)}
-                            className="cursor-pointer p-1 bg-white/80 rounded-full hover:bg-white transition-colors"
-                        >
-                            <MoreVertical size={20} />
-                        </div>
-                        <SpaceCardMenu
-                            id={id}
-                            isOpen={isMenuOpen}
-                            onClose={() => setIsMenuOpen(false)}
-                            onDelete={handleDeleteClick}
-                        />
-                    </div>
-                </div>
-                <div className="p-4 flex justify-between">
-                    <div className="flex items-center gap-3 mb-3">
-                        <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
-                            {getInitials(name)}
-                        </div>
-                        <h3 className="text-lg font-semibold text-gray-800">{name}</h3>
-                    </div>
-                    <div>
-                        <Link href={routes.SPACE_SETTINGS(id)}>
-                            <CircleArrowRight color="oklch(62.3% .214 259.815)" size={40} />
-                        </Link>
-                    </div>
-                </div>
-            </div>
-
-            <Modal
-                isOpen={isDeleteModalOpen}
-                onClose={() => setIsDeleteModalOpen(false)}
-                title="Подтверждение удаления"
+  return (
+    <>
+      <div className="relative bg-white rounded-xl shadow-md overflow-hidden border-2 border-blue-500">
+        <div className="relative h-48 w-full">
+          <Link href={routes.SPACE_SETTINGS(id)}>{renderImage()}</Link>
+          <div className="absolute top-2 right-2">
+            <div
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="cursor-pointer p-1 bg-white/80 rounded-full hover:bg-white transition-colors"
             >
-                <div className="p-4">
-                    <p className="text-gray-600 mb-6">
-                        Вы уверены, что хотите удалить пространство {name}? Это действие нельзя будет отменить.
-                    </p>
-                    <div className="flex justify-end gap-4">
-                        <Button
-                            variant="outline"
-                            onClick={() => setIsDeleteModalOpen(false)}
-                        >
-                            Отмена
-                        </Button>
-                        <Button
-                            variant="primary"
-                            onClick={handleConfirmDelete}
-                            className="bg-red-600 hover:bg-red-700"
-                        >
-                            Удалить
-                        </Button>
-                    </div>
-                </div>
-            </Modal>
-        </>
-    );
+              <MoreVertical size={20} />
+            </div>
+            <SpaceCardMenu
+              id={id}
+              isOpen={isMenuOpen}
+              onClose={() => setIsMenuOpen(false)}
+              onDelete={handleDeleteClick}
+            />
+          </div>
+        </div>
+        <div className="p-4 flex justify-between">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
+              {getInitials(name)}
+            </div>
+            <h3 className="text-lg font-semibold text-gray-800">{name}</h3>
+          </div>
+          <div>
+            <Link href={routes.SPACE_SETTINGS(id)}>
+              <CircleArrowRight color="oklch(62.3% .214 259.815)" size={40} />
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <Modal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        title="Подтверждение удаления"
+      >
+        <div className="p-4">
+          <p className="text-gray-600 mb-6">
+            Вы уверены, что хотите удалить пространство {name}? Это действие нельзя будет отменить.
+          </p>
+          <div className="flex justify-end gap-4">
+            <Button variant="outline" onClick={() => setIsDeleteModalOpen(false)}>
+              Отмена
+            </Button>
+            <Button
+              variant="primary"
+              onClick={handleConfirmDelete}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              Удалить
+            </Button>
+          </div>
+        </div>
+      </Modal>
+    </>
+  );
 };
 
-export default SpaceCardView; 
+export default SpaceCardView;
