@@ -3,9 +3,10 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { verifyEmail } from '@/api/api';
-import { useToast } from '../../contexts/ToastContext/ToastContext';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { routes } from '@/routes/routes';
 import Logo10X from '../../../public/images/icons/Logo10X';
+import {ToastType} from "@/contexts/ToastContext/types";
 
 function VerifyEmailContent() {
   const router = useRouter();

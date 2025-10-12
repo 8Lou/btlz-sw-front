@@ -3,7 +3,7 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { resetPassword } from '@/api/api';
-import { useToast } from '../../contexts/ToastContext/ToastContext';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { routes } from '@/routes/routes';
 import Button from '@/shared/ui/button/Button';
 import Spinner from '@/shared/ui/spinner/Spinner';

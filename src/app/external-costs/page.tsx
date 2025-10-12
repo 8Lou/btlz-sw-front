@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Button from '@/shared/ui/button/Button';
-import { useToast } from '../../contexts/ToastContext/ToastContext';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { Download, Edit2, Plus, Trash2 } from 'lucide-react';
 import type { Row } from '@/components/table/types/types';
 import { useWorkspace } from '@/contexts/WorkspaceContext';

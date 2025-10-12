@@ -8,7 +8,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Modal from '@/shared/ui/modal/Modal';
 import Button from '@/shared/ui/button/Button';
 import Input from '@/shared/ui/input/Input';
-import { useToast } from '../../../contexts/ToastContext/ToastContext';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ImportDataModal } from '@/components/ImportDataModal';
 import {
   addUnitData,
@@ -37,6 +37,7 @@ import { russianColumnsDescriptions } from '../table-configs/russianColumnsDescr
 import { getConditionalCellColor } from '../table-configs/conditionalCellColors';
 import { getGroupStructure } from '../table-configs/columnGroups';
 import { isBlockBoundary } from '../table-configs/columnSeparators';
+import { ToastType } from '@/contexts/ToastContext/types';
 
 interface WbCard {
   nmId: string | number;

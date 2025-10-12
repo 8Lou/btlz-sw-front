@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { routes } from '@/routes/routes';
 import Button from '@/shared/ui/button/Button';
 import { register } from '@/api/api';
-import { useToast } from '../../contexts/ToastContext/ToastContext';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ResponseMessage } from '@/shared/types/types';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import Input from '@/shared/ui/input/Input';

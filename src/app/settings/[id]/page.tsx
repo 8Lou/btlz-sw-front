@@ -8,10 +8,11 @@ import Modal from '@/shared/ui/modal/Modal';
 import { Select } from '@/shared/ui/select/Select';
 import { useParams, useRouter } from 'next/navigation';
 import { addWbCabinetToken, deleteWbCabinetToken, getWorkspaceByID } from '@/api/api';
-import { useToast } from '../../../contexts/ToastContext/ToastContext';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import { routes } from '@/routes/routes';
 import { useAuthRedirect } from '@/hooks/useAuthRedirect';
+import { ToastType } from '@/contexts/ToastContext/types';
 
 const mockUsers = [
   { id: 1, name: 'Иван Иванов', email: 'ivan@example.com', role: 'admin', status: 'active' },

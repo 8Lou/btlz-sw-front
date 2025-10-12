@@ -3,7 +3,7 @@
 import { ReusableTable } from '@/components/table/ReusableTable';
 import React, { useCallback, useEffect, useState } from 'react';
 import Button from '@/shared/ui/button/Button';
-import { useToast } from '../../contexts/ToastContext/ToastContext';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { Edit2, Plus, Trash2 } from 'lucide-react';
 import type { Row } from '@/components/table/types/types';
 import { LocalChange } from '@/components/table/types/types';
@@ -23,6 +23,7 @@ import { AddPromotionsFormData, PromotionData } from '@/shared/types/types';
 import { russianColumnsNames } from './table-configs/russianColumnsNames';
 import { columnColors } from './table-configs/columnColors';
 import { hiddenColumns as hiddenColumnsConfig } from '@/app/promotions/table-configs/hiddenColumns';
+import { ToastType } from '@/contexts/ToastContext/types';
 
 const processApiData = (apiData: PromotionData[]) => {
   return apiData as unknown as Record<string, string | number | null>[];

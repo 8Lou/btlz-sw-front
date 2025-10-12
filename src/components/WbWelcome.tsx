@@ -9,8 +9,9 @@ import { routes } from '@/routes/routes';
 import Textarea from '@/shared/ui/textarea/Textarea';
 import Radio from '@/shared/ui/radio/Radio';
 import Modal from '@/shared/ui/modal/Modal';
-import { useToast } from '../contexts/ToastContext/ToastContext';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
 import Logo10X from '../../public/images/icons/Logo10X';
+import {ToastType} from "@/contexts/ToastContext/types";
 
 export default function WbWelcome() {
   const { isAuth, isLoading } = useAuthRedirect();

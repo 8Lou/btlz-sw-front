@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { login } from '@/api/api';
-import { useToast } from '../../contexts/ToastContext/ToastContext';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { routes } from '@/routes/routes';
 import { useAuth } from '@/contexts/AuthContext';
 import Spinner from '@/shared/ui/spinner/Spinner';
@@ -13,6 +13,7 @@ import { LoginResponse } from '@/shared/types/types';
 import Link from 'next/link';
 import Logo10X from '../../../public/images/icons/Logo10X';
 import ToastAnchor from '@/hooks/ToastAnchor';
+import { ToastType } from '@/contexts/ToastContext/types';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');

@@ -13,12 +13,13 @@ import {
   SortDirection,
 } from '@/components/table/types/types';
 import { getSelectOptions } from '@/components/table/utils/getSelectOptions';
-import { useToast } from '../../contexts/ToastContext/ToastContext';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { useTableData } from '@/components/table/hooks/useTableData';
 import { useTableSelection } from '@/components/table/hooks/useTableSelection';
 import { useTableEditing } from '@/components/table/hooks/useTableEditing';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import { FooterTableControlPanel } from './FooterTableControlPanel';
+import { ToastType } from '@/contexts/ToastContext/types';
 
 export function ReusableTable({
   data,

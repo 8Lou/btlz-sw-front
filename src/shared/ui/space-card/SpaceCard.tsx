@@ -5,7 +5,7 @@ import Input from '../input/Input';
 import Button from '../button/Button';
 import { Upload } from 'lucide-react';
 import { createWorkspace } from '@/api/api';
-import { useToast } from '../../../contexts/ToastContext/ToastContext';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
 import Image from 'next/image';
 import { ToastType } from '@/contexts/ToastContext/types';
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Row } from '../types/types';
-import { useToast } from '../../../contexts/ToastContext/ToastContext';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
+import {ToastType} from "@/contexts/ToastContext/types";
 
 export interface EditingCell {
   row: number;
