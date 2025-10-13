@@ -1,5 +1,5 @@
 'use client';
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useState, useRef, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import Header from './Header';
@@ -22,18 +22,51 @@ export default function ConditionalLayout({
   const shouldHideHeader = authRoutes.some((route) => pathname?.startsWith(route));
   const finalShowHeader = showHeader && !shouldHideHeader;
   const finalShowSidebar = showSidebar && !shouldHideHeader;
+  
+  const [isHeaderVisible, setIsHeaderVisible] = useState(true);
+  const [lastScrollTop, setLastScrollTop] = useState(0);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleScroll = (e: Event) => {
+      const target = e.target as HTMLDivElement;
+      const currentScrollTop = target.scrollTop;
+      
+      if (currentScrollTop > lastScrollTop && currentScrollTop > 70) {
+        setIsHeaderVisible(false);
+      } else if (currentScrollTop < lastScrollTop) {
+        setIsHeaderVisible(true);
+      }
+      
+      setLastScrollTop(currentScrollTop);
+    };
+
+    const container = scrollContainerRef.current;
+    if (container) {
+      container.addEventListener('scroll', handleScroll);
+      return () => container.removeEventListener('scroll', handleScroll);
+    }
+  }, [lastScrollTop]);
 
   return (
     <div className="flex min-h-screen">
       {finalShowSidebar && <Sidebar />}
-      {finalShowHeader && <Header />}
       <motion.div
-        className="flex-1 min-w-0 overflow-hidden"
+        ref={scrollContainerRef}
+        className="relative flex-1 min-w-0 overflow-auto h-screen"
         transition={{
           duration: 0.3,
           ease: 'easeInOut',
         }}
       >
+        {finalShowHeader && (
+          <div 
+            className="absolute z-70 top-0 right-0 transition-transform duration-300"
+            style={{ transform: isHeaderVisible ? 'translateY(0)' : 'translateY(-100%)' }}
+          >
+            <Header />
+          </div>
+        )}
         {children}
       </motion.div>
     </div>

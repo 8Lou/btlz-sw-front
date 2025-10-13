@@ -1,277 +1,334 @@
 'use client';
 
-import React, { UIEvent, useRef, useState } from 'react';
-import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
-import { Select } from '@/shared/ui/select/Select';
-import Checkbox from '@/shared/ui/checkbox/Checkbox';
-import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
+import React, {UIEvent, useRef, useState} from 'react';
+import LayoutTablePage from "@/shared/ui/layouts/LayoutTablePage";
+import CustomScrollbar, {CustomScrollbarHandle} from "@/shared/ui/scrollbar/CustomScrollbar";
+import {PeriodMetricsTable} from "../components/PeriodMetricsTable";
+import {ProductMetricsTable} from "../components/ProductMetricsTable";
+import {PeriodTableHeader} from "../components/PeriodTableHeader";
 
-const clicksData = [
-  {
-    title: 'Кликов Всего',
-    chartText: 'тут будет график кликов',
-    labels: ['Топ', 'Слив'],
-    values: ['22', '4 шт'],
-  },
-  {
-    title: 'Остатка',
-    chartText: 'тут будет график кликов',
-    labels: ['Общий % локальных заказов'],
-    values: ['42,62%'],
-  },
-  {
-    title: '% Выкупа',
-    chartText: 'тут будет график кликов',
-    labels: ['Остатки', 'Хватит на'],
-    values: ['31 650', '69,13'],
-  },
-  {
-    title: 'КРРР',
-    chartText: 'тут будет график кликов',
-    labels: ['КРРР'],
-    values: ['74,56%'],
-  },
-  {
-    title: 'Маржа до ДРРР',
-    chartText: 'тут будет график кликов',
-    labels: ['Маржа до ДРР', 'Маржа с ДРР'],
-    values: ['23,63%', '17,62%'],
-  },
+const mockClicksData = [
+    {
+        title: "Кликов Всего",
+        metricName: "Кликов",
+        chartData: [120, 150, 180, 160, 200, 190, 220, 120, 150, 180, 160, 200, 190, 220, 120, 150, 180, 160, 200, 190, 220],
+        labels: ["Топ", "Слив"],
+        values: ["22", "4 шт"],
+        valueColors: ["", ""],
+        color: "#0000FF"
+    },
+    {
+        title: "Остатка",
+        metricName: "Остатков",
+        chartData: [123, 234, 123, 342, 345, 190, 456, 120, 567, 180, 678, 234, 345, 234, 534, 234, 345, 345, 342, 534, 220],
+        labels: ["Общий % локальных заказов"],
+        values: ["42,62%"],
+        valueColors: ["#F8285A1A"],
+        color: "#FF9900"
+    },
+    {
+        title: "% Выкупа",
+        metricName: "Выкупа",
+        chartData: [30, 120, 45, 150, 60, 180, 50, 170, 40, 190, 70, 160, 55, 200, 65, 175, 50, 195, 75, 165, 85],
+        labels: ["Остатки", "Хватит на"],
+        values: ["31 650", "69,13"],
+        valueColors: ["", "#F6B1001A"],
+        color: "#FF9900"
+    },
+    {
+        title: "КРРР",
+        metricName: "КРРР",
+        chartData: [12, 32, 2, 34, 32, 3, 4],
+        labels: ["КРРР"],
+        values: ["74,56%"],
+        valueColors: ["#17C6531A"],
+        color: "#762ADA"
+    },
+    {
+        title: "Маржа до ДРРР",
+        metricName: "Маржа",
+        chartData: [20, 22, 21, 24, 23, 25, 26],
+        labels: ["Маржа до ДРР", "Маржа с ДРР"],
+        values: ["23,63%", "17,62%"],
+        valueColors: ["", ""],
+        color: "#17C653"
+    }
 ];
 
-const metricsData = [
-  {
-    title: 'Средний чек',
-    labels: ['Цена с СПП', 'СПП'],
-    values: ['200 ₽', '30%'],
-  },
-  {
-    title: 'Заказы',
-    labels: ['Сумма, ₽', 'Кол-во'],
-    values: ['986 667 ₽', '706'],
-  },
-  {
-    title: 'Выкупы',
-    labels: ['Сумма, ₽', 'Кол-во'],
-    values: ['986 667 ₽', '706'],
-  },
-  {
-    title: 'Рекламный бюджет',
-    labels: ['Сумма, ₽', 'ДРР'],
-    values: ['986 667 ₽', '706'],
-  },
-  {
-    title: 'Прибыль расчет',
-    labels: ['Сумма, ₽', 'Маржа с ДРР'],
-    values: ['986 667 ₽', '706'],
-  },
+const mockMetricsData: Array<{
+    title: string;
+    labels: [string, string];
+    values: [string, string];
+}> = [
+    {
+        title: "Средний чек",
+        labels: ["Цена с СПП", "СПП"],
+        values: ["200 ₽", "30%"]
+    },
+    {
+        title: "Заказы",
+        labels: ["Сумма, ₽", "Кол-во"],
+        values: ["986 667 ₽", "706"]
+    },
+    {
+        title: "Выкупы",
+        labels: ["Сумма, ₽", "Кол-во"],
+        values: ["986 667 ₽", "706"]
+    },
+    {
+        title: "Рекламный бюджет",
+        labels: ["Сумма, ₽", "ДРР"],
+        values: ["986 667 ₽", "12,99%"]
+    },
+    {
+        title: "Прибыль расчет",
+        labels: ["Сумма, ₽", "Маржа с ДРР"],
+        values: ["986 667 ₽", "12,99%"]
+    }
+];
+
+const mockMonthlyForecastData: Array<{
+    values: [string, string];
+    percent: [string, string];
+    colors: [string, string];
+}> = [
+    {
+        values: ["200 ₽", "30%"],
+        percent: ["100%", "120%"],
+        colors: ["#17C653", "#F8285A"]
+    },
+    {
+        values: ["986 667 ₽", "706"],
+        percent: ["87%", "100%"],
+        colors: ["#F6B100", "#17C653"]
+    },
+    {
+        values: ["986 667 ₽", "706"],
+        percent: ["100%", "100%"],
+        colors: ["#17C653", "#17C653"]
+    },
+    {
+        values: ["986 667 ₽", "12,99%"],
+        percent: ["100%", "100%"],
+        colors: ["#17C653", "#17C653"]
+    },
+    {
+        values: ["986 667 ₽", "12,99%"],
+        percent: ["100%", "9,12%"],
+        colors: ["#17C653", "#F6B100"]
+    }
+];
+
+const mockDatesData: Array<{
+    date: string;
+    headerBg: string;
+    values: [string, string][];
+}> = [
+    {
+        date: "01.06.2025",
+        headerBg: "#DBDFE9",
+        values: [
+            ["200 ₽", "30%"],
+            ["986 667 ₽", "706"],
+            ["986 667 ₽", "706"],
+            ["986 667 ₽", "12,99%"],
+            ["986 667 ₽", "12,99%"]
+        ]
+    },
+    {
+        date: "02.06.2025",
+        headerBg: "#F1F1F4",
+        values: [
+            ["210 ₽", "32%"],
+            ["1 000 000 ₽", "800"],
+            ["950 000 ₽", "750"],
+            ["120 000 ₽", "11,50%"],
+            ["150 000 ₽", "15,00%"]
+        ]
+    },
+    {
+        date: "03.06.2025",
+        headerBg: "#DBDFE9",
+        values: [
+            ["195 ₽", "28%"],
+            ["890 000 ₽", "650"],
+            ["880 000 ₽", "640"],
+            ["95 000 ₽", "10,70%"],
+            ["125 000 ₽", "14,20%"]
+        ]
+    },
+    {
+        date: "04.06.2025",
+        headerBg: "#F1F1F4",
+        values: [
+            ["220 ₽", "35%"],
+            ["1 100 000 ₽", "900"],
+            ["1 050 000 ₽", "850"],
+            ["140 000 ₽", "12,70%"],
+            ["180 000 ₽", "16,40%"]
+        ]
+    }
+];
+
+const mockProducts = [
+    {
+        id: "product-1",
+        productId: "197899146",
+        imageSrc: "/images/mock-images/mock-product-photo.png",
+        warningsCount: 46,
+        organicPercent: "67%",
+        searchAdsPercent: "15%",
+        categoryAdsPercent: "13%",
+        externalPercent: "0%",
+        title: "Трусы кружевные набор высокая посадка 5 штук",
+        article: "C_lace_n3",
+        tags: ['Тег 1', 'Тег 2']
+    },
+    {
+        id: "product-2",
+        productId: "198765432",
+        imageSrc: "/images/mock-images/mock-product-photo.png",
+        warningsCount: 23,
+        organicPercent: "72%",
+        searchAdsPercent: "18%",
+        categoryAdsPercent: "8%",
+        externalPercent: "2%",
+        title: "Платье летнее хлопковое с принтом цветы",
+        article: "D_summer_n1",
+        tags: ['Летнее', 'Хит']
+    },
+    {
+        id: "product-3",
+        productId: "199123456",
+        imageSrc: "/images/mock-images/mock-product-photo.png",
+        warningsCount: 12,
+        organicPercent: "55%",
+        searchAdsPercent: "25%",
+        categoryAdsPercent: "18%",
+        externalPercent: "2%",
+        title: "Футболка базовая хлопок 100% комплект 3 шт",
+        article: "T_basic_n5",
+        tags: ['Базовый', 'Комплект']
+    }
 ];
 
 export default function RnpPage() {
-  const [checkboxStates, setCheckboxStates] = useState({
-    considerBuyoutPercent: false,
-    showByDays: false,
-    showActualDataCharts: false,
-  });
-
-  const checkboxOptions = [
-    {
-      key: 'considerBuyoutPercent' as keyof typeof checkboxStates,
-      label: 'Учесть % выкупа',
-      tooltip: 'Доп. информация',
-    },
-    {
-      key: 'showByDays' as keyof typeof checkboxStates,
-      label: 'Показывать по дням',
-      tooltip: 'Доп. информация',
-    },
-    {
-      key: 'showActualDataCharts' as keyof typeof checkboxStates,
-      label: 'Показать графики актуальных данных',
-      tooltip: 'Доп. информация',
-    },
-  ];
-
-  const scrollRef1 = useRef<HTMLDivElement | null>(null);
-  const scrollRef2 = useRef<HTMLDivElement | null>(null);
-  const isSyncing = useRef(false);
-
-  const handleCheckboxChange = (key: keyof typeof checkboxStates) => (checked: boolean) => {
-    setCheckboxStates((prev) => ({
-      ...prev,
-      [key]: checked,
-    }));
-  };
-
-  const syncScroll = (source: 'one' | 'two') => (e: UIEvent<HTMLDivElement>) => {
-    if (isSyncing.current) return;
-    isSyncing.current = true;
-    const left = (e.currentTarget as HTMLDivElement).scrollLeft;
-    if (source === 'one' && scrollRef2.current) scrollRef2.current.scrollLeft = left;
-    if (source === 'two' && scrollRef1.current) scrollRef1.current.scrollLeft = left;
-    requestAnimationFrame(() => {
-      isSyncing.current = false;
+    const [warningsOpenState, setWarningsOpenState] = useState<Record<string, boolean>>({
+        'product-1': false,
+        'product-2': false,
+        'product-3': false,
     });
-  };
+    const [checkboxStates, setCheckboxStates] = useState({
+        considerBuyoutPercent: false,
+        showByDays: false,
+        showActualDataCharts: false,
+    });
 
-  return (
-    <LayoutTablePage>
-      <h1 className="mx-[30px] my-[23px] text-xl font-semibold">РНП</h1>
-      <div className="px-4 h-[1000px] flex flex-col gap-6 w-full max-w-full overflow-hidden">
-        <div
-          ref={scrollRef1}
-          onScroll={syncScroll('one')}
-          className="border-2 border-[#78829D] rounded-lg overflow-x-auto overflow-y-hidden relative w-full"
-        >
-          <div className="flex">
-            <div className="flex bg-white border-r border-[#78829D]">
-              <div className="bg-white">
-                <div className="w-[323px] px-4 py-[13px] font-medium text-xs text-[#090E1C] bg-[#F1F1F4] border-b border-[#78829D]">
-                  Итог
-                </div>
-                <div className="mr-3 w-[310px] h-[300px] px-4 pt-3 pb-3.5 bg-[#F9F9F9] border-r border-[#78829D]">
-                  <div className="flex items-center gap-2">
-                    <Select
-                      size="sm"
-                      value="ООО СМАРТ ХАУС"
-                      onChange={() => {}}
-                      options={['ООО СМАРТ ХАУС', 'ООО РОМАШКА', 'ООО КВАРТИРА']}
-                      width={190}
+    const scrollRefs = useRef<(HTMLDivElement | null)[]>([]);
+    const scrollbarRef = useRef<CustomScrollbarHandle>(null);
+    const isSyncing = useRef(false);
+
+    const handleCheckboxChange = (key: keyof typeof checkboxStates) => (checked: boolean) => {
+        setCheckboxStates(prev => ({
+            ...prev,
+            [key]: checked
+        }));
+    };
+
+    const syncScroll = (sourceIndex: number) => (e: UIEvent<HTMLDivElement>) => {
+        if (isSyncing.current) return;
+        isSyncing.current = true;
+
+        const element = e.currentTarget as HTMLDivElement;
+        const left = element.scrollLeft;
+        const max = element.scrollWidth - element.clientWidth;
+
+        scrollRefs.current.forEach((ref, index) => {
+            if (ref && index !== sourceIndex) {
+                ref.scrollLeft = left;
+            }
+        });
+
+        scrollbarRef.current?.updatePosition(left, max);
+
+        isSyncing.current = false;
+    };
+
+    const handleCustomScrollbarChange = (position: number) => {
+        if (isSyncing.current) return;
+        isSyncing.current = true;
+
+        scrollRefs.current.forEach((ref) => {
+            if (ref) {
+                ref.scrollLeft = position;
+            }
+        });
+
+        isSyncing.current = false;
+    };
+
+    return (
+        <LayoutTablePage>
+            <h1 className="mx-[30px] my-[23px] text-xl font-semibold">
+                РНП
+            </h1>
+                <PeriodTableHeader
+                    checkboxStates={checkboxStates}
+                    mockDatesData={mockDatesData}
+                    scrollRef={(el) => {
+                        scrollRefs.current[0] = el;
+                    }}
+                    onScroll={syncScroll(0)}
+                />
+            <div className="flex flex-col gap-6 w-fit max-w-full">
+                <PeriodMetricsTable
+                    checkboxStates={checkboxStates}
+                    onCheckboxChange={handleCheckboxChange}
+                    scrollRef={(el) => {
+                        scrollRefs.current[1] = el;
+                    }}
+                    onScroll={syncScroll(1)}
+                    mockMetricsData={mockMetricsData}
+                    mockClicksData={mockClicksData}
+                    mockMonthlyForecastData={mockMonthlyForecastData}
+                    mockDatesData={mockDatesData}
+                />
+                {mockProducts.map((product, index) => (
+                    <ProductMetricsTable
+                        key={product.id}
+                        checkboxStates={checkboxStates}
+                        warningsOpen={warningsOpenState[product.id] || false}
+                        onWarningsToggle={() => setWarningsOpenState(prev => ({
+                            ...prev,
+                            [product.id]: !prev[product.id]
+                        }))}
+                        scrollRef={(el) => {
+                            scrollRefs.current[index + 2] = el;
+                        }}
+                        onScroll={syncScroll(index + 2)}
+                        mockMetricsData={mockMetricsData}
+                        mockClicksData={mockClicksData}
+                        mockMonthlyForecastData={mockMonthlyForecastData}
+                        mockDatesData={mockDatesData}
+                        productData={{
+                            productId: product.productId,
+                            imageSrc: product.imageSrc,
+                            warningsCount: product.warningsCount,
+                            organicPercent: product.organicPercent,
+                            searchAdsPercent: product.searchAdsPercent,
+                            categoryAdsPercent: product.categoryAdsPercent,
+                            externalPercent: product.externalPercent,
+                            title: product.title,
+                            article: product.article,
+                            tags: product.tags
+                        }}
                     />
-                    <Select
-                      size="sm"
-                      value="Июнь"
-                      onChange={() => {}}
-                      options={['Июнь', 'Май', 'Апрель']}
-                      width={80}
-                    />
-                  </div>
-                  <div className="mt-3 flex flex-col gap-1.5">
-                    <div className="text-xs text-[#252F4A]">Сортировать по</div>
-                    <Select
-                      size="sm"
-                      value="Заказы, ₽"
-                      onChange={() => {}}
-                      options={['ООО СМАРТ ХАУС', 'ООО РОМАШКА', 'ООО КВАРТИРА']}
-                    />
-                  </div>
-                  <div className="mt-3 flex flex-col gap-1.5">
-                    <div className="text-xs text-[#252F4A]">Фильтровать по</div>
-                    <div className="flex items-center gap-1.5">
-                      <Select
-                        size="sm"
-                        value="Тег"
-                        onChange={() => {}}
-                        options={['Тег']}
-                        width={136}
-                      />
-                      <Select
-                        size="sm"
-                        value="Выберите"
-                        onChange={() => {}}
-                        options={['Выберите']}
-                        width={136}
-                      />
-                    </div>
-                  </div>
-                  {checkboxOptions.map((option) => (
-                    <div key={option.key} className="mt-5 flex items-center gap-1.5">
-                      <Checkbox
-                        size="sm"
-                        checked={checkboxStates[option.key]}
-                        onChange={handleCheckboxChange(option.key)}
-                      />
-                      <div className="text-xs text-[#78829D]">{option.label}</div>
-                      <InfoTooltip text={option.tooltip} position="right" />
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="bg-white">
-                <div className="w-[832px] flex justify-between font-medium text-xs text-[#090E1C] bg-[#F1F1F4] border-b border-l border-[#78829D]">
-                  <div className="px-4 py-[13px]">Показатели актуальные</div>
-                  <div className="flex gap-1 items-center w-[120px] px-4 py-[12.5px] border-l border-[#DBDFE9]">
-                    План день
-                    <InfoTooltip text="Доп. информация" position="bottom" />
-                  </div>
-                </div>
-                <div className="flex">
-                  <div className="mr-3 w-[460px] h-[300px] bg-[#F9F9F9] border-x border-[#78829D]">
-                    {clicksData.map((click, index) => (
-                      <div
-                        key={index}
-                        className="flex text-sm text-[#252F4A] border-b border-[#78829D]"
-                      >
-                        <div className="w-[100px] h-[59px] pl-4 py-2 border-r border-[#DBDFE9] flex items-center">
-                          <div className="text-sm font-medium text-[#252F4A]">{click.title}</div>
-                        </div>
-                        <div className="w-[150px] h-[59px] p-2 border-r border-[#DBDFE9] flex items-center">
-                          <div className="text-sm text-[#78829D]">{click.chartText}</div>
-                        </div>
-                        <div>
-                          <div
-                            className={`w-[120px] h-[${click.labels[1] ? 29.5 : 59}px] pl-4 py-1 border-r border-b border-[#DBDFE9] flex items-center`}
-                          >
-                            <div className="text-sm/4 text-[#252F4A]">{click.labels[0]}</div>
-                          </div>
-                          {click.labels[1] && (
-                            <div className="w-[120px] h-[29.5px] pl-4 py-1 border-r border-[#DBDFE9] flex items-center">
-                              <div className="text-sm text-[#252F4A]">{click.labels[1]}</div>
-                            </div>
-                          )}
-                        </div>
-                        <div className="text-center">
-                          <div
-                            className={`w-[90px] h-[${click.values[1] ? 29.5 : 59}px] p-1 ${index === clicksData.length - 1 ? 'border-[#DBDFE9]' : 'border-b border-[#DBDFE9]'} flex items-center justify-center`}
-                          >
-                            <div className="text-sm text-[#252F4A]">{click.values[0]}</div>
-                          </div>
-                          {click.values[1] && (
-                            <div className="w-[90px] h-[29.5px] p-1 border-[#DBDFE9] flex items-center justify-center">
-                              <div className="text-sm text-[#252F4A]">{click.values[1]}</div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
                     ))}
-                  </div>
-                  <div className="text-sm text-[#252F4A] border-x border-[#78829D]">
-                    {metricsData.map((metric, index) => (
-                      <div key={index} className="flex border-b border-[#78829D]">
-                        <div className="w-[120px] h-[59px] px-4 py-2 border-r border-[#DBDFE9] flex items-center">
-                          <div className="font-semibold text-sm text-[#252F4A]">{metric.title}</div>
-                        </div>
-                        <div>
-                          <div className="w-[119px] h-[29px] pl-4 py-1 border-r border-b border-[#DBDFE9] flex items-center">
-                            <div className="text-sm text-[#252F4A]">{metric.labels[0]}</div>
-                          </div>
-                          <div className="bg-[#F1F1F4] w-[119px] h-[29px] pl-4 py-1 border-r border-[#DBDFE9] flex items-center">
-                            <div className="text-sm text-[#252F4A]">{metric.labels[1]}</div>
-                          </div>
-                        </div>
-                        <div className="text-center">
-                          <div
-                            className={`w-[119px] h-[29px] p-1 border-b border-[#DBDFE9] flex items-center justify-center`}
-                          >
-                            <div className="text-sm text-[#252F4A]">{metric.values[0]}</div>
-                          </div>
-                          <div className="bg-[#F1F1F4] w-[119px] h-[29px] p-1 border-[#DBDFE9] flex items-center justify-center">
-                            <div className="text-sm text-[#252F4A]">{metric.values[1]}</div>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
                 </div>
-              </div>
-            </div>
-            <div className="ml-10 flex min-w-[1000px]">
-              123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123 123
-              123 123 123 123 123
-            </div>
-          </div>
-        </div>
-      </div>
-    </LayoutTablePage>
-  );
+            <CustomScrollbar
+                ref={scrollbarRef}
+                onScroll={handleCustomScrollbarChange}
+            />
+        </LayoutTablePage>
+    );
 }

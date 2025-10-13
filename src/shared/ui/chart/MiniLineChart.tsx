@@ -1,0 +1,50 @@
+'use client';
+
+import React from 'react';
+import { LineChart, Line, ResponsiveContainer, Tooltip } from 'recharts';
+
+interface MiniLineChartProps {
+  data: number[];
+  metricName?: string;
+  color?: string;
+  width?: number;
+  height?: number;
+}
+
+export default function MiniLineChart({ 
+  data,
+  metricName = 'Значение',
+  color = '#8884d8',
+  width = 150,
+  height = 50 
+}: MiniLineChartProps) {
+  const chartData = data.map((value, index) => ({
+    index,
+    [metricName]: value
+  }));
+
+  return (
+    <ResponsiveContainer width={width} height={height}>
+      <LineChart data={chartData}>
+        <Tooltip 
+          formatter={(value: number) => value.toLocaleString()}
+          contentStyle={{
+            fontSize: '12px',
+            padding: '4px 8px',
+            background: '#fff',
+            border: '1px solid #ddd',
+            borderRadius: '4px'
+          }}
+        />
+        <Line 
+          type="monotone" 
+          dataKey={metricName}
+          stroke={color} 
+          strokeWidth={2}
+          dot={false}
+        />
+      </LineChart>
+    </ResponsiveContainer>
+  );
+}
+

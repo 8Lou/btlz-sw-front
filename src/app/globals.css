@@ -113,36 +113,39 @@ body {
   overflow: hidden;
 }
 
-/* Предотвращение переноса одиночных символов */
-.line-clamp-3 {
-  word-break: keep-all;
-  overflow-wrap: normal;
-  white-space: normal;
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-/* Принудительное применение ширины колонок таблицы */
-th div[style*='width'] {
-  width: inherit !important;
-  min-width: inherit !important;
-  max-width: inherit !important;
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
 }
 
-/* Принудительное применение ширины для всех колонок таблицы */
-table th {
-  width: auto !important;
-  min-width: auto !important;
-  max-width: none !important;
+.custom-scrollbar {
+  overflow-x: scroll !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(9, 14, 28, 0.5) rgba(9, 14, 28, 0.1);
 }
 
-/* Специально для div внутри th */
-table th > div {
-  min-width: inherit !important;
-  max-width: inherit !important;
+.custom-scrollbar::-webkit-scrollbar {
+  height: 12px !important;
+  display: block !important;
 }
 
-/* Глобальное правило для всех элементов с inline стилем ширины */
-[style*='width'] {
-  width: inherit !important;
-  min-width: inherit !important;
-  max-width: inherit !important;
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(9, 14, 28, 0.1) !important;
+  border-radius: 0;
 }
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(9, 14, 28, 0.5) !important;
+  border-radius: 0;
+  min-width: 50px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(9, 14, 28, 0.7) !important;
+}
+
+

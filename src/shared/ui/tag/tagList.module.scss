@@ -1,0 +1,53 @@
+.container {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tagWrapper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dropdownContainer {
+  position: relative;
+}
+
+.moreButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  padding: 3px 4px;
+  border-radius: 4px;
+  background: #F9F9F9;
+  border: 1px solid #DBDFE9;
+  font-size: 12px;
+  color: #78829D;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &:hover {
+    background: #EAEAEA;
+  }
+}
+
+.dropdown {
+  position: absolute;
+  top: 22px;
+  left: 0;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px;
+  background: #FFFFFF;
+  border: 1px solid #DBDFE9;
+  border-radius: 4px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  width: 200px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
