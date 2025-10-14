@@ -138,6 +138,10 @@ body {
   border-radius: 0;
 }
 
+.f-s-11 {
+    font-size: 11px;
+}
+
 .custom-scrollbar::-webkit-scrollbar-thumb {
   background: rgba(9, 14, 28, 0.5) !important;
   border-radius: 0;

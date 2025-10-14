@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import Header from './Header';
 import Sidebar from './Sidebar';
+import EducationModal from '@/components/Education/EducationModal';
 
 const authRoutes = ['/login', '/register', '/forgot-password', '/verify-email', '/welcome'];
 
@@ -59,6 +60,7 @@ export default function ConditionalLayout({
           ease: 'easeInOut',
         }}
       >
+        <EducationModal />
         {finalShowHeader && (
           <div 
             className="absolute z-70 top-0 right-0 transition-transform duration-300"

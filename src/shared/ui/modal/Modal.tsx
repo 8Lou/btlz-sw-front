@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { CSSProperties, useEffect } from 'react';
 import { X } from 'lucide-react';
 
 interface ModalProps {
@@ -9,9 +9,10 @@ interface ModalProps {
   title?: string;
   children: React.ReactNode;
   size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
+  forceStyles?: CSSProperties;
 }
 
-const Modal = ({ isOpen, onClose, title, children, size = 'md' }: ModalProps) => {
+const Modal = ({ isOpen, onClose, title, children, size = 'md', forceStyles }: ModalProps) => {
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -62,8 +63,9 @@ const Modal = ({ isOpen, onClose, title, children, size = 'md' }: ModalProps) =>
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 z-60 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-black/40 z-70 flex items-center justify-center p-4">
       <div
+        style={forceStyles || {}}
         className={`bg-white rounded-xl shadow-xl w-full min-w-0 ${getSizeClasses()} relative max-h-[95vh] overflow-hidden`}
       >
         {onClose && (

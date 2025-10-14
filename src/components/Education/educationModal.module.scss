@@ -1,0 +1,49 @@
+.educationModal {
+  margin: calc(-1 * var(--spacing) * 12);
+  height: 124px;
+
+  .inner {
+    padding: 17px 0 0 20px;
+
+    .information {
+      margin-bottom: 12px;
+
+      display: flex;
+      .left {
+        margin-right: 12px;
+      }
+      .right {
+        .title {
+          font-size: 12px;
+          font-weight: 500;
+          margin-bottom: 1px;
+        }
+        .text {
+          font-size: 12px;
+          line-height: 14px;
+          font-weight: 400;
+          max-width: 150px;
+        }
+      }
+    }
+
+    .buttons {
+
+      .line {
+        border-top: 1px solid #F1F1F4;
+        margin-left: -20px;
+      }
+
+      .buttonsInner {
+        display: flex;
+        margin: 7px 0 0 -10px;
+      }
+    }
+  }
+}
+
+.iframeWp {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  min-height: 320px;
+}

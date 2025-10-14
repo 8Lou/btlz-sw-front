@@ -394,6 +394,10 @@ export default SomeIcon;
 - Don't: хардкод цветов/размеров внутри `path`/`svg`.
 - Don't: использовать рандомные `id` без необходимости в `<defs>`.
 
+
+### Обучающие видео
+`src/components/Education/consts.ts` - в нем пишем для какой тсраницы какое видео (educationVideos)
+
 ---
 
 **Версия:** 0.1.0  
