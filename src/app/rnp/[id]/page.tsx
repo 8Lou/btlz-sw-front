@@ -1,57 +1,116 @@
 'use client';
 
-import React, {UIEvent, useRef, useState} from 'react';
+import React, {UIEvent, useRef, useState, useEffect} from 'react';
 import LayoutTablePage from "@/shared/ui/layouts/LayoutTablePage";
 import CustomScrollbar, {CustomScrollbarHandle} from "@/shared/ui/scrollbar/CustomScrollbar";
-import {PeriodMetricsTable} from "../components/PeriodMetricsTable";
-import {ProductMetricsTable} from "../components/ProductMetricsTable";
-import {PeriodTableHeader} from "../components/PeriodTableHeader";
+import {PeriodMetricsTable} from "@/app/rnp/components";
+import {ProductMetricsTable} from "@/app/rnp/components";
+import {PeriodTableHeader} from "@/app/rnp/components";
+import { CheckboxStates, ChartType } from "@/app/rnp/types";
 
 const mockClicksData = [
     {
-        title: "Кликов Всего",
+        title: "Кликов всего",
         metricName: "Кликов",
-        chartData: [120, 150, 180, 160, 200, 190, 220, 120, 150, 180, 160, 200, 190, 220, 120, 150, 180, 160, 200, 190, 220],
-        labels: ["Топ", "Слив"],
+        chartData: [120, 150, 180, 160, 200, 190, 220, 120, 150, 180, 160, 200, 190, 220, 120, 150, 180, 160, 200, 190, 220, 180, 160, 200, 190, 222, 234, 123, 123, 234, 314],
+        labels: ["ABC Топ", "ABC Слив"],
         values: ["22", "4 шт"],
         valueColors: ["", ""],
-        color: "#0000FF"
+        color: "#0000FF",
+        chartType: ChartType.BAR
     },
     {
-        title: "Остатка",
+        title: "Остатки",
         metricName: "Остатков",
-        chartData: [123, 234, 123, 342, 345, 190, 456, 120, 567, 180, 678, 234, 345, 234, 534, 234, 345, 345, 342, 534, 220],
+        chartData: [123, 234, 123, 342, 345, 190, 456, 120, 567, 180, 678, 234, 345, 234, 534, 234, 345, 345, 342, 534, 220, 180, 160, 200, 190, 220, 234, 123, 123, 234, 314],
         labels: ["Общий % локальных заказов"],
         values: ["42,62%"],
         valueColors: ["#F8285A1A"],
-        color: "#FF9900"
+        color: "#FF9900",
+        chartType: ChartType.BAR
     },
     {
         title: "% Выкупа",
         metricName: "Выкупа",
-        chartData: [30, 120, 45, 150, 60, 180, 50, 170, 40, 190, 70, 160, 55, 200, 65, 175, 50, 195, 75, 165, 85],
+        chartData: [30, 120, 45, 150, 60, 180, 50, 170, 40, 190, 70, 160, 55, 200, 65, 175, 50, 195, 75, 165, 85, 180, 160, 200, 190, 220, 234, 123, 123, 234, 314],
         labels: ["Остатки", "Хватит на"],
         values: ["31 650", "69,13"],
         valueColors: ["", "#F6B1001A"],
-        color: "#FF9900"
+        color: "#FF9900",
+        chartType: ChartType.LINE
     },
     {
         title: "КРРР",
         metricName: "КРРР",
-        chartData: [12, 32, 2, 34, 32, 3, 4],
+        chartData: [12, 32, 2, 34, 32, 3, 4, 10, 16, 20, 19, 20, 18, 10, 20, 19, 20, 10, 16, 20, 10, 16, 20, 19, 10, 16, 12, 32, 2, 34, 23],
         labels: ["КРРР"],
         values: ["74,56%"],
         valueColors: ["#17C6531A"],
-        color: "#762ADA"
+        color: "#762ADA",
+        chartType: ChartType.LINE
     },
     {
         title: "Маржа до ДРРР",
         metricName: "Маржа",
-        chartData: [20, 22, 21, 24, 23, 25, 26],
+        chartData: [ 10, 20, 19, 20, 10, 16, 20, 10, 16, 20, 19, 10, 16, 12, 32, 2, 34, 12, 32, 2, 34, 32, 3, 4, 10, 16, 20, 19, 20, 18, 10],
         labels: ["Маржа до ДРР", "Маржа с ДРР"],
         values: ["23,63%", "17,62%"],
         valueColors: ["", ""],
-        color: "#17C653"
+        color: "#17C653",
+        chartType: ChartType.BAR
+    }
+];
+
+const mockClicksDataProduct = [
+    {
+        title: "Кликов всего",
+        metricName: "Кликов",
+        chartData: [120, 150, 180, 160, 200, 190, 220, 120, 150, 180, 160, 200, 190, 220, 120, 150, 180, 160, 200, 190, 220, 180, 160, 200, 190, 222, 234, 123, 123, 234, 314],
+        labels: ["Опасности", "ABC анализ"],
+        values: ["6", "TOP"],
+        valueColors: ["#F6B1001A", ""],
+        color: "#0000FF",
+        chartType: ChartType.BAR
+    },
+    {
+        title: "Остатки",
+        metricName: "Остатков",
+        chartData: [123, 234, 123, 342, 345, 190, 456, 120, 567, 180, 678, 234, 345, 234, 534, 234, 345, 345, 342, 534, 220, 180, 160, 200, 190, 220, 234, 123, 123, 234, 314],
+        labels: ["Общий % локальных заказов"],
+        values: ["42,62%"],
+        valueColors: ["#F8285A1A"],
+        color: "#FF9900",
+        chartType: ChartType.BAR
+    },
+    {
+        title: "% Выкупа",
+        metricName: "Выкупа",
+        chartData: [30, 120, 45, 150, 60, 180, 50, 170, 40, 190, 70, 160, 55, 200, 65, 175, 50, 195, 75, 165, 85, 180, 160, 200, 190, 220, 234, 123, 123, 234, 314],
+        labels: ["Остатки", "Хватит на"],
+        values: ["31 650", "69,13"],
+        valueColors: ["", "#F6B1001A"],
+        color: "#FF9900",
+        chartType: ChartType.BAR
+    },
+    {
+        title: "КРРР",
+        metricName: "КРРР",
+        chartData: [12, 32, 2, 34, 32, 3, 4, 10, 16, 20, 19, 20, 18, 10, 20, 19, 20, 10, 16, 20, 10, 16, 20, 19, 10, 16, 12, 32, 2, 34, 23],
+        labels: ["КРРР"],
+        values: ["74,56%"],
+        valueColors: ["#17C6531A"],
+        color: "#762ADA",
+        chartType: ChartType.LINE
+    },
+    {
+        title: "Маржа до ДРРР",
+        metricName: "Маржа",
+        chartData: [ 10, 20, 19, 20, 10, 16, 20, 10, 16, 20, 19, 10, 16, 12, 32, 2, 34, 12, 32, 2, 34, 32, 3, 4, 10, 16, 20, 19, 20, 18, 10],
+        labels: ["Маржа до ДРР", "Маржа с ДРР"],
+        values: ["23,63%", "17,62%"],
+        valueColors: ["", ""],
+        color: "#17C653",
+        chartType: ChartType.BAR
     }
 ];
 
@@ -218,7 +277,7 @@ export default function RnpPage() {
         'product-2': false,
         'product-3': false,
     });
-    const [checkboxStates, setCheckboxStates] = useState({
+    const [checkboxStates, setCheckboxStates] = useState<CheckboxStates>({
         considerBuyoutPercent: false,
         showByDays: false,
         showActualDataCharts: false,
@@ -267,6 +326,33 @@ export default function RnpPage() {
         isSyncing.current = false;
     };
 
+    useEffect(() => {
+        const initializeScrollbar = () => {
+            const firstScrollableElement = scrollRefs.current[0];
+            if (firstScrollableElement && scrollbarRef.current) {
+                const max = firstScrollableElement.scrollWidth - firstScrollableElement.clientWidth;
+                if (max > 0) {
+                    scrollbarRef.current.updatePosition(0, max);
+                }
+            }
+        };
+
+        initializeScrollbar();
+
+        const timeoutId = setTimeout(initializeScrollbar, 100);
+
+        const handleResize = () => {
+            setTimeout(initializeScrollbar, 50);
+        };
+        
+        window.addEventListener('resize', handleResize);
+        
+        return () => {
+            clearTimeout(timeoutId);
+            window.removeEventListener('resize', handleResize);
+        };
+    }, []);
+
     return (
         <LayoutTablePage>
             <h1 className="mx-[30px] my-[23px] text-xl font-semibold">
@@ -280,7 +366,7 @@ export default function RnpPage() {
                     }}
                     onScroll={syncScroll(0)}
                 />
-            <div className="flex flex-col gap-6 w-fit max-w-full">
+            <div className="flex flex-col gap-6 w-full px-4">
                 <PeriodMetricsTable
                     checkboxStates={checkboxStates}
                     onCheckboxChange={handleCheckboxChange}
@@ -307,7 +393,7 @@ export default function RnpPage() {
                         }}
                         onScroll={syncScroll(index + 2)}
                         mockMetricsData={mockMetricsData}
-                        mockClicksData={mockClicksData}
+                        mockClicksData={mockClicksDataProduct}
                         mockMonthlyForecastData={mockMonthlyForecastData}
                         mockDatesData={mockDatesData}
                         productData={{

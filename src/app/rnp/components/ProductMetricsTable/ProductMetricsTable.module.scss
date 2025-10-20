@@ -1,0 +1,203 @@
+.container {
+  width: 100%;
+  max-width: 100vw;
+  overflow: hidden;
+}
+
+.scrollContainer {
+  border: 2px solid #78829D;
+  border-radius: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  width: 100%;
+  max-width: fit-content;
+  margin: 0 auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior-x: none;
+  touch-action: pan-y pinch-zoom;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.flexContainer {
+  display: flex;
+  min-width: max-content;
+}
+
+.stickyColumn {
+  position: sticky;
+  left: 0;
+  z-index: 20;
+  background-color: white;
+  border-right: 1px solid #78829D;
+  flex-shrink: 0;
+  width: fit-content;
+  box-shadow: 4px 0 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.stickyColumnContent {
+  background-color: white;
+}
+
+.stickyColumnInner {
+  display: flex;
+}
+
+.metricsSection {
+  font-size: 14px;
+  color: #252F4A;
+  border-left: 1px solid #78829D;
+}
+
+.scrollableColumns {
+  display: flex;
+}
+
+.scrollableColumn {
+  display: flex;
+  white-space: nowrap;
+}
+
+.metricsColumn {
+  font-size: 14px;
+  color: #252F4A;
+  border-right: 1px solid #78829D;
+}
+
+.metricRow {
+  display: flex;
+  border-bottom: 1px solid #78829D;
+}
+
+.metricRowLast {
+  border-bottom: none;
+}
+
+.metricCell {
+  display: flex;
+  flex-direction: column;
+}
+
+.metricCellTop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 119px;
+  height: 29.5px;
+  padding: 4px;
+  border-bottom: 1px solid #DBDFE9;
+}
+
+.metricCellBottom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 119px;
+  height: 29.5px;
+  padding: 4px;
+  background-color: #F1F1F4;
+}
+
+.metricValue {
+  font-size: 14px;
+  color: #252F4A;
+}
+
+.chartsColumn {
+  border-right: 1px solid #78829D;
+}
+
+.chartRow {
+  border-bottom: 1px solid #78829D;
+}
+
+.chartRowLast {
+  border-bottom: none;
+}
+
+.chartCell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 149px;
+  height: 59px;
+}
+
+.spacerColumn {
+  border-right: 1px solid #78829D;
+}
+
+.spacer {
+  width: 12px;
+  height: 300px;
+}
+
+.lastColumn {
+  border-right: none;
+}
+
+.lastColumnWithBorder {
+  border-right: 1px solid #78829D;
+}
+
+.daysSection {
+  display: flex;
+}
+
+.daysSpacerColumn {
+  border-right: 1px solid #78829D;
+}
+
+.daysSpacer {
+  width: 12px;
+  height: 300px;
+}
+
+.dateColumn {
+  border-right: 1px solid #78829D;
+}
+
+.dateColumnLast {
+  border-right: none;
+}
+
+.dateRow {
+  border-bottom: 1px solid #78829D;
+}
+
+.dateRowLast {
+  border-bottom: none;
+}
+
+.dateCell {
+  display: flex;
+  flex-direction: column;
+}
+
+.dateCellTop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 119px;
+  height: 29.5px;
+  padding: 4px;
+  border-bottom: 1px solid #DBDFE9;
+}
+
+.dateCellBottom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 119px;
+  height: 29.5px;
+  padding: 4px;
+  background-color: #F1F1F4;
+}
+
+.dateValue {
+  font-size: 14px;
+  color: #252F4A;
+}

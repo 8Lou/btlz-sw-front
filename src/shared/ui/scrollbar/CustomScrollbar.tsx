@@ -15,6 +15,7 @@ const CustomScrollbar = forwardRef<CustomScrollbarHandle, CustomScrollbarProps>(
   onScroll,
 }, ref) => {
   const [isDragging, setIsDragging] = useState(false);
+  const [, setIsHovered] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const thumbRef = useRef<HTMLDivElement>(null);
   const maxScrollRef = useRef(0);
@@ -34,42 +35,67 @@ const CustomScrollbar = forwardRef<CustomScrollbarHandle, CustomScrollbarProps>(
 
   const handleMouseDown = (e: React.MouseEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     setIsDragging(true);
+  };
+
+  const handleMouseEnter = () => {
+    setIsHovered(true);
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
   };
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       if (!isDragging || !trackRef.current) return;
 
+      e.preventDefault();
       const rect = trackRef.current.getBoundingClientRect();
       const x = Math.max(0, Math.min(e.clientX - rect.left, trackWidth - thumbWidth));
-      const newScrollPosition = (x / (trackWidth - thumbWidth)) * maxScrollRef.current;
       
+      if (maxScrollRef.current <= 0) {
+        return;
+      }
+      
+      const newScrollPosition = (x / (trackWidth - thumbWidth)) * maxScrollRef.current;
       onScroll(newScrollPosition);
     };
 
-    const handleMouseUp = () => {
+    const handleMouseUp = (e: MouseEvent) => {
+      e.preventDefault();
       setIsDragging(false);
     };
 
     if (isDragging) {
-      document.addEventListener('mousemove', handleMouseMove);
-      document.addEventListener('mouseup', handleMouseUp);
+      document.addEventListener('mousemove', handleMouseMove, { passive: false });
+      document.addEventListener('mouseup', handleMouseUp, { passive: false });
+      document.body.style.userSelect = 'none';
+      document.body.style.cursor = 'grabbing';
     }
 
     return () => {
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
     };
   }, [isDragging, onScroll, trackWidth, thumbWidth]);
 
   const handleTrackClick = (e: React.MouseEvent) => {
-    if (!trackRef.current) return;
+    if (!trackRef.current || isDragging) return;
+    
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if (maxScrollRef.current <= 0) {
+      return;
+    }
     
     const rect = trackRef.current.getBoundingClientRect();
     const x = Math.max(0, Math.min(e.clientX - rect.left - thumbWidth / 2, trackWidth - thumbWidth));
     const newScrollPosition = (x / (trackWidth - thumbWidth)) * maxScrollRef.current;
-    
     onScroll(newScrollPosition);
   };
 
@@ -78,6 +104,8 @@ const CustomScrollbar = forwardRef<CustomScrollbarHandle, CustomScrollbarProps>(
       <div
         ref={trackRef}
         onClick={handleTrackClick}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
         className={styles.track}
       >
         <div

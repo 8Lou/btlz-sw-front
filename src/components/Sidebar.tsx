@@ -63,10 +63,10 @@ export default function Sidebar() {
     <motion.aside
       animate={{ width: isCollapsed ? 64 : 280 }}
       transition={{ duration: 0.3, ease: 'easeInOut' }}
-      className="z-70 h-full bg-white border-r-1 border-[#DBDFE9] flex flex-col p-3 overflow-hidden"
+      className="z-70 h-screen bg-white border-r-1 border-[#DBDFE9] flex flex-col overflow-hidden"
     >
       <motion.div
-        className="flex items-center gap-[10px] mt-3"
+        className="flex items-center gap-[10px] p-3 pt-6 flex-shrink-0"
         animate={{
           justifyContent: isCollapsed ? 'center' : 'flex-start',
           marginLeft: isCollapsed ? 0 : 12,
@@ -104,8 +104,9 @@ export default function Sidebar() {
         </AnimatePresence>
       </motion.div>
 
-      <nav className="space-y-1 mb-64">
-        {items.map(({ href, label, icon: Icon }, index) => {
+      <nav className="flex-1 px-3 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent hover:scrollbar-thumb-gray-400">
+        <div className="space-y-1">
+          {items.map(({ href, label, icon: Icon }, index) => {
           const isActive = isActiveRoute(href);
           return (
             <motion.div
@@ -151,8 +152,9 @@ export default function Sidebar() {
             </motion.div>
           );
         })}
+        </div>
       </nav>
-      <div className="space-y-[10px] my-[10px]">
+      <div className="flex-shrink-0 px-3 pb-3 space-y-[10px]">
         <motion.div
           animate={{
             justifyContent: isCollapsed ? 'center' : 'flex-start',
@@ -223,7 +225,7 @@ export default function Sidebar() {
         </motion.div>
       </div>
       <motion.div
-        className="cursor-pointer flex gap-4 text-base text-[#252F4A] items-center p-3"
+        className="cursor-pointer flex gap-4 text-base text-[#252F4A] items-center p-3 flex-shrink-0"
         animate={{
           justifyContent: isCollapsed ? 'center' : 'flex-start',
         }}

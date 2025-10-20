@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import InfoIcon from '../../../../public/images/icons/InfoIcon';
+import QuestionIcon from '../../../../public/images/icons/QuestionIcon';
 
 interface InfoTooltipProps {
   text: string;
@@ -64,7 +64,7 @@ const InfoTooltip = ({ text, position = 'bottom', className = '' }: InfoTooltipP
       onMouseEnter={() => setShowTooltip(true)}
       onMouseLeave={() => setShowTooltip(false)}
     >
-      <InfoIcon className="cursor-pointer" />
+      <QuestionIcon className="cursor-pointer" />
       {showTooltip && typeof window !== 'undefined' && createPortal(
         <div
           className={`fixed w-fit p-3 bg-white rounded-lg shadow-lg z-[9999] ${getTransformClass()} ${className}`}

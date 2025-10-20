@@ -2,12 +2,7 @@ import React from 'react';
 import {Select} from "@/shared/ui/select/Select";
 import Checkbox from "@/shared/ui/checkbox/Checkbox";
 import InfoTooltip from "@/shared/ui/tooltip/InfoTooltip";
-
-interface CheckboxStates {
-    considerBuyoutPercent: boolean;
-    showByDays: boolean;
-    showActualDataCharts: boolean;
-}
+import { CheckboxStates } from '../types';
 
 interface FilterPanelProps {
     checkboxStates: CheckboxStates;
@@ -60,7 +55,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                     size="sm"
                     value="Заказы, ₽"
                     onChange={() => {}}
-                    options={["ООО СМАРТ ХАУС", "ООО РОМАШКА", "ООО КВАРТИРА"]}
+                    options={["Заказы, ₽"]}
                 />
             </div>
             <div className="mt-3 flex flex-col gap-1.5">

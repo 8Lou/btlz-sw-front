@@ -14,7 +14,7 @@ const warningItems = [
 
 export const WarningsSection: React.FC<WarningSectionProps> = ({ showActualDataCharts }) => {
     return (
-        <div className={`max-h-[286px] text-xs ${showActualDataCharts ? 'w-full' : 'w-[681px]'}`}>
+        <div className={`max-h-[286px] text-xs ${showActualDataCharts ? 'w-full' : 'w-[905px]'}`}>
             <div className="font-medium flex justify-between px-4 py-[13px] bg-[#F8285A33]">
                 Точки роста
                 <div className="cursor-pointer text-[#762ADA]">

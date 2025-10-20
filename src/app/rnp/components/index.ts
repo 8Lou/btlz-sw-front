@@ -9,7 +9,7 @@ export { ChartSection } from './ChartSection';
 export { DateColumn } from './DateColumn';
 export { FilterPanel } from './FilterPanel';
 export { ForecastBlock } from './ForecastBlock';
-export { PeriodMetricsTable } from './PeriodMetricsTable';
-export { ProductMetricsTable } from './ProductMetricsTable';
-export { PeriodTableHeader } from './PeriodTableHeader';
+export { PeriodMetricsTable } from './PeriodMetricsTable/PeriodMetricsTable';
+export { ProductMetricsTable } from './ProductMetricsTable/ProductMetricsTable';
+export { PeriodTableHeader } from './PeriodTableHeader/PeriodTableHeader';
 

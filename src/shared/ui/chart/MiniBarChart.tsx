@@ -38,9 +38,17 @@ export default function MiniBarChart({
             padding: '4px 8px',
             background: '#fff',
             border: '1px solid #ddd',
-            borderRadius: '4px'
+            borderRadius: '4px',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+            pointerEvents: 'none',
+          }}
+          wrapperStyle={{
+            zIndex: 9999,
+            outline: 'none',
           }}
           cursor={{ fill: 'transparent' }}
+          allowEscapeViewBox={{ x: true, y: true }}
+          isAnimationActive={false}
         />
         <Bar 
           dataKey={metricName}
