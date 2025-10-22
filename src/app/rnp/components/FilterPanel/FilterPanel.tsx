@@ -2,7 +2,8 @@ import React from 'react';
 import {Select} from "@/shared/ui/select/Select";
 import Checkbox from "@/shared/ui/checkbox/Checkbox";
 import InfoTooltip from "@/shared/ui/tooltip/InfoTooltip";
-import { CheckboxStates } from '../types';
+import { CheckboxStates } from '../../types';
+import styles from './FilterPanel.module.scss';
 
 interface FilterPanelProps {
     checkboxStates: CheckboxStates;
@@ -32,8 +33,8 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
     onCheckboxChange 
 }) => {
     return (
-        <div className="mr-3 w-[310px] h-[300px] px-4 pt-3 pb-3.5 bg-[#F9F9F9] border-r border-[#78829D]">
-            <div className="flex items-center gap-2">
+        <div className={styles.container}>
+            <div className={styles.selectsRow}>
                 <Select
                     size="sm"
                     value="ООО СМАРТ ХАУС"
@@ -49,8 +50,8 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                     width={80}
                 />
             </div>
-            <div className="mt-3 flex flex-col gap-1.5">
-                <div className="text-xs text-[#252F4A]">Сортировать по</div>
+            <div className={styles.section}>
+                <div className={styles.sectionTitle}>Сортировать по</div>
                 <Select
                     size="sm"
                     value="Заказы, ₽"
@@ -58,9 +59,9 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                     options={["Заказы, ₽"]}
                 />
             </div>
-            <div className="mt-3 flex flex-col gap-1.5">
-                <div className="text-xs text-[#252F4A]">Фильтровать по</div>
-                <div className="flex items-center gap-1.5">
+            <div className={styles.section}>
+                <div className={styles.sectionTitle}>Фильтровать по</div>
+                <div className={styles.filterRow}>
                     <Select
                         size="sm"
                         value="Тег"
@@ -78,13 +79,13 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                 </div>
             </div>
             {checkboxOptions.map((option) => (
-                <div key={option.key} className="mt-5 flex items-center gap-1.5">
+                <div key={option.key} className={styles.checkboxOption}>
                     <Checkbox
                         size="sm"
                         checked={checkboxStates[option.key]}
                         onChange={onCheckboxChange(option.key)}
                     />
-                    <div className="text-xs text-[#78829D]">
+                    <div className={styles.checkboxLabel}>
                         {option.label}
                     </div>
                     <InfoTooltip text={option.tooltip} position="right"/>
@@ -93,4 +94,3 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
         </div>
     );
 };
-

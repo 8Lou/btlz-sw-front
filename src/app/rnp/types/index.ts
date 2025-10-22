@@ -32,6 +32,16 @@ export interface ChartData {
   color: string;
 }
 
+export interface DualChartData {
+  metricName: string;
+  chartData: number[];
+  color: string;
+  chartType: ChartType;
+  secondaryData?: number[];
+  secondaryMetricName?: string;
+  secondaryColor?: string;
+}
+
 export interface ForecastData {
   title: string;
   values: [string, string][];

@@ -126,6 +126,7 @@ export default function WbWelcome() {
               }}
             />
             <div className="mt-6 text-sm space-y-2 flex items-center gap-2 justify-center">
+              {/*TODO change on ui Button component*/}
               <button
                 onClick={() => setIsModalOpen(true)}
                 className="text-[#762ADA] hover:underline cursor-pointer"

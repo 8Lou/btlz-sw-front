@@ -1,0 +1,44 @@
+.container {
+  margin-right: 12px;
+  width: 310px;
+  height: 300px;
+  padding: 12px 16px 14px 16px;
+  background-color: #F9F9F9;
+  border-right: 1px solid #78829D;
+}
+
+.selectsRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sectionTitle {
+  font-size: 12px;
+  color: #252F4A;
+}
+
+.filterRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.checkboxOption {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.checkboxLabel {
+  font-size: 12px;
+  color: #78829D;
+}

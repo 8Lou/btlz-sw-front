@@ -1,0 +1,87 @@
+.row {
+  display: flex;
+  border-color: #78829D;
+}
+
+.rowBorderBottom {
+  border-bottom: 1px solid #78829D;
+}
+
+.titleCell {
+  width: 120px;
+  height: 59px;
+  padding-left: 16px;
+  padding-right: 16px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-right: 1px solid #DBDFE9;
+  display: flex;
+  align-items: center;
+}
+
+.titleText {
+  font-weight: 600;
+  font-size: 14px;
+  color: #252F4A;
+}
+
+.labelsColumn {}
+
+.labelTop {
+  width: 119px;
+  height: 29.5px;
+  padding-left: 16px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  border-right: 1px solid #DBDFE9;
+  border-bottom: 1px solid #DBDFE9;
+  display: flex;
+  align-items: center;
+}
+
+.labelBottom {
+  background-color: #F1F1F4;
+  width: 119px;
+  height: 29.5px;
+  padding-left: 16px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  border-right: 1px solid #DBDFE9;
+  display: flex;
+  align-items: center;
+}
+
+.labelText {
+  font-size: 14px;
+  color: #252F4A;
+}
+
+.valuesColumn {
+  text-align: center;
+}
+
+.valueTop {
+  width: 119px;
+  height: 29.5px;
+  padding: 4px;
+  border-bottom: 1px solid #DBDFE9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.valueBottom {
+  background-color: #F1F1F4;
+  width: 119px;
+  height: 29.5px;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.valueText {
+  font-size: 14px;
+  color: #252F4A;
+}
+

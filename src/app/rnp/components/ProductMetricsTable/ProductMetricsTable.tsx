@@ -1,14 +1,14 @@
 import React, {UIEvent} from 'react';
-import {ProductCard} from '../ProductCard';
-import {ChartSection} from '../ChartSection';
-import {MetricRow} from '../MetricRow';
-import {ForecastBlock} from '../ForecastBlock';
-import {WarningsSection} from '../WarningsSection';
-import {TasksSection} from '../TasksSection';
-import {ActionsSection} from '../ActionsSection';
+import {ProductCard} from '@/app/rnp/components';
+import {ChartSection} from '@/app/rnp/components';
+import {MetricRow} from '@/app/rnp/components';
+import {ForecastBlock} from '@/app/rnp/components';
+import {WarningsSection} from '@/app/rnp/components';
+import {TasksSection} from '@/app/rnp/components';
+import {ActionsSection} from '@/app/rnp/components';
 import {MiniChart} from "@/shared/ui/chart";
 import styles from './ProductMetricsTable.module.scss';
-import { CheckboxStates, MetricData, ChartData } from '../../types';
+import {CheckboxStates, MetricData, ChartData, DualChartData} from '../../types';
 
 interface ForecastData {
     values: [string, string];
@@ -45,7 +45,9 @@ interface ProductMetricsTableProps {
     mockClicksData: ChartData[];
     mockMonthlyForecastData: ForecastData[];
     mockDatesData: DateData[];
+    chartDates?: string[];
     productData?: ProductData;
+    mockChartFor30days: DualChartData[];
 }
 
 export const ProductMetricsTable: React.FC<ProductMetricsTableProps> = ({
@@ -58,7 +60,9 @@ export const ProductMetricsTable: React.FC<ProductMetricsTableProps> = ({
     mockClicksData,
     mockMonthlyForecastData,
     mockDatesData,
-    productData
+    chartDates,
+    productData,
+    mockChartFor30days
 }) => {
     return (
         <div className={styles.container}>
@@ -152,16 +156,18 @@ export const ProductMetricsTable: React.FC<ProductMetricsTableProps> = ({
                                 </div>
                                     <div>
                                         <div className={styles.chartsColumn}>
-                                            {mockClicksData.map((mock, index) => (
+                                            {mockChartFor30days.map((mock, index) => (
                                                 <div key={index} className={`${styles.chartRow} ${index === mockClicksData.length - 1 ? styles.chartRowLast : ''}`}>
                                                     <div className={styles.chartCell}>
                                                         <MiniChart
                                                             data={mock.chartData}
+                                                            dates={chartDates}
                                                             metricName={mock.metricName}
                                                             color={mock.color}
-                                                            width={140}
-                                                            height={50}
                                                             type={mock.chartType}
+                                                            secondaryData={mock.secondaryData}
+                                                            secondaryMetricName={mock.secondaryMetricName}
+                                                            secondaryColor={mock.secondaryColor}
                                                         />
                                                     </div>
                                                 </div>
@@ -171,6 +177,26 @@ export const ProductMetricsTable: React.FC<ProductMetricsTableProps> = ({
                                 <div>
                                     <div className={styles.spacerColumn}>
                                         <div className={styles.spacer}></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div className={styles.metricsColumn}>
+                                        {mockMetricsData.map((mock, index) => (
+                                            <div key={index} className={`${styles.metricRow} ${index === mockMetricsData.length - 1 ? styles.metricRowLast : ''}`}>
+                                                <div className={styles.metricCell}>
+                                                    <div className={styles.metricCellTop}>
+                                                        <div className={styles.metricValue}>
+                                                            {mock.values[0]}
+                                                        </div>
+                                                    </div>
+                                                    <div className={styles.metricCellBottom}>
+                                                        <div className={styles.metricValue}>
+                                                            {mock.values[1]}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
                                     </div>
                                 </div>
                                 <div>

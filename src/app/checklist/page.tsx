@@ -136,7 +136,6 @@ function ChecklistPageContent() {
       setCardData(card);
 
       const cardInfo = extractCardInfo(card);
-      console.log(cardInfo);
 
       if (cardInfo.nmId && !selectedProduct) {
         setSelectedProduct(cardInfo.nmId);
@@ -253,7 +252,6 @@ function ChecklistPageContent() {
       });
 
       if (!isPageChanged) {
-        console.log('⚠️ Same page, skipping');
         return;
       }
 

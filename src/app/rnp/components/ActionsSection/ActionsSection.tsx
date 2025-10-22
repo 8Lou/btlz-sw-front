@@ -1,4 +1,5 @@
 import React from 'react';
+import styles from './ActionsSection.module.scss';
 
 interface ActionItem {
     actions: string[];
@@ -13,16 +14,16 @@ const actionItems: ActionItem[] = [
 
 export const ActionsSection: React.FC = () => {
     return (
-        <div className="max-h-[286px] mt-[1px] ml-3 h-full min-h-[206px] text-xs max-w-[964px] border-l border-[#78829D] flex flex-col">
-            <div className="font-medium flex justify-between px-4 py-[13px] bg-[#17C65333]">
+        <div className={styles.container}>
+            <div className={styles.header}>
                 Действия
             </div>
-            <div className="flex justify-between flex-1">
-                <div className="flex flex-1">
+            <div className={styles.content}>
+                <div className={styles.columns}>
                     {actionItems.map((item, index) => (
                         <div 
-                            key={index} 
-                            className={`text-left w-[119px] h-full p-1 ${index === 0 ? 'border-r' : index < actionItems.length - 1 ? 'border-l border-r' : 'border-l'} border-[#DBDFE9] text-sm text-[#252F4A]`}
+                            key={index}
+                            className={`${styles.column} ${index === 0 ? styles.columnBorderRight : index < actionItems.length - 1 ? `${styles.columnBorderLeft} ${styles.columnBorderRight}` : styles.columnBorderLeft}`}
                         >
                             {item.actions.map((action, actionIndex) => (
                                 <div key={actionIndex}>{action}</div>
@@ -34,4 +35,5 @@ export const ActionsSection: React.FC = () => {
         </div>
     );
 };
+
 

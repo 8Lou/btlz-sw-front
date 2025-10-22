@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { forwardRef } from 'react';
 import InfoTooltip from "@/shared/ui/tooltip/InfoTooltip";
 import styles from './PeriodTableHeader.module.scss';
 import { CheckboxStates, DateData } from '../../types';
@@ -10,14 +10,14 @@ interface PeriodTableHeaderProps {
     onScroll: (e: React.UIEvent<HTMLDivElement>) => void;
 }
 
-export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
+export const PeriodTableHeader = forwardRef<HTMLDivElement, PeriodTableHeaderProps>(({
     checkboxStates,
     mockDatesData,
     scrollRef,
     onScroll
-}) => {
+}, ref) => {
     return (
-        <div className={styles.container}>
+        <div ref={ref} className={styles.container}>
             <div
                 ref={scrollRef}
                 onScroll={onScroll}
@@ -62,6 +62,10 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
                             <InfoTooltip text="Доп. информация" position="bottom"/>
                         </div>
                         <div className={`${styles.columnHeader} ${styles.oneWeekColumn}`}>
+                            2 Нед
+                            <InfoTooltip text="Доп. информация" position="bottom"/>
+                        </div>
+                        <div className={`${styles.columnHeader} ${styles.oneWeekColumn}`}>
                             1 Нед
                             <InfoTooltip text="Доп. информация" position="bottom"/>
                         </div>
@@ -89,5 +93,6 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
             </div>
         </div>
     );
-};
+});
 
+PeriodTableHeader.displayName = 'PeriodTableHeader';

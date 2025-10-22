@@ -1,0 +1,68 @@
+.container {
+  margin-right: 12px;
+  width: 310px;
+  height: 300px;
+  background-color: #F9F9F9;
+  border-right: 1px solid #78829D;
+}
+
+.content {
+  display: flex;
+}
+
+.leftSection {
+  width: 157px;
+  border-right: 1px solid #C4CADA;
+}
+
+.productId {
+  padding-left: 16px;
+  padding-top: 18px;
+  padding-bottom: 18px;
+  height: 60px;
+  font-size: 18px;
+  font-weight: 600;
+  border-bottom: 1px solid #C4CADA;
+}
+
+.image {
+  display: block;
+}
+
+.warningsButton {
+  cursor: pointer;
+  padding: 8px 16px;
+  font-size: 12px;
+  color: #762ADA;
+  display: flex;
+  justify-content: space-between;
+}
+
+.rightSection {
+  width: 153px;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.metricRow {
+  display: flex;
+  justify-content: space-between;
+  height: 30px;
+  padding: 8px 16px;
+  border-bottom: 1px solid #C4CADA;
+}
+
+.titleRow {
+  display: flex;
+  justify-content: space-between;
+  height: 60px;
+  padding: 8px 16px;
+  border-bottom: 1px solid #C4CADA;
+}
+
+.tagsRow {
+  display: flex;
+  justify-content: space-between;
+  height: 60px;
+  padding: 8px 16px;
+}

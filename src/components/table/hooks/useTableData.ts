@@ -104,17 +104,6 @@ export function useTableData({
         ? sortedData
         : sortedData.slice(startIndex, endIndex);
 
-    console.log('🔍 useTableData currentData:', {
-      dataLength: data.length,
-      sortedDataLength: sortedData.length,
-      startIndex,
-      endIndex,
-      itemsPerPage,
-      isServerPaginated,
-      currentDataLength: result.length,
-      currentPage,
-    });
-
     return result;
   }, [sortedData, startIndex, endIndex, itemsPerPage, isServerPaginated, data.length, currentPage]);
 

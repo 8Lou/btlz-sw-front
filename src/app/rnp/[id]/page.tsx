@@ -7,6 +7,9 @@ import {PeriodMetricsTable} from "@/app/rnp/components";
 import {ProductMetricsTable} from "@/app/rnp/components";
 import {PeriodTableHeader} from "@/app/rnp/components";
 import { CheckboxStates, ChartType } from "@/app/rnp/types";
+import styles from './styles.module.scss'
+
+const juneDates = Array.from({ length: 30 }, (_, i) => `${i + 1}.06`);
 
 const mockClicksData = [
     {
@@ -57,7 +60,7 @@ const mockClicksData = [
         values: ["23,63%", "17,62%"],
         valueColors: ["", ""],
         color: "#17C653",
-        chartType: ChartType.BAR
+        chartType: ChartType.LINE
     }
 ];
 
@@ -66,7 +69,7 @@ const mockClicksDataProduct = [
         title: "Кликов всего",
         metricName: "Кликов",
         chartData: [120, 150, 180, 160, 200, 190, 220, 120, 150, 180, 160, 200, 190, 220, 120, 150, 180, 160, 200, 190, 220, 180, 160, 200, 190, 222, 234, 123, 123, 234, 314],
-        labels: ["Опасности", "ABC анализ"],
+        labels: ["Опасностей", "ABC анализ"],
         values: ["6", "TOP"],
         valueColors: ["#F6B1001A", ""],
         color: "#0000FF",
@@ -110,7 +113,49 @@ const mockClicksDataProduct = [
         values: ["23,63%", "17,62%"],
         valueColors: ["", ""],
         color: "#17C653",
-        chartType: ChartType.BAR
+        chartType: ChartType.LINE
+    }
+];
+
+const mockChartFor30days = [
+    {
+        metricName: "Кликов",
+        chartData: [120, 150, 180, 160, 200, 190, 220, 120, 150, 180, 160, 200, 190, 220, 120, 150, 180, 160, 200, 190, 220, 180, 160, 200, 190, 222, 234, 123, 123, 234, 314],
+        color: "#0000FF",
+        chartType: ChartType.LINE
+    },
+    {
+        metricName: "Остатков",
+        chartData: [123, 234, 123, 342, 345, 190, 456, 120, 567, 180, 678, 234, 345, 234, 534, 234, 345, 345, 342, 534, 220, 180, 160, 200, 190, 220, 234, 123, 123, 234, 314],
+        color: "#78829D",
+        chartType: ChartType.BAR,
+        secondaryData: [80, 150, 90, 200, 250, 130, 300, 85, 400, 120, 450, 160, 240, 180, 380, 160, 240, 240, 230, 380, 150, 120, 110, 140, 130, 150, 160, 80, 80, 160, 210],
+        secondaryMetricName: "Продаж",
+        secondaryColor: "#0000FF"
+    },
+    {
+        metricName: "Выкупа",
+        chartData: [30, 120, 45, 150, 60, 180, 50, 170, 40, 190, 70, 160, 55, 200, 65, 175, 50, 195, 75, 165, 85, 180, 160, 200, 190, 220, 234, 123, 123, 234, 314],
+        color: "#78829D",
+        chartType: ChartType.BAR,
+        secondaryData: [20, 80, 30, 100, 40, 120, 35, 110, 25, 125, 45, 105, 35, 130, 40, 115, 30, 125, 50, 110, 55, 120, 105, 130, 125, 145, 155, 80, 80, 155, 205],
+        secondaryMetricName: "Возвратов",
+        secondaryColor: "#FF956E"
+    },
+    {
+        metricName: "КРРР",
+        chartData: [12, 32, 2, 34, 32, 3, 4, 10, 16, 20, 19, 20, 18, 10, 20, 19, 20, 10, 16, 20, 10, 16, 20, 19, 10, 16, 12, 32, 2, 34, 23],
+        color: "#E60E11",
+        chartType: ChartType.LINE
+    },
+    {
+        metricName: "Маржа",
+        chartData: [10, 20, 19, 20, 10, 16, 20, 10, 16, 20, 19, 10, 16, 12, 32, 2, 34, 12, 32, 2, 34, 32, 3, 4, 10, 16, 20, 19, 20, 18, 10],
+        color: "#78829D",
+        chartType: ChartType.BAR,
+        secondaryData: [5, 15, 12, 15, 5, 10, 15, 5, 10, 15, 12, 5, 10, 8, 25, 1, 28, 8, 25, 1, 28, 25, 2, 3, 5, 10, 15, 12, 15, 12, 5],
+        secondaryMetricName: "Прибыль",
+        secondaryColor: "#44CD72"
     }
 ];
 
@@ -285,13 +330,44 @@ export default function RnpPage() {
 
     const scrollRefs = useRef<(HTMLDivElement | null)[]>([]);
     const scrollbarRef = useRef<CustomScrollbarHandle>(null);
+    const datesDataRef = useRef<HTMLDivElement>(null);
     const isSyncing = useRef(false);
 
     const handleCheckboxChange = (key: keyof typeof checkboxStates) => (checked: boolean) => {
+        const currentScrollPosition = scrollRefs.current[0]?.scrollLeft || 0;
+        
         setCheckboxStates(prev => ({
             ...prev,
             [key]: checked
         }));
+
+        if (key === 'showByDays' && checked && datesDataRef.current) {
+            setTimeout(() => {
+                datesDataRef.current?.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start',
+                    inline: 'nearest'
+                });
+                
+                setTimeout(() => {
+                    const firstScrollableElement = scrollRefs.current[0];
+                    if (firstScrollableElement && scrollbarRef.current) {
+                        const max = firstScrollableElement.scrollWidth - firstScrollableElement.clientWidth;
+                        if (max > 0) {
+                            const columnWidth = 150;
+                            const newScrollPosition = Math.min(currentScrollPosition + columnWidth, max);
+                            
+                            firstScrollableElement.scrollTo({
+                                left: newScrollPosition,
+                                behavior: 'smooth'
+                            });
+
+                            scrollbarRef.current.updatePosition(newScrollPosition, max);
+                        }
+                    }
+                }, 400);
+            }, 100);
+        }
     };
 
     const syncScroll = (sourceIndex: number) => (e: UIEvent<HTMLDivElement>) => {
@@ -332,7 +408,8 @@ export default function RnpPage() {
             if (firstScrollableElement && scrollbarRef.current) {
                 const max = firstScrollableElement.scrollWidth - firstScrollableElement.clientWidth;
                 if (max > 0) {
-                    scrollbarRef.current.updatePosition(0, max);
+                    const currentPosition = firstScrollableElement.scrollLeft || 0;
+                    scrollbarRef.current.updatePosition(currentPosition, max);
                 }
             }
         };
@@ -353,12 +430,30 @@ export default function RnpPage() {
         };
     }, []);
 
+    useEffect(() => {
+        const updateScrollbarForDaysToggle = () => {
+            const firstScrollableElement = scrollRefs.current[0];
+            if (firstScrollableElement && scrollbarRef.current) {
+                const max = firstScrollableElement.scrollWidth - firstScrollableElement.clientWidth;
+                if (max > 0) {
+                    const currentPosition = firstScrollableElement.scrollLeft || 0;
+                    scrollbarRef.current.updatePosition(currentPosition, max);
+                }
+            }
+        };
+
+        const timeoutId = setTimeout(updateScrollbarForDaysToggle, 50);
+        
+        return () => clearTimeout(timeoutId);
+    }, [checkboxStates.showByDays]);
+
     return (
         <LayoutTablePage>
-            <h1 className="mx-[30px] my-[23px] text-xl font-semibold">
+            <h1 className={styles.title}>
                 РНП
             </h1>
                 <PeriodTableHeader
+                    ref={datesDataRef}
                     checkboxStates={checkboxStates}
                     mockDatesData={mockDatesData}
                     scrollRef={(el) => {
@@ -366,7 +461,7 @@ export default function RnpPage() {
                     }}
                     onScroll={syncScroll(0)}
                 />
-            <div className="flex flex-col gap-6 w-full px-4">
+            <div className={styles.content}>
                 <PeriodMetricsTable
                     checkboxStates={checkboxStates}
                     onCheckboxChange={handleCheckboxChange}
@@ -376,8 +471,10 @@ export default function RnpPage() {
                     onScroll={syncScroll(1)}
                     mockMetricsData={mockMetricsData}
                     mockClicksData={mockClicksData}
+                    mockChartFor30days={mockChartFor30days}
                     mockMonthlyForecastData={mockMonthlyForecastData}
                     mockDatesData={mockDatesData}
+                    chartDates={juneDates}
                 />
                 {mockProducts.map((product, index) => (
                     <ProductMetricsTable
@@ -394,8 +491,10 @@ export default function RnpPage() {
                         onScroll={syncScroll(index + 2)}
                         mockMetricsData={mockMetricsData}
                         mockClicksData={mockClicksDataProduct}
+                        mockChartFor30days={mockChartFor30days}
                         mockMonthlyForecastData={mockMonthlyForecastData}
                         mockDatesData={mockDatesData}
+                        chartDates={juneDates}
                         productData={{
                             productId: product.productId,
                             imageSrc: product.imageSrc,

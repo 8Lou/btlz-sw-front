@@ -1,0 +1,43 @@
+.container {
+  max-height: 286px;
+  font-size: 12px;
+  height: 100%;
+  max-width: 1084px;
+  border-right: 1px solid #78829D;
+}
+
+.header {
+  font-weight: 500;
+  display: flex;
+  justify-content: space-between;
+  padding: 13px 16px;
+  background-color: rgba(246, 177, 0, 0.2);
+}
+
+.viewAll {
+  cursor: pointer;
+  color: #762ADA;
+}
+
+.taskRow {
+  display: flex;
+  justify-content: space-between;
+}
+
+.taskColumn {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 16px;
+  border-bottom: 1px solid #DBDFE9;
+}
+
+.taskColumnWithBorder {
+  border-right: 1px solid #DBDFE9;
+}
+
+.taskTitle {}
+
+.taskInfo {
+  color: #78829D;
+}

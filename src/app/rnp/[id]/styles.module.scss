@@ -1,0 +1,17 @@
+.title {
+  margin-left: 30px; /* mx-[30px] left */
+  margin-right: 30px; /* mx-[30px] right */
+  margin-top: 23px; /* my-[23px] top */
+  margin-bottom: 23px; /* my-[23px] bottom */
+  font-size: 20px; /* text-xl */
+  font-weight: 600;
+}
+
+.content {
+  display: flex;
+  flex-direction: column; /* flex-col */
+  gap: 24px; /* gap-6 */
+  width: 100%; /* w-full */
+  padding-left: 16px;
+  padding-right: 16px;
+}

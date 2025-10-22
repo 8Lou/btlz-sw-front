@@ -1,0 +1,50 @@
+.container {
+  max-height: 286px;
+  font-size: 12px;
+}
+
+.containerFullWidth {
+  width: 100%;
+}
+
+.containerFixedWidth {
+  width: 905px;
+}
+
+.header {
+  font-weight: 500;
+  display: flex;
+  justify-content: space-between;
+  padding-left: 16px;
+  padding-right: 16px;
+  padding-top: 13px;
+  padding-bottom: 13px;
+  background-color: rgba(248, 40, 90, 0.2);
+}
+
+.viewAll {
+  cursor: pointer;
+  color: #762ADA;
+}
+
+.warningRow {
+  display: flex;
+  justify-content: space-between;
+}
+
+.warningCell {
+  width: 100%;
+  padding-left: 16px;
+  padding-right: 16px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-color: #DBDFE9;
+}
+
+.warningCellWithRightBorder {
+  border-right: 1px solid #DBDFE9;
+}
+
+.warningCellWithBottomBorder {
+  border-bottom: 1px solid #DBDFE9;
+}
