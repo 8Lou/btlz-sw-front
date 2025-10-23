@@ -16,6 +16,7 @@ interface ToastContainerProps {
   position?: {
     top?: number;
     left?: number;
+    width?: number;
   };
 }
 
@@ -26,7 +27,10 @@ export default function ToastContainer({
 }: ToastContainerProps) {
   return (
     <div
-      style={isAuthRoute ? position : {}}
+      style={isAuthRoute ? { 
+        ...position,
+        maxWidth: position.width ? `${position.width}px` : '100%'
+      } : {}}
       className={`${isAuthRoute ? styles.loginNote : styles.fixedNote}`}
     >
       <AnimatePresence>

@@ -1,0 +1,49 @@
+.container {
+  position: relative;
+}
+
+.label {
+  display: block;
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin-bottom: 0.25rem;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 150px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #DBDFE9;
+  border-radius: 0.375rem;
+  background-color: #F9F9F9;
+  resize: none;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  transition: all 0.2s ease;
+
+  &:focus {
+    outline: none;
+    border-color: #762ADA;
+    box-shadow: 0 0 0 2px rgba(118, 42, 218, 0.2);
+  }
+
+  &:disabled {
+    background-color: #f3f4f6;
+    color: #9ca3af;
+    cursor: not-allowed;
+  }
+
+  &::placeholder {
+    color: #9ca3af;
+  }
+}
+
+.textareaError {
+  border-color: #F8285A;
+
+  &:focus {
+    border-color: #F8285A;
+    box-shadow: 0 0 0 2px rgba(248, 40, 90, 0.2);
+  }
+}

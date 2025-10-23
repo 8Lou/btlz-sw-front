@@ -1,21 +1,24 @@
 'use client';
 
 import React from 'react';
+import styles from './Textarea.module.scss';
 
 interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
+  error?: boolean;
 }
 
-const Textarea = ({ label, ...props }: TextareaProps) => {
+const Textarea = ({ label, error, className, ...props }: TextareaProps) => {
   return (
-    <div className="relative">
-      {label && <label className="block text-sm text-gray-600 mb-1">{label}</label>}
+    <div className={styles.container}>
+      {label && <label className={styles.label}>{label}</label>}
       <textarea
         {...props}
-        className="w-full min-h-[150px] px-3 py-2 border border-[#DBDFE9] rounded-md focus:outline-none focus:ring-2 focus:ring-[#762ADA] bg-[#F9F9F9] resize-none"
+        className={`${styles.textarea} ${error ? styles.textareaError : ''} ${className || ''}`}
       />
     </div>
   );
 };
 
+export { Textarea };
 export default Textarea;

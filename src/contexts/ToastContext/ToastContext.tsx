@@ -7,6 +7,7 @@ import {
   useContext,
   useMemo,
   useState,
+  useEffect,
 } from 'react';
 import { usePathname } from 'next/navigation';
 import ToastContainer from '@/shared/ui/toast/ToastContainer';
@@ -33,11 +34,12 @@ export const useToast = () => {
   return context;
 };
 
-const authPathNames = ['login', 'register', 'forgot-password'];
+const authPathNames = ['login', 'register', 'forgot-password', 'welcome'];
 
 export const ToastProvider = ({ children }: { children: ReactNode }) => {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [loginWpEl, setLoginWpEl] = useState<HTMLDivElement | null>(null);
+  const [fixedPosition, setFixedPosition] = useState<{top: number, left: number, width: number} | null>(null);
   const pathname = usePathname();
   const showToast = (message: string, type: ToastType = ToastType.Access) => {
     const id = crypto.randomUUID();
@@ -50,9 +52,19 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
     return authPathNames.includes(pathname.replace('/', ''));
   }, [pathname]);
 
-  const loginWpCoors: DOMRect | null =
-    loginWpEl && (loginWpEl as HTMLDivElement)?.getBoundingClientRect();
-  const loginWpStyles = loginWpCoors ? { top: loginWpCoors?.top, left: loginWpCoors?.left } : {};
+
+  useEffect(() => {
+    if (loginWpEl && !fixedPosition) {
+      const coors = loginWpEl.getBoundingClientRect();
+      setFixedPosition({
+        top: coors.top,
+        left: coors.left,
+        width: coors.width
+      });
+    }
+  }, [loginWpEl, fixedPosition]);
+
+  const loginWpStyles = fixedPosition || {};
 
   return (
     <ToastContext.Provider value={{ showToast, setLoginWpEl, hasActiveToasts: toasts.length > 0 }}>

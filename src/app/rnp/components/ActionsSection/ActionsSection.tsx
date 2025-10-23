@@ -12,7 +12,7 @@ const actionItems: ActionItem[] = [
     { actions: ["1. Тест фото", "2. Запуск АРК 150р."] }
 ];
 
-export const ActionsSection: React.FC = () => {
+const ActionsSection: React.FC = () => {
     return (
         <div className={styles.container}>
             <div className={styles.header}>
@@ -36,4 +36,4 @@ export const ActionsSection: React.FC = () => {
     );
 };
 
-
+export { ActionsSection };

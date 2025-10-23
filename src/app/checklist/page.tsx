@@ -244,12 +244,6 @@ function ChecklistPageContent() {
       const newPage = typeof page === 'function' ? page(currentPage) : page;
 
       const isPageChanged = newPage !== currentPage;
-      console.log('📄 Page change detected:', {
-        from: currentPage,
-        to: newPage,
-        isPageChanged,
-        previousPage,
-      });
 
       if (!isPageChanged) {
         return;
@@ -357,12 +351,6 @@ function ChecklistPageContent() {
   }, [selectedProduct, workspace?.id, loadChecklistData, currentPage, isPageLoading]);
 
   useEffect(() => {
-    console.log('📊 Setting tableData:', {
-      allDataLength: allData.length,
-      currentPage,
-      isPageLoading,
-      isTableLoading,
-    });
     setTableData(allData);
   }, [allData, currentPage, isPageLoading, isTableLoading]);
 

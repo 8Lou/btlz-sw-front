@@ -8,13 +8,23 @@
 
 .loginNote {
   position: absolute;
-  width: 350px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  left: 0;
+  right: 0;
 
   .toast {
     border-radius: 12px;
     border-width: 0;
     position: absolute;
     width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    left: 0;
+    right: 0;
 
     .icon {
       display: none;
@@ -22,7 +32,10 @@
 
     .message {
       width: 100%;
+      max-width: 100%;
       text-align: center;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
     }
   }
 

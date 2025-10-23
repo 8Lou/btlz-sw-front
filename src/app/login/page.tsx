@@ -73,7 +73,7 @@ export default function LoginPage() {
       <div className="w-1/2 flex items-center justify-center max-w-[350px] m-auto">
         <div className="w-full max-w-md">
           <h1 className="text-2xl font-semibold text-gray-800 text-center">Авторизация</h1>
-          <form onSubmit={handleSubmit} className="mt-16 space-y-4">
+          <form onSubmit={handleSubmit} className="mt-16 space-y-4 relative">
             <Input
               placeholder="Email"
               type="email"

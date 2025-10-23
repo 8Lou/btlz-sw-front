@@ -1,0 +1,80 @@
+.linkButton {
+  color: #762ADA;
+  cursor: pointer;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: inherit;
+  padding: 0;
+  transition: color 0.2s ease;
+  
+  &:hover {
+    text-decoration: underline;
+    color: #5911B7;
+  }
+  
+  &:active {
+    color: #5911B7;
+  }
+  
+  &:disabled {
+    color: #C4CADA;
+    cursor: not-allowed;
+    text-decoration: none;
+    
+    &:hover {
+      text-decoration: none;
+      color: #C4CADA;
+    }
+  }
+}
+
+.primary {
+  color: #762ADA;
+  
+  &:hover {
+    color: #5911B7;
+  }
+  
+  &:active {
+    color: #5911B7;
+  }
+}
+
+.active {
+  color: #5911B7;
+  
+  &:hover {
+    color: #5911B7;
+  }
+  
+  &:active {
+    color: #5911B7;
+  }
+}
+
+.disabled {
+  color: #C4CADA;
+  cursor: not-allowed;
+  
+  &:hover {
+    color: #C4CADA;
+    text-decoration: none;
+  }
+  
+  &:active {
+    color: #C4CADA;
+  }
+}
+
+.icon {
+  transition: transform 0.3s ease;
+  
+  &.rotated {
+    transform: rotate(180deg);
+  }
+}
