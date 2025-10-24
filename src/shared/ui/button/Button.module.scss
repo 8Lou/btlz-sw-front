@@ -36,6 +36,12 @@
     }
   }
 
+  &.primary-disabled {
+    background-color: #EBEDF2;
+    color: #99A1B7;
+    cursor: not-allowed;
+  }
+
   &.outline {
     border: 1px solid #DBDFE9;
     color: #4B5675;

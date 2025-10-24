@@ -4,7 +4,7 @@ import React from 'react';
 import styles from './Button.module.scss';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'outline' | 'ghost' | 'ghost-danger' | 'link';
+  variant?: 'primary' | 'primary-disabled' | 'outline' | 'ghost' | 'ghost-danger' | 'link';
   size?: 'sm' | 'md' | 'lg';
   children: React.ReactNode;
   onClick?: () => void;
@@ -24,6 +24,8 @@ const Button = ({
     switch (variant) {
       case 'primary':
         return styles.primary;
+      case 'primary-disabled':
+        return styles['primary-disabled'];
       case 'outline':
         return styles.outline;
       case 'ghost':

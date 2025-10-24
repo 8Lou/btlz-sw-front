@@ -7,6 +7,7 @@ import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { routes } from '@/routes/routes';
 import Logo10X from '../../../public/images/icons/Logo10X';
 import {ToastType} from "@/contexts/ToastContext/types";
+import styles from './VerifyEmail.module.scss';
 
 function VerifyEmailContent() {
   const router = useRouter();
@@ -48,41 +49,41 @@ function VerifyEmailContent() {
   }, [isVerified, hasError, router, searchParams, showToast]);
 
   return (
-    <div className="min-h-screen flex">
-      <div className="w-1/2 relative flex items-center justify-center overflow-hidden">
+    <div className={styles.container}>
+      <div className={styles.leftPanel}>
         <img
           src="/images/backgrounds/login_background.png"
           alt="Login Background"
-          className="absolute inset-0 w-full h-full object-cover"
+          className={styles.backgroundImage}
         />
-        <div className="absolute top-16 left-16 z-20 flex gap-3 items-center">
+        <div className={styles.logoContainer}>
           <Logo10X width={96} height={39} />
           <span className="text-logo">Автоматизированная система аналитики</span>
         </div>
       </div>
 
-      <div className="w-1/2 flex items-center justify-center">
-        <div className="w-full max-w-md">
-          <h1 className="text-2xl font-semibold text-gray-800 mb-6 text-center">
+      <div className={styles.rightPanel}>
+        <div className={styles.content}>
+          <h1 className={styles.title}>
             Подтверждение email
           </h1>
           {isVerifying ? (
-            <div className="flex flex-col items-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mb-4"></div>
-              <p className="text-gray-600 text-center">Подтверждаем ваш email...</p>
+            <div className={styles.verifyingContainer}>
+              <div className={styles.spinner}></div>
+              <p className={styles.verifyingText}>Подтверждаем ваш email...</p>
             </div>
           ) : hasError ? (
-            <div className="text-center">
-              <p className="text-red-600 mb-4">Ошибка при подтверждении email</p>
+            <div className={styles.errorContainer}>
+              <p className={styles.errorText}>Ошибка при подтверждении email</p>
               <button
                 onClick={() => router.push(routes.LOGIN)}
-                className="text-[#762ADA] hover:underline"
+                className={styles.backButton}
               >
                 Вернуться на страницу входа
               </button>
             </div>
           ) : (
-            <p className="text-gray-600 mb-4 text-center">10X - CRM система для маркетплейсов</p>
+            <p className={styles.successText}>10X - CRM система для маркетплейсов</p>
           )}
         </div>
       </div>
@@ -94,8 +95,8 @@ export default function VerifyEmail() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-gray-100">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+        <div className={styles.suspenseContainer}>
+          <div className={styles.suspenseSpinner}></div>
         </div>
       }
     >

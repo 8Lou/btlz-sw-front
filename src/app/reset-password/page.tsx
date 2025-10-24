@@ -10,6 +10,7 @@ import Spinner from '@/shared/ui/spinner/Spinner';
 import Input from '@/shared/ui/input/Input';
 import Logo10X from '../../../public/images/icons/Logo10X';
 import { ToastType } from '@/contexts/ToastContext/types';
+import styles from './ResetPassword.module.scss';
 
 function ResetPasswordContent() {
   const router = useRouter();
@@ -19,12 +20,14 @@ function ResetPasswordContent() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [isReset, setIsReset] = useState(false);
+  const [error, setError] = useState(false);
 
   const token = searchParams?.get('token');
 
   useEffect(() => {
     if (!token) {
       showToast('Токен сброса пароля не найден', ToastType.Error);
+      setError(true);
       router.push(routes.LOGIN);
     }
   }, [token, router, showToast]);
@@ -34,16 +37,19 @@ function ResetPasswordContent() {
 
     if (!token) {
       showToast('Токен сброса пароля не найден', ToastType.Error);
+      setError(true);
       return;
     }
 
     if (password.length < 6) {
       showToast('Пароль должен содержать минимум 6 символов', ToastType.Error);
+      setError(true);
       return;
     }
 
     if (password !== confirmPassword) {
       showToast('Пароли не совпадают', ToastType.Error);
+      setError(true);
       return;
     }
 
@@ -60,6 +66,7 @@ function ResetPasswordContent() {
         error instanceof Error ? error.message : 'Ошибка при сбросе пароля',
         ToastType.Error,
       );
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -70,32 +77,33 @@ function ResetPasswordContent() {
   }
 
   return (
-    <div className="min-h-screen flex">
-      <div className="w-1/2 relative flex items-center justify-center overflow-hidden">
+    <div className={styles.container}>
+      <div className={styles.leftPanel}>
         <img
           src="/images/backgrounds/login_background.png"
           alt="Login Background"
-          className="absolute inset-0 w-full h-full object-cover"
+          className={styles.backgroundImage}
         />
-        <div className="absolute top-16 left-16 z-20 flex gap-3 items-center">
+        <div className={styles.logoContainer}>
           <Logo10X width={96} height={39} />
           <span className="text-logo">Автоматизированная система аналитики</span>
         </div>
       </div>
 
-      <div className="w-1/2 flex items-center justify-center">
-        <div className="w-full max-w-md">
-          <h1 className="text-2xl font-semibold text-gray-800 mb-6 text-center">Сброс пароля</h1>
+      <div className={styles.rightPanel}>
+        <div className={styles.content}>
+          <h1 className={styles.title}>Сброс пароля</h1>
 
           {isReset ? (
-            <div className="text-center">
-              <p className="text-gray-600 mb-6">
+            <div className={styles.successContainer}>
+              <p className={styles.successMessage}>
                 Ваш пароль успешно изменен. Сейчас вы будете перенаправлены на страницу входа.
               </p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className={styles.form} noValidate>
               <Input
+                error={error}
                 label="Новый пароль"
                 type="password"
                 value={password}
@@ -106,6 +114,7 @@ function ResetPasswordContent() {
               />
 
               <Input
+                error={error}
                 label="Подтвердите пароль"
                 type="password"
                 value={confirmPassword}
@@ -115,7 +124,7 @@ function ResetPasswordContent() {
                 required
               />
 
-              <Button type="submit" className="w-full" disabled={loading}>
+              <Button type="submit" className={styles.submitButton} disabled={loading}>
                 {loading ? <Spinner size="8" color="white" /> : 'Сохранить новый пароль'}
               </Button>
             </form>
@@ -130,8 +139,8 @@ export default function ResetPassword() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-gray-100">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+        <div className={styles.suspenseContainer}>
+          <div className={styles.spinner}></div>
         </div>
       }
     >

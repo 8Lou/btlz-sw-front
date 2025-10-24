@@ -1,0 +1,126 @@
+.container {
+  min-height: 100vh;
+  display: flex;
+}
+
+.leftPanel {
+  width: 50%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.backgroundImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.logoContainer {
+  position: absolute;
+  top: 64px;
+  left: 64px;
+  z-index: 20;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.rightPanel {
+  width: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.content {
+  width: 100%;
+  max-width: 448px;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 600;
+  color: #1F2937;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.verifyingContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+  border-radius: 50%;
+  height: 48px;
+  width: 48px;
+  border-bottom: 2px solid #3B82F6;
+  margin-bottom: 16px;
+}
+
+.verifyingText {
+  color: #6B7280;
+  text-align: center;
+  font-size: 14px;
+}
+
+.errorContainer {
+  text-align: center;
+}
+
+.errorText {
+  color: #DC2626;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.backButton {
+  color: #762ADA;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.successText {
+  color: #6B7280;
+  margin-bottom: 16px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.suspenseContainer {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #F3F4F6;
+}
+
+.suspenseSpinner {
+  animation: spin 1s linear infinite;
+  border-radius: 50%;
+  height: 48px;
+  width: 48px;
+  border-bottom: 2px solid #3B82F6;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}

@@ -92,7 +92,7 @@ export default function WbWelcome() {
         />
         <div className={styles.logoContainer}>
           <Logo10X width={96} height={39} />
-          <span className={styles.logoText}>Автоматизированная система аналитики</span>
+          <span className="text-logo">Автоматизированная система аналитики</span>
         </div>
       </div>
 

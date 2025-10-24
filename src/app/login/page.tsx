@@ -14,8 +14,10 @@ import Link from 'next/link';
 import Logo10X from '../../../public/images/icons/Logo10X';
 import ToastAnchor from '@/hooks/ToastAnchor';
 import { ToastType } from '@/contexts/ToastContext/types';
+import styles from './LoginPage.module.scss';
 
 export default function LoginPage() {
+  const [error, setError] = useState(false);
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [password, setPassword] = useState('');
@@ -48,8 +50,8 @@ export default function LoginPage() {
         }
       })
       .catch((err) => {
-        console.error('Login error:', err);
         showToast(`${err.message}`, ToastType.Error);
+        setError(true);
       })
       .finally(() => {
         setLoading(false);
@@ -57,53 +59,59 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex">
-      <div className="w-1/2 relative flex items-center justify-center overflow-hidden">
+    <div className={styles.container}>
+      <div className={styles.leftPanel}>
         <img
           src="/images/backgrounds/login_background.png"
           alt="Login Background"
-          className="absolute inset-0 w-full h-full object-cover"
+          className={styles.backgroundImage}
         />
-        <div className="absolute top-16 left-16 z-20 flex gap-3 items-center">
+        <div className={styles.logoContainer}>
           <Logo10X width={96} height={39} />
           <span className="text-logo">Автоматизированная система аналитики</span>
         </div>
       </div>
 
-      <div className="w-1/2 flex items-center justify-center max-w-[350px] m-auto">
-        <div className="w-full max-w-md">
-          <h1 className="text-2xl font-semibold text-gray-800 text-center">Авторизация</h1>
-          <form onSubmit={handleSubmit} className="mt-16 space-y-4 relative">
+      <div className={styles.rightPanel}>
+        <div className={styles.content}>
+          <h1 className={styles.title}>Авторизация</h1>
+          <form onSubmit={handleSubmit} className={styles.form} noValidate>
             <Input
+              error={error}
               placeholder="Email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              required
             />
-            <div>
+            <div className={styles.passwordContainer}>
               <Input
+                error={error}
                 placeholder="Пароль"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 togglePassword={true}
-                required
               />
               <Link
                 href={routes.FORGOT_PASSWORD}
-                className="mt-1 text-[#762ADA] text-sm block text-right"
+                className={styles.forgotPasswordLink}
               >
                 Забыли пароль?
               </Link>
             </div>
             <ToastAnchor />
-            <Button type="submit" className="mt-16 w-full" disabled={loading} size="lg">
+            <Button
+              variant={!email || !password ? 'primary-disabled' : 'primary'}
+              type="submit"
+              className={styles.submitButton}
+              disabled={loading}
+              size="lg"
+            >
               {loading ? <Spinner size="8" color="white" /> : 'Войти'}
             </Button>
-            <div className="mt-8 text-sm space-y-2 flex items-center gap-2 justify-center">
+            <div className={styles.registerContainer}>
               Впервые тут?
-              <Link href={routes.REGISTER} className="text-[#762ADA] block">
+              <Link href={routes.REGISTER} className={styles.registerLink}>
                 Зарегистрируйтесь
               </Link>
             </div>

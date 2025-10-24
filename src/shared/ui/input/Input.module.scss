@@ -1,0 +1,58 @@
+.inputContainer {
+  position: relative;
+}
+
+.label {
+  display: block;
+  font-size: 14px;
+  color: #6B7280;
+  margin-bottom: 4px;
+}
+
+.input {
+  width: 100%;
+  padding: 8px 12px;
+  padding-right: 40px;
+  border: 1px solid #DBDFE9;
+  border-radius: 6px;
+  background-color: #F9F9F9;
+  font-size: 14px;
+  transition: all 0.2s ease;
+
+  &:focus {
+    outline: none;
+    border-color: #762ADA;
+    box-shadow: 0 0 0 2px rgba(118, 42, 218, 0.1);
+  }
+
+  &:disabled {
+    background-color: #F3F4F6;
+    color: #9CA3AF;
+    cursor: not-allowed;
+  }
+
+  &.error {
+    border-color: #EF4444;
+    
+    &:focus {
+      border-color: #EF4444;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.1);
+    }
+  }
+}
+
+.toggleButton {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  color: #99A1B7;
+  background: none;
+  border: none;
+  padding: 0;
+  
+  &:hover {
+    color: #6B7280;
+  }
+}

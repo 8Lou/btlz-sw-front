@@ -12,6 +12,7 @@ import Input from '@/shared/ui/input/Input';
 import Logo10X from '../../../public/images/icons/Logo10X';
 import ToastAnchor from '@/hooks/ToastAnchor';
 import { ToastType } from '@/contexts/ToastContext/types';
+import styles from './ForgotPassword.module.scss';
 
 export default function ForgotPassword() {
   const router = useRouter();
@@ -19,12 +20,14 @@ export default function ForgotPassword() {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [error, setError] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!email.trim()) {
       showToast('Пожалуйста, введите email', ToastType.Error);
+      setError(true);
       return;
     }
 
@@ -37,56 +40,56 @@ export default function ForgotPassword() {
         ToastType.Access,
       );
     } catch (error) {
-      showToast(
-        error instanceof Error ? error.message : 'Ошибка при запросе восстановления пароля',
+      console.error(error instanceof Error && error.message)
+      showToast('Ошибка при запросе восстановления пароля',
         ToastType.Error,
       );
+      setError(true);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex">
-      <div className="w-1/2 relative flex items-center justify-center overflow-hidden">
+    <div className={styles.container}>
+      <div className={styles.leftPanel}>
         <img
           src="/images/backgrounds/login_background.png"
           alt="Login Background"
-          className="absolute inset-0 w-full h-full object-cover"
+          className={styles.backgroundImage}
         />
-        <div className="absolute top-16 left-16 z-20 flex gap-3 items-center">
+        <div className={styles.logoContainer}>
           <Logo10X width={96} height={39} />
           <span className="text-logo">Автоматизированная система аналитики</span>
         </div>
       </div>
 
-      <div
-        className={`w-1/2 flex items-center justify-center max-w-[${isSubmitted ? 550 : 350}px] m-auto`}
-      >
-        <div className="w-full max-w-md">
-          <h1 className="text-2xl font-semibold text-gray-800 mb-8 text-center">
+      <div className={`${styles.rightPanel} ${isSubmitted ? styles.submitted : ''}`}>
+        <div className={styles.content}>
+          <h1 className={styles.title}>
             Восстановление доступа
           </h1>
           {!isSubmitted && (
-            <div className="text-sm text-center">Введите email, указанный при регистрации</div>
+            <div className={styles.description}>Введите email, указанный при регистрации</div>
           )}
 
           {isSubmitted ? (
-            <div className="text-center">
-              <p className="text-gray-600 mb-6">
+            <div className={styles.successContainer}>
+              <p className={styles.successMessage}>
                 Мы выслали инструкцию по восстановлению доступа на {email}
               </p>
               <Button
                 onClick={() => router.push(routes.LOGIN)}
-                className="mt-16 w-[150px] m-auto justify-center"
+                className={styles.successButton}
                 size="lg"
               >
                 Ок
               </Button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="mt-16 space-y-4">
+            <form onSubmit={handleSubmit} className={styles.form} noValidate>
               <Input
+                error={error}
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -98,15 +101,15 @@ export default function ForgotPassword() {
 
               <Button
                 type="submit"
-                className="mt-16 w-full"
+                className={styles.submitButton}
                 disabled={loading || !email.trim()}
                 size="lg"
               >
                 {loading ? <Spinner size="8" color="white" /> : 'Подтвердить'}
               </Button>
 
-              <div className="mt-8 text-sm space-y-2 flex items-center gap-2 justify-center">
-                <Link href={routes.LOGIN} className="text-[#762ADA] block">
+              <div className={styles.backLink}>
+                <Link href={routes.LOGIN} className={styles.backLinkText}>
                   Назад
                 </Link>
               </div>

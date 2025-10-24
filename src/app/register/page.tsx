@@ -13,6 +13,7 @@ import Link from 'next/link';
 import Logo10X from '../../../public/images/icons/Logo10X';
 import ToastAnchor from '@/hooks/ToastAnchor';
 import { ToastType } from '@/contexts/ToastContext/types';
+import styles from './RegistrationPage.module.scss';
 
 export default function RegistrationPage() {
   const [email, setEmail] = useState('');
@@ -50,23 +51,23 @@ export default function RegistrationPage() {
   };
 
   return (
-    <div className="min-h-screen flex">
-      <div className="w-1/2 relative flex items-center justify-center overflow-hidden">
+    <div className={styles.container}>
+      <div className={styles.leftPanel}>
         <img
           src="/images/backgrounds/login_background.png"
           alt="Login Background"
-          className="absolute inset-0 w-full h-full object-cover"
+          className={styles.backgroundImage}
         />
-        <div className="absolute top-16 left-16 z-20 flex gap-3 items-center">
+        <div className={styles.logoContainer}>
           <Logo10X width={96} height={39} />
           <span className="text-logo">Автоматизированная система аналитики</span>
         </div>
       </div>
 
-      <div className="w-1/2 flex items-center justify-center max-w-[350px] m-auto">
-        <div className="w-full max-w-md">
-          <h1 className="text-2xl font-semibold text-gray-800 mb-6 text-center">Регистрация</h1>
-          <form onSubmit={handleSubmit} className="mt-16 space-y-4">
+      <div className={styles.rightPanel}>
+        <div className={styles.content}>
+          <h1 className={styles.title}>Регистрация</h1>
+          <form onSubmit={handleSubmit} className={styles.form}>
             <Input
               placeholder="Ваше Имя"
               value={name}
@@ -101,16 +102,16 @@ export default function RegistrationPage() {
 
             <Button
               type="submit"
-              className="mt-16 w-full"
+              className={styles.submitButton}
               disabled={loading || !name || !email || !password || !passwordConfirm}
               size="lg"
             >
               {loading ? <Spinner size="8" color="white" /> : 'Зарегистрироваться'}
             </Button>
           </form>
-          <div className="mt-8 text-sm space-y-2 flex items-center gap-2 justify-center">
+          <div className={styles.loginContainer}>
             Уже были у нас?
-            <Link href={routes.LOGIN} className="text-[#762ADA] block">
+            <Link href={routes.LOGIN} className={styles.loginLink}>
               Войдите
             </Link>
           </div>
