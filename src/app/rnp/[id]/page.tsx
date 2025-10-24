@@ -28,7 +28,7 @@ const mockClicksData = [
         chartData: [123, 234, 123, 342, 345, 190, 456, 120, 567, 180, 678, 234, 345, 234, 534, 234, 345, 345, 342, 534, 220, 180, 160, 200, 190, 220, 234, 123, 123, 234, 314],
         labels: ["Общий % локальных заказов"],
         values: ["42,62%"],
-        valueColors: ["#F8285A1A"],
+        valueColors: ["#F8285A80"],
         color: "#FF9900",
         chartType: ChartType.BAR
     },
@@ -38,7 +38,7 @@ const mockClicksData = [
         chartData: [30, 120, 45, 150, 60, 180, 50, 170, 40, 190, 70, 160, 55, 200, 65, 175, 50, 195, 75, 165, 85, 180, 160, 200, 190, 220, 234, 123, 123, 234, 314],
         labels: ["Остатки", "Хватит на"],
         values: ["31 650", "69,13"],
-        valueColors: ["", "#F6B1001A"],
+        valueColors: ["", "#F6B1004D"],
         color: "#FF9900",
         chartType: ChartType.LINE
     },
@@ -48,7 +48,7 @@ const mockClicksData = [
         chartData: [12, 32, 2, 34, 32, 3, 4, 10, 16, 20, 19, 20, 18, 10, 20, 19, 20, 10, 16, 20, 10, 16, 20, 19, 10, 16, 12, 32, 2, 34, 23],
         labels: ["КРРР"],
         values: ["74,56%"],
-        valueColors: ["#17C6531A"],
+        valueColors: ["#17C6534D"],
         color: "#762ADA",
         chartType: ChartType.LINE
     },
@@ -71,7 +71,7 @@ const mockClicksDataProduct = [
         chartData: [120, 150, 180, 160, 200, 190, 220, 120, 150, 180, 160, 200, 190, 220, 120, 150, 180, 160, 200, 190, 220, 180, 160, 200, 190, 222, 234, 123, 123, 234, 314],
         labels: ["Опасностей", "ABC анализ"],
         values: ["6", "TOP"],
-        valueColors: ["#F6B1001A", ""],
+        valueColors: ["#F6B1004D", ""],
         color: "#0000FF",
         chartType: ChartType.BAR
     },
@@ -81,7 +81,7 @@ const mockClicksDataProduct = [
         chartData: [123, 234, 123, 342, 345, 190, 456, 120, 567, 180, 678, 234, 345, 234, 534, 234, 345, 345, 342, 534, 220, 180, 160, 200, 190, 220, 234, 123, 123, 234, 314],
         labels: ["Общий % локальных заказов"],
         values: ["42,62%"],
-        valueColors: ["#F8285A1A"],
+        valueColors: ["#F8285A80"],
         color: "#FF9900",
         chartType: ChartType.BAR
     },
@@ -91,7 +91,7 @@ const mockClicksDataProduct = [
         chartData: [30, 120, 45, 150, 60, 180, 50, 170, 40, 190, 70, 160, 55, 200, 65, 175, 50, 195, 75, 165, 85, 180, 160, 200, 190, 220, 234, 123, 123, 234, 314],
         labels: ["Остатки", "Хватит на"],
         values: ["31 650", "69,13"],
-        valueColors: ["", "#F6B1001A"],
+        valueColors: ["", "#F6B1004D"],
         color: "#FF9900",
         chartType: ChartType.BAR
     },
@@ -101,7 +101,7 @@ const mockClicksDataProduct = [
         chartData: [12, 32, 2, 34, 32, 3, 4, 10, 16, 20, 19, 20, 18, 10, 20, 19, 20, 10, 16, 20, 10, 16, 20, 19, 10, 16, 12, 32, 2, 34, 23],
         labels: ["КРРР"],
         values: ["74,56%"],
-        valueColors: ["#17C6531A"],
+        valueColors: ["#17C6534D"],
         color: "#762ADA",
         chartType: ChartType.LINE
     },
