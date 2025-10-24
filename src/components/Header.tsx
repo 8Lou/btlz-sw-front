@@ -16,6 +16,7 @@ import TariffIcon from '../../public/images/icons/TariffIcon';
 import MyTokensIcon from '../../public/images/icons/MyTokensIcon';
 import MyProfileIcon from '../../public/images/icons/MyProfileIcon';
 import { ToastType } from '@/contexts/ToastContext/types';
+import GearSixIcon from "../../public/images/icons/GearSixIcon";
 
 const getInitials = (name: string) => {
   return name
@@ -77,7 +78,7 @@ export default function Header() {
         <div className="relative mx-auto pr-[19px] py-[21px] flex gap-5 justify-end items-center">
           <SupportIcon className="cursor-pointer" />
           <Link href={routes.SPACE_SETTINGS(workspaceId)}>
-            <SettingsIcon />
+            <GearSixIcon />
           </Link>
           <div className="flex items-center justify-between transition">
             {isAuth && (
