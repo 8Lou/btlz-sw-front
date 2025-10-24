@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {Select} from "@/shared/ui/select/Select";
 import Checkbox from "@/shared/ui/checkbox/Checkbox";
 import InfoTooltip from "@/shared/ui/tooltip/InfoTooltip";
@@ -22,20 +22,26 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
     checkboxStates, 
     onCheckboxChange 
 }) => {
+    const [companyValue, setCompanyValue] = useState("ООО СМАРТ ХАУС");
+    const [monthValue, setMonthValue] = useState("Июнь");
+    const [sortValue, setSortValue] = useState("Заказы, ₽");
+    const [filterValue1, setFilterValue1] = useState("Тег");
+    const [filterValue2, setFilterValue2] = useState("Выберите");
+
     return (
         <div className={styles.container}>
             <div className={styles.selectsRow}>
                 <Select
                     size="sm"
-                    value="ООО СМАРТ ХАУС"
-                    onChange={() => {}}
+                    value={companyValue}
+                    onChange={setCompanyValue}
                     options={["ООО СМАРТ ХАУС", "ООО РОМАШКА", "ООО КВАРТИРА"]}
                     width={190}
                 />
                 <Select
                     size="sm"
-                    value="Июнь"
-                    onChange={() => {}}
+                    value={monthValue}
+                    onChange={setMonthValue}
                     options={["Июнь", "Май", "Апрель"]}
                     width={80}
                 />
@@ -44,8 +50,8 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                 <div className={styles.sectionTitle}>Сортировать по</div>
                 <Select
                     size="sm"
-                    value="Заказы, ₽"
-                    onChange={() => {}}
+                    value={sortValue}
+                    onChange={setSortValue}
                     options={["Заказы, ₽"]}
                 />
             </div>
@@ -54,15 +60,15 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
                 <div className={styles.filterRow}>
                     <Select
                         size="sm"
-                        value="Тег"
-                        onChange={() => {}}
+                        value={filterValue1}
+                        onChange={setFilterValue1}
                         options={["Тег"]}
                         width={136}
                     />
                     <Select
                         size="sm"
-                        value="Выберите"
-                        onChange={() => {}}
+                        value={filterValue2}
+                        onChange={setFilterValue2}
                         options={["Выберите"]}
                         width={136}
                     />

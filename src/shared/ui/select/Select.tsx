@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
-import clsx from 'clsx';
 import DownIcon from '../../../../public/images/icons/DownIcon';
+import styles from './Select.module.scss';
 
 interface SelectProps {
   className?: string;
@@ -9,7 +9,7 @@ interface SelectProps {
   options: string[];
   placeholder?: string;
   renderOption?: (value: string) => string;
-  variant?: 'default' | 'outline';
+  variant?: 'default' | 'default-active';
   size?: 'lg' | 'md' | 'sm';
   disabled?: boolean;
   width?: number | string;
@@ -21,7 +21,7 @@ export function Select({
   options,
   placeholder = 'Выбрать',
   renderOption = (val) => val,
-  variant = 'default',
+  variant = 'default-active',
   size = 'md',
   disabled = false,
   width,
@@ -48,103 +48,118 @@ export function Select({
     };
   }, []);
 
-  let variantClass = '';
-  switch (variant) {
-    case 'outline':
-      variantClass = 'border border-blue-300 text-blue-700 hover:bg-blue-50';
-      break;
-    default:
-      variantClass = '';
-  }
-
-  let sizeClasses = 'text-[14px] h-[40px] px-[12px] py-[11.5px]';
-  if (size === 'lg') sizeClasses = 'text-[16px] h-[48px] px-[14px] py-[14.5px]';
-  if (size === 'sm') sizeClasses = 'text-[12px] h-[32px] px-[10px] py-[9px]';
-
-  const dropdownTextSize = size === 'lg' ? 'text-[16px]' : 'text-[14px]';
-  const optionPadding =
-    size === 'lg'
-      ? 'px-[14px] py-[10px]'
-      : size === 'sm'
-        ? 'px-[10px] py-[8px]'
-        : 'px-[12px] py-[9px]';
-
-  const numericWidthToClass: Record<number, string> = {
-    80: 'w-[80px]',
-    120: 'w-[120px]',
-    128: 'w-[128px]',
-    136: 'w-[136px]',
-    160: 'w-[160px]',
-    180: 'w-[180px]',
-    190: 'w-[180px]',
-    200: 'w-[200px]',
-    220: 'w-[220px]',
-    240: 'w-[240px]',
-    260: 'w-[260px]',
-    280: 'w-[280px]',
+  const getVariantClass = () => {
+    switch (variant) {
+      case 'default-active':
+        return styles.defaultActive;
+      case 'default':
+      default:
+        return styles.default;
+    }
   };
-  const widthClass =
-    width === undefined
-      ? 'w-full'
-      : typeof width === 'number'
-        ? numericWidthToClass[width] || 'w-[200px]'
-        : 'w-[200px]';
+
+  const getDropdownVariantClass = () => {
+    switch (variant) {
+      case 'default-active':
+        return styles.dropdownDefaultActive;
+      case 'default':
+      default:
+        return styles.dropdownDefault;
+    }
+  };
+
+  const getSizeClass = () => {
+    switch (size) {
+      case 'sm':
+        return styles.sm;
+      case 'lg':
+        return styles.lg;
+      case 'md':
+      default:
+        return styles.md;
+    }
+  };
+
+  const getOptionSizeClass = () => {
+    switch (size) {
+      case 'sm':
+        return styles.optionSm;
+      case 'lg':
+        return styles.optionLg;
+      case 'md':
+      default:
+        return styles.optionMd;
+    }
+  };
+
+  const getDropdownTextSizeClass = () => {
+    switch (size) {
+      case 'sm':
+        return styles.dropdownTextSm;
+      case 'lg':
+        return styles.dropdownTextLg;
+      case 'md':
+      default:
+        return styles.dropdownTextMd;
+    }
+  };
+
+  const getWidthClass = () => {
+    if (width === undefined) return '';
+    
+    if (typeof width === 'number') {
+      const widthMap: Record<number, string> = {
+        80: styles.width80,
+        120: styles.width120,
+        128: styles.width128,
+        136: styles.width136,
+        160: styles.width160,
+        180: styles.width180,
+        190: styles.width190,
+        200: styles.width200,
+        220: styles.width220,
+        240: styles.width240,
+        260: styles.width260,
+        280: styles.width280,
+      };
+      return widthMap[width] || styles.width200;
+    }
+    
+    return styles.width200;
+  };
 
   return (
-    <div ref={ref} className="relative inline-block text-left">
+    <div ref={ref} className={`${styles.select} ${className || ''}`}>
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         disabled={disabled}
-        className={clsx(
-          'cursor-pointer inline-flex justify-between items-center bg-white rounded-lg shadow-3xl ring-1 ring-gray-100 transition',
-          widthClass,
-          sizeClasses,
-          variant === 'default' && 'text-gray-800 border border-gray-200',
-          variantClass,
-          // states
-          'focus:outline-none focus:border-[#762ADA] focus:bg-[#F9F9F9]',
-          'active:bg-[#F9F9F9] active:border-[#DBDFE9]',
-          'hover:text-[#78829D] hover:bg-[#F9F9F9] hover:border-[#DBDFE9]',
-          'disabled:text-[#C4CADA] disabled:border-[#DBDFE9] disabled:bg-[#F9F9F9] disabled:cursor-not-allowed',
-          className,
-        )}
+        className={`${styles.trigger} ${getVariantClass()} ${getSizeClass()} ${getWidthClass()}`}
       >
         {renderOption(value) || placeholder}
         <DownIcon
-          className={clsx('w-4 h-4 ml-2 transition-transform duration-200', isOpen && 'rotate-180')}
+          className={`${styles.icon} ${isOpen ? styles.rotated : ''}`}
         />
       </button>
 
       {isOpen && (
         <div
-          className={clsx(
-            'absolute z-[9999] mt-2 w-full rounded-lg bg-white shadow-xl ring-1 ring-gray-100 max-h-60 overflow-auto',
-            dropdownTextSize,
-            variant === 'default' && 'border border-gray-200',
-            variant === 'outline' && 'border border-blue-300 text-blue-700',
-          )}
+          className={`${styles.dropdown} ${getDropdownVariantClass()} ${getDropdownTextSizeClass()}`}
         >
           <ul
-            className={clsx(
-              'py-1',
-              dropdownTextSize,
-              variant === 'default' && 'text-gray-800',
-              variant === 'outline' && 'text-blue-700',
-            )}
+            className={`${styles.dropdownList} ${getDropdownVariantClass()} ${getDropdownTextSizeClass()}`}
           >
             {options.map((id, index) => (
               <li key={`${id}-${index}`}>
                 <button
-                  onClick={() => handleSelect(id)}
-                  className={clsx(
-                    'cursor-pointer block w-full text-left',
-                    optionPadding,
-                    // hover/active/focus states similar to trigger
-                    'hover:text-[#78829D] hover:bg-[#F9F9F9]',
-                    'active:bg-[#F9F9F9]',
-                    'focus:outline-none focus:bg-[#F9F9F9]',
-                  )}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (!disabled) {
+                      handleSelect(id);
+                    }
+                  }}
+                  disabled={disabled}
+                  className={`${styles.option} ${getOptionSizeClass()}`}
                 >
                   {renderOption(id)}
                 </button>
