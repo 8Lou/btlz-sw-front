@@ -374,7 +374,6 @@ function ChecklistPageContent() {
         buttons={
           <>
             <Select
-              variant="outline"
               value={selectedProduct}
               onChange={(val) => {
                 setSelectedProduct(val);

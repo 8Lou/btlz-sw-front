@@ -89,7 +89,6 @@ export const HeaderTableControlPanel = ({
               <Spinner size="8" color="blue-500" />
             ) : (
               <Select
-                variant="outline"
                 value={String(selectedCabinetSid)}
                 onChange={(val: string) => {
                   setSelectedCabinetSid(val);
@@ -104,7 +103,6 @@ export const HeaderTableControlPanel = ({
             )}
             {setItemsPerPage && (
               <Select
-                variant="outline"
                 value={String(itemsPerPage)}
                 onChange={(val: string) => {
                   setItemsPerPage(Number(val));

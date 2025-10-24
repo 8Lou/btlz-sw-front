@@ -49,7 +49,6 @@ export function UnitFilters({
         >
           <label className="text-sm font-medium text-gray-700">Выбрать бренд</label>
           <Select
-            variant="outline"
             value={filters.brand || ''}
             onChange={(value: string) => handleFilterChange('brand', value)}
             options={['Все бренды', ...filterOptions.brands]}
@@ -63,7 +62,6 @@ export function UnitFilters({
         >
           <label className="text-sm font-medium text-gray-700">Выбрать категорию</label>
           <Select
-            variant="outline"
             value={filters.subjectName || ''}
             onChange={(value: string) => handleFilterChange('subjectName', value)}
             options={['Все категории', ...filterOptions.subjectNames]}
@@ -77,7 +75,6 @@ export function UnitFilters({
         >
           <label className="text-sm font-medium text-gray-700">Выбрать тэг</label>
           <Select
-            variant="outline"
             value={filters.tags || ''}
             onChange={(value: string) => handleFilterChange('tags', value)}
             options={['Все тэги', ...filterOptions.tags]}
