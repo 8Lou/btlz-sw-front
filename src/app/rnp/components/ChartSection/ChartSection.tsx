@@ -2,6 +2,7 @@ import React from 'react';
 import { MiniChart } from "@/shared/ui/chart";
 import { CheckboxStates, ChartData } from '../../types';
 import styles from './ChartSection.module.scss';
+import BlackTooltip from "@/shared/ui/black-tooltip/BlackTooltip";
 
 interface ChartSectionProps {
     chartsData: ChartData[];
@@ -28,7 +29,9 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
                                 <div className={styles.titleCell}>
                                     <div className={styles.titleText}>
                                         {mock.title}
-                                        <span className="infoItem">ⓘ</span>
+                                        <BlackTooltip tooltipText="Доп. информация" top={-10} left={20}>
+                                            <span className="infoItem">ⓘ</span>
+                                        </BlackTooltip>
                                     </div>
                                 </div>
                                 <div className={styles.chartCell}>
@@ -48,14 +51,18 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
                             >
                                 <div className={styles.labelText}>
                                     {mock.labels[0]}
-                                    <span className="infoItem">ⓘ</span>
+                                    <BlackTooltip tooltipText="Доп. информация" top={-10} left={20}>
+                                        <span className="infoItem">ⓘ</span>
+                                    </BlackTooltip>
                                 </div>
                             </div>
                             {rowHasSecond && (
                                 <div className={styles.labelCell} style={{ height: 29.5 }}>
                                     <div className={styles.labelText}>
                                         {mock.labels[1]}
-                                        <span className="infoItem">ⓘ</span>
+                                        <BlackTooltip tooltipText="Доп. информация" top={-10} left={20}>
+                                            <span className="infoItem">ⓘ</span>
+                                        </BlackTooltip>
                                     </div>
                                 </div>
                             )}

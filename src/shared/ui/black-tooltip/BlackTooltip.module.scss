@@ -1,0 +1,18 @@
+.tooltip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.arrow {
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+}
