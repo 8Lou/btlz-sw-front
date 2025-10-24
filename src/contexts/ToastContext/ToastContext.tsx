@@ -55,14 +55,44 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     if (loginWpEl && !fixedPosition) {
-      const coors = loginWpEl.getBoundingClientRect();
-      setFixedPosition({
-        top: coors.top,
-        left: coors.left,
-        width: coors.width
-      });
+      const updatePosition = () => {
+        if (loginWpEl) {
+          const coors = loginWpEl.getBoundingClientRect();
+          setFixedPosition({
+            top: coors.top,
+            left: coors.left,
+            width: coors.width
+          });
+        }
+      };
+
+      // Небольшая задержка для надежности
+      setTimeout(updatePosition, 50);
     }
   }, [loginWpEl, fixedPosition]);
+
+  // Дополнительное обновление позиции при изменении loginWpEl
+  useEffect(() => {
+    if (loginWpEl && fixedPosition) {
+      const updatePosition = () => {
+        if (loginWpEl) {
+          const coors = loginWpEl.getBoundingClientRect();
+          setFixedPosition({
+            top: coors.top,
+            left: coors.left,
+            width: coors.width
+          });
+        }
+      };
+
+      setTimeout(updatePosition, 100);
+    }
+  }, [loginWpEl]);
+
+  // Сбрасываем позицию при смене маршрута
+  useEffect(() => {
+    setFixedPosition(null);
+  }, [pathname]);
 
   const loginWpStyles = fixedPosition || {};
 

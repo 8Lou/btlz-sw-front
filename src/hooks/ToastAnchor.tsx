@@ -13,6 +13,17 @@ export default function ToastAnchor() {
     }
   }, [setLoginWpEl]);
 
+  useEffect(() => {
+    const handleResize = () => {
+      if (loginToastWpRef.current && setLoginWpEl) {
+        setLoginWpEl(loginToastWpRef.current);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [setLoginWpEl]);
+
   return (
     <div
       ref={loginToastWpRef}

@@ -84,7 +84,8 @@
 }
 
 .icon {
-  transition: transform 0.3s ease;
+  transition: transform 0.3s ease-in-out;
+  transform-origin: center;
   
   &.rotated {
     transform: rotate(180deg);

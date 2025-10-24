@@ -137,6 +137,7 @@ export default function WbWelcome() {
                 setToken(pastedText);
               }}
             />
+            <ToastAnchor />
             <div className={styles.tokenHelp}>
               <LinkButton
                 onClick={handleToggleInstruction}
@@ -145,14 +146,12 @@ export default function WbWelcome() {
                     width={16}
                     height={16}
                     color="#5911B7"
-                    className={`${styles.chevronIcon} ${showInstruction ? styles.rotated : ''}`}
                   />
                 }
                 iconRotated={showInstruction}
               >
                 Где взять токен
               </LinkButton>
-
               <LinkButton onClick={() => setIsModalOpen(true)} className={styles.tokenHelpButton}>
                 Инструкция
               </LinkButton>
@@ -162,7 +161,6 @@ export default function WbWelcome() {
                 <img src="/images/instruction-how-create-token.png" alt="How create toket" />
               </div>
             )}
-            <ToastAnchor />
             <Button
               onClick={startProcess}
               className={styles.submitButton}
