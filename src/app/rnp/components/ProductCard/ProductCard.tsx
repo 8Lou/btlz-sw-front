@@ -3,6 +3,9 @@ import Image from "next/image";
 import {TagList} from "@/shared/ui/tag";
 import PlusIcon from "../../../../../public/images/icons/PlusIcon";
 import styles from './ProductCard.module.scss';
+import Link from 'next/link';
+import {routes} from "@/routes/routes";
+import {useParams} from "next/navigation";
 
 interface ProductCardProps {
     productId: string;
@@ -31,13 +34,18 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     article,
     tags
 }) => {
+    const params = useParams();
+    const id = params?.id as string;
     return (
         <div className={styles.container}>
             <div className={styles.content}>
                 <div className={styles.leftSection}>
-                    <div className={styles.productId}>
-                        {productId}
+                    <div className={styles.productId} >
+                        <Link href={routes.SPACE_SALES_FUNNEL(id, productId)} target={"_blank"}>
+                            {productId}
+                        </Link>
                     </div>
+
                     <Image
                         src={imageSrc}
                         alt='mock-item-photo'

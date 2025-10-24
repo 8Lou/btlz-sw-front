@@ -10,10 +10,7 @@
 .titleCell {
   width: 120px;
   height: 59px;
-  padding-left: 16px;
-  padding-right: 16px;
-  padding-top: 8px;
-  padding-bottom: 8px;
+  padding: 8px 16px;
   border-right: 1px solid #DBDFE9;
   display: flex;
   align-items: center;
@@ -25,7 +22,18 @@
   color: #252F4A;
 }
 
-.labelsColumn {}
+.dropdownContent {
+  padding: 8px;
+}
+
+.dropdownItem {
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 11.5px 10px;
+  &:hover {
+    background-color: #F9F9F9;
+  }
+}
 
 .labelTop {
   width: 119px;
@@ -83,5 +91,13 @@
 .valueText {
   font-size: 14px;
   color: #252F4A;
+}
+
+.chevronIcon {
+  transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  &.rotated {
+    transform: rotate(180deg);
+  }
 }
 

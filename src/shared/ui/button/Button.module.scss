@@ -1,0 +1,110 @@
+.button {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: none;
+  outline: none;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  // Variants
+  &.primary {
+    background-color: #762ADA;
+    color: white;
+
+    &:hover:not(:disabled) {
+      background-color: #6b1fc7;
+    }
+
+    &:active:not(:disabled) {
+      background-color: #5911B7;
+    }
+
+    &:disabled {
+      background-color: #EBEDF2;
+      color: #99A1B7;
+    }
+  }
+
+  &.outline {
+    border: 1px solid #DBDFE9;
+    color: #4B5675;
+    background-color: transparent;
+
+    &:hover:not(:disabled) {
+      background-color: #F9F9F9;
+    }
+
+    &:active:not(:disabled) {
+      background-color: #F9F9F9;
+    }
+
+    &:disabled {
+      border-color: #D1D5DB;
+      color: #9CA3AF;
+      background-color: #F9FAFB;
+    }
+  }
+
+  &.ghost {
+    width: 100%;
+    text-align: left;
+    font-size: 14px;
+    background-color: transparent;
+    color: inherit;
+
+    &:hover:not(:disabled) {
+      background-color: #F3F4F6;
+    }
+  }
+
+  &.ghostDanger {
+    width: 100%;
+    text-align: left;
+    font-size: 14px;
+    background-color: transparent;
+    color: #EF4444;
+
+    &:hover:not(:disabled) {
+      background-color: #FEF2F2;
+    }
+  }
+
+  &.link {
+    background-color: transparent;
+    color: #3B82F6;
+    text-decoration: none;
+
+    &:hover:not(:disabled) {
+      color: #2563EB;
+    }
+  }
+
+  // Sizes
+  &.sm {
+    padding: 4px 8px;
+    font-size: 14px;
+  }
+
+  &.md {
+    padding: 9px 0;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  &.lg {
+    padding: 12px 24px;
+    font-size: 16px;
+    height: 48px;
+  }
+}

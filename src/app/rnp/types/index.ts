@@ -8,6 +8,7 @@ export interface MetricData {
   title: string;
   labels: [string, string];
   values: [string, string];
+  linkButtonTitle?: [string, string];
 }
 
 export interface DateData {

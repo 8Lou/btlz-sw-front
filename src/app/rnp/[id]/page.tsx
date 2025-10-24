@@ -163,6 +163,7 @@ const mockMetricsData: Array<{
     title: string;
     labels: [string, string];
     values: [string, string];
+    linkButtonTitle?: [string, string];
 }> = [
     {
         title: "Средний чек",
@@ -177,12 +178,14 @@ const mockMetricsData: Array<{
     {
         title: "Выкупы",
         labels: ["Сумма, ₽", "Кол-во"],
-        values: ["986 667 ₽", "706"]
+        values: ["986 667 ₽", "706"],
+        linkButtonTitle: ["Факт", "Прогноз"]
     },
     {
         title: "Рекламный бюджет",
         labels: ["Сумма, ₽", "ДРР"],
-        values: ["986 667 ₽", "12,99%"]
+        values: ["986 667 ₽", "12,99%"],
+        linkButtonTitle: ["от Выкупов", "от Заказов"]
     },
     {
         title: "Прибыль расчет",
@@ -460,6 +463,7 @@ export default function RnpPage() {
                         scrollRefs.current[0] = el;
                     }}
                     onScroll={syncScroll(0)}
+                    onCheckboxChange={handleCheckboxChange}
                 />
             <div className={styles.content}>
                 <PeriodMetricsTable

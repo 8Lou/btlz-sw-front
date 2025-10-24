@@ -9,7 +9,7 @@ export const routes = {
   SETTINGS: '/settings',
   WELCOME: '/welcome',
   SPACE_SETTINGS: (id: string) => `/settings/${id}`,
-  SPACE_SALES_FUNNEL: (id: string) => `/checklist/${id}`,
+  SPACE_SALES_FUNNEL: (id: string, productId?: string) => `/checklist/${id}${productId && `?${productId}`}`,
   SPACE_UNIT: (id: string) => `/unit/${id}`,
   SPACE_PROMOTIONS: (id: string) => `/promotions/${id}`,
   SPACE_EXTERNAL_COSTS: (id: string) => `/external-costs/${id}`,

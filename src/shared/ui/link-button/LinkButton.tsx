@@ -7,6 +7,7 @@ export type LinkButtonVariant = 'primary' | 'active' | 'disabled';
 
 interface LinkButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: LinkButtonVariant;
+  size?: 'small' | 'medium' | 'large';
   icon?: React.ReactNode;
   iconRotated?: boolean;
   children: React.ReactNode;
@@ -14,6 +15,7 @@ interface LinkButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
 
 const LinkButton = ({ 
   variant = 'primary', 
+  size = 'medium',
   icon, 
   iconRotated = false, 
   children, 
@@ -34,6 +36,19 @@ const LinkButton = ({
     }
   };
 
+  const getSizeClass = () => {
+    switch (size) {
+      case 'small':
+        return styles.small;
+      case 'medium':
+        return styles.medium;
+      case 'large':
+        return styles.large;
+      default:
+        return styles.medium;
+    }
+  };
+
   const getIconClass = () => {
     return `${styles.icon} ${iconRotated ? styles.rotated : ''}`;
   };
@@ -42,7 +57,7 @@ const LinkButton = ({
     <button
       {...props}
       disabled={disabled || variant === 'disabled'}
-      className={`${styles.linkButton} ${getVariantClass()} ${className || ''}`}
+      className={`${styles.linkButton} ${getVariantClass()} ${getSizeClass()} ${className || ''}`}
     >
       {children}
       {icon && (

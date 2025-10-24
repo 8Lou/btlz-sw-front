@@ -26,7 +26,10 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
                         {checkboxStates.showActualDataCharts && (
                             <>
                                 <div className={styles.titleCell}>
-                                    <div className={styles.titleText}>{mock.title}</div>
+                                    <div className={styles.titleText}>
+                                        {mock.title}
+                                        <span className="infoItem">ⓘ</span>
+                                    </div>
                                 </div>
                                 <div className={styles.chartCell}>
                                     <MiniChart
@@ -43,11 +46,17 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
                                 className={`${styles.labelCell} ${rowHasSecond ? styles.borderBottomLight : ''}`}
                                 style={{ height: rowHasSecond ? 29.5 : 59 }}
                             >
-                                <div className={styles.labelText}>{mock.labels[0]}</div>
+                                <div className={styles.labelText}>
+                                    {mock.labels[0]}
+                                    <span className="infoItem">ⓘ</span>
+                                </div>
                             </div>
                             {rowHasSecond && (
                                 <div className={styles.labelCell} style={{ height: 29.5 }}>
-                                    <div className={styles.labelText}>{mock.labels[1]}</div>
+                                    <div className={styles.labelText}>
+                                        {mock.labels[1]}
+                                        <span className="infoItem">ⓘ</span>
+                                    </div>
                                 </div>
                             )}
                         </div>

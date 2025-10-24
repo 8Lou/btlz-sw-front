@@ -15,17 +15,7 @@ const checkboxOptions = [
         key: 'considerBuyoutPercent' as keyof CheckboxStates,
         label: 'Учесть % выкупа',
         tooltip: 'Доп. информация'
-    },
-    {
-        key: 'showByDays' as keyof CheckboxStates,
-        label: 'Показывать по дням',
-        tooltip: 'Доп. информация'
-    },
-    {
-        key: 'showActualDataCharts' as keyof CheckboxStates,
-        label: 'Показать графики актуальных данных',
-        tooltip: 'Доп. информация'
-    },
+    }
 ];
 
 export const FilterPanel: React.FC<FilterPanelProps> = ({ 

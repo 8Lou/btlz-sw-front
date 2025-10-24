@@ -61,6 +61,7 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                       labels={mock.labels}
                       values={mock.values}
                       hasBorder={index !== mockMetricsData.length - 1}
+                      linkButtonTitle={mock.linkButtonTitle}
                     />
                   ))}
                 </div>

@@ -73,13 +73,29 @@
   padding: 11px 16px;
 }
 
+.headerSettings {
+  display: flex;
+  align-items: center;
+}
+
+.settingVisibles {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #762ADA;
+  font-size: 12px;
+  margin-right: 8px;
+}
+
 .planDayHeader {
   display: flex;
   gap: 4px;
   align-items: center;
   width: 120px;
+  height: 40px;
   padding: 11px 16px;
-  border-left: 1px solid #DBDFE9;
+  border-left: 1px solid #78829D;
 }
 
 .scrollableColumns {

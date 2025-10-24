@@ -156,7 +156,6 @@ body {
   background: rgba(9, 14, 28, 0.7) !important;
 }
 
-/* Дополнительная защита от жестов навигации */
 html {
   touch-action: pan-y pinch-zoom;
 }
@@ -167,13 +166,11 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Отключаем pull-to-refresh */
 html, body {
   overscroll-behavior-y: none;
 }
 
-/* Для элементов с горизонтальным скроллом */
-.scroll-container, 
+.scroll-container,
 [data-scrollable],
 .overflow-x-auto,
 .overflow-x-scroll {
@@ -181,7 +178,6 @@ html, body {
   touch-action: pan-y pinch-zoom;
 }
 
-/* Кастомные стили для скроллбара */
 .scrollbar-thin {
   scrollbar-width: thin;
 }
@@ -205,7 +201,6 @@ html, body {
   background: #9CA3AF;
 }
 
-/* Скрытие скроллбара по умолчанию, показ при наведении */
 .scrollbar-hide {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -213,6 +208,13 @@ html, body {
 
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+
+.infoItem {
+  font-size: 12px;
+  color: #99A1B7;
+  cursor: pointer;
+  margin: 0 5px;
 }
 
 

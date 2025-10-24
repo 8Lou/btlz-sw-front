@@ -1,0 +1,58 @@
+.popover {
+  max-width: 325px;
+  position: fixed;
+  z-index: 9999;
+  background: #ffffff;
+  border: 1px solid #F1F1F4;
+  border-radius: 8px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  animation: popoverFadeIn 0.15s ease-out;
+}
+
+@keyframes popoverFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.popoverContent {
+  padding: 8px;
+}
+
+.popoverOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px;
+}
+
+.popoverOption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.popoverLabel {
+  font-size: 14px;
+  color: #252F4A;
+  font-weight: 400;
+  cursor: pointer;
+  flex: 1;
+}
+
+.popoverTrigger {
+  cursor: pointer;
+}
+
+.popoverButtons {
+  display: flex;
+  gap: 8px;
+  padding: 10px 20px 20px 20px;
+  border-top: 1px solid #F1F1F4;
+}
