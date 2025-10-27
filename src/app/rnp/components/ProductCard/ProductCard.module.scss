@@ -58,11 +58,16 @@
   border-bottom: 1px solid #C4CADA;
 }
 
+.metricTitle {
+  display: flex;
+}
+
 .titleRow {
   display: flex;
   justify-content: space-between;
   height: 60px;
   padding: 8px 16px;
+  line-height: 120%;
   border-bottom: 1px solid #C4CADA;
 }
 

@@ -6,6 +6,7 @@ import styles from './ProductCard.module.scss';
 import Link from 'next/link';
 import {routes} from "@/routes/routes";
 import {useParams} from "next/navigation";
+import BlackTooltip from "@/shared/ui/black-tooltip/BlackTooltip";
 
 interface ProductCardProps {
     productId: string;
@@ -63,19 +64,39 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 </div>
                 <div className={styles.rightSection}>
                     <div className={styles.metricRow}>
-                        <div>Органика</div>
+                        <div className={styles.metricTitle}>
+                            Органика
+                            <BlackTooltip tooltipText="Доп. информация" top={-10} left={20}>
+                                <span className="infoItem">ⓘ</span>
+                            </BlackTooltip>
+                        </div>
                         <div>{organicPercent}</div>
                     </div>
                     <div className={styles.metricRow}>
-                        <div>РК Поиск</div>
+                        <div className={styles.metricTitle}>
+                            РК Поиск
+                            <BlackTooltip tooltipText="Доп. информация" top={-10} left={20}>
+                                <span className="infoItem">ⓘ</span>
+                            </BlackTooltip>
+                        </div>
                         <div>{searchAdsPercent}</div>
                     </div>
                     <div className={styles.metricRow}>
-                        <div>РК Полки</div>
+                        <div className={styles.metricTitle}>
+                            РК Полки
+                            <BlackTooltip tooltipText="Доп. информация" top={-10} left={20}>
+                                <span className="infoItem">ⓘ</span>
+                            </BlackTooltip>
+                        </div>
                         <div>{categoryAdsPercent}</div>
                     </div>
                     <div className={styles.metricRow}>
-                        <div>Внешка</div>
+                        <div className={styles.metricTitle}>
+                            Внешка
+                            <BlackTooltip tooltipText="Доп. информация" top={-10} left={20}>
+                                <span className="infoItem">ⓘ</span>
+                            </BlackTooltip>
+                        </div>
                         <div>{externalPercent}</div>
                     </div>
                     <div className={styles.titleRow}>
