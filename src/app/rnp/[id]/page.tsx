@@ -1,340 +1,139 @@
 'use client';
 
 import React, {UIEvent, useRef, useState, useEffect} from 'react';
+import { useParams } from 'next/navigation';
 import LayoutTablePage from "@/shared/ui/layouts/LayoutTablePage";
 import CustomScrollbar, {CustomScrollbarHandle} from "@/shared/ui/scrollbar/CustomScrollbar";
 import {PeriodMetricsTable} from "@/app/rnp/components";
 import {ProductMetricsTable} from "@/app/rnp/components";
 import {PeriodTableHeader} from "@/app/rnp/components";
-import { CheckboxStates, ChartType } from "@/app/rnp/types";
+import { CheckboxStates, DateData, Filter, Ordering, ProductApiData } from "@/app/rnp/types";
+import { getWbRnpOptions, getWbRnpCards } from '@/api/api';
+import { RnpFiltersData } from '@/app/rnp/components';
+import { buildProductData } from '@/app/rnp/components/PeriodMetricsTable/transform';
 import styles from './styles.module.scss'
 
-const juneDates = Array.from({ length: 30 }, (_, i) => `${i + 1}.06`);
+interface RnpOptions {
+    filters: Filter[];
+    orderings: Ordering[];
+}
 
-const mockClicksData = [
-    {
-        title: "Кликов всего",
-        metricName: "Кликов",
-        chartData: [120, 150, 180, 160, 200, 190, 220, 120, 150, 180, 160, 200, 190, 220, 120, 150, 180, 160, 200, 190, 220, 180, 160, 200, 190, 222, 234, 123, 123, 234, 314],
-        labels: ["ABC Топ", "ABC Слив"],
-        values: ["22 шт", "4 шт"],
-        valueColors: ["", ""],
-        color: "#0000FF",
-        chartType: ChartType.BAR
-    },
-    {
-        title: "Остатки",
-        metricName: "Остатков",
-        chartData: [123, 234, 123, 342, 345, 190, 456, 120, 567, 180, 678, 234, 345, 234, 534, 234, 345, 345, 342, 534, 220, 180, 160, 200, 190, 220, 234, 123, 123, 234, 314],
-        labels: ["Локализация"],
-        values: ["42,62%"],
-        valueColors: ["#E37E73"],
-        color: "#FF9900",
-        chartType: ChartType.BAR
-    },
-    {
-        title: "% Выкупа",
-        metricName: "Выкупа",
-        chartData: [30, 120, 45, 150, 60, 180, 50, 170, 40, 190, 70, 160, 55, 200, 65, 175, 50, 195, 75, 165, 85, 180, 160, 200, 190, 220, 234, 123, 123, 234, 314],
-        labels: ["Остатки", "Хватит на"],
-        values: ["31 650", "69,13"],
-        valueColors: ["", "69,13"],
-        color: "#FF9900",
-        chartType: ChartType.LINE
-    },
-    {
-        title: "КРРР",
-        metricName: "КРРР",
-        chartData: [12, 32, 2, 34, 32, 3, 4, 10, 16, 20, 19, 20, 18, 10, 20, 19, 20, 10, 16, 20, 10, 16, 20, 19, 10, 16, 12, 32, 2, 34, 23],
-        labels: ["КРРР"],
-        values: ["74,56%"],
-        valueColors: ["#E1DF5F"],
-        color: "#762ADA",
-        chartType: ChartType.LINE
-    },
-    {
-        title: "Маржа до ДРР",
-        metricName: "Маржа",
-        chartData: [ 10, 20, 19, 20, 10, 16, 20, 10, 16, 20, 19, 10, 16, 12, 32, 2, 34, 12, 32, 2, 34, 32, 3, 4, 10, 16, 20, 19, 20, 18, 10],
-        labels: ["Маржа до ДРР", "Маржа с ДРР"],
-        values: ["23,63%", "17,62%"],
-        valueColors: ["", ""],
-        color: "#17C653",
-        chartType: ChartType.LINE
-    }
-];
+interface ProductsResponse {
+    data: ProductApiData[];
+}
 
-const mockClicksDataProduct = [
-    {
-        title: "Кликов всего",
-        metricName: "Кликов",
-        chartData: [120, 150, 180, 160, 200, 190, 220, 120, 150, 180, 160, 200, 190, 220, 120, 150, 180, 160, 200, 190, 220, 180, 160, 200, 190, 222, 234, 123, 123, 234, 314],
-        labels: ["Опасностей", "ABC анализ"],
-        values: ["7", "TOP"],
-        valueColors: ["#F6B10080", ""],
-        color: "#0000FF",
-        chartType: ChartType.BAR
-    },
-    {
-        title: "Остатки",
-        metricName: "Остатков",
-        chartData: [123, 234, 123, 342, 345, 190, 456, 120, 567, 180, 678, 234, 345, 234, 534, 234, 345, 345, 342, 534, 220, 180, 160, 200, 190, 220, 234, 123, 123, 234, 314],
-        labels: ["Локализация"],
-        values: ["42,62%"],
-        valueColors: ["#E37E73"],
-        color: "#FF9900",
-        chartType: ChartType.BAR
-    },
-    {
-        title: "% Выкупа",
-        metricName: "Выкупа",
-        chartData: [30, 120, 45, 150, 60, 180, 50, 170, 40, 190, 70, 160, 55, 200, 65, 175, 50, 195, 75, 165, 85, 180, 160, 200, 190, 220, 234, 123, 123, 234, 314],
-        labels: ["Остатки", "Хватит на"],
-        values: ["31 650", "69,13"],
-        valueColors: ["", "#FFB565"],
-        color: "#FF9900",
-        chartType: ChartType.BAR
-    },
-    {
-        title: "КРРР",
-        metricName: "КРРР",
-        chartData: [12, 32, 2, 34, 32, 3, 4, 10, 16, 20, 19, 20, 18, 10, 20, 19, 20, 10, 16, 20, 10, 16, 20, 19, 10, 16, 12, 32, 2, 34, 23],
-        labels: ["КРРР"],
-        values: ["84,56%"],
-        valueColors: ["#97E15F"],
-        color: "#762ADA",
-        chartType: ChartType.LINE
-    },
-    {
-        title: "Маржа до ДРР",
-        metricName: "Маржа",
-        chartData: [ 10, 20, 19, 20, 10, 16, 20, 10, 16, 20, 19, 10, 16, 12, 32, 2, 34, 12, 32, 2, 34, 32, 3, 4, 10, 16, 20, 19, 20, 18, 10],
-        labels: ["Маржа до ДРР", "Маржа с ДРР"],
-        values: ["23,63%", "17,62%"],
-        valueColors: ["", ""],
-        color: "#17C653",
-        chartType: ChartType.LINE
-    }
-];
-
-const mockChartFor30days = [
-    {
-        metricName: "Кликов",
-        chartData: [120, 150, 180, 160, 200, 190, 220, 120, 150, 180, 160, 200, 190, 220, 120, 150, 180, 160, 200, 190, 220, 180, 160, 200, 190, 222, 234, 123, 123, 234, 314],
-        color: "#0000FF",
-        chartType: ChartType.LINE
-    },
-    {
-        metricName: "Остатков",
-        chartData: [123, 234, 123, 342, 345, 190, 456, 120, 567, 180, 678, 234, 345, 234, 534, 234, 345, 345, 342, 534, 220, 180, 160, 200, 190, 220, 234, 123, 123, 234, 314],
-        color: "#78829D",
-        chartType: ChartType.BAR,
-        secondaryData: [80, 150, 90, 200, 250, 130, 300, 85, 400, 120, 450, 160, 240, 180, 380, 160, 240, 240, 230, 380, 150, 120, 110, 140, 130, 150, 160, 80, 80, 160, 210],
-        secondaryMetricName: "Продаж",
-        secondaryColor: "#0000FF"
-    },
-    {
-        metricName: "Выкупа",
-        chartData: [30, 120, 45, 150, 60, 180, 50, 170, 40, 190, 70, 160, 55, 200, 65, 175, 50, 195, 75, 165, 85, 180, 160, 200, 190, 220, 234, 123, 123, 234, 314],
-        color: "#78829D",
-        chartType: ChartType.BAR,
-        secondaryData: [20, 80, 30, 100, 40, 120, 35, 110, 25, 125, 45, 105, 35, 130, 40, 115, 30, 125, 50, 110, 55, 120, 105, 130, 125, 145, 155, 80, 80, 155, 205],
-        secondaryMetricName: "Возвратов",
-        secondaryColor: "#FF956E"
-    },
-    {
-        metricName: "КРРР",
-        chartData: [12, 32, 2, 34, 32, 3, 4, 10, 16, 20, 19, 20, 18, 10, 20, 19, 20, 10, 16, 20, 10, 16, 20, 19, 10, 16, 12, 32, 2, 34, 23],
-        color: "#E60E11",
-        chartType: ChartType.LINE
-    },
-    {
-        metricName: "Маржа",
-        chartData: [10, 20, 19, 20, 10, 16, 20, 10, 16, 20, 19, 10, 16, 12, 32, 2, 34, 12, 32, 2, 34, 32, 3, 4, 10, 16, 20, 19, 20, 18, 10],
-        color: "#78829D",
-        chartType: ChartType.BAR,
-        secondaryData: [5, 15, 12, 15, 5, 10, 15, 5, 10, 15, 12, 5, 10, 8, 25, 1, 28, 8, 25, 1, 28, 25, 2, 3, 5, 10, 15, 12, 15, 12, 5],
-        secondaryMetricName: "Прибыль",
-        secondaryColor: "#44CD72"
-    }
-];
-
-const mockMetricsData: Array<{
+interface ProductData {
+    id: string;
+    productId: string;
+    imageSrc: string;
+    warningsCount: number;
+    organicPercent: string;
+    searchAdsPercent: string;
+    categoryAdsPercent: string;
+    externalPercent: string;
     title: string;
-    labels: [string, string];
-    values: [string, string];
-    linkButtonTitle?: [string, string];
-}> = [
-    {
-        title: "Средний чек",
-        labels: ["Цена с СПП", "СПП"],
-        values: ["200 ₽", "30%"]
-    },
-    {
-        title: "Заказы",
-        labels: ["Сумма, ₽", "Кол-во"],
-        values: ["986 667 ₽", "706"]
-    },
-    {
-        title: "Выкупы",
-        labels: ["Сумма, ₽", "Кол-во"],
-        values: ["986 667 ₽", "706"],
-        linkButtonTitle: ["Факт", "Прогноз"]
-    },
-    {
-        title: "Рекламный бюджет",
-        labels: ["Сумма, ₽", "ДРР"],
-        values: ["986 667 ₽", "12,99%"],
-        linkButtonTitle: ["от Выкупов", "от Заказов"]
-    },
-    {
-        title: "Прибыль расчет",
-        labels: ["Сумма, ₽", "Маржа с ДРР"],
-        values: ["986 667 ₽", "12,99%"]
-    }
-];
-
-const mockMonthlyForecastData: Array<{
-    values: [string, string];
-    percent: [string, string];
-    colors: [string, string];
-}> = [
-    {
-        values: ["200 ₽", "30%"],
-        percent: ["100%", "120%"],
-        colors: ["#17C653", "#F8285A"]
-    },
-    {
-        values: ["986 667 ₽", "706"],
-        percent: ["87%", "100%"],
-        colors: ["#F6B100", "#17C653"]
-    },
-    {
-        values: ["986 667 ₽", "706"],
-        percent: ["100%", "100%"],
-        colors: ["#17C653", "#17C653"]
-    },
-    {
-        values: ["986 667 ₽", "12,99%"],
-        percent: ["100%", "100%"],
-        colors: ["#17C653", "#17C653"]
-    },
-    {
-        values: ["986 667 ₽", "12,99%"],
-        percent: ["100%", "9,12%"],
-        colors: ["#17C653", "#F6B100"]
-    }
-];
-
-const mockDatesData: Array<{
-    date: string;
-    headerBg: string;
-    values: [string, string][];
-}> = [
-    {
-        date: "01.06.2025",
-        headerBg: "#DBDFE9",
-        values: [
-            ["200 ₽", "30%"],
-            ["986 667 ₽", "706"],
-            ["986 667 ₽", "706"],
-            ["986 667 ₽", "12,99%"],
-            ["986 667 ₽", "12,99%"]
-        ]
-    },
-    {
-        date: "02.06.2025",
-        headerBg: "#F1F1F4",
-        values: [
-            ["210 ₽", "32%"],
-            ["1 000 000 ₽", "800"],
-            ["950 000 ₽", "750"],
-            ["120 000 ₽", "11,50%"],
-            ["150 000 ₽", "15,00%"]
-        ]
-    },
-    {
-        date: "03.06.2025",
-        headerBg: "#DBDFE9",
-        values: [
-            ["195 ₽", "28%"],
-            ["890 000 ₽", "650"],
-            ["880 000 ₽", "640"],
-            ["95 000 ₽", "10,70%"],
-            ["125 000 ₽", "14,20%"]
-        ]
-    },
-    {
-        date: "04.06.2025",
-        headerBg: "#F1F1F4",
-        values: [
-            ["220 ₽", "35%"],
-            ["1 100 000 ₽", "900"],
-            ["1 050 000 ₽", "850"],
-            ["140 000 ₽", "12,70%"],
-            ["180 000 ₽", "16,40%"]
-        ]
-    }
-];
-
-const mockProducts = [
-    {
-        id: "product-1",
-        productId: "197899146",
-        imageSrc: "/images/mock-images/mock-product-photo.png",
-        warningsCount: 46,
-        organicPercent: "67%",
-        searchAdsPercent: "15%",
-        categoryAdsPercent: "13%",
-        externalPercent: "0%",
-        title: "Трусы кружевные набор высокая посадка 5 штук",
-        article: "C_lace_n3",
-        tags: ['Тег 1', 'Тег 2']
-    },
-    {
-        id: "product-2",
-        productId: "198765432",
-        imageSrc: "/images/mock-images/mock-product-photo.png",
-        warningsCount: 23,
-        organicPercent: "72%",
-        searchAdsPercent: "18%",
-        categoryAdsPercent: "8%",
-        externalPercent: "2%",
-        title: "Платье летнее хлопковое с принтом цветы",
-        article: "D_summer_n1",
-        tags: ['Летнее', 'Хит']
-    },
-    {
-        id: "product-3",
-        productId: "199123456",
-        imageSrc: "/images/mock-images/mock-product-photo.png",
-        warningsCount: 12,
-        organicPercent: "55%",
-        searchAdsPercent: "25%",
-        categoryAdsPercent: "18%",
-        externalPercent: "2%",
-        title: "Футболка базовая хлопок 100% комплект 3 шт",
-        article: "T_basic_n5",
-        tags: ['Базовый', 'Комплект']
-    }
-];
+    article: string;
+    tags: string[];
+}
 
 export default function RnpPage() {
-    const [warningsOpenState, setWarningsOpenState] = useState<Record<string, boolean>>({
-        'product-1': false,
-        'product-2': false,
-        'product-3': false,
-    });
+    const params = useParams();
+    const [warningsOpenState, setWarningsOpenState] = useState<Record<string, boolean>>({});
     const [checkboxStates, setCheckboxStates] = useState<CheckboxStates>({
         considerBuyoutPercent: false,
         showByDays: false,
         showActualDataCharts: false,
     });
+    const [filters, setFilters] = useState<Filter[]>([]);
+    const [orderings, setOrderings] = useState<Ordering[]>([]);
+    const [isLoadingFilters, setIsLoadingFilters] = useState(false);
+    const [hasErrorFilters, setHasErrorFilters] = useState(false);
+    const [datesData, setDatesData] = useState<DateData[]>([]);
+    const [products, setProducts] = useState<ProductData[]>([]);
+    const [productsApiData, setProductsApiData] = useState<ProductApiData[]>([]);
+    const [isLoadingProducts, setIsLoadingProducts] = useState(false);
+    const [currentFiltersData, setCurrentFiltersData] = useState<RnpFiltersData | null>(null);
 
     const scrollRefs = useRef<(HTMLDivElement | null)[]>([]);
     const scrollbarRef = useRef<CustomScrollbarHandle>(null);
     const datesDataRef = useRef<HTMLDivElement>(null);
     const isSyncing = useRef(false);
+
+    useEffect(() => {
+        const fetchOptions = async () => {
+            if (!params?.id) return;
+            setIsLoadingFilters(true);
+            setHasErrorFilters(false);
+            try {
+                const data = await getWbRnpOptions<RnpOptions>(Number(params.id));
+                if (data && data.filters && data.orderings) {
+                    setFilters(data.filters || []);
+                    setOrderings(data.orderings || []);
+                }
+            } catch (error) {
+                console.error('Error fetching RNP options:', error);
+                setHasErrorFilters(true);
+            } finally {
+                setIsLoadingFilters(false);
+            }
+        };
+        fetchOptions();
+    }, [params?.id]);
+
+    useEffect(() => {
+        const fetchProducts = async () => {
+            if (!params?.id || !currentFiltersData) return;
+            
+            setIsLoadingProducts(true);
+            try {
+                const response = await getWbRnpCards<ProductsResponse>(
+                    {
+                        workspaceId: Number(params.id),
+                        page: 1,
+                        limit: 10,
+                    },
+                    {
+                        filters: currentFiltersData.filters,
+                        month: currentFiltersData.month,
+                        sort: currentFiltersData.sort,
+                        buyoutType: currentFiltersData.buyoutType,
+                        drrType: currentFiltersData.drrType,
+                    }
+                );
+
+                const productsData = response?.data || [];
+                setProductsApiData(productsData);
+
+                const transformedProducts: ProductData[] = productsData.map((product) => ({
+                    id: `product-${product.nmId}`,
+                    productId: String(product.nmId),
+                    imageSrc: product.cardData.imageUrl,
+                    warningsCount: 0,
+                    organicPercent: `${product.cardData.organicPercent}%`,
+                    searchAdsPercent: `${product.cardData.advSearchPercent}%`,
+                    categoryAdsPercent: `${product.cardData.advPolkiPercent}%`,
+                    externalPercent: `${product.cardData.advExternalPercent}%`,
+                    title: product.cardData.title,
+                    article: product.cardData.vendorCode,
+                    tags: product.cardData.tags || [],
+                }));
+
+                setProducts(transformedProducts);
+                
+                const newWarningsState: Record<string, boolean> = {};
+                transformedProducts.forEach((product) => {
+                    newWarningsState[product.id] = false;
+                });
+                setWarningsOpenState(newWarningsState);
+            } catch (error) {
+                console.error('Error fetching products:', error);
+            } finally {
+                setIsLoadingProducts(false);
+            }
+        };
+
+        fetchProducts();
+    }, [params?.id, currentFiltersData]);
 
     const handleCheckboxChange = (key: keyof typeof checkboxStates) => (checked: boolean) => {
         const currentScrollPosition = scrollRefs.current[0]?.scrollLeft || 0;
@@ -424,9 +223,9 @@ export default function RnpPage() {
         const handleResize = () => {
             setTimeout(initializeScrollbar, 50);
         };
-        
+
         window.addEventListener('resize', handleResize);
-        
+
         return () => {
             clearTimeout(timeoutId);
             window.removeEventListener('resize', handleResize);
@@ -458,7 +257,7 @@ export default function RnpPage() {
                 <PeriodTableHeader
                     ref={datesDataRef}
                     checkboxStates={checkboxStates}
-                    mockDatesData={mockDatesData}
+                    datesData={datesData.length > 0 ? datesData : []}
                     scrollRef={(el) => {
                         scrollRefs.current[0] = el;
                     }}
@@ -473,46 +272,57 @@ export default function RnpPage() {
                         scrollRefs.current[1] = el;
                     }}
                     onScroll={syncScroll(1)}
-                    mockMetricsData={mockMetricsData}
-                    mockClicksData={mockClicksData}
-                    mockChartFor30days={mockChartFor30days}
-                    mockMonthlyForecastData={mockMonthlyForecastData}
-                    mockDatesData={mockDatesData}
-                    chartDates={juneDates}
+                    filters={filters}
+                    orderings={orderings}
+                    isLoadingFilters={isLoadingFilters}
+                    hasErrorFilters={hasErrorFilters}
+                    workspaceId={params?.id ? Number(params.id) : undefined}
+                    onDatesDataChange={setDatesData}
+                    onFiltersDataChange={setCurrentFiltersData}
                 />
-                {mockProducts.map((product, index) => (
-                    <ProductMetricsTable
-                        key={product.id}
-                        checkboxStates={checkboxStates}
-                        warningsOpen={warningsOpenState[product.id] || false}
-                        onWarningsToggle={() => setWarningsOpenState(prev => ({
-                            ...prev,
-                            [product.id]: !prev[product.id]
-                        }))}
-                        scrollRef={(el) => {
-                            scrollRefs.current[index + 2] = el;
-                        }}
-                        onScroll={syncScroll(index + 2)}
-                        mockMetricsData={mockMetricsData}
-                        mockClicksData={mockClicksDataProduct}
-                        mockChartFor30days={mockChartFor30days}
-                        mockMonthlyForecastData={mockMonthlyForecastData}
-                        mockDatesData={mockDatesData}
-                        chartDates={juneDates}
-                        productData={{
-                            productId: product.productId,
-                            imageSrc: product.imageSrc,
-                            warningsCount: product.warningsCount,
-                            organicPercent: product.organicPercent,
-                            searchAdsPercent: product.searchAdsPercent,
-                            categoryAdsPercent: product.categoryAdsPercent,
-                            externalPercent: product.externalPercent,
-                            title: product.title,
-                            article: product.article,
-                            tags: product.tags
-                        }}
-                    />
-                    ))}
+                {isLoadingProducts && (
+                    <div className={styles.loading}>
+                        Загрузка товаров...
+                    </div>
+                )}
+                {!isLoadingProducts && products.map((product, index) => {
+                    const productApiData = productsApiData[index];
+                    const productMetrics = buildProductData(productApiData, checkboxStates.considerBuyoutPercent);
+                    
+                    return (
+                        <ProductMetricsTable
+                            key={product.id}
+                            checkboxStates={checkboxStates}
+                            warningsOpen={warningsOpenState[product.id] || false}
+                            onWarningsToggle={() => setWarningsOpenState(prev => ({
+                                ...prev,
+                                [product.id]: !prev[product.id]
+                            }))}
+                            scrollRef={(el) => {
+                                scrollRefs.current[index + 2] = el;
+                            }}
+                            onScroll={syncScroll(index + 2)}
+                            mockMetricsData={productMetrics.dayPlanData}
+                            mockClicksData={productMetrics.chartsData}
+                            mockChartFor30days={productMetrics.charts30}
+                            mockMonthlyForecastData={productMetrics.monthlyForecastData}
+                            mockDatesData={productMetrics.datesData}
+                            chartDates={productMetrics.dates30}
+                            productData={{
+                                productId: product.productId,
+                                imageSrc: product.imageSrc,
+                                warningsCount: product.warningsCount,
+                                organicPercent: product.organicPercent,
+                                searchAdsPercent: product.searchAdsPercent,
+                                categoryAdsPercent: product.categoryAdsPercent,
+                                externalPercent: product.externalPercent,
+                                title: product.title,
+                                article: product.article,
+                                tags: product.tags
+                            }}
+                        />
+                    );
+                })}
                 </div>
             <CustomScrollbar
                 ref={scrollbarRef}

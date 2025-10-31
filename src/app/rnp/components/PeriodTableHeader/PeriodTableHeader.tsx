@@ -10,7 +10,7 @@ import Button from "@/shared/ui/button/Button";
 
 interface PeriodTableHeaderProps {
     checkboxStates: CheckboxStates;
-    mockDatesData: DateData[];
+    datesData: DateData[];
     scrollRef: (el: HTMLDivElement | null) => void;
     onScroll: (e: React.UIEvent<HTMLDivElement>) => void;
     onCheckboxChange: (key: keyof CheckboxStates) => (checked: boolean) => void;
@@ -18,7 +18,7 @@ interface PeriodTableHeaderProps {
 
 export const PeriodTableHeader = forwardRef<HTMLDivElement, PeriodTableHeaderProps>(({
     checkboxStates,
-    mockDatesData,
+    datesData,
     scrollRef,
     onScroll,
     onCheckboxChange
@@ -194,10 +194,10 @@ export const PeriodTableHeader = forwardRef<HTMLDivElement, PeriodTableHeaderPro
                         {checkboxStates.showByDays && (
                             <>
                                 <div className={styles.daysSpacer}/>
-                                {mockDatesData.map((dateItem, dateIndex) => (
+                                {datesData.map((dateItem, dateIndex) => (
                                     <div
                                         key={dateIndex}
-                                        className={`${styles.dateColumn} ${dateIndex !== mockDatesData.length - 1 ? styles.dateColumnWithBorder : ''}`}
+                                        className={`${styles.dateColumn} ${dateIndex !== datesData.length - 1 ? styles.dateColumnWithBorder : ''}`}
                                         style={{ backgroundColor: dateItem.headerBg }}
                                     >
                                         {dateItem.date}

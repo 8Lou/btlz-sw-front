@@ -27,6 +27,7 @@ export interface ChartData {
   title: string;
   metricName: string;
   chartData: number[];
+  dates?: string[];
   labels: string[];
   values: string[];
   valueColors?: string[];
@@ -89,4 +90,356 @@ export interface PeriodData {
   metrics: MetricData[];
   charts: ChartData[];
   forecast: ForecastData;
+}
+
+export interface Filter {
+  type: string;
+  label: string;
+  values: string[];
+}
+
+export interface Ordering {
+  type: string;
+  label: string;
+}
+
+export interface MonthlyForecastData {
+  values: [string, string];
+  percent: [string, string];
+  colors: [string, string];
+}
+
+export interface DynamicsData {
+  values: [string, string];
+  colors: [string, string];
+}
+
+export interface ChartDataItem {
+  date: string;
+  fact: number;
+}
+
+export type MonthChartData = {
+  discountedPriceWithSpp?: { date: string; fact: number }[];
+  ordersCount?: { date: string; fact: number; plan?: number }[];
+  buyoutsCount?: { date: string; fact: number; plan?: number }[];
+  advPercent?: { date: string; fact: number }[];
+  profitWithAdv?: { date: string; fact: number; plan?: number }[];
+};
+
+export interface MonthMetricData {
+  price: {
+    discountedPriceWithSpp: number;
+    sppPercent: number;
+  };
+  orders: {
+    quantity: number;
+    sum: number;
+  };
+  buyouts: {
+    quantity: number;
+    sum: number;
+  };
+  advBudget: {
+    advPercent: number;
+    sum: number;
+  };
+  profit: {
+    margWithAdvPercent: number;
+    sum: number;
+  };
+}
+
+interface MonthForecastRatios {
+  price: {
+    discountedPriceWithSpp: {
+      value: number;
+      textColor: string;
+    };
+    sppPercent: {
+      value: number;
+      textColor: string;
+    };
+  };
+  orders: {
+    quantity: {
+      value: number;
+      textColor: string;
+    };
+    sum: {
+      value: number;
+      textColor: string;
+    };
+  };
+  buyouts: {
+    quantity: {
+      value: number;
+      textColor: string;
+    };
+    sum: {
+      value: number;
+      textColor: string;
+    };
+  };
+  advBudget: {
+    advPercent: {
+      value: number;
+      textColor: string;
+    };
+    sum: {
+      value: number;
+      textColor: string;
+    };
+  };
+  profit: {
+    margWithAdvPercent: {
+      value: number;
+      textColor: string;
+    };
+    sum: {
+      value: number;
+      textColor: string;
+    };
+  };
+}
+
+interface MonthDynamicsData {
+  price: {
+    discountedPriceWithSpp: {
+      value: number;
+      textColor: string;
+    };
+    sppPercent: {
+      value: number;
+      textColor: string;
+    };
+  };
+  orders: {
+    quantity: {
+      value: number;
+      textColor: string;
+    };
+    sum: {
+      value: number;
+      textColor: string;
+    };
+  };
+  buyouts: {
+    quantity: {
+      value: number;
+      textColor: string;
+    };
+    sum: {
+      value: number;
+      textColor: string;
+    };
+  };
+  advBudget: {
+    advPercent: {
+      value: number;
+      textColor: string;
+    };
+    sum: {
+      value: number;
+      textColor: string;
+    };
+  };
+  profit: {
+    margWithAdvPercent: {
+      value: number;
+      textColor: string;
+    };
+    sum: {
+      value: number;
+      textColor: string;
+    };
+  };
+}
+
+export interface DailyDataItem {
+  date: string;
+  price: {
+    discountedPriceWithSpp: {
+      value: number;
+      color: string;
+    };
+    sppPercent: {
+      value: number;
+      color: string;
+    };
+  };
+  orders: {
+    quantity: {
+      value: number;
+      color: string;
+    };
+    sum: {
+      value: number;
+      color: string;
+    };
+  };
+  buyouts: {
+    quantity: {
+      value: number;
+      color: string;
+    };
+    sum: {
+      value: number;
+      color: string;
+    };
+  };
+  advBudget: {
+    advPercent: {
+      value: number;
+      color: string;
+    };
+    sum: {
+      value: number;
+      color: string;
+    };
+  };
+  profit: {
+    margWithAdvPercent: {
+      value: number;
+      color: string;
+    };
+    sum: {
+      value: number;
+      color: string;
+    };
+  };
+}
+
+export interface ChartApiResponse {
+  data: {
+    actualData: {
+      chartData: {
+        openCardCount?: ChartDataItem[];
+        stocks?: ChartDataItem[];
+        buyoutPercent?: ChartDataItem[];
+        krrrPercent?: ChartDataItem[];
+        margWithoutAdvPercent?: ChartDataItem[];
+      };
+      abcAnalysisTop: number;
+      abcAnalysisDrain: number;
+      localizationPercent: {
+        value: string;
+        color: string;
+      };
+      stocks: number;
+      stocksEnoughFor: {
+        value: string;
+        color: string;
+      };
+      stocksEnoughForWithBuyoutPercent: {
+        value: string;
+        color: string;
+      };
+      krrrPercent: {
+        color: string;
+        value: number;
+      };
+      margWithoutAdvPercent: number;
+      margWithAdvPercent: number;
+    };
+    month: {
+      dayPlan: MonthMetricData;
+      plan: MonthMetricData;
+      forecast: MonthMetricData;
+      forecastRatios: MonthForecastRatios;
+      fact: MonthMetricData;
+      week1: MonthMetricData;
+      week2: MonthMetricData;
+      week3: MonthMetricData;
+      dynamics: MonthDynamicsData;
+      chartData?: MonthChartData;
+    };
+    daily: DailyDataItem[];
+  };
+}
+
+export interface PeriodMetricsTableProps {
+  checkboxStates: CheckboxStates;
+  onCheckboxChange: (key: keyof CheckboxStates) => (checked: boolean) => void;
+  scrollRef: (el: HTMLDivElement | null) => void;
+  onScroll: (e: React.UIEvent<HTMLDivElement>) => void;
+  filters?: Filter[];
+  orderings?: Ordering[];
+  isLoadingFilters?: boolean;
+  hasErrorFilters?: boolean;
+  workspaceId?: number;
+  onDatesDataChange?: (data: DateData[]) => void;
+  onFiltersDataChange?: (data: import('@/app/rnp/components').RnpFiltersData | null) => void;
+}
+
+interface ProductActualData {
+  chartData: {
+    openCardCount?: ChartDataItem[];
+    stocks?: ChartDataItem[];
+    buyoutPercent?: ChartDataItem[];
+    krrrPercent?: ChartDataItem[];
+    margWithoutAdvPercent?: ChartDataItem[];
+  };
+  warningsCount: {
+    value: number;
+    color: string;
+  };
+  abcAnalysisCategory: string;
+  localizationPercent: {
+    value: string;
+    color: string;
+  };
+  stocks: number;
+  stocksEnoughFor: {
+    value: string;
+    color: string;
+  };
+  stocksEnoughForWithBuyoutPercent: {
+    value: string;
+    color: string;
+  };
+  krrrPercent: {
+    color: string;
+    value: number;
+  };
+  margWithoutAdvPercent: number;
+  margWithAdvPercent: number;
+}
+
+export interface ProductApiData {
+  nmId: number;
+  cardData: {
+    imageUrl: string;
+    organicPercent: number;
+    advSearchPercent: number;
+    advPolkiPercent: number;
+    advExternalPercent: number;
+    title: string;
+    vendorCode: string;
+    tags: string[];
+  };
+  actualData: ProductActualData;
+  month: {
+    dayPlan: MonthMetricData;
+    plan: MonthMetricData;
+    forecast: MonthMetricData;
+    forecastRatios: MonthForecastRatios;
+    fact: MonthMetricData;
+    week1: MonthMetricData;
+    week2: MonthMetricData;
+    week3: MonthMetricData;
+    dynamics: MonthDynamicsData;
+    chartData?: MonthChartData;
+  };
+  daily: DailyDataItem[];
+  warnings: string[];
+  actionPlan: Array<{
+    action: string;
+    dateTo: string;
+    responsiblePerson: string;
+  }>;
+  actionLog: Array<{
+    date: Date;
+    actionLog: string[];
+  }>;
 }

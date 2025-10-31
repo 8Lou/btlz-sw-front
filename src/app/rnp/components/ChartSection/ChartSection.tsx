@@ -37,6 +37,7 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
                                 <div className={styles.chartCell}>
                                     <MiniChart
                                         data={mock.chartData}
+                                        dates={mock.dates}
                                         metricName={mock.metricName}
                                         color={mock.color}
                                         type={mock.chartType}
@@ -44,25 +45,29 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
                                 </div>
                             </>
                         )}
-                        <div className={styles.labelsColumn}>
+                                                        <div className={styles.labelsColumn}>
                             <div
                                 className={`${styles.labelCell} ${rowHasSecond ? styles.borderBottomLight : ''}`}
                                 style={{ height: rowHasSecond ? 29.5 : 59 }}
                             >
                                 <div className={styles.labelText}>
                                     {mock.labels[0]}
-                                    <BlackTooltip tooltipText="Доп. информация" top={-10} left={20}>
-                                        <span className="infoItem">ⓘ</span>
-                                    </BlackTooltip>
+                                    {mock.labels[0] && (
+                                        <BlackTooltip tooltipText="Доп. информация" top={-10} left={20}>
+                                            <span className="infoItem">ⓘ</span>
+                                        </BlackTooltip>
+                                    )}
                                 </div>
                             </div>
                             {rowHasSecond && (
                                 <div className={styles.labelCell} style={{ height: 29.5 }}>
                                     <div className={styles.labelText}>
                                         {mock.labels[1]}
-                                        <BlackTooltip tooltipText="Доп. информация" top={-10} left={20}>
-                                            <span className="infoItem">ⓘ</span>
-                                        </BlackTooltip>
+                                        {mock.labels[1] && (
+                                            <BlackTooltip tooltipText="Доп. информация" top={-10} left={20}>
+                                                <span className="infoItem">ⓘ</span>
+                                            </BlackTooltip>
+                                        )}
                                     </div>
                                 </div>
                             )}

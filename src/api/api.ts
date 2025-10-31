@@ -863,6 +863,8 @@ export async function getWbCard<T>(id: string): Promise<T> {
   return json;
 }
 
+export async function getWbRnpOptions<T>(workspaceId: number): Promise<T> {
+  const res = await fetch(`${API_URL}/wb-rnp/options?workspaceId=${workspaceId}`, {
 export interface WbTag {
   createdAt: string;
   id: number;
@@ -891,6 +893,52 @@ export async function getTags(workspaceId: number): Promise<WbTag[]> {
   return json;
 }
 
+export interface WbRnpFilter {
+  type: 'cabinet' | 'category' | 'brand' | 'tag' | 'splice';
+  values: string[];
+}
+
+export interface GetWbRnpCommonPayload {
+  filters?: WbRnpFilter[];
+  month: number;
+  buyoutType?: 'fact' | 'expected';
+  drrType?: 'orders' | 'buyouts';
+}
+
+export interface GetWbRnpCommonQuery {
+  workspaceId: number;
+  noCache?: boolean;
+}
+
+export async function getWbRnpCommon<T>(
+  query: GetWbRnpCommonQuery,
+  payload: GetWbRnpCommonPayload,
+): Promise<T> {
+  const { workspaceId, noCache } = query;
+  const { filters, month, buyoutType, drrType } = payload;
+
+  const url = new URL(`${API_URL}/wb-rnp/common`);
+  url.searchParams.append('workspaceId', workspaceId.toString());
+  if (noCache !== undefined) {
+    url.searchParams.append('noCache', noCache.toString());
+  }
+
+  const body: { month: number; filters?: WbRnpFilter[]; buyoutType?: string; drrType?: string } = {
+    month,
+  };
+
+  if (filters !== undefined) {
+    body.filters = filters;
+  }
+  if (buyoutType !== undefined) {
+    body.buyoutType = buyoutType;
+  }
+  if (drrType !== undefined) {
+    body.drrType = drrType;
+  }
+
+  const res = await fetch(url.toString(), {
+    method: 'POST',
 export async function addNewTag(workspaceId: number, tag: { name: string }) {
   const res = await fetch(`${API_URL}/wb-tags?workspaceId=${workspaceId}`, {
     method: 'POST',
@@ -942,6 +990,7 @@ export async function deleteTag(workspaceId: number, tag: { id: number }) {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${localStorage.getItem('token')}`,
     },
+    body: JSON.stringify(body),
   });
 
   const json = await res.json();
@@ -956,6 +1005,64 @@ export async function deleteTag(workspaceId: number, tag: { id: number }) {
   return json;
 }
 
+export interface GetWbRnpCardsQuery {
+  workspaceId: number;
+  page?: number;
+  limit?: number;
+}
+
+export interface GetWbRnpCardsPayload {
+  filters?: WbRnpFilter[];
+  month: number;
+  sort: string;
+  buyoutType?: string;
+  drrType?: string;
+}
+
+export async function getWbRnpCards<T>(
+  query: GetWbRnpCardsQuery,
+  payload: GetWbRnpCardsPayload,
+): Promise<T> {
+  const { workspaceId, page, limit } = query;
+  const { filters, month, sort, buyoutType, drrType } = payload;
+
+  const url = new URL(`${API_URL}/wb-rnp/cards`);
+  url.searchParams.append('workspaceId', workspaceId.toString());
+  if (page !== undefined) {
+    url.searchParams.append('page', page.toString());
+  }
+  if (limit !== undefined) {
+    url.searchParams.append('limit', limit.toString());
+  }
+
+  const body: {
+    month: number;
+    sort: string;
+    filters?: WbRnpFilter[];
+    buyoutType?: string;
+    drrType?: string;
+  } = {
+    month,
+    sort,
+  };
+
+  if (filters !== undefined) {
+    body.filters = filters;
+  }
+  if (buyoutType !== undefined) {
+    body.buyoutType = buyoutType;
+  }
+  if (drrType !== undefined) {
+    body.drrType = drrType;
+  }
+
+  const res = await fetch(url.toString(), {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+    body: JSON.stringify(body),
 export async function addTagsToCart(
   workspaceId: number,
   data: { sid: number; nmId: number; tagIds: Array<number | undefined> },
@@ -1048,9 +1155,6 @@ export async function deleteSearchKey(workspaceId: number, value: SearchKeyType[
   });
 }
 
-/**/
-/**/
-/**/
 async function apiRequest<T>(
   url: string,
   method: 'GET' | 'POST' | 'PATCH' | 'DELETE',

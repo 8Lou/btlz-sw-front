@@ -8,6 +8,7 @@ export { ActionsSection } from './ActionsSection/ActionsSection';
 export { ChartSection } from './ChartSection/ChartSection';
 export { DateColumn } from './DateColumn';
 export { FilterPanel } from './FilterPanel/FilterPanel';
+export type { RnpFiltersData } from './FilterPanel/FilterPanel';
 export { ForecastBlock } from './ForecastBlock/ForecastBlock';
 export { PeriodMetricsTable } from './PeriodMetricsTable/PeriodMetricsTable';
 export { ProductMetricsTable } from './ProductMetricsTable/ProductMetricsTable';

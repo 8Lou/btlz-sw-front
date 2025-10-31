@@ -1,14 +1,9 @@
 import React from 'react';
 import styles from './ForecastBlock.module.scss';
-
-interface ForecastData {
-    values: [string, string];
-    percent: [string, string];
-    colors: [string, string];
-}
+import { MonthlyForecastData } from '../../types';
 
 interface ForecastBlockProps {
-    data: ForecastData[];
+    data: MonthlyForecastData[];
 }
 
 export const ForecastBlock: React.FC<ForecastBlockProps> = ({ data }) => {

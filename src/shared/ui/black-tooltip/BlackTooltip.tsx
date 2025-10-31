@@ -15,13 +15,18 @@ interface BlackTooltipProps {
 const BlackTooltip = ({ 
   children, 
   tooltipText,
-  className = '', 
+  className = '',
   top = '-40px',
   left = '50%',
 }: BlackTooltipProps) => {
   const triggerRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ top: 0, left: 0 });
   const [isVisible, setIsVisible] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   useEffect(() => {
     const updatePosition = () => {
@@ -85,7 +90,7 @@ const BlackTooltip = ({
     pointerEvents: 'none'
   };
 
-  const tooltipContent = (
+  const tooltipContent = isVisible && isMounted && (
     <div className={`${styles.tooltip} ${className}`} style={tooltipStyle}>
       <div className={styles.arrow}>
         <svg width="6" height="12" viewBox="0 0 6 12" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -108,7 +113,7 @@ const BlackTooltip = ({
       >
         {children}
       </span>
-      {typeof window !== 'undefined' && createPortal(tooltipContent, document.body)}
+      {isMounted && typeof window !== 'undefined' && tooltipContent && createPortal(tooltipContent, document.body)}
     </>
   );
 };

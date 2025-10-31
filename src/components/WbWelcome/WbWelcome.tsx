@@ -32,6 +32,7 @@ export default function WbWelcome() {
   const workspaceId = String(user?.workspaceIds?.[0]);
 
   const startProcess = async () => {
+    setShowInstruction(false);
     if (!token || !workspaceId) {
       showToast('Введите токен и убедитесь, что рабочее пространство выбрано', ToastType.Error);
       setError(true);

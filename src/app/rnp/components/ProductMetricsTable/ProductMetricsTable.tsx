@@ -76,17 +76,17 @@ export const ProductMetricsTable: React.FC<ProductMetricsTableProps> = ({
                         <div className={styles.stickyColumnContent}>
                             <div className={styles.stickyColumnInner}>
                                 <ProductCard
-                                    productId={productData?.productId || "197899146"}
-                                    imageSrc={productData?.imageSrc || "/images/mock-images/mock-product-photo.png"}
-                                    warningsCount={productData?.warningsCount || 46}
+                                    productId={productData?.productId || "123456789"}
+                                    imageSrc={productData?.imageSrc || ""}
+                                    warningsCount={productData?.warningsCount || 0}
                                     onWarningsToggle={onWarningsToggle}
-                                    organicPercent={productData?.organicPercent || "67%"}
-                                    searchAdsPercent={productData?.searchAdsPercent || "15%"}
-                                    categoryAdsPercent={productData?.categoryAdsPercent || "13%"}
+                                    organicPercent={productData?.organicPercent || "0%"}
+                                    searchAdsPercent={productData?.searchAdsPercent || "0%"}
+                                    categoryAdsPercent={productData?.categoryAdsPercent || "0%"}
                                     externalPercent={productData?.externalPercent || "0%"}
-                                    title={productData?.title || "Трусы кружевные набор высокая посадка 5 штук"}
-                                    article={productData?.article || "C_lace_n3"}
-                                    tags={productData?.tags || ['Тег 1', 'Тег 2']}
+                                    title={productData?.title || "Заголовок"}
+                                    article={productData?.article || "Артикул"}
+                                    tags={productData?.tags || ['Тег']}
                                 />
                         
                                     <ChartSection chartsData={mockClicksData} checkboxStates={checkboxStates} />
