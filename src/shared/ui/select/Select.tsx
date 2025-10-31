@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { CSSProperties, useEffect, useRef, useState } from 'react';
 import DownIcon from '../../../../public/images/icons/DownIcon';
 import styles from './Select.module.scss';
 
@@ -13,6 +13,7 @@ interface SelectProps {
   size?: 'lg' | 'md' | 'sm';
   disabled?: boolean;
   width?: number | string;
+  style?: CSSProperties;
 }
 
 export function Select({
@@ -26,6 +27,7 @@ export function Select({
   disabled = false,
   width,
   className,
+  style = {},
 }: SelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -106,7 +108,7 @@ export function Select({
 
   const getWidthClass = () => {
     if (width === undefined) return '';
-    
+
     if (typeof width === 'number') {
       const widthMap: Record<number, string> = {
         80: styles.width80,
@@ -124,12 +126,12 @@ export function Select({
       };
       return widthMap[width] || styles.width200;
     }
-    
+
     return styles.width200;
   };
 
   return (
-    <div ref={ref} className={`${styles.select} ${className || ''}`}>
+    <div style={{ ...style }} ref={ref} className={`${styles.select} ${className || ''}`}>
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}

@@ -10,9 +10,18 @@ interface ModalProps {
   children: React.ReactNode;
   size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
   forceStyles?: CSSProperties;
+  additionalHeader?: React.ReactNode;
 }
 
-const Modal = ({ isOpen, onClose, title, children, size = 'md', forceStyles }: ModalProps) => {
+const Modal = ({
+  isOpen,
+  onClose,
+  title,
+  children,
+  size = 'md',
+  forceStyles,
+  additionalHeader,
+}: ModalProps) => {
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -69,7 +78,7 @@ const Modal = ({ isOpen, onClose, title, children, size = 'md', forceStyles }: M
         className={`bg-white rounded-xl shadow-xl w-full min-w-0 ${getSizeClasses()} relative max-h-[95vh] overflow-hidden`}
       >
         {onClose && (
-          <div className="flex items-center justify-between p-4">
+          <div className="flex items-center justify-between p-4 relative">
             <h2 className="text-lg font-semibold text-gray-800">{title}</h2>
             <button
               onClick={onClose}
@@ -77,6 +86,7 @@ const Modal = ({ isOpen, onClose, title, children, size = 'md', forceStyles }: M
             >
               <X size={24} />
             </button>
+            {additionalHeader}
           </div>
         )}
         <div className="p-12 overflow-y-auto max-h-[calc(95vh-80px)]">{children}</div>

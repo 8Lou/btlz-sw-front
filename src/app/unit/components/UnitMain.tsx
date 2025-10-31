@@ -1,7 +1,6 @@
 'use client';
 
-import { ReusableTable } from '@/components/table/ReusableTable';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAuthRedirect } from '@/hooks/useAuthRedirect';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import { useParams, useRouter } from 'next/navigation';
@@ -13,11 +12,12 @@ import { ImportDataModal } from '@/components/ImportDataModal';
 import {
   addUnitData,
   deleteUnitData,
+  getTags,
   getUnitData,
   getWbCard,
   importUnitData as apiImportUnitData,
-  patchUnitInput,
   UnitInputPayload,
+  WbTag,
 } from '@/api/api';
 import { routes } from '@/routes/routes';
 import { normalizeRows } from '@/utils/normalizeRows';
@@ -29,15 +29,12 @@ import { UnitFilters } from './UnitFilters';
 
 import { HeaderTableControlPanel } from '@/components/table/HeaderTableControlPanel';
 import { hiddenColumns as hiddenColumnsConfig } from '../table-configs/hiddenColumns';
-import { columnColors } from '../table-configs/columnColors';
 import { russianColumnsNames } from '../table-configs/russianColumnsNames';
-import { allowedFieldsForEdit } from '../table-configs/allowedFieldsForEdit';
-import { editableColumns } from '../table-configs/editableColumns';
-import { russianColumnsDescriptions } from '../table-configs/russianColumnsDescriptions';
-import { getConditionalCellColor } from '../table-configs/conditionalCellColors';
-import { getGroupStructure } from '../table-configs/columnGroups';
-import { isBlockBoundary } from '../table-configs/columnSeparators';
 import { ToastType } from '@/contexts/ToastContext/types';
+import BaseTable from '@/components/baseTable/BaseTable';
+import { columns as newColumns } from '@/app/unit/new-unit/columns';
+import { BaseTableProvider } from '@/components/baseTable/BaseTableContext';
+import { useWorkspace } from '@/contexts/WorkspaceContext';
 
 interface WbCard {
   nmId: string | number;
@@ -52,6 +49,8 @@ interface UnitMainProps {
   searchParams: URLSearchParams;
 }
 
+const defaultItemsLength = 1200;
+
 export default function UnitMain({ searchParams }: UnitMainProps) {
   const params = useParams();
   const router = useRouter();
@@ -63,18 +62,16 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
   const allDataRef = useRef<Row[]>([]);
   const isFetchingRef = useRef(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [nmIdCount, setNmIdCount] = useState(100);
+  const [nmIdCount, setNmIdCount] = useState(defaultItemsLength);
   const [totalCount, setTotalCount] = useState(0);
   const { isAuth, isLoading } = useAuthRedirect();
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
-  const [isImportModalEditOpen, setIsImportModalEditOpen] = useState(false);
   const [selectedCabinetSid, setSelectedCabinetSid] = useState<string>('');
   const [isImporting, setIsImporting] = useState(false);
   const [isTableLoading, setIsTableLoading] = useState(false);
   const [hasNetworkError, setHasNetworkError] = useState(false);
   const [hasRateLimitError, setHasRateLimitError] = useState(false);
   const fetchTableDataRef = useRef<(() => void) | null>(null);
-  const [editMode, setEditMode] = useState(false);
   const [selectedItems, setSelectedItems] = useState<Row[]>([]);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -107,6 +104,31 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
   const [isFiltersVisible, setIsFiltersVisible] = useState(false);
   const [isInitializing, setIsInitializing] = useState(false);
   const hasInitializedRef = useRef(false);
+  const [revalidationFlag, setRevalidationFlag] = React.useState(false);
+  const revalidateTable = () => {
+    setRevalidationFlag(!revalidationFlag);
+  };
+
+  useEffect(() => {
+    console.log('isTableLoading', isTableLoading);
+    console.log('totalCount', totalCount);
+  }, []);
+
+  const { workspace } = useWorkspace();
+
+  const [allTags, setAllTags] = useState<WbTag[]>([]);
+  const [revalidateTagsFlag, setRevalidateTags] = useState(false);
+  const revalidateTags = () => {
+    setRevalidateTags(!revalidateTagsFlag);
+  };
+
+  useEffect(() => {
+    if (workspace) {
+      getTags(workspace.id).then((res) => {
+        setAllTags(res);
+      });
+    }
+  }, [workspace, revalidateTagsFlag]);
 
   const getFiltersFromParams = React.useCallback(() => {
     const params = new URLSearchParams(searchParams.toString());
@@ -142,7 +164,7 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
   const getItemsPerPageFromParams = React.useCallback(() => {
     const params = new URLSearchParams(searchParams.toString());
     const itemsPerPage = params.get('itemsPerPage');
-    return itemsPerPage ? Number(itemsPerPage) : 100;
+    return itemsPerPage ? Number(itemsPerPage) : defaultItemsLength;
   }, [searchParams]);
 
   const updateURLWithFilters = React.useCallback(
@@ -218,11 +240,6 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
   });
   const [isAdding, setIsAdding] = useState(false);
 
-  const columnGroupsStructure = useMemo(() => {
-    const visibleColumns = columns.filter((col) => !hiddenColumns.has(col));
-    return getGroupStructure(visibleColumns);
-  }, [columns, hiddenColumns]);
-
   const fetchAllData = React.useCallback(
     async (page: number = 1, customNmIdCount?: number) => {
       if (!id || isNaN(id)) {
@@ -285,6 +302,7 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
 
         setHasNetworkError(false);
         setHasRateLimitError(false);
+        // revalidateTable();
       } catch (error) {
         console.error('💥 fetchAllData error:', error);
         const apiError = error as { statusCode?: number; message?: string };
@@ -409,7 +427,15 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
     ) {
       fetchAllData();
     }
-  }, [filters, nmIdCount, selectedCabinetSid, id, hasNetworkError, hasRateLimitError]);
+  }, [
+    filters,
+    nmIdCount,
+    selectedCabinetSid,
+    id,
+    hasNetworkError,
+    hasRateLimitError,
+    revalidationFlag,
+  ]);
 
   useEffect(() => {
     if (isInitializing && selectedCabinetSid && id && !hasNetworkError && !hasRateLimitError) {
@@ -443,8 +469,6 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
     (value) => value !== undefined && value !== '',
   );
 
-  const totalPages = totalCount ? Math.ceil(totalCount / nmIdCount) : 1;
-
   useEffect(() => {
     const dataWithRowNumbers = allData.map((row, index) => ({
       ...row,
@@ -456,14 +480,6 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
   useEffect(() => {
     fetchTableDataRef.current = fetchAllData;
   }, [fetchAllData]);
-
-  const handlePageChange = React.useCallback(
-    async (page: number | ((prev: number) => number)) => {
-      const newPage = typeof page === 'function' ? page(currentPage) : page;
-      await fetchAllData(newPage);
-    },
-    [fetchAllData, currentPage],
-  );
 
   const handleItemsPerPageChange = React.useCallback(
     (newNmIdCount: number) => {
@@ -628,55 +644,6 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
     }
   };
 
-  // TODO move to a separate config
-  const editableApiFields = [
-    'nmId',
-    'date',
-    'sebesRub',
-    'markirovkaRub',
-    'taxType',
-    'tax',
-    'vatPerc',
-    'additionalCosts',
-    'priemkaBaseL',
-    'drr',
-    'discountedPrice',
-    'volume',
-    'spp',
-    'percMp',
-    'turnover',
-    'deliveryMpWithBuyoutRub',
-    'hranenieRub',
-    'buyoutPercent',
-  ];
-
-  const handleCellEdit = async (rowIndex: number, column: string, value: string | number) => {
-    try {
-      const row = tableData[rowIndex];
-      if (!row.sid || !row.workspaceId || !row.date || !row.nmId) {
-        showToast('Не хватает данных для обновления', ToastType.Error);
-        return;
-      }
-      if (!editableApiFields.includes(column)) {
-        showToast('Это поле нельзя редактировать', ToastType.Error);
-        return;
-      }
-      await patchUnitInput({
-        sid: String(row.sid || selectedCabinetSid),
-        workspaceId:
-          typeof row.workspaceId === 'string' ? Number(row.workspaceId) : row.workspaceId || id,
-        date: String(row.date),
-        nmId: String(row.nmId),
-        field: column,
-        value,
-      });
-      showToast('Значение обновлено', ToastType.Access);
-      fetchAllData();
-    } catch {
-      showToast('Ошибка обновления', ToastType.Error);
-    }
-  };
-
   const handleDeleteConfirmed = async () => {
     setIsDeleting(true);
     try {
@@ -708,7 +675,6 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
       await deleteUnitData(body);
       showToast('Удаление успешно', ToastType.Access);
       setIsDeleteModalOpen(false);
-      setEditMode(false);
       setSelectedItems([]);
       fetchAllData();
     } catch (e) {
@@ -733,122 +699,101 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
 
   return (
     <LayoutTablePage>
-      <HeaderTableControlPanel
-        pageName="UNIT"
-        russianColumnsNames={russianColumnsNames}
-        buttons={
-          <UnitActionButtons
-            hasActiveFilters={hasActiveFilters}
-            isFiltersVisible={isFiltersVisible}
-            filters={filters}
+      <div style={{ padding: '23px 16px' }}>
+        <h1 style={{ marginBottom: 23 }} className="text-2xl font-semibold">
+          Unit экономика
+        </h1>
+        <div style={{ display: 'none' }}>
+          <HeaderTableControlPanel
+            pageName="UNIT"
+            russianColumnsNames={russianColumnsNames}
+            buttons={
+              <UnitActionButtons
+                hasActiveFilters={hasActiveFilters}
+                isFiltersVisible={isFiltersVisible}
+                filters={filters}
+                selectedCabinetSid={selectedCabinetSid}
+                showToast={showToast}
+                setIsFiltersVisible={setIsFiltersVisible}
+                setIsImportModalOpen={setIsImportModalOpen}
+              />
+            }
+            filters={
+              <UnitFilters
+                isFiltersVisible={isFiltersVisible}
+                filters={filters}
+                filterOptions={filterOptions}
+                handleFilterChange={handleFilterChange}
+              />
+            }
             selectedCabinetSid={selectedCabinetSid}
-            showToast={showToast}
-            setIsFiltersVisible={setIsFiltersVisible}
-            setIsImportModalOpen={setIsImportModalOpen}
+            setSelectedCabinetSid={(sid: string | number) => setSelectedCabinetSid(String(sid))}
+            tableDataLength={tableData.length}
+            columns={columns}
+            hiddenColumns={hiddenColumns}
+            handleColumnToggle={handleColumnToggle}
+            itemsPerPage={nmIdCount}
+            setItemsPerPage={handleItemsPerPageChange}
           />
-        }
-        filters={
-          <UnitFilters
-            isFiltersVisible={isFiltersVisible}
-            filters={filters}
-            filterOptions={filterOptions}
-            handleFilterChange={handleFilterChange}
-          />
-        }
-        selectedCabinetSid={selectedCabinetSid}
-        setSelectedCabinetSid={(sid: string | number) => setSelectedCabinetSid(String(sid))}
-        tableDataLength={tableData.length}
-        columns={columns}
-        hiddenColumns={hiddenColumns}
-        handleColumnToggle={handleColumnToggle}
-        itemsPerPage={nmIdCount}
-        setItemsPerPage={handleItemsPerPageChange}
-      />
-      <ImportDataModal
-        isOpen={isImportModalOpen}
-        onClose={() => setIsImportModalOpen(false)}
-        onImport={(headers, rows) => importUnitData(headers, rows)}
-        isImporting={isImporting}
-        title="Импорт товаров"
-        excelTemplateUrl="/unit_add_new_items_example.xlsx"
-        googleTemplateUrl="https://docs.google.com/spreadsheets/d/1kyd3hz5z3x8UtmVyFA8exWsOg9nELGcxkvzrge7Eyns/edit?gid=0#gid=0"
-        acceptedFileTypes=".xlsx, .xls"
-      />
-      <ImportDataModal
-        isOpen={isImportModalEditOpen}
-        onClose={() => setIsImportModalEditOpen(false)}
-        onImport={(headers, rows) => importUnitData(headers, rows)}
-        isImporting={isImporting}
-        title="Импорт товаров"
-        excelTemplateUrl="/unit_example.xlsx"
-        googleTemplateUrl="https://docs.google.com/spreadsheets/d/1gNRjtfpguA7FEKv3W8qtPHIdgPgddqku9J1W3ExgtGI/edit?usp=sharing"
-        acceptedFileTypes=".xlsx, .xls"
-      />
-      <ConfirmDeleteModal
-        isOpen={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
-        onConfirm={handleDeleteConfirmed}
-        isLoading={isDeleting}
-        count={selectedItems.length}
-      />
-      <Modal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        title="Добавить товар"
-      >
-        <div className="flex flex-col gap-4 max-h-[70vh] overflow-y-auto p-1">
-          {Object.keys(addForm).map((field) => (
-            <Input
-              key={field}
-              label={
-                russianColumnsNames[field]
-                  ? `${russianColumnsNames[field]}${['sebesRub', 'taxType', 'tax', 'vatPerc'].includes(field) ? '*' : ''}`
-                  : `${field}${['sebesRub', 'taxType', 'tax', 'vatPerc'].includes(field) ? '*' : ''}`
-              }
-              value={addForm[field]}
-              onChange={(e) => handleAddFormChange(field, e.target.value)}
-              required={['sebesRub', 'taxType', 'tax', 'vatPerc'].includes(field)}
-            />
-          ))}
-          <Button onClick={handleAddSubmit} disabled={isAdding}>
-            {isAdding ? <Spinner size="8" color="white" /> : 'Добавить'}
-          </Button>
         </div>
-      </Modal>
-      <div
-        className={`overflow-auto transition-all duration-500 ease-in-out ${
-          isFiltersVisible ? 'pt-0.5' : ''
-        }`}
-      >
-        <ReusableTable
-          data={tableData}
-          columns={columns}
-          currentPage={currentPage}
-          setCurrentPage={handlePageChange}
-          onCellEdit={handleCellEdit}
-          editMode={editMode}
-          selectedItems={selectedItems}
-          setSelectedItems={setSelectedItems}
-          editableColumns={editableColumns}
-          allowedFieldsForEdit={allowedFieldsForEdit}
-          columnColors={columnColors}
-          russianColumnsNames={russianColumnsNames}
-          russianColumnsDescriptions={russianColumnsDescriptions}
-          hiddenColumns={hiddenColumns}
-          setHiddenColumns={setHiddenColumns}
-          isTableLoading={isTableLoading || isInitializing}
-          hasNetworkError={hasNetworkError}
-          hasRateLimitError={hasRateLimitError}
-          onRetry={() => {
-            setHasNetworkError(false);
-            fetchAllData(1, nmIdCount);
-          }}
-          totalCount={totalCount}
-          totalPages={totalPages}
-          getConditionalCellColor={getConditionalCellColor}
-          columnGroups={columnGroupsStructure}
-          isBlockBoundary={isBlockBoundary}
+        <ImportDataModal
+          isOpen={isImportModalOpen}
+          onClose={() => setIsImportModalOpen(false)}
+          onImport={(headers, rows) => importUnitData(headers, rows)}
+          isImporting={isImporting}
+          title="Импорт товаров"
+          excelTemplateUrl="/unit_add_new_items_example.xlsx"
+          googleTemplateUrl="https://docs.google.com/spreadsheets/d/1kyd3hz5z3x8UtmVyFA8exWsOg9nELGcxkvzrge7Eyns/edit?gid=0#gid=0"
+          acceptedFileTypes=".xlsx, .xls"
         />
+        <ConfirmDeleteModal
+          isOpen={isDeleteModalOpen}
+          onClose={() => setIsDeleteModalOpen(false)}
+          onConfirm={handleDeleteConfirmed}
+          isLoading={isDeleting}
+          count={selectedItems.length}
+        />
+        <Modal
+          isOpen={isAddModalOpen}
+          onClose={() => setIsAddModalOpen(false)}
+          title="Добавить товар"
+        >
+          <div className="flex flex-col gap-4 max-h-[70vh] overflow-y-auto p-1">
+            {Object.keys(addForm).map((field) => (
+              <Input
+                key={field}
+                label={
+                  russianColumnsNames[field]
+                    ? `${russianColumnsNames[field]}${['sebesRub', 'taxType', 'tax', 'vatPerc'].includes(field) ? '*' : ''}`
+                    : `${field}${['sebesRub', 'taxType', 'tax', 'vatPerc'].includes(field) ? '*' : ''}`
+                }
+                value={addForm[field]}
+                onChange={(e) => handleAddFormChange(field, e.target.value)}
+                required={['sebesRub', 'taxType', 'tax', 'vatPerc'].includes(field)}
+              />
+            ))}
+            <Button onClick={handleAddSubmit} disabled={isAdding}>
+              {isAdding ? <Spinner size="8" color="white" /> : 'Добавить'}
+            </Button>
+          </div>
+        </Modal>
+        <BaseTableProvider
+          value={{
+            allTags: allTags,
+            revalidateTags,
+            revalidateTable,
+            importUnitData,
+            selectedCabinetSid,
+            setSelectedCabinetSid,
+          }}
+        >
+          <BaseTable revalidate={revalidateTable} data={tableData} columns={newColumns}></BaseTable>
+        </BaseTableProvider>
+        <div
+          className={`overflow-auto transition-all duration-500 ease-in-out ${
+            isFiltersVisible ? 'pt-0.5' : ''
+          }`}
+        ></div>
       </div>
     </LayoutTablePage>
   );

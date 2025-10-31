@@ -774,6 +774,9 @@ export async function patchUnitInput(payload: PatchUnitInputPayload): Promise<{ 
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
+    next: {
+      tags: ['unit-table'],
+    },
   });
   const json = await res.json();
   if (!res.ok) {
@@ -846,6 +849,222 @@ export async function getWbCard<T>(id: string): Promise<T> {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${localStorage.getItem('token')}`,
     },
+  });
+
+  const json = await res.json();
+
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
+    throw new Error(message);
+  }
+
+  return json;
+}
+
+export interface WbTag {
+  createdAt: string;
+  id: number;
+  name: string;
+  updatedAt: string;
+  workspaceId: number;
+}
+export async function getTags(workspaceId: number): Promise<WbTag[]> {
+  const res = await fetch(`${API_URL}/wb-tags?workspaceId=${workspaceId}`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+  });
+
+  const json = await res.json();
+
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
+    throw new Error(message);
+  }
+
+  return json;
+}
+
+export async function addNewTag(workspaceId: number, tag: { name: string }) {
+  const res = await fetch(`${API_URL}/wb-tags?workspaceId=${workspaceId}`, {
+    method: 'POST',
+    body: JSON.stringify(tag),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+  });
+
+  const json = await res.json();
+
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
+    throw new Error(message);
+  }
+
+  return json;
+}
+
+export async function updateTag(workspaceId: number, tag: { name: string; id: number }) {
+  const res = await fetch(`${API_URL}/wb-tags?tagId=${tag.id}&workspaceId=${Number(workspaceId)}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ name: tag.name }),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+  });
+
+  const json = await res.json();
+
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
+    throw new Error(message);
+  }
+
+  return json;
+}
+
+export async function deleteTag(workspaceId: number, tag: { id: number }) {
+  const res = await fetch(`${API_URL}/wb-tags?tagId=${tag.id}&workspaceId=${Number(workspaceId)}`, {
+    method: 'DELETE',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+  });
+
+  const json = await res.json();
+
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
+    throw new Error(message);
+  }
+
+  return json;
+}
+
+export async function addTagsToCart(
+  workspaceId: number,
+  data: { sid: number; nmId: number; tagIds: Array<number | undefined> },
+) {
+  const { sid, nmId, tagIds } = data;
+  const res = await fetch(
+    `${API_URL}/wb-tags/cards/${sid}/${nmId}/add?workspaceId=${workspaceId}`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ tagIds: tagIds.filter((el) => el) }),
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${localStorage.getItem('token')}`,
+      },
+    },
+  );
+
+  const json = await res.json();
+
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
+    throw new Error(message);
+  }
+
+  return json;
+}
+
+export async function deleteTagFromCard(
+  workspaceId: number,
+  data: { sid: number; nmId: number; tagId: number },
+) {
+  const { sid, nmId, tagId } = data;
+  const res = await fetch(
+    `${API_URL}/wb-tags/cards/${sid}/${nmId}/tags/${tagId}?workspaceId=${workspaceId}`,
+    {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${localStorage.getItem('token')}`,
+      },
+    },
+  );
+
+  const json = await res.json();
+
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
+    throw new Error(message);
+  }
+
+  return json;
+}
+
+export interface SearchKeyType {
+  nmId: number;
+  searchKey: string;
+}
+export interface SearchKeyDto {
+  createdAt: string;
+  nmId: string;
+  searchKey: string;
+  sid: string;
+  updatedAt: string;
+  workspaceId: number;
+}
+
+export async function addSearchKey(workspaceId: number, data: SearchKeyType[], sid?: string) {
+  return apiRequest(`${API_URL}/wb-search-keys?workspaceId=${workspaceId}&sid=${sid}`, 'POST', {
+    items: data,
+  });
+}
+export async function getSearchKeys(
+  workspaceId: number,
+  sid?: string,
+  nmId?: number,
+  // searchKey?: string,
+): Promise<SearchKeyDto[]> {
+  return apiRequest(
+    `${API_URL}/wb-search-keys?workspaceId=${workspaceId}&sid=${sid}&nmId=${nmId}`,
+    'GET',
+  );
+}
+export async function deleteSearchKey(workspaceId: number, value: SearchKeyType[], sid?: string) {
+  return apiRequest(`${API_URL}/wb-search-keys?workspaceId=${workspaceId}&sid=${sid}`, 'DELETE', {
+    items: value,
+  });
+}
+
+/**/
+/**/
+/**/
+async function apiRequest<T>(
+  url: string,
+  method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+  body?: unknown,
+): Promise<T> {
+  const headers: HeadersInit = {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${localStorage.getItem('token')}`,
+  };
+
+  const res = await fetch(url, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
   });
 
   const json = await res.json();

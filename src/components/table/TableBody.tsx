@@ -9,14 +9,14 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import {
   formatAsPercentage,
   formatAsReadyPercentage,
-  isDecimalPercentageField,
-  isReadyPercentageField,
-  formatPercentageTwoDecimals,
   formatPercentageOneDecimal,
+  formatPercentageTwoDecimals,
   formatPercentageZeroDecimals,
-  isPercentageTwoDecimalField,
+  isDecimalPercentageField,
   isPercentageOneDecimalField,
+  isPercentageTwoDecimalField,
   isPercentageZeroDecimalField,
+  isReadyPercentageField,
 } from '@/components/table/shared/configs/percentageFields';
 import { formatAsRubles, isRubleField } from '@/components/table/shared/configs/rubleFields';
 import { dateLittleEndianFormat } from '@/components/table/shared/configs/dateLittleEndianFormat';
@@ -25,7 +25,7 @@ interface ImageCellProps {
   imageUrl: string;
 }
 
-function ImageCell({ imageUrl }: ImageCellProps) {
+export function ImageCell({ imageUrl }: ImageCellProps) {
   const [imageError, setImageError] = useState(false);
 
   if (!imageUrl || imageUrl === '') {

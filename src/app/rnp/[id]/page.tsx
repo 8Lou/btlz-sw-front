@@ -337,10 +337,40 @@ export default function RnpPage() {
     const isSyncing = useRef(false);
 
     const handleCheckboxChange = (key: keyof typeof checkboxStates) => (checked: boolean) => {
+        const currentScrollPosition = scrollRefs.current[0]?.scrollLeft || 0;
+
         setCheckboxStates(prev => ({
             ...prev,
             [key]: checked
         }));
+
+        if (key === 'showByDays' && checked && datesDataRef.current) {
+            setTimeout(() => {
+                datesDataRef.current?.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start',
+                    inline: 'nearest'
+                });
+
+                setTimeout(() => {
+                    const firstScrollableElement = scrollRefs.current[0];
+                    if (firstScrollableElement && scrollbarRef.current) {
+                        const max = firstScrollableElement.scrollWidth - firstScrollableElement.clientWidth;
+                        if (max > 0) {
+                            const columnWidth = 150;
+                            const newScrollPosition = Math.min(currentScrollPosition + columnWidth, max);
+
+                            firstScrollableElement.scrollTo({
+                                left: newScrollPosition,
+                                behavior: 'smooth'
+                            });
+
+                            scrollbarRef.current.updatePosition(newScrollPosition, max);
+                        }
+                    }
+                }, 400);
+            }, 100);
+        }
     };
 
     const syncScroll = (sourceIndex: number) => (e: UIEvent<HTMLDivElement>) => {
@@ -416,7 +446,7 @@ export default function RnpPage() {
         };
 
         const timeoutId = setTimeout(updateScrollbarForDaysToggle, 50);
-        
+
         return () => clearTimeout(timeoutId);
     }, [checkboxStates.showByDays]);
 

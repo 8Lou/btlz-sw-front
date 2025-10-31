@@ -1,0 +1,214 @@
+@import './variables';
+
+.popover-container {
+  position: relative;
+  display: inline-block;
+}
+
+.fullWidth {
+  width: 100%;
+  height: 100%;
+}
+
+.popover-trigger {
+  display: inline-block;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+
+.popover-content {
+  position: absolute;
+  z-index: 1060;
+  min-width: 177px;
+  background: $popover-bg;
+  border-radius: $border-radius-base;
+  box-shadow: $box-shadow-base;
+  border: 1px solid $border-color-base;
+  font-size: $font-size-base;
+  line-height: $line-height-base;
+  animation: popover-fade-in 0.15s $ease-in-out;
+
+  .popover-arrow {
+    position: absolute;
+    display: block;
+    width: 12px;
+    height: 12px;
+    background: $popover-bg;
+    border: 1px solid transparent;
+    transform: rotate(45deg);
+  }
+
+  .popover-inner {
+    background: $popover-bg;
+    border-radius: $border-radius-base;
+    position: relative;
+    z-index: 1;
+  }
+
+  .popover-title {
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: $heading-color;
+    font-size: $font-size-base;
+    line-height: 1.4;
+  }
+
+  .popover-inner-content {
+    color: $text-color;
+    font-size: $font-size-base;
+    line-height: 1.4;
+  }
+
+  // Позиционирование стрелки
+  &.popover-top {
+    .popover-arrow {
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      border-right: 1px solid $border-color-base;
+      border-bottom: 1px solid $border-color-base;
+    }
+  }
+
+  &.popover-topLeft {
+    .popover-arrow {
+      bottom: -6px;
+      left: 16px;
+      transform: rotate(45deg);
+      border-right: 1px solid $border-color-base;
+      border-bottom: 1px solid $border-color-base;
+    }
+  }
+
+  &.popover-topRight {
+    .popover-arrow {
+      bottom: -6px;
+      right: 16px;
+      transform: rotate(45deg);
+      border-right: 1px solid $border-color-base;
+      border-bottom: 1px solid $border-color-base;
+    }
+  }
+
+  &.popover-bottom {
+    .popover-arrow {
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      border-left: 1px solid $border-color-base;
+      border-top: 1px solid $border-color-base;
+    }
+  }
+
+  &.popover-bottomLeft {
+    .popover-arrow {
+      top: -6px;
+      left: 16px;
+      transform: rotate(45deg);
+      border-left: 1px solid $border-color-base;
+      border-top: 1px solid $border-color-base;
+    }
+  }
+
+  &.popover-bottomRight {
+    .popover-arrow {
+      top: -6px;
+      right: 16px;
+      transform: rotate(45deg);
+      border-left: 1px solid $border-color-base;
+      border-top: 1px solid $border-color-base;
+    }
+  }
+
+  &.popover-left {
+    .popover-arrow {
+      right: -6px;
+      top: 50%;
+      transform: translateY(-50%) rotate(45deg);
+      border-top: 1px solid $border-color-base;
+      border-right: 1px solid $border-color-base;
+    }
+  }
+
+  &.popover-leftTop {
+    .popover-arrow {
+      right: -6px;
+      top: 12px;
+      transform: rotate(45deg);
+      border-top: 1px solid $border-color-base;
+      border-right: 1px solid $border-color-base;
+    }
+  }
+
+  &.popover-leftBottom {
+    .popover-arrow {
+      right: -6px;
+      bottom: 12px;
+      transform: rotate(45deg);
+      border-top: 1px solid $border-color-base;
+      border-right: 1px solid $border-color-base;
+    }
+  }
+
+  &.popover-right {
+    .popover-arrow {
+      left: -6px;
+      top: 50%;
+      transform: translateY(-50%) rotate(45deg);
+      border-bottom: 1px solid $border-color-base;
+      border-left: 1px solid $border-color-base;
+    }
+  }
+
+  &.popover-rightTop {
+    .popover-arrow {
+      left: -6px;
+      top: 12px;
+      transform: rotate(45deg);
+      border-bottom: 1px solid $border-color-base;
+      border-left: 1px solid $border-color-base;
+    }
+  }
+
+  &.popover-rightBottom {
+    .popover-arrow {
+      left: -6px;
+      bottom: 12px;
+      transform: rotate(45deg);
+      border-bottom: 1px solid $border-color-base;
+      border-left: 1px solid $border-color-base;
+    }
+  }
+}
+
+// Анимация
+@keyframes popover-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+// Темная тема
+.popover-content.dark {
+  background: $popover-dark-bg;
+  border-color: $border-color-dark;
+  color: $text-color-dark;
+
+  .popover-arrow {
+    background: $popover-dark-bg;
+  }
+
+  .popover-title {
+    color: $heading-color-dark;
+  }
+
+  .popover-inner-content {
+    color: $text-color-dark;
+  }
+}

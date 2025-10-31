@@ -1,0 +1,29 @@
+.button {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  padding: 9px 10px;
+  font-weight: 500;
+  font-size: 12px;
+  border: 1px solid #DBDFE9;
+
+  &.primary {
+    background-color: #762ADA;
+    color: #fff;
+    padding: 14px 9px;
+  }
+  &.outline {
+    border: 1px solid #DBDFE9;
+  }
+  &.ghost {
+    border: 0;
+    color: #762ADA;
+  }
+  &.ghostDanger {}
+  &.link {}
+  &.sm {}
+  &.md {}
+  &.lg {}
+}

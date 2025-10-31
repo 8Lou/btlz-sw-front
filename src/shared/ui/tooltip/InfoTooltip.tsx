@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import QuestionIcon from '../../../../public/images/icons/QuestionIcon';
 
@@ -64,16 +64,31 @@ const InfoTooltip = ({ text, position = 'bottom', className = '' }: InfoTooltipP
       onMouseEnter={() => setShowTooltip(true)}
       onMouseLeave={() => setShowTooltip(false)}
     >
-      <QuestionIcon className="cursor-pointer" />
-      {showTooltip && typeof window !== 'undefined' && createPortal(
-        <div
-          className={`fixed w-fit p-3 bg-white rounded-lg shadow-lg z-[9999] ${getTransformClass()} ${className}`}
-          style={{ top: `${tooltipPosition.top}px`, left: `${tooltipPosition.left}px` }}
-        >
-          <div className="text-xs font-normal text-[#252F4A] whitespace-nowrap">{text}</div>
-        </div>,
-        document.body
-      )}
+      <QuestionIcon color={showTooltip ? '#78829D' : '#CCCED2'} className="cursor-pointer" />
+      {showTooltip &&
+        typeof window !== 'undefined' &&
+        createPortal(
+          <div
+            className={`fixed w-fit p-3 bg-white rounded-lg shadow-lg z-[9999] ${getTransformClass()} ${className}`}
+            style={{ top: `${tooltipPosition.top}px`, left: `${tooltipPosition.left}px` }}
+          >
+            {position === 'top' ? (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: `100%`,
+                  left: `50%`,
+                  marginLeft: `-6px`,
+                }}
+                className="w-0 h-0 border-l-[6px] border-r-[6px] border-t-[6px] border-l-transparent border-r-transparent border-t-black"
+              ></div>
+            ) : (
+              ''
+            )}
+            <div className="text-xs font-normal text-[#252F4A] whitespace-nowrap">{text}</div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };

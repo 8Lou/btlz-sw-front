@@ -1,0 +1,54 @@
+import React from 'react';
+import { Column } from '@/components/baseTable/types';
+import styles from './baseTable.styles.module.scss';
+import SortIcon from '../../../../public/images/icons/SortIcon';
+import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
+
+const HeaderCell = ({
+  col,
+  sortFn,
+  curSortValue,
+  curSort,
+}: {
+  col: Column;
+  sortFn: (val: string) => void;
+  curSortValue: string;
+  curSort: boolean;
+}) => {
+  const isNormalColumn = !col.isDelim;
+
+  const isActive = col.id === curSortValue && curSort;
+
+  return (
+    <div
+      id={isNormalColumn ? '' : col.id}
+      className={`${styles.headerCell} ${col.groupId ? styles.isGroup : ''} ${!isNormalColumn ? styles.delimCol : ''}`}
+      style={{
+        width: col.headerCellWidth === 0 || col.headerCellWidth ? col.headerCellWidth : col.width,
+        backgroundColor: col.headCellBg,
+        padding: col.headerCellWidth === 0 ? 0 : col.width < 121 ? '9px 8px' : '9px 16px',
+      }}
+    >
+      {isNormalColumn ? (
+        <div className={styles.inner}>
+          <div className={styles.left}>
+            <div style={{ marginRight: 2 }}>{col.customHeader || col.title}</div>
+            {col.tooltipText ? (
+              <InfoTooltip className={styles.blackToolltip} text={col.tooltipText} position="top" />
+            ) : null}
+          </div>
+          <div className={styles.right}>
+            <div
+              style={{ borderBottom: `${isActive ? '1px solid #ae71fd' : 'none'}` }}
+              onClick={() => sortFn(col.fieldForSort || col.id)}
+            >
+              <SortIcon width={15} height={15} color={isActive ? '#ae71fd' : '#78829D'} />
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+export default HeaderCell;

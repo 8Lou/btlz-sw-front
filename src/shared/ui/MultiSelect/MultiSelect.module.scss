@@ -1,0 +1,61 @@
+.footer {
+  padding: 10px 20px;
+  border-top: 1px solid #F1F1F4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  button {
+    width: 126px;
+  }
+}
+
+.dropdown {
+  position: absolute;
+  z-index: 9999;
+  margin-top: 8px;
+  width: 100%;
+  border-radius: 8px;
+  background: white;
+  border: 1px solid #e5e7eb;
+
+  &.dropdownDefault {
+    border-color: #d1d5db;
+  }
+
+  &.dropdownDefaultActive {
+    border-color: #762ADA;
+    background: #F9F9F9;
+  }
+}
+
+.dropdownList {
+  padding: 4px 0;
+  max-height: 240px;
+  overflow: auto;
+
+  &.dropdownDefault {
+    color: #1f2937;
+  }
+
+  &.dropdownDefaultActive {
+    color: #252F4A;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    padding: 10px 11px;
+
+
+  }
+}
+
+.optionText {
+  color: #252F4A;
+  font-size: 14px;
+}
+
+.checkBox {
+  margin-right: 6px;
+}

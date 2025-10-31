@@ -37,7 +37,7 @@ export default function Popover({
     if (isOpen && triggerRef.current) {
       const triggerRect = triggerRef.current.getBoundingClientRect();
       const popoverRect = popoverRef.current?.getBoundingClientRect();
-      
+
       let top = 0;
       let left = 0;
 
@@ -63,15 +63,15 @@ export default function Popover({
       // Проверяем, не выходит ли поповер за границы экрана
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
-      
+
       if (left + (popoverRect?.width || 0) > viewportWidth) {
         left = viewportWidth - (popoverRect?.width || 0) - 16; // 16px отступ от края
       }
-      
+
       if (top + (popoverRect?.height || 0) > viewportHeight) {
         top = viewportHeight - (popoverRect?.height || 0) - 16;
       }
-      
+
       if (left < 0) left = 16;
       if (top < 0) top = 16;
 

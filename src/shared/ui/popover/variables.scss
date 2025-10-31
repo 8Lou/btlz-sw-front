@@ -1,0 +1,91 @@
+// Colors
+$white: #ffffff;
+$black: #000000;
+
+// Popover colors
+$popover-bg: $white;
+$popover-dark-bg: #1f1f1f;
+$border-color-base: #d9d9d9;
+$border-color-split: rgba(0, 0, 0, 0.06);
+$border-color-dark: #434343;
+
+// Text colors
+$text-color: rgba(0, 0, 0, 0.85);
+$text-color-secondary: rgba(0, 0, 0, 0.65);
+$text-color-tertiary: rgba(0, 0, 0, 0.45);
+$text-color-dark: rgba(255, 255, 255, 0.85);
+$text-color-secondary-dark: rgba(255, 255, 255, 0.65);
+
+// Heading colors
+$heading-color: rgba(0, 0, 0, 0.85);
+$heading-color-dark: rgba(255, 255, 255, 0.85);
+
+// Background colors
+$background-color-light: #fafafa;
+$background-color-base: #f5f5f5;
+
+// Typography
+$font-size-base: 14px;
+$font-size-sm: 12px;
+$font-size-lg: 16px;
+$line-height-base: 1.5715;
+$line-height-sm: 1.6667;
+$line-height-lg: 1.5;
+
+// Font weights
+$font-weight-normal: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+
+// Border
+$border-radius-base: 6px;
+$border-radius-sm: 4px;
+$border-radius-lg: 8px;
+$border-width-base: 1px;
+
+// Shadow
+$box-shadow-base: 0 3px 6px -4px rgba(0, 0, 0, 0.12),
+0 6px 16px 0 rgba(0, 0, 0, 0.08),
+0 9px 28px 8px rgba(0, 0, 0, 0.05);
+
+$box-shadow-secondary: 0 6px 16px 0 rgba(0, 0, 0, 0.08),
+0 3px 6px -4px rgba(0, 0, 0, 0.12),
+0 9px 28px 8px rgba(0, 0, 0, 0.05);
+
+// Animation
+$ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
+$ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+$ease-in: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+
+// Timing
+$animation-duration-slow: 0.3s;
+$animation-duration-base: 0.2s;
+$animation-duration-fast: 0.1s;
+
+// Z-index
+$zindex-popover: 1060;
+$zindex-tooltip: 1070;
+$zindex-modal: 1080;
+$zindex-notification: 1090;
+
+// Spacing
+$padding-xs: 8px;
+$padding-sm: 12px;
+$padding-md: 16px;
+$padding-lg: 20px;
+$padding-xl: 24px;
+
+// Margin
+$margin-xs: 8px;
+$margin-sm: 12px;
+$margin-md: 16px;
+$margin-lg: 20px;
+$margin-xl: 24px;
+
+// Popover specific
+$popover-min-width: 177px;
+$popover-max-width: 300px;
+$popover-arrow-size: 12px;
+$popover-arrow-offset: 6px;
+$popover-distance: 8px;
