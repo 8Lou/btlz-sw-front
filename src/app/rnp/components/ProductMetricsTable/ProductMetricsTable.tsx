@@ -50,7 +50,7 @@ interface ProductMetricsTableProps {
     mockChartFor30days: DualChartData[];
 }
 
-export const ProductMetricsTable: React.FC<ProductMetricsTableProps> = ({
+const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
     checkboxStates,
     warningsOpen,
     onWarningsToggle,
@@ -302,4 +302,31 @@ export const ProductMetricsTable: React.FC<ProductMetricsTableProps> = ({
         </div>
     );
 };
+
+export const ProductMetricsTable = React.memo(ProductMetricsTableComponent, (prevProps, nextProps) => {
+    // Возвращаем true, если пропсы равны (ре-рендер не нужен)
+    // Возвращаем false, если пропсы изменились (нужен ре-рендер)
+    
+    // Проверяем критичные пропсы, изменение которых требует ре-рендера
+    if (prevProps.warningsOpen !== nextProps.warningsOpen) return false;
+    if (prevProps.productData !== nextProps.productData) return false;
+    if (prevProps.onWarningsToggle !== nextProps.onWarningsToggle) return false;
+    
+    // Проверяем checkboxStates по полям
+    if (prevProps.checkboxStates.showByDays !== nextProps.checkboxStates.showByDays) return false;
+    if (prevProps.checkboxStates.showActualDataCharts !== nextProps.checkboxStates.showActualDataCharts) return false;
+    if (prevProps.checkboxStates.considerBuyoutPercent !== nextProps.checkboxStates.considerBuyoutPercent) return false;
+    
+    // Проверяем массивы данных (сравнение по ссылке, т.к. они мемоизированы в родителе)
+    if (prevProps.mockMetricsData !== nextProps.mockMetricsData) return false;
+    if (prevProps.mockClicksData !== nextProps.mockClicksData) return false;
+    if (prevProps.mockMonthlyForecastData !== nextProps.mockMonthlyForecastData) return false;
+    if (prevProps.mockDatesData !== nextProps.mockDatesData) return false;
+    if (prevProps.chartDates !== nextProps.chartDates) return false;
+    if (prevProps.mockChartFor30days !== nextProps.mockChartFor30days) return false;
+    
+    // Все пропсы одинаковые - ре-рендер не нужен
+    return true;
+});
+ProductMetricsTable.displayName = 'ProductMetricsTable';
 

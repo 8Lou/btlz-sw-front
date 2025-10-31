@@ -1,6 +1,6 @@
 'use client';
 
-import React, {UIEvent, useRef, useState, useEffect} from 'react';
+import React, {UIEvent, useRef, useState, useEffect, useMemo, useCallback} from 'react';
 import { useParams } from 'next/navigation';
 import LayoutTablePage from "@/shared/ui/layouts/LayoutTablePage";
 import CustomScrollbar, {CustomScrollbarHandle} from "@/shared/ui/scrollbar/CustomScrollbar";
@@ -58,6 +58,9 @@ export default function RnpPage() {
     const scrollbarRef = useRef<CustomScrollbarHandle>(null);
     const datesDataRef = useRef<HTMLDivElement>(null);
     const isSyncing = useRef(false);
+    const [visibleProductIndices, setVisibleProductIndices] = useState<Set<number>>(new Set());
+    const visibleProductIndicesRef = useRef<Set<number>>(new Set());
+    const productRefs = useRef<(HTMLDivElement | null)[]>([]);
 
     useEffect(() => {
         const fetchOptions = async () => {
@@ -172,7 +175,7 @@ export default function RnpPage() {
         }
     };
 
-    const syncScroll = (sourceIndex: number) => (e: UIEvent<HTMLDivElement>) => {
+    const syncScroll = useCallback((sourceIndex: number) => (e: UIEvent<HTMLDivElement>) => {
         if (isSyncing.current) return;
         isSyncing.current = true;
 
@@ -189,7 +192,7 @@ export default function RnpPage() {
         scrollbarRef.current?.updatePosition(left, max);
 
         isSyncing.current = false;
-    };
+    }, []);
 
     const handleCustomScrollbarChange = (position: number) => {
         if (isSyncing.current) return;
@@ -249,6 +252,233 @@ export default function RnpPage() {
         return () => clearTimeout(timeoutId);
     }, [checkboxStates.showByDays]);
 
+    const [computedMetrics, setComputedMetrics] = useState<Map<number, ReturnType<typeof buildProductData>>>(new Map());
+    const computationQueueRef = useRef<number[]>([]);
+    const isComputingRef = useRef(false);
+
+    useEffect(() => {
+        if (products.length === 0 || productsApiData.length === 0) {
+            setComputedMetrics(new Map());
+            return;
+        }
+
+        const newQueue = products.map((_, index) => index);
+        computationQueueRef.current = newQueue;
+        setComputedMetrics(new Map());
+
+        const computeChunk = () => {
+            if (computationQueueRef.current.length === 0 || isComputingRef.current) {
+                return;
+            }
+
+            isComputingRef.current = true;
+
+            const currentVisible = visibleProductIndicesRef.current;
+            const visibleArray = Array.from(currentVisible);
+            const notVisible = computationQueueRef.current.filter(i => !currentVisible.has(i));
+            
+            const priorityQueue = [...visibleArray.filter(i => computationQueueRef.current.includes(i)), ...notVisible];
+            
+            const chunkSize = 2;
+            const indicesToCompute = priorityQueue.slice(0, chunkSize);
+            
+            indicesToCompute.forEach(idx => {
+                const queueIndex = computationQueueRef.current.indexOf(idx);
+                if (queueIndex !== -1) {
+                    computationQueueRef.current.splice(queueIndex, 1);
+                }
+            });
+
+            setComputedMetrics(prev => {
+                const newMap = new Map(prev);
+                indicesToCompute.forEach(index => {
+                    const productApiData = productsApiData[index];
+                    if (productApiData && !newMap.has(index)) {
+                        newMap.set(index, buildProductData(productApiData, checkboxStates.considerBuyoutPercent));
+                    }
+                });
+                return newMap;
+            });
+
+            isComputingRef.current = false;
+
+            if (computationQueueRef.current.length > 0) {
+                if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+                    (window as typeof window & { requestIdleCallback: typeof requestIdleCallback }).requestIdleCallback(computeChunk, { timeout: 100 });
+                } else {
+                    setTimeout(computeChunk, 0);
+                }
+            }
+        };
+
+        computeChunk();
+    }, [products, productsApiData, checkboxStates.considerBuyoutPercent]);
+
+    const productsWithMetrics = useMemo(() => {
+        return products.map((product, index) => {
+            const productApiData = productsApiData[index];
+            if (!productApiData) return null;
+
+            const productMetrics = computedMetrics.get(index);
+            if (!productMetrics) return null;
+            
+            return {
+                product,
+                productMetrics,
+                productData: {
+                    productId: product.productId,
+                    imageSrc: product.imageSrc,
+                    warningsCount: product.warningsCount,
+                    organicPercent: product.organicPercent,
+                    searchAdsPercent: product.searchAdsPercent,
+                    categoryAdsPercent: product.categoryAdsPercent,
+                    externalPercent: product.externalPercent,
+                    title: product.title,
+                    article: product.article,
+                    tags: product.tags
+                }
+            };
+        }).filter(Boolean) as Array<{
+            product: ProductData;
+            productMetrics: ReturnType<typeof buildProductData>;
+            productData: {
+                productId: string;
+                imageSrc: string;
+                warningsCount: number;
+                organicPercent: string;
+                searchAdsPercent: string;
+                categoryAdsPercent: string;
+                externalPercent: string;
+                title: string;
+                article: string;
+                tags: string[];
+            };
+        }>;
+    }, [products, productsApiData, computedMetrics]);
+
+    const warningsToggleHandlers = useMemo(() => {
+        const handlers = new Map<string, () => void>();
+        products.forEach((product) => {
+            handlers.set(product.id, () => {
+                setWarningsOpenState(prev => ({
+                    ...prev,
+                    [product.id]: !prev[product.id]
+                }));
+            });
+        });
+        return handlers;
+    }, [products]);
+
+    useEffect(() => {
+        if (products.length > 0) {
+            const initialVisible = new Set([0, 1, 2].filter(i => i < products.length));
+            setVisibleProductIndices(initialVisible);
+            visibleProductIndicesRef.current = initialVisible;
+        }
+    }, [products.length]);
+
+    useEffect(() => {
+        visibleProductIndicesRef.current = visibleProductIndices;
+        
+        const visibleNotComputed = Array.from(visibleProductIndices).filter(
+            idx => !computedMetrics.has(idx) && computationQueueRef.current.includes(idx)
+        );
+        
+        if (visibleNotComputed.length > 0 && !isComputingRef.current && computationQueueRef.current.length > 0) {
+            const computeChunk = () => {
+                if (computationQueueRef.current.length === 0 || isComputingRef.current) {
+                    return;
+                }
+
+                isComputingRef.current = true;
+
+                const currentVisible = visibleProductIndicesRef.current;
+                const visibleArray = Array.from(currentVisible);
+                const notVisible = computationQueueRef.current.filter(i => !currentVisible.has(i));
+                
+                const priorityQueue = [...visibleArray.filter(i => computationQueueRef.current.includes(i)), ...notVisible];
+                
+                const chunkSize = 2;
+                const indicesToCompute = priorityQueue.slice(0, chunkSize);
+                
+                indicesToCompute.forEach(idx => {
+                    const queueIndex = computationQueueRef.current.indexOf(idx);
+                    if (queueIndex !== -1) {
+                        computationQueueRef.current.splice(queueIndex, 1);
+                    }
+                });
+
+                setComputedMetrics(prev => {
+                    const newMap = new Map(prev);
+                    indicesToCompute.forEach(index => {
+                        const productApiData = productsApiData[index];
+                        if (productApiData && !newMap.has(index)) {
+                            newMap.set(index, buildProductData(productApiData, checkboxStates.considerBuyoutPercent));
+                        }
+                    });
+                    return newMap;
+                });
+
+                isComputingRef.current = false;
+
+                if (computationQueueRef.current.length > 0) {
+                    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+                        (window as typeof window & { requestIdleCallback: typeof requestIdleCallback }).requestIdleCallback(computeChunk, { timeout: 50 });
+                    } else {
+                        setTimeout(computeChunk, 0);
+                    }
+                }
+            };
+
+            computeChunk();
+        }
+    }, [visibleProductIndices, computedMetrics, productsApiData, checkboxStates.considerBuyoutPercent]);
+
+    useEffect(() => {
+        if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
+            setVisibleProductIndices(new Set(products.map((_, index) => index)));
+            return;
+        }
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                setVisibleProductIndices(prev => {
+                    const newSet = new Set(prev);
+                    entries.forEach((entry) => {
+                        const target = entry.target as HTMLElement;
+                        const indexStr = target.getAttribute('data-product-index');
+                        if (indexStr !== null) {
+                            const index = parseInt(indexStr, 10);
+                            if (!isNaN(index)) {
+                                if (entry.isIntersecting) {
+                                    newSet.add(index);
+                                }
+                            }
+                        }
+                    });
+                    return newSet;
+                });
+            },
+            {
+                rootMargin: '200px',
+                threshold: 0.01,
+            }
+        );
+
+        const timeoutId = setTimeout(() => {
+            productRefs.current.forEach((ref) => {
+                if (ref && ref.hasAttribute('data-product-index')) {
+                    observer.observe(ref);
+                }
+            });
+        }, 100);
+
+        return () => {
+            clearTimeout(timeoutId);
+            observer.disconnect();
+        };
+    }, [products.length, productsWithMetrics.length, products]);
+
     return (
         <LayoutTablePage>
             <h1 className={styles.title}>
@@ -280,49 +510,63 @@ export default function RnpPage() {
                     onDatesDataChange={setDatesData}
                     onFiltersDataChange={setCurrentFiltersData}
                 />
-                {isLoadingProducts && (
-                    <div className={styles.loading}>
-                        Загрузка товаров...
-                    </div>
-                )}
-                {!isLoadingProducts && products.map((product, index) => {
-                    const productApiData = productsApiData[index];
-                    const productMetrics = buildProductData(productApiData, checkboxStates.considerBuyoutPercent);
-                    
-                    return (
-                        <ProductMetricsTable
-                            key={product.id}
-                            checkboxStates={checkboxStates}
-                            warningsOpen={warningsOpenState[product.id] || false}
-                            onWarningsToggle={() => setWarningsOpenState(prev => ({
-                                ...prev,
-                                [product.id]: !prev[product.id]
-                            }))}
-                            scrollRef={(el) => {
-                                scrollRefs.current[index + 2] = el;
-                            }}
-                            onScroll={syncScroll(index + 2)}
-                            mockMetricsData={productMetrics.dayPlanData}
-                            mockClicksData={productMetrics.chartsData}
-                            mockChartFor30days={productMetrics.charts30}
-                            mockMonthlyForecastData={productMetrics.monthlyForecastData}
-                            mockDatesData={productMetrics.datesData}
-                            chartDates={productMetrics.dates30}
-                            productData={{
-                                productId: product.productId,
-                                imageSrc: product.imageSrc,
-                                warningsCount: product.warningsCount,
-                                organicPercent: product.organicPercent,
-                                searchAdsPercent: product.searchAdsPercent,
-                                categoryAdsPercent: product.categoryAdsPercent,
-                                externalPercent: product.externalPercent,
-                                title: product.title,
-                                article: product.article,
-                                tags: product.tags
-                            }}
-                        />
-                    );
-                })}
+                {(() => {
+                    // Объединенная логика загрузки
+                    const hasProductsLoading = !isLoadingProducts && products.length > 0 && computedMetrics.size < products.length;
+                    const computedCount = computedMetrics.size;
+                    const totalCount = products.length;
+
+                    // Функция рендеринга одного продукта
+                    const renderProduct = (product: ProductData, index: number) => {
+                        const computedProductMetrics = computedMetrics.get(index);
+                        const productWithMetrics = productsWithMetrics.find(p => p.product.id === product.id);
+                        const isComputed = !!computedProductMetrics;
+
+                        // Рендерим полный компонент если вычислен (независимо от видимости)
+                        // Lazy loading применяется только для вычислений, а не для рендеринга
+                        if (isComputed && productWithMetrics) {
+                            return (
+                                <div
+                                    key={product.id}
+                                    data-product-index={index}
+                                    ref={(el) => {
+                                        productRefs.current[index] = el;
+                                    }}
+                                >
+                                    <ProductMetricsTable
+                                        checkboxStates={checkboxStates}
+                                        warningsOpen={warningsOpenState[product.id] || false}
+                                        onWarningsToggle={warningsToggleHandlers.get(product.id) || (() => {})}
+                                        scrollRef={(el) => {
+                                            scrollRefs.current[index + 2] = el;
+                                        }}
+                                        onScroll={syncScroll(index + 2)}
+                                        mockMetricsData={productWithMetrics.productMetrics.dayPlanData}
+                                        mockClicksData={productWithMetrics.productMetrics.chartsData}
+                                        mockChartFor30days={productWithMetrics.productMetrics.charts30}
+                                        mockMonthlyForecastData={productWithMetrics.productMetrics.monthlyForecastData}
+                                        mockDatesData={productWithMetrics.productMetrics.datesData}
+                                        chartDates={productWithMetrics.productMetrics.dates30}
+                                        productData={productWithMetrics.productData}
+                                    />
+                                </div>
+                            );
+                        }
+                    };
+                    if (hasProductsLoading) {
+                        return (
+                            <>
+                                <div className={styles.loading}>
+                                    Загрузка данных... ({computedCount}/{totalCount})
+                                </div>
+                                {products.map((product, index) => renderProduct(product, index))}
+                            </>
+                        );
+                    }
+
+                    // Все загружено - показываем все компоненты
+                    return products.map((product, index) => renderProduct(product, index));
+                })()}
                 </div>
             <CustomScrollbar
                 ref={scrollbarRef}
