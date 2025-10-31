@@ -16,6 +16,7 @@ interface SelectProps {
   width?: number | string;
   isLoading?: boolean;
   hasError?: boolean;
+  style?: React.CSSProperties;
 }
 
 export function Select({
@@ -31,6 +32,7 @@ export function Select({
   className,
   isLoading = false,
   hasError = false,
+  style,
 }: SelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0, width: 0 });
@@ -202,7 +204,7 @@ export function Select({
   );
 
   return (
-    <div className={`${styles.select} ${className || ''}`}>
+    <div className={`${styles.select} ${className || ''}`} style={style}>
       <button
         ref={buttonRef}
         type="button"

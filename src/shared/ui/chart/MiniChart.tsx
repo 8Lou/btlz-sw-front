@@ -340,14 +340,16 @@ const MiniChart = React.memo(function MiniChart({
         height={height}
         data={chartData}
         style={{ outline: 'none' }}
-        onMouseMove={(state: any, e: any) => {
+        onMouseMove={(state: unknown, e?: React.SyntheticEvent) => {
           if (!isMouseOverChart) return;
-          const activeIdx = state?.activeTooltipIndex;
+          const stateObj = state as { activeTooltipIndex?: number | string } | null;
+          const activeIdx = stateObj?.activeTooltipIndex;
           const idx = activeIdx != null ? (typeof activeIdx === 'number' ? activeIdx : parseInt(String(activeIdx), 10)) : null;
           if (idx === null || isNaN(idx) || idx < 0) return;
           
-          const newPosition = e && typeof e.clientX === 'number' && typeof e.clientY === 'number'
-            ? { x: e.clientX, y: e.clientY } 
+          const mouseEvent = e?.nativeEvent as MouseEvent | undefined;
+          const newPosition = mouseEvent && typeof mouseEvent.clientX === 'number' && typeof mouseEvent.clientY === 'number'
+            ? { x: mouseEvent.clientX, y: mouseEvent.clientY } 
             : null;
           
           const idxChanged = lastIdxRef.current !== idx;

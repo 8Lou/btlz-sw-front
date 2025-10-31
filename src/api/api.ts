@@ -865,6 +865,25 @@ export async function getWbCard<T>(id: string): Promise<T> {
 
 export async function getWbRnpOptions<T>(workspaceId: number): Promise<T> {
   const res = await fetch(`${API_URL}/wb-rnp/options?workspaceId=${workspaceId}`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+  });
+
+  const json = await res.json();
+
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
+    throw new Error(message);
+  }
+
+  return json;
+}
+
 export interface WbTag {
   createdAt: string;
   id: number;
@@ -939,6 +958,25 @@ export async function getWbRnpCommon<T>(
 
   const res = await fetch(url.toString(), {
     method: 'POST',
+    body: JSON.stringify(body),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+  });
+
+  const json = await res.json();
+
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
+    throw new Error(message);
+  }
+
+  return json;
+}
+
 export async function addNewTag(workspaceId: number, tag: { name: string }) {
   const res = await fetch(`${API_URL}/wb-tags?workspaceId=${workspaceId}`, {
     method: 'POST',
@@ -990,7 +1028,6 @@ export async function deleteTag(workspaceId: number, tag: { id: number }) {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${localStorage.getItem('token')}`,
     },
-    body: JSON.stringify(body),
   });
 
   const json = await res.json();
@@ -1063,6 +1100,20 @@ export async function getWbRnpCards<T>(
       Authorization: `Bearer ${localStorage.getItem('token')}`,
     },
     body: JSON.stringify(body),
+  });
+
+  const json = await res.json();
+
+  if (!res.ok) {
+    const message = Array.isArray(json.message)
+      ? json.message.join(', ')
+      : json.message || `Ошибка ${res.status}`;
+    throw new Error(message);
+  }
+
+  return json;
+}
+
 export async function addTagsToCart(
   workspaceId: number,
   data: { sid: number; nmId: number; tagIds: Array<number | undefined> },
