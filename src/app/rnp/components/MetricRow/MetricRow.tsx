@@ -11,6 +11,9 @@ interface MetricRowProps {
     values: [string, string];
     hasBorder?: boolean;
     linkButtonTitle?: [string, string];
+    filterKey?: 'buyoutType' | 'drrType';
+    filterValues?: [string, string];
+    onFilterChange?: (key: 'buyoutType' | 'drrType', value: string) => void;
 }
 
 export const MetricRow: React.FC<MetricRowProps> = ({ 
@@ -18,7 +21,10 @@ export const MetricRow: React.FC<MetricRowProps> = ({
     labels, 
     values,
     hasBorder = true,
-    linkButtonTitle
+    linkButtonTitle,
+    filterKey,
+    filterValues,
+    onFilterChange
 }) => {
     const [isPopoverOpen, setIsPopoverOpen] = useState(false);
     const [showInstruction, setShowInstruction] = useState(false);
@@ -33,6 +39,32 @@ export const MetricRow: React.FC<MetricRowProps> = ({
         setSelectedValue(value);
         setIsPopoverOpen(false);
         setShowInstruction(false);
+        if (onFilterChange && filterKey && linkButtonTitle && filterValues) {
+            const idx = linkButtonTitle.indexOf(value);
+            if (idx !== -1) {
+                onFilterChange(filterKey, filterValues[idx]);
+                return;
+            }
+        }
+        if (onFilterChange && linkButtonTitle) {
+            const lower = value.toLowerCase();
+            if (lower.includes('от заказов')) {
+                onFilterChange('drrType', 'orders');
+                return;
+            }
+            if (lower.includes('от выкупов')) {
+                onFilterChange('drrType', 'buyouts');
+                return;
+            }
+            if (lower.includes('факт')) {
+                onFilterChange('buyoutType', 'fact');
+                return;
+            }
+            if (lower.includes('прогноз')) {
+                onFilterChange('buyoutType', 'expected');
+                return;
+            }
+        }
     }
 
     return (

@@ -1,41 +1,39 @@
 import React from 'react';
 import styles from './TasksSection.module.scss';
 
-interface Task {
-    title: string;
-    deadline: string;
-    assignee: string;
+interface ApiTaskItem {
+    action: string;
+    dateTo: string;
+    responsiblePerson: string;
 }
 
-const tasks: Task[] = [
-    { title: "Заменить фото", deadline: "12.06", assignee: "Алексей" },
-    { title: "Заменить фото", deadline: "12.06", assignee: "Алексей" },
-    { title: "Заменить фото", deadline: "12.06", assignee: "Алексей" },
-    { title: "Заменить фото", deadline: "12.06", assignee: "Алексей" },
-    { title: "Заменить фото", deadline: "12.06", assignee: "Алексей" }
-];
+interface TasksSectionProps {
+    tasks?: ApiTaskItem[];
+}
 
-export const TasksSection: React.FC = () => {
+export const TasksSection: React.FC<TasksSectionProps> = ({ tasks }) => {
+    const items = tasks && tasks.length > 0 ? tasks : [];
+    const headerCount = items.length > 0 ? items.length : 0;
     return (
         <div className={styles.container}>
             <div className={styles.header}>
-                План задач (100)
+                План задач ({headerCount})
                 <div className={styles.viewAll}>
                     Смотреть все
                 </div>
             </div>
-            {tasks.map((task, rowIndex) => (
+            {items.map((task, rowIndex) => (
                 <div key={rowIndex} className={styles.taskRow}>
                     <div className={`${styles.taskColumn} ${styles.taskColumnWithBorder}`}>
-                        <div className={styles.taskTitle}>{task.title}</div>
+                        <div className={styles.taskTitle}>{task.action}</div>
                         <div className={styles.taskInfo}>
-                            до {task.deadline} / {task.assignee}
+                            до {task.dateTo} / {task.responsiblePerson}
                         </div>
                     </div>
                     <div className={styles.taskColumn}>
-                        <div className={styles.taskTitle}>{task.title}</div>
+                        <div className={styles.taskTitle}>{task.action}</div>
                         <div className={styles.taskInfo}>
-                            до {task.deadline} / {task.assignee}
+                            до {task.dateTo} / {task.responsiblePerson}
                         </div>
                     </div>
                 </div>

@@ -155,8 +155,6 @@ const TagPopover = ({ row, showedMenu, setShowedMenu }: TagPopoverProps) => {
   const addTagToCartHandler = async (row: Row, tag: WbTag) => {
     let newTags = [...((row.tags as unknown as string[]) || [])];
 
-    console.log('123');
-
     if (newTags.includes(tag.name)) {
       newTags = newTags.filter((item) => item !== tag.name);
     } else {

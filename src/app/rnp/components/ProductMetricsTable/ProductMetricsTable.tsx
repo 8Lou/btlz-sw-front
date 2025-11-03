@@ -1,4 +1,4 @@
-import React, {UIEvent} from 'react';
+import React, {UIEvent, useEffect, useRef, useState} from 'react';
 import {ProductCard} from '@/app/rnp/components';
 import {ChartSection} from '@/app/rnp/components';
 import {MetricRow} from '@/app/rnp/components';
@@ -41,14 +41,74 @@ interface ProductMetricsTableProps {
     onWarningsToggle: () => void;
     scrollRef: (el: HTMLDivElement | null) => void;
     onScroll: (e: UIEvent<HTMLDivElement>) => void;
-    mockMetricsData: MetricData[];
-    mockClicksData: ChartData[];
-    mockMonthlyForecastData: ForecastData[];
-    mockDatesData: DateData[];
+    metricsData: MetricData[];
+    clicksData: ChartData[];
+    monthlyForecastData: ForecastData[];
+    datesData: DateData[];
     chartDates?: string[];
     productData?: ProductData;
-    mockChartFor30days: DualChartData[];
+    chartFor30days: DualChartData[];
+    warnings?: string[];
+    tasks?: { action: string; dateTo: string; responsiblePerson: string }[];
+    actionLog?: { date: string | Date; actionLog: string[] }[];
 }
+
+const LazyCharts: React.FC<{ charts: DualChartData[]; dates?: string[] }> = ({ charts, dates }) => {
+    const refs = useRef<Array<HTMLDivElement | null>>([]);
+    const [visible, setVisible] = useState<Set<number>>(new Set());
+
+    useEffect(() => {
+        if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
+            setVisible(new Set(charts.map((_, i) => i)));
+            return;
+        }
+        const obs = new IntersectionObserver((entries) => {
+            setVisible(prev => {
+                const next = new Set(prev);
+                entries.forEach(entry => {
+                    const idxStr = (entry.target as HTMLElement).getAttribute('data-chart-index');
+                    if (!idxStr) return;
+                    const idx = parseInt(idxStr, 10);
+                    if (!isNaN(idx) && entry.isIntersecting) next.add(idx);
+                });
+                return next;
+            });
+        }, { rootMargin: '200px', threshold: 0.01 });
+
+        refs.current.forEach((el, i) => {
+            if (el) {
+                el.setAttribute('data-chart-index', String(i));
+                obs.observe(el);
+            }
+        });
+        return () => obs.disconnect();
+    }, [charts.length]);
+
+    return (
+        <>
+            {charts.map((item, index) => (
+                <div key={index} className={`${styles.chartRow} ${index === charts.length - 1 ? styles.chartRowLast : ''}`}>
+                    <div className={styles.chartCell} ref={(el) => { refs.current[index] = el; }}>
+                        {visible.has(index) ? (
+                            <MiniChart
+                                data={item.chartData}
+                                dates={dates}
+                                metricName={item.metricName}
+                                color={item.color}
+                                type={item.chartType}
+                                secondaryData={item.secondaryData}
+                                secondaryMetricName={item.secondaryMetricName}
+                                secondaryColor={item.secondaryColor}
+                            />
+                        ) : (
+                            <div style={{ height: 64 }} />
+                        )}
+                    </div>
+                </div>
+            ))}
+        </>
+    );
+};
 
 const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
     checkboxStates,
@@ -56,13 +116,16 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
     onWarningsToggle,
     scrollRef,
     onScroll,
-    mockMetricsData,
-    mockClicksData,
-    mockMonthlyForecastData,
-    mockDatesData,
+    metricsData,
+    clicksData,
+    monthlyForecastData,
+    datesData,
     chartDates,
     productData,
-    mockChartFor30days
+    chartFor30days,
+    warnings,
+    tasks,
+    actionLog
 }) => {
     return (
         <div className={styles.container}>
@@ -89,22 +152,22 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                                     tags={productData?.tags || ['Тег']}
                                 />
                         
-                                    <ChartSection chartsData={mockClicksData} checkboxStates={checkboxStates} />
+                                    <ChartSection chartsData={clicksData} checkboxStates={checkboxStates} />
                                 
                                 <div className={styles.metricsSection}>
-                                    {mockMetricsData.map((mock, index) => (
+                                    {metricsData.map((item, index) => (
                                         <MetricRow
                                             key={index}
-                                            title={mock.title}
-                                            labels={mock.labels}
-                                            values={mock.values}
-                                            hasBorder={index !== mockMetricsData.length - 1}
+                                            title={item.title}
+                                            labels={item.labels}
+                                            values={item.values}
+                                            hasBorder={index !== metricsData.length - 1}
                                         />
                                     ))}
                                 </div>
                             </div>
                             {warningsOpen && (
-                                <WarningsSection showActualDataCharts={checkboxStates.showActualDataCharts} />
+                                <WarningsSection showActualDataCharts={checkboxStates.showActualDataCharts} warnings={warnings} />
                             )}
                         </div>
                     </div>
@@ -113,17 +176,17 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                             <div className={styles.scrollableColumn}>
                                 <div>
                                     <div className={styles.metricsColumn}>
-                                        {mockMetricsData.map((mock, index) => (
-                                            <div key={index} className={`${styles.metricRow} ${index === mockMetricsData.length - 1 ? styles.metricRowLast : ''}`}>
+                                        {metricsData.map((item, index) => (
+                                            <div key={index} className={`${styles.metricRow} ${index === metricsData.length - 1 ? styles.metricRowLast : ''}`}>
                                                 <div className={styles.metricCell}>
                                                     <div className={styles.metricCellTop}>
                                                         <div className={styles.metricValue}>
-                                                            {mock.values[0]}
+                                                            {item.values[0]}
                                                         </div>
                                                     </div>
                                                     <div className={styles.metricCellBottom}>
                                                         <div className={styles.metricValue}>
-                                                            {mock.values[1]}
+                                                            {item.values[1]}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -132,21 +195,21 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                                     </div>
                                 </div>
                                 <div>
-                                    <ForecastBlock data={mockMonthlyForecastData} />
+                                    <ForecastBlock data={monthlyForecastData} />
                                 </div>
                                 <div>
                                     <div className={styles.metricsColumn}>
-                                        {mockMetricsData.map((mock, index) => (
-                                            <div key={index} className={`${styles.metricRow} ${index === mockMetricsData.length - 1 ? styles.metricRowLast : ''}`}>
+                                        {metricsData.map((item, index) => (
+                                            <div key={index} className={`${styles.metricRow} ${index === metricsData.length - 1 ? styles.metricRowLast : ''}`}>
                                                 <div className={styles.metricCell}>
                                                     <div className={styles.metricCellTop}>
                                                         <div className={styles.metricValue}>
-                                                            {mock.values[0]}
+                                                            {item.values[0]}
                                                         </div>
                                                     </div>
                                                     <div className={styles.metricCellBottom}>
                                                         <div className={styles.metricValue}>
-                                                            {mock.values[1]}
+                                                            {item.values[1]}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -155,24 +218,12 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                                     </div>
                                 </div>
                                     <div>
-                                        <div className={styles.chartsColumn}>
-                                            {mockChartFor30days.map((mock, index) => (
-                                                <div key={index} className={`${styles.chartRow} ${index === mockClicksData.length - 1 ? styles.chartRowLast : ''}`}>
-                                                    <div className={styles.chartCell}>
-                                                        <MiniChart
-                                                            data={mock.chartData}
-                                                            dates={chartDates}
-                                                            metricName={mock.metricName}
-                                                            color={mock.color}
-                                                            type={mock.chartType}
-                                                            secondaryData={mock.secondaryData}
-                                                            secondaryMetricName={mock.secondaryMetricName}
-                                                            secondaryColor={mock.secondaryColor}
-                                                        />
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
+                                    <div className={styles.chartsColumn}>
+                                        <LazyCharts
+                                            charts={chartFor30days}
+                                            dates={chartDates}
+                                        />
+                                    </div>
                                     </div>
                                 <div>
                                     <div className={styles.spacerColumn}>
@@ -181,17 +232,17 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                                 </div>
                                 <div>
                                     <div className={styles.metricsColumn}>
-                                        {mockMetricsData.map((mock, index) => (
-                                            <div key={index} className={`${styles.metricRow} ${index === mockMetricsData.length - 1 ? styles.metricRowLast : ''}`}>
+                                        {metricsData.map((item, index) => (
+                                            <div key={index} className={`${styles.metricRow} ${index === metricsData.length - 1 ? styles.metricRowLast : ''}`}>
                                                 <div className={styles.metricCell}>
                                                     <div className={styles.metricCellTop}>
                                                         <div className={styles.metricValue}>
-                                                            {mock.values[0]}
+                                                            {item.values[0]}
                                                         </div>
                                                     </div>
                                                     <div className={styles.metricCellBottom}>
                                                         <div className={styles.metricValue}>
-                                                            {mock.values[1]}
+                                                            {item.values[1]}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -201,17 +252,17 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                                 </div>
                                 <div>
                                     <div className={styles.metricsColumn}>
-                                        {mockMetricsData.map((mock, index) => (
-                                            <div key={index} className={`${styles.metricRow} ${index === mockMetricsData.length - 1 ? styles.metricRowLast : ''}`}>
+                                        {metricsData.map((item, index) => (
+                                            <div key={index} className={`${styles.metricRow} ${index === metricsData.length - 1 ? styles.metricRowLast : ''}`}>
                                                 <div className={styles.metricCell}>
                                                     <div className={styles.metricCellTop}>
                                                         <div className={styles.metricValue}>
-                                                            {mock.values[0]}
+                                                            {item.values[0]}
                                                         </div>
                                                     </div>
                                                     <div className={styles.metricCellBottom}>
                                                         <div className={styles.metricValue}>
-                                                            {mock.values[1]}
+                                                            {item.values[1]}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -221,17 +272,17 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                                 </div>
                                 <div>
                                     <div className={styles.metricsColumn}>
-                                        {mockMetricsData.map((mock, index) => (
-                                            <div key={index} className={`${styles.metricRow} ${index === mockMetricsData.length - 1 ? styles.metricRowLast : ''}`}>
+                                        {metricsData.map((item, index) => (
+                                            <div key={index} className={`${styles.metricRow} ${index === metricsData.length - 1 ? styles.metricRowLast : ''}`}>
                                                 <div className={styles.metricCell}>
                                                     <div className={styles.metricCellTop}>
                                                         <div className={styles.metricValue}>
-                                                            {mock.values[0]}
+                                                            {item.values[0]}
                                                         </div>
                                                     </div>
                                                     <div className={styles.metricCellBottom}>
                                                         <div className={styles.metricValue}>
-                                                            {mock.values[1]}
+                                                            {item.values[1]}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -241,17 +292,17 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                                 </div>
                                 <div>
                                     <div className={`${styles.lastColumn} ${checkboxStates.showByDays ? styles.lastColumnWithBorder : ''}`}>
-                                        {mockMetricsData.map((mock, index) => (
-                                            <div key={index} className={`${styles.metricRow} ${index === mockMetricsData.length - 1 ? styles.metricRowLast : ''}`}>
+                                        {metricsData.map((item, index) => (
+                                            <div key={index} className={`${styles.metricRow} ${index === metricsData.length - 1 ? styles.metricRowLast : ''}`}>
                                                 <div className={styles.metricCell}>
                                                     <div className={styles.metricCellTop}>
                                                         <div className={styles.metricValue}>
-                                                            {mock.values[0]}
+                                                            {item.values[0]}
                                                         </div>
                                                     </div>
                                                     <div className={styles.metricCellBottom}>
                                                         <div className={styles.metricValue}>
-                                                            {mock.values[1]}
+                                                            {item.values[1]}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -260,7 +311,7 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                                     </div>
                                 </div>
                             </div>
-                            {warningsOpen && <TasksSection />}
+                            {warningsOpen && <TasksSection tasks={tasks} />}
                         </div>
                         {checkboxStates.showByDays && (
                             <div>
@@ -270,9 +321,9 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                                             <div className={styles.daysSpacer}></div>
                                         </div>
                                     </div>
-                                    {mockDatesData.map((dateItem, dateIndex) => (
+                                    {datesData.map((dateItem, dateIndex) => (
                                         <div key={dateIndex}>
-                                            <div className={`${styles.dateColumn} ${dateIndex === mockDatesData.length - 1 ? styles.dateColumnLast : ''}`}>
+                                            <div className={`${styles.dateColumn} ${dateIndex === datesData.length - 1 ? styles.dateColumnLast : ''}`}>
                                                 {dateItem.values.map((valuePair, index) => (
                                                     <div key={index} className={`${styles.dateRow} ${index === dateItem.values.length - 1 ? styles.dateRowLast : ''}`}>
                                                         <div className={styles.dateCell}>
@@ -293,7 +344,14 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                                         </div>
                                     ))}
                                 </div>
-                                {warningsOpen && <ActionsSection />}
+                                {warningsOpen && (
+                                    <ActionsSection
+                                        actionLog={actionLog?.map(item => ({
+                                            date: typeof item.date === 'string' ? item.date : item.date.toISOString().slice(0, 10),
+                                            actionLog: item.actionLog
+                                        }))}
+                                    />
+                                )}
                             </div>
                         )}
                     </div>
@@ -304,28 +362,19 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
 };
 
 export const ProductMetricsTable = React.memo(ProductMetricsTableComponent, (prevProps, nextProps) => {
-    // Возвращаем true, если пропсы равны (ре-рендер не нужен)
-    // Возвращаем false, если пропсы изменились (нужен ре-рендер)
-    
-    // Проверяем критичные пропсы, изменение которых требует ре-рендера
     if (prevProps.warningsOpen !== nextProps.warningsOpen) return false;
     if (prevProps.productData !== nextProps.productData) return false;
     if (prevProps.onWarningsToggle !== nextProps.onWarningsToggle) return false;
-    
-    // Проверяем checkboxStates по полям
     if (prevProps.checkboxStates.showByDays !== nextProps.checkboxStates.showByDays) return false;
     if (prevProps.checkboxStates.showActualDataCharts !== nextProps.checkboxStates.showActualDataCharts) return false;
     if (prevProps.checkboxStates.considerBuyoutPercent !== nextProps.checkboxStates.considerBuyoutPercent) return false;
-    
-    // Проверяем массивы данных (сравнение по ссылке, т.к. они мемоизированы в родителе)
-    if (prevProps.mockMetricsData !== nextProps.mockMetricsData) return false;
-    if (prevProps.mockClicksData !== nextProps.mockClicksData) return false;
-    if (prevProps.mockMonthlyForecastData !== nextProps.mockMonthlyForecastData) return false;
-    if (prevProps.mockDatesData !== nextProps.mockDatesData) return false;
+    if (prevProps.metricsData !== nextProps.metricsData) return false;
+    if (prevProps.clicksData !== nextProps.clicksData) return false;
+    if (prevProps.monthlyForecastData !== nextProps.monthlyForecastData) return false;
+    if (prevProps.datesData !== nextProps.datesData) return false;
     if (prevProps.chartDates !== nextProps.chartDates) return false;
-    if (prevProps.mockChartFor30days !== nextProps.mockChartFor30days) return false;
-    
-    // Все пропсы одинаковые - ре-рендер не нужен
+    if (prevProps.chartFor30days !== nextProps.chartFor30days) return false;
+
     return true;
 });
 ProductMetricsTable.displayName = 'ProductMetricsTable';

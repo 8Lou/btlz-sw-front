@@ -54,6 +54,20 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
     onFiltersDataChange?.(data);
   };
 
+  const handleInlineFilterChange = (key: 'buyoutType' | 'drrType', value: string) => {
+    setCurrentFiltersData(prev => {
+      const next: RnpFiltersData = {
+        filters: prev?.filters || [],
+        month: prev?.month ?? new Date().getMonth() + 1,
+        sort: prev?.sort || 'ordersSumRub',
+        buyoutType: key === 'buyoutType' ? (value as 'fact' | 'expected') : (prev?.buyoutType ?? 'fact'),
+        drrType: key === 'drrType' ? (value as 'orders' | 'buyouts') : (prev?.drrType ?? 'orders'),
+      };
+      onFiltersDataChange?.(next);
+      return next;
+    });
+  };
+
   useEffect(() => {
     const fetchCommonData = async () => {
       if (!workspaceId || !currentFiltersData) return;
@@ -85,8 +99,6 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
     fetchCommonData();
   }, [workspaceId, currentFiltersData, checkboxStates.considerBuyoutPercent, onDatesDataChange]);
 
-  console.log(chartFor30days, chartDates30)
-
   return (
     <div className={styles.container}>
       <div ref={scrollRef} onScroll={onScroll} className={styles.scrollContainer}>
@@ -113,6 +125,21 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                       values={item.values}
                       hasBorder={index !== dayPlanData.length - 1}
                       linkButtonTitle={item.linkButtonTitle}
+                      filterKey={
+                        (item.title.toLowerCase().includes('дрр')
+                          ? 'drrType'
+                          : (item.title.toLowerCase().includes('выкуп') || item.title.toLowerCase().includes('выкупы')
+                              ? 'buyoutType'
+                              : undefined)) as 'buyoutType' | 'drrType' | undefined
+                      }
+                      filterValues={
+                        (item.title.toLowerCase().includes('дрр')
+                          ? ['orders','buyouts']
+                          : (item.title.toLowerCase().includes('выкуп') || item.title.toLowerCase().includes('выкупы')
+                              ? ['fact','expected']
+                              : undefined)) as [string, string] | undefined
+                      }
+                      onFilterChange={handleInlineFilterChange}
                     />
                   ))}
                 </div>

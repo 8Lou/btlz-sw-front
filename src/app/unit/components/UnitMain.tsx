@@ -63,12 +63,10 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
   const isFetchingRef = useRef(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [nmIdCount, setNmIdCount] = useState(defaultItemsLength);
-  const [totalCount, setTotalCount] = useState(0);
   const { isAuth, isLoading } = useAuthRedirect();
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [selectedCabinetSid, setSelectedCabinetSid] = useState<string>('');
   const [isImporting, setIsImporting] = useState(false);
-  const [isTableLoading, setIsTableLoading] = useState(false);
   const [hasNetworkError, setHasNetworkError] = useState(false);
   const [hasRateLimitError, setHasRateLimitError] = useState(false);
   const fetchTableDataRef = useRef<(() => void) | null>(null);
@@ -108,11 +106,6 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
   const revalidateTable = () => {
     setRevalidationFlag(!revalidationFlag);
   };
-
-  useEffect(() => {
-    console.log('isTableLoading', isTableLoading);
-    console.log('totalCount', totalCount);
-  }, []);
 
   const { workspace } = useWorkspace();
 
@@ -254,14 +247,11 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
 
       try {
         isFetchingRef.current = true;
-        setIsTableLoading(true);
         const response = await getUnitData<Row[]>(id, page, actualNmIdCount, filters);
         let data: Row[];
-        let total: number;
 
         if (Array.isArray(response)) {
           data = response;
-          total = data.length;
         } else if (response && typeof response === 'object' && 'data' in response) {
           const paginatedResponse = response as {
             data: Row[];
@@ -274,18 +264,12 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
             };
           };
           data = paginatedResponse.data || [];
-          total =
-            paginatedResponse.pagination?.nmIdTotal ||
-            paginatedResponse.pagination?.total ||
-            data.length;
         } else {
           data = [];
-          total = 0;
         }
 
         setAllData(data);
         allDataRef.current = data;
-        setTotalCount(total);
         setCurrentPage(page);
 
         if (data.length > 0) {
@@ -308,7 +292,6 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
         const apiError = error as { statusCode?: number; message?: string };
         setAllData([]);
         setTableData([]);
-        setTotalCount(0);
         setColumns([]);
         setCurrentPage(1);
 
@@ -340,7 +323,6 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
           }
         }
       } finally {
-        setIsTableLoading(false);
         isFetchingRef.current = false;
       }
     },

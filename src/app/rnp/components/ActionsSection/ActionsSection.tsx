@@ -1,18 +1,17 @@
 import React from 'react';
 import styles from './ActionsSection.module.scss';
 
-interface ActionItem {
-    actions: string[];
+interface ApiActionLogItem {
+    date: string | Date;
+    actionLog: string[];
 }
 
-const actionItems: ActionItem[] = [
-    { actions: ["1. Тест фото", "2. Запуск АРК 150р."] },
-    { actions: ["1. Тест фото", "2. Запуск АРК 150р."] },
-    { actions: ["1. Тест фото", "2. Запуск АРК 150р."] },
-    { actions: ["1. Тест фото", "2. Запуск АРК 150р."] }
-];
+interface ActionsSectionProps {
+    actionLog?: ApiActionLogItem[];
+}
 
-const ActionsSection: React.FC = () => {
+const ActionsSection: React.FC<ActionsSectionProps> = ({ actionLog }) => {
+    const columns = actionLog && actionLog.length > 0 ? actionLog : [];
     return (
         <div className={styles.container}>
             <div className={styles.header}>
@@ -20,12 +19,13 @@ const ActionsSection: React.FC = () => {
             </div>
             <div className={styles.content}>
                 <div className={styles.columns}>
-                    {actionItems.map((item, index) => (
+                    {columns.map((item, index) => (
                         <div 
                             key={index}
-                            className={`${styles.column} ${index === 0 ? styles.columnBorderRight : index < actionItems.length - 1 ? `${styles.columnBorderLeft} ${styles.columnBorderRight}` : styles.columnBorderLeft}`}
+                            className={`${styles.column} ${index === 0 ? styles.columnBorderRight : index < columns.length - 1 ? `${styles.columnBorderLeft} ${styles.columnBorderRight}` : styles.columnBorderLeft}`}
                         >
-                            {item.actions.map((action, actionIndex) => (
+                            <div><strong>{String(item.date)}</strong></div>
+                            {item.actionLog.map((action, actionIndex) => (
                                 <div key={actionIndex}>{action}</div>
                             ))}
                         </div>

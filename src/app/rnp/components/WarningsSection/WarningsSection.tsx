@@ -3,17 +3,15 @@ import styles from './WarningsSection.module.scss';
 
 interface WarningSectionProps {
     showActualDataCharts: boolean;
+    warnings?: string[];
 }
 
-const warningItems = [
-    "Lorem ipsum dolor sit amet consectetur. Pretium tortor enim eu faucibus nunc vel morbi eget",
-    "Lorem ipsum dolor sit amet consectetur. Pretium tortor enim eu faucibus nunc vel morbi eget",
-    "Lorem ipsum dolor sit amet consectetur. Pretium tortor enim eu faucibus nunc vel morbi eget",
-    "Lorem ipsum dolor sit amet consectetur. Pretium tortor enim eu faucibus nunc vel morbi eget",
-    "Lorem ipsum dolor sit amet consectetur. Pretium tortor enim eu faucibus nunc vel morbi eget"
+const defaultWarningItems = [
+    "Нет данных",
 ];
 
-export const WarningsSection: React.FC<WarningSectionProps> = ({ showActualDataCharts }) => {
+export const WarningsSection: React.FC<WarningSectionProps> = ({ showActualDataCharts, warnings }) => {
+    const items = (warnings && warnings.length > 0) ? warnings : defaultWarningItems;
     return (
         <div className={`${styles.container} ${showActualDataCharts ? styles.containerFullWidth : styles.containerFixedWidth}`}>
             <div className={styles.header}>
@@ -22,12 +20,12 @@ export const WarningsSection: React.FC<WarningSectionProps> = ({ showActualDataC
                     Смотреть все
                 </div>
             </div>
-            {warningItems.map((item, index) => (
+            {items.map((item, index) => (
                 <div key={index} className={styles.warningRow}>
-                    <div className={`${styles.warningCell} ${styles.warningCellWithRightBorder} ${index < warningItems.length - 1 ? styles.warningCellWithBottomBorder : ''}`}>
+                    <div className={`${styles.warningCell} ${styles.warningCellWithRightBorder} ${index < items.length - 1 ? styles.warningCellWithBottomBorder : ''}`}>
                         {item}
                     </div>
-                    <div className={`${styles.warningCell} ${index < warningItems.length - 1 ? styles.warningCellWithBottomBorder : ''}`}>
+                    <div className={`${styles.warningCell} ${index < items.length - 1 ? styles.warningCellWithBottomBorder : ''}`}>
                         {item}
                     </div>
                 </div>
