@@ -128,7 +128,7 @@ export function buildPeriodData(
         metricName: 'КРРР',
         chartData: chartData.krrrPercent?.map((item: ChartDataItem) => item.fact || 0).map((val: number) => val * 100) || [],
         labels: ['КРРР'],
-        values: [`${(actualData?.krrrPercent?.value * 100).toFixed(2)}%`],
+        values: [formatPercent(actualData?.krrrPercent?.value)],
         valueColors: [actualData?.krrrPercent?.color],
         color: '#762ADA',
         chartType: ChartType.LINE,
@@ -141,8 +141,8 @@ export function buildPeriodData(
           chartData.margWithoutAdvPercent?.map((item: ChartDataItem) => item.fact || 0).map((val: number) => val * 100) || [],
         labels: ['Маржа до ДРР', 'Маржа с ДРР'],
         values: [
-          `${(actualData?.margWithoutAdvPercent * 100).toFixed(2)}%`,
-          `${(actualData?.margWithAdvPercent * 100).toFixed(2)}%`,
+          formatNumber(actualData?.margWithoutAdvPercent),
+          formatNumber(actualData?.margWithAdvPercent),
         ],
         valueColors: ['', ''],
         color: '#17C653',
@@ -428,7 +428,7 @@ export function buildProductData(
         metricName: 'Остатков',
         chartData: chartData.stocks?.map((item: ChartDataItem) => item.fact || 0) || [],
         labels: ['Общий % локальных заказов'],
-        values: [`${(parseFloat(actualData?.localizationPercent?.value) * 100).toFixed(2)}%`],
+        values: [formatPercent(actualData?.localizationPercent?.value)],
         valueColors: [actualData?.localizationPercent?.color],
         color: '#FF9900',
         chartType: ChartType.BAR,
@@ -514,50 +514,50 @@ export function buildProductData(
 
     monthPlanData.push(
       { values: [formatCurrencyRub(monthData?.plan?.price?.discountedPriceWithSpp), formatPercent(monthData?.plan?.price?.sppPercent)] },
-      { values: [formatCurrencyRub(monthData?.plan?.orders?.sum), `${monthData?.plan?.orders?.quantity}`] },
-      { values: [formatCurrencyRub(monthData?.plan?.buyouts?.sum), `${monthData?.plan?.buyouts?.quantity}`] },
+      { values: [formatCurrencyRub(monthData?.plan?.orders?.sum), formatNumber(monthData?.plan?.orders?.quantity)] },
+      { values: [formatCurrencyRub(monthData?.plan?.buyouts?.sum), formatNumber(monthData?.plan?.buyouts?.quantity)] },
       { values: [formatCurrencyRub(monthData?.plan?.advBudget?.sum), formatPercent(monthData?.plan?.advBudget?.advPercent)] },
       { values: [formatCurrencyRub(monthData?.plan?.profit?.sum), formatPercent(monthData?.plan?.profit?.margWithAdvPercent)] },
     );
 
     monthlyForecastData.push(
       {
-        values: [`${monthData?.forecast?.price?.discountedPriceWithSpp} ₽`, `${(monthData?.forecast?.price?.sppPercent * 100).toFixed(2)}%`],
+        values: [formatCurrencyRub(monthData?.forecast?.price?.discountedPriceWithSpp), formatPercent(monthData?.forecast?.price?.sppPercent)],
         percent: [
-          `${(monthData?.forecastRatios?.price?.discountedPriceWithSpp?.value * 100).toFixed(2)}%`,
-          `${(monthData?.forecastRatios?.price?.sppPercent?.value * 100).toFixed(2)}%`,
+          formatPercent(monthData?.forecastRatios?.price?.discountedPriceWithSpp?.value),
+          formatPercent(monthData?.forecastRatios?.price?.sppPercent?.value),
         ],
         colors: [monthData?.forecastRatios?.price?.discountedPriceWithSpp?.textColor, monthData?.forecastRatios?.price?.sppPercent?.textColor],
       },
       {
-        values: [`${monthData?.forecast?.orders?.sum} ₽`, `${monthData?.forecast?.orders?.quantity}`],
+        values: [formatCurrencyRub(monthData?.forecast?.orders?.sum), formatNumber(monthData?.forecast?.orders?.quantity)],
         percent: [
-          `${(monthData?.forecastRatios?.orders?.sum?.value * 100).toFixed(2)}%`,
-          `${(monthData?.forecastRatios?.orders?.quantity?.value * 100).toFixed(2)}%`,
+          formatPercent(monthData?.forecastRatios?.orders?.sum?.value),
+          formatPercent(monthData?.forecastRatios?.orders?.quantity?.value),
         ],
         colors: [monthData?.forecastRatios?.orders?.sum?.textColor, monthData?.forecastRatios?.orders?.quantity?.textColor],
       },
       {
-        values: [`${monthData?.forecast?.buyouts?.sum} ₽`, `${monthData?.forecast?.buyouts?.quantity}`],
+        values: [formatCurrencyRub(monthData?.forecast?.buyouts?.sum), formatNumber(monthData?.forecast?.buyouts?.quantity)],
         percent: [
-          `${(monthData?.forecastRatios?.buyouts?.sum?.value * 100).toFixed(2)}%`,
-          `${(monthData?.forecastRatios?.buyouts?.quantity?.value * 100).toFixed(2)}%`,
+          formatPercent(monthData?.forecastRatios?.buyouts?.sum?.value),
+          formatPercent(monthData?.forecastRatios?.buyouts?.quantity?.value),
         ],
         colors: [monthData?.forecastRatios?.buyouts?.sum?.textColor, monthData?.forecastRatios?.buyouts?.quantity?.textColor],
       },
       {
-        values: [`${monthData?.forecast?.advBudget?.sum} ₽`, `${(monthData?.forecast?.advBudget?.advPercent * 100).toFixed(2)}%`],
+        values: [formatCurrencyRub(monthData?.forecast?.advBudget?.sum), formatPercent(monthData?.forecast?.advBudget?.advPercent)],
         percent: [
-          `${(monthData?.forecastRatios?.advBudget?.sum?.value * 100).toFixed(2)}%`,
-          `${(monthData?.forecastRatios?.advBudget?.advPercent?.value * 100).toFixed(2)}%`,
+          formatPercent(monthData?.forecastRatios?.advBudget?.sum?.value),
+          formatPercent(monthData?.forecastRatios?.advBudget?.advPercent?.value),
         ],
         colors: [monthData?.forecastRatios?.advBudget?.sum?.textColor, monthData?.forecastRatios?.advBudget?.advPercent?.textColor],
       },
       {
-        values: [`${monthData?.forecast?.profit?.sum} ₽`, `${(monthData?.forecast?.profit?.margWithAdvPercent * 100).toFixed(2)}%`],
+        values: [formatCurrencyRub(monthData?.forecast?.profit?.sum), formatPercent(monthData?.forecast?.profit?.margWithAdvPercent)],
         percent: [
-          `${(monthData?.forecastRatios?.profit?.sum?.value * 100).toFixed(2)}%`,
-          `${(monthData?.forecastRatios?.profit?.margWithAdvPercent?.value * 100).toFixed(2)}%`,
+          formatPercent(monthData?.forecastRatios?.profit?.sum?.value),
+          formatPercent(monthData?.forecastRatios?.profit?.margWithAdvPercent?.value),
         ],
         colors: [monthData?.forecastRatios?.profit?.sum?.textColor, monthData?.forecastRatios?.profit?.margWithAdvPercent?.textColor],
       },
@@ -619,11 +619,11 @@ export function buildProductData(
     week: MonthMetricData | undefined,
   ) => {
     target.push(
-      { title: 'Средний чек', labels: ['Цена с СПП', 'СПП'], values: [formatCurrencyRub(week?.price?.discountedPriceWithSpp), `${((week?.price?.sppPercent || 0) * 100).toFixed(2)}%`] },
-      { title: 'Заказы', labels: ['Сумма, ₽', 'Кол-во'], values: [formatCurrencyRub(week?.orders?.sum), `${week?.orders?.quantity}`] },
-      { title: 'Выкупы', labels: ['Сумма, ₽', 'Кол-во'], values: [formatCurrencyRub(week?.buyouts?.sum), `${week?.buyouts?.quantity}`] },
-      { title: 'Рекламный бюджет', labels: ['Сумма, ₽', 'ДРР'], values: [formatCurrencyRub(week?.advBudget?.sum), `${((week?.advBudget?.advPercent || 0) * 100).toFixed(2)}%`] },
-      { title: 'Прибыль расчет', labels: ['Сумма, ₽', 'Маржа с ДРР'], values: [formatCurrencyRub(week?.profit?.sum), `${((week?.profit?.margWithAdvPercent || 0) * 100).toFixed(2)}%`] },
+      { title: 'Средний чек', labels: ['Цена с СПП', 'СПП'], values: [formatCurrencyRub(week?.price?.discountedPriceWithSpp), formatPercent(week?.price?.sppPercent)] },
+      { title: 'Заказы', labels: ['Сумма, ₽', 'Кол-во'], values: [formatCurrencyRub(week?.orders?.sum), formatNumber(week?.orders?.quantity)] },
+      { title: 'Выкупы', labels: ['Сумма, ₽', 'Кол-во'], values: [formatCurrencyRub(week?.buyouts?.sum), formatNumber(week?.buyouts?.quantity)] },
+      { title: 'Рекламный бюджет', labels: ['Сумма, ₽', 'ДРР'], values: [formatCurrencyRub(week?.advBudget?.sum), formatPercent(week?.advBudget?.advPercent)] },
+      { title: 'Прибыль расчет', labels: ['Сумма, ₽', 'Маржа с ДРР'], values: [formatCurrencyRub(week?.profit?.sum), formatPercent(week?.profit?.margWithAdvPercent)] },
     );
   };
 
@@ -633,7 +633,7 @@ export function buildProductData(
 
     dynamicsData.push(
       {
-        values: [formatCurrencyRub(monthData?.dynamics?.price?.discountedPriceWithSpp?.value), `${(monthData?.dynamics?.price?.sppPercent?.value * 100).toFixed(2)}%`],
+        values: [formatCurrencyRub(monthData?.dynamics?.price?.discountedPriceWithSpp?.value), formatPercent(monthData?.dynamics?.price?.sppPercent?.value)],
         colors: [monthData?.dynamics?.price?.discountedPriceWithSpp?.textColor, monthData?.dynamics?.price?.sppPercent?.textColor],
       },
       {
@@ -645,11 +645,11 @@ export function buildProductData(
         colors: [monthData?.dynamics?.buyouts?.sum?.textColor, monthData?.dynamics?.buyouts?.quantity?.textColor],
       },
       {
-        values: [formatCurrencyRub(monthData?.dynamics?.advBudget?.sum?.value), `${(monthData?.dynamics?.advBudget?.advPercent?.value * 100).toFixed(2)}%`],
+        values: [formatCurrencyRub(monthData?.dynamics?.advBudget?.sum?.value), formatPercent(monthData?.dynamics?.advBudget?.advPercent?.value)],
         colors: [monthData?.dynamics?.advBudget?.sum?.textColor, monthData?.dynamics?.advBudget?.advPercent?.textColor],
       },
       {
-        values: [formatCurrencyRub(monthData?.dynamics?.profit?.sum?.value), `${(monthData?.dynamics?.profit?.margWithAdvPercent?.value * 100).toFixed(2)}%`],
+        values: [formatCurrencyRub(monthData?.dynamics?.profit?.sum?.value), formatPercent(monthData?.dynamics?.profit?.margWithAdvPercent?.value)],
         colors: [monthData?.dynamics?.profit?.sum?.textColor, monthData?.dynamics?.profit?.margWithAdvPercent?.textColor],
       },
     );
@@ -660,11 +660,11 @@ export function buildProductData(
           date: formatDateFull(dayItem.date),
           headerBg: index % 2 === 0 ? '#DBDFE9' : '#F1F1F4',
           values: [
-            [formatCurrencyRub(dayItem.price?.discountedPriceWithSpp?.value || 0), `${((dayItem.price?.sppPercent?.value || 0) * 100).toFixed(2)}%`],
+            [formatCurrencyRub(dayItem.price?.discountedPriceWithSpp?.value || 0), formatPercent(dayItem.price?.sppPercent?.value || 0)],
             [formatCurrencyRub(dayItem.orders?.sum?.value || 0), `${dayItem.orders?.quantity?.value || 0}`],
             [formatCurrencyRub(dayItem.buyouts?.sum?.value || 0), `${dayItem.buyouts?.quantity?.value || 0}`],
-            [formatCurrencyRub(dayItem.advBudget?.sum?.value || 0), `${((dayItem.advBudget?.advPercent?.value || 0) * 100).toFixed(2)}%`],
-            [formatCurrencyRub(dayItem.profit?.sum?.value || 0), `${((dayItem.profit?.margWithAdvPercent?.value || 0) * 100).toFixed(2)}%`],
+            [formatCurrencyRub(dayItem.advBudget?.sum?.value || 0), formatPercent(dayItem.advBudget?.advPercent?.value)],
+            [formatCurrencyRub(dayItem.profit?.sum?.value || 0), formatPercent(dayItem.profit?.margWithAdvPercent?.value)],
           ],
         });
       });

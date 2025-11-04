@@ -6,6 +6,7 @@ import Link from 'next/link';
 import {routes} from "@/routes/routes";
 import {useParams} from "next/navigation";
 import BlackTooltip from "@/shared/ui/black-tooltip/BlackTooltip";
+import {formatPercent} from "@/utils/format";
 
 interface ProductCardProps {
     productId: string;
@@ -69,7 +70,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                                 <span className="infoItem">ⓘ</span>
                             </BlackTooltip>
                         </div>
-                        <div>{organicPercent}</div>
+                        <div>{formatPercent(organicPercent)}</div>
                     </div>
                     <div className={styles.metricRow}>
                         <div className={styles.metricTitle}>
@@ -78,7 +79,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                                 <span className="infoItem">ⓘ</span>
                             </BlackTooltip>
                         </div>
-                        <div>{searchAdsPercent}</div>
+                        <div>{formatPercent(searchAdsPercent)}</div>
                     </div>
                     <div className={styles.metricRow}>
                         <div className={styles.metricTitle}>
@@ -87,7 +88,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                                 <span className="infoItem">ⓘ</span>
                             </BlackTooltip>
                         </div>
-                        <div>{categoryAdsPercent}</div>
+                        <div>{formatPercent(categoryAdsPercent)}</div>
                     </div>
                     <div className={styles.metricRow}>
                         <div className={styles.metricTitle}>
@@ -96,7 +97,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                                 <span className="infoItem">ⓘ</span>
                             </BlackTooltip>
                         </div>
-                        <div>{externalPercent}</div>
+                        <div>{formatPercent(externalPercent)}</div>
                     </div>
                     <div className={styles.titleRow}>
                         {title}

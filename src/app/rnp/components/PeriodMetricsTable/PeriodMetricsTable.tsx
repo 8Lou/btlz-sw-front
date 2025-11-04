@@ -14,7 +14,7 @@ import {
   DynamicsData,
   DateData,
   ChartApiResponse,
-  PeriodMetricsTableProps,
+  PeriodMetricsTableProps, MonthData,
 } from '../../types';
 import { mockChartFor30days, mockClicksData, mockMetricsData, mockMonthlyForecastData, mockMonthPlanData } from "@/app/rnp/mocks/mocks";
 import { buildPeriodData } from './transform';
@@ -36,9 +36,9 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
   const [currentFiltersData, setCurrentFiltersData] = useState<RnpFiltersData | null>(null);
   const [chartsData, setChartsData] = useState<ChartData[]>(mockClicksData);
   const [dayPlanData, setDayPlanData] = useState<MetricData[]>(mockMetricsData);
-  const [monthPlanData, setMonthPlanData] = useState<{ values: [string, string] }[]>(mockMonthPlanData);
+  const [monthPlanData, setMonthPlanData] = useState<MonthData[]>(mockMonthPlanData);
   const [monthlyForecastData, setMonthlyForecastData] = useState<MonthlyForecastData[]>(mockMonthlyForecastData);
-  const [factMonthData, setFactMonthData] = useState<{ values: [string, string] }[]>(mockMonthPlanData);
+  const [factMonthData, setFactMonthData] = useState<MonthData[]>(mockMonthPlanData);
   const [chartFor30days, setChartFor30days] = useState<DualChartData[]>(mockChartFor30days);
   const [chartDates30, setChartDates30] = useState<string[] | undefined>(undefined);
   const [week1Data, setWeek1Data] = useState<MetricData[]>(mockMetricsData);

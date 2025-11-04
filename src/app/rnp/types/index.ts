@@ -49,6 +49,8 @@ export interface ForecastData {
   values: [string, string][];
 }
 
+export type MonthData = { values: [string, string] };
+
 export interface WarningData {
   title: string;
   description: string;

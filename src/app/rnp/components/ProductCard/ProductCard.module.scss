@@ -65,10 +65,15 @@
 .titleRow {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   height: 60px;
   padding: 8px 16px;
   line-height: 120%;
   border-bottom: 1px solid #C4CADA;
+  overflow: hidden;
+  word-wrap: break-word;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 .tagsRow {

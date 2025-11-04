@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { routes } from '@/routes/routes';
 import { useParams, usePathname } from 'next/navigation';
-import NextIcon from '../../public/images/icons/NextIcon';
 import PrevIcon from '../../public/images/icons/PrevIcon';
 import Logo10X from '../../public/images/icons/Logo10X';
 import ChecklistIcon from '../../public/images/icons/ChecklistIcon';
@@ -237,14 +236,14 @@ export default function Sidebar() {
         onClick={() => setIsCollapsed(!isCollapsed)}
       >
         <motion.div
-          animate={{ rotate: isCollapsed ? 180 : 0 }}
+          animate={{ rotate: !isCollapsed ? 180 : 0 }}
           transition={{
             duration: 0.3,
             ease: 'easeInOut',
             delay: isCollapsed ? 0 : 0,
           }}
         >
-          {isCollapsed ? <PrevIcon /> : <NextIcon />}
+          <PrevIcon />
         </motion.div>
         <AnimatePresence mode="wait">
           {!isCollapsed && (
