@@ -146,7 +146,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   }, [filterValue1]);
 
   const resetFilters = () => {
-    setSid(ALL_OPTION);
+    setSid('');
     setSortValue(ALL_OPTION);
     setFilterValue1(ALL_OPTION);
     setFilterValue2(ALL_OPTION);
