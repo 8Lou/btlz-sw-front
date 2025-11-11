@@ -82,6 +82,17 @@ export default function TagList({ tags, maxWidth = 152, className = '' }: TagLis
   const hiddenCount = tags.length - visibleCount;
   const hasHidden = hiddenCount > 0;
 
+  useEffect(() => {
+    if (!showDropdown) return;
+    const handleScroll = () => {
+      setShowDropdown(false);
+    };
+    window.addEventListener('scroll', handleScroll, { capture: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll, { capture: true });
+    };
+  }, [showDropdown]);
+
   return (
     <div className={`${styles.container} ${className}`}>
       <div ref={containerRef} className={styles.tagWrapper}>
