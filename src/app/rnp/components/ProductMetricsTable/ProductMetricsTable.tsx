@@ -162,6 +162,7 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                   imageSrc={productData?.imageSrc || ''}
                   warningsCount={productData?.warningsCount || 0}
                   onWarningsToggle={onWarningsToggle}
+                  warningsOpen={warningsOpen}
                   organicPercent={productData?.organicPercent || '0%'}
                   searchAdsPercent={productData?.searchAdsPercent || '0%'}
                   categoryAdsPercent={productData?.categoryAdsPercent || '0%'}

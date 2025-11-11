@@ -63,6 +63,7 @@ export default function RnpPage() {
   const [currentLimit, setCurrentLimit] = useState(10);
   const [hasMore, setHasMore] = useState(true);
   const [currentFiltersData, setCurrentFiltersData] = useState<RnpFiltersData | null>(null);
+  const [sid, setSid] = useState('');
 
   const scrollRefs = useRef<(HTMLDivElement | null)[]>([]);
   const scrollbarRef = useRef<CustomScrollbarHandle>(null);
@@ -173,6 +174,7 @@ export default function RnpPage() {
         const response = await getWbRnpCards<ProductsResponse>(
           {
             workspaceId: Number(params.id),
+            sid: sid,
             page: 1,
             limit: currentLimit,
           },
@@ -625,7 +627,6 @@ export default function RnpPage() {
       (entries) => {
         entries.forEach((entry) => {
           if (!infiniteArmedRef.current) {
-            // Игнорируем самый первый intersect (часто случается при монтировании)
             infiniteArmedRef.current = true;
             return;
           }
@@ -655,6 +656,8 @@ export default function RnpPage() {
       />
       <div className={styles.content}>
         <PeriodMetricsTable
+          sid={sid}
+          setSid={setSid}
           checkboxStates={checkboxStates}
           onCheckboxChange={handleCheckboxChange}
           scrollRef={(el) => {

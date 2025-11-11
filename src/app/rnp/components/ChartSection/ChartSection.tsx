@@ -2,7 +2,7 @@ import React from 'react';
 import { MiniChart } from '@/shared/ui/chart';
 import { CheckboxStates, ChartData } from '../../types';
 import styles from './ChartSection.module.scss';
-import BlackTooltip from '@/shared/ui/black-tooltip/BlackTooltip';
+import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 
 interface ChartSectionProps {
   chartsData: ChartData[];
@@ -16,9 +16,9 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
 
   return (
     <div className={styles.container} style={containerStyle}>
-      {chartsData.map((mock, index) => {
-        const rowHasSecond = Boolean(mock.labels[1]);
-        const valueHasSecond = Boolean(mock.values[1]);
+      {chartsData.map((item, index) => {
+        const rowHasSecond = Boolean(item.labels[1]);
+        const valueHasSecond = Boolean(item.values[1]);
         return (
           <div
             key={index}
@@ -28,19 +28,19 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
               <>
                 <div className={styles.titleCell}>
                   <div className={styles.titleText}>
-                    {mock.title}
-                    <BlackTooltip tooltipText="Доп. информация" top={-10} left={20}>
+                    {item.title}
+                    <InfoTooltip text="Доп. информация" position="top">
                       <span className="infoItem">ⓘ</span>
-                    </BlackTooltip>
+                    </InfoTooltip>
                   </div>
                 </div>
                 <div className={styles.chartCell}>
                   <MiniChart
-                    data={mock.chartData}
-                    dates={mock.dates}
-                    metricName={mock.metricName}
-                    color={mock.color}
-                    type={mock.chartType}
+                    data={item.chartData}
+                    dates={item.dates}
+                    metricName={item.metricName}
+                    color={item.color}
+                    type={item.chartType}
                   />
                 </div>
               </>
@@ -51,22 +51,22 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
                 style={{ height: rowHasSecond ? 29.5 : 59 }}
               >
                 <div className={styles.labelText}>
-                  {mock.labels[0]}
-                  {mock.labels[0] && (
-                    <BlackTooltip tooltipText="Доп. информация" top={-10} left={20}>
+                  {item.labels[0]}
+                  {item.labels[0] && !item.tooltipDisable && (
+                    <InfoTooltip text="Доп. информация" position="top">
                       <span className="infoItem">ⓘ</span>
-                    </BlackTooltip>
+                    </InfoTooltip>
                   )}
                 </div>
               </div>
               {rowHasSecond && (
                 <div className={styles.labelCell} style={{ height: 29.5 }}>
                   <div className={styles.labelText}>
-                    {mock.labels[1]}
-                    {mock.labels[1] && (
-                      <BlackTooltip tooltipText="Доп. информация" top={-10} left={20}>
+                    {item.labels[1]}
+                    {item.labels[1] && !item.tooltipDisable && (
+                      <InfoTooltip text="Доп. информация" position="top">
                         <span className="infoItem">ⓘ</span>
-                      </BlackTooltip>
+                      </InfoTooltip>
                     )}
                   </div>
                 </div>
@@ -77,17 +77,17 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
                 className={`${styles.valueCell} ${rowHasSecond ? styles.borderBottomLight : ''}`}
                 style={{
                   height: valueHasSecond ? 29.5 : 59,
-                  backgroundColor: mock.valueColors?.[0] || '',
+                  backgroundColor: item.valueColors?.[0] || '',
                 }}
               >
-                <div className={styles.valueText}>{mock.values[0]}</div>
+                <div className={styles.valueText}>{item.values[0]}</div>
               </div>
               {valueHasSecond && (
                 <div
                   className={styles.valueCell}
-                  style={{ height: 29.5, backgroundColor: mock.valueColors?.[1] || '' }}
+                  style={{ height: 29.5, backgroundColor: item.valueColors?.[1] || '' }}
                 >
-                  <div className={styles.valueText}>{mock.values[1]}</div>
+                  <div className={styles.valueText}>{item.values[1]}</div>
                 </div>
               )}
             </div>

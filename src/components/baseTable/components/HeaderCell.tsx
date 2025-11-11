@@ -34,7 +34,9 @@ const HeaderCell = ({
           <div className={styles.left}>
             <div style={{ marginRight: 2 }}>{col.customHeader || col.title}</div>
             {col.tooltipText ? (
-              <InfoTooltip className={styles.blackToolltip} text={col.tooltipText} position="top" />
+              <InfoTooltip text="Доп. информация" position="top">
+                <span className="infoItem">ⓘ</span>
+              </InfoTooltip>
             ) : null}
           </div>
           <div className={styles.right}>

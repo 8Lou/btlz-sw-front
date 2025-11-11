@@ -25,6 +25,7 @@ export enum ChartType {
 export interface ChartData {
   chartType: ChartType;
   title: string;
+  tooltipDisable?: boolean;
   metricName: string;
   chartData: number[];
   dates?: string[];
@@ -94,10 +95,15 @@ export interface PeriodData {
   forecast: ForecastData;
 }
 
+export interface FilterValues {
+  title: string;
+  value: string;
+}
+
 export interface Filter {
   type: string;
   label: string;
-  values: string[];
+  values: FilterValues[];
 }
 
 export interface Ordering {
@@ -361,6 +367,8 @@ export interface ChartApiResponse {
 }
 
 export interface PeriodMetricsTableProps {
+  sid: string;
+  setSid: (sid: string) => void;
   checkboxStates: CheckboxStates;
   onCheckboxChange: (key: keyof CheckboxStates) => (checked: boolean) => void;
   scrollRef: (el: HTMLDivElement | null) => void;

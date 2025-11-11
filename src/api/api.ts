@@ -864,7 +864,7 @@ export async function getWbCard<T>(id: string): Promise<T> {
 }
 
 export async function getWbRnpOptions<T>(workspaceId: number): Promise<T> {
-  const res = await fetch(`${API_URL}/wb-rnp/options?workspaceId=${workspaceId}`, {
+  const res = await fetch(`${API_URL}/wb-filters/wb-rnp?workspaceId=${workspaceId}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -913,7 +913,7 @@ export async function getTags(workspaceId: number): Promise<WbTag[]> {
 }
 
 export interface WbRnpFilter {
-  type: 'cabinet' | 'category' | 'brand' | 'tag' | 'splice';
+  type: 'category' | 'brand' | 'tag' | 'splice';
   values: string[];
 }
 
@@ -926,6 +926,7 @@ export interface GetWbRnpCommonPayload {
 
 export interface GetWbRnpCommonQuery {
   workspaceId: number;
+  sid: string;
   noCache?: boolean;
 }
 
@@ -933,11 +934,12 @@ export async function getWbRnpCommon<T>(
   query: GetWbRnpCommonQuery,
   payload: GetWbRnpCommonPayload,
 ): Promise<T> {
-  const { workspaceId, noCache } = query;
+  const { workspaceId, sid = 'all', noCache } = query;
   const { filters, month, buyoutType, drrType } = payload;
 
   const url = new URL(`${API_URL}/wb-rnp/common`);
   url.searchParams.append('workspaceId', workspaceId.toString());
+  url.searchParams.append('sid', sid.toString());
   if (noCache !== undefined) {
     url.searchParams.append('noCache', noCache.toString());
   }
@@ -1044,6 +1046,7 @@ export async function deleteTag(workspaceId: number, tag: { id: number }) {
 
 export interface GetWbRnpCardsQuery {
   workspaceId: number;
+  sid: string;
   page?: number;
   limit?: number;
 }
@@ -1060,11 +1063,14 @@ export async function getWbRnpCards<T>(
   query: GetWbRnpCardsQuery,
   payload: GetWbRnpCardsPayload,
 ): Promise<T> {
-  const { workspaceId, page, limit } = query;
+  const { workspaceId, sid, page, limit } = query;
   const { filters, month, sort, buyoutType, drrType } = payload;
 
   const url = new URL(`${API_URL}/wb-rnp/cards`);
   url.searchParams.append('workspaceId', workspaceId.toString());
+  if (sid) {
+    url.searchParams.append('sid', sid.toString());
+  }
   if (page !== undefined) {
     url.searchParams.append('page', page.toString());
   }

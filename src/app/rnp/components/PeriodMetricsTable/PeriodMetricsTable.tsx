@@ -19,8 +19,9 @@ import {
 import { mockChartFor30days, mockClicksData, mockMetricsData, mockMonthlyForecastData, mockMonthPlanData } from "@/app/rnp/mocks/mocks";
 import { buildPeriodData } from './transform';
 
-
 export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
+  sid,
+  setSid,
   checkboxStates,
   onCheckboxChange,
   scrollRef,
@@ -74,7 +75,7 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
 
       try {
         const response = await getWbRnpCommon<ChartApiResponse>(
-          { workspaceId },
+          { workspaceId, sid },
           currentFiltersData,
         );
         const built = buildPeriodData(response, checkboxStates.considerBuyoutPercent);
@@ -107,6 +108,8 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
             <div className={styles.stickyColumnContent}>
               <div className={styles.stickyColumnInner}>
                 <FilterPanel
+                  sid={sid}
+                  setSid={setSid}
                   checkboxStates={checkboxStates}
                   onCheckboxChange={onCheckboxChange}
                   filters={filters}

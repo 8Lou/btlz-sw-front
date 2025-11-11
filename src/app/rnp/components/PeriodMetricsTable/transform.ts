@@ -136,6 +136,7 @@ export function buildPeriodData(
       },
       {
         title: 'Маржа до ДРР',
+        tooltipDisable: true,
         metricName: 'Маржа',
         chartData:
           chartData.margWithoutAdvPercent?.map((item: ChartDataItem) => item.fact || 0).map((val: number) => val * 100) || [],
@@ -467,6 +468,7 @@ export function buildProductData(
       },
       {
         title: 'Маржа до ДРР',
+        tooltipDisable: true,
         metricName: 'Маржа',
         chartData:
           chartData.margWithoutAdvPercent?.map((item: ChartDataItem) => item.fact || 0).map((val: number) => val * 100) || [],

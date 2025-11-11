@@ -1,0 +1,56 @@
+.container {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.children {
+  display: inline-block;
+  cursor: default;
+}
+
+.childrenHover {
+  cursor: help;
+}
+
+.tooltip {
+  position: fixed;
+  padding: 12px;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 9999;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 400;
+  color: #252F4A;
+  width: fit-content;
+}
+
+.top {
+  transform: translateX(-50%) translateY(-100%);
+}
+
+.bottom {
+  transform: translateX(-50%);
+}
+
+.left {
+  transform: translateX(-100%) translateY(-50%);
+}
+
+.right {
+  transform: translateY(-50%);
+}
+
+.arrowTop {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -6px;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 6px solid white;
+}

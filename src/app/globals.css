@@ -27,12 +27,6 @@ body {
   color: #4B5675;
 }
 
-.infoItem {
-  position: relative;
-  cursor: pointer;
-  margin-left: 4px;
-}
-
 .shadow-top {
   box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.1);
 }
@@ -223,4 +217,6 @@ html, body {
   margin: 0 5px;
 }
 
-
+.cursorPointer {
+    cursor: pointer;
+}

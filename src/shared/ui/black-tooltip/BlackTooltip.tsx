@@ -87,7 +87,8 @@ const BlackTooltip = ({
     opacity: isVisible ? 1 : 0,
     visibility: isVisible ? 'visible' : 'hidden',
     transition: 'opacity 0.2s ease, visibility 0.2s ease',
-    pointerEvents: 'none'
+    pointerEvents: 'none',
+    fontSize: '12px',
   };
 
   const tooltipContent = isVisible && isMounted && (
