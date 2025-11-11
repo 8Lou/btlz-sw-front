@@ -124,10 +124,10 @@ export const MetricRow: React.FC<MetricRowProps> = ({
       </div>
       <div className={styles.valuesColumn}>
         <div className={styles.valueTop}>
-          <div className={styles.valueText}>{values[0]}</div>
+          <div className={styles.valueText} data-cell-value>{values[0]}</div>
         </div>
         <div className={styles.valueBottom}>
-          <div className={styles.valueText}>{values[1]}</div>
+          <div className={styles.valueText} data-cell-value>{values[1]}</div>
         </div>
       </div>
     </div>

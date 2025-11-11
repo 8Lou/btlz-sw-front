@@ -9,6 +9,7 @@ import { ActionsSection } from '@/app/rnp/components';
 import { MiniChart } from '@/shared/ui/chart';
 import styles from './ProductMetricsTable.module.scss';
 import {CheckboxStates, MetricData, ChartData, DualChartData, DynamicsData, MonthData} from '../../types';
+import { useTableCellSelection } from '@/hooks/useTableCellSelection';
 
 interface ForecastData {
   values: [string, string];
@@ -150,8 +151,12 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
   tasks,
   actionLog,
 }) => {
+  const { containerRef } = useTableCellSelection({
+    cellSelector: '[data-cell-value]',
+    selectedClass: styles.selectedCell,
+  });
   return (
-    <div className={styles.container}>
+    <div ref={containerRef} className={styles.container}>
       <div ref={scrollRef} onScroll={onScroll} className={styles.scrollContainer}>
         <div className={styles.flexContainer}>
           <div className={styles.stickyColumn}>
@@ -206,10 +211,10 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                       >
                         <div className={styles.metricCell}>
                           <div className={styles.metricCellTop}>
-                            <div className={styles.metricValue}>{item.values[0]}</div>
+                            <div className={styles.metricValue} data-cell-value>{item.values[0]}</div>
                           </div>
                           <div className={styles.metricCellBottom}>
-                            <div className={styles.metricValue}>{item.values[1]}</div>
+                            <div className={styles.metricValue} data-cell-value>{item.values[1]}</div>
                           </div>
                         </div>
                       </div>
@@ -228,10 +233,10 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                       >
                         <div className={styles.metricCell}>
                           <div className={styles.metricCellTop}>
-                            <div className={styles.metricValue}>{item.values[0]}</div>
+                            <div className={styles.metricValue} data-cell-value>{item.values[0]}</div>
                           </div>
                           <div className={styles.metricCellBottom}>
-                            <div className={styles.metricValue}>{item.values[1]}</div>
+                            <div className={styles.metricValue} data-cell-value>{item.values[1]}</div>
                           </div>
                         </div>
                       </div>
@@ -257,10 +262,10 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                       >
                         <div className={styles.metricCell}>
                           <div className={styles.metricCellTop}>
-                            <div className={styles.metricValue}>{item.values[0]}</div>
+                            <div className={styles.metricValue} data-cell-value>{item.values[0]}</div>
                           </div>
                           <div className={styles.metricCellBottom}>
-                            <div className={styles.metricValue}>{item.values[1]}</div>
+                            <div className={styles.metricValue} data-cell-value>{item.values[1]}</div>
                           </div>
                         </div>
                       </div>
@@ -276,10 +281,10 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                       >
                         <div className={styles.metricCell}>
                           <div className={styles.metricCellTop}>
-                            <div className={styles.metricValue}>{item.values[0]}</div>
+                            <div className={styles.metricValue} data-cell-value>{item.values[0]}</div>
                           </div>
                           <div className={styles.metricCellBottom}>
-                            <div className={styles.metricValue}>{item.values[1]}</div>
+                            <div className={styles.metricValue} data-cell-value>{item.values[1]}</div>
                           </div>
                         </div>
                       </div>
@@ -295,10 +300,10 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                       >
                         <div className={styles.metricCell}>
                           <div className={styles.metricCellTop}>
-                            <div className={styles.metricValue}>{item.values[0]}</div>
+                            <div className={styles.metricValue} data-cell-value>{item.values[0]}</div>
                           </div>
                           <div className={styles.metricCellBottom}>
-                            <div className={styles.metricValue}>{item.values[1]}</div>
+                            <div className={styles.metricValue} data-cell-value>{item.values[1]}</div>
                           </div>
                         </div>
                       </div>
@@ -316,12 +321,12 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                       >
                         <div className={styles.metricCell}>
                           <div className={styles.metricCellTop}>
-                            <div className={styles.metricValue} style={{ color: item.colors[0] }}>
+                            <div className={styles.metricValue} style={{ color: item.colors[0] }} data-cell-value>
                               {item.values[0]}
                             </div>
                           </div>
                           <div className={styles.metricCellBottom}>
-                            <div className={styles.metricValue} style={{ color: item.colors[1] }}>
+                            <div className={styles.metricValue} style={{ color: item.colors[1] }} data-cell-value>
                               {item.values[1]}
                             </div>
                           </div>
@@ -353,10 +358,10 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                           >
                             <div className={styles.dateCell}>
                               <div className={styles.dateCellTop}>
-                                <div className={styles.dateValue}>{valuePair[0]}</div>
+                                <div className={styles.dateValue} data-cell-value>{valuePair[0]}</div>
                               </div>
                               <div className={styles.dateCellBottom}>
-                                <div className={styles.dateValue}>{valuePair[1]}</div>
+                                <div className={styles.dateValue} data-cell-value>{valuePair[1]}</div>
                               </div>
                             </div>
                           </div>

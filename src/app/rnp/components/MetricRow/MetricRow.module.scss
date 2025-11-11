@@ -71,7 +71,6 @@
 .valueTop {
   width: 119px;
   height: 29.5px;
-  padding: 4px;
   border-bottom: 1px solid #DBDFE9;
   display: flex;
   align-items: center;
@@ -82,15 +81,18 @@
   background-color: #F1F1F4;
   width: 119px;
   height: 29.5px;
-  padding: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .valueText {
+  width: 100%;
   font-size: 14px;
   color: #252F4A;
+  padding: 4px 8px;
+  display: inline-block;
+  box-sizing: border-box;
 }
 
 .chevronIcon {

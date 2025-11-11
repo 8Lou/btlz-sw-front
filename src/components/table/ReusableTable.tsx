@@ -5,7 +5,7 @@ import Modal from '@/shared/ui/modal/Modal';
 import Button from '@/shared/ui/button/Button';
 import { TableHeader } from '@/components/table/TableHeader';
 import { TableBody } from '@/components/table/TableBody';
-import { isIsoDate } from '@/consts/isIsoDate';
+import { isIsoDate } from '@/shared/consts/isIsoDate';
 import {
   LocalChange,
   ReusableTableProps,

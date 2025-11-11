@@ -6,6 +6,7 @@ import styles from './FilterPanel.module.scss';
 import Button from '@/shared/ui/button/Button';
 import { ALL_OPTION } from '@/app/rnp/consts/consts';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
+import { months } from '@/shared/consts/months';
 
 export interface RnpFiltersData {
   filters: Array<{
@@ -90,21 +91,6 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
       ? []
       : [ALL_OPTION, ...(selectedFilter?.values?.map((v) => v.title) ?? [])];
 
-  const months = [
-    { value: '01', label: 'Январь' },
-    { value: '02', label: 'Февраль' },
-    { value: '03', label: 'Март' },
-    { value: '04', label: 'Апрель' },
-    { value: '05', label: 'Май' },
-    { value: '06', label: 'Июнь' },
-    { value: '07', label: 'Июль' },
-    { value: '08', label: 'Август' },
-    { value: '09', label: 'Сентябрь' },
-    { value: '10', label: 'Октябрь' },
-    { value: '11', label: 'Ноябрь' },
-    { value: '12', label: 'Декабрь' },
-  ];
-
   const monthOptions = months.map((m) => m.label);
 
   const selectedMonthLabel = months.find((m) => m.value === monthValue)?.label || '';
@@ -174,8 +160,11 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
           size="sm"
           value={currentCabinetTitle}
           onChange={(selectedTitle) => {
-            const selectedValue = titleToValueMap.get(selectedTitle) || ALL_OPTION;
-            setSid(selectedValue);
+            const selectedValue = selectedTitle === ALL_OPTION
+              ? ''
+              : titleToValueMap.get(selectedTitle);
+
+            setSid(selectedValue ?? '');
           }}
           options={cabinetTitles}
           placeholder="Выберите кабинет"

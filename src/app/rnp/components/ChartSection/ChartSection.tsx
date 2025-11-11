@@ -80,14 +80,14 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
                   backgroundColor: item.valueColors?.[0] || '',
                 }}
               >
-                <div className={styles.valueText}>{item.values[0]}</div>
+                <div className={styles.valueText} data-cell-value>{item.values[0]}</div>
               </div>
               {valueHasSecond && (
                 <div
                   className={styles.valueCell}
                   style={{ height: 29.5, backgroundColor: item.valueColors?.[1] || '' }}
                 >
-                  <div className={styles.valueText}>{item.values[1]}</div>
+                  <div className={styles.valueText} data-cell-value>{item.values[1]}</div>
                 </div>
               )}
             </div>

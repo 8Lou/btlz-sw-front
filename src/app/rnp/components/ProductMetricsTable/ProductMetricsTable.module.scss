@@ -87,7 +87,6 @@
   justify-content: center;
   width: 119px;
   height: 29.5px;
-  padding: 4px;
   border-bottom: 1px solid #DBDFE9;
 }
 
@@ -97,12 +96,14 @@
   justify-content: center;
   width: 119px;
   height: 29.5px;
-  padding: 4px;
   background-color: #F1F1F4;
 }
 
 .metricValue {
+  width: 100%;
+  text-align: center;
   font-size: 14px;
+  padding: 4px 8px;
   color: #252F4A;
 }
 
@@ -184,7 +185,6 @@
   justify-content: center;
   width: 119px;
   height: 29.5px;
-  padding: 4px;
   border-bottom: 1px solid #DBDFE9;
   background-color: #EAFFF1;
 }
@@ -195,11 +195,22 @@
   justify-content: center;
   width: 119px;
   height: 29.5px;
-  padding: 4px;
   background-color: #FFEEF3;
 }
 
 .dateValue {
+  width: 100%;
+  text-align: center;
   font-size: 14px;
   color: #252F4A;
+  padding: 4px 8px;
+  display: inline-block;
+  box-sizing: border-box;
+}
+
+.selectedCell {
+  outline: 1px solid #762ADA;
+  outline-offset: -1px;
+  background-color: #F9F9F9;
+  border-radius: 4px;
 }

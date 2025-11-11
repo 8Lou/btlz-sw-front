@@ -81,7 +81,6 @@
 .metricCellTop {
   width: 119px;
   height: 29.5px;
-  padding: 4px;
   border-bottom: 1px solid #DBDFE9;
   display: flex;
   align-items: center;
@@ -91,7 +90,6 @@
 .metricCellBottom {
   width: 119px;
   height: 29.5px;
-  padding: 4px;
   background-color: #F1F1F4;
   display: flex;
   align-items: center;
@@ -99,8 +97,19 @@
 }
 
 .metricValue {
+  width: 100%;
   font-size: 14px;
   color: #252F4A;
+  padding: 4px 8px;
+  display: inline-block;
+  box-sizing: border-box;
+}
+
+.selectedCell {
+  outline: 1px solid #762ADA;
+  outline-offset: -1px;
+  background-color: #F9F9F9;
+  border-radius: 4px;
 }
 
 .chartsColumn {
@@ -191,7 +200,6 @@
 .dateCellTop {
   width: 119px;
   height: 29.5px;
-  padding: 4px;
   background-color: #EAFFF1;
   border-bottom: 1px solid #DBDFE9;
   display: flex;
@@ -202,7 +210,6 @@
 .dateCellBottom {
   width: 119px;
   height: 29.5px;
-  padding: 4px;
   background-color: #FFEEF3;
   display: flex;
   align-items: center;
@@ -210,6 +217,10 @@
 }
 
 .dateValue {
+  width: 100%;
   font-size: 14px;
   color: #252F4A;
+  padding: 4px 8px;
+  display: inline-block;
+  box-sizing: border-box;
 }
