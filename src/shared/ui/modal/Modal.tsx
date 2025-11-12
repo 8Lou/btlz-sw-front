@@ -2,6 +2,7 @@
 
 import React, { CSSProperties, useEffect } from 'react';
 import { X } from 'lucide-react';
+import styles from './Modal.module.scss';
 
 interface ModalProps {
   isOpen: boolean;
@@ -11,6 +12,7 @@ interface ModalProps {
   size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
   forceStyles?: CSSProperties;
   additionalHeader?: React.ReactNode;
+  additionalButtonsTop?: React.ReactNode;
 }
 
 const Modal = ({
@@ -20,7 +22,7 @@ const Modal = ({
   children,
   size = 'md',
   forceStyles,
-  additionalHeader,
+  additionalButtonsTop,
 }: ModalProps) => {
   useEffect(() => {
     if (isOpen) {
@@ -28,7 +30,6 @@ const Modal = ({
     } else {
       document.body.style.overflow = '';
     }
-
     return () => {
       document.body.style.overflow = '';
     };
@@ -36,10 +37,8 @@ const Modal = ({
 
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && isOpen) {
-        if (onClose) {
-          onClose();
-        }
+      if (event.key === 'Escape' && isOpen && onClose) {
+        onClose();
       }
     };
 
@@ -54,42 +53,36 @@ const Modal = ({
 
   if (!isOpen) return null;
 
-  const getSizeClasses = () => {
+  const getSizeClass = () => {
     switch (size) {
       case 'sm':
-        return 'max-w-md';
+        return styles.sizeSm;
       case 'md':
-        return 'max-w-[800px]';
+        return styles.sizeMd;
       case 'lg':
-        return 'max-w-4xl';
+        return styles.sizeLg;
       case 'xl':
-        return 'max-w-6xl';
+        return styles.sizeXl;
       case 'full':
-        return 'w-[calc(100vw-40px)] max-w-[1550px]';
+        return styles.sizeFull;
       default:
-        return 'max-w-2xl';
+        return styles.sizeMd;
     }
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 z-70 flex items-center justify-center p-4">
-      <div
-        style={forceStyles || {}}
-        className={`bg-white rounded-xl shadow-xl w-full min-w-0 ${getSizeClasses()} relative max-h-[95vh] overflow-hidden`}
-      >
-        {onClose && (
-          <div className="flex items-center justify-between p-4 relative">
-            <h2 className="text-lg font-semibold text-gray-800">{title}</h2>
-            <button
-              onClick={onClose}
-              className="cursor-pointer text-gray-500 hover:text-gray-700 transition-colors"
-            >
+    <div className={styles.overlay}>
+      <div style={forceStyles || {}} className={`${styles.modal} ${getSizeClass()}`}>
+        <div className={styles.header}>
+          {title && <h2 className={styles.title}>{title}</h2>}
+          {onClose && (
+            <button onClick={onClose} className={styles.closeButton} aria-label="Закрыть">
               <X size={24} />
             </button>
-            {additionalHeader}
-          </div>
-        )}
-        <div className="p-12 overflow-y-auto max-h-[calc(95vh-80px)]">{children}</div>
+          )}
+          {additionalButtonsTop && additionalButtonsTop}
+        </div>
+        <div className={styles.content}>{children}</div>
       </div>
     </div>
   );

@@ -1,0 +1,90 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.4);
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  overflow: hidden;
+}
+
+.modal {
+  background-color: white;
+  border-radius: 0.75rem;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  width: 100%;
+  min-width: 0;
+  max-height: 95vh;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.sizeSm {
+  max-width: 28rem;
+}
+
+.sizeMd {
+  max-width: 800px;
+}
+
+.sizeLg {
+  max-width: 64rem;
+}
+
+.sizeXl {
+  max-width: 80rem;
+}
+
+.sizeFull {
+  width: calc(100vw - 40px);
+  max-width: 1550px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 25px 24px ;
+  position: relative;
+  flex-shrink: 0;
+  border-bottom: 1px solid #F1F1F4;
+}
+
+.title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0;
+}
+
+.closeButton {
+  cursor: pointer;
+  color: #6b7280;
+  background: none;
+  border: none;
+  padding: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: #374151;
+  }
+}
+
+.additionalHeader {
+  margin-left: auto;
+  margin-right: 0.5rem;
+}
+
+.content {
+  padding: 24px;
+  overflow-y: auto;
+  max-height: calc(95vh - 80px);
+  flex: 1;
+}

@@ -1,0 +1,39 @@
+.container {
+  border-top: 1px solid #F1F1F4;
+  padding: 24px;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 24px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.fieldsRow {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.field {
+  flex: 1;
+}
+
+@media (max-width: 768px) {
+  .fieldsRow {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .field {
+    width: 100%;
+  }
+}
+

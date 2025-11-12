@@ -1,0 +1,98 @@
+.container {
+  padding: 24px;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 24px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.photoSection {
+  display: flex;
+  align-items: flex-start;
+}
+
+.photoUpload {
+  width: 82px;
+  height: 82px;
+  border: 1px dashed #99A1B7;
+  border-radius: 8px;
+  background-color: #F9F9F9;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+
+  &:hover {
+    border-color: #762ADA;
+    background-color: #F8F3FF;
+  }
+}
+
+.fileInput {
+  display: none;
+}
+
+.photoPlaceholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.uploadIcon {
+  width: 24px;
+  height: 24px;
+}
+
+.photoText {
+  font-size: 12px;
+  font-weight: 400;
+  color: #4B5675;
+}
+
+.photoPreview {
+  width: 100%;
+  height: 100%;
+  position: relative;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.fieldsRow {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.field {
+  flex: 1;
+}
+
+@media (max-width: 768px) {
+  .fieldsRow {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .field {
+    width: 100%;
+  }
+}
+

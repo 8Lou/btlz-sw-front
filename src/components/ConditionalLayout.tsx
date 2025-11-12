@@ -2,7 +2,7 @@
 import React, { ReactNode, useState, useRef, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
-import Header from './Header';
+import Header from './Header/Header';
 import Sidebar from './Sidebar';
 import EducationModal from '@/components/Education/EducationModal';
 

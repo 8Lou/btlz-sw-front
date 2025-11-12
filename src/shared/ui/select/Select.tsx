@@ -1,9 +1,10 @@
-import { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import DownIcon from '../../../../public/images/icons/DownIcon';
 import styles from './Select.module.scss';
 
 interface SelectProps {
+  label?: string;
   className?: string;
   value: string;
   onChange: (value: string) => void;
@@ -20,6 +21,7 @@ interface SelectProps {
 }
 
 export function Select({
+  label,
   value,
   onChange,
   options,
@@ -36,8 +38,10 @@ export function Select({
 }: SelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0, width: 0 });
-  const ref = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [isMounted, setIsMounted] = useState(false);
+
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const handleSelect = (val: string) => {
     onChange(val);
@@ -46,14 +50,19 @@ export function Select({
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+
+      const isOutsideTrigger = triggerRef.current && !triggerRef.current.contains(target);
+      const isOutsideDropdown = dropdownRef.current && !dropdownRef.current.contains(target);
+
+      if (isOutsideTrigger && isOutsideDropdown) {
         setIsOpen(false);
       }
     };
 
     const updatePosition = () => {
-      if (buttonRef.current && isOpen) {
-        const rect = buttonRef.current.getBoundingClientRect();
+      if (triggerRef.current && isOpen) {
+        const rect = triggerRef.current.getBoundingClientRect();
         setPosition({
           top: rect.bottom + window.scrollY + 8,
           left: rect.left + window.scrollX,
@@ -62,10 +71,12 @@ export function Select({
       }
     };
 
-    updatePosition();
-    document.addEventListener('mousedown', handleClickOutside);
-    window.addEventListener('resize', updatePosition);
-    window.addEventListener('scroll', updatePosition, true);
+    if (isOpen) {
+      updatePosition();
+      document.addEventListener('mousedown', handleClickOutside);
+      window.addEventListener('resize', updatePosition);
+      window.addEventListener('scroll', updatePosition, true);
+    }
 
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
@@ -74,60 +85,32 @@ export function Select({
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   const getVariantClass = () => {
-    switch (variant) {
-      case 'default-active':
-        return styles.defaultActive;
-      case 'default':
-      default:
-        return styles.default;
-    }
+    return variant === 'default-active' ? styles.defaultActive : styles.default;
   };
 
   const getDropdownVariantClass = () => {
-    switch (variant) {
-      case 'default-active':
-        return styles.dropdownDefaultActive;
-      case 'default':
-      default:
-        return styles.dropdownDefault;
-    }
+    return variant === 'default-active' ? styles.dropdownDefaultActive : styles.dropdownDefault;
   };
 
   const getSizeClass = () => {
-    switch (size) {
-      case 'sm':
-        return styles.sm;
-      case 'lg':
-        return styles.lg;
-      case 'md':
-      default:
-        return styles.md;
-    }
+    return size === 'sm' ? styles.sm : size === 'lg' ? styles.lg : styles.md;
   };
 
   const getOptionSizeClass = () => {
-    switch (size) {
-      case 'sm':
-        return styles.optionSm;
-      case 'lg':
-        return styles.optionLg;
-      case 'md':
-      default:
-        return styles.optionMd;
-    }
+    return size === 'sm' ? styles.optionSm : size === 'lg' ? styles.optionLg : styles.optionMd;
   };
 
   const getDropdownTextSizeClass = () => {
-    switch (size) {
-      case 'sm':
-        return styles.dropdownTextSm;
-      case 'lg':
-        return styles.dropdownTextLg;
-      case 'md':
-      default:
-        return styles.dropdownTextMd;
-    }
+    return size === 'sm'
+      ? styles.dropdownTextSm
+      : size === 'lg'
+        ? styles.dropdownTextLg
+        : styles.dropdownTextMd;
   };
 
   const getWidthClass = () => {
@@ -154,30 +137,26 @@ export function Select({
     return styles.width200;
   };
 
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
+  // === Dropdown контент ===
   const dropdownContent = isOpen && isMounted && (
     <div
-      ref={ref}
+      ref={dropdownRef}
       className={`${styles.dropdown} ${getDropdownVariantClass()} ${getDropdownTextSizeClass()}`}
-      style={{ position: 'fixed', top: `${position.top}px`, left: `${position.left}px`, width: `${position.width}px`, zIndex: 9999 }}
+      style={{
+        position: 'fixed',
+        top: `${position.top}px`,
+        left: `${position.left}px`,
+        width: `${position.width}px`,
+        zIndex: 9999,
+      }}
+      onClick={(e) => e.stopPropagation()} // важно: клик внутри не должен закрывать
     >
       {isLoading ? (
-        <div className={`${styles.emptyState} ${getOptionSizeClass()}`}>
-          Загрузка...
-        </div>
+        <div className={`${styles.emptyState} ${getOptionSizeClass()}`}>Загрузка...</div>
       ) : hasError ? (
-        <div className={`${styles.emptyState} ${getOptionSizeClass()}`}>
-          Ошибка данных
-        </div>
+        <div className={`${styles.emptyState} ${getOptionSizeClass()}`}>Ошибка данных</div>
       ) : options.length === 0 ? (
-        <div className={`${styles.emptyState} ${getOptionSizeClass()}`}>
-          Нет данных
-        </div>
+        <div className={`${styles.emptyState} ${getOptionSizeClass()}`}>Нет данных</div>
       ) : (
         <ul
           className={`${styles.dropdownList} ${getDropdownVariantClass()} ${getDropdownTextSizeClass()}`}
@@ -185,6 +164,7 @@ export function Select({
           {options.map((id, index) => (
             <li key={`${id}-${index}`}>
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   if (!disabled) {
@@ -205,20 +185,23 @@ export function Select({
 
   return (
     <div className={`${styles.select} ${className || ''}`} style={style}>
+      {label && <label className={styles.label}>{label}</label>}
+
       <button
-        ref={buttonRef}
+        ref={triggerRef}
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => !disabled && setIsOpen((prev) => !prev)}
         disabled={disabled}
         className={`${styles.trigger} ${getVariantClass()} ${getSizeClass()} ${getWidthClass()}`}
       >
-        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>{renderOption(value) || placeholder}</span>
-        <DownIcon
-          className={`${styles.icon} ${isOpen ? styles.rotated : ''}`}
-        />
+        <span className={styles.valueText}>{value ? renderOption(value) : placeholder}</span>
+        <DownIcon className={`${styles.icon} ${isOpen ? styles.rotated : ''}`} />
       </button>
 
-      {isMounted && typeof document !== 'undefined' && dropdownContent && createPortal(dropdownContent, document.body)}
+      {isMounted &&
+        typeof document !== 'undefined' &&
+        dropdownContent &&
+        createPortal(dropdownContent, document.body)}
     </div>
   );
 }

@@ -86,7 +86,7 @@ export const HeaderTableControlPanel = ({
           </div>
           <div className="m-4 flex gap-4 justify-start">
             {!workspace ? (
-              <Spinner size="8" color="blue-500" />
+              <Spinner />
             ) : (
               <Select
                 value={String(selectedCabinetSid)}

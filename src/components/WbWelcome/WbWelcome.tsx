@@ -76,7 +76,7 @@ export default function WbWelcome() {
   if (isLoading) {
     return (
       <div className={styles.loadingContainer}>
-        <Spinner size="8" color="blue-500" />
+        <Spinner />
       </div>
     );
   }
@@ -168,7 +168,7 @@ export default function WbWelcome() {
               size="lg"
               disabled={loading}
             >
-              {loading ? <Spinner size="8" color="white" /> : 'Подключить'}
+              {loading ? <Spinner /> : 'Подключить'}
             </Button>
           </div>
         </div>

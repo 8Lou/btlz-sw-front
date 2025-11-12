@@ -1,7 +1,6 @@
 import React, { CSSProperties, Dispatch, SetStateAction, useRef, useState } from 'react';
 import Modal from '@/shared/ui/modal/Modal';
 import styles from './importModal.module.scss';
-import ButtonNew from '@/components/baseTable/components/ButtonNew';
 import FileDropDropdown, { ChildRef } from '@/components/baseTable/components/DropDown';
 import { useBaseTableContext } from '@/components/baseTable/BaseTableContext';
 
@@ -31,29 +30,6 @@ const ImportFIleModal = ({ isOpen, onClose }: PropTypes) => {
 
   const childRef = useRef<ChildRef>(null);
 
-  const handleClick = () => {
-    if (childRef.current) {
-      if (curType === 'excel') {
-        childRef.current.handleFileImport();
-      }
-      if (curType === 'google') {
-        childRef.current.handleImportFromGoogleSheet();
-      }
-    }
-  };
-
-  const modalheader = (
-    <div className={styles.modalImportHeader}>
-      <div className={styles.buttons}>
-        <ButtonNew style={{ marginRight: 8 }} onClick={closeModal} variant="outline">
-          Отмена
-        </ButtonNew>
-        <ButtonNew onClick={handleClick} variant="primary">
-          Сохранить
-        </ButtonNew>
-      </div>
-    </div>
-  );
 
   return (
     <Modal
@@ -62,7 +38,6 @@ const ImportFIleModal = ({ isOpen, onClose }: PropTypes) => {
       title={'Добавление товара'}
       isOpen={isOpen}
       onClose={closeModal}
-      additionalHeader={modalheader}
     >
       <div className={styles.importModal}>
         <div className={styles.content}>

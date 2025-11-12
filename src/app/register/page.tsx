@@ -106,7 +106,7 @@ export default function RegistrationPage() {
               disabled={loading || !name || !email || !password || !passwordConfirm}
               size="lg"
             >
-              {loading ? <Spinner size="8" color="white" /> : 'Зарегистрироваться'}
+              {loading ? <Spinner /> : 'Зарегистрироваться'}
             </Button>
           </form>
           <div className={styles.loginContainer}>

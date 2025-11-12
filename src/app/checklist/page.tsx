@@ -357,7 +357,7 @@ function ChecklistPageContent() {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Spinner size="8" color="blue-500" />
+        <Spinner />
       </div>
     );
   }
@@ -471,7 +471,7 @@ export default function ChecklistPage() {
     <Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center">
-          <Spinner size="8" color="blue-500" />
+          <Spinner />
         </div>
       }
     >

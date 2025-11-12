@@ -125,7 +125,7 @@ function ResetPasswordContent() {
               />
 
               <Button type="submit" className={styles.submitButton} disabled={loading}>
-                {loading ? <Spinner size="8" color="white" /> : 'Сохранить новый пароль'}
+                {loading ? <Spinner /> : 'Сохранить новый пароль'}
               </Button>
             </form>
           )}

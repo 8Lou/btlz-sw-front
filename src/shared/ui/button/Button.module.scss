@@ -97,6 +97,20 @@
   }
 
   // Sizes
+  &.xxs {
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 4px;
+    font-size: 12px;
+  }
+
+  &.xs {
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 4px;
+    font-size: 12px;
+  }
+
   &.sm {
     padding: 4px 8px;
     font-size: 14px;

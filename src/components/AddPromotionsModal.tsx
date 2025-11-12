@@ -587,7 +587,7 @@ export const AddPromotionsModal = ({ isOpen, onClose, onAdd }: AddPromotionsModa
             <Button onClick={handleSubmit} disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
-                  <Spinner size="4" color="blue" />
+                  <Spinner />
                   <span className="ml-2">Добавление...</span>
                 </>
               ) : (

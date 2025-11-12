@@ -107,7 +107,7 @@ export default function LoginPage() {
               disabled={loading}
               size="lg"
             >
-              {loading ? <Spinner size="8" color="white" /> : 'Войти'}
+              {loading ? <Spinner /> : 'Войти'}
             </Button>
             <div className={styles.registerContainer}>
               Впервые тут?

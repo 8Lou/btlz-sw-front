@@ -403,7 +403,7 @@ export default function PromotionsPage() {
     return (
       <LayoutTablePage>
         <div className="flex items-center justify-center h-64">
-          <Spinner size="8" color="blue-500" />
+          <Spinner />
         </div>
       </LayoutTablePage>
     );

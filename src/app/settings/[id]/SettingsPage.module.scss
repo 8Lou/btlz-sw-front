@@ -1,0 +1,75 @@
+.container {
+  min-height: calc(100vh - 53px - 32px);
+  position: relative;
+  margin: 16px 23px;
+  border: 1px solid #F1F1F4;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.title {
+  font-size: 20px;
+  margin-left: 16px;
+  margin-top: 23px;
+  font-weight: 600;
+}
+
+.tabsHeader {
+  display: flex;
+  border-bottom: 1px solid #F1F1F4;
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 18px 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #78829D;
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+}
+
+.tabActive {
+  color: #071437;
+  border-bottom: 2px solid #5911B7;
+}
+
+.tabBody {
+  flex: 1;
+  overflow: auto;
+}
+
+.tabPane {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.buttons {
+  &Wrapper {
+    position: absolute;
+    width: 100%;
+    background: white;
+    bottom: 24px;
+    border-top: 1px solid #F1F1F4;
+  }
+  &Cotainer {
+    margin: 24px 24px 0 24px;
+    display: flex;
+    gap: 8px;
+    max-width: 408px;
+  }
+}
+
+.loadingContainer {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 50px;
+  height: 50px;
+  z-index: 9999;
+}

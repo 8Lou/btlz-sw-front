@@ -378,7 +378,7 @@ export default function ExternalCostsPage() {
               className="w-60"
             />
             <Button onClick={handleAddSubmit} disabled={isAdding} className="h-10">
-              {isAdding ? <Spinner size="8" color="white" /> : 'Добавить'}
+              {isAdding ? <Spinner /> : 'Добавить'}
             </Button>
           </div>
         </div>

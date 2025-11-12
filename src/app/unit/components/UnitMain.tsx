@@ -670,7 +670,7 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Spinner size="8" color="blue-500" />
+        <Spinner />
       </div>
     );
   }
@@ -755,7 +755,7 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
               />
             ))}
             <Button onClick={handleAddSubmit} disabled={isAdding}>
-              {isAdding ? <Spinner size="8" color="white" /> : 'Добавить'}
+              {isAdding ? <Spinner /> : 'Добавить'}
             </Button>
           </div>
         </Modal>

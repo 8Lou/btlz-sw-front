@@ -39,7 +39,7 @@ export default function ConfirmDeleteModal({
             disabled={isLoading}
             onClick={onConfirm}
           >
-            {isLoading ? <Spinner size="8" color="white" /> : 'Удалить'}
+            {isLoading ? <Spinner /> : 'Удалить'}
           </Button>
         </div>
       </div>

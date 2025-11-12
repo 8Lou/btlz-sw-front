@@ -236,7 +236,7 @@ function FileDropDropdownInner<T>(
     <div className={styles.dropZoneWp}>
       {loading && (
         <div className={styles.loading}>
-          <Spinner size="32" color="#000" />
+          <Spinner />
         </div>
       )}
       {importType === 'excel' && (

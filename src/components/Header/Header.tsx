@@ -8,15 +8,16 @@ import { useEffect, useRef, useState } from 'react';
 import Button from '@/shared/ui/button/Button';
 import { logout } from '@/api/api';
 import { ResponseMessage } from '@/shared/types/types';
-import { useToast } from '../contexts/ToastContext/ToastContext';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { motion } from 'framer-motion';
-import SettingsIcon from '../../public/images/icons/SettingsIcon';
-import SupportIcon from '../../public/images/icons/SupportIcon';
-import TariffIcon from '../../public/images/icons/TariffIcon';
-import MyTokensIcon from '../../public/images/icons/MyTokensIcon';
-import MyProfileIcon from '../../public/images/icons/MyProfileIcon';
+import SupportIcon from '@/public/images/icons/SupportIcon';
+import TariffIcon from '@/public/images/icons/TariffIcon';
+import MyTokensIcon from '@/public/images/icons/MyTokensIcon';
+import MyProfileIcon from '@/public/images/icons/MyProfileIcon';
 import { ToastType } from '@/contexts/ToastContext/types';
-import GearSixIcon from "../../public/images/icons/GearSixIcon";
+import GearSixIcon from '@/public/images/icons/GearSixIcon';
+import styles from './Header.module.scss';
+import UsersIcon from '@/public/images/icons/UsersIcon';
 
 const getInitials = (name: string) => {
   return name
@@ -64,80 +65,80 @@ export default function Header() {
 
   const dropdownTabs = [
     { name: 'Мои токены', href: '', icon: MyTokensIcon, dateEnd: '20.09.2025' },
-    { name: 'Мой профиль', href: '', icon: MyProfileIcon },
-    { name: 'Мои настройки', href: routes.SPACE_SETTINGS(workspaceId), icon: SettingsIcon },
+    { name: 'Мой профиль', href: routes.SPACE_SETTINGS(workspaceId), icon: MyProfileIcon },
+    { name: 'Пользователи и роли', href: '', icon: UsersIcon },
   ];
 
   return (
     <>
       <motion.header
-        className="absolute z-70 top-0 right-0"
+        className={styles.header}
         initial={false}
         transition={{ type: 'spring', stiffness: 200, damping: 30 }}
       >
-        <div className="relative mx-auto pr-[19px] py-[21px] flex gap-5 justify-end items-center">
-          <SupportIcon className="cursor-pointer" />
+        <div className={styles.container}>
+          <SupportIcon className={styles.supportIcon} />
           <Link href={routes.SPACE_SETTINGS(workspaceId)}>
             <GearSixIcon />
           </Link>
-          <div className="flex items-center justify-between transition">
+          <div className={styles.authContainer}>
             {isAuth && (
               <>
-                <div className="flex items-center gap-5" ref={dropdownRef}>
+                <div className={styles.dropdownContainer} ref={dropdownRef}>
                   <button
                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                    className="flex items-center gap-2 transition"
+                    className={styles.avatarButton}
                   >
-                    <div className="relative cursor-pointer w-7.5 h-7.5 rounded-full bg-[#F8F3FF] text-[#5911B7] flex items-center justify-center text-base border border-[#5911B7]">
+                    <div className={styles.avatar}>
                       {getInitials(user?.name || 'User')}
                     </div>
                   </button>
                   {isDropdownOpen && (
-                    <div className="absolute w-[320px] right-4 top-14  bg-white rounded-xl border border-[#DBDFE9] z-50">
-                      <div className="flex gap-4 p-5 border-b border-[#F1F1F4]">
-                        <div className="relative cursor-pointer w-14 h-14 rounded-full bg-[#F8F3FF] text-[#5911B7] flex items-center justify-center text-2xl border-2 border-[#5911B7]">
+                    <div className={styles.dropdown}>
+                      <div className={styles.userInfo}>
+                        <div className={styles.userAvatar}>
                           {getInitials(user?.name || 'User')}
                         </div>
-                        <div>
-                          <div className="text-[#056EE9] bg-[#EFF6FF] border border-[#1B84FF33] rounded-sm text-[10px] w-fit px-[3px]">
+                        <div className={styles.userDetails}>
+                          <div className={styles.adminBadge}>
                             Администратор
                           </div>
-                          <p className="mt-1 text-base/5 font-normal text-[#071437]">
+                          <p className={styles.userName}>
                             {user?.name}
                           </p>
-                          <p className="text-xs/4 text-[#4B5675]">{user?.email}</p>
+                          <p className={styles.userEmail}>{user?.email}</p>
                         </div>
                       </div>
 
-                      <div className="flex items-center pl-[22px] py-[22px] gap-3 border-b border-[#F1F1F4]">
+                      <div className={styles.tariffSection}>
                         <TariffIcon />
-                        <div>
-                          <div className="flex items-center gap-1 text-base/5">
+                        <div className={styles.tariffInfo}>
+                          <div className={styles.tariffName}>
                             <div>Тариф</div>
-                            <div>“{'Профессиональный'}”</div>
+                            <div>Профессиональный</div>
                           </div>
-                          <div className="flex items-center gap-1 text-sm/4 text-[#99A1B7]">
+                          <div className={styles.tariffDate}>
                             до 20.09.2025
-                            <span className="text-[#F8285A]">(5 дней)</span>
+                            <span className={styles.tariffDateWarning}>(5 дней)</span>
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex flex-col p-2.5">
+                      <div className={styles.dropdownTabs}>
                         {dropdownTabs.map((tab) => (
                           <Link
                             key={tab.name}
                             href={tab.href}
-                            className="flex items-center gap-3 p-3"
+                            className={styles.dropdownTab}
                             onClick={() => setIsDropdownOpen(false)}
                           >
                             {tab.icon && <tab.icon />}
-                            <div>
-                              <div className="flex items-center gap-1 text-base/5">
+                            <div className={styles.dropdownTabContent}>
+                              <div className={styles.dropdownTabName}>
                                 <div>{tab.name}</div>
                               </div>
                               {tab.dateEnd && (
-                                <div className="flex items-center gap-1 text-sm/4 text-[#99A1B7]">
+                                <div className={styles.dropdownTabDate}>
                                   до {tab.dateEnd}
                                 </div>
                               )}
@@ -146,11 +147,10 @@ export default function Header() {
                         ))}
                       </div>
 
-                      <div className="border-t border-[#F1F1F4]">
+                      <div className={styles.logoutSection}>
                         <Button
                           onClick={handleLogout}
                           variant="outline"
-                          className="mt-2.5 mb-5 mx-5 w-[280px]"
                           size="md"
                         >
                           Выйти

@@ -1,0 +1,109 @@
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px 0 16px;
+  gap: 16px;
+}
+
+.addTokenBtn {
+  min-width: 135px;
+}
+
+.sectionTitle {
+  font-size: 18px;
+  font-weight: 600;
+  color: #071437;
+}
+
+.table {
+  width: 100%;
+}
+
+.tokenCell {
+  display: inline-block;
+  max-width: 560px;
+  font-size: 14px;
+  color: #252F4A;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.loadingCellContent {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+.deleteButton {
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.enabled {
+  color: #dc2626;
+}
+
+.enabled:hover {
+  color: #b91c1c;
+}
+
+.disabled {
+  color: #99a1b7;
+}
+
+.modalContent {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+.radioGroup {
+  display: flex;
+  justify-content: start;
+  gap: 1rem;
+}
+
+.modalField {
+  position: relative;
+  width: 100%;
+}
+
+.modalLabel {
+  display: block;
+  font-size: 14px;
+  color: #4b5563;
+  margin-bottom: 4px;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+
+  &Close {
+    width: 77px;
+  }
+
+  &Add {
+    width: 99px;
+  }
+}
+
+.modalText {
+  color: #4b5563;
+}
+
+.deleteButtonRed {
+  background-color: #ef4444;
+
+  &:hover {
+    background-color: #dc2626;
+  }
+}

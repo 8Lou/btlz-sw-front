@@ -1,0 +1,54 @@
+.containerTariffInfo {
+  padding: 24px;
+  border-bottom: 1px solid #F1F1F4;
+}
+
+.title {
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 120%;
+  color: #090E1C;
+}
+
+.column {
+  line-height: 120%;
+  font-weight: 400;
+  &Container {
+    display: flex;
+    gap: 24px;
+    margin-top: 24px;
+  }
+  &Head {
+    font-size: 12px;
+    color: #4B5675;
+  }
+  &Data {
+    margin-top: 8px;
+    font-size: 16px;
+    display: flex;
+    gap: 6px;
+    color: #252F4A;
+    align-items: end;
+    span {
+      font-size: 12px;
+      color: #F8285A;
+    }
+  }
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 24px;
+  &Primary {
+    width: 194px;
+  }
+  &Outline {
+    width: 122px;
+  }
+}
+
+.containerAllTariffs {
+  padding: 24px;
+}
+

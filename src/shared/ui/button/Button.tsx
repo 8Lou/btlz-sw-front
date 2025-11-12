@@ -5,7 +5,7 @@ import styles from './Button.module.scss';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'primary-disabled' | 'outline' | 'ghost' | 'ghost-danger' | 'link';
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg';
   children: React.ReactNode;
   onClick?: () => void;
   disabled?: boolean;
@@ -41,6 +41,10 @@ const Button = ({
 
   const getSizeClass = () => {
     switch (size) {
+      case 'xxs':
+        return styles.xxs;
+      case 'xs':
+        return styles.xs;
       case 'sm':
         return styles.sm;
       case 'md':

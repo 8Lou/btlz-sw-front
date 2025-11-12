@@ -665,7 +665,7 @@ export function ReusableTable({
     <div className="m-6 w-[1000px] h-[1000px] border border-gray-300 rounded-lg overflow-auto">
       {isTableLoading ? (
         <div className="flex justify-center items-center min-h-[200px]">
-          <Spinner size="8" color="blue-500" />
+          <Spinner />
         </div>
       ) : hasNetworkError ? (
         <div className="flex flex-col justify-center items-center min-h-[200px] gap-4">
@@ -677,7 +677,7 @@ export function ReusableTable({
       ) : hasRateLimitError ? (
         <div className="flex flex-col justify-center items-center min-h-[200px] gap-4">
           <p className="text-gray-600">Слишком много запросов. Повторите через 15 минут...</p>
-          <Spinner size="8" color="blue-500" />
+          <Spinner />
         </div>
       ) : currentData.length > 0 ? (
         <div className="bg-white p-4 rounded-lg shadow-lg border border-gray-100 mb-20 transition-opacity duration-200">

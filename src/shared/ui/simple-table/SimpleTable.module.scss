@@ -1,0 +1,86 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+.thead {
+  background: #F1F1F4;
+}
+
+.th {
+  padding: 11px 16px;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: #4B5675;
+  border-bottom: 1px solid #DBDFE9;
+  border-right: 1px solid #DBDFE9;
+  text-wrap: nowrap;
+
+  &:last-child {
+    border-right: none;
+  }
+}
+
+.headerContent {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.sortButton {}
+
+.sortButton:hover {
+  cursor: pointer;
+}
+
+.sortIcon {
+  width: 16px;
+  height: 16px;
+}
+
+.sortIconDesc {
+  width: 16px;
+  height: 16px;
+  rotate: 180deg;
+}
+
+.tbody {}
+
+.row {
+  border-bottom: 1px solid #f1f1f4;
+}
+
+.td {
+  padding: 14px 16px;
+  font-size: 14px;
+  color: #071437;
+  vertical-align: middle;
+  border-right: 1px solid #f1f1f4;
+
+  &:last-child {
+    border-right: none;
+  }
+}
+
+.alignLeft {
+  text-align: left;
+}
+
+.alignCenter {
+  text-align: center;
+}
+
+.alignRight {
+  text-align: right;
+}
+
+.emptyState {
+  padding: 24px;
+  text-align: center;
+  color: #78829d;
+  font-size: 14px;
+}
+

@@ -212,7 +212,7 @@ export function ImportDataModal<T = Record<string, string | number | null>>({
               <span className="text-sm text-gray-600 truncate max-w-xs">{selectedFileName}</span>
             )}
             <Button onClick={handleFileImport} disabled={currentIsImporting || !parsedData}>
-              {currentIsImporting ? <Spinner size="8" color="white" /> : 'Импортировать'}
+              {currentIsImporting ? <Spinner /> : 'Импортировать'}
             </Button>
           </div>
         )}
@@ -230,7 +230,7 @@ export function ImportDataModal<T = Record<string, string | number | null>>({
               onClick={handleImportFromGoogleSheet}
               disabled={currentIsImporting || !sheetUrl.trim()}
             >
-              {currentIsImporting ? <Spinner size="8" color="white" /> : 'Импортировать'}
+              {currentIsImporting ? <Spinner /> : 'Импортировать'}
             </Button>
           </div>
         )}

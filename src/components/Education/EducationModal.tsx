@@ -90,7 +90,7 @@ const EducationModal = () => {
     </Modal>,
     <Modal key={'2'} isOpen={showPlayerModal} onClose={() => setShowPlayerModal(false)}>
       <div className={styles.iframeWp}>
-        {loading ? <Spinner size="36" color="black" /> : null}`
+        {loading ? <Spinner /> : null}`
         <iframe
           src={educationVideos[curEducationPageName as keyof typeof educationVideos]}
           frameBorder="0"

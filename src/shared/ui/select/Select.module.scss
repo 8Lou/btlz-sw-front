@@ -2,6 +2,7 @@
   position: relative;
   display: inline-block;
   text-align: left;
+  width: 100%;
 }
 
 //Variants
@@ -219,4 +220,17 @@
   text-align: center;
   color: #78829D;
   font-size: 12px;
+}
+
+.label {
+  display: block;
+  font-size: 14px;
+  color: #6B7280;
+  margin-bottom: 4px;
+}
+
+.valueText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

@@ -1,15 +1,15 @@
-import SpinnerIcon from '../../../../public/images/icons/SpinnerIcon';
+import SpinnerGap from '@/public/images/icons/SpinnerGap';
+import styles from './Spinner.module.scss'
 
 interface SpinnerProps {
-  size: string;
+  size?: string;
   color?: string;
 }
 
 export default function Spinner({ size, color }: SpinnerProps) {
   return (
-    <div className="flex justify-center items-center">
-      {/*<div className={`w-${size} h-${size} border-4 border-${color} border-t-transparent rounded-full animate-spin`} />*/}
-      <SpinnerIcon width={size} height={size} color={color} className="animate-spin" />
+    <div className={styles.container}>
+      <SpinnerGap width={size} height={size} color={color} className={styles.spin} />
     </div>
   );
 }

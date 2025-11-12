@@ -1,0 +1,202 @@
+.header {
+  position: absolute;
+  z-index: 70;
+  top: 0;
+  right: 0;
+}
+
+.container {
+  position: relative;
+  margin: 0 auto;
+  padding-right: 19px;
+  padding-top: 21px;
+  padding-bottom: 21px;
+  display: flex;
+  gap: 20px;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.supportIcon {
+  cursor: pointer;
+}
+
+.authContainer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.3s ease;
+}
+
+.dropdownContainer {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.avatarButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.avatar {
+  position: relative;
+  cursor: pointer;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #F8F3FF;
+  color: #5911B7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  border: 1px solid #5911B7;
+}
+
+.dropdown {
+  position: absolute;
+  width: 320px;
+  right: 16px;
+  top: 56px;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #DBDFE9;
+  z-index: 50;
+}
+
+.userInfo {
+  display: flex;
+  gap: 16px;
+  padding: 20px;
+  border-bottom: 1px solid #F1F1F4;
+}
+
+.userAvatar {
+  position: relative;
+  cursor: pointer;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #F8F3FF;
+  color: #5911B7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  border: 2px solid #5911B7;
+}
+
+.userDetails {
+  display: flex;
+  flex-direction: column;
+}
+
+.adminBadge {
+  color: #056EE9;
+  background: #EFF6FF;
+  border: 1px solid rgba(27, 132, 255, 0.2);
+  border-radius: 4px;
+  font-size: 10px;
+  width: fit-content;
+  padding: 0 3px;
+}
+
+.userName {
+  margin-top: 4px;
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 400;
+  color: #071437;
+}
+
+.userEmail {
+  font-size: 12px;
+  line-height: 1.33;
+  color: #4B5675;
+}
+
+.tariffSection {
+  display: flex;
+  align-items: center;
+  padding-left: 22px;
+  padding-top: 22px;
+  padding-bottom: 22px;
+  gap: 12px;
+  border-bottom: 1px solid #F1F1F4;
+}
+
+.tariffInfo {
+  display: flex;
+  flex-direction: column;
+}
+
+.tariffName {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.tariffDate {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.14;
+  color: #99A1B7;
+}
+
+.tariffDateWarning {
+  color: #F8285A;
+}
+
+.dropdownTabs {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+}
+
+.dropdownTab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.dropdownTabContent {
+  display: flex;
+  flex-direction: column;
+}
+
+.dropdownTabName {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.dropdownTabDate {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.14;
+  color: #99A1B7;
+}
+
+.logoutSection {
+  border-top: 1px solid #F1F1F4;
+  padding: 10px 20px 20px 20px;
+}
+

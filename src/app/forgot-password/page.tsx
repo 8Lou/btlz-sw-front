@@ -105,7 +105,7 @@ export default function ForgotPassword() {
                 disabled={loading || !email.trim()}
                 size="lg"
               >
-                {loading ? <Spinner size="8" color="white" /> : 'Подтвердить'}
+                {loading ? <Spinner /> : 'Подтвердить'}
               </Button>
 
               <div className={styles.backLink}>
