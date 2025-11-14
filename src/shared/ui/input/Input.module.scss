@@ -41,6 +41,20 @@
   }
 }
 
+.withPrefixIcon {
+  padding-left: 40px;
+}
+
+.prefixIcon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
 .toggleButton {
   position: absolute;
   right: 12px;

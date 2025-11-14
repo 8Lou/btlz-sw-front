@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Button from '@/shared/ui/button/Button';
-import Modal from '@/shared/ui/modal/Modal';
 import { addWbCabinetToken, deleteWbCabinetToken, getWorkspaceByID } from '@/api/api';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import Spinner from '@/shared/ui/spinner/Spinner';
@@ -12,8 +11,8 @@ import { Select } from '@/shared/ui/select/Select';
 import PlusIcon from '@/public/images/icons/PlusIcon';
 import { SimpleTable, type SimpleTableColumn } from '@/shared/ui/simple-table';
 import TrashIcon03 from '@/public/images/icons/TrashIcon03';
-import Radio from '@/shared/ui/radio/Radio';
-import Textarea from '@/shared/ui/textarea/Textarea';
+import AddTokenModal from './AddTokenModal';
+import DeleteTokenModal from './DeleteTokenModal';
 
 interface Workspace {
   id: number;
@@ -37,7 +36,7 @@ enum TokenStatus {
   UNKNOWN = 'UNKNOWN',
 }
 
-interface WbToken extends Record<string, unknown> {
+export interface WbToken extends Record<string, unknown> {
   sid: string;
   name: string;
   tradeMark: string;
@@ -74,13 +73,13 @@ export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProp
         const workspace = await getWorkspaceByID<WorkspaceResponse>(workspaceId);
         setWbTokens(workspace.data.wbCabinet || []);
       } catch (e: unknown) {
-      setError(true);
-      if (e instanceof Error) {
-        showToast(e.message, ToastType.Error);
-      } else {
-        showToast('Произошла неизвестная ошибка', ToastType.Error);
-      }
-    } finally {
+        setError(true);
+        if (e instanceof Error) {
+          showToast(e.message, ToastType.Error);
+        } else {
+          showToast('Произошла неизвестная ошибка', ToastType.Error);
+        }
+      } finally {
         setIsTokensLoading(false);
       }
     };
@@ -88,7 +87,7 @@ export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProp
     fetchWorkspaceData();
   }, [workspaceId, tokensChanged]);
 
-  const handleAddToken = async () => {
+  const handleAddToken = useCallback(async () => {
     if (!tokenValue) return showToast('Введите пожалуйста токен', ToastType.Error);
     if (!workspaceId) return showToast('Ошибка id пространства', ToastType.Error);
     try {
@@ -103,9 +102,9 @@ export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProp
     } finally {
       setLoading(false);
     }
-  };
+  }, [tokenValue, workspaceId, showToast]);
 
-  const handleDeleteToken = async (sid: string) => {
+  const handleDeleteToken = useCallback(async (sid: string) => {
     try {
       setLoading(true);
       await deleteWbCabinetToken(sid);
@@ -117,11 +116,31 @@ export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProp
     } finally {
       setLoading(false);
     }
-  };
+  }, [showToast]);
 
   const closeTokenModal = () => {
     setIsAddTokenModalOpen(false);
     setTokenValue('');
+  };
+
+  const handleOpenDeleteModal = useCallback((sid: string) => {
+    setTokenToDelete(sid);
+    setIsDeleteTokenModalOpen(true);
+  }, []);
+
+  const handleCloseDeleteModal = useCallback(() => {
+    setIsDeleteTokenModalOpen(false);
+    setTokenToDelete(null);
+  }, []);
+
+  const handleConfirmDelete = useCallback(async () => {
+    if (!tokenToDelete) return;
+    await handleDeleteToken(tokenToDelete);
+    handleCloseDeleteModal();
+  }, [tokenToDelete, handleDeleteToken, handleCloseDeleteModal]);
+
+  const handleTokenValueChange = (value: string) => {
+    setTokenValue(value);
   };
 
   const handleSort = useCallback(
@@ -176,7 +195,9 @@ export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProp
           }
           return null;
         },
-        render: (token) => formatDate(token.createdAt as string | undefined),
+        render: (token) => (
+          <div className={styles.field}>{formatDate(token.createdAt as string | undefined)}</div>
+        ),
       },
       {
         key: 'marketplace',
@@ -185,7 +206,7 @@ export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProp
         align: 'left',
         width: '200px',
         sortAccessor: (token) => getMarketplace(token),
-        render: (token) => getMarketplace(token),
+        render: (token) => <div className={styles.field}>{getMarketplace(token)}</div>,
       },
       {
         key: 'tokenValue',
@@ -212,10 +233,7 @@ export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProp
           <Button
             variant="link"
             size="sm"
-            onClick={() => {
-              setTokenToDelete(token.sid);
-              setIsDeleteTokenModalOpen(true);
-            }}
+            onClick={() => handleOpenDeleteModal(token.sid)}
             disabled={token.status === TokenStatus.UNKNOWN}
           >
             <TrashIcon03 />
@@ -223,7 +241,7 @@ export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProp
         ),
       },
     ],
-    [formatDate, getMarketplace, getTokenValue],
+    [formatDate, getMarketplace, getTokenValue, handleOpenDeleteModal],
   );
 
   const sortedTokens = useMemo(() => {
@@ -308,104 +326,18 @@ export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProp
           )}
         </div>
       </div>
-      <Modal
+      <AddTokenModal
         isOpen={isAddTokenModalOpen}
-        additionalButtonsTop={
-          <div className={styles.modalActions}>
-            <div className={styles.modalActionsClose}>
-              <Button variant="outline" onClick={closeTokenModal}>
-                Отмена
-              </Button>
-            </div>
-            <div className={styles.modalActionsAdd}>
-              <Button variant="primary" onClick={handleAddToken}>
-                {loading ? <Spinner /> : 'Добавить'}
-              </Button>
-            </div>
-          </div>
-        }
-        title="Новый токен"
-      >
-        <div className={styles.modalContent}>
-          <div className={styles.radioGroup}>
-            <Radio
-              id="option1"
-              name="choice"
-              value="option1"
-              label="Wildberries"
-              checked={selected === 'option1'}
-              onChange={(e) => setSelected(e.target.value)}
-            />
-            <Radio
-              id="option2"
-              name="choice"
-              value="option2"
-              label="OZON"
-              checked={selected === 'option2'}
-              onChange={(e) => setSelected(e.target.value)}
-              disabled={true}
-            />
-          </div>
-          <div className={styles.modalField}>
-            <Textarea
-              error={error}
-              placeholder="Введите токен"
-              value={tokenValue}
-              onChange={(e) => setTokenValue(e.target.value.replace(/\s/g, ''))}
-              rows={4}
-              required
-              onKeyDown={(e) => {
-                if (e.key === ' ') {
-                  e.preventDefault();
-                }
-              }}
-              onPaste={(e) => {
-                e.preventDefault();
-                const text = e.clipboardData.getData('text').replace(/\s/g, '');
-                setTokenValue(tokenValue + text);
-              }}
-            />
-          </div>
-        </div>
-      </Modal>
-      <Modal
-        isOpen={isDeleteTokenModalOpen}
-        onClose={() => {
-          setIsDeleteTokenModalOpen(false);
-          setTokenToDelete(null);
-        }}
-        title="Деактивировать токен"
-      >
-        <div className={styles.modalContent}>
-          <p className={styles.modalText}>
-            Вы уверены, что хотите деактивировать этот токен? Это действие нельзя отменить.
-          </p>
-          <div className={styles.modalActions}>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setIsDeleteTokenModalOpen(false);
-                setTokenToDelete(null);
-              }}
-            >
-              Отмена
-            </Button>
-            <Button
-              variant="primary"
-              onClick={async () => {
-                if (tokenToDelete) {
-                  await handleDeleteToken(tokenToDelete);
-                  setIsDeleteTokenModalOpen(false);
-                  setTokenToDelete(null);
-                }
-              }}
-              className={styles.deleteButtonRed}
-            >
-              Деактивировать
-            </Button>
-          </div>
-        </div>
-      </Modal>
+        selectedMarketplace={selected}
+        onSelectMarketplace={setSelected}
+        tokenValue={tokenValue}
+        onTokenChange={handleTokenValueChange}
+        error={error}
+        loading={loading}
+        onSubmit={handleAddToken}
+        onClose={closeTokenModal}
+      />
+      <DeleteTokenModal isOpen={isDeleteTokenModalOpen} onClose={handleCloseDeleteModal} onConfirm={handleConfirmDelete} />
     </>
   );
 }

@@ -1,0 +1,33 @@
+.popup {
+  width: 800px;
+  height: 600px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  justify-content: center;
+
+  &Title {
+    margin-top: 48px;
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 130%;
+  }
+
+  &SubTitle {
+    max-width: 550px;
+    margin-top: 16px;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 120%;
+  }
+
+  &Buttons {
+    width: 418px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+}
+

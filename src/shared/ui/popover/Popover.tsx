@@ -60,12 +60,11 @@ export default function Popover({
           break;
       }
 
-      // Проверяем, не выходит ли поповер за границы экрана
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
 
       if (left + (popoverRect?.width || 0) > viewportWidth) {
-        left = viewportWidth - (popoverRect?.width || 0) - 16; // 16px отступ от края
+        left = viewportWidth - (popoverRect?.width || 0) - 16;
       }
 
       if (top + (popoverRect?.height || 0) > viewportHeight) {
@@ -106,6 +105,26 @@ export default function Popover({
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleEscape);
+    };
+  }, [isOpen, onClose]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return undefined;
+    }
+
+    const handleScroll = (event: Event) => {
+      const target = event.target as Node | null;
+      if (popoverRef.current && target && popoverRef.current.contains(target)) {
+        return;
+      }
+      onClose();
+    };
+
+    window.addEventListener('scroll', handleScroll, true);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll, true);
     };
   }, [isOpen, onClose]);
 

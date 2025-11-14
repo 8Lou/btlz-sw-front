@@ -1,6 +1,5 @@
 .importModal {
   position: relative;
-  margin: -25px;
   overflow: hidden;
 
   .content {
@@ -73,4 +72,16 @@
     display: flex;
     align-items: center;
   }
+}
+
+.contentClassName {
+  padding: 24px;
+}
+
+.modalStyles {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 500px;
+  height: 100%;
 }

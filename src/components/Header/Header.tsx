@@ -18,15 +18,7 @@ import { ToastType } from '@/contexts/ToastContext/types';
 import GearSixIcon from '@/public/images/icons/GearSixIcon';
 import styles from './Header.module.scss';
 import UsersIcon from '@/public/images/icons/UsersIcon';
-
-const getInitials = (name: string) => {
-  return name
-    .split(' ')
-    .map((word) => word[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
-};
+import Avatar from '@/shared/ui/avatar/Avatar';
 
 export default function Header() {
   const router = useRouter();
@@ -89,16 +81,12 @@ export default function Header() {
                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                     className={styles.avatarButton}
                   >
-                    <div className={styles.avatar}>
-                      {getInitials(user?.name || 'User')}
-                    </div>
+                    <Avatar name={user?.name || 'User'} size={30} variant="header" />
                   </button>
                   {isDropdownOpen && (
                     <div className={styles.dropdown}>
                       <div className={styles.userInfo}>
-                        <div className={styles.userAvatar}>
-                          {getInitials(user?.name || 'User')}
-                        </div>
+                        <Avatar name={user?.name || 'User'} size={56} variant="headerLarge" />
                         <div className={styles.userDetails}>
                           <div className={styles.adminBadge}>
                             Администратор

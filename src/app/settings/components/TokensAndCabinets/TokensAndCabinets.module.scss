@@ -24,6 +24,7 @@
   display: inline-block;
   max-width: 560px;
   font-size: 14px;
+  padding: 0 16px;
   color: #252F4A;
   white-space: nowrap;
   overflow: hidden;
@@ -106,4 +107,12 @@
   &:hover {
     background-color: #dc2626;
   }
+}
+
+.contentClassName {
+  padding: 24px;
+}
+
+.field {
+  padding: 0 16px;
 }

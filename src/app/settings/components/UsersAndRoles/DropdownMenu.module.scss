@@ -1,0 +1,64 @@
+.dropdownMenu {
+  width: 329px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.searchWrapper {
+  position: relative;
+  padding: 8px;
+  border-bottom: 1px solid #F1F1F4;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 15px;
+  top: 27px;
+  transform: translateY(-50%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.optionsList {
+  max-height: 250px;
+  overflow-y: auto;
+  margin: 8px;
+}
+
+.optionItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.optionItemAll {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+  border-top: 1px solid #F1F1F4;
+}
+
+.optionText {
+  font-size: 14px;
+  color: #1A1A1A;
+}
+
+.dropdownFooter {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px 20px;
+  border-top: 1px solid #F1F1F4;
+}
+
+

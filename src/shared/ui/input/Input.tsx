@@ -9,11 +9,13 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   togglePassword?: boolean;
   error?: boolean;
+  prefixIcon?: React.ReactNode;
 }
 
-const Input = ({ label, error, togglePassword = false, type, ...props }: InputProps) => {
+const Input = ({ label, error, togglePassword = false, type, prefixIcon, ...props }: InputProps) => {
   const [showPassword, setShowPassword] = useState(false);
   const isPassword = togglePassword && type === 'password';
+  const hasPrefixIcon = Boolean(prefixIcon);
 
   return (
     <div className={styles.inputContainer}>
@@ -21,8 +23,9 @@ const Input = ({ label, error, togglePassword = false, type, ...props }: InputPr
       <input
         {...props}
         type={isPassword ? (showPassword ? 'text' : 'password') : type}
-        className={`${styles.input} ${error ? styles.error : ''}`}
+        className={`${styles.input} ${error ? styles.error : ''} ${hasPrefixIcon ? styles.withPrefixIcon : ''}`}
       />
+      {hasPrefixIcon && <div className={styles.prefixIcon}>{prefixIcon}</div>}
       {isPassword && (
         <button
           type="button"

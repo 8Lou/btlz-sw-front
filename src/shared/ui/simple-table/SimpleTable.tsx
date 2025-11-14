@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import styles from './SimpleTable.module.scss';
 import FilterIcon from '@/public/images/icons/FilterIcon';
 
-type Align = 'left' | 'center' | 'right';
+export type Align = 'left' | 'center' | 'right';
 
 type StyleProp<T> = React.CSSProperties | ((row: T) => React.CSSProperties | undefined);
 type ClassNameProp<T> = string | undefined | ((row: T) => string | undefined);
@@ -78,6 +78,12 @@ export function SimpleTable<T extends Record<string, unknown>>({
             const columnKey = String(column.key);
             const isSorted = sortKey === columnKey;
 
+            const headerWidthStyle = column.width === '100%' 
+              ? { width: 'auto', minWidth: 0 } 
+              : column.width 
+                ? { width: column.width, minWidth: column.width } 
+                : {};
+
             return (
               <th
                 key={columnKey}
@@ -89,7 +95,7 @@ export function SimpleTable<T extends Record<string, unknown>>({
                   column.align === 'right' && styles.alignRight,
                   column.align === 'left' && styles.alignLeft,
                 )}
-                style={{ width: column.width, ...column.headerStyle }}
+                style={{ ...headerWidthStyle, ...column.headerStyle }}
               >
                 <div className={styles.headerContent}>
                   <span>{column.title}</span>
@@ -133,6 +139,12 @@ export function SimpleTable<T extends Record<string, unknown>>({
                     ? column.cellClassName(row)
                     : column.cellClassName;
 
+                const cellWidthStyle = column.width === '100%' 
+                  ? { width: 'auto', minWidth: 0 } 
+                  : column.width 
+                    ? { width: column.width, minWidth: column.width } 
+                    : {};
+
                 return (
                   <td
                     key={`${columnKey}-${rowIndex}`}
@@ -143,7 +155,7 @@ export function SimpleTable<T extends Record<string, unknown>>({
                       column.align === 'left' && styles.alignLeft,
                       cellClassName,
                     )}
-                    style={cellStyle}
+                    style={{ ...cellWidthStyle, ...cellStyle }}
                   >
                     {value}
                   </td>

@@ -40,14 +40,12 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
       onVisibleChange?.(value);
     };
 
-    // Методы для использования с ref
     useImperativeHandle(ref, () => ({
       show: () => setVisible(true),
       hide: () => setVisible(false),
       toggle: () => setVisible(!visible),
     }));
 
-    // Обработчики событий
     const handleMouseEnter = () => {
       if (trigger === 'hover') setVisible(true);
     };
@@ -68,7 +66,6 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
       if (trigger === 'focus') setVisible(false);
     };
 
-    // Закрытие по клику вне компонента
     useEffect(() => {
       const handleClickOutside = (event: MouseEvent) => {
         if (
@@ -92,7 +89,6 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
       };
     }, [visible, trigger]);
 
-    // Функция для проверки видимости и корректировки позиции
     const calculatePopoverPosition = () => {
       if (!triggerRef.current || !popoverRef.current) return;
 
@@ -104,7 +100,6 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
 
       let newPlacement = placement;
 
-      // Проверяем, выходит ли popover за границы viewport и корректируем позицию
       switch (placement) {
         case 'top':
           if (triggerRect.top - popoverRect.height - offset < 0) {

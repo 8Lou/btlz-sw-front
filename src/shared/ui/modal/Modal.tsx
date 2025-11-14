@@ -13,6 +13,7 @@ interface ModalProps {
   forceStyles?: CSSProperties;
   additionalHeader?: React.ReactNode;
   additionalButtonsTop?: React.ReactNode;
+  contentClassName?: string;
 }
 
 const Modal = ({
@@ -22,6 +23,7 @@ const Modal = ({
   children,
   size = 'md',
   forceStyles,
+  contentClassName,
   additionalButtonsTop,
 }: ModalProps) => {
   useEffect(() => {
@@ -73,16 +75,18 @@ const Modal = ({
   return (
     <div className={styles.overlay}>
       <div style={forceStyles || {}} className={`${styles.modal} ${getSizeClass()}`}>
-        <div className={styles.header}>
-          {title && <h2 className={styles.title}>{title}</h2>}
-          {onClose && (
-            <button onClick={onClose} className={styles.closeButton} aria-label="Закрыть">
-              <X size={24} />
-            </button>
-          )}
-          {additionalButtonsTop && additionalButtonsTop}
-        </div>
-        <div className={styles.content}>{children}</div>
+        {title && (
+          <div className={styles.header}>
+            {title && <h2 className={styles.title}>{title}</h2>}
+            {onClose && (
+              <button onClick={onClose} className={styles.closeButton} aria-label="Закрыть">
+                <X size={24} />
+              </button>
+            )}
+            {additionalButtonsTop && additionalButtonsTop}
+          </div>
+        )}
+        <div className={contentClassName}>{children}</div>
       </div>
     </div>
   );

@@ -14,6 +14,7 @@ import TaxData from '@/app/settings/components/TaxData/TaxData';
 import TokensAndCabinets from '@/app/settings/components/TokensAndCabinets/TokensAndCabinets';
 import Button from '@/shared/ui/button/Button';
 import TariffsData from '@/app/settings/components/TariffsData/TariffsData';
+import UsersAndRoles from '@/app/settings/components/UsersAndRoles/UsersAndRoles';
 
 interface ApiError {
   message: string;
@@ -77,7 +78,7 @@ export default function SettingsPage() {
         } else {
           setNotFound(true);
           showToast('Рабочая область не найдена', ToastType.Error);
-          router.push(routes.DASHBOARD);
+          router.push(routes.HOME);
         }
       }
     };
@@ -101,7 +102,7 @@ export default function SettingsPage() {
   const showButtons = currentTab?.hasSaveButtons;
 
   const handleCancel = () => {
-    router.push(routes.DASHBOARD);
+    router.push(routes.HOME);
   };
 
   return (
@@ -142,7 +143,7 @@ export default function SettingsPage() {
           )}
           {activeTab === 'roles' && id && (
             <div className={styles.tabPane}>
-              <p>Управление пользователями и ролями (в разработке)</p>
+              <UsersAndRoles/>
             </div>
           )}
         </div>
