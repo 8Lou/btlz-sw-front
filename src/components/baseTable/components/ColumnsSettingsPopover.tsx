@@ -4,16 +4,14 @@ import { Column } from '@/components/baseTable/types';
 import Checkbox from '@/shared/ui/checkbox/Checkbox';
 import { TableSettingsPropTypes } from '@/components/baseTable/components/TableSettings';
 import Input from '@/shared/ui/input/Input';
-import ButtonNew from '@/components/baseTable/components/ButtonNew';
+import Button from '@/shared/ui/button/Button';
 
 const ColumnsSettingsPopover = ({
-  // updateColumns,
   columns,
   currentColumns,
   setCurrentColumns,
 }: {
   columns: TableSettingsPropTypes['columns'];
-  // updateColumns: (val: string) => void;
   currentColumns: TableSettingsPropTypes['currentColumns'];
   setCurrentColumns: TableSettingsPropTypes['setCurrentColumns'];
 }) => {
@@ -52,14 +50,15 @@ const ColumnsSettingsPopover = ({
       <div className={`${styles.searchWp}`}>
         <Input
           placeholder={'Поиск столбцов'}
-          style={{ height: 32, marginBottom: 6 }}
           onChange={(e) => {
             setSearchCol(e.target.value);
           }}
         />
       </div>
-      <div className={styles.delim}></div>
-      <div style={{ marginBottom: 10 }}></div>
+      <div className={styles.delimOuter}>
+        <div className={styles.delim}></div>
+      </div>
+      <div className={styles.delimOuter}></div>
       <div className={styles.columnsSettingsWp}>
         {filteredCols.map((column: Column, i) => {
           return (
@@ -78,15 +77,16 @@ const ColumnsSettingsPopover = ({
           );
         })}
       </div>
-      <div className={styles.delim}></div>
-      <div style={{ marginBottom: 15 }}></div>
+      <div className={styles.delimOuter}>
+        <div className={styles.delim}></div>
+      </div>
       <div className={styles.columnsSettingsButtons}>
-        <ButtonNew onClick={applyHandler} variant={'primary'}>
+        <Button size={'xs'} onClick={applyHandler} variant={'primary'}>
           Применить
-        </ButtonNew>
-        <ButtonNew onClick={resetHandler} variant={'outline'}>
+        </Button>
+        <Button size={'xs'} onClick={resetHandler} variant={'outline'}>
           Сбросить
-        </ButtonNew>
+        </Button>
       </div>
     </div>
   );

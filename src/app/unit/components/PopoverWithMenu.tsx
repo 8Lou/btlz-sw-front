@@ -128,7 +128,7 @@ const PopoverWithMenu = <T,>({
   };
 
   return (
-    <div className={baseTableStyles.popoverModal} style={{ width: 300 }}>
+    <div className={baseTableStyles.popoverModal}>
       <div className={baseTableStyles.title}>Выберите или создайте новый</div>
       <div className={baseTableStyles.search}>
         <div className={baseTableStyles.searchIcon}>

@@ -1,0 +1,46 @@
+.tagsCell {
+  display: flex;
+  word-break: keep-all;
+  flex-wrap: wrap;
+
+  .tagItem {
+    border-radius: 4px;
+    padding: 1px 2px;
+    border: 1px solid #DBDFE9;
+    background-color: #fff;
+    font-size: 10px;
+    color: #252F4A;
+    display: flex;
+    position: relative;
+    cursor: pointer;
+    margin-right: 3px;
+    margin-bottom: 3px;
+
+    &.infoTag{
+      &:hover {
+        padding: 1px 2px;
+        .icon {
+          display: none;
+        }
+      }
+    }
+
+    &:hover,&.active {
+      border: 1px solid #78829D;
+      padding: 2px 14px 2px 2px;
+
+      .icon {
+        display: block;
+      }
+    }
+
+    .icon {
+      display: none;
+      position: absolute;
+      right: 4px;
+      z-index: 3;
+      top: 50%;
+      margin-top: -4px;
+    }
+  }
+}

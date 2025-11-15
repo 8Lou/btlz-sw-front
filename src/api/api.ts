@@ -1,3 +1,5 @@
+import { frontFilters } from '@/app/unit/components/unitTypes';
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function login<T>(email: string, password: string): Promise<T> {
@@ -346,64 +348,60 @@ export async function importUnitData(
   return json;
 }
 
+export interface filterItem {
+  label: string;
+  type: string;
+  values: Array<{ title: string; value: string }>;
+}
+export async function getFilterFields(workspaceId: number): Promise<{ filters: filterItem[] }> {
+  return apiRequest(`${API_URL}/wb-filters/wb-unit?workspaceId=${workspaceId}`, 'GET');
+}
+
 export async function getUnitData<T>(
   workspaceId: number,
+  sid?: string[],
   page?: number,
   nmIdCount?: number,
-  filters?: {
-    nmId?: number;
-    brand?: string;
-    subjectName?: string;
-    vendorCode?: string;
-    tags?: string;
-    sebesRub?: boolean;
-    fulfillment?: boolean;
-    itemsWithoutData?: boolean;
-  },
+  filters?: frontFilters,
 ): Promise<T> {
-  let url = `${API_URL}/wb-unit?workspaceId=${workspaceId}`;
+  let url = `${API_URL}/wb-unit?workspaceId=${workspaceId}${sid ? sid.map((id) => `&sid=${id}`) : ''}`;
 
   if (page && page > 0) {
     url += `&page=${page}`;
   }
 
   if (nmIdCount && nmIdCount > 0) {
-    url += `&nmIdCount=${nmIdCount}`;
+    url += `&limit=${nmIdCount}`;
   }
 
-  if (filters) {
-    if (filters.nmId !== undefined) {
-      url += `&nmId=${filters.nmId}`;
-    }
-    if (filters.brand) {
-      url += `&brand=${encodeURIComponent(filters.brand)}`;
-    }
-    if (filters.subjectName) {
-      url += `&subjectName=${encodeURIComponent(filters.subjectName)}`;
-    }
-    if (filters.vendorCode) {
-      url += `&vendorCode=${encodeURIComponent(filters.vendorCode)}`;
-    }
-    if (filters.tags) {
-      url += `&tags=${encodeURIComponent(filters.tags)}`;
-    }
-    if (filters.sebesRub !== undefined) {
-      url += `&sebesRub=${filters.sebesRub}`;
-    }
-    if (filters.fulfillment !== undefined) {
-      url += `&fulfillment=${filters.fulfillment}`;
-    }
-    if (filters.itemsWithoutData !== undefined) {
-      url += `&itemsWithoutData=${filters.itemsWithoutData}`;
-    }
+  const filtersArray = [];
+  if (filters?.nmId?.length) {
+    filtersArray.push({ type: 'nmId', values: filters.nmId });
   }
-
+  if (filters?.brand) {
+    filtersArray.push({ type: 'tradeMark', values: [filters.brand] });
+  }
+  if (filters?.subjectName) {
+    filtersArray.push({ type: 'category', values: [filters.subjectName] });
+  }
+  if (filters?.vendorCode) {
+    filtersArray.push({ type: 'vendorCode', values: [filters.vendorCode] });
+  }
+  if (filters?.tags) {
+    filtersArray.push({ type: 'tag', values: [filters.tags] });
+  }
+  if (filters?.gluing) {
+    filtersArray.push({ type: 'splice', values: [filters.gluing] });
+  }
   const res = await fetch(url, {
-    method: 'GET',
+    method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${localStorage.getItem('token')}`,
     },
+    body: JSON.stringify({
+      filters: filtersArray || [],
+    }),
   });
   const json = await res.json();
   if (!res.ok) {

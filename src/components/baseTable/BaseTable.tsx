@@ -3,48 +3,58 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BaseTableProps, Column } from '@/components/baseTable/types';
 import TableBody from '@/components/baseTable/components/TableBody';
 import TableSettings from '@/components/baseTable/components/TableSettings';
-import { useTable } from '@/components/baseTable/hooks';
-import Pagination from '@/components/baseTable/components/Pagination';
 import styles from './components/baseTable.styles.module.scss';
+import Spinner from '@/shared/ui/spinner/Spinner';
 
-function BaseTable({ columns, data, revalidate }: BaseTableProps) {
+function BaseTable({
+  columns,
+  revalidate,
+  updateSort,
+  curFilters,
+  setCurFilters,
+  currentColumns,
+  setCurrentColumns,
+  fixedColumns,
+  scrollableColumns,
+  filterFields,
+  allWidth,
+  groups,
+  pageData,
+  curSortValue,
+  curSort,
+  isLoadingData,
+  enrichPageData,
+}: BaseTableProps) {
   const filteredColumns = useMemo(() => {
     return columns.filter((column) => !column.isDelim);
   }, [columns]);
-  const {
-    updateSort,
-    curFilters,
-    setCurFilters,
-    currentColumns,
-    setCurrentColumns,
-    fixedColumns,
-    scrollableColumns,
-    filterFields,
-    allWidth,
-    groups,
-    pagination,
-    pageData,
-    curSortValue,
-    curSort,
-    filteredData,
-  } = useTable(data, columns);
 
-  const { handlePageChange, handlePageSizeChange, page, pageSize, pageCount } = pagination;
   const tableWpRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
-    if (tableWpRef.current) {
-      const rect = tableWpRef.current.getBoundingClientRect();
+    if (!tableWpRef.current) return;
+
+    const updateDimensions = () => {
+      const rect = tableWpRef.current!.getBoundingClientRect();
       setDimensions({
         width: rect.width,
         height: rect.height,
       });
-    }
+    };
+    updateDimensions();
+    window.addEventListener('resize', updateDimensions);
+
+    return () => window.removeEventListener('resize', updateDimensions);
   }, []);
 
   return (
     <div ref={tableWpRef} className={styles.tableWp}>
+      {isLoadingData ? (
+        <div className={styles.tableLoader}>
+          <Spinner size="18" color="#fff" />
+        </div>
+      ) : null}
       <TableSettings
         columns={filteredColumns}
         currentColumns={currentColumns}
@@ -52,20 +62,10 @@ function BaseTable({ columns, data, revalidate }: BaseTableProps) {
         curFilters={curFilters}
         setCurFilters={setCurFilters}
         filterFields={filterFields}
-        allDataLength={data.length}
-        curDataLength={filteredData.length}
+        allDataLength={0}
+        curDataLength={0}
       />
       <div className={styles.tableInner}>
-        {/* Заголовок колонок */}
-        {/*<TableHead
-          fixedCols={fixedColumns}
-          scrolledCols={scrollableColumns}
-          sortFn={updateSort}
-          groups={groups}
-          curSortValue={curSortValue}
-          curSort={curSort}
-        />*/}
-
         <TableBody
           fixedColumns={fixedColumns as Column[]}
           scrollableColumns={scrollableColumns}
@@ -73,19 +73,13 @@ function BaseTable({ columns, data, revalidate }: BaseTableProps) {
           pageData={pageData}
           revalidate={revalidate}
           tableWpDimensions={dimensions}
-          sortFn={updateSort}
           groups={groups}
-          curSortValue={curSortValue}
+          sortFn={updateSort}
           curSort={curSort}
+          curSortValue={curSortValue}
+          enrichPageData={enrichPageData}
         />
       </div>
-      <Pagination
-        handlePageChange={handlePageChange}
-        page={page}
-        pageCount={pageCount}
-        handlePageSizeChange={handlePageSizeChange}
-        pageSize={pageSize}
-      />
     </div>
   );
 }

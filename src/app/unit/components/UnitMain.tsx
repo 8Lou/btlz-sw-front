@@ -13,81 +13,46 @@ import {
   addUnitData,
   deleteUnitData,
   getTags,
-  getUnitData,
-  getWbCard,
   importUnitData as apiImportUnitData,
   UnitInputPayload,
   WbTag,
 } from '@/api/api';
-import { routes } from '@/routes/routes';
 import { normalizeRows } from '@/utils/normalizeRows';
-import { Row } from '@/components/table/types/types';
 import ConfirmDeleteModal from '@/shared/ui/modal/ConfirmDeleteModal';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
-import { UnitActionButtons } from './UnitActionButtons';
-import { UnitFilters } from './UnitFilters';
-
-import { HeaderTableControlPanel } from '@/components/table/HeaderTableControlPanel';
-import { hiddenColumns as hiddenColumnsConfig } from '../table-configs/hiddenColumns';
 import { russianColumnsNames } from '../table-configs/russianColumnsNames';
 import { ToastType } from '@/contexts/ToastContext/types';
 import BaseTable from '@/components/baseTable/BaseTable';
 import { columns as newColumns } from '@/app/unit/new-unit/columns';
 import { BaseTableProvider } from '@/components/baseTable/BaseTableContext';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
-
-interface WbCard {
-  nmId: string | number;
-  name: string;
-  brand: string;
-  subjectName: string;
-  vendorCode?: string;
-  tags: string[];
-}
+import { Row } from '@/components/baseTable/types';
+import { UseUnitTableData } from '@/app/unit/components/tableHooks';
+import { useTable } from '@/components/baseTable/hooks';
+import styles from './unitMainStyles.module.scss';
 
 interface UnitMainProps {
   searchParams: URLSearchParams;
 }
 
-const defaultItemsLength = 1200;
+export const defaultItemsLength = 10;
 
 export default function UnitMain({ searchParams }: UnitMainProps) {
   const params = useParams();
   const router = useRouter();
   const { showToast } = useToast();
   const id = Number(params?.id);
-  const [columns, setColumns] = useState<string[]>([]);
-  const [tableData, setTableData] = useState<Row[]>([]);
-  const [allData, setAllData] = useState<Row[]>([]);
-  const allDataRef = useRef<Row[]>([]);
   const isFetchingRef = useRef(false);
-  const [currentPage, setCurrentPage] = useState(1);
   const [nmIdCount, setNmIdCount] = useState(defaultItemsLength);
   const { isAuth, isLoading } = useAuthRedirect();
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [selectedCabinetSid, setSelectedCabinetSid] = useState<string>('');
   const [isImporting, setIsImporting] = useState(false);
-  const [hasNetworkError, setHasNetworkError] = useState(false);
-  const [hasRateLimitError, setHasRateLimitError] = useState(false);
   const fetchTableDataRef = useRef<(() => void) | null>(null);
   const [selectedItems, setSelectedItems] = useState<Row[]>([]);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [hiddenColumns, setHiddenColumns] = useState<Set<string>>(new Set(hiddenColumnsConfig));
-  const [filterOptions, setFilterOptions] = useState<{
-    nmIds: number[];
-    brands: string[];
-    vendorCodes: string[];
-    subjectNames: string[];
-    tags: string[];
-  }>({
-    nmIds: [],
-    brands: [],
-    vendorCodes: [],
-    subjectNames: [],
-    tags: [],
-  });
   const [filters, setFilters] = useState<{
     nmId?: number;
     brand?: string;
@@ -160,38 +125,6 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
     return itemsPerPage ? Number(itemsPerPage) : defaultItemsLength;
   }, [searchParams]);
 
-  const updateURLWithFilters = React.useCallback(
-    (newFilters: typeof filters, newItemsPerPage?: number) => {
-      const params = new URLSearchParams(searchParams.toString());
-
-      [
-        'nmId',
-        'brand',
-        'subjectName',
-        'vendorCode',
-        'tags',
-        'sebesRub',
-        'fulfillment',
-        'itemsWithoutData',
-      ].forEach((key) => {
-        params.delete(key);
-      });
-
-      Object.entries(newFilters).forEach(([key, value]) => {
-        if (value !== undefined && value !== '') {
-          params.set(key, String(value));
-        }
-      });
-
-      if (newItemsPerPage !== undefined) {
-        params.set('itemsPerPage', String(newItemsPerPage));
-      }
-
-      router.replace(`/unit/${id}?${params.toString()}`, { scroll: false });
-    },
-    [searchParams, router, id],
-  );
-
   const [addForm, setAddForm] = useState<Record<string, string>>({
     date: new Date().toISOString().slice(0, 10),
     nmId: '',
@@ -233,143 +166,15 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
   });
   const [isAdding, setIsAdding] = useState(false);
 
-  const fetchAllData = React.useCallback(
-    async (page: number = 1, customNmIdCount?: number) => {
-      if (!id || isNaN(id)) {
-        return;
-      }
-
-      if (isFetchingRef.current) {
-        return;
-      }
-
-      const actualNmIdCount = customNmIdCount ?? nmIdCount;
-
-      try {
-        isFetchingRef.current = true;
-        const response = await getUnitData<Row[]>(id, page, actualNmIdCount, filters);
-        let data: Row[];
-
-        if (Array.isArray(response)) {
-          data = response;
-        } else if (response && typeof response === 'object' && 'data' in response) {
-          const paginatedResponse = response as {
-            data: Row[];
-            pagination?: {
-              total: number;
-              page?: number;
-              limit?: number;
-              hasNext?: boolean;
-              nmIdTotal?: number;
-            };
-          };
-          data = paginatedResponse.data || [];
-        } else {
-          data = [];
-        }
-
-        setAllData(data);
-        allDataRef.current = data;
-        setCurrentPage(page);
-
-        if (data.length > 0) {
-          const allColumns = Object.keys(data[0]);
-          const fixedOrder = ['№', 'basket', 'nmId'];
-          const orderedColumns = [
-            ...fixedOrder.filter((col) => allColumns.includes(col)),
-            ...allColumns.filter((col) => !fixedOrder.includes(col)),
-          ];
-          setColumns(orderedColumns);
-        } else {
-          setColumns([]);
-        }
-
-        setHasNetworkError(false);
-        setHasRateLimitError(false);
-        // revalidateTable();
-      } catch (error) {
-        console.error('💥 fetchAllData error:', error);
-        const apiError = error as { statusCode?: number; message?: string };
-        setAllData([]);
-        setTableData([]);
-        setColumns([]);
-        setCurrentPage(1);
-
-        const errorMessage = apiError.message || 'Ошибка загрузки данных';
-        showToast(errorMessage, ToastType.Error);
-
-        if (
-          errorMessage.includes('fetch') ||
-          errorMessage.includes('network') ||
-          errorMessage.includes('Failed to fetch') ||
-          errorMessage.includes('NetworkError') ||
-          apiError.statusCode === 401 ||
-          errorMessage.includes('Unauthorized')
-        ) {
-          setHasNetworkError(true);
-          if (apiError.statusCode === 401 || errorMessage.includes('Unauthorized')) {
-            try {
-              router.replace(routes.HOME);
-            } catch {
-              window.location.href = routes.HOME;
-            }
-          }
-        } else if (apiError.statusCode === 429 || errorMessage.includes('Too Many Requests')) {
-          setHasRateLimitError(true);
-          try {
-            router.replace(routes.HOME);
-          } catch {
-            window.location.href = routes.HOME;
-          }
-        }
-      } finally {
-        isFetchingRef.current = false;
-      }
-    },
-    [id, router, nmIdCount, filters, showToast],
-  );
-
-  const loadFilterOptions = React.useCallback(async () => {
-    try {
-      const response = await getWbCard<WbCard[]>(selectedCabinetSid);
-
-      if (response && Array.isArray(response)) {
-        const cards = response;
-
-        const nmIds = [
-          ...new Set(cards.map((card: WbCard) => Number(card.nmId)).filter(Boolean)),
-        ] as number[];
-        const brands = [
-          ...new Set(cards.map((card: WbCard) => card.brand).filter(Boolean)),
-        ] as string[];
-        const vendorCodes = [
-          ...new Set(cards.map((card: WbCard) => card.vendorCode).filter(Boolean)),
-        ] as string[];
-        const subjectNames = [
-          ...new Set(cards.map((card: WbCard) => card.subjectName).filter(Boolean)),
-        ] as string[];
-        const allTags = cards.flatMap((card: WbCard) => card.tags || []).filter(Boolean);
-        const tags = [...new Set(allTags)] as string[];
-
-        const newFilterOptions = {
-          nmIds: nmIds.sort((a, b) => a - b),
-          brands: brands.sort(),
-          vendorCodes: vendorCodes.sort(),
-          subjectNames: subjectNames.sort(),
-          tags: tags.sort(),
-        };
-        setFilterOptions(newFilterOptions);
-      }
-    } catch (error) {
-      console.error('Ошибка загрузки опций фильтров:', error);
+  const fetchAllData = React.useCallback(async () => {
+    if (!id || isNaN(id)) {
+      return;
     }
-  }, [selectedCabinetSid]);
 
-  useEffect(() => {
-    if (id && !isNaN(id) && selectedCabinetSid) {
-      loadFilterOptions();
+    if (isFetchingRef.current) {
+      return;
     }
-  }, [id, loadFilterOptions, selectedCabinetSid]);
+  }, [id, router, nmIdCount, filters, showToast]);
 
   useEffect(() => {
     const filtersFromParams = getFiltersFromParams();
@@ -400,92 +205,43 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
   }, [searchParams, getFiltersFromParams, getItemsPerPageFromParams, selectedCabinetSid]);
 
   useEffect(() => {
-    if (
-      hasInitializedRef.current &&
-      selectedCabinetSid &&
-      id &&
-      !hasNetworkError &&
-      !hasRateLimitError
-    ) {
+    if (hasInitializedRef.current && selectedCabinetSid && id) {
       fetchAllData();
     }
-  }, [
-    filters,
-    nmIdCount,
-    selectedCabinetSid,
-    id,
-    hasNetworkError,
-    hasRateLimitError,
-    revalidationFlag,
-  ]);
+  }, [filters, nmIdCount, selectedCabinetSid, id]);
 
   useEffect(() => {
-    if (isInitializing && selectedCabinetSid && id && !hasNetworkError && !hasRateLimitError) {
+    if (isInitializing && selectedCabinetSid && id) {
       fetchAllData();
       setIsInitializing(false);
     }
-  }, [isInitializing, selectedCabinetSid, id, hasNetworkError, hasRateLimitError]);
-
-  const handleFilterChange = React.useCallback(
-    (key: string, value: string | number | boolean | undefined) => {
-      const resetValues = ['Все бренды', 'Все категории', 'Все тэги'];
-      const shouldReset = typeof value === 'string' && resetValues.includes(value);
-
-      const newFilters = {
-        ...filters,
-        [key]: shouldReset || value === '' ? undefined : value,
-      };
-
-      setFilters(newFilters);
-      updateURLWithFilters(newFilters);
-      setCurrentPage(1);
-
-      if (!isFiltersVisible && value !== undefined && value !== '' && !shouldReset) {
-        setIsFiltersVisible(true);
-      }
-    },
-    [isFiltersVisible, filters, updateURLWithFilters],
-  );
-
-  const hasActiveFilters = Object.values(filters).some(
-    (value) => value !== undefined && value !== '',
-  );
-
-  useEffect(() => {
-    const dataWithRowNumbers = allData.map((row, index) => ({
-      ...row,
-      '№': (currentPage - 1) * nmIdCount + index + 1,
-    }));
-    setTableData(dataWithRowNumbers);
-  }, [allData, currentPage, nmIdCount]);
+  }, [isInitializing, selectedCabinetSid, id]);
 
   useEffect(() => {
     fetchTableDataRef.current = fetchAllData;
   }, [fetchAllData]);
 
-  const handleItemsPerPageChange = React.useCallback(
-    (newNmIdCount: number) => {
-      setNmIdCount(newNmIdCount);
-      setCurrentPage(1);
-      setAllData([]);
-      allDataRef.current = [];
-      updateURLWithFilters(filters, newNmIdCount);
-      fetchAllData(1, newNmIdCount);
-    },
-    [fetchAllData, filters, updateURLWithFilters],
-  );
+  const {
+    updateSort,
+    setCurFilters,
+    currentColumns,
+    setCurrentColumns,
+    fixedColumns,
+    scrollableColumns,
+    allWidth,
+    groups,
+    curFilters,
+    curSortValue,
+    curSort,
+  } = useTable(newColumns);
 
-  const handleColumnToggle = (column: string) => {
-    setHiddenColumns((prev) => {
-      const newHidden = new Set(prev);
-      if (newHidden.has(column)) {
-        newHidden.delete(column);
-      } else {
-        newHidden.add(column);
-      }
-      return newHidden;
-    });
-  };
+  const { unitData, enrichPageData, filterFields } = UseUnitTableData(
+    revalidationFlag,
+    curFilters,
+    curSortValue,
+    curSort,
+    selectedCabinetSid,
+  );
 
   const importUnitData = async (headers: string[], rows: Row[]) => {
     if (!selectedCabinetSid || !id || isNaN(id)) {
@@ -681,43 +437,8 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
 
   return (
     <LayoutTablePage>
-      <div style={{ padding: '23px 16px' }}>
-        <h1 style={{ marginBottom: 23 }} className="text-2xl font-semibold">
-          Unit экономика
-        </h1>
-        <div style={{ display: 'none' }}>
-          <HeaderTableControlPanel
-            pageName="UNIT"
-            russianColumnsNames={russianColumnsNames}
-            buttons={
-              <UnitActionButtons
-                hasActiveFilters={hasActiveFilters}
-                isFiltersVisible={isFiltersVisible}
-                filters={filters}
-                selectedCabinetSid={selectedCabinetSid}
-                showToast={showToast}
-                setIsFiltersVisible={setIsFiltersVisible}
-                setIsImportModalOpen={setIsImportModalOpen}
-              />
-            }
-            filters={
-              <UnitFilters
-                isFiltersVisible={isFiltersVisible}
-                filters={filters}
-                filterOptions={filterOptions}
-                handleFilterChange={handleFilterChange}
-              />
-            }
-            selectedCabinetSid={selectedCabinetSid}
-            setSelectedCabinetSid={(sid: string | number) => setSelectedCabinetSid(String(sid))}
-            tableDataLength={tableData.length}
-            columns={columns}
-            hiddenColumns={hiddenColumns}
-            handleColumnToggle={handleColumnToggle}
-            itemsPerPage={nmIdCount}
-            setItemsPerPage={handleItemsPerPageChange}
-          />
-        </div>
+      <div className={styles.unitPage}>
+        <h1 className={'pageHeader'}>Unit экономика</h1>
         <ImportDataModal
           isOpen={isImportModalOpen}
           onClose={() => setIsImportModalOpen(false)}
@@ -727,6 +448,7 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
           excelTemplateUrl="/unit_add_new_items_example.xlsx"
           googleTemplateUrl="https://docs.google.com/spreadsheets/d/1kyd3hz5z3x8UtmVyFA8exWsOg9nELGcxkvzrge7Eyns/edit?gid=0#gid=0"
           acceptedFileTypes=".xlsx, .xls"
+          revalidateTable={revalidateTable}
         />
         <ConfirmDeleteModal
           isOpen={isDeleteModalOpen}
@@ -769,7 +491,25 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
             setSelectedCabinetSid,
           }}
         >
-          <BaseTable revalidate={revalidateTable} data={tableData} columns={newColumns}></BaseTable>
+          <BaseTable
+            revalidate={revalidateTable}
+            columns={newColumns}
+            updateSort={updateSort}
+            curFilters={curFilters}
+            setCurFilters={setCurFilters}
+            currentColumns={currentColumns}
+            setCurrentColumns={setCurrentColumns}
+            fixedColumns={fixedColumns}
+            scrollableColumns={scrollableColumns}
+            filterFields={filterFields}
+            allWidth={allWidth}
+            groups={groups}
+            pageData={unitData}
+            curSortValue={curSortValue}
+            curSort={curSort}
+            enrichPageData={enrichPageData}
+            isLoadingData={false}
+          ></BaseTable>
         </BaseTableProvider>
         <div
           className={`overflow-auto transition-all duration-500 ease-in-out ${

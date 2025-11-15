@@ -17,7 +17,6 @@ const HeaderGroups = ({
   groupsGap: number;
   width: number;
 }) => {
-  // todo стили, убрать в HeaderTable
   return (
     <div className={styles.groupsWp} style={{ left: -groupsGap, width: width }}>
       {groups.map((group, idx) => {

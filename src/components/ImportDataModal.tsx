@@ -21,6 +21,7 @@ export interface ParsedData<T = Record<string, string | number | null>> {
 export interface ImportDataModalProps<T = Record<string, string | number | null>> {
   isOpen: boolean;
   onClose: () => void;
+  revalidateTable?: () => void;
   onImport: (headers: string[], rows: T[]) => Promise<void>;
   title?: string;
   excelTemplateUrl?: string;
@@ -38,6 +39,7 @@ export function ImportDataModal<T = Record<string, string | number | null>>({
   googleTemplateUrl = 'https://docs.google.com/spreadsheets/d/1gNRjtfpguA7FEKv3W8qtPHIdgPgddqku9J1W3ExgtGI/edit?usp=sharing',
   acceptedFileTypes = '.xlsx, .xls',
   isImporting = false,
+  revalidateTable,
 }: ImportDataModalProps<T>) {
   const { showToast } = useToast();
   const [importType, setImportType] = useState<ImportType>('excel');
@@ -99,6 +101,9 @@ export function ImportDataModal<T = Record<string, string | number | null>>({
       console.error('Import error:', error);
     } finally {
       setLocalIsImporting(false);
+      if (!!revalidateTable){
+        revalidateTable(); 
+      }
     }
   };
 

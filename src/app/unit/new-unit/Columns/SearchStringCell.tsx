@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Row } from '@/components/baseTable/types';
-import tagsStyles from './tagsCell.module.scss';
-import Popover from '@/shared/ui/popover/PopoverWithTrigger';
+import tagsStyles from './TagsCell/tagsCell.module.scss';
+import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
 import { addSearchKey, deleteSearchKey, getSearchKeys, SearchKeyDto } from '@/api/api';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import PopoverWithMenu from '@/app/unit/components/PopoverWithMenu';

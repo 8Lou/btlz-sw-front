@@ -17,7 +17,7 @@ interface WbCabinet {
   token: string;
 }
 
-interface Workspace {
+export interface Workspace {
   id: number;
   name: string;
   description: string;

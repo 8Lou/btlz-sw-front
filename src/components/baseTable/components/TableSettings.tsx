@@ -6,27 +6,21 @@ import Modal from '@/shared/ui/modal/Modal';
 import { Column } from '@/components/baseTable/types';
 import Checkbox from '@/shared/ui/checkbox/Checkbox';
 import Popover from '@/shared/ui/popover/PopoverWithTrigger';
-import ButtonNew from '@/components/baseTable/components/ButtonNew';
 import FiltersPopover from '@/components/baseTable/components/FiltersPopover';
 import ColumnsSettingsPopover from '@/components/baseTable/components/ColumnsSettingsPopover';
 import PlusIcon from '../../../../public/images/icons/PlusIcon';
 import FilterIcon from '../../../../public/images/icons/FilterIcon';
 import ImportFIleModal from '@/components/baseTable/components/ImportFIleModal';
-import { Select } from '@/shared/ui/select/Select';
+import { Select } from '@/shared/ui/selectProgressive/SelectProgressive';
 import { useBaseTableContext } from '@/components/baseTable/BaseTableContext';
+import Button from '@/shared/ui/button/Button';
+import { filterFields, frontFilters } from '@/app/unit/components/unitTypes';
 
 export type TableSettingsPropTypes = {
   columns: Column[];
   currentColumns: string[];
   setCurrentColumns: Dispatch<SetStateAction<string[]>>;
-  curFilters: {
-    nmId: string[];
-    vendorCode: string;
-    brand: string;
-    subjectName: string;
-    tags: string;
-    gluing: string;
-  };
+  curFilters: frontFilters;
   setCurFilters: Dispatch<
     SetStateAction<{
       nmId: string[];
@@ -37,13 +31,7 @@ export type TableSettingsPropTypes = {
       gluing: string;
     }>
   >;
-  filterFields: {
-    nmId: string[];
-    vendorCode: string[];
-    brand: string[];
-    subjectName: string[];
-    tags: string[];
-  };
+  filterFields: filterFields;
   allDataLength?: number;
   curDataLength?: number;
 };
@@ -74,29 +62,29 @@ const TableSettings = ({
     setCurrentColumns(arr);
   };
 
-  useEffect(() => {
-    try {
-      const savedSid = localStorage.getItem('wb:lastSid');
-      if (savedSid && !selectedCabinetSid) {
-        setSelectedCabinetSid(savedSid);
-      }
-    } catch (e) {
-      console.warn('Failed to restore cabinet sid from localStorage:', e);
-    }
-  }, [selectedCabinetSid, setSelectedCabinetSid]);
+  // useEffect(() => {
+  //   try {
+  //     const savedSid = localStorage.getItem('wb:lastSid');
+  //     if (savedSid && !selectedCabinetSid) {
+  //       setSelectedCabinetSid(savedSid);
+  //     }
+  //   } catch (e) {
+  //     console.warn('Failed to restore cabinet sid from localStorage:', e);
+  //   }
+  // }, [selectedCabinetSid, setSelectedCabinetSid]);
 
-  useEffect(() => {
-    if (workspace?.wbCabinet && workspace.wbCabinet.length > 0 && !selectedCabinetSid) {
-      const firstCabinetSid = workspace.wbCabinet[0].sid;
-      setSelectedCabinetSid(firstCabinetSid);
-
-      try {
-        localStorage.setItem('wb:lastSid', String(firstCabinetSid));
-      } catch (e) {
-        console.warn('Failed to save cabinet sid to localStorage:', e);
-      }
-    }
-  }, [workspace, selectedCabinetSid, setSelectedCabinetSid]);
+  // useEffect(() => {
+  //   if (workspace?.wbCabinet && workspace.wbCabinet.length > 0 && !selectedCabinetSid) {
+  //     const firstCabinetSid = workspace.wbCabinet[0].sid;
+  //     setSelectedCabinetSid(firstCabinetSid);
+  //
+  //     try {
+  //       localStorage.setItem('wb:lastSid', String(firstCabinetSid));
+  //     } catch (e) {
+  //       console.warn('Failed to save cabinet sid to localStorage:', e);
+  //     }
+  //   }
+  // }, [workspace, selectedCabinetSid, setSelectedCabinetSid]);
 
   useEffect(() => {
     if (selectedCabinetSid) {
@@ -128,16 +116,16 @@ const TableSettings = ({
   return (
     <div className={styles.tableSettings}>
       <div className={styles.left}>
-        <div style={{ height: 32 }}>
+        <div>
           <Select
             size={'sm'}
             width={'100%'}
             variant="default"
-            value={String(selectedCabinetSid)}
+            value={String(selectedCabinetSid) || 'Все'}
             onChange={(val: string) => {
-              setSelectedCabinetSid(val);
+              setSelectedCabinetSid(val.includes('Все') ? '' : val);
             }}
-            options={workspace?.wbCabinet?.map((cab) => String(cab.sid)) || []}
+            options={['Все', ...(workspace?.wbCabinet?.map((cab) => String(cab.sid)) || [])]}
             renderOption={(sid: string) => {
               const cab = workspace?.wbCabinet?.find((c) => String(c.sid) === sid);
               return cab ? cab.name : sid;
@@ -158,9 +146,9 @@ const TableSettings = ({
             />
           }
         >
-          <ButtonNew variant="outline">
+          <Button size={'sm'} style={{ height: '100%' }} variant="outline">
             <GearSixIcon width={14} height={14} />
-          </ButtonNew>
+          </Button>
         </Popover>
         <Popover
           trigger={'click'}
@@ -176,19 +164,19 @@ const TableSettings = ({
             />
           }
         >
-          <ButtonNew variant="outline">
-            <div style={{ marginRight: 4 }}>
+          <Button style={{ height: '100%' }} size={'sm'} variant="outline">
+            <div className={styles.buttonMargin}>
               <FilterIcon />
             </div>
             Фильтр
-          </ButtonNew>
+          </Button>
         </Popover>
-        <ButtonNew onClick={() => setIsOpenImportFile(true)} variant="primary">
-          <div style={{ marginRight: 4 }}>
+        <Button size={'xs'} onClick={() => setIsOpenImportFile(true)} variant="primary">
+          <div className={styles.buttonMargin}>
             <PlusIcon width={14} height={14} color={'#fff'} />
           </div>
           Загрузить файл
-        </ButtonNew>
+        </Button>
       </div>
       <Modal isOpen={columnsModal} onClose={() => setColumnsModal(false)} title="Колонки">
         <div className={styles.columnSettingsModal}>

@@ -26,7 +26,7 @@ const TableHead = ({
   const allWidth = [...scrolledCols].reduce((acc, col) => acc + col.width, 0);
 
   return (
-    <div style={{ width: allWidth }}>
+    <div style={{ width: allWidth, paddingTop: 1, background: 'white' }}>
       <div className={styles.tableHead}>
         {/* Groups колонок */}
         <HeaderGroups width={allWidth} groupsGap={fixedGap} groups={groups} />

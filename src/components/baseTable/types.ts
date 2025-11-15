@@ -1,3 +1,7 @@
+import { Group } from '@/components/baseTable/components/groups';
+import { Dispatch, SetStateAction } from 'react';
+import { filterFields } from '@/app/unit/components/unitTypes';
+
 export interface Column {
   title: string | null; // заголовок группы, если есть группировка
   id: string;
@@ -5,11 +9,12 @@ export interface Column {
   width: number;
   isSorted?: boolean;
   filterFn?: (rows: Row[], filterValue: string | number) => Row[];
-  isActive?: boolean; // колонка видима или нет
-  customHeader?: React.ReactNode;
+  isActive?: boolean;
+  customHeader?: React.ReactNode | string;
+  customRenderValue?: (row: Row) => string;
   tooltipText?: string;
   groupId?: string; // для группировки колонок с одним заголовком
-  groupColor?: string; // для группировки колонок с одним заголовком
+  groupColor?: string;
   description?: string;
   headCellBg?: string;
   cellBg?: string;
@@ -23,8 +28,38 @@ export type Row = Record<string, string | number | null>;
 
 export interface BaseTableProps {
   columns: Column[];
-  data: Row[];
+  revalidate: () => void;
+  enrichPageData: (idx: number) => void;
+  updateSort: (value: string) => void;
+  curFilters: {
+    nmId: string[];
+    vendorCode: string;
+    brand: string;
+    subjectName: string;
+    tags: string;
+    gluing: string;
+  };
+  setCurFilters: Dispatch<
+    SetStateAction<{
+      nmId: string[];
+      vendorCode: string;
+      brand: string;
+      subjectName: string;
+      tags: string;
+      gluing: string;
+    }>
+  >;
+  currentColumns: string[];
+  setCurrentColumns: Dispatch<SetStateAction<string[]>>;
+  fixedColumns: Array<Column | undefined>;
+  scrollableColumns: Column[];
+  filterFields: filterFields;
+  allWidth: number;
+  groups: Group[];
+  pageData: Row[];
+  curSortValue: string;
+  curSort: boolean;
+  isLoadingData: boolean;
   pageSizeOptions?: number[];
   defaultPageSize?: number;
-  revalidate?: () => void;
 }

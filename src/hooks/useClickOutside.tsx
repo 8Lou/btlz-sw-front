@@ -10,7 +10,7 @@ function useClickOutside<T extends HTMLElement = HTMLElement>(
       if (!ref.current || ref.current.contains(event.target as Node)) {
         return;
       }
-      handler(event); // Клик вне - вызываем обработчик
+      handler(event);
     };
 
     document.addEventListener('mousedown', listener);

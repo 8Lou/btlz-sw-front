@@ -32,7 +32,7 @@ const HeaderCell = ({
       {isNormalColumn ? (
         <div className={styles.inner}>
           <div className={styles.left}>
-            <div style={{ marginRight: 2 }}>{col.customHeader || col.title}</div>
+            <div style={{ marginRight: 2 }}>{col.customHeader || col.title} </div>
             {col.tooltipText ? (
               <InfoTooltip text="Доп. информация" position="top">
                 <span className="infoItem">ⓘ</span>
@@ -40,11 +40,8 @@ const HeaderCell = ({
             ) : null}
           </div>
           <div className={styles.right}>
-            <div
-              style={{ borderBottom: `${isActive ? '1px solid #ae71fd' : 'none'}` }}
-              onClick={() => sortFn(col.fieldForSort || col.id)}
-            >
-              <SortIcon width={15} height={15} color={isActive ? '#ae71fd' : '#78829D'} />
+            <div onClick={() => sortFn(col.fieldForSort || col.id)}>
+              <SortIcon width={15} height={15} color={isActive ? '#252F4A' : '#78829D'} />
             </div>
           </div>
         </div>

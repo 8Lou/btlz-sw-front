@@ -1,6 +1,6 @@
 import { Row } from '@/components/table/types/types';
-import ItemColumn from './Columns/ItemColumn';
-import TagsCell from '@/app/unit/new-unit/Columns/TagsCell';
+import ItemColumn from './Columns/ItemColumn/ItemColumn';
+import TagsCell from '@/app/unit/new-unit/Columns/TagsCell/TagsCell';
 import SearchStringCell from '@/app/unit/new-unit/Columns/SearchStringCell';
 
 const headerCellsBgs = ['#F1F1F4', '#DBDFE9', '#DEF0FF', '#FFFAEC', '#F4ECFF', '#FFF0EC'];
@@ -12,7 +12,7 @@ const rk_group_name = 'Расчет расходов на РК';
 const rk = [
   {
     title: 'ДРР, % (!)',
-    id: 'tags-s',
+    id: 'drr',
     width: 120,
 
     tooltipText: 'Расчетный ДРР, при котором вы получите желаемую маржу товара',
@@ -23,7 +23,7 @@ const rk = [
   },
   {
     title: 'Цена заказа (!)',
-    id: 'tags-s',
+    id: 'orderPromoPrice',
     width: 150,
 
     tooltipText: 'Расчетная стоимость 1 заказа с учетом заданного размера ДРР, %',
@@ -35,7 +35,7 @@ const rk = [
   },
   {
     title: 'Цена выкупа (!)',
-    id: 'tags-s',
+    id: 'costPerBuyout',
     width: 150,
 
     tooltipText: 'Расчетная стоимость 1 выкупа с учетом заданного размера ДРР, %',
@@ -58,7 +58,7 @@ const finances_rk_group_name = 'Расчет итоговых финансов c
 const finances_rk = [
   {
     title: 'Расходы (!)',
-    id: 'tags-s',
+    id: 'expensesWithAdv',
     width: 150,
 
     tooltipText: 'Стоимость всех расходов на 1 ед. товара',
@@ -70,7 +70,7 @@ const finances_rk = [
   },
   {
     title: 'Прибыль (!)',
-    id: 'tags-s',
+    id: 'margWithoutDrrProfit',
     width: 150,
 
     tooltipText: 'Расчетная прибыль на 1 ед. товара',
@@ -82,7 +82,7 @@ const finances_rk = [
   },
   {
     title: 'Маржа (!)',
-    id: 'tags-s',
+    id: 'drrMarg',
     width: 100,
 
     tooltipText:
@@ -96,7 +96,7 @@ const finances_rk = [
   },
   {
     title: 'ROI (!)',
-    id: 'tags-s',
+    id: 'roiWithAdv',
     width: 100,
 
     tooltipText:
@@ -110,7 +110,7 @@ const finances_rk = [
   },
   {
     title: 'На Р/С (!)',
-    id: 'tags-s',
+    id: 'forPayWithAdv',
     width: 150,
 
     tooltipText: 'Расчет ожидаемой суммы поступления на расчетный счет с продажи 1 ед. товара',
@@ -128,11 +128,10 @@ export const columns = [
     title: 'Товар',
     id: 'item',
     width: 250,
-
-    tooltipText: 'Дата выгрузки данных',
     groupId: '',
     groupColor: '',
     headCellBg: headerCellsBgs[0],
+    customRenderValue: (row: Row) => `${row.subjectName}, ${row.brand}`,
     customRender: (row: Row) => {
       return <ItemColumn row={row} />;
     },
@@ -167,7 +166,7 @@ export const columns = [
   /**/
   {
     title: '% поиска (!)',
-    id: 'tags-s',
+    id: 'searchPercent',
     width: 150,
 
     tooltipText: '',
@@ -180,7 +179,7 @@ export const columns = [
   },
   {
     title: 'Запросы для отслеживания (!)',
-    id: 'tags-s',
+    id: 'searchKeys',
     width: 250,
 
     tooltipText: '',
@@ -261,7 +260,7 @@ export const columns = [
   },
   {
     title: 'ДхШхВ упаковки, см (!)',
-    id: 'tags-s',
+    id: 'dimensions',
     width: 150,
 
     tooltipText: '',
@@ -280,10 +279,11 @@ export const columns = [
     groupColor: '',
     headCellBg: headerCellsBgs[1],
     cellBg: cellsBgs[0],
+    customRender: (row: Row) => decimalValueRender(row.volume),
   },
   {
     title: 'Логистика МП с % выкупа (!)',
-    id: 'tags-s',
+    id: 'logisticPlanWithBuyoutPerc',
     width: 180,
 
     tooltipText: 'Расчет логистики с учетом % выкупа на основе тарифов трёх основных складов:',
@@ -335,6 +335,7 @@ export const columns = [
   {
     title: 'Оборач., дней',
     id: 'turnover',
+    customRender: (row: Row) => decimalValueRender(row.turnover),
     width: 100,
 
     tooltipText:
@@ -401,7 +402,7 @@ export const columns = [
     title: 'Приёмка, средний коэфф. 90Д',
     id: 'priemkaRub',
     width: 150,
-
+    customRender: (row: Row) => decimalValueRender(row.priemkaRub, 1),
     tooltipText:
       'Фактическая стоимость приемки 1 ед. товара за крайние 90Д.\nРассчитывается как средневзвешенное значение стоимости приемки одного товара на основе данных API WB о платной приемке.',
     groupId: '',
@@ -413,7 +414,7 @@ export const columns = [
     title: 'Базовая приёмка 1 л (?)',
     id: 'priemkaBaseL',
     width: 150,
-
+    customRender: (row: Row) => decimalValueRender(row.priemkaBaseL),
     tooltipText:
       'Базовая стоимость приемки 1л товара, указывается вручную.\nНа текущий момент тариф равен 1,7 руб',
     groupId: '',
@@ -480,11 +481,11 @@ export const columns = [
     width: 100,
 
     tooltipText:
-      '[translate:УСН - % налога от цены с СПП\n\nДоходы минус Расходы - цена с СПП минус комиссия МП минус себестоимость и минус доп расходы, умноженная на % налога\n\nОСН - Цена с СПП * 20% налога - цена закупки / 120 * 20 (учитывается входящий НДС)]',
+      'УСН - % налога от цены с СПП\n\nДоходы минус Расходы - цена с СПП минус комиссия МП минус себестоимость и минус доп расходы, умноженная на % налога\n\nОСН - Цена с СПП * 20% налога - цена закупки / 120 * 20 (учитывается входящий НДС]',
     groupId: '',
     groupColor: '',
     headCellBg: headerCellsBgs[0],
-    customRender: (row: Row) => percentsRender(row.tax),
+    customRender: (row: Row) => decimalValueRender(((row?.tax || 0) as number) * 100, 0),
   },
 
   {
@@ -496,7 +497,7 @@ export const columns = [
     groupId: '',
     groupColor: '',
     headCellBg: headerCellsBgs[0],
-    customRender: (row: Row) => percentsRender(row.vatPerc),
+    customRender: (row: Row) => percentsRender(((row?.vatPerc || 0) as number) * 100, 0),
   },
   {
     title: 'Налог итого, %',
@@ -615,7 +616,7 @@ export const columns = [
   },
   {
     title: 'ROI (!)',
-    id: 'tags-s',
+    id: 'margWithoutDrrRoi',
     width: 100,
 
     tooltipText:
@@ -695,7 +696,7 @@ export const columns = [
   },
   {
     title: 'CR карточки (!)',
-    id: 'tags-s',
+    id: 'clickToOrder',
     width: 100,
 
     tooltipText: 'Конверсия из клика в заказ за крайние 14Д',
@@ -773,7 +774,7 @@ export const columns = [
   /*Расчёт максимум #F4ECFF */
   {
     title: 'Макс CPM (!)',
-    id: 'tags-s',
+    id: 'margWithDrrMaxCpm',
     width: 120,
 
     tooltipText:
@@ -980,7 +981,7 @@ export const columns = [
   },
   {
     title: 'Макс CPM (!)',
-    id: 'tags-s',
+    id: 'drrMaxCpm',
     width: 120,
 
     tooltipText:
@@ -992,7 +993,7 @@ export const columns = [
   },
   {
     title: 'Макс цена клика (!)',
-    id: 'tags-s',
+    id: 'drrMaxCpc',
     width: 250,
 
     tooltipText: 'Расчётная максимальная цена клика, при которой товар будет работать в 0.',
@@ -1004,15 +1005,21 @@ export const columns = [
   /**/
 ];
 
-function percentsRender(value?: string | null | number) {
+function percentsRender(value?: string | null | number, toFixed?: number) {
   if (!value && value !== 0 && value !== '') {
     return '';
   }
-  return `${Number(value).toFixed(2)}%`.replace('.', ',');
+  return `${(Number(value) * 100).toFixed(toFixed === 0 ? 0 : toFixed || 0)}%`.replace('.', ',');
 }
 function valuteRender(value?: string | null | number) {
   if (!value && value !== 0 && value !== '') {
     return '';
   }
   return `${Number(value).toFixed(0)} ₽`;
+}
+function decimalValueRender(value?: string | null | number, toFixed: number = 2) {
+  if (!value && value !== 0 && value !== '') {
+    return '';
+  }
+  return `${Number(value).toFixed(toFixed).replace('.', ',')}`;
 }

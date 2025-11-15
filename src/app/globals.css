@@ -27,6 +27,12 @@ body {
   color: #4B5675;
 }
 
+.infoItem {
+  position: relative;
+  cursor: pointer;
+  margin-left: 4px;
+}
+
 .shadow-top {
   box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.1);
 }
@@ -215,6 +221,21 @@ html, body {
   color: #99A1B7;
   cursor: pointer;
   margin: 0 5px;
+}
+
+.textLeft {
+    text-align: left;
+}
+
+.textLeft * {
+    text-align: left;
+}
+
+.pageHeader {
+    margin-bottom: 23px ;
+    font-size: 1.5rem;
+    line-height: calc(2 / 1.5);
+    font-weight: 500;
 }
 
 .cursorPointer {

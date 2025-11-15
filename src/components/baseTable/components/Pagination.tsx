@@ -1,7 +1,7 @@
 import React from 'react';
 import styles from './pagination.styles.module.scss';
 import ArrowLeft from '../../../../public/images/icons/ArrowLeft';
-import { Select } from '@/shared/ui/select/Select';
+import { Select } from '@/shared/ui/selectProgressive/SelectProgressive';
 
 type PropTypes = {
   handlePageChange: (page: number) => void;
@@ -20,17 +20,14 @@ const Pagination = ({
   pageSize,
   pageSizeOptions = ['10', '20', '50'],
 }: PropTypes) => {
-  // Функция для генерации массива отображаемых страниц
   const getVisiblePages = () => {
     const visiblePages = [];
     let startPage = Math.max(1, page - 1);
     let endPage = Math.min(pageCount, page + 2);
 
-    // Корректируем диапазон, если мы близко к началу
     if (page <= 2) {
       endPage = Math.min(4, pageCount);
     }
-    // Корректируем диапазон, если мы близко к концу
     if (page >= pageCount - 1) {
       startPage = Math.max(1, pageCount - 3);
     }

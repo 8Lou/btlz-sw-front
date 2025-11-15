@@ -1,9 +1,11 @@
 import React from 'react';
 import styles from './baseTable.styles.module.scss';
-import { Select } from '@/shared/ui/select/Select';
+import { Select } from '@/shared/ui/selectProgressive/SelectProgressive';
 import { TableSettingsPropTypes } from '@/components/baseTable/components/TableSettings';
-import ButtonNew from './ButtonNew';
 import { MultiSelect } from '@/shared/ui/MultiSelect/MultiSelect';
+import Button from '@/shared/ui/button/Button';
+
+;
 
 export const FiltersPopover = ({
   curFilters,
@@ -32,7 +34,7 @@ export const FiltersPopover = ({
           size={'sm'}
           style={{ width: '100%' }}
           variant="default"
-          options={filterFields.nmId}
+          options={filterFields.nmId.map((el) => el.value)}
           placeholder="Все товары"
           className="min-w-[150px]"
           onSave={(tagNames) => updateFilter('nmId', tagNames)}
@@ -43,76 +45,93 @@ export const FiltersPopover = ({
       <div className={styles.row}>
         <div className={styles.title}>Артикулы</div>
         <Select
+          noPortal={true}
           size={'sm'}
           style={{ width: '100%' }}
           variant="default"
+          textAlign={'left'}
           value={curFilters.vendorCode}
+          isObject
           onChange={(value: string) => updateFilter('vendorCode', value)}
-          options={['Все Артикулы', ...filterFields.vendorCode]}
+          options={[{ title: 'Все Артикулы', value: '' }, ...filterFields.vendorCode]}
           placeholder="Все Артикулы"
-          className="min-w-[150px]"
         />
       </div>
       {/**/}
       <div className={styles.row}>
         <div className={styles.title}>Бренды</div>
         <Select
+          noPortal={true}
           size={'sm'}
           style={{ width: '100%' }}
           variant="default"
+          textAlign={'left'}
           value={curFilters.brand}
           onChange={(value: string) => updateFilter('brand', value)}
-          options={['Все Бренды', ...filterFields.brand]}
+          isObject
+          options={[{ title: 'Все Бренды', value: '' }, ...filterFields.brand]}
           placeholder="Все Бренды"
-          className="min-w-[150px]"
         />
       </div>
       {/**/}
       <div className={styles.row}>
         <div className={styles.title}>Категории</div>
         <Select
+          noPortal={true}
           size={'sm'}
           style={{ width: '100%' }}
           variant="default"
+          textAlign={'left'}
           value={curFilters.subjectName}
+          isObject
           onChange={(value: string) => updateFilter('subjectName', value)}
-          options={['Все Категории', ...filterFields.subjectName]}
+          options={[{ title: 'Все Категории', value: '' }, ...filterFields.subjectName]}
           placeholder="Все Катергории"
-          className="min-w-[150px]"
         />
       </div>
-      <div className={styles.row} style={{ marginBottom: 20 }}>
+      <div className={styles.row}>
         <div className={styles.title}>Теги</div>
         <Select
+          noPortal={true}
           size={'sm'}
           style={{ width: '100%' }}
           variant="default"
+          textAlign={'left'}
           value={curFilters.tags}
+          isObject
           onChange={(value: string) => updateFilter('tags', value)}
-          options={['Все Теги', ...filterFields.tags]}
+          options={[{ title: 'Все Теги', value: '' }, ...filterFields.tags]}
           placeholder="Все Теги"
-          className="min-w-[150px]"
         />
       </div>
-      <div className={styles.row} style={{ marginBottom: 20 }}>
+      <div className={styles.row}>
         <div className={styles.title}>Склейка</div>
         <Select
+          noPortal={true}
           size={'sm'}
           style={{ width: '100%' }}
           variant="default"
-          value={curFilters.tags}
-          onChange={(value: string) => updateFilter('gluing', value)}
-          options={['Все', 'Склейка 1', 'Склейка 2']}
-          placeholder="Склейка"
-          className="min-w-[150px]"
+          textAlign={'left'}
+          value={filterFields?.gluing?.find((el) => el.value === curFilters.gluing)?.title || 'Все'}
+          onChange={(value: string) => {
+            if (value === 'Все') {
+              updateFilter('gluing', '');
+              return;
+            }
+            updateFilter('gluing', filterFields?.gluing?.find((el) => el.title === value)!.value);
+          }}
+          options={['Все', ...filterFields.gluing.map((el) => el.title)]}
+          placeholder="Все"
         />
       </div>
-      <div className={styles.delim}></div>
-      <div style={{ height: '10px' }} />
+      <div className={styles.delimOuter}>
+        <div className={styles.delim}></div>
+      </div>
+      <div className={styles.delimOuter} />
       <div className={styles.row}>
-        <ButtonNew onClick={resetFilters} style={{ width: '100%' }} variant={'outline'}>
+        <Button size={'xs'} onClick={resetFilters} style={{ width: '100%' }} variant={'outline'}>
           Сбросить
-        </ButtonNew>
+        </Button>
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import Modal from '@/shared/ui/modal/Modal';
 import styles from './importModal.module.scss';
 import FileDropDropdown, { ChildRef } from '@/components/baseTable/components/DropDown';
 import { useBaseTableContext } from '@/components/baseTable/BaseTableContext';
+import Button from '@/shared/ui/button/Button';
 
 interface PropTypes {
   isOpen: boolean;
@@ -30,6 +31,29 @@ const ImportFIleModal = ({ isOpen, onClose }: PropTypes) => {
 
   const childRef = useRef<ChildRef>(null);
 
+  const handleClick = () => {
+    if (childRef.current) {
+      if (curType === 'excel') {
+        childRef.current.handleFileImport();
+      }
+      if (curType === 'google') {
+        childRef.current.handleImportFromGoogleSheet();
+      }
+    }
+  };
+
+  const modalheader = (
+    <div className={styles.modalImportHeader}>
+      <div className={styles.buttons}>
+        <Button size={'xs'} onClick={closeModal} variant="outline">
+          Отмена
+        </Button>
+        <Button size={'xs'} onClick={handleClick} variant="primary">
+          Сохранить
+        </Button>
+      </div>
+    </div>
+  );
 
   return (
     <Modal
@@ -38,6 +62,7 @@ const ImportFIleModal = ({ isOpen, onClose }: PropTypes) => {
       title={'Добавление товара'}
       isOpen={isOpen}
       onClose={closeModal}
+      additionalHeader={modalheader}
     >
       <div className={styles.importModal}>
         <div className={styles.content}>
@@ -63,7 +88,7 @@ const ImportFIleModal = ({ isOpen, onClose }: PropTypes) => {
           <div className={styles.choiceType}>
             <div className={styles.radioButtons}>
               <div className={styles.title}>Выберите тип файла</div>
-              <div style={{ display: 'flex', alignItems: 'center' }}>
+              <div className={styles.buttons}>
                 <div
                   onClick={() => setCurType('excel')}
                   className={`${styles.radio} ${curType === 'excel' ? styles.active : ''}`}

@@ -249,7 +249,7 @@ function FileDropDropdownInner<T>(
           style={{ display: parsedData ? 'none' : 'flex' }}
         >
           <div className={styles.inner}>
-            <div style={{ marginBottom: 28 }}>
+            <div className={styles.uploadIcon}>
               <UploadIcon />
             </div>
             <p>
@@ -295,7 +295,7 @@ function FileDropDropdownInner<T>(
             <span>.{fileName.substring(fileName.lastIndexOf('.') + 1)}</span>
             <span style={{ margin: '0 4px' }}>/</span>
             <span>{(files[0].size / 1000000).toFixed(1)}Mb</span>
-            <div style={{ marginLeft: 10, cursor: 'pointer' }} onClick={removeFile}>
+            <div className={styles.trashIcon} onClick={removeFile}>
               <TrashIcon />
             </div>
           </div>
