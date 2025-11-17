@@ -1,4 +1,4 @@
-import React, { CSSProperties, Dispatch, SetStateAction, ReactNode, useState } from 'react';
+import React, { CSSProperties, Dispatch, SetStateAction, ReactNode, useState, useMemo } from 'react';
 import Modal from '@/shared/ui/modal/Modal';
 import SimpleTable, { SimpleTableColumn } from '@/shared/ui/simple-table/SimpleTable';
 import { LinkButton } from '@/shared/ui/link-button';
@@ -142,7 +142,7 @@ const HistoryPayModal = ({ isOpen, onClose }: PropTypes) => {
     },
   ];
 
-  const data: PaymentRow[] = [
+  const data = useMemo<PaymentRow[]>(() => [
     {
       date: formatDateCell('14.03.2025'),
       type: formatTypeCell('Оплата тарифа'),
@@ -161,13 +161,73 @@ const HistoryPayModal = ({ isOpen, onClose }: PropTypes) => {
       amount: formatAmountCell('43 500,00 руб'),
       status: formatStatusCell('success'),
     },
-  ];
+  ], []);
+
+  const sortedData = useMemo(() => {
+    const dataCopy = [...data];
+    const column = columns.find((col) => col.key === sortKey && col.sortable);
+    if (!column || !sortKey) {
+      return dataCopy;
+    }
+
+    const accessor = column.sortAccessor
+      ? column.sortAccessor
+      : (row: PaymentRow) => row[column.key as keyof PaymentRow];
+
+    const parseDate = (dateStr: string): number => {
+      const [day, month, year] = dateStr.split('.');
+      return new Date(`${year}-${month}-${day}`).getTime();
+    };
+
+    const toComparable = (value: unknown): string | number => {
+      if (value === null || value === undefined) {
+        return '';
+      }
+
+      if (value instanceof Date) {
+        return value.getTime();
+      }
+
+      if (typeof value === 'number') {
+        return value;
+      }
+
+      if (typeof value === 'string') {
+        if (sortKey === 'date' && /^\d{2}\.\d{2}\.\d{4}$/.test(value)) {
+          return parseDate(value);
+        }
+        return value.toLowerCase();
+      }
+
+      if (typeof value === 'object') {
+        const primitive = (value as { valueOf: () => unknown }).valueOf?.();
+        if (primitive !== value) {
+          return toComparable(primitive);
+        }
+      }
+
+      return String(value);
+    };
+
+    return dataCopy.sort((a, b) => {
+      const aValue = toComparable(accessor(a));
+      const bValue = toComparable(accessor(b));
+
+      if (typeof aValue === 'number' && typeof bValue === 'number') {
+        return sortDirection === 'asc' ? aValue - bValue : bValue - aValue;
+      }
+
+      return sortDirection === 'asc'
+        ? String(aValue).localeCompare(String(bValue))
+        : String(bValue).localeCompare(String(aValue));
+    });
+  }, [data, sortKey, sortDirection, columns]);
 
   return (
     <Modal forceStyles={modalStyles} size="md" title="История оплаты" isOpen={isOpen} onClose={closeModal}>
       <SimpleTable<PaymentRow>
         columns={columns}
-        data={data}
+        data={sortedData}
         sortKey={sortKey as string | undefined}
         sortDirection={sortDirection}
         onSort={handleSort}
