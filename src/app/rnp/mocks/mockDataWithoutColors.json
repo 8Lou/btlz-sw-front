@@ -1,0 +1,2504 @@
+{
+  "data": {
+    "actualData": {
+      "chartData": {
+        "openCardCount": [
+          {
+            "date": "2025-10-18",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-19",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-20",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-21",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-22",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-23",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-24",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-25",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-26",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-27",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-28",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-29",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-30",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-31",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-01",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-02",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-03",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-04",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-05",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-06",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-07",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-08",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-09",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-10",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-11",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-12",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-13",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-14",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-15",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-16",
+            "fact": 0
+          }
+        ],
+        "stocks": [
+          {
+            "date": "2025-10-18",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-19",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-20",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-21",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-22",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-23",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-24",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-25",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-26",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-27",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-28",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-29",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-30",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-31",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-01",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-02",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-03",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-04",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-05",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-06",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-07",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-08",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-09",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-10",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-11",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-12",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-13",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-14",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-15",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-16",
+            "fact": 0
+          }
+        ],
+        "buyoutPercent": [
+          {
+            "date": "2025-10-18",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-19",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-20",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-21",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-22",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-23",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-24",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-25",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-26",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-27",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-28",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-29",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-30",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-31",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-01",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-02",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-03",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-04",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-05",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-06",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-07",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-08",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-09",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-10",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-11",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-12",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-13",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-14",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-15",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-16",
+            "fact": 0
+          }
+        ],
+        "krrrPercent": [
+          {
+            "date": "2025-10-18",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-19",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-20",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-21",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-22",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-23",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-24",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-25",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-26",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-27",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-28",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-29",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-30",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-31",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-01",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-02",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-03",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-04",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-05",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-06",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-07",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-08",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-09",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-10",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-11",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-12",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-13",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-14",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-15",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-16",
+            "fact": 0
+          }
+        ],
+        "margWithoutAdvPercent": [
+          {
+            "date": "2025-10-18",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-19",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-20",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-21",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-22",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-23",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-24",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-25",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-26",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-27",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-28",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-29",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-30",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-31",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-01",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-02",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-03",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-04",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-05",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-06",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-07",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-08",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-09",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-10",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-11",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-12",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-13",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-14",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-15",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-16",
+            "fact": 0
+          }
+        ]
+      },
+      "abcAnalysisTop": 18,
+      "abcAnalysisDrain": 15,
+      "localizationPercent": {
+        "value": 0,
+        "color": "#E37E73"
+      },
+      "stocks": 0,
+      "stocksEnoughFor": {
+        "value": 0,
+        "color": "#F8285A"
+      },
+      "stocksEnoughForWithBuyoutPercent": {
+        "value": 0,
+        "color": "#F8285A"
+      },
+      "krrrPercent": {
+        "value": 0,
+        "color": "#FFFFFF"
+      },
+      "margWithoutAdvPercent": 0,
+      "margWithAdvPercent": 0
+    },
+    "month": {
+      "dayPlan": {
+        "price": {
+          "discountedPriceWithSpp": 984,
+          "sppPercent": 0.1446
+        },
+        "orders": {
+          "sum": 33378364,
+          "quantity": 11036
+        },
+        "buyouts": {
+          "sum": 20080684,
+          "quantity": 4519
+        },
+        "advBudget": {
+          "sum": 728782,
+          "advPercent": 0.0218
+        },
+        "profit": {
+          "sum": 2643928,
+          "margWithAdvPercent": 0.0044
+        }
+      },
+      "plan": {
+        "price": {
+          "discountedPriceWithSpp": 984,
+          "sppPercent": 0.1446
+        },
+        "orders": {
+          "sum": 1001350909,
+          "quantity": 331069
+        },
+        "buyouts": {
+          "sum": 602420522,
+          "quantity": 135567
+        },
+        "advBudget": {
+          "sum": 21863463,
+          "advPercent": 0.0218
+        },
+        "profit": {
+          "sum": 79317829,
+          "margWithAdvPercent": 0.1317
+        }
+      },
+      "forecast": {
+        "price": {
+          "discountedPriceWithSpp": 0,
+          "sppPercent": 0
+        },
+        "orders": {
+          "sum": 0,
+          "quantity": 0
+        },
+        "buyouts": {
+          "sum": 0,
+          "quantity": 0
+        },
+        "advBudget": {
+          "sum": 0,
+          "advPercent": 0
+        },
+        "profit": {
+          "sum": 0,
+          "margWithAdvPercent": 0
+        }
+      },
+      "forecastRatios": {
+        "price": {
+          "discountedPriceWithSpp": {
+            "value": 0,
+            "textColor": "#F8285A"
+          },
+          "sppPercent": {
+            "value": 0,
+            "textColor": "#F8285A"
+          }
+        },
+        "orders": {
+          "sum": {
+            "value": 0,
+            "textColor": "#F8285A"
+          },
+          "quantity": {
+            "value": 0,
+            "textColor": "#F8285A"
+          }
+        },
+        "buyouts": {
+          "sum": {
+            "value": 0,
+            "textColor": "#F8285A"
+          },
+          "quantity": {
+            "value": 0,
+            "textColor": "#F8285A"
+          }
+        },
+        "advBudget": {
+          "sum": {
+            "value": 0,
+            "textColor": "#32E471"
+          },
+          "advPercent": {
+            "value": 0,
+            "textColor": "#32E471"
+          }
+        },
+        "profit": {
+          "sum": {
+            "value": 0,
+            "textColor": "#F8285A"
+          },
+          "margWithAdvPercent": {
+            "value": 0,
+            "textColor": "#F8285A"
+          }
+        }
+      },
+      "fact": {
+        "price": {
+          "discountedPriceWithSpp": 0,
+          "sppPercent": 0
+        },
+        "orders": {
+          "sum": 0,
+          "quantity": 0
+        },
+        "buyouts": {
+          "sum": 0,
+          "quantity": 0
+        },
+        "advBudget": {
+          "sum": 0,
+          "advPercent": 0
+        },
+        "profit": {
+          "sum": 0,
+          "margWithAdvPercent": 0
+        }
+      },
+      "chartData": {
+        "discountedPriceWithSpp": [
+          {
+            "date": "2025-10-18",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-19",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-20",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-21",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-22",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-23",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-24",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-25",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-26",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-27",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-28",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-29",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-30",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-31",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-01",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-02",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-03",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-04",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-05",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-06",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-07",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-08",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-09",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-10",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-11",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-12",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-13",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-14",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-15",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-16",
+            "fact": 0
+          }
+        ],
+        "ordersCount": [
+          {
+            "date": "2025-10-18",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-10-19",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-10-20",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-10-21",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-10-22",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-10-23",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-10-24",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-10-25",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-10-26",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-10-27",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-10-28",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-10-29",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-10-30",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-10-31",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-11-01",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-11-02",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-11-03",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-11-04",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-11-05",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-11-06",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-11-07",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-11-08",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-11-09",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-11-10",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-11-11",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-11-12",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-11-13",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-11-14",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-11-15",
+            "fact": 0,
+            "plan": 11036
+          },
+          {
+            "date": "2025-11-16",
+            "fact": 0,
+            "plan": 11036
+          }
+        ],
+        "buyoutsCount": [
+          {
+            "date": "2025-10-18",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-10-19",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-10-20",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-10-21",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-10-22",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-10-23",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-10-24",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-10-25",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-10-26",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-10-27",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-10-28",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-10-29",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-10-30",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-10-31",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-11-01",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-11-02",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-11-03",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-11-04",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-11-05",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-11-06",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-11-07",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-11-08",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-11-09",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-11-10",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-11-11",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-11-12",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-11-13",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-11-14",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-11-15",
+            "fact": 0,
+            "plan": 4519
+          },
+          {
+            "date": "2025-11-16",
+            "fact": 0,
+            "plan": 4519
+          }
+        ],
+        "advPercent": [
+          {
+            "date": "2025-10-18",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-19",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-20",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-21",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-22",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-23",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-24",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-25",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-26",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-27",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-28",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-29",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-30",
+            "fact": 0
+          },
+          {
+            "date": "2025-10-31",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-01",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-02",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-03",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-04",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-05",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-06",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-07",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-08",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-09",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-10",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-11",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-12",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-13",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-14",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-15",
+            "fact": 0
+          },
+          {
+            "date": "2025-11-16",
+            "fact": 0
+          }
+        ],
+        "profitWithAdv": [
+          {
+            "date": "2025-10-18",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-10-19",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-10-20",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-10-21",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-10-22",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-10-23",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-10-24",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-10-25",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-10-26",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-10-27",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-10-28",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-10-29",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-10-30",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-10-31",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-11-01",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-11-02",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-11-03",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-11-04",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-11-05",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-11-06",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-11-07",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-11-08",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-11-09",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-11-10",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-11-11",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-11-12",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-11-13",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-11-14",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-11-15",
+            "fact": 0,
+            "plan": 2643928
+          },
+          {
+            "date": "2025-11-16",
+            "fact": 0,
+            "plan": 2643928
+          }
+        ]
+      },
+      "week3": {
+        "price": {
+          "discountedPriceWithSpp": 0,
+          "sppPercent": 0
+        },
+        "orders": {
+          "sum": 0,
+          "quantity": 0
+        },
+        "buyouts": {
+          "sum": 0,
+          "quantity": 0
+        },
+        "advBudget": {
+          "sum": 0,
+          "advPercent": 0
+        },
+        "profit": {
+          "sum": 0,
+          "margWithAdvPercent": 0
+        }
+      },
+      "week2": {
+        "price": {
+          "discountedPriceWithSpp": 0,
+          "sppPercent": 0
+        },
+        "orders": {
+          "sum": 0,
+          "quantity": 0
+        },
+        "buyouts": {
+          "sum": 0,
+          "quantity": 0
+        },
+        "advBudget": {
+          "sum": 0,
+          "advPercent": 0
+        },
+        "profit": {
+          "sum": 0,
+          "margWithAdvPercent": 0
+        }
+      },
+      "week1": {
+        "price": {
+          "discountedPriceWithSpp": 0,
+          "sppPercent": 0
+        },
+        "orders": {
+          "sum": 0,
+          "quantity": 0
+        },
+        "buyouts": {
+          "sum": 0,
+          "quantity": 0
+        },
+        "advBudget": {
+          "sum": 0,
+          "advPercent": 0
+        },
+        "profit": {
+          "sum": 0,
+          "margWithAdvPercent": 0
+        }
+      },
+      "dynamics": {
+        "price": {
+          "discountedPriceWithSpp": {
+            "value": 0,
+            "textColor": "#F8285A"
+          },
+          "sppPercent": {
+            "value": 0,
+            "textColor": "#F8285A"
+          }
+        },
+        "orders": {
+          "sum": {
+            "value": 0,
+            "textColor": "#F8285A"
+          },
+          "quantity": {
+            "value": 0,
+            "textColor": "#F8285A"
+          }
+        },
+        "buyouts": {
+          "sum": {
+            "value": 0,
+            "textColor": "#F8285A"
+          },
+          "quantity": {
+            "value": 0,
+            "textColor": "#F8285A"
+          }
+        },
+        "advBudget": {
+          "sum": {
+            "value": 0,
+            "textColor": "#F8285A"
+          },
+          "advPercent": {
+            "value": 0,
+            "textColor": "#F8285A"
+          }
+        },
+        "profit": {
+          "sum": {
+            "value": 0,
+            "textColor": "#F8285A"
+          },
+          "margWithAdvPercent": {
+            "value": 0,
+            "textColor": "#F8285A"
+          }
+        }
+      }
+    },
+    "daily": [
+      {
+        "date": "2025-11-01",
+        "price": {
+          "discountedPriceWithSpp": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "sppPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "orders": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "buyouts": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "advBudget": {
+          "sum": {
+            "value": 0,
+            "color": "#EAFFF1"
+          },
+          "advPercent": {
+            "value": 0,
+            "color": "#EAFFF1"
+          }
+        },
+        "profit": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "margWithAdvPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        }
+      },
+      {
+        "date": "2025-11-02",
+        "price": {
+          "discountedPriceWithSpp": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "sppPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "orders": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "buyouts": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "advBudget": {
+          "sum": {
+            "value": 0,
+            "color": "#EAFFF1"
+          },
+          "advPercent": {
+            "value": 0,
+            "color": "#EAFFF1"
+          }
+        },
+        "profit": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "margWithAdvPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        }
+      },
+      {
+        "date": "2025-11-03",
+        "price": {
+          "discountedPriceWithSpp": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "sppPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "orders": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "buyouts": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "advBudget": {
+          "sum": {
+            "value": 0,
+            "color": "#EAFFF1"
+          },
+          "advPercent": {
+            "value": 0,
+            "color": "#EAFFF1"
+          }
+        },
+        "profit": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "margWithAdvPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        }
+      },
+      {
+        "date": "2025-11-04",
+        "price": {
+          "discountedPriceWithSpp": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "sppPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "orders": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "buyouts": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "advBudget": {
+          "sum": {
+            "value": 0,
+            "color": "#EAFFF1"
+          },
+          "advPercent": {
+            "value": 0,
+            "color": "#EAFFF1"
+          }
+        },
+        "profit": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "margWithAdvPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        }
+      },
+      {
+        "date": "2025-11-05",
+        "price": {
+          "discountedPriceWithSpp": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "sppPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "orders": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "buyouts": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "advBudget": {
+          "sum": {
+            "value": 0,
+            "color": "#EAFFF1"
+          },
+          "advPercent": {
+            "value": 0,
+            "color": "#EAFFF1"
+          }
+        },
+        "profit": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "margWithAdvPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        }
+      },
+      {
+        "date": "2025-11-06",
+        "price": {
+          "discountedPriceWithSpp": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "sppPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "orders": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "buyouts": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "advBudget": {
+          "sum": {
+            "value": 0,
+            "color": "#EAFFF1"
+          },
+          "advPercent": {
+            "value": 0,
+            "color": "#EAFFF1"
+          }
+        },
+        "profit": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "margWithAdvPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        }
+      },
+      {
+        "date": "2025-11-07",
+        "price": {
+          "discountedPriceWithSpp": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "sppPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "orders": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "buyouts": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "advBudget": {
+          "sum": {
+            "value": 0,
+            "color": "#EAFFF1"
+          },
+          "advPercent": {
+            "value": 0,
+            "color": "#EAFFF1"
+          }
+        },
+        "profit": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "margWithAdvPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        }
+      },
+      {
+        "date": "2025-11-08",
+        "price": {
+          "discountedPriceWithSpp": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "sppPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "orders": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "buyouts": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "advBudget": {
+          "sum": {
+            "value": 0,
+            "color": "#EAFFF1"
+          },
+          "advPercent": {
+            "value": 0,
+            "color": "#EAFFF1"
+          }
+        },
+        "profit": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "margWithAdvPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        }
+      },
+      {
+        "date": "2025-11-09",
+        "price": {
+          "discountedPriceWithSpp": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "sppPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "orders": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "buyouts": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "advBudget": {
+          "sum": {
+            "value": 0,
+            "color": "#EAFFF1"
+          },
+          "advPercent": {
+            "value": 0,
+            "color": "#EAFFF1"
+          }
+        },
+        "profit": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "margWithAdvPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        }
+      },
+      {
+        "date": "2025-11-10",
+        "price": {
+          "discountedPriceWithSpp": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "sppPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "orders": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "buyouts": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "advBudget": {
+          "sum": {
+            "value": 0,
+            "color": "#EAFFF1"
+          },
+          "advPercent": {
+            "value": 0,
+            "color": "#EAFFF1"
+          }
+        },
+        "profit": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "margWithAdvPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        }
+      },
+      {
+        "date": "2025-11-11",
+        "price": {
+          "discountedPriceWithSpp": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "sppPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "orders": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "buyouts": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "advBudget": {
+          "sum": {
+            "value": 0,
+            "color": "#EAFFF1"
+          },
+          "advPercent": {
+            "value": 0,
+            "color": "#EAFFF1"
+          }
+        },
+        "profit": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "margWithAdvPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        }
+      },
+      {
+        "date": "2025-11-12",
+        "price": {
+          "discountedPriceWithSpp": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "sppPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "orders": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "buyouts": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "advBudget": {
+          "sum": {
+            "value": 0,
+            "color": "#EAFFF1"
+          },
+          "advPercent": {
+            "value": 0,
+            "color": "#EAFFF1"
+          }
+        },
+        "profit": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "margWithAdvPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        }
+      },
+      {
+        "date": "2025-11-13",
+        "price": {
+          "discountedPriceWithSpp": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "sppPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "orders": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "buyouts": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "advBudget": {
+          "sum": {
+            "value": 0,
+            "color": "#EAFFF1"
+          },
+          "advPercent": {
+            "value": 0,
+            "color": "#EAFFF1"
+          }
+        },
+        "profit": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "margWithAdvPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        }
+      },
+      {
+        "date": "2025-11-14",
+        "price": {
+          "discountedPriceWithSpp": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "sppPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "orders": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "buyouts": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "advBudget": {
+          "sum": {
+            "value": 0,
+            "color": "#EAFFF1"
+          },
+          "advPercent": {
+            "value": 0,
+            "color": "#EAFFF1"
+          }
+        },
+        "profit": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "margWithAdvPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        }
+      },
+      {
+        "date": "2025-11-15",
+        "price": {
+          "discountedPriceWithSpp": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "sppPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "orders": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "buyouts": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "advBudget": {
+          "sum": {
+            "value": 0,
+            "color": "#EAFFF1"
+          },
+          "advPercent": {
+            "value": 0,
+            "color": "#EAFFF1"
+          }
+        },
+        "profit": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "margWithAdvPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        }
+      },
+      {
+        "date": "2025-11-16",
+        "price": {
+          "discountedPriceWithSpp": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "sppPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "orders": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "buyouts": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "advBudget": {
+          "sum": {
+            "value": 0,
+            "color": "#EAFFF1"
+          },
+          "advPercent": {
+            "value": 0,
+            "color": "#EAFFF1"
+          }
+        },
+        "profit": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "margWithAdvPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        }
+      },
+      {
+        "date": "2025-11-17",
+        "price": {
+          "discountedPriceWithSpp": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "sppPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "orders": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "buyouts": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "quantity": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        },
+        "advBudget": {
+          "sum": {
+            "value": 0,
+            "color": "#EAFFF1"
+          },
+          "advPercent": {
+            "value": 0,
+            "color": "#EAFFF1"
+          }
+        },
+        "profit": {
+          "sum": {
+            "value": 0,
+            "color": "#FFEEF3"
+          },
+          "margWithAdvPercent": {
+            "value": 0,
+            "color": "#FFEEF3"
+          }
+        }
+      }
+    ]
+  }
+}

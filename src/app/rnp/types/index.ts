@@ -158,7 +158,7 @@ export interface MonthMetricData {
   };
 }
 
-interface MonthForecastRatios {
+export interface MonthForecastRatios {
   price: {
     discountedPriceWithSpp: {
       value: number;
@@ -211,7 +211,7 @@ interface MonthForecastRatios {
   };
 }
 
-interface MonthDynamicsData {
+export interface MonthDynamicsData {
   price: {
     discountedPriceWithSpp: {
       value: number;
