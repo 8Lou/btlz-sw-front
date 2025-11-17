@@ -1,7 +1,7 @@
 .container {
   min-height: calc(100vh - 53px - 32px);
   position: relative;
-  margin: 16px 23px;
+  margin: 16px;
   border: 1px solid #F1F1F4;
   border-radius: 16px;
   display: flex;
@@ -26,6 +26,7 @@
   text-align: center;
   padding: 18px 0;
   font-size: 18px;
+  line-height: 120%;
   font-weight: 600;
   color: #78829D;
   cursor: pointer;

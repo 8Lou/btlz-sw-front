@@ -85,6 +85,9 @@ export const createTableColumns = ({
               onReset={() => onChange([])}
               searchPlaceholder={placeholder}
               selectVisible={selectVisible}
+              onClose={() => {
+                setOpenPopovers((prev) => ({ ...prev, [popoverKey]: false }));
+              }}
             />
           </div>
         }

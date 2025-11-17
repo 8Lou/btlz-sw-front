@@ -49,7 +49,7 @@
 }
 
 .containerAllTariffs {
-  padding: 24px;
+  padding: 24px 0 24px 24px;
 }
 
 .tariffs {
@@ -72,11 +72,13 @@
     display: flex;
     justify-content: space-between;
     font-size: 20px;
+    line-height: 130%;
     font-weight: 600;
     color: #252F4A;
     align-items: center;
 
     span {
+      height: 18px;
       display: flex;
       align-items: center;
       gap: 4px;
@@ -90,10 +92,10 @@
   }
 
   &SubTitle {
-    max-width: 300px;
     margin-top: 4px;
     font-weight: 400;
     font-size: 10px;
+    line-height: 120%;
     color: #78829D;
   }
 
@@ -102,17 +104,19 @@
     flex-direction: column;
     gap: 12px;
     font-weight: 400;
-    padding: 16px 0;
+    padding: 16px 0 24px 0;
     border-bottom: 1px solid #F1F1F4;
 
     &Item {
       font-size: 12px;
+      line-height: 120%;
       display: flex;
       align-items: center;
       color: #4B5675;
     }
     &ItemDisable {
       font-size: 12px;
+      line-height: 120%;
       display: flex;
       align-items: center;
       color: #99A1B7;
@@ -124,13 +128,15 @@
   padding: 24px 0;
   color: #252F4A;
   font-size: 14px;
+  line-height: 120%;
   font-weight: 400;
   text-align: center;
 
   &Or {
     font-size: 12px;
+    line-height: 120%;
     color: #99A1B7;
-    padding: 4px;
+    padding: 4px 0;
   }
 
   &Discount {
@@ -143,7 +149,7 @@
   }
 
   &ByRequest {
-    padding: 23px;
+    padding: 20px;
     color: #C4CADA;
   }
 }

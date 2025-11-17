@@ -83,17 +83,13 @@ export default function TariffsData() {
                 <CheckIcon />
                 Название функционала
               </div>
-              <div className={styles.tariffCheckItem}>
-                <CheckIcon />
-                Название функционала
-              </div>
             </div>
             <div className={styles.price}>
               <div className={styles.priceByRequest}>
                 Цена по запросу
               </div>
             </div>
-            <Button>Отправить заявку</Button>
+            <Button size="xxs">Отправить заявку</Button>
           </div>
           <div className={styles.tariff}>
             <div className={styles.tariffTitle}>
@@ -136,10 +132,6 @@ export default function TariffsData() {
                 <CheckIcon />
                 Название функционала
               </div>
-              <div className={styles.tariffCheckItem}>
-                <CheckIcon />
-                Название функционала
-              </div>
               <div className={styles.tariffCheckItemDisable}>
                 <CheckIcon color="#99A1B7" />
                 Название функционала
@@ -153,7 +145,7 @@ export default function TariffsData() {
                 <span className={styles.priceDiscount}>-25%</span>
               </div>
             </div>
-            <Button disabled={true}>Подключен</Button>
+            <Button size="xxs" disabled={true}>Подключен</Button>
           </div>
           <div className={styles.tariff}>
             <div className={styles.tariffTitle}>
@@ -172,10 +164,6 @@ export default function TariffsData() {
                 <CheckIcon />
                 Название функционала
               </div>
-              <div className={styles.tariffCheckItem}>
-                <CheckIcon />
-                Название функционала
-              </div>
               <div className={styles.tariffCheckItemDisable}>
                 <CheckIcon color="#99A1B7" />
                 Название функционала
@@ -209,7 +197,7 @@ export default function TariffsData() {
                 <span className={styles.priceDiscount}>-25%</span>
               </div>
             </div>
-            <Button>Подключить</Button>
+            <Button size="xxs">Подключить</Button>
           </div>
           <div className={styles.tariff}>
             <div className={styles.tariffTitle}>
@@ -224,10 +212,6 @@ export default function TariffsData() {
                 <CheckIcon />
                 Название функционала
               </div>
-              <div className={styles.tariffCheckItem}>
-                <CheckIcon />
-                Название функционала
-              </div>
               <div className={styles.tariffCheckItemDisable}>
                 <CheckIcon color="#99A1B7" />
                 Название функционала
@@ -265,7 +249,7 @@ export default function TariffsData() {
                 <span className={styles.priceDiscount}>-25%</span>
               </div>
             </div>
-            <Button>Подключить</Button>
+            <Button size="xxs">Подключить</Button>
           </div>
         </div>
       </div>

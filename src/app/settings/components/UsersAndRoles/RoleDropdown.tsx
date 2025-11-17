@@ -30,7 +30,7 @@ export const RoleDropdown = ({
   return (
     <div className={styles.roleDropdown}>
       {roles.map((role) => (
-        <div key={role} className={styles.roleOption}>
+        <div key={role} className={styles.roleOption} onClick={() => setTempRole(role)}>
           <Checkbox
             size="sm"
             checked={tempRole === role}

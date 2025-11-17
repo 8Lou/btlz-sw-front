@@ -15,7 +15,8 @@ export const DropdownMenu = ({
   onReset,
   searchPlaceholder,
   selectAllLabel = 'Выбрать все',
-  selectVisible
+  selectVisible,
+  onClose,
 }: {
   options: string[];
   selectedValues: string[];
@@ -24,6 +25,7 @@ export const DropdownMenu = ({
   searchPlaceholder: string;
   selectAllLabel?: string;
   selectVisible?: boolean;
+  onClose?: () => void;
 }) => {
   const [searchValue, setSearchValue] = useState('');
   const [tempSelected, setTempSelected] = useState<string[]>(selectedValues);
@@ -72,6 +74,7 @@ export const DropdownMenu = ({
 
   const handleApply = () => {
     onApply(tempSelected);
+    onClose?.();
   };
 
   const handleReset = () => {
@@ -95,7 +98,7 @@ export const DropdownMenu = ({
           onChange={(e) => setSearchValue(e.target.value)}
         />
       </div>
-      {selectVisible &&
+      {selectVisible && (
         <div className={styles.searchWrapper}>
           <Select
             value="Все добавленные разделы"
@@ -103,10 +106,14 @@ export const DropdownMenu = ({
             options={['Все добавленные разделы"']}
           />
         </div>
-      }
+      )}
       <div className={styles.optionsList}>
         {filteredOptions.map((option, index) => (
-          <div key={`${option}-${index}`} className={styles.optionItem}>
+          <div
+            key={`${option}-${index}`}
+            className={styles.optionItem}
+            onClick={() => handleToggle(option)}
+          >
             <Checkbox
               size="sm"
               checked={tempSelected.includes(option)}
