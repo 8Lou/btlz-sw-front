@@ -2,8 +2,8 @@ import { CSSProperties, useEffect, useRef, useState } from 'react';
 import DownIcon from '../../../../public/images/icons/DownIcon';
 import selectStyles from '../select/Select.module.scss';
 import multiSelectStyles from './MultiSelect.module.scss';
-import ButtonNew from '@/components/baseTable/components/ButtonNew';
 import Checkbox from '@/shared/ui/checkbox/Checkbox';
+import Button from '@/shared/ui/button/Button';
 
 interface SelectProps {
   className?: string;
@@ -33,7 +33,7 @@ export function MultiSelect({
   onSave,
   onCancel,
   value,
-}: SelectProps) {
+}: SelectProps & { dropDownMenuHeight?: number }) {
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
@@ -213,12 +213,12 @@ export function MultiSelect({
             </li>
           </ul>
           <div className={multiSelectStyles.footer}>
-            <ButtonNew style={{ marginRight: 10 }} onClick={onSaveHandler} variant={'primary'}>
+            <Button size={'xxs'} onClick={onSaveHandler} variant={'primary'}>
               Сохранить
-            </ButtonNew>
-            <ButtonNew onClick={onCancelHandler} variant={'outline'}>
+            </Button>
+            <Button size={'xxs'} onClick={onCancelHandler} variant={'outline'}>
               Отменить
-            </ButtonNew>
+            </Button>
           </div>
         </div>
       )}

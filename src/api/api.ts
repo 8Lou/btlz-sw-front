@@ -1,4 +1,4 @@
-import { frontFilters } from '@/app/unit/components/unitTypes';
+import { frontFilters, frontSort } from '@/app/unit/components/unitTypes';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -363,6 +363,7 @@ export async function getUnitData<T>(
   page?: number,
   nmIdCount?: number,
   filters?: frontFilters,
+  sort?: frontSort,
 ): Promise<T> {
   let url = `${API_URL}/wb-unit?workspaceId=${workspaceId}${sid ? sid.map((id) => `&sid=${id}`) : ''}`;
 
@@ -401,6 +402,7 @@ export async function getUnitData<T>(
     },
     body: JSON.stringify({
       filters: filtersArray || [],
+      sort: sort || null,
     }),
   });
   const json = await res.json();
@@ -1178,6 +1180,7 @@ export async function deleteTagFromCard(
 export interface SearchKeyType {
   nmId: number;
   searchKey: string;
+  isActive?: boolean;
 }
 export interface SearchKeyDto {
   createdAt: string;
@@ -1186,6 +1189,7 @@ export interface SearchKeyDto {
   sid: string;
   updatedAt: string;
   workspaceId: number;
+  isActive?: boolean;
 }
 
 export async function addSearchKey(workspaceId: number, data: SearchKeyType[], sid?: string) {
@@ -1208,6 +1212,34 @@ export async function deleteSearchKey(workspaceId: number, value: SearchKeyType[
   return apiRequest(`${API_URL}/wb-search-keys?workspaceId=${workspaceId}&sid=${sid}`, 'DELETE', {
     items: value,
   });
+}
+
+// Тип для параметров запроса
+interface SearchKeysParams {
+  workspaceId: number;
+  sid: string;
+}
+
+export async function enableSearchKey(params: SearchKeysParams, items: SearchKeyType[]) {
+  const queryParams = new URLSearchParams({
+    workspaceId: params.workspaceId.toString(),
+    sid: params.sid,
+  }).toString();
+
+  const url = `${API_URL}/wb-search-keys/enable?${queryParams}`;
+
+  return apiRequest(url, 'POST', { items: items });
+}
+
+export async function disableSearchKey(params: SearchKeysParams, items: SearchKeyType[]) {
+  const queryParams = new URLSearchParams({
+    workspaceId: params.workspaceId.toString(),
+    sid: params.sid,
+  }).toString();
+
+  const url = `${API_URL}/wb-search-keys/disable?${queryParams}`;
+
+  return apiRequest(url, 'POST', { items: items });
 }
 
 async function apiRequest<T>(

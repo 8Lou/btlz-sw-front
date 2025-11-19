@@ -88,10 +88,25 @@
       display: flex;
       align-items: center;
 
+      .delim {
+        margin: 0 4px;
+      }
+
       .trashIcon {
         margin-left: 10px;
         cursor: pointer;
       }
     }
+  }
+
+  .downloadButton {
+    color: #762ADA;
+  }
+
+  .googleImport {
+    width: 100%;
+  }
+  .googleImportInput {
+    width: 100%;
   }
 }

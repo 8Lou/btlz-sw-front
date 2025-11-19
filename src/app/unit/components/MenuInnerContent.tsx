@@ -8,7 +8,6 @@ import baseTableStyles from '@/components/baseTable/components/baseTable.styles.
 import styles from '@/components/baseTable/components/baseTable.styles.module.scss';
 import SearchIcon from '../../../../public/images/icons/SearchIcon';
 import Input from '@/shared/ui/input/Input';
-import ButtonNew from '@/components/baseTable/components/ButtonNew';
 import PlusIcon from '../../../../public/images/icons/PlusIcon';
 import AcceptIcon from '../../../../public/images/icons/AcceptIcon';
 import CrossIcon from '../../../../public/images/icons/CrossIcon';
@@ -16,8 +15,10 @@ import Checkbox from '@/shared/ui/checkbox/Checkbox';
 import Popover from '@/shared/ui/popover/PopoverWithTrigger';
 import MenuDotes from '../../../../public/images/icons/MenuDotes';
 import useClickOutside from '@/hooks/useClickOutside';
+import { SearchKeyType } from '@/api/api';
+import Button from '@/shared/ui/button/Button';
 
-type PopoverWithMenuProps<T> = {
+type MenuInnerContentProps<T> = {
   row: Row;
   showedMenu: string;
   setShowedMenu: (showedMenu: string) => void;
@@ -28,12 +29,12 @@ type PopoverWithMenuProps<T> = {
   addNewItem?: (value: unknown) => void;
   deleteItem?: (value: T) => void;
   change?: ({ value, id }: { value: string; id: string }) => void;
-  addItemToCart?: ({ value, id }: { value: string[]; id: string }) => void;
+  addItemToCart?: (items: SearchKeyType[], isActive: boolean) => void;
   searchPlaceHolder: string;
   newItemLabel: string;
 };
 
-const PopoverWithMenu = <T,>({
+const MenuInnerContent = <T,>({
   row,
   showedMenu,
   setShowedMenu,
@@ -46,7 +47,7 @@ const PopoverWithMenu = <T,>({
   addItemToCart,
   searchPlaceHolder,
   newItemLabel,
-}: PopoverWithMenuProps<T>) => {
+}: MenuInnerContentProps<T>) => {
   const [isNewValue, setIsAddNewValue] = useState(false);
   const [newValue, setNewValue] = useState<string>('');
   const [updateTagName, setUpdateTagName] = useState<string>('');
@@ -105,20 +106,16 @@ const PopoverWithMenu = <T,>({
     revalidateTags();
   };
 
-  const addTagToCartHandler = async (row: Row, tag: T) => {
-    let newValues = [...allValues.map((el) => el[fieldName])];
-
-    if (allValues.find((el) => el[fieldId] === row[fieldId as string])) {
-      newValues = newValues.filter((item) => item !== tag[fieldName]);
-    } else {
-      newValues.push(tag[fieldName]);
-    }
+  const addTagToCartHandler = async (row: Row, tag: SearchKeyType) => {
     if (!workspace || !allTags) {
       return;
     }
     try {
       if (addItemToCart) {
-        addItemToCart({ id: row[fieldId] as string, value: newValues as string[] });
+        addItemToCart(
+          [{ searchKey: tag.searchKey, nmId: row.nmId }] as SearchKeyType[],
+          !!tag.isActive,
+        );
       }
     } catch (error) {
       if (error instanceof Error) {
@@ -129,27 +126,37 @@ const PopoverWithMenu = <T,>({
 
   return (
     <div className={baseTableStyles.popoverModal}>
-      <div className={baseTableStyles.title}>Выберите или создайте новый</div>
+      <div className={baseTableStyles.title}>Выберите или создайте новые запросы</div>
       <div className={baseTableStyles.search}>
         <div className={baseTableStyles.searchIcon}>
           <SearchIcon />
         </div>
         <Input
+          className={styles.inputSearch}
           placeholder={searchPlaceHolder || 'Поиск'}
           style={{ height: 32, marginBottom: 6, paddingLeft: 28 }}
+          onClick={(e) => {
+            e.stopPropagation();
+          }}
           onChange={(e) => {
             e.preventDefault();
+            e.stopPropagation();
             setSearchValue(e.target.value);
           }}
         />
       </div>
-      <div style={{ position: 'relative' }} className={baseTableStyles.row}>
-        <ButtonNew onClick={() => setIsAddNewValue(true)} variant={'ghost'}>
-          <div style={{ marginRight: 4 }}>
+      <div className={`${baseTableStyles.row} ${baseTableStyles.buttons}`}>
+        <Button
+          textAlign={'left'}
+          size={'xxs'}
+          onClick={() => setIsAddNewValue(true)}
+          variant={'ghost'}
+        >
+          <div className={baseTableStyles.buttonWp}>
             <PlusIcon width={12} height={12} color={'#762ADA'} />
           </div>
           {newItemLabel || 'Добавить новый'}
-        </ButtonNew>
+        </Button>
         {isNewValue && (
           <div className={styles.editCell}>
             <input
@@ -157,9 +164,10 @@ const PopoverWithMenu = <T,>({
               value={newValue || ''}
               onClick={(e) => e.stopPropagation()}
               type="text"
+              autoFocus={true}
             />
             <div className={styles.inputButtons}>
-              <div onClick={addNewItemHandler} style={{ marginRight: 4 }}>
+              <div onClick={addNewItemHandler} className={baseTableStyles.buttonWp}>
                 <AcceptIcon />
               </div>
               <div
@@ -178,7 +186,7 @@ const PopoverWithMenu = <T,>({
         {filteredValues?.map((value) => (
           <div
             key={`${value[fieldId]}-${value[fieldName]}`}
-            className={`${baseTableStyles.tagMenuItem} ${baseTableStyles.active}`}
+            className={`${baseTableStyles.tagMenuItem} ${(value as SearchKeyType).isActive ? baseTableStyles.active : ''}`}
           >
             {editTag === value[fieldName] && (
               <div className={styles.editCell}>
@@ -191,7 +199,7 @@ const PopoverWithMenu = <T,>({
                 <div className={styles.inputButtons}>
                   <div
                     onClick={() => changeHandler(value[fieldId] as string)}
-                    style={{ marginRight: 4 }}
+                    className={baseTableStyles.buttonWp}
                   >
                     <AcceptIcon />
                   </div>
@@ -208,11 +216,11 @@ const PopoverWithMenu = <T,>({
             <div className={baseTableStyles.checkbox}>
               <Checkbox
                 size="sm"
-                checked={!!allValues?.find((el) => el[fieldId] === value[fieldId])}
-                onChange={() => addTagToCartHandler(row, value)}
+                checked={(value as SearchKeyType).isActive}
+                onChange={() => addTagToCartHandler(row, value as SearchKeyType)}
               />
             </div>
-            {value[fieldName] as string}
+            <span className={baseTableStyles.fieldName}>{value[fieldName] as string}</span>
             <div className={baseTableStyles.icon}>
               <Popover
                 visible={showedMenu === value[fieldName]}
@@ -260,11 +268,14 @@ const MenuPopover = ({ editFn, deleteFn, setShowedMenu }: MenuPopoverProps) => {
           Редактировать
         </div>
       ) : null}
-      <div style={{ color: '#F8285A' }} onClick={deleteFn} className={baseTableStyles.menuItem}>
+      <div
+        onClick={deleteFn}
+        className={`${baseTableStyles.menuItem} ${baseTableStyles.removeButton}`}
+      >
         Удалить
       </div>
     </div>
   );
 };
 
-export default PopoverWithMenu;
+export default MenuInnerContent;

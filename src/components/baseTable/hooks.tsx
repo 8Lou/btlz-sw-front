@@ -4,7 +4,7 @@ import { Group } from '@/components/baseTable/components/groups';
 
 export function useTable(columns: Column[]) {
   const [curSort, setCurSort] = useState<boolean>(true);
-  const [curSortValue, setCurSortValue] = useState<string>('');
+  const [curSortValue, setCurSortValue] = useState<string>('nmId');
   const [currentColumns, setCurrentColumns] = useState(columns.map((el) => el.id));
   const [curFilters, setCurFilters] = useState({
     nmId: [] as string[],

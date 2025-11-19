@@ -235,7 +235,7 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
     curSort,
   } = useTable(newColumns);
 
-  const { unitData, enrichPageData, filterFields } = UseUnitTableData(
+  const { unitData, enrichPageData, filterFields, totalData } = UseUnitTableData(
     revalidationFlag,
     curFilters,
     curSortValue,
@@ -509,6 +509,7 @@ export default function UnitMain({ searchParams }: UnitMainProps) {
             curSort={curSort}
             enrichPageData={enrichPageData}
             isLoadingData={false}
+            totalData={totalData}
           ></BaseTable>
         </BaseTableProvider>
         <div

@@ -5,8 +5,6 @@ import { TableSettingsPropTypes } from '@/components/baseTable/components/TableS
 import { MultiSelect } from '@/shared/ui/MultiSelect/MultiSelect';
 import Button from '@/shared/ui/button/Button';
 
-;
-
 export const FiltersPopover = ({
   curFilters,
   updateFilter,
@@ -24,11 +22,10 @@ export const FiltersPopover = ({
 }) => {
   return (
     <div className={styles.columnSettingsFilter}>
-      <div className={styles.row} style={{ position: 'relative' }}>
+      <div className={styles.row}>
         <div className={styles.title}>SKU</div>
         <div className={styles.chosenCount}>
-          Выбрано {curDataLength} из
-          {allDataLength}
+          Выбрано из {curDataLength} из {allDataLength}
         </div>
         <MultiSelect
           size={'sm'}
@@ -127,9 +124,8 @@ export const FiltersPopover = ({
       <div className={styles.delimOuter}>
         <div className={styles.delim}></div>
       </div>
-      <div className={styles.delimOuter} />
       <div className={styles.row}>
-        <Button size={'xs'} onClick={resetFilters} style={{ width: '100%' }} variant={'outline'}>
+        <Button size={'xxs'} onClick={resetFilters} variant={'outline'}>
           Сбросить
         </Button>
       </div>

@@ -19,6 +19,14 @@
   font-size: 14px;
   transition: all 0.2s ease;
 
+  &.height {
+    height: 32px;
+  }
+
+  &.withIcon {
+    padding-left: 28px;
+  }
+
   &:focus {
     outline: none;
     border-color: #762ADA;

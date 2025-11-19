@@ -9,6 +9,11 @@
       color: #4B5675;
       font-size: 12px;
       margin-bottom: 16px;
+      
+      a {
+        text-decoration: underline;
+        color: #762ADA;
+      }
     }
     .choiceType {
       margin-bottom: 16px;
@@ -78,6 +83,7 @@
 
     button {
       margin-right: 8px;
+      width: 85px;
     }
   }
 }

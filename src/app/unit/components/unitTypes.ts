@@ -16,3 +16,8 @@ export type frontFilters = {
   tags: string;
   gluing: string;
 };
+
+export type frontSort = {
+  field: string;
+  direction: string;
+};

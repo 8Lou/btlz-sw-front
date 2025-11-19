@@ -69,16 +69,11 @@ const ImportFIleModal = ({ isOpen, onClose }: PropTypes) => {
           <div className={styles.text}>
             <p>
               Для успешного импорта данных из Excel или Google Таблиц, используйте наш{' '}
-              <a
-                href={googleTemplateUrl}
-                className="text-blue-600 underline"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a href={googleTemplateUrl} target="_blank" rel="noopener noreferrer">
                 шаблон Google Таблиц
-              </a>{' '}
-              или{' '}
-              <a href={excelTemplateUrl} className="text-blue-600 underline" download>
+              </a>
+              &nbsp; или &nbsp;
+              <a href={excelTemplateUrl} download>
                 скачайте шаблон Excel
               </a>
               .

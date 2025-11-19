@@ -25,7 +25,7 @@ const nonEditableColls = ['item', 'tags'];
 const TableCell = ({ col, row, revalidate, rowIndex, onSelectCell, selectedCell }: PropsTypes) => {
   const isNormalColumn = !col.isDelim;
   const [isEditing, setEditing] = React.useState(false);
-  const isEditable = !col.cellBg && !nonEditableColls.includes(col.id);
+  const isEditable = !col.cellBg && !nonEditableColls.includes(col.id) && !col.customRender;
   const cellValue = col.customRenderValue
     ? col.customRenderValue(row)
     : col.customRender && typeof col.customRender(row) === 'string'
@@ -134,7 +134,6 @@ const TableCell = ({ col, row, revalidate, rowIndex, onSelectCell, selectedCell 
       style={{
         width: col.width,
         backgroundColor: col.cellBg,
-        position: 'relative',
       }}
     >
       {isEditing && (
@@ -147,7 +146,7 @@ const TableCell = ({ col, row, revalidate, rowIndex, onSelectCell, selectedCell 
             autoFocus={true}
           />
           <div className={styles.inputButtons}>
-            <div onClick={onSave} style={{ marginRight: 4 }}>
+            <div onClick={onSave}>
               <AcceptIcon />
             </div>
             <div onClick={onCancel}>

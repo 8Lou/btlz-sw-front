@@ -5,8 +5,10 @@ import Checkbox from '@/shared/ui/checkbox/Checkbox';
 import { TableSettingsPropTypes } from '@/components/baseTable/components/TableSettings';
 import Input from '@/shared/ui/input/Input';
 import Button from '@/shared/ui/button/Button';
+import baseTableStyles from '@/components/baseTable/components/baseTable.styles.module.scss';
+import SearchIcon from '@/public/images/icons/SearchIcon';
 
-const ColumnsSettingsPopover = ({
+const ColumnsSettingsContent = ({
   columns,
   currentColumns,
   setCurrentColumns,
@@ -20,7 +22,10 @@ const ColumnsSettingsPopover = ({
 
   const filteredCols = useMemo(() => {
     return columns.filter((column: Column) => {
-      return column.title?.includes(searchCols) || column.groupId === searchCols;
+      return (
+        column.title?.toLowerCase().includes(searchCols.toLowerCase()) ||
+        column.groupId?.toLowerCase() === searchCols.toLowerCase()
+      );
     });
   }, [columns, searchCols]);
 
@@ -47,8 +52,13 @@ const ColumnsSettingsPopover = ({
 
   return (
     <div className={styles.columnSettingsPopover}>
-      <div className={`${styles.searchWp}`}>
+      <div className={`${styles.searchWp} ${baseTableStyles.search}`}>
+        <div className={baseTableStyles.searchIcon}>
+          <SearchIcon />
+        </div>
         <Input
+          height={32}
+          withIcon={true}
           placeholder={'Поиск столбцов'}
           onChange={(e) => {
             setSearchCol(e.target.value);
@@ -58,7 +68,6 @@ const ColumnsSettingsPopover = ({
       <div className={styles.delimOuter}>
         <div className={styles.delim}></div>
       </div>
-      <div className={styles.delimOuter}></div>
       <div className={styles.columnsSettingsWp}>
         {filteredCols.map((column: Column, i) => {
           return (
@@ -81,10 +90,10 @@ const ColumnsSettingsPopover = ({
         <div className={styles.delim}></div>
       </div>
       <div className={styles.columnsSettingsButtons}>
-        <Button size={'xs'} onClick={applyHandler} variant={'primary'}>
+        <Button size={'xxs'} onClick={applyHandler} variant={'primary'}>
           Применить
         </Button>
-        <Button size={'xs'} onClick={resetHandler} variant={'outline'}>
+        <Button size={'xxs'} onClick={resetHandler} variant={'outline'}>
           Сбросить
         </Button>
       </div>
@@ -92,4 +101,4 @@ const ColumnsSettingsPopover = ({
   );
 };
 
-export default ColumnsSettingsPopover;
+export default ColumnsSettingsContent;

@@ -16,6 +16,7 @@ import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import TrashIcon from '../../../../public/images/icons/TrashIcon';
+import Input from '@/shared/ui/input/Input';
 
 export type ImportType = 'excel' | 'google';
 
@@ -260,7 +261,7 @@ function FileDropDropdownInner<T>(
                   e.stopPropagation();
                   openFileDialog();
                 }}
-                style={{ color: '#762ADA' }}
+                className={styles.downloadButton}
               >
                 загрузите
               </button>
@@ -276,9 +277,8 @@ function FileDropDropdownInner<T>(
         </div>
       )}
       {importType === 'google' && (
-        <div style={{ width: '100%' }} className={styles.googleImport}>
-          <input
-            style={{ width: '100%' }}
+        <div>
+          <Input
             type="text"
             placeholder="Вставьте ссылку на Google Таблицу"
             value={sheetUrl}
@@ -293,7 +293,7 @@ function FileDropDropdownInner<T>(
           <div className={styles.left}>{fileName.substring(0, fileName.lastIndexOf('.'))}</div>
           <div className={styles.right}>
             <span>.{fileName.substring(fileName.lastIndexOf('.') + 1)}</span>
-            <span style={{ margin: '0 4px' }}>/</span>
+            <span className={styles.delim}>/</span>
             <span>{(files[0].size / 1000000).toFixed(1)}Mb</span>
             <div className={styles.trashIcon} onClick={removeFile}>
               <TrashIcon />

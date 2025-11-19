@@ -97,7 +97,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
       const popoverRect = popoverRef.current.getBoundingClientRect();
 
       const viewportWidth = window.innerWidth;
-      // const viewportHeight = window.innerHeight;
+      const viewportHeight = window.innerHeight;
 
       const newPlacement = placement;
 
@@ -112,8 +112,8 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
       const calculateHorizontalCenter = (): number =>
         triggerRect.left + triggerRect.width / 2 - popoverRect.width / 2;
 
-      // const calculateVerticalCenter = (): number =>
-      //   triggerRect.top + triggerRect.height / 2 - popoverRect.height / 2;
+      const calculateVerticalCenter = (): number =>
+        triggerRect.top + triggerRect.height / 2 - popoverRect.height / 2;
 
       let calculatedStyle: CSSProperties = {};
 
@@ -126,6 +126,16 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
               offset,
               Math.min(viewportWidth - popoverRect.width - offset, calculateHorizontalCenter()),
             ),
+          };
+          break;
+        case 'right':
+          calculatedStyle = {
+            ...baseStyle,
+            top: Math.max(
+              offset,
+              Math.min(viewportHeight - popoverRect.height - offset, calculateVerticalCenter()),
+            ),
+            left: Math.min(viewportWidth - popoverRect.width - offset, triggerRect.right + offset),
           };
           break;
         default:

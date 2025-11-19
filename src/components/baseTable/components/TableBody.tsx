@@ -48,15 +48,12 @@ const VirtualRows = React.memo(function VirtualRows({
         const row = data[virtualRow.index];
         return (
           <div
+            className={styles.tableRow}
             key={virtualRow.key}
             style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
               width: width ?? '100%',
               height: virtualRow.size,
               transform: `translateY(${virtualRow.start}px)`,
-              display: 'flex',
             }}
           >
             {columns.map((col, idx) => (
@@ -165,20 +162,16 @@ const TableBody = ({
   };
 
   return (
-    <div ref={wrapperRef} style={{ width, display: 'flex', height: tableWpDimensions.height - 50 }}>
-      {/* Левая колонка */}
+    <div
+      ref={wrapperRef}
+      className={styles.tableBody}
+      style={{ width, height: tableWpDimensions.height - 50 }}
+    >
       <div
         ref={fixedRef}
-        className={styles.fixedColsWp}
+        className={`${styles.fixedColsWp} ${styles.bodyFixedCols}`}
         style={{
-          flexDirection: 'column',
-          overflow: 'hidden',
           width: fixedGap,
-          position: 'relative',
-          zIndex: 20,
-          height: 'calc(100% - 18px)',
-          paddingBottom: 18,
-          background: '#F9F9F9',
         }}
       >
         <div className={styles.tableBodyInner}>
@@ -192,7 +185,7 @@ const TableBody = ({
             fixedGap={fixedGap}
           />
         </div>
-        <div style={{ height: rowVirtualizer.getTotalSize(), position: 'relative' }}>
+        <div className={styles.tableBodyScrolls} style={{ height: rowVirtualizer.getTotalSize() }}>
           <VirtualRows
             virtualItems={rowVirtualizer.getVirtualItems()}
             columns={fixedColumns}
@@ -204,8 +197,11 @@ const TableBody = ({
         </div>
       </div>
 
-      {/* Правая колона с горизонтальным скроллом */}
-      <div ref={parentRef} style={{ width: scrollWidth, overflow: 'auto', position: 'relative' }}>
+      <div
+        ref={parentRef}
+        className={styles.tableBodyHorizontalScrolls}
+        style={{ width: scrollWidth }}
+      >
         <div className={styles.tableBodyInner}>
           <TableHead
             fixedCols={[]}
@@ -217,7 +213,7 @@ const TableBody = ({
             fixedGap={fixedGap}
           />
         </div>
-        <div style={{ height: rowVirtualizer.getTotalSize(), position: 'relative' }}>
+        <div className={styles.tableBodyScrolls} style={{ height: rowVirtualizer.getTotalSize() }}>
           <VirtualRows
             virtualItems={rowVirtualizer.getVirtualItems()}
             columns={scrollableColumns}

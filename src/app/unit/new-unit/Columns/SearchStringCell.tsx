@@ -1,24 +1,26 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Row } from '@/components/baseTable/types';
 import tagsStyles from './TagsCell/tagsCell.module.scss';
 import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
-import { addSearchKey, deleteSearchKey, getSearchKeys, SearchKeyDto } from '@/api/api';
+import {
+  addSearchKey,
+  deleteSearchKey,
+  disableSearchKey,
+  enableSearchKey,
+  SearchKeyDto,
+  SearchKeyType,
+} from '@/api/api';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
-import PopoverWithMenu from '@/app/unit/components/PopoverWithMenu';
+import MenuInnerContent from '@/app/unit/components/MenuInnerContent';
+import { useBaseTableContext } from '@/components/baseTable/BaseTableContext';
 
 const SearchStringCell = ({ row }: { row: Row }) => {
   const [showedMenu, setShowedMenu] = useState('');
   const { workspace } = useWorkspace();
-  const [currentSearchKeys, setCurrentSearchKeys] = useState<SearchKeyDto[]>([]);
   const [revalidateSearchKeys, setRevalidateSearchKeys] = useState(false);
-
-  useEffect(() => {
-    if (workspace) {
-      getSearchKeys(workspace.id, row.sid as string, row.nmId as number).then((res) => {
-        setCurrentSearchKeys(res);
-      });
-    }
-  }, [workspace, row, revalidateSearchKeys]);
+  const allSearchKeyValues = row.searchKeys as unknown as SearchKeyDto[];
+  const currentSearchKeys = allSearchKeyValues.filter((el) => el.isActive);
+  const { revalidateTable } = useBaseTableContext();
 
   const addNewSearchKeyHandler = async (value: unknown) => {
     if (!workspace) {
@@ -30,6 +32,7 @@ const SearchStringCell = ({ row }: { row: Row }) => {
       row.sid as string,
     );
     setRevalidateSearchKeys(!revalidateSearchKeys);
+    revalidateTable();
   };
 
   const deleteSearchKeyHandler = async (value: SearchKeyDto) => {
@@ -44,29 +47,41 @@ const SearchStringCell = ({ row }: { row: Row }) => {
     setRevalidateSearchKeys(!revalidateSearchKeys);
   };
 
+  const addItemToCart = async (items: SearchKeyType[], isActive: boolean) => {
+    if (!workspace) {
+      return;
+    }
+    if (isActive) {
+      await disableSearchKey({ workspaceId: workspace.id, sid: row.sid as string }, items);
+    } else {
+      await enableSearchKey({ workspaceId: workspace.id, sid: row.sid as string }, items);
+    }
+    revalidateTable();
+  };
+
   return (
     <Popover
       trigger={'click'}
-      placement={'bottom'}
+      placement={'right'}
       className={'fullWidth'}
       content={
-        <PopoverWithMenu
-          allValues={currentSearchKeys}
+        <MenuInnerContent
+          allValues={allSearchKeyValues}
           currentValues={currentSearchKeys}
           row={row}
           showedMenu={showedMenu}
           setShowedMenu={setShowedMenu}
           fieldName={'searchKey' as keyof SearchKeyDto}
-          fieldId={'id' as keyof SearchKeyDto}
+          fieldId={'searchKey' as keyof SearchKeyDto}
           addNewItem={addNewSearchKeyHandler}
           deleteItem={deleteSearchKeyHandler}
-          addItemToCart={() => null}
+          addItemToCart={addItemToCart}
           searchPlaceHolder={'Поиск запроса'}
           newItemLabel={'Добавить новый запрос'}
         />
       }
     >
-      <div className={tagsStyles.tagsCell} style={{ whiteSpace: 'normal' }}>
+      <div className={tagsStyles.tagsCell}>
         {currentSearchKeys.map((el) => el.searchKey).join(', ')}
       </div>
     </Popover>

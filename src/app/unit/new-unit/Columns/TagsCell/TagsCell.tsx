@@ -7,7 +7,6 @@ import MenuPopover from '@/shared/ui/popover/PopoverWithTrigger';
 import baseTableStyles from '@/components/baseTable/components/baseTable.styles.module.scss';
 import styles from '@/components/baseTable/components/baseTable.styles.module.scss';
 import Input from '@/shared/ui/input/Input';
-import ButtonNew from '@/components/baseTable/components/ButtonNew';
 import MenuDotes from '../../../../../../public/images/icons/MenuDotes';
 import Checkbox from '@/shared/ui/checkbox/Checkbox';
 import PlusIcon from '../../../../../../public/images/icons/PlusIcon';
@@ -27,6 +26,8 @@ import {
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
+import Button from '@/shared/ui/button/Button';
+import clsx from 'clsx';
 
 type RowWithTags = Row & { tags: Array<{ id: string; name: string }> };
 
@@ -37,6 +38,7 @@ const TagsCell = ({ row }: { row: Row }) => {
   const { workspace } = useWorkspace();
   const { showToast } = useToast();
   const [selectedTag, setSelectedTag] = useState('');
+  const [hiddenCnt, setHiddenCnt] = useState(0);
 
   const filteredTags = useMemo(() => {
     const tags = (typedRow.tags?.map((el) => el.name) as unknown as string[]) || [];
@@ -46,8 +48,9 @@ const TagsCell = ({ row }: { row: Row }) => {
 
     if (rowTagsLength > 90) {
       const newArr = [...tags];
-      const removedElements = newArr.splice(2);
-      return [...newArr, `+${removedElements.length}`];
+      const removedElements = newArr.sort((a, b) => b.length - a.length).splice(2);
+      setHiddenCnt(removedElements.length);
+      return newArr;
     } else {
       return tags;
     }
@@ -79,7 +82,7 @@ const TagsCell = ({ row }: { row: Row }) => {
       trigger={'click'}
       placement={'bottom'}
       className={'fullWidth'}
-      content={<TagPopover row={typedRow} showedMenu={showedMenu} setShowedMenu={setShowedMenu} />}
+      content={<TagContent row={typedRow} showedMenu={showedMenu} setShowedMenu={setShowedMenu} />}
       clickOutSideClb={() => setSelectedTag('')}
     >
       <div className={tagsStyles.tagsCell}>
@@ -97,6 +100,14 @@ const TagsCell = ({ row }: { row: Row }) => {
             </div>
           );
         })}
+        {hiddenCnt ? (
+          <div
+            onClick={() => setSelectedTag(`+${hiddenCnt}`)}
+            className={`${selectedTag === `+${hiddenCnt}` ? tagsStyles.active : ''} ${tagsStyles.tagItem} ${tagsStyles.infoTag}`}
+          >
+            <div>+{hiddenCnt}</div>
+          </div>
+        ) : null}
       </div>
     </Popover>
   );
@@ -107,7 +118,7 @@ type TagPopoverProps = {
   showedMenu: string;
   setShowedMenu: (showedMenu: string) => void;
 };
-const TagPopover = ({ row, showedMenu, setShowedMenu }: TagPopoverProps) => {
+const TagContent = ({ row, showedMenu, setShowedMenu }: TagPopoverProps) => {
   const { allTags, revalidateTags, revalidateTable } = useBaseTableContext();
   const [isAddNewTag, setIsAddNewTag] = useState(false);
   const [newTagName, setNewTagName] = useState<string>('');
@@ -205,22 +216,30 @@ const TagPopover = ({ row, showedMenu, setShowedMenu }: TagPopoverProps) => {
         <Input
           autoFocus={true}
           placeholder={'Поиск тега'}
-          style={{ height: 32, marginBottom: 6, paddingLeft: 28 }}
+          height={32}
+          withIcon={true}
+          onClick={(e) => e.stopPropagation()}
           onChange={(e) => {
             e.preventDefault();
             setSearchTag(e.target.value);
           }}
         />
       </div>
-      <div style={{ position: 'relative' }} className={baseTableStyles.row}>
-        <ButtonNew onClick={() => setIsAddNewTag(true)} variant={'ghost'}>
-          <div style={{ marginRight: 4 }}>
+      <div className={baseTableStyles.row}>
+        <Button
+          textAlign={'left'}
+          size={'xxs'}
+          onClick={() => setIsAddNewTag(true)}
+          variant={'ghost'}
+        >
+          <div className={baseTableStyles.plusIcon}>
             <PlusIcon width={12} height={12} color={'#762ADA'} />
           </div>
           Добавить новый тег
-        </ButtonNew>
+        </Button>
         {isAddNewTag && (
-          <div className={styles.editCell}>
+          <div className={`${styles.editCell} ${styles.editCellWithTitle}`}>
+            <div className={styles.title}>Название нового тега</div>
             <input
               autoFocus={true}
               onChange={(e) => setNewTagName(e.target.value)}
@@ -229,7 +248,7 @@ const TagPopover = ({ row, showedMenu, setShowedMenu }: TagPopoverProps) => {
               type="text"
             />
             <div className={styles.inputButtons}>
-              <div onClick={addNewTagHandler} style={{ marginRight: 4 }}>
+              <div className={styles.acceptIcon} onClick={addNewTagHandler}>
                 <AcceptIcon />
               </div>
               <div
@@ -244,9 +263,18 @@ const TagPopover = ({ row, showedMenu, setShowedMenu }: TagPopoverProps) => {
           </div>
         )}
       </div>
+      {isAddNewTag && <div className={styles.delimOuter}></div>}
       <div className={baseTableStyles.tagsMenu}>
         {filteredTags?.map((tag) => (
-          <div key={tag.id} className={`${baseTableStyles.tagMenuItem} ${baseTableStyles.active}`}>
+          <div
+            key={tag.id}
+            className={clsx(
+              baseTableStyles.tagMenuItem,
+              (row.tags?.map((el) => el.name) || []).includes(tag.name)
+                ? baseTableStyles.active
+                : '',
+            )}
+          >
             {editTag === tag.name && (
               <div className={styles.editCell}>
                 <input
@@ -255,8 +283,8 @@ const TagPopover = ({ row, showedMenu, setShowedMenu }: TagPopoverProps) => {
                   onClick={(e) => e.stopPropagation()}
                   type="text"
                 />
-                <div className={styles.inputButtons} style={{ marginTop: -12 }}>
-                  <div onClick={() => updateTagNameHandler(tag.id)} style={{ marginRight: 4 }}>
+                <div className={styles.inputButtons}>
+                  <div className={styles.acceptIcon} onClick={() => updateTagNameHandler(tag.id)}>
                     <AcceptIcon />
                   </div>
                   <div
@@ -319,7 +347,10 @@ const TagsMenuPopover = ({ editFn, deleteFn, setShowedMenu }: TagsMenuPopoverPro
       <div onClick={editFn} className={baseTableStyles.menuItem}>
         Редактировать
       </div>
-      <div style={{ color: '#F8285A' }} onClick={deleteFn} className={baseTableStyles.menuItem}>
+      <div
+        className={`${baseTableStyles.menuItem} ${baseTableStyles.removeButton}`}
+        onClick={deleteFn}
+      >
         Удалить
       </div>
     </div>

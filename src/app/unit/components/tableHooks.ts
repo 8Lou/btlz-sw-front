@@ -3,7 +3,8 @@ import { Row } from '@/components/baseTable/types';
 import { getFilterFields, getUnitData } from '@/api/api';
 import { defaultItemsLength } from '@/app/unit/components/UnitMain';
 import { useWorkspace, Workspace } from '@/contexts/WorkspaceContext';
-import { filterFields, frontFilters } from '@/app/unit/components/unitTypes';
+import { filterFields, frontFilters, frontSort } from '@/app/unit/components/unitTypes';
+import { DESC_ASC } from '@/shared/types/types';
 
 const getDataRq = async (
   workspace: Workspace,
@@ -12,6 +13,7 @@ const getDataRq = async (
   to: number,
   curFilters: frontFilters,
   filterFields: filterFields,
+  sort: frontSort,
 ) => {
   const updatedFilters = {
     ...curFilters,
@@ -23,6 +25,7 @@ const getDataRq = async (
     from,
     to,
     updatedFilters,
+    sort,
   );
 };
 
@@ -37,6 +40,7 @@ export function UseUnitTableData(
   const [isLoadingUnit, setIsLoadingUnit] = useState(false);
   const indexRef = useRef<number>(0);
   const [curIndex, setCurIndex] = useState(0);
+  const [totalData, setTotalData] = useState(0);
   const [filterFields, setFilterFields] = useState<filterFields>({
     nmId: [],
     vendorCode: [],
@@ -61,8 +65,13 @@ export function UseUnitTableData(
         indexRef.current + defaultItemsLength - (!indexRef.current ? 0 : 1),
         curFilters,
         filterFields,
+        {
+          field: curSortValue,
+          direction: curSort ? DESC_ASC.DESC : DESC_ASC.ASC,
+        },
       );
       setUnitData(res.data);
+      setTotalData((res as unknown as { pagination: { total: number } }).pagination.total);
       setIsLoadingUnit(false);
     };
     getData();
@@ -90,6 +99,10 @@ export function UseUnitTableData(
       defaultItemsLength,
       curFilters,
       filterFields,
+      {
+        field: curSortValue,
+        direction: curSort ? DESC_ASC.DESC : DESC_ASC.ASC,
+      },
     );
     setUnitData([...unitData, ...res.data]);
     setIsLoadingUnit(false);
@@ -128,5 +141,6 @@ export function UseUnitTableData(
     setIsLoadingUnit,
     setCurIndex,
     filterFields,
+    totalData,
   };
 }

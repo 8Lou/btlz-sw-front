@@ -7,7 +7,7 @@ import { Column } from '@/components/baseTable/types';
 import Checkbox from '@/shared/ui/checkbox/Checkbox';
 import Popover from '@/shared/ui/popover/PopoverWithTrigger';
 import FiltersPopover from '@/components/baseTable/components/FiltersPopover';
-import ColumnsSettingsPopover from '@/components/baseTable/components/ColumnsSettingsPopover';
+import ColumnsSettingsContent from '@/components/baseTable/components/ColumnsSettingsContent';
 import PlusIcon from '../../../../public/images/icons/PlusIcon';
 import FilterIcon from '../../../../public/images/icons/FilterIcon';
 import ImportFIleModal from '@/components/baseTable/components/ImportFIleModal';
@@ -50,6 +50,8 @@ const TableSettings = ({
   const { workspace } = useWorkspace();
   const [isOpenImportFile, setIsOpenImportFile] = useState<boolean>(false);
   const { selectedCabinetSid, setSelectedCabinetSid } = useBaseTableContext();
+  const [settingsVisible, setSettingsVisible] = useState<boolean>(false);
+  const [filterVisible, setFilterVisible] = useState<boolean>(false);
 
   const updateColumns = (str: string) => {
     const arr = [...currentColumns];
@@ -61,30 +63,6 @@ const TableSettings = ({
     }
     setCurrentColumns(arr);
   };
-
-  // useEffect(() => {
-  //   try {
-  //     const savedSid = localStorage.getItem('wb:lastSid');
-  //     if (savedSid && !selectedCabinetSid) {
-  //       setSelectedCabinetSid(savedSid);
-  //     }
-  //   } catch (e) {
-  //     console.warn('Failed to restore cabinet sid from localStorage:', e);
-  //   }
-  // }, [selectedCabinetSid, setSelectedCabinetSid]);
-
-  // useEffect(() => {
-  //   if (workspace?.wbCabinet && workspace.wbCabinet.length > 0 && !selectedCabinetSid) {
-  //     const firstCabinetSid = workspace.wbCabinet[0].sid;
-  //     setSelectedCabinetSid(firstCabinetSid);
-  //
-  //     try {
-  //       localStorage.setItem('wb:lastSid', String(firstCabinetSid));
-  //     } catch (e) {
-  //       console.warn('Failed to save cabinet sid to localStorage:', e);
-  //     }
-  //   }
-  // }, [workspace, selectedCabinetSid, setSelectedCabinetSid]);
 
   useEffect(() => {
     if (selectedCabinetSid) {
@@ -118,7 +96,6 @@ const TableSettings = ({
       <div className={styles.left}>
         <div>
           <Select
-            size={'sm'}
             width={'100%'}
             variant="default"
             value={String(selectedCabinetSid) || 'Все'}
@@ -137,22 +114,31 @@ const TableSettings = ({
       <div className={styles.right}>
         <Popover
           trigger={'click'}
+          visible={settingsVisible}
+          clickOutSideClb={() => setSettingsVisible(false)}
           placement={'bottom'}
           content={
-            <ColumnsSettingsPopover
+            <ColumnsSettingsContent
               columns={columns}
               setCurrentColumns={setCurrentColumns}
               currentColumns={currentColumns}
             />
           }
         >
-          <Button size={'sm'} style={{ height: '100%' }} variant="outline">
+          <Button
+            onClick={() => setSettingsVisible(true)}
+            className={`${styles.gearButton} ${settingsVisible ? styles.isActive : ''}`}
+            size={'xs'}
+            variant="outline"
+          >
             <GearSixIcon width={14} height={14} />
           </Button>
         </Popover>
         <Popover
           trigger={'click'}
           placement={'bottom'}
+          visible={filterVisible}
+          clickOutSideClb={() => setFilterVisible(false)}
           content={
             <FiltersPopover
               curFilters={curFilters}
@@ -164,14 +150,24 @@ const TableSettings = ({
             />
           }
         >
-          <Button style={{ height: '100%' }} size={'sm'} variant="outline">
+          <Button
+            onClick={() => setFilterVisible(true)}
+            className={`${styles.filterButton} ${filterVisible ? styles.isActive : ''}`}
+            size={'xs'}
+            variant="outline"
+          >
             <div className={styles.buttonMargin}>
               <FilterIcon />
             </div>
             Фильтр
           </Button>
         </Popover>
-        <Button size={'xs'} onClick={() => setIsOpenImportFile(true)} variant="primary">
+        <Button
+          className={styles.buttonEbat}
+          size={'xs'}
+          onClick={() => setIsOpenImportFile(true)}
+          variant="primary"
+        >
           <div className={styles.buttonMargin}>
             <PlusIcon width={14} height={14} color={'#fff'} />
           </div>

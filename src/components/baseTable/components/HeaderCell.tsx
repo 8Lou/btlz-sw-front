@@ -17,7 +17,7 @@ const HeaderCell = ({
 }) => {
   const isNormalColumn = !col.isDelim;
 
-  const isActive = col.id === curSortValue && curSort;
+  const isActive = col.id === curSortValue || (col.title === 'Товар' && curSortValue === 'product');
 
   return (
     <div
@@ -32,7 +32,7 @@ const HeaderCell = ({
       {isNormalColumn ? (
         <div className={styles.inner}>
           <div className={styles.left}>
-            <div style={{ marginRight: 2 }}>{col.customHeader || col.title} </div>
+            <div className={styles.title}>{col.customHeader || col.title} </div>
             {col.tooltipText ? (
               <InfoTooltip text="Доп. информация" position="top">
                 <span className="infoItem">ⓘ</span>
@@ -41,7 +41,12 @@ const HeaderCell = ({
           </div>
           <div className={styles.right}>
             <div onClick={() => sortFn(col.fieldForSort || col.id)}>
-              <SortIcon width={15} height={15} color={isActive ? '#252F4A' : '#78829D'} />
+              <SortIcon
+                width={15}
+                height={15}
+                color={isActive && !curSort ? '#252F4A' : '#78829D'}
+                colorBottom={isActive && curSort ? '#252F4A' : '#78829D'}
+              />
             </div>
           </div>
         </div>

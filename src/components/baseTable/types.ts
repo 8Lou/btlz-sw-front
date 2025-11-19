@@ -62,4 +62,5 @@ export interface BaseTableProps {
   isLoadingData: boolean;
   pageSizeOptions?: number[];
   defaultPageSize?: number;
+  totalData?: number;
 }

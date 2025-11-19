@@ -1,7 +1,12 @@
 import React from 'react';
 import { IconProps } from '@/shared/types/types';
 
-const SortIcon = ({ color = '#78829D', width = 14, height = 14 }: IconProps) => {
+const SortIcon = ({
+  color = '#78829D',
+  colorBottom,
+  width = 14,
+  height = 14,
+}: IconProps & { colorBottom?: string }) => {
   return (
     <svg
       width={width}
@@ -16,7 +21,7 @@ const SortIcon = ({ color = '#78829D', width = 14, height = 14 }: IconProps) => 
       />
       <path
         d="M4.08333 5.83333C3.90833 5.83333 3.79167 5.775 3.675 5.65833C3.44167 5.425 3.44167 5.075 3.675 4.84167L6.59167 1.925C6.825 1.69167 7.175 1.69167 7.40833 1.925L10.325 4.84167C10.5583 5.075 10.5583 5.425 10.325 5.65833C10.0917 5.89167 9.74167 5.89167 9.50833 5.65833L7 3.15L4.49167 5.65833C4.375 5.775 4.25833 5.83333 4.08333 5.83333Z"
-        fill={color}
+        fill={colorBottom || color}
       />
     </svg>
   );

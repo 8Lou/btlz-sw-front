@@ -26,12 +26,9 @@ const TableHead = ({
   const allWidth = [...scrolledCols].reduce((acc, col) => acc + col.width, 0);
 
   return (
-    <div style={{ width: allWidth, paddingTop: 1, background: 'white' }}>
+    <div className={styles.tableHeadOuter} style={{ width: allWidth }}>
       <div className={styles.tableHead}>
-        {/* Groups колонок */}
         <HeaderGroups width={allWidth} groupsGap={fixedGap} groups={groups} />
-        {/**/}
-        {/* Фиксированные колонки */}
         <div className={styles.fixedColsWp}>
           {fixedCols.map((col: Column, i) => (
             <HeaderCell
@@ -43,8 +40,7 @@ const TableHead = ({
             />
           ))}
         </div>
-        {/* SCROLL */}
-        <div style={{ display: 'flex' }}>
+        <div className={styles.headScrolled}>
           {scrolledCols.map((col: Column, i) => (
             <HeaderCell
               curSort={curSort}

@@ -11,7 +11,7 @@ const rk_head = '#DEF0FF';
 const rk_group_name = 'Расчет расходов на РК';
 const rk = [
   {
-    title: 'ДРР, % (!)',
+    title: 'ДРР, %',
     id: 'drr',
     width: 120,
 
@@ -22,7 +22,7 @@ const rk = [
     // customRender: (row: Row) => percentsRender(row.tags)
   },
   {
-    title: 'Цена заказа (!)',
+    title: 'Цена заказа',
     id: 'orderPromoPrice',
     width: 150,
 
@@ -34,7 +34,7 @@ const rk = [
     // customRender: (row: Row) => percentsRender(row.tags)
   },
   {
-    title: 'Цена выкупа (!)',
+    title: 'Цена выкупа',
     id: 'costPerBuyout',
     width: 150,
 
@@ -57,7 +57,7 @@ const calcColors_3 = {
 const finances_rk_group_name = 'Расчет итоговых финансов c ДРР';
 const finances_rk = [
   {
-    title: 'Расходы (!)',
+    title: 'Расходы',
     id: 'expensesWithAdv',
     width: 150,
 
@@ -69,7 +69,7 @@ const finances_rk = [
     // customRender: (row: Row) => percentsRender(row.tags)
   },
   {
-    title: 'Прибыль (!)',
+    title: 'Прибыль',
     id: 'margWithoutDrrProfit',
     width: 150,
 
@@ -81,7 +81,7 @@ const finances_rk = [
     // customRender: (row: Row) => percentsRender(row.tags)
   },
   {
-    title: 'Маржа (!)',
+    title: 'Маржа',
     id: 'drrMarg',
     width: 100,
 
@@ -90,12 +90,12 @@ const finances_rk = [
     groupId: finances_rk_group_name,
     groupColor: '',
     headCellBg: rk_head,
-    cellBg: 'red',
+    cellBg: '#F8285A33',
     isCalcColor: true,
     // customRender: (row: Row) => percentsRender(row.tags)
   },
   {
-    title: 'ROI (!)',
+    title: 'ROI',
     id: 'roiWithAdv',
     width: 100,
 
@@ -104,12 +104,12 @@ const finances_rk = [
     groupId: finances_rk_group_name,
     groupColor: '',
     headCellBg: rk_head,
-    cellBg: 'red',
+    cellBg: '#F8285A33',
     isCalcColor: true,
     // customRender: (row: Row) => percentsRender(row.tags)
   },
   {
-    title: 'На Р/С (!)',
+    title: 'На Р/С',
     id: 'forPayWithAdv',
     width: 150,
 
@@ -131,11 +131,11 @@ export const columns = [
     groupId: '',
     groupColor: '',
     headCellBg: headerCellsBgs[0],
-    customRenderValue: (row: Row) => `${row.subjectName}, ${row.brand}`,
+    customRenderValue: (row: Row) => `${row.subjectName}, ${row.title}`,
     customRender: (row: Row) => {
       return <ItemColumn row={row} />;
     },
-    fieldForSort: 'subjectName',
+    fieldForSort: 'product',
     cellBg: cellsBgs[0],
   },
   {
@@ -165,10 +165,9 @@ export const columns = [
   /**/
   /**/
   {
-    title: '% поиска (!)',
+    title: '% поиска',
     id: 'searchPercent',
     width: 150,
-
     tooltipText: '',
     groupId: '',
     groupColor: '',
@@ -178,7 +177,7 @@ export const columns = [
     // },
   },
   {
-    title: 'Запросы для отслеживания (!)',
+    title: 'Запросы для отслеживания',
     id: 'searchKeys',
     width: 250,
 
@@ -259,7 +258,7 @@ export const columns = [
     customRender: (row: Row) => percentsRender(row.percMp),
   },
   {
-    title: 'ДхШхВ упаковки, см (!)',
+    title: 'ДхШхВ упаковки, см',
     id: 'dimensions',
     width: 150,
 
@@ -282,7 +281,7 @@ export const columns = [
     customRender: (row: Row) => decimalValueRender(row.volume),
   },
   {
-    title: 'Логистика МП с % выкупа (!)',
+    title: 'Логистика МП с % выкупа',
     id: 'logisticPlanWithBuyoutPerc',
     width: 180,
 
@@ -343,7 +342,7 @@ export const columns = [
     groupId: '',
     groupColor: '',
     headCellBg: headerCellsBgs[1],
-    cellBg: 'red',
+    cellBg: '#F8285A33',
     isCalcColor: (row: Row) => {
       const value = Number(row.turnover);
       if (value < 7) {
@@ -454,7 +453,7 @@ export const columns = [
     groupId: '',
     groupColor: '',
     headCellBg: headerCellsBgs[0],
-    cellBg: 'red',
+    cellBg: '#F8285A33',
     isCalcColor: (row: Row) => {
       if (Number(row?.buyoutPercent) > Number(row?.buyoutPercentSpecial)) {
         return calcColors_3.good;
@@ -615,7 +614,7 @@ export const columns = [
     customRender: (row: Row) => percentsRender(row.margWithoutAdv),
   },
   {
-    title: 'ROI (!)',
+    title: 'ROI',
     id: 'margWithoutDrrRoi',
     width: 100,
 
@@ -677,7 +676,7 @@ export const columns = [
     groupId: 'Конверсии карточки 14Д',
     groupColor: '#EDE9FE',
     headCellBg: headerCellsBgs[4],
-    cellBg: 'red',
+    cellBg: '#F8285A33',
     isCalcColor: true,
     customRender: (row: Row) => percentsRender(row.ctrClickToCart),
   },
@@ -690,12 +689,12 @@ export const columns = [
     groupId: 'Конверсии карточки 14Д',
     groupColor: '#EDE9FE',
     headCellBg: headerCellsBgs[4],
-    cellBg: 'red',
+    cellBg: '#F8285A33',
     isCalcColor: true,
     customRender: (row: Row) => percentsRender(row.cartToOrder),
   },
   {
-    title: 'CR карточки (!)',
+    title: 'CR карточки',
     id: 'clickToOrder',
     width: 100,
 
@@ -703,7 +702,7 @@ export const columns = [
     groupId: 'Конверсии карточки 14Д',
     groupColor: '',
     headCellBg: headerCellsBgs[4],
-    cellBg: 'red',
+    cellBg: '#F8285A33',
     isCalcColor: true,
     // customRender: (row: Row) => percentsRender(row.cartToOrder),
   },
@@ -773,7 +772,7 @@ export const columns = [
   /**/
   /*Расчёт максимум #F4ECFF */
   {
-    title: 'Макс CPM (!)',
+    title: 'Макс CPM',
     id: 'margWithDrrMaxCpm',
     width: 120,
 
@@ -980,7 +979,7 @@ export const columns = [
     customRender: (row: Row) => percentsRender(row.calcDrrMarg),
   },
   {
-    title: 'Макс CPM (!)',
+    title: 'Макс CPM',
     id: 'drrMaxCpm',
     width: 120,
 
@@ -992,7 +991,7 @@ export const columns = [
     // customRender: (row: Row) => valuteRender(row.targetMarg),
   },
   {
-    title: 'Макс цена клика (!)',
+    title: 'Макс цена клика',
     id: 'drrMaxCpc',
     width: 250,
 

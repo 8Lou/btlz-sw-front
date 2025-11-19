@@ -86,3 +86,8 @@ export interface ChecklistPaginationResponse {
     hasNext: boolean;
   };
 }
+
+export enum DESC_ASC {
+  DESC = 'DESC',
+  ASC = 'ASC',
+}

@@ -127,4 +127,8 @@
     font-size: 16px;
     height: 48px;
   }
+
+  &.alignLeft {
+    justify-content: start;
+  }
 }

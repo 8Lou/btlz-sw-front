@@ -2,6 +2,7 @@
 
 import React from 'react';
 import styles from './Button.module.scss';
+import clsx from 'clsx';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'primary-disabled' | 'outline' | 'ghost' | 'ghost-danger' | 'link';
@@ -9,6 +10,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children: React.ReactNode;
   onClick?: () => void;
   disabled?: boolean;
+  textAlign?: string;
 }
 
 const Button = ({
@@ -17,6 +19,7 @@ const Button = ({
   children,
   className = '',
   onClick,
+  textAlign,
   disabled,
   ...props
 }: ButtonProps) => {
@@ -58,7 +61,13 @@ const Button = ({
 
   return (
     <button
-      className={`${styles.button} ${getVariantClass()} ${getSizeClass()} ${className}`}
+      className={clsx(
+        styles.button,
+        getVariantClass(),
+        getSizeClass(),
+        className,
+        textAlign === 'left' ? styles.alignLeft : '',
+      )}
       onClick={onClick}
       {...props}
       disabled={disabled}

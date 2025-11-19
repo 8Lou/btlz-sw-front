@@ -24,6 +24,7 @@ function BaseTable({
   curSort,
   isLoadingData,
   enrichPageData,
+  totalData,
 }: BaseTableProps) {
   const filteredColumns = useMemo(() => {
     return columns.filter((column) => !column.isDelim);
@@ -62,8 +63,8 @@ function BaseTable({
         curFilters={curFilters}
         setCurFilters={setCurFilters}
         filterFields={filterFields}
-        allDataLength={0}
-        curDataLength={0}
+        allDataLength={totalData}
+        curDataLength={pageData.length}
       />
       <div className={styles.tableInner}>
         <TableBody
