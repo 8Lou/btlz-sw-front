@@ -79,7 +79,7 @@ const AddTokenModal = ({
             id="option2"
             name="choice"
             value="option2"
-            label="OZON"
+            label="Ozon"
             checked={selectedMarketplace === 'option2'}
             onChange={(event) => onSelectMarketplace(event.target.value)}
             disabled

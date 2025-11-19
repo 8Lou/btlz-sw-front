@@ -114,7 +114,7 @@ export default function WbWelcome() {
                 id="option2"
                 name="choice"
                 value="option2"
-                label="OZON"
+                label="Ozon"
                 checked={selected === 'option2'}
                 onChange={(e) => setSelected(e.target.value)}
                 disabled={true}

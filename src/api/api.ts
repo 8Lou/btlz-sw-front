@@ -296,14 +296,14 @@ export const resetPassword = async <T>(token: string, password: string): Promise
   return response.json();
 };
 
-export async function addWbCabinetToken(token: string, workspaceId: string | Array<string>) {
+export async function addWbCabinetToken(token: string, workspaceId: string | number | Array<string> | Array<number>, marketplace: 'Wildberries' | 'Ozon' = 'Wildberries') {
   const res = await fetch(`${API_URL}/wb-cabinet/add-token`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${localStorage.getItem('token')}`,
     },
-    body: JSON.stringify({ token, workspaceId }),
+    body: JSON.stringify({ token, workspaceId, marketplace }),
   });
   if (!res.ok) {
     const json = await res.json();

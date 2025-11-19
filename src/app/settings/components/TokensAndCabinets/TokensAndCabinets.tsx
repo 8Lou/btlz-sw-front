@@ -34,6 +34,7 @@ interface WorkspaceResponse {
 
 enum TokenStatus {
   UNKNOWN = 'UNKNOWN',
+  ACTIVE = 'ACTIVE',
 }
 
 export interface WbToken extends Record<string, unknown> {
@@ -41,8 +42,8 @@ export interface WbToken extends Record<string, unknown> {
   name: string;
   tradeMark: string;
   status: TokenStatus;
-  createdAt?: string;
-  marketplace?: string;
+  dateAdded: string;
+  marketplace: string;
   token?: string;
 }
 
@@ -71,7 +72,13 @@ export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProp
       try {
         setIsTokensLoading(true);
         const workspace = await getWorkspaceByID<WorkspaceResponse>(workspaceId);
-        setWbTokens(workspace.data.wbCabinet || []);
+        const tokens = (workspace.data.wbCabinet || []).map((token): WbToken => ({
+          ...token,
+          status: (token.status === 'ACTIVE' ? TokenStatus.ACTIVE : TokenStatus.UNKNOWN) as TokenStatus,
+          dateAdded: (token as WbToken).dateAdded || (token as WbToken).dateAdded || '',
+          marketplace: (token as WbToken).marketplace || 'Wildberries',
+        }));
+        setWbTokens(tokens);
       } catch (e: unknown) {
         setError(true);
         if (e instanceof Error) {
@@ -174,7 +181,7 @@ export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProp
   }, []);
 
   const getMarketplace = useCallback(
-    (token: WbToken) => token.marketplace || token.name || '—',
+    (token: WbToken) => token.marketplace || '—',
     [],
   );
 
@@ -183,20 +190,20 @@ export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProp
   const columnsDefinition: SimpleTableColumn<WbToken>[] = useMemo(
     () => [
       {
-        key: 'createdAt',
+        key: 'dateAdded',
         title: 'Дата добавления',
         sortable: true,
         align: 'left',
         width: '200px',
         sortAccessor: (token) => {
-          if (token.createdAt) {
-            const date = new Date(token.createdAt);
-            return Number.isNaN(date.getTime()) ? token.createdAt : date.getTime();
+          if (token.dateAdded) {
+            const date = new Date(token.dateAdded);
+            return Number.isNaN(date.getTime()) ? token.dateAdded : date.getTime();
           }
           return null;
         },
         render: (token) => (
-          <div className={styles.field}>{formatDate(token.createdAt as string | undefined)}</div>
+          <div className={styles.field}>{formatDate(token.dateAdded as string | undefined)}</div>
         ),
       },
       {
