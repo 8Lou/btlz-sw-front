@@ -62,7 +62,7 @@ export const PeriodTableHeader = forwardRef<HTMLDivElement, PeriodTableHeaderPro
 
     const handleReset = () => {
       const resetState = {
-        considerBuyoutPercent: false,
+        considerBuyoutPercent: true,
         showByDays: false,
         showActualDataCharts: false,
       };

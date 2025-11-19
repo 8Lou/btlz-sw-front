@@ -48,7 +48,7 @@ export default function RnpPage() {
   const params = useParams();
   const [warningsOpenState, setWarningsOpenState] = useState<Record<string, boolean>>({});
   const [checkboxStates, setCheckboxStates] = useState<CheckboxStates>({
-    considerBuyoutPercent: false,
+    considerBuyoutPercent: true,
     showByDays: false,
     showActualDataCharts: false,
   });
