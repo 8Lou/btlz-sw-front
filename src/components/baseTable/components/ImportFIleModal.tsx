@@ -45,10 +45,10 @@ const ImportFIleModal = ({ isOpen, onClose }: PropTypes) => {
   const modalheader = (
     <div className={styles.modalImportHeader}>
       <div className={styles.buttons}>
-        <Button size={'xs'} onClick={closeModal} variant="outline">
+        <Button size={'xxs'} onClick={closeModal} variant="outline">
           Отмена
         </Button>
-        <Button size={'xs'} onClick={handleClick} variant="primary">
+        <Button size={'xxs'} onClick={handleClick} variant="primary">
           Сохранить
         </Button>
       </div>
@@ -62,7 +62,7 @@ const ImportFIleModal = ({ isOpen, onClose }: PropTypes) => {
       title={'Добавление товара'}
       isOpen={isOpen}
       onClose={closeModal}
-      additionalHeader={modalheader}
+      additionalButtonsTop={modalheader}
     >
       <div className={styles.importModal}>
         <div className={styles.content}>

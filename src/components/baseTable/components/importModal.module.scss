@@ -67,8 +67,8 @@
 
 .modalImportHeader {
   position: absolute;
-  top: 13px;
-  left: -70px;
+  top: 24px;
+  left: -60px;
   width: calc(100% + 100px);
   display: flex;
   align-items: center;
@@ -83,7 +83,7 @@
 
     button {
       margin-right: 8px;
-      width: 85px;
+      width: 80px;
     }
   }
 }

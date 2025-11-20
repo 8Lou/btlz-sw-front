@@ -11,7 +11,6 @@ interface ModalProps {
   children: React.ReactNode;
   size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
   forceStyles?: CSSProperties;
-  additionalHeader?: React.ReactNode;
   additionalButtonsTop?: React.ReactNode;
   contentClassName?: string;
 }
