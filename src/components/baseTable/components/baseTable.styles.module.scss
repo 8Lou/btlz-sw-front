@@ -559,6 +559,15 @@
 .tableBodyScrolls {
   position: relative;
 }
+
+.tableBodyScrollsHidden {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
 .tableBodyHorizontalScrolls {
   overflow: auto;
   position: relative;

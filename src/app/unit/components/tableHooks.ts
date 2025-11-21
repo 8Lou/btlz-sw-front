@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Row } from '@/components/baseTable/types';
 import { getFilterFields, getUnitData } from '@/api/api';
-import { defaultItemsLength } from '@/app/unit/components/UnitMain';
+import { initialLoadItems, loadMoreItems } from '@/app/unit/components/UnitMain';
 import { useWorkspace, Workspace } from '@/contexts/WorkspaceContext';
 import { filterFields, frontFilters, frontSort } from '@/app/unit/components/unitTypes';
 import { DESC_ASC } from '@/shared/types/types';
 
 const getDataRq = async (
-  workspace: Workspace,
+  workspace: Workspace | null,
   sid: string,
   from: number,
   to: number,
@@ -15,6 +15,9 @@ const getDataRq = async (
   filterFields: filterFields,
   sort: frontSort,
 ) => {
+  if (!workspace) {
+    throw new Error('Workspace is not available');
+  }
   const updatedFilters = {
     ...curFilters,
     nmId: filterFields.nmId.map((el) => el.value).filter((el) => !curFilters.nmId.includes(el)),
@@ -41,6 +44,7 @@ export function UseUnitTableData(
   const indexRef = useRef<number>(0);
   const [curIndex, setCurIndex] = useState(0);
   const [totalData, setTotalData] = useState(0);
+  const currentPageRef = useRef<number>(1);
   const [filterFields, setFilterFields] = useState<filterFields>({
     nmId: [],
     vendorCode: [],
@@ -57,19 +61,12 @@ export function UseUnitTableData(
       return;
     }
     setIsLoadingUnit(true);
+    currentPageRef.current = 1;
     const getData = async () => {
-      const res = await getDataRq(
-        workspace,
-        selectedCabinetSid || '',
-        0,
-        indexRef.current + defaultItemsLength - (!indexRef.current ? 0 : 1),
-        curFilters,
-        filterFields,
-        {
-          field: curSortValue,
-          direction: curSort ? DESC_ASC.DESC : DESC_ASC.ASC,
-        },
-      );
+      const res = await getDataRq(workspace, selectedCabinetSid || '', 1, initialLoadItems, curFilters, filterFields, {
+        field: curSortValue,
+        direction: curSort ? DESC_ASC.DESC : DESC_ASC.ASC,
+      });
       setUnitData(res.data);
       setTotalData((res as unknown as { pagination: { total: number } }).pagination.total);
       setIsLoadingUnit(false);
@@ -86,26 +83,37 @@ export function UseUnitTableData(
   ]);
 
   const enrichPageData = async (idx: number) => {
+    if (!workspace) {
+      return;
+    }
     setIsLoadingUnit(true);
     setCurIndex(idx);
     indexRef.current = idx;
-    if (!workspace || isLoadingUnit) {
-      return;
+    
+    currentPageRef.current += 1;
+    try {
+      const res = await getDataRq(
+        workspace,
+        selectedCabinetSid || '',
+        currentPageRef.current,
+        loadMoreItems,
+        curFilters,
+        filterFields,
+        {
+          field: curSortValue,
+          direction: curSort ? DESC_ASC.DESC : DESC_ASC.ASC,
+        },
+      );
+
+      setUnitData((prev) => {
+        const newData = [...prev, ...res.data];
+        return newData;
+      });
+    } catch (error) {
+      console.error('[enrichPageData] Error loading data:', error);
+    } finally {
+      setIsLoadingUnit(false);
     }
-    const res = await getDataRq(
-      workspace,
-      selectedCabinetSid || '',
-      Math.ceil(idx / defaultItemsLength),
-      defaultItemsLength,
-      curFilters,
-      filterFields,
-      {
-        field: curSortValue,
-        direction: curSort ? DESC_ASC.DESC : DESC_ASC.ASC,
-      },
-    );
-    setUnitData([...unitData, ...res.data]);
-    setIsLoadingUnit(false);
   };
 
   useEffect(() => {

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useVirtualizer, type VirtualItem } from '@tanstack/react-virtual';
 import { Column, Row } from '@/components/baseTable/types';
 import styles from '@/components/baseTable/components/baseTable.styles.module.scss';
@@ -6,7 +6,7 @@ import TableCell from '@/components/baseTable/components/TableCell';
 import TableHead from '@/components/baseTable/components/TableHead';
 import { Group } from '@/components/baseTable/components/groups';
 import useClickOutside from '@/hooks/useClickOutside';
-import { defaultItemsLength } from '@/app/unit/components/UnitMain';
+import { initialLoadItems } from '@/app/unit/components/UnitMain';
 
 type PropsType = {
   width: number;
@@ -23,7 +23,6 @@ type PropsType = {
 };
 
 const ROW_HEIGHT = 60;
-const DEBOUNCE_DELAY = 100;
 
 const VirtualRows = React.memo(function VirtualRows({
   virtualItems,
@@ -44,8 +43,9 @@ const VirtualRows = React.memo(function VirtualRows({
 }) {
   return (
     <>
-      {virtualItems.map((virtualRow, i) => {
+      {virtualItems.map((virtualRow) => {
         const row = data[virtualRow.index];
+        if (!row) return null;
         return (
           <div
             className={styles.tableRow}
@@ -62,7 +62,7 @@ const VirtualRows = React.memo(function VirtualRows({
                 row={row}
                 col={col}
                 revalidate={revalidate}
-                rowIndex={i}
+                rowIndex={virtualRow.index}
                 onSelectCell={onSelectCell}
                 selectedCell={selectedCell}
               />
@@ -98,9 +98,9 @@ const TableBody = ({
   const tableWidth = useMemo(() => width - fixedGap, [width, fixedGap]);
 
   const [lastLoadedIdx, setLastLoadedIdx] = useState<number>(-1);
-  const [debouncedScrollTop, setDebouncedScrollTop] = useState(0);
   const [selectedCell, setSelectedCell] = useState('');
   const pageDataLengthRef = useRef<number>(0);
+  const isSyncing = useRef(false);
   /**/
   const wrapperRef = useRef<HTMLDivElement>(null);
   useClickOutside(wrapperRef, () => setSelectedCell(''));
@@ -111,55 +111,86 @@ const TableBody = ({
 
   const parentRef = useRef<HTMLDivElement>(null);
   const fixedRef = useRef<HTMLDivElement>(null);
-  const debounceTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const fixedScrollRef = useRef<HTMLDivElement>(null);
+  const scrollableScrollRef = useRef<HTMLDivElement>(null);
+  const scrollRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const loadCheckTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const rowVirtualizer = useVirtualizer({
     count: pageData.length,
-    getScrollElement: () => parentRef.current,
+    getScrollElement: () => scrollableScrollRef.current || parentRef.current,
     estimateSize: () => ROW_HEIGHT,
     overscan: 30,
   });
 
+  const syncScroll = useCallback(
+    (sourceIndex: number) => (e: Event) => {
+      if (isSyncing.current) return;
+      
+      const element = e.currentTarget as HTMLDivElement;
+      const scrollTop = element.scrollTop;
+
+      isSyncing.current = true;
+      scrollRefs.current.forEach((ref, index) => {
+        if (ref && index !== sourceIndex && Math.abs(ref.scrollTop - scrollTop) > 0.5) {
+          ref.scrollTop = scrollTop;
+        }
+      });
+      isSyncing.current = false;
+
+      if (loadCheckTimeout.current) clearTimeout(loadCheckTimeout.current);
+      loadCheckTimeout.current = setTimeout(() => {
+        const visibleHeight = element.clientHeight;
+        const totalHeight = rowVirtualizer.getTotalSize();
+        const scrollBottom = scrollTop + visibleHeight;
+        const distanceToBottom = totalHeight - scrollBottom;
+        const LOAD_THRESHOLD_PX = 200;
+        const isNearBottom = scrollBottom >= totalHeight - LOAD_THRESHOLD_PX || distanceToBottom <= LOAD_THRESHOLD_PX;
+
+        if (
+          pageDataLengthRef.current &&
+          pageDataLengthRef.current >= initialLoadItems &&
+          isNearBottom
+        ) {
+          const bottomIndex = Math.floor((scrollTop + visibleHeight) / ROW_HEIGHT) - 1;
+          if (bottomIndex !== lastLoadedIdx && bottomIndex >= 0) {
+            enrichPageData(bottomIndex);
+            setLastLoadedIdx(bottomIndex);
+          }
+        }
+      }, 16);
+    },
+    [rowVirtualizer, lastLoadedIdx, enrichPageData],
+  );
+
   useEffect(() => {
-    const scrollElement = parentRef.current;
-    const fixedElement = fixedRef.current;
-    if (!scrollElement || !fixedElement) return;
+    const fixedScrollElement = fixedScrollRef.current;
+    const parentScrollElement = parentRef.current;
+    
+    if (!fixedScrollElement || !parentScrollElement) return;
 
-    const onScroll = () => {
-      fixedElement.scrollTop = scrollElement.scrollTop;
+    scrollRefs.current[0] = fixedScrollElement;
+    scrollRefs.current[1] = parentScrollElement;
 
-      if (debounceTimeout.current) clearTimeout(debounceTimeout.current);
+    const onFixedScroll = syncScroll(0);
+    const onScrollableScroll = syncScroll(1);
 
-      debounceTimeout.current = setTimeout(() => {
-        setDebouncedScrollTop(scrollElement.scrollTop);
-      }, DEBOUNCE_DELAY);
-    };
+    fixedScrollElement.addEventListener('scroll', onFixedScroll, { passive: true });
+    parentScrollElement.addEventListener('scroll', onScrollableScroll, { passive: true });
 
-    scrollElement.addEventListener('scroll', onScroll, { passive: true });
     return () => {
-      scrollElement.removeEventListener('scroll', onScroll);
-      if (debounceTimeout.current) clearTimeout(debounceTimeout.current);
+      fixedScrollElement.removeEventListener('scroll', onFixedScroll);
+      parentScrollElement.removeEventListener('scroll', onScrollableScroll);
+      if (loadCheckTimeout.current) clearTimeout(loadCheckTimeout.current);
     };
+  }, [syncScroll]);
+
+  const onSelectCell = useCallback((rowIndex: number, col: Column) => {
+    setSelectedCell(`${rowIndex}-${col.id}`);
   }, []);
 
-  const visibleHeight = parentRef.current?.clientHeight || 0;
-  const bottomIndex = Math.floor((debouncedScrollTop + visibleHeight) / ROW_HEIGHT) - 1;
-
-  useEffect(() => {
-    if (
-      bottomIndex !== lastLoadedIdx &&
-      pageDataLengthRef.current &&
-      pageDataLengthRef.current > defaultItemsLength - 1 &&
-      bottomIndex + 2 >= pageDataLengthRef.current - 1
-    ) {
-      enrichPageData(bottomIndex);
-      setLastLoadedIdx(bottomIndex);
-    }
-  }, [bottomIndex, lastLoadedIdx, enrichPageData]);
-
-  const onSelectCell = (rowIndex: number, col: Column) => {
-    setSelectedCell(`${rowIndex}-${col.id}`);
-  };
+  const virtualItems = rowVirtualizer.getVirtualItems();
+  const totalSize = rowVirtualizer.getTotalSize();
 
   return (
     <div
@@ -185,9 +216,13 @@ const TableBody = ({
             fixedGap={fixedGap}
           />
         </div>
-        <div className={styles.tableBodyScrolls} style={{ height: rowVirtualizer.getTotalSize() }}>
+        <div 
+          ref={fixedScrollRef} 
+          className={`${styles.tableBodyScrolls} ${styles.tableBodyScrollsHidden}`} 
+          style={{ height: totalSize, overflowY: 'auto' }}
+        >
           <VirtualRows
-            virtualItems={rowVirtualizer.getVirtualItems()}
+            virtualItems={virtualItems}
             columns={fixedColumns}
             data={pageData}
             revalidate={revalidate}
@@ -213,9 +248,9 @@ const TableBody = ({
             fixedGap={fixedGap}
           />
         </div>
-        <div className={styles.tableBodyScrolls} style={{ height: rowVirtualizer.getTotalSize() }}>
+        <div ref={scrollableScrollRef} className={styles.tableBodyScrolls} style={{ height: totalSize }}>
           <VirtualRows
-            virtualItems={rowVirtualizer.getVirtualItems()}
+            virtualItems={virtualItems}
             columns={scrollableColumns}
             data={pageData}
             revalidate={revalidate}

@@ -36,6 +36,8 @@ interface UnitMainProps {
 }
 
 export const defaultItemsLength = 10;
+export const initialLoadItems = 20;
+export const loadMoreItems = 5;
 
 export default function UnitMain({ searchParams }: UnitMainProps) {
   const params = useParams();
