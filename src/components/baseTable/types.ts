@@ -22,6 +22,8 @@ export interface Column {
   customSortFn?: (...args: unknown[]) => unknown;
   isDelim?: boolean;
   headerCellWidth?: number;
+  bgFormatingField?: string;
+  isCalcColor?: (row: Row) => void;
 }
 
 export type Row = Record<string, string | number | null>;

@@ -48,10 +48,24 @@ const rk = [
 ];
 
 const calcColors_3 = {
-  good: '#17C65333',
-  bad: '#F8285A33',
-  warning: '#F6B10033',
+  good: '#85DFA3',
+  bad: '#FF688C',
+  warning: '#D8FAE3',
 };
+
+export const formatingColors = [
+  '#FF688C',
+  '#FF88A5',
+  '#FFB4C6',
+  '#FFB4C6',
+  '#D8FAE3',
+  '#FFBFA7',
+  '#FF956E',
+  '#B1E6C2',
+  '#B1E6C2',
+  '#45ce8a',
+  '#85DFA3',
+];
 
 // Расчет итоговых финансов c ДРР
 const finances_rk_group_name = 'Расчет итоговых финансов c ДРР';
@@ -90,8 +104,18 @@ const finances_rk = [
     groupId: finances_rk_group_name,
     groupColor: '',
     headCellBg: rk_head,
-    cellBg: '#F8285A33',
-    isCalcColor: true,
+    isCalcColor: (row: Row) => {
+      const value = Number(row.drrMarg);
+      if (value < 10) {
+        return calcColors_3.bad;
+      }
+      if (value >= 10 && value < 15) {
+        return calcColors_3.warning;
+      }
+      if (value >= 15 && value < 25) {
+        return calcColors_3.good;
+      }
+    },
     // customRender: (row: Row) => percentsRender(row.tags)
   },
   {
@@ -103,8 +127,18 @@ const finances_rk = [
     groupId: finances_rk_group_name,
     groupColor: '',
     headCellBg: rk_head,
-    cellBg: '#F8285A33',
-    isCalcColor: true,
+    isCalcColor: (row: Row) => {
+      const value = Number(row.roiWithAdv);
+      if (value < 36) {
+        return calcColors_3.bad;
+      }
+      if (value >= 35 && value < 70) {
+        return calcColors_3.warning;
+      }
+      if (value >= 70 && value < 120) {
+        return calcColors_3.good;
+      }
+    },
     // customRender: (row: Row) => percentsRender(row.tags)
   },
   {
@@ -341,7 +375,6 @@ export const columns = [
     groupId: '',
     groupColor: '',
     headCellBg: headerCellsBgs[1],
-    cellBg: '#F8285A33',
     isCalcColor: (row: Row) => {
       const value = Number(row.turnover);
       if (value < 7) {
@@ -452,7 +485,6 @@ export const columns = [
     groupId: '',
     groupColor: '',
     headCellBg: headerCellsBgs[0],
-    cellBg: '#F8285A33',
     isCalcColor: (row: Row) => {
       if (Number(row?.buyoutPercent) > Number(row?.buyoutPercentSpecial)) {
         return calcColors_3.good;
@@ -676,21 +708,18 @@ export const columns = [
     groupId: 'Конверсии карточки 14Д',
     groupColor: '#EDE9FE',
     headCellBg: headerCellsBgs[4],
-    cellBg: '#F8285A33',
-    isCalcColor: true,
+    bgFormatingField: 'clickToCartGradientPercent',
     customRender: (row: Row) => percentsRender(row.ctrClickToCart),
   },
   {
     title: 'Конверсия в заказ, %',
     id: 'cartToOrder',
     width: 100,
-
     tooltipText: 'Корзина в заказ',
     groupId: 'Конверсии карточки 14Д',
     groupColor: '#EDE9FE',
     headCellBg: headerCellsBgs[4],
-    cellBg: '#F8285A33',
-    isCalcColor: true,
+    bgFormatingField: 'cartToOrderGradientPercent',
     customRender: (row: Row) => percentsRender(row.cartToOrder),
   },
   {
@@ -701,9 +730,8 @@ export const columns = [
     tooltipText: 'Конверсия из клика в заказ за крайние 14Д',
     groupId: 'Конверсии карточки 14Д',
     groupColor: '',
+    bgFormatingField: 'clickToOrderGradientPercent',
     headCellBg: headerCellsBgs[4],
-    cellBg: '#F8285A33',
-    isCalcColor: true,
     // customRender: (row: Row) => percentsRender(row.cartToOrder),
   },
   {

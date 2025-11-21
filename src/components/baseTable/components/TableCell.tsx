@@ -10,6 +10,7 @@ import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
 import clsx from 'clsx';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
+import { formatingColors } from '@/app/unit/new-unit/columns';
 
 type PropsTypes = {
   col: Column;
@@ -36,6 +37,12 @@ const TableCell = ({ col, row, revalidate, rowIndex, onSelectCell, selectedCell 
   const isCellActive = selectedCell === `${rowIndex}-${col.id}` && isNormalColumn;
   const [showCopyMessage, setShowCopyMessage] = useState(false);
   const { workspace } = useWorkspace();
+  const formattingColor =
+    !col.bgFormatingField || (!row[col.bgFormatingField] && row[col.bgFormatingField] !== 0)
+      ? null
+      : formatingColors[Math.floor((row[col.bgFormatingField] as number) * 10)];
+  const calcColor = !col.isCalcColor ? null : col.isCalcColor(row);
+  const cellBackground = calcColor || formattingColor || col.cellBg;
 
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -133,7 +140,7 @@ const TableCell = ({ col, row, revalidate, rowIndex, onSelectCell, selectedCell 
       )}
       style={{
         width: col.width,
-        backgroundColor: col.cellBg,
+        backgroundColor: cellBackground,
       }}
     >
       {isEditing && (
