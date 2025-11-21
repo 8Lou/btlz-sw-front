@@ -57,7 +57,7 @@ const calcColors_3 = {
 const finances_rk_group_name = 'Расчет итоговых финансов c ДРР';
 const finances_rk = [
   {
-    title: 'Расходы',
+    title: '[Итоговые финансы с ДРР] Расходы',
     id: 'expensesWithAdv',
     width: 150,
 
@@ -69,7 +69,7 @@ const finances_rk = [
     // customRender: (row: Row) => percentsRender(row.tags)
   },
   {
-    title: 'Прибыль',
+    title: '[Итоговые финансы с ДРР] Прибыль',
     id: 'margWithoutDrrProfit',
     width: 150,
 
@@ -81,7 +81,7 @@ const finances_rk = [
     // customRender: (row: Row) => percentsRender(row.tags)
   },
   {
-    title: 'Маржа',
+    title: '[Итоговые финансы с ДРР] Маржа',
     id: 'drrMarg',
     width: 100,
 
@@ -95,10 +95,9 @@ const finances_rk = [
     // customRender: (row: Row) => percentsRender(row.tags)
   },
   {
-    title: 'ROI',
+    title: '[Расчет итоговых финансов c ДРР] ROI',
     id: 'roiWithAdv',
     width: 100,
-
     tooltipText:
       'ROI («Return On Investment», возврат инвестиций) — коэффициент рентабельности инвестиций, который помогает рассчитать окупаемость вложений в проект. \n',
     groupId: finances_rk_group_name,
@@ -109,7 +108,7 @@ const finances_rk = [
     // customRender: (row: Row) => percentsRender(row.tags)
   },
   {
-    title: 'На Р/С',
+    title: '[Итоговые финансы с ДРР] На Р/С',
     id: 'forPayWithAdv',
     width: 150,
 
@@ -534,7 +533,7 @@ export const columns = [
     customRender: (row: Row) => valuteRender(row.additionalCosts),
   },
   {
-    title: 'Цена до СПП',
+    title: '[2 блок] Цена до СПП',
     id: 'discountedPrice',
     width: 120,
 
@@ -559,7 +558,7 @@ export const columns = [
     customRender: (row: Row) => percentsRender(row.spp),
   },
   {
-    title: 'Цена с СПП',
+    title: '[2 блок] Цена с СПП',
     id: 'discountedPriceWithSpp',
     width: 120,
 
@@ -580,7 +579,7 @@ export const columns = [
   /**/
   /* Итоговые финансы до ДРР */
   {
-    title: 'Расходы',
+    title: '[Итоговые финансы до ДРР] Расходы',
     id: 'expenses',
     width: 150,
 
@@ -591,7 +590,7 @@ export const columns = [
     customRender: (row: Row) => valuteRender(row.expenses),
   },
   {
-    title: 'Прибыль',
+    title: '[Итоговые финансы до ДРР] Прибыль',
     id: 'profitWithAdv',
     width: 150,
 
@@ -602,7 +601,7 @@ export const columns = [
     customRender: (row: Row) => valuteRender(row.profitWithAdv),
   },
   {
-    title: 'Маржа',
+    title: '[Итоговые финансы до ДРР] Маржа',
     id: 'margWithoutAdv',
     width: 100,
 
@@ -614,7 +613,7 @@ export const columns = [
     customRender: (row: Row) => percentsRender(row.margWithoutAdv),
   },
   {
-    title: 'ROI',
+    title: '[Итоговые финансы до ДРР] ROI',
     id: 'margWithoutDrrRoi',
     width: 100,
 
@@ -627,8 +626,9 @@ export const columns = [
     // customRender: (row: Row) => percentsRender(row.tags),
   },
   {
-    title: 'На Р/С',
-    id: 'naRsDoDrr',
+    title: '[Итоговые финансы до ДРР] На Р/С',
+    // id: 'naRsDoDrr',
+    id: 'forPayWithoutAdv',
     width: 150,
 
     tooltipText: 'Расчет ожидаемой суммы поступления на расчетный счет с продажи 1 ед. товара',
@@ -785,7 +785,7 @@ export const columns = [
     // customRender: (row: Row) => valuteRender(row.promoPerc),
   },
   {
-    title: 'Макс цена клика',
+    title: '[Расчёт максимум] Макс цена клика',
     id: 'maxCpc',
     width: 120,
 
@@ -851,8 +851,8 @@ export const columns = [
     customRender: (row: Row) => percentsRender(row.targetMarg),
   },
   {
-    title: 'Цена до СПП',
-    id: 'priceBeforeSpp',
+    title: '[Расчет по марже до ДРР] Цена до СПП',
+    id: 'margWithoutDrrPriceWithoutSpp',
     width: 120,
 
     tooltipText:
@@ -863,7 +863,7 @@ export const columns = [
     customRender: (row: Row) => valuteRender(row.priceBeforeSpp),
   },
   {
-    title: 'Цена с СПП',
+    title: '[Расчёт по Марже до ДРР] Цена с СПП',
     id: 'priceWithSpp',
     width: 120,
 
@@ -875,7 +875,7 @@ export const columns = [
     customRender: (row: Row) => valuteRender(row.priceWithSpp),
   },
   {
-    title: 'Прибыль',
+    title: '[Расчет по марже до ДРР] Прибыль',
     id: 'profit',
     width: 120,
 
@@ -886,8 +886,8 @@ export const columns = [
     customRender: (row: Row) => valuteRender(row.profit),
   },
   {
-    title: 'ROI',
-    id: 'unitRoi',
+    title: '[Расчёт по Марже до ДРР] ROI',
+    id: 'margWithoutDrrRoi',
     width: 80,
 
     tooltipText:
@@ -907,7 +907,7 @@ export const columns = [
   /*Расчет по Марже с ДРР*/
   {
     title: 'Желаемая Маржа с ДРР',
-    id: 'targetMargWithDrr',
+    id: 'margWithDrrTargetMarg',
     width: 120,
 
     tooltipText: 'Укажите желаемую маржинальность для расчета (заполняется вручную)',
@@ -917,7 +917,7 @@ export const columns = [
   },
   {
     title: 'Нужный ДРР',
-    id: 'currentDrr',
+    id: 'margWithDrrCurrentDrr',
     width: 120,
 
     tooltipText: 'Расчетный ДРР, при котором вы получите желаемую маржу товара',
@@ -927,7 +927,7 @@ export const columns = [
     customRender: (row: Row) => percentsRender(row.currentDrr),
   },
   {
-    title: 'Макс CPM',
+    title: '[Расчет по Марже с ДРР] Макс CPM',
     id: 'maxCpm',
     width: 120,
 
@@ -938,8 +938,8 @@ export const columns = [
     customRender: (row: Row) => valuteRender(row.maxCpm),
   },
   {
-    title: 'Макс цена клика',
-    id: 'maxClickPrice',
+    title: '[Расчет по Марже с ДРР] Макс цена клика',
+    id: 'margWithDrrMaxCpc',
     width: 120,
 
     tooltipText: 'Расчетная максимальная цена клика, при которой вы получите желаемую маржу',
@@ -959,7 +959,7 @@ export const columns = [
   // #F4ECFF
   {
     title: 'Желаемый ДРР',
-    id: 'targetDrr',
+    id: 'drrTarget',
     width: 120,
 
     tooltipText: 'Расчёт по ДРР',
@@ -968,8 +968,8 @@ export const columns = [
     customRender: (row: Row) => percentsRender(row.targetDrr),
   },
   {
-    title: 'Маржа',
-    id: 'calcDrrMarg',
+    title: '[Расчёт по ДРР] Маржа',
+    id: 'drrMarg',
     width: 120,
 
     tooltipText: 'Рассчитанная маржа по ДРР',
@@ -979,7 +979,7 @@ export const columns = [
     customRender: (row: Row) => percentsRender(row.calcDrrMarg),
   },
   {
-    title: 'Макс CPM',
+    title: '[Расчёт по ДРР] Макс CPM',
     id: 'drrMaxCpm',
     width: 120,
 
@@ -991,7 +991,7 @@ export const columns = [
     // customRender: (row: Row) => valuteRender(row.targetMarg),
   },
   {
-    title: 'Макс цена клика',
+    title: '[Расчёт по ДРР] Макс цена клика',
     id: 'drrMaxCpc',
     width: 250,
 

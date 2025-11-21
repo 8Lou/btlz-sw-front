@@ -193,6 +193,14 @@ export function MultiSelect({
           <ul
             className={`${multiSelectStyles.dropdownList} ${getDropdownVariantClass()} ${getDropdownTextSizeClass()}`}
           >
+            <li className={getOptionSizeClass()}>
+              <Checkbox
+                checked={selectedItems.length === 0}
+                className={multiSelectStyles.checkBox}
+                onChange={selectAll}
+              />
+              <div className={multiSelectStyles.optionText}>Выбрать всё</div>
+            </li>
             {options.map((id, index) => (
               <li key={`${id}-${index}`}>
                 <Checkbox
@@ -203,14 +211,6 @@ export function MultiSelect({
                 <div className={multiSelectStyles.optionText}>{renderOption(id)}</div>
               </li>
             ))}
-            <li className={getOptionSizeClass()}>
-              <Checkbox
-                checked={selectedItems.length === 0}
-                className={multiSelectStyles.checkBox}
-                onChange={selectAll}
-              />
-              <div className={multiSelectStyles.optionText}>Выбрать всё</div>
-            </li>
           </ul>
           <div className={multiSelectStyles.footer}>
             <Button size={'xxs'} onClick={onSaveHandler} variant={'primary'}>

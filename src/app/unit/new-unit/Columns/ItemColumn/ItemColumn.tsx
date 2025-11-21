@@ -7,7 +7,7 @@ const ItemColumn = ({ row }: { row: Row }) => {
   return (
     <div className={`${styles.item}`}>
       <div className={styles.left}>
-        <ImageCell imageUrl={`${row.imageUrl || row.basket || ''}`} />
+        {row.imageUrl ? <ImageCell imageUrl={`${row.imageUrl || row.basket || ''}`} /> : <div className={styles.noImage}>...</div>}
       </div>
       <div className={styles.right}>
         <div className={styles.title}>{row.subjectName}</div>
