@@ -2,9 +2,10 @@ import React from 'react';
 import styles from './TasksSection.module.scss';
 
 interface ApiTaskItem {
-    action: string;
+    hypothesis: string;
+    dateFrom: string;
     dateTo: string;
-    responsiblePerson: string;
+    staff: string;
 }
 
 interface TasksSectionProps {
@@ -25,15 +26,15 @@ export const TasksSection: React.FC<TasksSectionProps> = ({ tasks }) => {
             {items.map((task, rowIndex) => (
                 <div key={rowIndex} className={styles.taskRow}>
                     <div className={`${styles.taskColumn} ${styles.taskColumnWithBorder}`}>
-                        <div className={styles.taskTitle}>{task.action}</div>
+                        <div className={styles.taskTitle}>{task.hypothesis}</div>
                         <div className={styles.taskInfo}>
-                            до {task.dateTo} / {task.responsiblePerson}
+                            с {task.dateFrom} до {task.dateTo} / {task.staff}
                         </div>
                     </div>
                     <div className={styles.taskColumn}>
-                        <div className={styles.taskTitle}>{task.action}</div>
+                        <div className={styles.taskTitle}>{task.hypothesis}</div>
                         <div className={styles.taskInfo}>
-                            до {task.dateTo} / {task.responsiblePerson}
+                            с {task.dateFrom} до {task.dateTo} / {task.staff}
                         </div>
                     </div>
                 </div>

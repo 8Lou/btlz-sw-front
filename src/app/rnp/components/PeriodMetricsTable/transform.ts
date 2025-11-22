@@ -12,6 +12,8 @@ import {
   ProductApiData,
   MonthMetricData,
   DailyDataItem,
+  CalculatedForecastRatios,
+  CalculatedDynamicsData,
 } from '../../types';
 import {formatCurrencyRub, formatNumber, formatPercent} from '@/utils/format';
 import {
@@ -80,10 +82,10 @@ export function buildPeriodData(
     };
   }
 
-  const actualData = response?.data?.actualData;
-  const chartData = response?.data?.actualData?.chartData;
-  const monthData = response?.data?.month;
-  const dailyData = response?.data?.daily;
+  const actualData = response?.actualData;
+  const chartData = response?.actualData?.chartData;
+  const monthData = response?.month;
+  const dailyData = response?.daily;
 
   if (chartData && actualData && monthData) {
     const dates = chartData.openCardCount?.map((item: ChartDataItem) => formatDate(item.date)) || [];
@@ -92,7 +94,7 @@ export function buildPeriodData(
       {
         title: 'Кликов всего',
         metricName: 'Кликов',
-        chartData: chartData.openCardCount?.map((item: ChartDataItem) => item.fact || 0) || [],
+        chartData: chartData.openCardCount?.map((item: ChartDataItem) => item.value || 0) || [],
         labels: ['ABC Топ', 'ABC Слив'],
         values: [`${actualData.abcAnalysisTop || 0} шт`, `${actualData.abcAnalysisDrain || 0} шт`],
         valueColors: ['', ''],
@@ -103,15 +105,14 @@ export function buildPeriodData(
       {
         title: 'Остатки',
         metricName: 'Остатков',
-        chartData: chartData.stocks?.map((item: ChartDataItem) => item.fact || 0) || [],
+        chartData: chartData.stocks?.map((item: ChartDataItem) => item.value || 0) || [],
         labels: ['Общий % локальных заказов'],
-        values: [formatPercent(actualData?.localizationPercent?.value)],
+        values: [formatPercent(actualData?.localizationPercent || 0)],
         valueColors: [
-          actualData?.localizationPercent?.color ||
           calculateLocalizationPercentColor(
-            typeof actualData?.localizationPercent?.value === 'string'
-              ? Number(actualData.localizationPercent.value)
-              : actualData?.localizationPercent?.value || 0
+            typeof actualData?.localizationPercent === 'string'
+              ? Number(actualData.localizationPercent)
+              : actualData?.localizationPercent || 0
           ),
         ],
         color: '#FF9900',
@@ -122,11 +123,11 @@ export function buildPeriodData(
         title: '% Выкупа',
         metricName: 'Выкупа',
         chartData:
-          chartData.buyoutPercent?.map((item: ChartDataItem) => item.fact || 0).map((val: number) => val * 100) || [],
+          chartData.buyoutPercent?.map((item: ChartDataItem) => item.value || 0).map((val: number) => val * 100) || [],
         labels: ['Остатки', 'Хватит на'],
         values: [
           `${actualData?.stocks}`,
-          `${considerBuyoutPercent ? actualData?.stocksEnoughForWithBuyoutPercent?.value : actualData?.stocksEnoughFor?.value}`,
+          `${considerBuyoutPercent ? actualData?.stocksEnoughForWithBuyoutPercent?.value || 0 : actualData?.stocksEnoughFor?.value || 0}`,
         ],
         valueColors: [
           '',
@@ -141,13 +142,13 @@ export function buildPeriodData(
       {
         title: 'КРРР',
         metricName: 'КРРР',
-        chartData: chartData.krrrPercent?.map((item: ChartDataItem) => item.fact || 0).map((val: number) => val * 100) || [],
+        chartData: chartData.krrrPercent?.map((item: ChartDataItem) => item.value || 0).map((val: number) => val * 100) || [],
         labels: ['КРРР'],
-        values: [formatPercent(actualData?.krrrPercent?.value)],
+        values: [formatPercent(actualData?.krrrPercent || 0)],
         valueColors: [
-          typeof actualData?.krrrPercent?.value === 'number'
-            ? calculateKrrrPercentColor(actualData.krrrPercent.value)
-            : actualData?.krrrPercent?.color || '',
+          typeof actualData?.krrrPercent === 'number'
+            ? calculateKrrrPercentColor(actualData.krrrPercent)
+            : '',
         ],
         color: '#762ADA',
         chartType: ChartType.LINE,
@@ -158,7 +159,7 @@ export function buildPeriodData(
         tooltipDisable: true,
         metricName: 'Маржа',
         chartData:
-          chartData.margWithoutAdvPercent?.map((item: ChartDataItem) => item.fact || 0).map((val: number) => val * 100) || [],
+          chartData.margWithoutAdvPercent?.map((item: ChartDataItem) => item.value || 0).map((val: number) => val * 100) || [],
         labels: ['Маржа до ДРР', 'Маржа с ДРР'],
         values: [
           formatNumber(actualData?.margWithoutAdvPercent),
@@ -209,54 +210,54 @@ export function buildPeriodData(
       { values: [formatCurrencyRub(monthData?.plan?.profit?.sum), formatPercent(monthData?.plan?.profit?.margWithAdvPercent)] },
     );
 
-    const forecastRatios = monthData?.plan && monthData?.forecast
-      ? calculateForecastRatiosColors(monthData.plan, monthData.forecast)
-      : monthData?.forecastRatios;
+    const forecastRatios: CalculatedForecastRatios | undefined = monthData?.plan && monthData?.forecast
+      ? calculateForecastRatiosColors(monthData.plan, monthData.forecast) as unknown as CalculatedForecastRatios
+      : undefined;
 
     monthlyForecastData.push(
       {
         values: [formatCurrencyRub(monthData?.forecast?.price?.discountedPriceWithSpp), formatPercent(monthData?.forecast?.price?.sppPercent)],
         percent: [
-          formatPercent(monthData?.forecastRatios?.price?.discountedPriceWithSpp?.value),
-          formatPercent(monthData?.forecastRatios?.price?.sppPercent?.value),
+          formatPercent(monthData?.forecastRatios?.price?.discountedPriceWithSpp || 0),
+          formatPercent(monthData?.forecastRatios?.price?.sppPercent || 0),
         ],
         colors: [forecastRatios?.price?.discountedPriceWithSpp?.textColor || '', forecastRatios?.price?.sppPercent?.textColor || ''],
       },
       {
         values: [formatCurrencyRub(monthData?.forecast?.orders?.sum), formatNumber(monthData?.forecast?.orders?.quantity)],
         percent: [
-          formatPercent(monthData?.forecastRatios?.orders?.sum?.value),
-          formatPercent(monthData?.forecastRatios?.orders?.quantity?.value),
+          formatPercent(monthData?.forecastRatios?.orders?.sum || 0),
+          formatPercent(monthData?.forecastRatios?.orders?.quantity || 0),
         ],
         colors: [forecastRatios?.orders?.sum?.textColor || '', forecastRatios?.orders?.quantity?.textColor || ''],
       },
       {
         values: [formatCurrencyRub(monthData?.forecast?.buyouts?.sum), formatNumber(monthData?.forecast?.buyouts?.quantity)],
         percent: [
-          formatPercent(monthData?.forecastRatios?.buyouts?.sum?.value),
-          formatPercent(monthData?.forecastRatios?.buyouts?.quantity?.value),
+          formatPercent(monthData?.forecastRatios?.buyouts?.sum || 0),
+          formatPercent(monthData?.forecastRatios?.buyouts?.quantity || 0),
         ],
         colors: [forecastRatios?.buyouts?.sum?.textColor || '', forecastRatios?.buyouts?.quantity?.textColor || ''],
       },
       {
         values: [formatCurrencyRub(monthData?.forecast?.advBudget?.sum), formatPercent(monthData?.forecast?.advBudget?.advPercent)],
         percent: [
-          formatPercent(monthData?.forecastRatios?.advBudget?.sum?.value),
-          formatPercent(monthData?.forecastRatios?.advBudget?.advPercent?.value),
+          formatPercent(monthData?.forecastRatios?.advBudget?.sum || 0),
+          formatPercent(monthData?.forecastRatios?.advBudget?.advPercent || 0),
         ],
         colors: [forecastRatios?.advBudget?.sum?.textColor || '', forecastRatios?.advBudget?.advPercent?.textColor || ''],
       },
       {
         values: [formatCurrencyRub(monthData?.forecast?.profit?.sum), formatPercent(monthData?.forecast?.profit?.margWithAdvPercent)],
         percent: [
-          formatPercent(monthData?.forecastRatios?.profit?.sum?.value),
-          formatPercent(monthData?.forecastRatios?.profit?.margWithAdvPercent?.value),
+          formatPercent(monthData?.forecastRatios?.profit?.sum || 0),
+          formatPercent(monthData?.forecastRatios?.profit?.margWithAdvPercent || 0),
         ],
         colors: [forecastRatios?.profit?.sum?.textColor || '', forecastRatios?.profit?.margWithAdvPercent?.textColor || ''],
       },
     );
 
-    factMonthData.push(
+      factMonthData.push(
       { values: [formatCurrencyRub(monthData?.fact?.price?.discountedPriceWithSpp), formatPercent(monthData?.fact?.price?.sppPercent)] },
       { values: [formatCurrencyRub(monthData?.fact?.orders?.sum), formatNumber(monthData?.fact?.orders?.quantity)] },
       { values: [formatCurrencyRub(monthData?.fact?.buyouts?.sum), formatNumber(monthData?.fact?.buyouts?.quantity)] },
@@ -270,9 +271,15 @@ export function buildPeriodData(
         mcd.ordersCount || mcd.discountedPriceWithSpp || mcd.buyoutsCount || mcd.advPercent || mcd.profitWithAdv || [];
       dates30 = baseSeries.map((p) => formatDate(p.date));
 
-      const getFacts = (arr?: { fact: number }[], mapper?: (v: number) => number) =>
-        (arr || []).map((p) => (mapper ? mapper(p.fact || 0) : p.fact || 0));
-      const getPlans = (arr?: { plan?: number }[]) => (arr || []).map((p) => p.plan ?? 0);
+      const getFacts = (arr?: { value: number }[], mapper?: (v: number) => number) =>
+        (arr || []).map((p) => (mapper ? mapper(p.value || 0) : p.value || 0));
+      const dayPlanOrders = monthData?.dayPlan?.orders?.quantity || 0;
+      const dayPlanBuyouts = monthData?.dayPlan?.buyouts?.quantity || 0;
+      const dayPlanProfit = monthData?.dayPlan?.profit?.sum || 0;
+      const getPlans = (metric: 'orders' | 'buyouts' | 'profit') => {
+        const planValue = metric === 'orders' ? dayPlanOrders : metric === 'buyouts' ? dayPlanBuyouts : dayPlanProfit;
+        return baseSeries.map(() => planValue);
+      };
 
       charts30 = [
         { metricName: 'Средний чек', chartData: getFacts(mcd.discountedPriceWithSpp), color: '#0000FF', chartType: ChartType.LINE },
@@ -281,7 +288,7 @@ export function buildPeriodData(
           chartData: getFacts(mcd.ordersCount),
           color: '#78829D',
           chartType: ChartType.BAR,
-          secondaryData: getPlans(mcd.ordersCount),
+          secondaryData: getPlans('orders'),
           secondaryMetricName: 'План',
           secondaryColor: '#0000FF',
         },
@@ -290,7 +297,7 @@ export function buildPeriodData(
           chartData: getFacts(mcd.buyoutsCount),
           color: '#78829D',
           chartType: ChartType.BAR,
-          secondaryData: getPlans(mcd.buyoutsCount),
+          secondaryData: getPlans('buyouts'),
           secondaryMetricName: 'План',
           secondaryColor: '#FF956E',
         },
@@ -300,7 +307,7 @@ export function buildPeriodData(
           chartData: getFacts(mcd.profitWithAdv),
           color: '#78829D',
           chartType: ChartType.BAR,
-          secondaryData: getPlans(mcd.profitWithAdv),
+          secondaryData: getPlans('profit'),
           secondaryMetricName: 'План',
           secondaryColor: '#44CD72',
         },
@@ -324,50 +331,50 @@ export function buildPeriodData(
     pushWeek(week2Data, monthData?.week2);
     pushWeek(week3Data, monthData?.week3);
 
-    const dynamics = monthData?.dynamics
+    const dynamics: CalculatedDynamicsData | undefined = monthData?.dynamics
       ? calculateDynamicsColors({
           price: {
-            discountedPriceWithSpp: monthData.dynamics.price.discountedPriceWithSpp.value,
-            sppPercent: monthData.dynamics.price.sppPercent.value,
+            discountedPriceWithSpp: monthData.dynamics.price.discountedPriceWithSpp,
+            sppPercent: monthData.dynamics.price.sppPercent,
           },
           orders: {
-            sum: monthData.dynamics.orders.sum.value,
-            quantity: monthData.dynamics.orders.quantity.value,
+            sum: monthData.dynamics.orders.sum,
+            quantity: monthData.dynamics.orders.quantity,
           },
           buyouts: {
-            sum: monthData.dynamics.buyouts.sum.value,
-            quantity: monthData.dynamics.buyouts.quantity.value,
+            sum: monthData.dynamics.buyouts.sum,
+            quantity: monthData.dynamics.buyouts.quantity,
           },
           advBudget: {
-            sum: monthData.dynamics.advBudget.sum.value,
-            advPercent: monthData.dynamics.advBudget.advPercent.value,
+            sum: monthData.dynamics.advBudget.sum,
+            advPercent: monthData.dynamics.advBudget.advPercent,
           },
           profit: {
-            sum: monthData.dynamics.profit.sum.value,
-            margWithAdvPercent: monthData.dynamics.profit.margWithAdvPercent.value,
+            sum: monthData.dynamics.profit.sum,
+            margWithAdvPercent: monthData.dynamics.profit.margWithAdvPercent,
           },
-        })
-      : monthData?.dynamics;
+        }) as unknown as CalculatedDynamicsData
+      : undefined;
 
     dynamicsData.push(
       {
-        values: [formatCurrencyRub(monthData?.dynamics?.price?.discountedPriceWithSpp?.value), formatPercent(monthData?.dynamics?.price?.sppPercent?.value)],
+        values: [formatCurrencyRub(monthData?.dynamics?.price?.discountedPriceWithSpp || 0), formatPercent(monthData?.dynamics?.price?.sppPercent || 0)],
         colors: [dynamics?.price?.discountedPriceWithSpp?.textColor || '', dynamics?.price?.sppPercent?.textColor || ''],
       },
       {
-        values: [formatCurrencyRub(monthData?.dynamics?.orders?.sum?.value), formatNumber(monthData?.dynamics?.orders?.quantity?.value)],
+        values: [formatCurrencyRub(monthData?.dynamics?.orders?.sum || 0), formatNumber(monthData?.dynamics?.orders?.quantity || 0)],
         colors: [dynamics?.orders?.sum?.textColor || '', dynamics?.orders?.quantity?.textColor || ''],
       },
       {
-        values: [formatCurrencyRub(monthData?.dynamics?.buyouts?.sum?.value), formatNumber(monthData?.dynamics?.buyouts?.quantity?.value)],
+        values: [formatCurrencyRub(monthData?.dynamics?.buyouts?.sum || 0), formatNumber(monthData?.dynamics?.buyouts?.quantity || 0)],
         colors: [dynamics?.buyouts?.sum?.textColor || '', dynamics?.buyouts?.quantity?.textColor || ''],
       },
       {
-        values: [formatCurrencyRub(monthData?.dynamics?.advBudget?.sum?.value), formatPercent(monthData?.dynamics?.advBudget?.advPercent?.value)],
+        values: [formatCurrencyRub(monthData?.dynamics?.advBudget?.sum || 0), formatPercent(monthData?.dynamics?.advBudget?.advPercent || 0)],
         colors: [dynamics?.advBudget?.sum?.textColor || '', dynamics?.advBudget?.advPercent?.textColor || ''],
       },
       {
-        values: [formatCurrencyRub(monthData?.dynamics?.profit?.sum?.value), formatPercent(monthData?.dynamics?.profit?.margWithAdvPercent?.value)],
+        values: [formatCurrencyRub(monthData?.dynamics?.profit?.sum || 0), formatPercent(monthData?.dynamics?.profit?.margWithAdvPercent || 0)],
         colors: [dynamics?.profit?.sum?.textColor || '', dynamics?.profit?.margWithAdvPercent?.textColor || ''],
       },
     );
@@ -378,11 +385,11 @@ export function buildPeriodData(
           date: formatDateFull(dayItem.date),
           headerBg: index % 2 === 0 ? '#DBDFE9' : '#F1F1F4',
           values: [
-            [formatCurrencyRub(dayItem.price?.discountedPriceWithSpp?.value || 0), formatPercent(dayItem.price?.sppPercent?.value || 0)],
-            [formatCurrencyRub(dayItem.orders?.sum?.value || 0), `${formatNumber(dayItem.orders?.quantity?.value) || 0}`],
-            [formatCurrencyRub(dayItem.buyouts?.sum?.value || 0), `${formatNumber(dayItem.buyouts?.quantity?.value) || 0}`],
-            [formatCurrencyRub(dayItem.advBudget?.sum?.value || 0), formatPercent(dayItem.advBudget?.advPercent?.value || 0)],
-            [formatCurrencyRub(dayItem.profit?.sum?.value || 0), formatPercent(dayItem.profit?.margWithAdvPercent?.value || 0)],
+            [formatCurrencyRub(dayItem.price?.discountedPriceWithSpp || 0), formatPercent(dayItem.price?.sppPercent || 0)],
+            [formatCurrencyRub(dayItem.orders?.sum || 0), `${formatNumber(dayItem.orders?.quantity) || 0}`],
+            [formatCurrencyRub(dayItem.buyouts?.sum || 0), `${formatNumber(dayItem.buyouts?.quantity) || 0}`],
+            [formatCurrencyRub(dayItem.advBudget?.sum || 0), formatPercent(dayItem.advBudget?.advPercent || 0)],
+            [formatCurrencyRub(dayItem.profit?.sum || 0), formatPercent(dayItem.profit?.margWithAdvPercent || 0)],
           ],
         });
       });
@@ -456,6 +463,7 @@ export function buildProductData(
   const chartData = product?.actualData?.chartData;
   const monthData = product?.month;
   const dailyData = product?.daily;
+  const isInUnit = product?.cardData?.isInUnit ?? true;
 
   if (chartData && actualData && monthData) {
     const dates = chartData.openCardCount?.map((item: ChartDataItem) => formatDate(item.date)) || [];
@@ -464,12 +472,11 @@ export function buildProductData(
       {
         title: 'Кликов всего',
         metricName: 'Кликов',
-        chartData: chartData.openCardCount?.map((item: ChartDataItem) => item.fact || 0) || [],
+        chartData: chartData.openCardCount?.map((item: ChartDataItem) => item.value || 0) || [],
         labels: ['Опасностей', 'ABC анализ'],
-        values: [`${actualData.warningsCount.value || 0}`, actualData.abcAnalysisCategory || ''],
+        values: [`${actualData.warningsCount || 0}`, actualData.abcAnalysisCategory || ''],
         valueColors: [
-          actualData.warningsCount.color ||
-          calculateWarningsCountColor(Number(actualData.warningsCount.value || 0)),
+          calculateWarningsCountColor(Number(actualData.warningsCount || 0)),
           '',
         ],
         color: '#0000FF',
@@ -479,15 +486,14 @@ export function buildProductData(
       {
         title: 'Остатки',
         metricName: 'Остатков',
-        chartData: chartData.stocks?.map((item: ChartDataItem) => item.fact || 0) || [],
+        chartData: chartData.stocks?.map((item: ChartDataItem) => item.value || 0) || [],
         labels: ['Общий % локальных заказов'],
-        values: [formatPercent(actualData?.localizationPercent?.value)],
+        values: [formatPercent(actualData?.localizationPercent || 0)],
         valueColors: [
-          actualData?.localizationPercent?.color ||
           calculateLocalizationPercentColor(
-            typeof actualData?.localizationPercent?.value === 'string'
-              ? Number(actualData.localizationPercent.value)
-              : actualData?.localizationPercent?.value || 0
+            typeof actualData?.localizationPercent === 'string'
+              ? Number(actualData.localizationPercent)
+              : actualData?.localizationPercent || 0
           ),
         ],
         color: '#FF9900',
@@ -498,19 +504,17 @@ export function buildProductData(
         title: '% Выкупа',
         metricName: 'Выкупа',
         chartData:
-          chartData.buyoutPercent?.map((item: ChartDataItem) => item.fact || 0).map((val: number) => val * 100) || [],
+          chartData.buyoutPercent?.map((item: ChartDataItem) => item.value || 0).map((val: number) => val * 100) || [],
         labels: ['Остатки', 'Хватит на'],
         values: [
           `${actualData?.stocks}`,
-          `${considerBuyoutPercent ? actualData?.stocksEnoughForWithBuyoutPercent?.value : actualData?.stocksEnoughFor?.value}`,
+          `${considerBuyoutPercent ? actualData?.stocksEnoughForWithBuyoutPercent?.value || 0 : actualData?.stocksEnoughFor?.value || 0}`,
         ],
         valueColors: [
           '',
           considerBuyoutPercent
-            ? actualData?.stocksEnoughForWithBuyoutPercent?.color ||
-              calculateStocksEnoughForColor(Number(actualData?.stocksEnoughForWithBuyoutPercent?.value || 0))
-            : actualData?.stocksEnoughFor?.color ||
-              calculateStocksEnoughForColor(Number(actualData?.stocksEnoughFor?.value || 0)),
+            ? calculateStocksEnoughForColor(Number(actualData?.stocksEnoughForWithBuyoutPercent?.value || 0))
+            : calculateStocksEnoughForColor(Number(actualData?.stocksEnoughFor?.value || 0)),
         ],
         color: '#FF9900',
         chartType: ChartType.LINE,
@@ -519,14 +523,13 @@ export function buildProductData(
       {
         title: 'КРРР',
         metricName: 'КРРР',
-        chartData: chartData.krrrPercent?.map((item: ChartDataItem) => item.fact || 0).map((val: number) => val * 100) || [],
+        chartData: chartData.krrrPercent?.map((item: ChartDataItem) => item.value || 0).map((val: number) => val * 100) || [],
         labels: ['КРРР'],
-        values: [formatPercent(actualData?.krrrPercent?.value)],
+        values: [formatPercent(actualData?.krrrPercent || 0)],
         valueColors: [
-          actualData?.krrrPercent?.color ||
-          (typeof actualData?.krrrPercent?.value === 'number'
-            ? calculateKrrrPercentColor(actualData.krrrPercent.value)
-            : ''),
+          typeof actualData?.krrrPercent === 'number'
+            ? calculateKrrrPercentColor(actualData.krrrPercent)
+            : '',
         ],
         color: '#762ADA',
         chartType: ChartType.LINE,
@@ -537,12 +540,16 @@ export function buildProductData(
         tooltipDisable: true,
         metricName: 'Маржа',
         chartData:
-          chartData.margWithoutAdvPercent?.map((item: ChartDataItem) => item.fact || 0).map((val: number) => val * 100) || [],
+          isInUnit
+            ? chartData.margWithoutAdvPercent?.map((item: ChartDataItem) => item.value || 0).map((val: number) => val * 100) || []
+            : [],
         labels: ['Маржа до ДРР', 'Маржа с ДРР'],
-        values: [
-          formatPercent(actualData?.margWithoutAdvPercent),
-          formatPercent(actualData?.margWithAdvPercent),
-        ],
+        values: isInUnit
+          ? [
+              formatPercent(actualData?.margWithoutAdvPercent),
+              formatPercent(actualData?.margWithAdvPercent),
+            ]
+          : ['Not in UNIT', 'Not in UNIT'],
         valueColors: ['', ''],
         color: '#17C653',
         chartType: ChartType.LINE,
@@ -585,52 +592,58 @@ export function buildProductData(
       { values: [formatCurrencyRub(monthData?.plan?.orders?.sum), formatNumber(monthData?.plan?.orders?.quantity)] },
       { values: [formatCurrencyRub(monthData?.plan?.buyouts?.sum), formatNumber(monthData?.plan?.buyouts?.quantity)] },
       { values: [formatCurrencyRub(monthData?.plan?.advBudget?.sum), formatPercent(monthData?.plan?.advBudget?.advPercent)] },
-      { values: [formatCurrencyRub(monthData?.plan?.profit?.sum), formatPercent(monthData?.plan?.profit?.margWithAdvPercent)] },
+      { values: isInUnit
+          ? [formatCurrencyRub(monthData?.plan?.profit?.sum), formatPercent(monthData?.plan?.profit?.margWithAdvPercent)]
+          : ['Not in UNIT', 'Not in UNIT'] },
     );
 
-    const forecastRatios = monthData?.plan && monthData?.forecast
-      ? calculateForecastRatiosColors(monthData.plan, monthData.forecast)
-      : monthData?.forecastRatios;
+    const forecastRatios: CalculatedForecastRatios | undefined = monthData?.plan && monthData?.forecast
+      ? calculateForecastRatiosColors(monthData.plan, monthData.forecast) as unknown as CalculatedForecastRatios
+      : undefined;
 
     monthlyForecastData.push(
       {
         values: [formatCurrencyRub(monthData?.forecast?.price?.discountedPriceWithSpp), formatPercent(monthData?.forecast?.price?.sppPercent)],
         percent: [
-          formatPercent(monthData?.forecastRatios?.price?.discountedPriceWithSpp?.value),
-          formatPercent(monthData?.forecastRatios?.price?.sppPercent?.value),
+          formatPercent(monthData?.forecastRatios?.price?.discountedPriceWithSpp || 0),
+          formatPercent(monthData?.forecastRatios?.price?.sppPercent || 0),
         ],
         colors: [forecastRatios?.price?.discountedPriceWithSpp?.textColor || '', forecastRatios?.price?.sppPercent?.textColor || ''],
       },
       {
         values: [formatCurrencyRub(monthData?.forecast?.orders?.sum), formatNumber(monthData?.forecast?.orders?.quantity)],
         percent: [
-          formatPercent(monthData?.forecastRatios?.orders?.sum?.value),
-          formatPercent(monthData?.forecastRatios?.orders?.quantity?.value),
+          formatPercent(monthData?.forecastRatios?.orders?.sum || 0),
+          formatPercent(monthData?.forecastRatios?.orders?.quantity || 0),
         ],
         colors: [forecastRatios?.orders?.sum?.textColor || '', forecastRatios?.orders?.quantity?.textColor || ''],
       },
       {
         values: [formatCurrencyRub(monthData?.forecast?.buyouts?.sum), formatNumber(monthData?.forecast?.buyouts?.quantity)],
         percent: [
-          formatPercent(monthData?.forecastRatios?.buyouts?.sum?.value),
-          formatPercent(monthData?.forecastRatios?.buyouts?.quantity?.value),
+          formatPercent(monthData?.forecastRatios?.buyouts?.sum || 0),
+          formatPercent(monthData?.forecastRatios?.buyouts?.quantity || 0),
         ],
         colors: [forecastRatios?.buyouts?.sum?.textColor || '', forecastRatios?.buyouts?.quantity?.textColor || ''],
       },
       {
         values: [formatCurrencyRub(monthData?.forecast?.advBudget?.sum), formatPercent(monthData?.forecast?.advBudget?.advPercent)],
         percent: [
-          formatPercent(monthData?.forecastRatios?.advBudget?.sum?.value),
-          formatPercent(monthData?.forecastRatios?.advBudget?.advPercent?.value),
+          formatPercent(monthData?.forecastRatios?.advBudget?.sum || 0),
+          formatPercent(monthData?.forecastRatios?.advBudget?.advPercent || 0),
         ],
         colors: [forecastRatios?.advBudget?.sum?.textColor || '', forecastRatios?.advBudget?.advPercent?.textColor || ''],
       },
       {
-        values: [formatCurrencyRub(monthData?.forecast?.profit?.sum), formatPercent(monthData?.forecast?.profit?.margWithAdvPercent)],
-        percent: [
-          formatPercent(monthData?.forecastRatios?.profit?.sum?.value),
-          formatPercent(monthData?.forecastRatios?.profit?.margWithAdvPercent?.value),
-        ],
+        values: isInUnit
+          ? [formatCurrencyRub(monthData?.forecast?.profit?.sum), formatPercent(monthData?.forecast?.profit?.margWithAdvPercent)]
+          : ['Not in UNIT', 'Not in UNIT'],
+        percent: isInUnit
+          ? [
+              formatPercent(monthData?.forecastRatios?.profit?.sum || 0),
+              formatPercent(monthData?.forecastRatios?.profit?.margWithAdvPercent || 0),
+            ]
+          : ['Not in UNIT', 'Not in UNIT'],
         colors: [forecastRatios?.profit?.sum?.textColor || '', forecastRatios?.profit?.margWithAdvPercent?.textColor || ''],
       },
     );
@@ -640,7 +653,9 @@ export function buildProductData(
       { values: [formatCurrencyRub(monthData?.fact?.orders?.sum), `${monthData?.fact?.orders?.quantity}`] },
       { values: [formatCurrencyRub(monthData?.fact?.buyouts?.sum), `${monthData?.fact?.buyouts?.quantity}`] },
       { values: [formatCurrencyRub(monthData?.fact?.advBudget?.sum), formatPercent(monthData?.fact?.advBudget?.advPercent)] },
-      { values: [formatCurrencyRub(monthData?.fact?.profit?.sum), formatPercent(monthData?.fact?.profit?.margWithAdvPercent)] },
+      { values: isInUnit
+          ? [formatCurrencyRub(monthData?.fact?.profit?.sum), formatPercent(monthData?.fact?.profit?.margWithAdvPercent)]
+          : ['Not in UNIT', 'Not in UNIT'] },
     );
 
     const mcd = monthData?.chartData as MonthChartData | undefined;
@@ -649,9 +664,15 @@ export function buildProductData(
         mcd.ordersCount || mcd.discountedPriceWithSpp || mcd.buyoutsCount || mcd.advPercent || mcd.profitWithAdv || [];
       dates30 = baseSeries.map((p) => formatDate(p.date));
 
-      const getFacts = (arr?: { fact: number }[], mapper?: (v: number) => number) =>
-        (arr || []).map((p) => (mapper ? mapper(p.fact || 0) : p.fact || 0));
-      const getPlans = (arr?: { plan?: number }[]) => (arr || []).map((p) => p.plan ?? 0);
+      const getFacts = (arr?: { value: number }[], mapper?: (v: number) => number) =>
+        (arr || []).map((p) => (mapper ? mapper(p.value || 0) : p.value || 0));
+      const dayPlanOrders = monthData?.dayPlan?.orders?.quantity || 0;
+      const dayPlanBuyouts = monthData?.dayPlan?.buyouts?.quantity || 0;
+      const dayPlanProfit = monthData?.dayPlan?.profit?.sum || 0;
+      const getPlans = (metric: 'orders' | 'buyouts' | 'profit') => {
+        const planValue = metric === 'orders' ? dayPlanOrders : metric === 'buyouts' ? dayPlanBuyouts : dayPlanProfit;
+        return baseSeries.map(() => planValue);
+      };
 
       charts30 = [
         { metricName: 'Средний чек', chartData: getFacts(mcd.discountedPriceWithSpp), color: '#0000FF', chartType: ChartType.LINE },
@@ -660,7 +681,7 @@ export function buildProductData(
           chartData: getFacts(mcd.ordersCount),
           color: '#78829D',
           chartType: ChartType.BAR,
-          secondaryData: getPlans(mcd.ordersCount),
+          secondaryData: getPlans('orders'),
           secondaryMetricName: 'План',
           secondaryColor: '#0000FF',
         },
@@ -669,17 +690,17 @@ export function buildProductData(
           chartData: getFacts(mcd.buyoutsCount),
           color: '#78829D',
           chartType: ChartType.BAR,
-          secondaryData: getPlans(mcd.buyoutsCount),
+          secondaryData: getPlans('buyouts'),
           secondaryMetricName: 'План',
           secondaryColor: '#FF956E',
         },
         { metricName: 'ДРР', chartData: getFacts(mcd.advPercent, (v) => v * 100), color: '#E60E11', chartType: ChartType.LINE },
         {
           metricName: 'Прибыль',
-          chartData: getFacts(mcd.profitWithAdv),
+          chartData: isInUnit ? getFacts(mcd.profitWithAdv) : [],
           color: '#78829D',
           chartType: ChartType.BAR,
-          secondaryData: getPlans(mcd.profitWithAdv),
+          secondaryData: isInUnit ? getPlans('profit') : undefined,
           secondaryMetricName: 'План',
           secondaryColor: '#44CD72',
         },
@@ -695,7 +716,9 @@ export function buildProductData(
       { title: 'Заказы', labels: ['Сумма, ₽', 'Кол-во'], values: [formatCurrencyRub(week?.orders?.sum), formatNumber(week?.orders?.quantity)] },
       { title: 'Выкупы', labels: ['Сумма, ₽', 'Кол-во'], values: [formatCurrencyRub(week?.buyouts?.sum), formatNumber(week?.buyouts?.quantity)] },
       { title: 'Рекламный бюджет', labels: ['Сумма, ₽', 'ДРР'], values: [formatCurrencyRub(week?.advBudget?.sum), formatPercent(week?.advBudget?.advPercent)] },
-      { title: 'Прибыль расчет', labels: ['Сумма, ₽', 'Маржа с ДРР'], values: [formatCurrencyRub(week?.profit?.sum), formatPercent(week?.profit?.margWithAdvPercent)] },
+      { title: 'Прибыль расчет', labels: ['Сумма, ₽', 'Маржа с ДРР'], values: isInUnit
+          ? [formatCurrencyRub(week?.profit?.sum), formatPercent(week?.profit?.margWithAdvPercent)]
+          : ['Not in UNIT', 'Not in UNIT'] },
     );
   };
 
@@ -703,50 +726,52 @@ export function buildProductData(
     pushWeek(week2Data, monthData?.week2);
     pushWeek(week3Data, monthData?.week3);
 
-    const dynamics = monthData?.dynamics
+    const dynamics: CalculatedDynamicsData | undefined = monthData?.dynamics
       ? calculateDynamicsColors({
           price: {
-            discountedPriceWithSpp: monthData.dynamics.price.discountedPriceWithSpp.value,
-            sppPercent: monthData.dynamics.price.sppPercent.value,
+            discountedPriceWithSpp: monthData.dynamics.price.discountedPriceWithSpp,
+            sppPercent: monthData.dynamics.price.sppPercent,
           },
           orders: {
-            sum: monthData.dynamics.orders.sum.value,
-            quantity: monthData.dynamics.orders.quantity.value,
+            sum: monthData.dynamics.orders.sum,
+            quantity: monthData.dynamics.orders.quantity,
           },
           buyouts: {
-            sum: monthData.dynamics.buyouts.sum.value,
-            quantity: monthData.dynamics.buyouts.quantity.value,
+            sum: monthData.dynamics.buyouts.sum,
+            quantity: monthData.dynamics.buyouts.quantity,
           },
           advBudget: {
-            sum: monthData.dynamics.advBudget.sum.value,
-            advPercent: monthData.dynamics.advBudget.advPercent.value,
+            sum: monthData.dynamics.advBudget.sum,
+            advPercent: monthData.dynamics.advBudget.advPercent,
           },
           profit: {
-            sum: monthData.dynamics.profit.sum.value,
-            margWithAdvPercent: monthData.dynamics.profit.margWithAdvPercent.value,
+            sum: monthData.dynamics.profit.sum,
+            margWithAdvPercent: monthData.dynamics.profit.margWithAdvPercent,
           },
-        })
-      : monthData?.dynamics;
+        }) as unknown as CalculatedDynamicsData
+      : undefined;
 
     dynamicsData.push(
       {
-        values: [formatCurrencyRub(monthData?.dynamics?.price?.discountedPriceWithSpp?.value), formatPercent(monthData?.dynamics?.price?.sppPercent?.value)],
+        values: [formatCurrencyRub(monthData?.dynamics?.price?.discountedPriceWithSpp || 0), formatPercent(monthData?.dynamics?.price?.sppPercent || 0)],
         colors: [dynamics?.price?.discountedPriceWithSpp?.textColor || '', dynamics?.price?.sppPercent?.textColor || ''],
       },
       {
-        values: [formatCurrencyRub(monthData?.dynamics?.orders?.sum?.value), `${monthData?.dynamics?.orders?.quantity?.value}`],
+        values: [formatCurrencyRub(monthData?.dynamics?.orders?.sum || 0), `${monthData?.dynamics?.orders?.quantity || 0}`],
         colors: [dynamics?.orders?.sum?.textColor || '', dynamics?.orders?.quantity?.textColor || ''],
       },
       {
-        values: [formatCurrencyRub(monthData?.dynamics?.buyouts?.sum?.value), `${monthData?.dynamics?.buyouts?.quantity?.value}`],
+        values: [formatCurrencyRub(monthData?.dynamics?.buyouts?.sum || 0), `${monthData?.dynamics?.buyouts?.quantity || 0}`],
         colors: [dynamics?.buyouts?.sum?.textColor || '', dynamics?.buyouts?.quantity?.textColor || ''],
       },
       {
-        values: [formatCurrencyRub(monthData?.dynamics?.advBudget?.sum?.value), formatPercent(monthData?.dynamics?.advBudget?.advPercent?.value)],
+        values: [formatCurrencyRub(monthData?.dynamics?.advBudget?.sum || 0), formatPercent(monthData?.dynamics?.advBudget?.advPercent || 0)],
         colors: [dynamics?.advBudget?.sum?.textColor || '', dynamics?.advBudget?.advPercent?.textColor || ''],
       },
       {
-        values: [formatCurrencyRub(monthData?.dynamics?.profit?.sum?.value), formatPercent(monthData?.dynamics?.profit?.margWithAdvPercent?.value)],
+        values: isInUnit
+          ? [formatCurrencyRub(monthData?.dynamics?.profit?.sum || 0), formatPercent(monthData?.dynamics?.profit?.margWithAdvPercent || 0)]
+          : ['Not in UNIT', 'Not in UNIT'],
         colors: [dynamics?.profit?.sum?.textColor || '', dynamics?.profit?.margWithAdvPercent?.textColor || ''],
       },
     );
@@ -757,11 +782,13 @@ export function buildProductData(
           date: formatDateFull(dayItem.date),
           headerBg: index % 2 === 0 ? '#DBDFE9' : '#F1F1F4',
           values: [
-            [formatCurrencyRub(dayItem.price?.discountedPriceWithSpp?.value || 0), formatPercent(dayItem.price?.sppPercent?.value || 0)],
-            [formatCurrencyRub(dayItem.orders?.sum?.value || 0), `${dayItem.orders?.quantity?.value || 0}`],
-            [formatCurrencyRub(dayItem.buyouts?.sum?.value || 0), `${dayItem.buyouts?.quantity?.value || 0}`],
-            [formatCurrencyRub(dayItem.advBudget?.sum?.value || 0), formatPercent(dayItem.advBudget?.advPercent?.value)],
-            [formatCurrencyRub(dayItem.profit?.sum?.value || 0), formatPercent(dayItem.profit?.margWithAdvPercent?.value)],
+            [formatCurrencyRub(dayItem.price?.discountedPriceWithSpp || 0), formatPercent(dayItem.price?.sppPercent || 0)],
+            [formatCurrencyRub(dayItem.orders?.sum || 0), `${dayItem.orders?.quantity || 0}`],
+            [formatCurrencyRub(dayItem.buyouts?.sum || 0), `${dayItem.buyouts?.quantity || 0}`],
+            [formatCurrencyRub(dayItem.advBudget?.sum || 0), formatPercent(dayItem.advBudget?.advPercent || 0)],
+            isInUnit
+              ? [formatCurrencyRub(dayItem.profit?.sum || 0), formatPercent(dayItem.profit?.margWithAdvPercent || 0)]
+              : ['Not in UNIT', 'Not in UNIT'],
           ],
         });
       });

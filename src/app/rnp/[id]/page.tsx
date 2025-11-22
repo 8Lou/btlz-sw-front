@@ -707,7 +707,10 @@ export default function RnpPage() {
                   productData={productWithMetrics.productData}
                   warnings={productsApiData[index]?.warnings}
                   tasks={productsApiData[index]?.actionPlan}
-                  actionLog={productsApiData[index]?.actionLog}
+                  actionLog={productsApiData[index]?.daily?.filter(day => day.actionLog && day.actionLog.length > 0).map(day => ({
+                    date: day.date,
+                    actionLog: day.actionLog || [],
+                  }))}
                 />
               </div>
             );

@@ -124,15 +124,15 @@ export interface DynamicsData {
 
 export interface ChartDataItem {
   date: string;
-  fact: number;
+  value: number;
 }
 
 export type MonthChartData = {
-  discountedPriceWithSpp?: { date: string; fact: number }[];
-  ordersCount?: { date: string; fact: number; plan?: number }[];
-  buyoutsCount?: { date: string; fact: number; plan?: number }[];
-  advPercent?: { date: string; fact: number }[];
-  profitWithAdv?: { date: string; fact: number; plan?: number }[];
+  discountedPriceWithSpp?: { date: string; value: number }[];
+  ordersCount?: { date: string; value: number }[];
+  buyoutsCount?: { date: string; value: number }[];
+  advPercent?: { date: string; value: number }[];
+  profitWithAdv?: { date: string; value: number }[];
 };
 
 export interface MonthMetricData {
@@ -159,6 +159,52 @@ export interface MonthMetricData {
 }
 
 export interface MonthForecastRatios {
+  price: {
+    discountedPriceWithSpp: number;
+    sppPercent: number;
+  };
+  orders: {
+    quantity: number;
+    sum: number;
+  };
+  buyouts: {
+    quantity: number;
+    sum: number;
+  };
+  advBudget: {
+    advPercent: number;
+    sum: number;
+  };
+  profit: {
+    margWithAdvPercent: number;
+    sum: number;
+  };
+}
+
+export interface MonthDynamicsData {
+  price: {
+    discountedPriceWithSpp: number;
+    sppPercent: number;
+  };
+  orders: {
+    quantity: number;
+    sum: number;
+  };
+  buyouts: {
+    quantity: number;
+    sum: number;
+  };
+  advBudget: {
+    advPercent: number;
+    sum: number;
+  };
+  profit: {
+    margWithAdvPercent: number;
+    sum: number;
+  };
+}
+
+export interface CalculatedForecastRatios {
   price: {
     discountedPriceWithSpp: {
       value: number;
@@ -211,7 +257,7 @@ export interface MonthForecastRatios {
   };
 }
 
-export interface MonthDynamicsData {
+export interface CalculatedDynamicsData {
   price: {
     discountedPriceWithSpp: {
       value: number;
@@ -267,103 +313,66 @@ export interface MonthDynamicsData {
 export interface DailyDataItem {
   date: string;
   price: {
-    discountedPriceWithSpp: {
-      value: number;
-      color: string;
-    };
-    sppPercent: {
-      value: number;
-      color: string;
-    };
+    discountedPriceWithSpp: number;
+    sppPercent: number;
   };
   orders: {
-    quantity: {
-      value: number;
-      color: string;
-    };
-    sum: {
-      value: number;
-      color: string;
-    };
+    quantity: number;
+    sum: number;
   };
   buyouts: {
-    quantity: {
-      value: number;
-      color: string;
-    };
-    sum: {
-      value: number;
-      color: string;
-    };
+    quantity: number;
+    sum: number;
   };
   advBudget: {
-    advPercent: {
-      value: number;
-      color: string;
-    };
-    sum: {
-      value: number;
-      color: string;
-    };
+    advPercent: number;
+    sum: number;
   };
   profit: {
-    margWithAdvPercent: {
-      value: number;
-      color: string;
-    };
-    sum: {
-      value: number;
-      color: string;
-    };
+    margWithAdvPercent: number;
+    sum: number;
   };
+  actionLog?: string[];
 }
 
 export interface ChartApiResponse {
-  data: {
-    actualData: {
-      chartData: {
-        openCardCount?: ChartDataItem[];
-        stocks?: ChartDataItem[];
-        buyoutPercent?: ChartDataItem[];
-        krrrPercent?: ChartDataItem[];
-        margWithoutAdvPercent?: ChartDataItem[];
-      };
-      abcAnalysisTop: number;
-      abcAnalysisDrain: number;
-      localizationPercent: {
-        value: string;
-        color: string;
-      };
-      stocks: number;
-      stocksEnoughFor: {
-        value: string;
-        color: string;
-      };
-      stocksEnoughForWithBuyoutPercent: {
-        value: string;
-        color: string;
-      };
-      krrrPercent: {
-        color: string;
-        value: number;
-      };
-      margWithoutAdvPercent: number;
-      margWithAdvPercent: number;
+  actualData: {
+    chartData: {
+      openCardCount?: ChartDataItem[];
+      stocks?: ChartDataItem[];
+      buyoutPercent?: ChartDataItem[];
+      krrrPercent?: ChartDataItem[];
+      margWithoutAdvPercent?: ChartDataItem[];
     };
-    month: {
-      dayPlan: MonthMetricData;
-      plan: MonthMetricData;
-      forecast: MonthMetricData;
-      forecastRatios: MonthForecastRatios;
-      fact: MonthMetricData;
-      week1: MonthMetricData;
-      week2: MonthMetricData;
-      week3: MonthMetricData;
-      dynamics: MonthDynamicsData;
-      chartData?: MonthChartData;
+    abcAnalysisTop: number;
+    abcAnalysisDrain: number;
+    localizationPercent: number;
+    stocks: number;
+    stocksEnoughFor: {
+      value: number;
+      color: string;
     };
-    daily: DailyDataItem[];
+    stocksEnoughForWithBuyoutPercent: {
+      value: number;
+      color: string;
+    };
+    krrrPercent: number;
+    margWithoutAdvPercent: number;
+    margWithAdvPercent: number;
   };
+  month: {
+    dayPlan: MonthMetricData;
+    plan: MonthMetricData;
+    forecast: MonthMetricData;
+    forecastRatios: MonthForecastRatios;
+    fact: MonthMetricData;
+    week1: MonthMetricData;
+    week2: MonthMetricData;
+    week3: MonthMetricData;
+    dynamics: MonthDynamicsData;
+    chartData?: MonthChartData;
+  };
+  daily: DailyDataItem[];
 }
 
 export interface PeriodMetricsTableProps {
@@ -390,28 +399,19 @@ interface ProductActualData {
     krrrPercent?: ChartDataItem[];
     margWithoutAdvPercent?: ChartDataItem[];
   };
-  warningsCount: {
-    value: number;
-    color: string;
-  };
+  warningsCount: number;
   abcAnalysisCategory: string;
-  localizationPercent: {
-    value: string;
-    color: string;
-  };
+  localizationPercent: number;
   stocks: number;
   stocksEnoughFor: {
-    value: string;
+    value: number;
     color: string;
   };
   stocksEnoughForWithBuyoutPercent: {
-    value: string;
-    color: string;
-  };
-  krrrPercent: {
-    color: string;
     value: number;
+    color: string;
   };
+  krrrPercent: number;
   margWithoutAdvPercent: number;
   margWithAdvPercent: number;
 }
@@ -427,6 +427,7 @@ export interface ProductApiData {
     title: string;
     vendorCode: string;
     tags: string[];
+    isInUnit: boolean;
   };
   actualData: ProductActualData;
   month: {
@@ -444,12 +445,11 @@ export interface ProductApiData {
   daily: DailyDataItem[];
   warnings: string[];
   actionPlan: Array<{
-    action: string;
+    hypothesis: string;
+    dateFrom: string;
     dateTo: string;
-    responsiblePerson: string;
-  }>;
-  actionLog: Array<{
-    date: Date;
-    actionLog: string[];
+    staff: string;
   }>;
 }
+
+

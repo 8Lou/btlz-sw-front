@@ -3,14 +3,12 @@ import {
   getAdvDynamicsColor,
   getForecastRatioColor,
   getAdvForecastRatioColor,
-  getDailyColor,
-  getAdvDailyColor,
   getStocksEnoughForColor,
   getKrrrPercentColor,
   getLocalizationPercentColor,
   getWarningsCountColor,
 } from '../consts/colorSchemes';
-import { MonthMetricData, MonthDynamicsData, MonthForecastRatios, DailyDataItem } from '../types';
+import { MonthMetricData, CalculatedDynamicsData, CalculatedForecastRatios } from '../types';
 
 export function calculateDynamicsColors(dynamics: {
   price: { discountedPriceWithSpp: number; sppPercent: number };
@@ -18,7 +16,7 @@ export function calculateDynamicsColors(dynamics: {
   buyouts: { sum: number; quantity: number };
   advBudget: { sum: number; advPercent: number };
   profit: { sum: number; margWithAdvPercent: number };
-}): MonthDynamicsData {
+}): CalculatedDynamicsData {
   return {
     price: {
       discountedPriceWithSpp: {
@@ -76,7 +74,7 @@ export function calculateDynamicsColors(dynamics: {
 export function calculateForecastRatiosColors(
   plan: MonthMetricData,
   forecast: MonthMetricData,
-): MonthForecastRatios {
+): CalculatedForecastRatios {
   const calcRatio = (planValue: number, forecastValue: number): number => {
     if (forecastValue === 0) return 0;
     return planValue / forecastValue;
@@ -131,64 +129,6 @@ export function calculateForecastRatiosColors(
       margWithAdvPercent: {
         value: calcRatio(plan.profit.margWithAdvPercent, forecast.profit.margWithAdvPercent),
         textColor: getForecastRatioColor(calcRatio(plan.profit.margWithAdvPercent, forecast.profit.margWithAdvPercent)),
-      },
-    },
-  };
-}
-
-export function calculateDailyColors(
-  fact: MonthMetricData,
-  plan: MonthMetricData,
-): Omit<DailyDataItem, 'date'> {
-  return {
-    price: {
-      discountedPriceWithSpp: {
-        value: fact.price.discountedPriceWithSpp,
-        color: getDailyColor(fact.price.discountedPriceWithSpp, plan.price.discountedPriceWithSpp),
-      },
-      sppPercent: {
-        value: fact.price.sppPercent,
-        color: getDailyColor(fact.price.sppPercent, plan.price.sppPercent),
-      },
-    },
-    orders: {
-      sum: {
-        value: fact.orders.sum,
-        color: getDailyColor(fact.orders.sum, plan.orders.sum),
-      },
-      quantity: {
-        value: fact.orders.quantity,
-        color: getDailyColor(fact.orders.quantity, plan.orders.quantity),
-      },
-    },
-    buyouts: {
-      sum: {
-        value: fact.buyouts.sum,
-        color: getDailyColor(fact.buyouts.sum, plan.buyouts.sum),
-      },
-      quantity: {
-        value: fact.buyouts.quantity,
-        color: getDailyColor(fact.buyouts.quantity, plan.buyouts.quantity),
-      },
-    },
-    advBudget: {
-      sum: {
-        value: fact.advBudget.sum,
-        color: getAdvDailyColor(fact.advBudget.sum, plan.advBudget.sum),
-      },
-      advPercent: {
-        value: fact.advBudget.advPercent,
-        color: getAdvDailyColor(fact.advBudget.advPercent, plan.advBudget.advPercent),
-      },
-    },
-    profit: {
-      sum: {
-        value: fact.profit.sum,
-        color: getDailyColor(fact.profit.sum, plan.profit.sum),
-      },
-      margWithAdvPercent: {
-        value: fact.profit.margWithAdvPercent,
-        color: getDailyColor(fact.profit.margWithAdvPercent, plan.profit.margWithAdvPercent),
       },
     },
   };
