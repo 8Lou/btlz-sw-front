@@ -1,13 +1,18 @@
 import React from 'react';
 import styles from './WarningsSection.module.scss';
 
-interface WarningSectionProps {
-    showActualDataCharts: boolean;
-    warnings?: string[];
+interface WarningItem {
+    problem: string;
+    indicator: string;
 }
 
-const defaultWarningItems = [
-    "Нет данных",
+interface WarningSectionProps {
+    showActualDataCharts: boolean;
+    warnings?: Array<WarningItem>;
+}
+
+const defaultWarningItems: WarningItem[] = [
+    { problem: "Нет данных", indicator: "" },
 ];
 
 export const WarningsSection: React.FC<WarningSectionProps> = ({ showActualDataCharts, warnings }) => {
@@ -23,10 +28,10 @@ export const WarningsSection: React.FC<WarningSectionProps> = ({ showActualDataC
             {items.map((item, index) => (
                 <div key={index} className={styles.warningRow}>
                     <div className={`${styles.warningCell} ${styles.warningCellWithRightBorder} ${index < items.length - 1 ? styles.warningCellWithBottomBorder : ''}`}>
-                        {item}
+                        {item.problem}
                     </div>
                     <div className={`${styles.warningCell} ${index < items.length - 1 ? styles.warningCellWithBottomBorder : ''}`}>
-                        {item}
+                        {item.indicator}
                     </div>
                 </div>
             ))}

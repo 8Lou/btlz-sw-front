@@ -55,7 +55,7 @@ interface ProductMetricsTableProps {
   datesData: DateData[];
   chartDates?: string[];
   productData?: ProductData;
-  warnings?: string[];
+  warnings?: Array<{ problem: string; indicator: string }>;
   tasks?: { hypothesis: string; dateFrom: string; dateTo: string; staff: string }[];
   actionLog?: { date: string | Date; actionLog: string[] }[];
 }

@@ -443,7 +443,7 @@ export interface ProductApiData {
     chartData?: MonthChartData;
   };
   daily: DailyDataItem[];
-  warnings: string[];
+  warnings: Array<{ problem: string; indicator: string }>;
   actionPlan: Array<{
     hypothesis: string;
     dateFrom: string;
