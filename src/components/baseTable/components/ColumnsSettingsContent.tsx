@@ -59,15 +59,13 @@ const ColumnsSettingsContent = ({
         <Input
           height={32}
           withIcon={true}
-          placeholder={'Поиск столбцов'}
+          placeholder='Поиск столбцов'
           onChange={(e) => {
             setSearchCol(e.target.value);
           }}
         />
       </div>
-      <div className={styles.delimOuter}>
-        <div className={styles.delim}></div>
-      </div>
+      <div className={styles.delim}></div>
       <div className={styles.columnsSettingsWp}>
         {filteredCols.map((column: Column, i) => {
           return (
@@ -81,14 +79,12 @@ const ColumnsSettingsContent = ({
                   }}
                 />
               </div>
-              <div className={styles.title}>{column.title}</div>
+              <div className={styles.title}>{column.title}{column.chapter ? (' ' + column.chapter) : ''}</div>
             </div>
           );
         })}
       </div>
-      <div className={styles.delimOuter}>
-        <div className={styles.delim}></div>
-      </div>
+      <div className={styles.delim}/>
       <div className={styles.columnsSettingsButtons}>
         <Button size={'xxs'} onClick={applyHandler} variant={'primary'}>
           Применить

@@ -6,7 +6,7 @@ import TableCell from '@/components/baseTable/components/TableCell';
 import TableHead from '@/components/baseTable/components/TableHead';
 import { Group } from '@/components/baseTable/components/groups';
 import useClickOutside from '@/hooks/useClickOutside';
-import { initialLoadItems } from '@/app/unit/components/UnitMain';
+import { initialLoadItems } from '@/app/unit/components/tableHooks';
 
 type PropsType = {
   width: number;
@@ -101,7 +101,7 @@ const TableBody = ({
   const [selectedCell, setSelectedCell] = useState('');
   const pageDataLengthRef = useRef<number>(0);
   const isSyncing = useRef(false);
-  /**/
+
   const wrapperRef = useRef<HTMLDivElement>(null);
   useClickOutside(wrapperRef, () => setSelectedCell(''));
 

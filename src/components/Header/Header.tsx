@@ -57,7 +57,7 @@ export default function Header() {
 
   const dropdownTabs = [
     { name: 'Мои токены', href: '', icon: MyTokensIcon, dateEnd: '20.09.2025' },
-    { name: 'Мой профиль', href: routes.SPACE_SETTINGS(workspaceId), icon: MyProfileIcon },
+    { name: 'Мой профиль', href: routes.SETTINGS(workspaceId), icon: MyProfileIcon },
     { name: 'Пользователи и роли', href: '', icon: UsersIcon },
   ];
 
@@ -70,7 +70,7 @@ export default function Header() {
       >
         <div className={styles.container}>
           <SupportIcon className={styles.supportIcon} />
-          <Link href={routes.SPACE_SETTINGS(workspaceId)}>
+          <Link href={routes.SETTINGS(workspaceId)}>
             <GearSixIcon />
           </Link>
           <div className={styles.authContainer}>

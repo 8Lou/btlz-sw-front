@@ -10,7 +10,8 @@ import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
 import clsx from 'clsx';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
-import { formatingColors } from '@/app/unit/new-unit/columns';
+import { formatingColors } from '@/app/unit/components/columns';
+import { formatCellValueForCopy } from '@/utils/format';
 
 type PropsTypes = {
   col: Column;
@@ -43,6 +44,7 @@ const TableCell = ({ col, row, revalidate, rowIndex, onSelectCell, selectedCell 
       : formatingColors[Math.floor((row[col.bgFormatingField] as number) * 10)];
   const calcColor = !col.isCalcColor ? null : col.isCalcColor(row);
   const cellBackground = calcColor || formattingColor || col.cellBg;
+  const textColor = col.textColor ? col.textColor(row) : null;
 
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -64,10 +66,14 @@ const TableCell = ({ col, row, revalidate, rowIndex, onSelectCell, selectedCell 
     if (!isCellActive) {
       return;
     }
-    if (e.ctrlKey && (e.key === 'c' || e.key === 'с')) {
-      e.preventDefault(); // отменяем стандартное поведение если нужно
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'с')) {
+      e.preventDefault();
+
+      const rawValue = (row as unknown as Record<string, unknown>)[col.id];
+      const valueToCopy = formatCellValueForCopy(rawValue);
+
       navigator.clipboard
-        .writeText(cellValue)
+        .writeText(valueToCopy)
         .then(() => {
           setShowCopyMessage(true);
         })
@@ -141,6 +147,7 @@ const TableCell = ({ col, row, revalidate, rowIndex, onSelectCell, selectedCell 
       style={{
         width: col.width,
         backgroundColor: cellBackground,
+        color: textColor || undefined,
       }}
     >
       {isEditing && (
@@ -163,11 +170,6 @@ const TableCell = ({ col, row, revalidate, rowIndex, onSelectCell, selectedCell 
         </div>
       )}
       {col.customRender && !col.isDelim ? col.customRender(row) : !col.isDelim ? row[col.id] : ''}
-      {showCopyMessage && (
-        <div className={styles.copyMessage}>
-          <span>Copy:</span> <span>{`${cellValue}`}</span>
-        </div>
-      )}
     </div>
   );
 };

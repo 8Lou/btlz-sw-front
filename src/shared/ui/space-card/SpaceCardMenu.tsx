@@ -34,7 +34,7 @@ const SpaceCardMenu = ({ id, isOpen, onClose, onDelete }: SpaceCardMenuProps) =>
       ref={menuRef}
       className="absolute right-0 mt-2 w-38 bg-white rounded-lg shadow-lg p-1 z-10"
     >
-      <Link href={routes.SPACE_SETTINGS(id)}>
+      <Link href={routes.SETTINGS(id)}>
         <Button variant="ghost" className="text-gray-600 flex items-center gap-2">
           <Settings size={16} />
           Настройки

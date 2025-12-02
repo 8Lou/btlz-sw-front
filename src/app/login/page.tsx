@@ -44,7 +44,7 @@ export default function LoginPage() {
         const workspaceId = String(response?.data?.user?.workspaceIds?.[0]);
 
         if (response?.data?.user?.hasCabinets) {
-          router.push(routes.SPACE_SETTINGS(workspaceId));
+          router.push(routes.SETTINGS(workspaceId));
         } else {
           router.push(routes.WELCOME);
         }

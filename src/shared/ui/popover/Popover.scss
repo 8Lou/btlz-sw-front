@@ -22,7 +22,7 @@
   z-index: 1060;
   min-width: 177px;
   background: $popover-bg;
-  border-radius: $border-radius-base;
+  border-radius: $border-radius-lg;
   box-shadow: $box-shadow-base;
   border: 1px solid $border-color-base;
   font-size: $font-size-base;
@@ -41,7 +41,7 @@
 
   .popover-inner {
     background: $popover-bg;
-    border-radius: $border-radius-base;
+    border-radius: $border-radius-lg;
     position: relative;
     z-index: 1;
   }

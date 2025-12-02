@@ -15,7 +15,7 @@ export default function Home() {
         const workspaceId = String(user.workspaceIds?.[0]);
 
         if (user.hasCabinets) {
-          router.push(routes.SPACE_SETTINGS(workspaceId));
+          router.push(routes.SETTINGS(workspaceId));
         } else {
           router.push(routes.WELCOME);
         }

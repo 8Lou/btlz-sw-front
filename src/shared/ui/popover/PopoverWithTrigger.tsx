@@ -318,10 +318,8 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
       setPopoverStyle(calculatedStyle);
     };
 
-    // Эффект для расчета позиции при изменении видимости
     useEffect(() => {
       if (visible) {
-        // Используем setTimeout чтобы дать popover отрендериться и получить реальные размеры
         const timer = setTimeout(() => {
           calculatePopoverPosition();
         }, 0);
@@ -330,7 +328,6 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
       }
     }, [visible]);
 
-    // Эффект для обработки ресайза
     useEffect(() => {
       if (visible) {
         const handleResize = () => {
@@ -350,7 +347,6 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
 
     return (
       <div ref={containerRef} className={`popover-container ${className}`} {...props}>
-        {/* Trigger элемент */}
         <div
           ref={triggerRef}
           className="popover-trigger"
@@ -364,8 +360,6 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
         >
           {children}
         </div>
-
-        {/* Popover контент */}
         {visible && (
           <div
             ref={popoverRef}

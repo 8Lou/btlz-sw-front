@@ -44,18 +44,18 @@ export default function Sidebar() {
   };
 
   const items = [
-    { href: routes.SPACE_RNP(id), label: 'РНП', icon: RNPIcon },
-    { href: routes.SPACE_SALES_FUNNEL(id), label: 'Чек-лист', icon: ChecklistIcon },
+    { href: routes.RNP(id), label: 'РНП', icon: RNPIcon },
+    { href: routes.CHECKLIST(id), label: 'Чек-лист', icon: ChecklistIcon },
     { href: '', label: 'Сводный чек-лист', icon: ChecklistIcon },
-    { href: routes.SPACE_UNIT(id), label: 'Unit', icon: UnitIcon },
-    { href: routes.SPACE_PROMOTIONS(id), label: 'Раздачи', icon: PromotionsIcon },
+    { href: routes.UNIT(id), label: 'Unit', icon: UnitIcon },
+    { href: routes.PROMOTIONS(id), label: 'Раздачи', icon: PromotionsIcon },
     { href: '', label: 'ОпиУ', icon: OPIUIcon },
     { href: '', label: 'Фин отчет SKU', icon: FinReportSKUIcon },
     { href: '', label: 'Джем', icon: JamIcon },
     { href: '', label: 'Акции', icon: StockIcon },
     { href: '', label: 'Отчет Telegram', icon: TelegramReportIcon },
     { href: '', label: 'Планирование', icon: PlanningIcon },
-    { href: routes.SPACE_EXTERNAL_COSTS(id), label: 'Внешние расходы', icon: ExternalCostsIcon },
+    { href: routes.EXTERNAL_COSTS(id), label: 'Внешние расходы', icon: ExternalCostsIcon },
   ];
 
   return (

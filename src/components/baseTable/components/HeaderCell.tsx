@@ -1,8 +1,9 @@
 import React from 'react';
 import { Column } from '@/components/baseTable/types';
 import styles from './baseTable.styles.module.scss';
-import SortIcon from '../../../../public/images/icons/SortIcon';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
+import FilterIcon from '@/public/images/icons/FilterIcon';
+import QuestionIcon from '@/public/images/icons/QuestionIcon';
 
 const HeaderCell = ({
   col,
@@ -17,8 +18,9 @@ const HeaderCell = ({
 }) => {
   const isNormalColumn = !col.isDelim;
 
-  const isActive = col.id === curSortValue || (col.title === 'Товар' && curSortValue === 'product');
-
+  const sortField = col.fieldForSort || col.id;
+  const isActive = sortField === curSortValue || (col.title === 'Товар' && curSortValue === 'product');
+  const productColumn = col.title === 'Товар'
   return (
     <div
       id={isNormalColumn ? '' : col.id}
@@ -26,26 +28,25 @@ const HeaderCell = ({
       style={{
         width: col.headerCellWidth === 0 || col.headerCellWidth ? col.headerCellWidth : col.width,
         backgroundColor: col.headCellBg,
-        padding: col.headerCellWidth === 0 ? 0 : col.width < 121 ? '9px 8px' : '9px 16px',
+        padding: col.headerCellWidth === 0 ? 0 : col.width < 120 ? '9px 8px' : '9px 16px',
       }}
     >
       {isNormalColumn ? (
         <div className={styles.inner}>
           <div className={styles.left}>
             <div className={styles.title}>{col.customHeader || col.title} </div>
-            {col.tooltipText ? (
-              <InfoTooltip text="Доп. информация" position="top">
-                <span className="infoItem">ⓘ</span>
+            {!productColumn &&
+              <InfoTooltip text={col.tooltipText || 'Доп. информация'} position="top">
+                <QuestionIcon color="#CCCED2" className="cursorPointer" />
               </InfoTooltip>
-            ) : null}
+            }
           </div>
           <div className={styles.right}>
             <div onClick={() => sortFn(col.fieldForSort || col.id)}>
-              <SortIcon
+              <FilterIcon
                 width={15}
                 height={15}
-                color={isActive && !curSort ? '#252F4A' : '#78829D'}
-                colorBottom={isActive && curSort ? '#252F4A' : '#78829D'}
+                className={isActive && curSort ? styles.filterIconRotated : ''}
               />
             </div>
           </div>

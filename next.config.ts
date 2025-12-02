@@ -5,7 +5,21 @@ if (!process.env.NEXT_PUBLIC_API_URL) {
 }
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  images: {
+    domains: ['system10x.btlz-api.ru', 'localhost'],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'system10x.btlz-api.ru',
+        pathname: '/uploads/**',
+      },
+      {
+        protocol: 'http',
+        hostname: 'localhost',
+        pathname: '/uploads/**',
+      },
+    ],
+  },
 };
 
 export default nextConfig;

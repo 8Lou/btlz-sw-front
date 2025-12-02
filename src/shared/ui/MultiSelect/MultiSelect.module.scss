@@ -67,8 +67,12 @@
     display: flex;
     align-items: center;
     padding: 10px 11px;
+    margin: 4px 8px;
 
-
+    &.active {
+      background: #F9F9F9;
+      border-radius: 6px;
+    }
   }
 }
 

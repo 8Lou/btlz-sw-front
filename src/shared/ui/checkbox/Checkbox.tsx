@@ -19,7 +19,8 @@ const Checkbox = ({
   size = 'md',
   className = '',
 }: CheckboxProps) => {
-  const handleClick = () => {
+  const handleClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
     if (!disabled && onChange) {
       onChange(!checked);
     }

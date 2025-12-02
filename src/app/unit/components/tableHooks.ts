@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Row } from '@/components/baseTable/types';
 import { getFilterFields, getUnitData } from '@/api/api';
-import { initialLoadItems, loadMoreItems } from '@/app/unit/components/UnitMain';
 import { useWorkspace, Workspace } from '@/contexts/WorkspaceContext';
-import { filterFields, frontFilters, frontSort } from '@/app/unit/components/unitTypes';
+import { filterFields, frontFilters, frontSort } from '@/app/unit/types';
 import { DESC_ASC } from '@/shared/types/types';
+
+export const defaultItemsLength = 10;
+export const initialLoadItems = 20;
+export const loadMoreItems = 5;
 
 const getDataRq = async (
   workspace: Workspace | null,

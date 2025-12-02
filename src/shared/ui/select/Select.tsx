@@ -128,6 +128,7 @@ export function Select({
         200: styles.width200,
         220: styles.width220,
         240: styles.width240,
+        250: styles.width250,
         260: styles.width260,
         280: styles.width280,
       };

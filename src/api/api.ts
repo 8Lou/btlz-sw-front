@@ -1,4 +1,4 @@
-import { frontFilters, frontSort } from '@/app/unit/components/unitTypes';
+import { frontFilters, frontSort } from '@/app/unit/types';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 

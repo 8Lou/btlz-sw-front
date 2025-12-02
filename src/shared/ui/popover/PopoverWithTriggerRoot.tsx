@@ -1,7 +1,21 @@
-import React, { CSSProperties, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import React, {
+  CSSProperties,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 import './Popover.scss';
 import { PopoverProps, PopoverRef } from './types';
+
+type PopoverInstance = {
+  close: () => void;
+  isOpen: () => boolean;
+};
+
+const clickPopoverRegistry = new Set<PopoverInstance>();
 
 const Popover = React.forwardRef<PopoverRef, PopoverProps>(
   (
@@ -27,18 +41,27 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
     const [uncontrolledVisible, setUncontrolledVisible] = useState<boolean>(false);
     const [adjustedPlacement, setAdjustedPlacement] = useState<string>(placement);
     const [popoverStyle, setPopoverStyle] = useState<CSSProperties>({});
+    const [isPositionCalculated, setIsPositionCalculated] = useState<boolean>(false);
     const popoverRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLDivElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
+    const openTimeRef = useRef<number>(Date.now() - 1000);
+    const visibleRef = useRef<boolean>(false);
 
     const isControlled = controlledVisible !== undefined;
     const visible = isControlled ? controlledVisible : uncontrolledVisible;
+    
+    useEffect(() => {
+      visibleRef.current = visible;
+    }, [uncontrolledVisible, controlledVisible, isControlled, visible]);
 
     const setVisible = (value: boolean) => {
       if (!isControlled) {
         setUncontrolledVisible(value);
       }
-      onVisibleChange?.(value);
+      if (onVisibleChange) {
+        onVisibleChange(value);
+      }
     };
 
     useImperativeHandle(ref, () => ({
@@ -55,8 +78,46 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
       if (trigger === 'hover') setVisible(false);
     };
 
+    const instanceRef = useRef<PopoverInstance | null>(null);
+
+    useEffect(() => {
+      if (trigger === 'click') {
+        const oldInstance = instanceRef.current;
+
+        instanceRef.current = {
+          close: () => setVisible(false),
+          isOpen: () => visibleRef.current,
+        };
+
+        if (oldInstance) {
+          clickPopoverRegistry.delete(oldInstance);
+        }
+        clickPopoverRegistry.add(instanceRef.current);
+
+        return () => {
+          if (instanceRef.current) {
+            clickPopoverRegistry.delete(instanceRef.current);
+            instanceRef.current = null;
+          }
+        };
+      }
+    }, [trigger, visible, setVisible]);
+
     const handleClick = () => {
-      if (trigger === 'click') setVisible(!visible);
+      if (trigger === 'click') {
+        const newVisible = !visible;
+        
+        if (newVisible) {
+          clickPopoverRegistry.forEach((instance) => {
+            if (instance !== instanceRef.current && instance.isOpen()) {
+              instance.close();
+            }
+          });
+        }
+        
+        openTimeRef.current = Date.now();
+        setVisible(newVisible);
+      }
     };
 
     const handleFocus = () => {
@@ -68,33 +129,97 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
     };
 
     useEffect(() => {
-      const handleClickOutside = (event: MouseEvent) => {
-        if (
-          trigger === 'click' &&
-          visible &&
-          popoverRef.current &&
-          !popoverRef.current.contains(event.target as Node) &&
-          triggerRef.current &&
-          !triggerRef.current.contains(event.target as Node)
-        ) {
-          setVisible(false);
-          if (clickOutSideClb) {
-            clickOutSideClb();
-          }
+      if (trigger !== 'click') return;
+
+      const closePopover = () => {
+        setVisible(false);
+        if (clickOutSideClb) {
+          clickOutSideClb();
         }
       };
 
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => {
-        document.removeEventListener('mousedown', handleClickOutside);
-      };
-    }, [visible, trigger, clickOutSideClb]);
+      const handleClickOutside = (event: MouseEvent) => {
+        const currentVisible = visibleRef.current;
 
-    const calculatePopoverPosition = () => {
+        if (!currentVisible) {
+          return;
+        }
+
+        if (triggerRef.current && triggerRef.current.contains(event.target as Node)) {
+          return;
+        }
+
+        const timeSinceOpen = Date.now() - openTimeRef.current;
+        if (timeSinceOpen < 200) {
+          return;
+        }
+
+        if (popoverRef.current && !popoverRef.current.contains(event.target as Node)) {
+          closePopover();
+        }
+      };
+
+      const handleScroll = (event: Event) => {
+        const currentVisible = visibleRef.current;
+        if (!currentVisible) {
+          return;
+        }
+
+        const timeSinceOpen = Date.now() - openTimeRef.current;
+        if (timeSinceOpen < 200) {
+          return;
+        }
+
+        if (!popoverRef.current || !triggerRef.current) {
+          return;
+        }
+
+        const target = event.target as Node;
+        
+        if (target && popoverRef.current.contains(target)) {
+          return;
+        }
+
+        const activeElement = document.activeElement;
+        const isInputFocused =
+          activeElement &&
+          popoverRef.current.contains(activeElement) &&
+          (activeElement.tagName === 'INPUT' ||
+            activeElement.tagName === 'TEXTAREA' ||
+            (activeElement instanceof HTMLElement && activeElement.isContentEditable));
+
+        if (isInputFocused) {
+          return;
+        }
+
+        closePopover();
+      };
+
+      if (visible) {
+        const clickTimeout = requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            document.addEventListener('click', handleClickOutside);
+            window.addEventListener('scroll', handleScroll, { passive: true });
+            document.addEventListener('scroll', handleScroll, { passive: true, capture: true });
+          });
+        });
+
+        return () => {
+          cancelAnimationFrame(clickTimeout);
+          document.removeEventListener('click', handleClickOutside);
+          window.removeEventListener('scroll', handleScroll);
+          document.removeEventListener('scroll', handleScroll, { capture: true } as EventListenerOptions);
+        };
+      }
+    }, [visible, trigger, clickOutSideClb, setVisible]);
+
+    const calculatePopoverPosition = useCallback(() => {
       if (!triggerRef.current || !popoverRef.current) return;
 
       const triggerRect = triggerRef.current.getBoundingClientRect();
       const popoverRect = popoverRef.current.getBoundingClientRect();
+      const popoverWidth = popoverRect.width || popoverRef.current.offsetWidth;
+      const popoverHeight = popoverRect.height || popoverRef.current.offsetHeight;
 
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
@@ -110,10 +235,10 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
       };
 
       const calculateHorizontalCenter = (): number =>
-        triggerRect.left + triggerRect.width / 2 - popoverRect.width / 2;
+        triggerRect.left + triggerRect.width / 2 - popoverWidth / 2;
 
       const calculateVerticalCenter = (): number =>
-        triggerRect.top + triggerRect.height / 2 - popoverRect.height / 2;
+        triggerRect.top + triggerRect.height / 2 - popoverHeight / 2;
 
       let calculatedStyle: CSSProperties = {};
 
@@ -121,10 +246,10 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
         case 'top':
           calculatedStyle = {
             ...baseStyle,
-            top: Math.max(offset, triggerRect.top - popoverRect.height - offset),
+            top: Math.max(offset, triggerRect.top - popoverHeight - offset),
             left: Math.max(
               offset,
-              Math.min(viewportWidth - popoverRect.width - offset, calculateHorizontalCenter()),
+              Math.min(viewportWidth - popoverWidth - offset, calculateHorizontalCenter()),
             ),
           };
           break;
@@ -133,33 +258,58 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
             ...baseStyle,
             top: Math.max(
               offset,
-              Math.min(viewportHeight - popoverRect.height - offset, calculateVerticalCenter()),
+              Math.min(viewportHeight - popoverHeight - offset, calculateVerticalCenter()),
             ),
-            left: Math.min(viewportWidth - popoverRect.width - offset, triggerRect.right + offset),
+            left: Math.min(viewportWidth - popoverWidth - offset, triggerRect.right + offset),
+          };
+          break;
+        case 'rightTop':
+          calculatedStyle = {
+            ...baseStyle,
+            top: Math.max(offset, triggerRect.top),
+            left: Math.min(viewportWidth - popoverWidth - offset, triggerRect.right + offset),
+          };
+          break;
+        case 'rightBottom':
+          calculatedStyle = {
+            ...baseStyle,
+            top: Math.min(
+              viewportHeight - popoverHeight - offset,
+              triggerRect.bottom - popoverHeight,
+            ),
+            left: Math.min(viewportWidth - popoverWidth - offset, triggerRect.right + offset),
           };
           break;
         default:
           calculatedStyle = {
             ...baseStyle,
-            top: Math.max(offset, triggerRect.top - popoverRect.height - offset),
+            top: Math.max(offset, triggerRect.top - popoverHeight - offset),
             left: Math.max(
               offset,
-              Math.min(viewportWidth - popoverRect.width - offset, calculateHorizontalCenter()),
+              Math.min(viewportWidth - popoverWidth - offset, calculateHorizontalCenter()),
             ),
           };
       }
 
       setPopoverStyle(calculatedStyle);
-    };
+    }, [placement, offset, style, zIndex]);
 
     useEffect(() => {
       if (visible) {
-        const timer = setTimeout(() => {
-          calculatePopoverPosition();
-        }, 0);
-        return () => clearTimeout(timer);
+        setIsPositionCalculated(false);
+        const rafTimer = requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            calculatePopoverPosition();
+            setIsPositionCalculated(true);
+          });
+        });
+        return () => {
+          cancelAnimationFrame(rafTimer);
+        };
+      } else {
+        setIsPositionCalculated(false);
       }
-    }, [visible]);
+    }, [visible, calculatePopoverPosition]);
 
     useEffect(() => {
       if (visible) {
@@ -169,7 +319,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
       }
-    }, [visible]);
+    }, [visible, calculatePopoverPosition]);
 
     const portalRoot = document.body;
 
@@ -199,7 +349,13 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
             <div
               ref={popoverRef}
               className={popoverClasses}
-              style={popoverStyle}
+              style={{
+                ...popoverStyle,
+                visibility: isPositionCalculated ? 'visible' : 'hidden',
+                opacity: isPositionCalculated ? undefined : 0,
+                pointerEvents: isPositionCalculated ? undefined : 'none',
+                animation: isPositionCalculated ? undefined : 'none',
+              }}
               onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
             >

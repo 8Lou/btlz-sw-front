@@ -1,12 +1,18 @@
+//TODO need refactoring
 import { Row } from '@/components/table/types/types';
-import ItemColumn from './Columns/ItemColumn/ItemColumn';
-import TagsCell from '@/app/unit/new-unit/Columns/TagsCell/TagsCell';
-import SearchStringCell from '@/app/unit/new-unit/Columns/SearchStringCell';
+import ItemColumn from './ItemColumn/ItemColumn';
+import TagsCell from '@/app/unit/components/TagsCell/TagsCell';
+import SearchCell from '@/app/unit/components/SearchCell/SearchCell';
+import {
+  formatCurrencyRub,
+  formatDecimalValueRender,
+  formatNumber,
+  formatPercent,
+} from '@/utils/format';
 
 const headerCellsBgs = ['#F1F1F4', '#DBDFE9', '#DEF0FF', '#FFFAEC', '#F4ECFF', '#FFF0EC'];
 const cellsBgs = ['#F9F9F9', '#F1F1F4', '#EDF6F0'];
 
-// Расчет расходов на РК
 const rk_head = '#DEF0FF';
 const rk_group_name = 'Расчет расходов на РК';
 const rk = [
@@ -19,7 +25,7 @@ const rk = [
     groupId: rk_group_name,
     groupColor: '',
     headCellBg: rk_head,
-    // customRender: (row: Row) => percentsRender(row.tags)
+    customRender: (row: Row) => formatPercent(row.drr),
   },
   {
     title: 'Цена заказа',
@@ -31,7 +37,7 @@ const rk = [
     groupColor: '',
     headCellBg: rk_head,
     cellBg: cellsBgs[1],
-    // customRender: (row: Row) => percentsRender(row.tags)
+    customRender: (row: Row) => formatCurrencyRub(row.orderPromoPrice),
   },
   {
     title: 'Цена выкупа',
@@ -43,35 +49,35 @@ const rk = [
     groupColor: '',
     headCellBg: rk_head,
     cellBg: cellsBgs[1],
-    // customRender: (row: Row) => percentsRender(row.tags)
+    customRender: (row: Row) => formatCurrencyRub(row.costPerBuyout),
   },
 ];
 
 const calcColors_3 = {
-  good: '#85DFA3',
-  bad: '#FF688C',
-  warning: '#D8FAE3',
+  good: '#D9EAD3',
+  bad: '#F4CCCC',
+  warning: '#FFF2CC',
 };
 
 export const formatingColors = [
-  '#FF688C',
+  '#F4CCCC',
   '#FF88A5',
   '#FFB4C6',
   '#FFB4C6',
-  '#D8FAE3',
+  '#FFF2CC',
   '#FFBFA7',
   '#FF956E',
   '#B1E6C2',
   '#B1E6C2',
   '#45ce8a',
-  '#85DFA3',
+  '#D9EAD3',
 ];
 
-// Расчет итоговых финансов c ДРР
 const finances_rk_group_name = 'Расчет итоговых финансов c ДРР';
 const finances_rk = [
   {
-    title: '[Итоговые финансы с ДРР] Расходы',
+    title: 'Расходы',
+    chapter: '(Итоговые финансы с ДРР)',
     id: 'expensesWithAdv',
     width: 150,
 
@@ -80,10 +86,11 @@ const finances_rk = [
     groupColor: '',
     headCellBg: rk_head,
     cellBg: cellsBgs[1],
-    // customRender: (row: Row) => percentsRender(row.tags)
+    customRender: (row: Row) => formatCurrencyRub(row.expensesWithAdv),
   },
   {
-    title: '[Итоговые финансы с ДРР] Прибыль',
+    title: 'Прибыль',
+    chapter: '(Итоговые финансы с ДРР)',
     id: 'margWithoutDrrProfit',
     width: 150,
 
@@ -92,10 +99,11 @@ const finances_rk = [
     groupColor: '',
     headCellBg: rk_head,
     cellBg: cellsBgs[1],
-    // customRender: (row: Row) => percentsRender(row.tags)
+    customRender: (row: Row) => formatCurrencyRub(row.margWithoutDrrProfit),
   },
   {
-    title: '[Итоговые финансы с ДРР] Маржа',
+    title: 'Маржа',
+    chapter: '(Итоговые финансы с ДРР)',
     id: 'drrMarg',
     width: 100,
 
@@ -104,22 +112,23 @@ const finances_rk = [
     groupId: finances_rk_group_name,
     groupColor: '',
     headCellBg: rk_head,
+    customRender: (row: Row) => formatPercent(row.drrMarg),
     isCalcColor: (row: Row) => {
       const value = Number(row.drrMarg);
-      if (value < 10) {
+      if (value < 0.10) {
         return calcColors_3.bad;
       }
-      if (value >= 10 && value < 15) {
+      if (value >= 0.10 && value < 0.15) {
         return calcColors_3.warning;
       }
-      if (value >= 15 && value < 25) {
+      if (value >= 0.15 && value < 0.25) {
         return calcColors_3.good;
       }
     },
-    // customRender: (row: Row) => percentsRender(row.tags)
   },
   {
-    title: '[Расчет итоговых финансов c ДРР] ROI',
+    title: 'ROI',
+    chapter: '(Итоговые финансы с ДРР)',
     id: 'roiWithAdv',
     width: 100,
     tooltipText:
@@ -127,22 +136,23 @@ const finances_rk = [
     groupId: finances_rk_group_name,
     groupColor: '',
     headCellBg: rk_head,
+    customRender: (row: Row) => formatPercent(row.roiWithAdv),
     isCalcColor: (row: Row) => {
       const value = Number(row.roiWithAdv);
-      if (value < 36) {
+      if (value < 0.36) {
         return calcColors_3.bad;
       }
-      if (value >= 35 && value < 70) {
+      if (value >= 0.35 && value < 0.70) {
         return calcColors_3.warning;
       }
-      if (value >= 70 && value < 120) {
+      if (value >= 0.70 && value < 0.120) {
         return calcColors_3.good;
       }
     },
-    // customRender: (row: Row) => percentsRender(row.tags)
   },
   {
-    title: '[Итоговые финансы с ДРР] На Р/С',
+    title: 'На Р/С',
+    chapter: '(Итоговые финансы с ДРР)',
     id: 'forPayWithAdv',
     width: 150,
 
@@ -151,12 +161,11 @@ const finances_rk = [
     groupColor: '',
     headCellBg: rk_head,
     cellBg: cellsBgs[2],
-    // customRender: (row: Row) => percentsRender(row.tags)
+    customRender: (row: Row) => formatCurrencyRub(row.forPayWithAdv),
   },
 ];
 
 export const columns = [
-  /**/
   {
     title: 'Товар',
     id: 'item',
@@ -195,8 +204,6 @@ export const columns = [
       return <TagsCell row={row} />;
     },
   },
-  /**/
-  /**/
   {
     title: '% поиска',
     id: 'searchPercent',
@@ -205,9 +212,14 @@ export const columns = [
     groupId: '',
     groupColor: '',
     headCellBg: headerCellsBgs[1],
-    // customRender: (row: Row) => {
-    //   percentsRender(row.tagsS);
-    // },
+    customRender: (row: Row) => formatPercent(row.searchPercent),
+    textColor: (row: Row) => {
+      const value = Number(row.searchPercent);
+      if (value === 0) {
+        return '#C4CADA';
+      }
+      return null;
+    },
   },
   {
     title: 'Запросы для отслеживания',
@@ -219,7 +231,7 @@ export const columns = [
     groupColor: '',
     headCellBg: headerCellsBgs[1],
     customRender: (row: Row) => {
-      return <SearchStringCell row={row} />;
+      return <SearchCell row={row} />;
     },
   },
   {
@@ -228,8 +240,6 @@ export const columns = [
     isDelim: true,
     width: 12,
   },
-  /**/
-  /**/
   {
     title: 'Закупка',
     id: 'sebesRub',
@@ -239,21 +249,19 @@ export const columns = [
     groupId: '',
     groupColor: '',
     headCellBg: headerCellsBgs[0],
-    customRender: (row: Row) => valuteRender(row.sebesRub),
+    customRender: (row: Row) => formatCurrencyRub(row.sebesRub),
   },
   {
     title: 'Маркировка',
     id: 'markirovkaRub',
-    width: 120,
+    width: 135,
 
     tooltipText: 'Затраты на фуллфилмент или самостоятельную маркировку товара',
     groupId: '',
     groupColor: '',
     headCellBg: headerCellsBgs[0],
-    customRender: (row: Row) => valuteRender(row.markirovkaRub),
+    customRender: (row: Row) => formatCurrencyRub(row.markirovkaRub),
   },
-  /**/
-  /**/
   {
     title: 'Баз. % МП',
     id: 'basePercMp',
@@ -264,7 +272,7 @@ export const columns = [
     groupColor: '',
     headCellBg: headerCellsBgs[1],
     cellBg: cellsBgs[0],
-    customRender: (row: Row) => percentsRender(row.basePercMp),
+    customRender: (row: Row) => formatPercent(row.basePercMp),
   },
   {
     title: 'Корр. % МП',
@@ -276,7 +284,6 @@ export const columns = [
     groupId: '',
     groupColor: '',
     headCellBg: headerCellsBgs[1],
-    customRender: (row: Row) => percentsRender(row.addPercMp),
   },
   {
     title: 'Итог. % МП',
@@ -288,7 +295,7 @@ export const columns = [
     groupColor: '',
     headCellBg: headerCellsBgs[1],
     cellBg: cellsBgs[0],
-    customRender: (row: Row) => percentsRender(row.percMp),
+    customRender: (row: Row) => formatPercent(row.percMp),
   },
   {
     title: 'ДхШхВ упаковки, см',
@@ -304,14 +311,14 @@ export const columns = [
   {
     title: 'Литраж, л',
     id: 'volume',
-    width: 100,
+    width: 80,
 
     tooltipText: 'Объем упаковки в литрах,\nДхШхВ',
     groupId: '',
     groupColor: '',
     headCellBg: headerCellsBgs[1],
     cellBg: cellsBgs[0],
-    customRender: (row: Row) => decimalValueRender(row.volume),
+    customRender: (row: Row) => formatDecimalValueRender(row.volume),
   },
   {
     title: 'Логистика МП с % выкупа',
@@ -323,7 +330,7 @@ export const columns = [
     groupColor: '',
     headCellBg: headerCellsBgs[1],
     cellBg: cellsBgs[0],
-    // customRender: (row: Row) => percentsRender(row.tags),
+    customRender: (row: Row) => formatCurrencyRub(row.deliveryMpWithBuyoutRub),
   },
   {
     title: 'Логистика МП с % выкупа (финотчет)',
@@ -336,7 +343,7 @@ export const columns = [
     groupColor: '',
     headCellBg: headerCellsBgs[1],
     cellBg: cellsBgs[0],
-    customRender: (row: Row) => valuteRender(row.deliveryMpWithBuyoutRub),
+    customRender: (row: Row) => formatCurrencyRub(row.deliveryMpWithBuyoutRub),
   },
   {
     title: 'Хранение в день (расчетное)',
@@ -349,7 +356,7 @@ export const columns = [
     groupColor: '',
     headCellBg: headerCellsBgs[1],
     cellBg: cellsBgs[0],
-    customRender: (row: Row) => valuteRender(row.perDayStorageFeeCalc),
+    customRender: (row: Row) => formatCurrencyRub(row.perDayStorageFeeCalc),
   },
   {
     title: 'Хранение в день (финотчет)',
@@ -362,12 +369,12 @@ export const columns = [
     groupColor: '',
     headCellBg: headerCellsBgs[1],
     cellBg: cellsBgs[0],
-    customRender: (row: Row) => valuteRender(row.perDayStorageFeeReport),
+    customRender: (row: Row) => formatCurrencyRub(row.perDayStorageFeeReport),
   },
   {
     title: 'Оборач., дней',
     id: 'turnover',
-    customRender: (row: Row) => decimalValueRender(row.turnover),
+    customRender: (row: Row) => formatDecimalValueRender(row.turnover),
     width: 100,
 
     tooltipText:
@@ -401,7 +408,7 @@ export const columns = [
     groupColor: '',
     headCellBg: headerCellsBgs[1],
     cellBg: cellsBgs[0],
-    customRender: (row: Row) => valuteRender(row.hranenieRub),
+    customRender: (row: Row) => formatCurrencyRub(row.hranenieRub),
   },
   {
     title: 'Эквайринг, %',
@@ -414,7 +421,7 @@ export const columns = [
     groupColor: '',
     headCellBg: headerCellsBgs[1],
     cellBg: cellsBgs[0],
-    customRender: (row: Row) => percentsRender(row.acquiringPerc),
+    customRender: (row: Row) => formatPercent(row.acquiringPerc),
   },
   {
     title: 'Эквайринг, средний 30Д',
@@ -427,13 +434,13 @@ export const columns = [
     groupColor: '',
     headCellBg: headerCellsBgs[1],
     cellBg: cellsBgs[0],
-    customRender: (row: Row) => valuteRender(row.acquiringRub),
+    customRender: (row: Row) => formatCurrencyRub(row.acquiringRub),
   },
   {
     title: 'Приёмка, средний коэфф. 90Д',
     id: 'priemkaRub',
     width: 150,
-    customRender: (row: Row) => decimalValueRender(row.priemkaRub, 1),
+    customRender: (row: Row) => formatDecimalValueRender(row.priemkaRub, 1),
     tooltipText:
       'Фактическая стоимость приемки 1 ед. товара за крайние 90Д.\nРассчитывается как средневзвешенное значение стоимости приемки одного товара на основе данных API WB о платной приемке.',
     groupId: '',
@@ -442,17 +449,16 @@ export const columns = [
     cellBg: cellsBgs[0],
   },
   {
-    title: 'Базовая приёмка 1 л (?)',
+    title: 'Базовая приёмка 1 л',
     id: 'priemkaBaseL',
     width: 150,
-    customRender: (row: Row) => decimalValueRender(row.priemkaBaseL),
+    customRender: (row: Row) => formatDecimalValueRender(row.priemkaBaseL),
     tooltipText:
       'Базовая стоимость приемки 1л товара, указывается вручную.\nНа текущий момент тариф равен 1,7 руб',
     groupId: '',
     groupColor: '',
     headCellBg: headerCellsBgs[1],
     cellBg: cellsBgs[0],
-    // customRender: (row: Row) => valuteRender(row.acquiringRub),
   },
   {
     title: 'Приёмка 1 шт, средний 90Д',
@@ -465,16 +471,14 @@ export const columns = [
     groupColor: '',
     headCellBg: headerCellsBgs[1],
     cellBg: cellsBgs[0],
-    customRender: (row: Row) => valuteRender(row.priemkaRub),
+    customRender: (row: Row) => formatCurrencyRub(row.priemkaRub),
   },
-  /**/
   {
     title: '',
     id: 'priemkaRub',
     isDelim: true,
     width: 12,
   },
-  /**/
   {
     title: '% выкупа 30Д',
     id: 'buyoutPercent',
@@ -491,7 +495,7 @@ export const columns = [
       }
       return calcColors_3.bad;
     },
-    customRender: (row: Row) => percentsRender(row.buyoutPercent),
+    customRender: (row: Row) => formatPercent(row.buyoutPercent),
   },
   {
     title: '% выкупа ниша',
@@ -503,7 +507,7 @@ export const columns = [
     groupColor: '',
     headCellBg: headerCellsBgs[0],
     cellBg: cellsBgs[0],
-    customRender: (row: Row) => percentsRender(row.buyoutPercentSpecial),
+    customRender: (row: Row) => formatPercent(row.buyoutPercentSpecial),
   },
   {
     title: 'Налог, %',
@@ -515,7 +519,7 @@ export const columns = [
     groupId: '',
     groupColor: '',
     headCellBg: headerCellsBgs[0],
-    customRender: (row: Row) => decimalValueRender(((row?.tax || 0) as number) * 100, 0),
+    customRender: (row: Row) => formatDecimalValueRender(((row?.tax || 0) as number) * 100, 0),
   },
 
   {
@@ -527,7 +531,7 @@ export const columns = [
     groupId: '',
     groupColor: '',
     headCellBg: headerCellsBgs[0],
-    customRender: (row: Row) => percentsRender(((row?.vatPerc || 0) as number) * 100, 0),
+    customRender: (row: Row) => formatPercent(row?.vatPerc),
   },
   {
     title: 'Налог итого, %',
@@ -539,7 +543,7 @@ export const columns = [
     groupColor: '',
     headCellBg: headerCellsBgs[0],
     cellBg: cellsBgs[0],
-    customRender: (row: Row) => percentsRender(row.taxTotalPerc),
+    customRender: (row: Row) => formatPercent(row.taxTotalPerc),
   },
   {
     title: 'Налог, руб',
@@ -551,7 +555,7 @@ export const columns = [
     groupColor: '',
     headCellBg: headerCellsBgs[0],
     cellBg: cellsBgs[0],
-    customRender: (row: Row) => valuteRender(row.taxTotalRub),
+    customRender: (row: Row) => formatCurrencyRub(row.taxTotalRub),
   },
   {
     title: 'Доп. расходы',
@@ -562,10 +566,11 @@ export const columns = [
     groupId: '',
     groupColor: '',
     headCellBg: headerCellsBgs[0],
-    customRender: (row: Row) => valuteRender(row.additionalCosts),
+    customRender: (row: Row) => formatCurrencyRub(row.additionalCosts),
   },
   {
-    title: '[2 блок] Цена до СПП',
+    title: 'Цена до СПП',
+    chapter: '(2 блок)',
     id: 'discountedPrice',
     width: 120,
 
@@ -574,7 +579,7 @@ export const columns = [
     groupColor: '',
     headCellBg: headerCellsBgs[0],
     cellBg: cellsBgs[0],
-    customRender: (row: Row) => valuteRender(row.discountedPrice),
+    customRender: (row: Row) => formatCurrencyRub(row.discountedPrice),
   },
   {
     title: 'СПП',
@@ -587,10 +592,11 @@ export const columns = [
     groupColor: '',
     headCellBg: headerCellsBgs[0],
     cellBg: cellsBgs[0],
-    customRender: (row: Row) => percentsRender(row.spp),
+    customRender: (row: Row) => formatPercent(row.spp),
   },
   {
-    title: '[2 блок] Цена с СПП',
+    title: 'Цена с СПП',
+    chapter: '(2 блок)',
     id: 'discountedPriceWithSpp',
     width: 120,
 
@@ -599,19 +605,17 @@ export const columns = [
     groupColor: '',
     headCellBg: headerCellsBgs[0],
     cellBg: cellsBgs[0],
-    customRender: (row: Row) => valuteRender(row.discountedPriceWithSpp),
+    customRender: (row: Row) => formatCurrencyRub(row.discountedPriceWithSpp),
   },
-  /**/
   {
     title: '',
     id: 'discountedPriceWithSpp',
     isDelim: true,
     width: 12,
   },
-  /**/
-  /* Итоговые финансы до ДРР */
   {
-    title: '[Итоговые финансы до ДРР] Расходы',
+    title: 'Расходы',
+    chapter: '(Итоговые финансы до ДРР)',
     id: 'expenses',
     width: 150,
 
@@ -619,10 +623,11 @@ export const columns = [
     groupId: 'Итоговые финансы до ДРР',
     headCellBg: headerCellsBgs[1],
     cellBg: cellsBgs[2],
-    customRender: (row: Row) => valuteRender(row.expenses),
+    customRender: (row: Row) => formatCurrencyRub(row.expenses),
   },
   {
-    title: '[Итоговые финансы до ДРР] Прибыль',
+    title: 'Прибыль',
+    chapter: '(Итоговые финансы до ДРР)',
     id: 'profitWithAdv',
     width: 150,
 
@@ -630,10 +635,11 @@ export const columns = [
     groupId: 'Итоговые финансы до ДРР',
     headCellBg: headerCellsBgs[1],
     cellBg: cellsBgs[2],
-    customRender: (row: Row) => valuteRender(row.profitWithAdv),
+    customRender: (row: Row) => formatCurrencyRub(row.profitWithAdv),
   },
   {
-    title: '[Итоговые финансы до ДРР] Маржа',
+    title: 'Маржа',
+    chapter: '(Итоговые финансы до ДРР)',
     id: 'margWithoutAdv',
     width: 100,
 
@@ -642,10 +648,23 @@ export const columns = [
     groupId: 'Итоговые финансы до ДРР',
     headCellBg: headerCellsBgs[1],
     cellBg: cellsBgs[2],
-    customRender: (row: Row) => percentsRender(row.margWithoutAdv),
+    customRender: (row: Row) => formatPercent(row.margWithoutAdv),
+    isCalcColor: (row: Row) => {
+      const value = Number(row.margWithoutAdv);
+      if (value < 0.10) {
+        return calcColors_3.bad;
+      }
+      if (value >= 0.10 && value < 0.15) {
+        return calcColors_3.warning;
+      }
+      if (value >= 0.15 && value < 0.25) {
+        return calcColors_3.good;
+      }
+    },
   },
   {
-    title: '[Итоговые финансы до ДРР] ROI',
+    title: 'ROI',
+    chapter: '(Итоговые финансы до ДРР)',
     id: 'margWithoutDrrRoi',
     width: 100,
 
@@ -655,11 +674,22 @@ export const columns = [
     groupId: 'Итоговые финансы до ДРР',
     headCellBg: headerCellsBgs[1],
     cellBg: cellsBgs[2],
-    // customRender: (row: Row) => percentsRender(row.tags),
+    customRender: (row: Row) => formatPercent(row.margWithoutDrrRoi),
+    isCalcColor: (row: Row) => {
+      const value = Number(row.margWithoutDrrRoi);
+      if (value < 0.36) {
+        return calcColors_3.bad;
+      }
+      if (value >= 0.35 && value < 0.70) {
+        return calcColors_3.warning;
+      }
+      if (value >= 0.70 && value < 0.120) {
+        return calcColors_3.good;
+      }
+    },
   },
   {
-    title: '[Итоговые финансы до ДРР] На Р/С',
-    // id: 'naRsDoDrr',
+    title: 'На Р/С',
     id: 'forPayWithoutAdv',
     width: 150,
 
@@ -667,26 +697,22 @@ export const columns = [
     groupId: 'Итоговые финансы до ДРР',
     headCellBg: headerCellsBgs[1],
     cellBg: cellsBgs[2],
-    customRender: (row: Row) => valuteRender(row.naRsDoDrr),
+    customRender: (row: Row) => formatCurrencyRub(row.naRsDoDrr),
   },
-  /**/
   {
     title: '',
     id: 'expenses' + 'profitWithAdv' + 'margWithoutAdv' + 'naRsDoDrr',
     isDelim: true,
     width: 12,
   },
-  /**/
   ...rk,
   ...finances_rk,
-  /**/
   {
     title: '',
     id: finances_rk.map((el) => el.id).join(','),
     isDelim: true,
     width: 12,
   },
-  /* Конверсии карточки 14Д */
   {
     title: 'CTR',
     id: 'ctrSearch',
@@ -697,10 +723,10 @@ export const columns = [
     groupColor: '#EDE9FE',
     headCellBg: headerCellsBgs[4],
     cellBg: cellsBgs[0],
-    customRender: (row: Row) => percentsRender(row.ctrSearch),
-  }, // bg-purple-100 ≈ #EDE9FE
+    customRender: (row: Row) => formatPercent(row.ctrSearch),
+  },
   {
-    title: 'Конверсия в корз, %',
+    title: 'Конв. в корз, %',
     id: 'clickToCart',
     width: 100,
 
@@ -709,10 +735,10 @@ export const columns = [
     groupColor: '#EDE9FE',
     headCellBg: headerCellsBgs[4],
     bgFormatingField: 'clickToCartGradientPercent',
-    customRender: (row: Row) => percentsRender(row.ctrClickToCart),
+    customRender: (row: Row) => formatPercent(row.ctrClickToCart),
   },
   {
-    title: 'Конверсия в заказ, %',
+    title: 'Конв. в заказ, %',
     id: 'cartToOrder',
     width: 100,
     tooltipText: 'Корзина в заказ',
@@ -720,7 +746,7 @@ export const columns = [
     groupColor: '#EDE9FE',
     headCellBg: headerCellsBgs[4],
     bgFormatingField: 'cartToOrderGradientPercent',
-    customRender: (row: Row) => percentsRender(row.cartToOrder),
+    customRender: (row: Row) => formatPercent(row.cartToOrder),
   },
   {
     title: 'CR карточки',
@@ -732,18 +758,19 @@ export const columns = [
     groupColor: '',
     bgFormatingField: 'clickToOrderGradientPercent',
     headCellBg: headerCellsBgs[4],
-    // customRender: (row: Row) => percentsRender(row.cartToOrder),
+    customRender: (row: Row) => formatPercent(row.clickToOrder),
   },
   {
     title: 'Кликов на 1 корзину',
     id: 'clicksPerCart',
-    width: 120,
+    width: 125,
 
     tooltipText: 'Кликов на 1 корзину',
     groupId: 'Конверсии карточки 14Д',
     groupColor: '#EDE9FE',
     headCellBg: headerCellsBgs[4],
     cellBg: cellsBgs[1],
+    customRender: (row: Row) => formatNumber(row.clicksPerCart),
   },
   {
     title: 'Кликов на 1 заказ',
@@ -755,28 +782,31 @@ export const columns = [
     groupColor: '#EDE9FE',
     headCellBg: headerCellsBgs[4],
     cellBg: cellsBgs[1],
+    customRender: (row: Row) => formatNumber(row.clicksPerOrder),
   },
   {
     title: 'Кликов на 1 выкуп',
     id: 'clicksPerBuyout',
-    width: 120,
+    width: 125,
 
     tooltipText: 'Кликов на 1 выкуп',
     groupId: 'Конверсии карточки 14Д',
     headCellBg: headerCellsBgs[4],
     groupColor: '#EDE9FE',
     cellBg: cellsBgs[1],
+    customRender: (row: Row) => formatNumber(row.clicksPerBuyout),
   },
   {
     title: 'Показов на 1 выкуп',
     id: 'showsPerBuyout',
-    width: 120,
+    width: 125,
 
     tooltipText: 'Показов на 1 выкуп',
     groupId: 'Конверсии карточки 14Д',
     headCellBg: headerCellsBgs[4],
     groupColor: '#EDE9FE',
     cellBg: cellsBgs[1],
+    customRender: (row: Row) => formatNumber(row.showsPerBuyout),
   },
   {
     title: '% рекламы',
@@ -788,17 +818,14 @@ export const columns = [
     groupColor: '',
     headCellBg: headerCellsBgs[4],
     cellBg: cellsBgs[1],
-    customRender: (row: Row) => percentsRender(row.promoPerc),
+    customRender: (row: Row) => formatPercent(row.promoPerc),
   },
-  /**/
   {
     title: '',
     id: 'promoPerc',
     isDelim: true,
     width: 12,
   },
-  /**/
-  /*Расчёт максимум #F4ECFF */
   {
     title: 'Макс CPM',
     id: 'margWithDrrMaxCpm',
@@ -809,77 +836,77 @@ export const columns = [
     groupId: 'Расчёт максимум',
     groupColor: '',
     headCellBg: headerCellsBgs[4],
-    cellBg: cellsBgs[0],
-    // customRender: (row: Row) => valuteRender(row.promoPerc),
+    cellBg: cellsBgs[1],
+    customRender: (row: Row) => formatCurrencyRub(row.margWithDrrMaxCpm),
   },
   {
-    title: '[Расчёт максимум] Макс цена клика',
+    title: 'Макс цена клика',
+    chapter: '(Расчёт максимум)',
     id: 'maxCpc',
-    width: 120,
+    width: 125,
 
     tooltipText: 'Макс. CPC',
     groupId: 'Расчёт максимум',
     groupColor: '#EDE9FE',
     headCellBg: headerCellsBgs[4],
-    cellBg: cellsBgs[0],
-    customRender: (row: Row) => valuteRender(row.maxCpc),
+    cellBg: cellsBgs[1],
+    customRender: (row: Row) => formatCurrencyRub(row.maxCpc),
   },
   {
     title: 'Макс. цена корзины',
     id: 'maxCartPrice',
-    width: 120,
+    width: 130,
 
     tooltipText: 'Макс. цена корзины',
     groupId: 'Расчёт максимум',
     groupColor: '#EDE9FE',
     headCellBg: headerCellsBgs[4],
-    cellBg: cellsBgs[0],
-    customRender: (row: Row) => valuteRender(row.maxCartPrice),
+    cellBg: cellsBgs[1],
+    customRender: (row: Row) => formatCurrencyRub(row.maxCartPrice),
   },
   {
     title: 'Макс. цена заказа',
     id: 'maxOrderPrice',
-    width: 120,
+    width: 130,
 
     tooltipText: 'Макс. цена заказа',
     groupId: 'Расчёт максимум',
     groupColor: '#EDE9FE',
     headCellBg: headerCellsBgs[4],
-    cellBg: cellsBgs[0],
-    customRender: (row: Row) => valuteRender(row.maxOrderPrice),
+    cellBg: cellsBgs[1],
+    customRender: (row: Row) => formatCurrencyRub(row.maxOrderPrice),
   },
   {
     title: 'Макс. ДРР',
     id: 'maxDrr',
-    width: 120,
+    width: 130,
 
     tooltipText: 'Макс. ДРР',
     groupId: 'Расчёт максимум',
     groupColor: '#EDE9FE',
     headCellBg: headerCellsBgs[4],
-    cellBg: cellsBgs[0],
-    customRender: (row: Row) => percentsRender(row.maxDrr),
+    cellBg: cellsBgs[1],
+    customRender: (row: Row) => formatPercent(row.maxDrr),
   },
-  /**/
   {
     title: '',
     id: 'maxDrr',
     isDelim: true,
     width: 12,
   },
-  /* Расчёт по Марже до ДРР */
   {
     title: 'Желаемая маржа до ДРР',
     id: 'targetMarg',
-    width: 120,
+    width: 150,
 
     tooltipText: 'Расчёт по Марже',
     groupId: 'Расчёт по Марже до ДРР',
     headCellBg: headerCellsBgs[3],
-    customRender: (row: Row) => percentsRender(row.targetMarg),
+    customRender: (row: Row) => formatPercent(row.targetMarg),
   },
   {
-    title: '[Расчет по марже до ДРР] Цена до СПП',
+    title: 'Цена до СПП',
+    chapter: '(Расчёт по марже до ДРР)',
     id: 'margWithoutDrrPriceWithoutSpp',
     width: 120,
 
@@ -887,11 +914,12 @@ export const columns = [
       'Цена, по которой с нами, как с селлерами, рассчитывается ВБ. Рассчитывается на основе желаемой маржи.',
     groupId: 'Расчёт по Марже до ДРР',
     headCellBg: headerCellsBgs[3],
-    cellBg: cellsBgs[2],
-    customRender: (row: Row) => valuteRender(row.priceBeforeSpp),
+    cellBg: cellsBgs[1],
+    customRender: (row: Row) => formatCurrencyRub(row.priceBeforeSpp),
   },
   {
-    title: '[Расчёт по Марже до ДРР] Цена с СПП',
+    title: 'Цена с СПП',
+    chapter: '(Расчёт по марже до ДРР)',
     id: 'priceWithSpp',
     width: 120,
 
@@ -899,22 +927,23 @@ export const columns = [
       'Фактическая цена продажи, по которой клиент купит товар, с учетом СПП от ВБ. Рассчитывается на основе желаемой маржи.',
     groupId: 'Расчёт по Марже до ДРР',
     headCellBg: headerCellsBgs[3],
-    cellBg: cellsBgs[2],
-    customRender: (row: Row) => valuteRender(row.priceWithSpp),
+    cellBg: cellsBgs[1],
+    customRender: (row: Row) => formatCurrencyRub(row.priceWithSpp),
   },
   {
-    title: '[Расчет по марже до ДРР] Прибыль',
+    title: 'Прибыль',
     id: 'profit',
     width: 120,
 
     tooltipText: 'Расчетная прибыль на 1 ед. товара на основе желаемой маржи.',
     groupId: 'Расчёт по Марже до ДРР',
     headCellBg: headerCellsBgs[3],
-    cellBg: cellsBgs[2],
-    customRender: (row: Row) => valuteRender(row.profit),
+    cellBg: cellsBgs[1],
+    customRender: (row: Row) => formatCurrencyRub(row.profit),
   },
   {
-    title: '[Расчёт по Марже до ДРР] ROI',
+    title: 'ROI',
+    chapter: '(Расчёт по марже до ДРР)',
     id: 'margWithoutDrrRoi',
     width: 80,
 
@@ -922,26 +951,24 @@ export const columns = [
       'ROI («Return On Investment», возврат инвестиций) — коэффициент рентабельности инвестиций(закупки товара), который помогает рассчитать окупаемость вложений в проект. Позволяет определить эффективность вложений в товар.',
     groupId: 'Расчёт по Марже до ДРР',
     headCellBg: headerCellsBgs[3],
-    cellBg: cellsBgs[2],
-    customRender: (row: Row) => percentsRender(row.profit),
+    cellBg: cellsBgs[1],
+    customRender: (row: Row) => formatPercent(row.margWithoutDrrRoi),
   },
-  /**/
   {
     title: '',
     id: 'unitRoi',
     isDelim: true,
     width: 12,
   },
-  /*Расчет по Марже с ДРР*/
   {
     title: 'Желаемая Маржа с ДРР',
     id: 'margWithDrrTargetMarg',
-    width: 120,
+    width: 150,
 
     tooltipText: 'Укажите желаемую маржинальность для расчета (заполняется вручную)',
     groupId: 'Расчет по Марже с ДРР',
     headCellBg: headerCellsBgs[5],
-    customRender: (row: Row) => percentsRender(row.targetMargWithDrr),
+    customRender: (row: Row) => formatPercent(row.targetMargWithDrr),
   },
   {
     title: 'Нужный ДРР',
@@ -952,39 +979,37 @@ export const columns = [
     groupId: 'Расчет по Марже с ДРР',
     headCellBg: headerCellsBgs[5],
     cellBg: cellsBgs[1],
-    customRender: (row: Row) => percentsRender(row.currentDrr),
+    customRender: (row: Row) => formatPercent(row.currentDrr),
   },
   {
-    title: '[Расчет по Марже с ДРР] Макс CPM',
+    title: 'Макс CPM',
+    chapter: '(Расчёт по марже с ДРР)',
     id: 'maxCpm',
-    width: 120,
+    width: 125,
 
     tooltipText: 'Расчетный максимальный CPM для рекламы. Старайтесь ориентироваться больше на ДРР',
     groupId: 'Расчет по Марже с ДРР',
     headCellBg: headerCellsBgs[5],
     cellBg: cellsBgs[1],
-    customRender: (row: Row) => valuteRender(row.maxCpm),
+    customRender: (row: Row) => formatCurrencyRub(row.maxCpm),
   },
   {
-    title: '[Расчет по Марже с ДРР] Макс цена клика',
+    title: 'Макс цена клика',
     id: 'margWithDrrMaxCpc',
-    width: 120,
+    width: 130,
 
     tooltipText: 'Расчетная максимальная цена клика, при которой вы получите желаемую маржу',
     groupId: 'Расчет по Марже с ДРР',
     headCellBg: headerCellsBgs[5],
     cellBg: cellsBgs[1],
-    customRender: (row: Row) => valuteRender(row.maxClickPrice),
+    customRender: (row: Row) => formatCurrencyRub(row.maxClickPrice),
   },
-  /**/
   {
     title: '',
     id: 'maxClickPrice',
     isDelim: true,
     width: 12,
   },
-  /*Расчёт по ДРР*/
-  // #F4ECFF
   {
     title: 'Желаемый ДРР',
     id: 'drrTarget',
@@ -993,10 +1018,11 @@ export const columns = [
     tooltipText: 'Расчёт по ДРР',
     groupId: 'Расчёт по ДРР',
     headCellBg: headerCellsBgs[4],
-    customRender: (row: Row) => percentsRender(row.targetDrr),
+    customRender: (row: Row) => formatPercent(row.targetDrr),
   },
   {
-    title: '[Расчёт по ДРР] Маржа',
+    title: 'Маржа',
+    chapter: '(Расчёт по ДРР)',
     id: 'drrMarg',
     width: 120,
 
@@ -1004,10 +1030,11 @@ export const columns = [
     groupId: 'Расчёт по ДРР',
     headCellBg: headerCellsBgs[4],
     cellBg: cellsBgs[1],
-    customRender: (row: Row) => percentsRender(row.calcDrrMarg),
+    customRender: (row: Row) => formatPercent(row.calcDrrMarg),
   },
   {
-    title: '[Расчёт по ДРР] Макс CPM',
+    title: 'Макс CPM',
+    chapter: '(Расчёт по ДРР)',
     id: 'drrMaxCpm',
     width: 120,
 
@@ -1016,37 +1043,18 @@ export const columns = [
     groupId: 'Расчёт по ДРР',
     headCellBg: headerCellsBgs[4],
     cellBg: cellsBgs[1],
-    // customRender: (row: Row) => valuteRender(row.targetMarg),
+    customRender: (row: Row) => formatCurrencyRub(row.drrMaxCpm),
   },
   {
-    title: '[Расчёт по ДРР] Макс цена клика',
+    title: 'Макс цена клика',
+    chapter: '(Расчёт по ДРР)',
     id: 'drrMaxCpc',
-    width: 250,
+    width: 130,
 
     tooltipText: 'Расчётная максимальная цена клика, при которой товар будет работать в 0.',
     groupId: 'Расчёт по ДРР',
     headCellBg: headerCellsBgs[4],
     cellBg: cellsBgs[1],
-    // customRender: (row: Row) => valuteRender(row.tags),
+    customRender: (row: Row) => formatCurrencyRub(row.drrMaxCpc),
   },
-  /**/
 ];
-
-function percentsRender(value?: string | null | number, toFixed?: number) {
-  if (!value && value !== 0 && value !== '') {
-    return '';
-  }
-  return `${(Number(value) * 100).toFixed(toFixed === 0 ? 0 : toFixed || 0)}%`.replace('.', ',');
-}
-function valuteRender(value?: string | null | number) {
-  if (!value && value !== 0 && value !== '') {
-    return '';
-  }
-  return `${Number(value).toFixed(0)} ₽`;
-}
-function decimalValueRender(value?: string | null | number, toFixed: number = 2) {
-  if (!value && value !== 0 && value !== '') {
-    return '';
-  }
-  return `${Number(value).toFixed(toFixed).replace('.', ',')}`;
-}

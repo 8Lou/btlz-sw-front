@@ -44,7 +44,7 @@ const SpaceCardView = ({ id, name, photoUrl, onDelete }: SpaceCardViewProps) => 
     <>
       <div className="relative bg-white rounded-xl shadow-md overflow-hidden border-2 border-blue-500">
         <div className="relative h-48 w-full">
-          <Link href={routes.SPACE_SETTINGS(id)}>{renderImage()}</Link>
+          <Link href={routes.SETTINGS(id)}>{renderImage()}</Link>
           <div className="absolute top-2 right-2">
             <div
               onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -68,7 +68,7 @@ const SpaceCardView = ({ id, name, photoUrl, onDelete }: SpaceCardViewProps) => 
             <h3 className="text-lg font-semibold text-gray-800">{name}</h3>
           </div>
           <div>
-            <Link href={routes.SPACE_SETTINGS(id)}>
+            <Link href={routes.SETTINGS(id)}>
               <CircleArrowRight color="oklch(62.3% .214 259.815)" size={40} />
             </Link>
           </div>

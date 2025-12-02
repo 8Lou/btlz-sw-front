@@ -1,6 +1,6 @@
 import { Group } from '@/components/baseTable/components/groups';
 import { Dispatch, SetStateAction } from 'react';
-import { filterFields } from '@/app/unit/components/unitTypes';
+import { filterFields } from '@/app/unit/types';
 
 export interface Column {
   title: string | null; // заголовок группы, если есть группировка
@@ -24,6 +24,8 @@ export interface Column {
   headerCellWidth?: number;
   bgFormatingField?: string;
   isCalcColor?: (row: Row) => void;
+  textColor?: (row: Row) => string | null | undefined;
+  chapter?: string;
 }
 
 export type Row = Record<string, string | number | null>;

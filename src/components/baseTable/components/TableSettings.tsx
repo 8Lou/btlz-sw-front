@@ -11,10 +11,10 @@ import ColumnsSettingsContent from '@/components/baseTable/components/ColumnsSet
 import PlusIcon from '../../../../public/images/icons/PlusIcon';
 import FilterIcon from '../../../../public/images/icons/FilterIcon';
 import ImportFIleModal from '@/components/baseTable/components/ImportFIleModal';
-import { Select } from '@/shared/ui/selectProgressive/SelectProgressive';
+import { Select } from '@/shared/ui/select/Select';
 import { useBaseTableContext } from '@/components/baseTable/BaseTableContext';
 import Button from '@/shared/ui/button/Button';
-import { filterFields, frontFilters } from '@/app/unit/components/unitTypes';
+import { filterFields, frontFilters } from '@/app/unit/types';
 
 export type TableSettingsPropTypes = {
   columns: Column[];
@@ -96,8 +96,8 @@ const TableSettings = ({
       <div className={styles.left}>
         <div>
           <Select
-            width={'100%'}
-            variant="default"
+            size="sm"
+            width={250}
             value={String(selectedCabinetSid) || 'Все'}
             onChange={(val: string) => {
               setSelectedCabinetSid(val.includes('Все') ? '' : val);
@@ -113,10 +113,10 @@ const TableSettings = ({
       </div>
       <div className={styles.right}>
         <Popover
-          trigger={'click'}
+          trigger='click'
           visible={settingsVisible}
           clickOutSideClb={() => setSettingsVisible(false)}
-          placement={'bottom'}
+          placement='bottom'
           content={
             <ColumnsSettingsContent
               columns={columns}
@@ -128,15 +128,15 @@ const TableSettings = ({
           <Button
             onClick={() => setSettingsVisible(true)}
             className={`${styles.gearButton} ${settingsVisible ? styles.isActive : ''}`}
-            size={'xs'}
-            variant="outline"
+            size='xxs'
+            variant='outline'
           >
-            <GearSixIcon width={14} height={14} />
+            <GearSixIcon width={14} height={16} />
           </Button>
         </Popover>
         <Popover
-          trigger={'click'}
-          placement={'bottom'}
+          trigger='click'
+          placement='bottom'
           visible={filterVisible}
           clickOutSideClb={() => setFilterVisible(false)}
           content={
@@ -153,20 +153,20 @@ const TableSettings = ({
           <Button
             onClick={() => setFilterVisible(true)}
             className={`${styles.filterButton} ${filterVisible ? styles.isActive : ''}`}
-            size={'xs'}
-            variant="outline"
+            size='xxs'
+            variant='outline'
           >
             <div className={styles.buttonMargin}>
-              <FilterIcon />
+              <FilterIcon width={14} height={16} />
             </div>
             Фильтр
           </Button>
         </Popover>
         <Button
           className={styles.buttonEbat}
-          size={'xs'}
+          size='xxs'
           onClick={() => setIsOpenImportFile(true)}
-          variant="primary"
+          variant='primary'
         >
           <div className={styles.buttonMargin}>
             <PlusIcon width={14} height={14} color={'#fff'} />

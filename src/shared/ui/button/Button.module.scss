@@ -88,11 +88,11 @@
 
   &.link {
     background-color: transparent;
-    color: #3B82F6;
+    color: #762ADA;
     text-decoration: none;
 
-    &:hover:not(:disabled) {
-      color: #2563EB;
+    &:active {
+      color: #5911B7;
     }
   }
 
@@ -102,6 +102,7 @@
     gap: 6px;
     padding: 7px 4px;
     font-size: 12px;
+    line-height: 120%;
   }
 
   &.xs {

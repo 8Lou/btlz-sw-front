@@ -147,14 +147,6 @@ export function TableBody({
                 checked={selectedItems.includes(row)}
                 onChange={(e) => handleSelectRow(row, e.target.checked)}
               />
-              {/*TODO Скрыта кнопка добавления строки*/}
-              {/*<Button*/}
-              {/*  onClick={() => handleAddRowAfter(rowIdx)}*/}
-              {/*  variant="outline"*/}
-              {/*  size="sm"*/}
-              {/*>*/}
-              {/*  <Plus size={10} />*/}
-              {/*</Button>*/}
             </td>
           )}
           <td

@@ -11,7 +11,7 @@ export function formatCurrencyRub(value: number | string | null | undefined): st
 }
 
 export function formatPercent(value: number | string | null | undefined): string {
-  if (value === null || value === undefined) return '0%';
+  if (value === null || value === undefined) return '0,00%';
   const num = typeof value === 'string' ? Number(value) : value;
   if (!isFinite(num as number)) return '0%';
   const raw = num as number;
@@ -31,5 +31,66 @@ export function formatNumber(value: number | string | null | undefined, fraction
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
   }).format(num as number);
+}
+
+//TODO need refactoring if in if
+export function formatCellValueForCopy(value: unknown): string {
+  if (value === null || value === undefined) {
+    return '';
+  }
+
+  if (Array.isArray(value)) {
+    if (value.length === 0) {
+      return '';
+    }
+
+    const first = value[0];
+    
+    if (typeof first === 'string' || typeof first === 'number') {
+      return (value as (string | number)[]).join(', ');
+    }
+
+    if (first && typeof first === 'object') {
+      const objArr = value as Record<string, unknown>[];
+      const firstObj = objArr[0];
+      
+      const extractField = (fieldName: string): string => {
+        return objArr
+          .map((el) => {
+            const fieldValue = el[fieldName];
+            return typeof fieldValue === 'string' || typeof fieldValue === 'number' 
+              ? String(fieldValue) 
+              : '';
+          })
+          .filter(Boolean)
+          .join(', ');
+      };
+
+      if ('searchKey' in firstObj) {
+        return extractField('searchKey');
+      }
+      if ('name' in firstObj) {
+        return extractField('name');
+      }
+      if ('title' in firstObj) {
+        return extractField('title');
+      }
+
+      return objArr.map((el) => JSON.stringify(el)).join(', ');
+    }
+  }
+
+  if (typeof value === 'object') {
+    return JSON.stringify(value);
+  }
+
+  return String(value);
+}
+
+export function formatDecimalValueRender(value?: string | null | number, toFixed: number = 2) {
+  if (!value && value !== 0 && value !== '') {
+    return '0,00';
+  }
+  return `${Number(value).toFixed(toFixed).replace('.', ',')}`;
 }
 

@@ -66,7 +66,7 @@ export default function WbWelcome() {
     setIsModalOpen(false);
     setIsSuccessModalOpen(false);
     setIsVideoModalOpen(false);
-    window.location.href = routes.SPACE_SETTINGS(workspaceId);
+    window.location.href = routes.SETTINGS(workspaceId);
   };
 
   const handleToggleInstruction = () => {

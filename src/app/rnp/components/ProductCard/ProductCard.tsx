@@ -45,7 +45,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       <div className={styles.content}>
         <div className={styles.leftSection}>
           <div className={styles.productId}>
-            <Link href={routes.SPACE_SALES_FUNNEL(id, productId)} target={'_blank'}>
+            <Link href={routes.CHECKLIST(id)} target={'_blank'}>
               {productId}
             </Link>
           </div>

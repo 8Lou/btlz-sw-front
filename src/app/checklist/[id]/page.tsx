@@ -1,5 +1,3 @@
-import SalesFunnelPage from '../page';
-
-export default function SalesFunnel() {
-  return <SalesFunnelPage />;
+export default function Checklist() {
+  return null;
 }
