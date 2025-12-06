@@ -1,5 +1,6 @@
 import React from 'react';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
+import InformationCircleContainedIcon from '@/public/images/icons/InformationCircleContainedIcon';
 
 interface DateColumnProps {
   date: string;
@@ -22,7 +23,7 @@ export const DateColumn: React.FC<DateColumnProps> = ({
       >
         {date}
         <InfoTooltip text="Доп. информация" position="top">
-          <span className="infoItem">ⓘ</span>
+          <InformationCircleContainedIcon width={12} height={12} color={'#99A1B7'}/>
         </InfoTooltip>
       </div>
       <div className={`text-sm text-[#252F4A] ${!isLast ? 'border-r' : ''} border-[#78829D]`}>

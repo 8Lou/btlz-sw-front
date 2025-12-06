@@ -15,7 +15,7 @@ export function formatPercent(value: number | string | null | undefined): string
   const num = typeof value === 'string' ? Number(value) : value;
   if (!isFinite(num as number)) return '0%';
   const raw = num as number;
-  const percentValue = Math.abs(raw) <= 1 ? raw * 100 : raw;
+  const percentValue = raw * 100;
   const formatted = new Intl.NumberFormat('ru-RU', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -93,4 +93,21 @@ export function formatDecimalValueRender(value?: string | null | number, toFixed
   }
   return `${Number(value).toFixed(toFixed).replace('.', ',')}`;
 }
+
+export const formatDateToDDMM = (dateStr: string): string => {
+  if (!dateStr) return '';
+  const date = new Date(dateStr);
+  if (isNaN(date.getTime())) {
+    const parts = dateStr.split('-');
+    if (parts.length >= 3) {
+      const day = parts[2].padStart(2, '0');
+      const month = parts[1].padStart(2, '0');
+      return `${day}.${month}`;
+    }
+    return dateStr;
+  }
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  return `${day}.${month}`;
+};
 

@@ -133,6 +133,7 @@ export type MonthChartData = {
   buyoutsCount?: { date: string; value: number }[];
   advPercent?: { date: string; value: number }[];
   profitWithAdv?: { date: string; value: number }[];
+  sppPercent?: { date: string; value: number }[];
 };
 
 export interface MonthMetricData {
@@ -446,10 +447,17 @@ export interface ProductApiData {
   warnings: Array<{ problem: string; indicator: string }>;
   actionPlan: Array<{
     hypothesis: string;
-    dateFrom: string;
-    dateTo: string;
+    date_from: string;
+    date_to: string;
     staff: string;
   }>;
+}
+
+export interface ApiTaskItem {
+  hypothesis: string;
+  date_from: string;
+  date_to: string;
+  staff: string;
 }
 
 

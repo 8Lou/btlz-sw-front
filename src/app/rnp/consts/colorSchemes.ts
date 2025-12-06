@@ -6,7 +6,7 @@ export const ColorSchemes = {
   forecastRatios: {
     lessThen70: '#F8285A',
     from70To85: '#F6B100',
-    from85To100: '#FF956E',
+    from85To100: '#17C653',
     above100: '#17C653',
   },
   daily: {
@@ -27,28 +27,28 @@ export const ColorSchemes = {
     '#1FE682',
   ],
   stocksEnoughFor: {
-    lessThen7: '#F8285A',
-    from7To14: '#F6B100',
-    from14To21: '#FF956E',
-    from21To40: '#17C653',
-    from40To70: '#17C653',
-    above70: '#17C653',
+    lessThen7: '#BB271A',
+    from7To14: '#EDCDCC',
+    from14To21: '#F8E5D0',
+    from21To40: '#DCE9D5',
+    from40To70: '#F8E5D0',
+    above70: '#EDCDCC',
   },
   krrrPercent: {
     equalTo0: '#FFFFF',
-    lessThen0: '#F8285A',
-    lessThen20Percents: '#F8285A',
-    from20To30: '#F6B100',
-    from30To50: '#FF956E',
-    from50To70: '#17C653',
-    from70to80: '#17C653',
-    above80: '#17C653',
+    lessThen0: '#BB271A',
+    lessThen20Percents: '#DF9D9B',
+    from20To30: '#EDCDCC',
+    from30To50: '#F8E5D0',
+    from50To70: '#DCE9D5',
+    from70to80: '#9DC283',
+    above80: '#71B98D',
   },
   warnings: {
     lessThen2: '#FFFFFF',
-    from2To5: '#FBDE69',
-    from5To8: '#FFC062',
-    above8: '#FF416F',
+    from2To5: '#F9D878',
+    from5To8: '#E7AB76',
+    above8: '#E37E73',
   },
 };
 
@@ -56,27 +56,19 @@ export function getDynamicsColor(value: number): string {
   return value > 0 ? ColorSchemes.dynamics.up : ColorSchemes.dynamics.down;
 }
 
-export function getAdvDynamicsColor(value: number): string {
-  return value < 0 ? ColorSchemes.dynamics.up : ColorSchemes.dynamics.down;
-}
-
 export function getForecastRatioColor(value: number): string {
-  if (value < 0.7) return ColorSchemes.forecastRatios.lessThen70;
-  if (value < 0.85) return ColorSchemes.forecastRatios.from70To85;
-  if (value < 1) return ColorSchemes.forecastRatios.from85To100;
-  return ColorSchemes.forecastRatios.above100;
-}
-
-export function getAdvForecastRatioColor(value: number): string {
-  return value < 1 ? ColorSchemes.forecastRatios.above100 : ColorSchemes.forecastRatios.lessThen70;
-}
-
-export function getDailyColor(fact: number, plan: number): string {
-  return fact >= plan ? ColorSchemes.daily.up : ColorSchemes.daily.down;
-}
-
-export function getAdvDailyColor(fact: number, plan: number): string {
-  return fact <= plan ? ColorSchemes.daily.up : ColorSchemes.daily.down;
+  let color: string;
+  if (value < 0.7) {
+    color = ColorSchemes.forecastRatios.lessThen70;
+  } else if (value < 0.85) {
+    color = ColorSchemes.forecastRatios.from70To85;
+  } else if (value < 1) {
+    color = ColorSchemes.forecastRatios.from85To100;
+  } else {
+    color = ColorSchemes.forecastRatios.above100;
+  }
+  
+  return color;
 }
 
 export function getStocksEnoughForColor(value: number): string {
@@ -106,8 +98,20 @@ export function getGradientColor(value: number, gradient: string[] = ColorScheme
 }
 
 export function getLocalizationPercentColor(value: number): string {
-  if (value <= 0) {
+  if (value <= 0.5) {
     return '#E37E73';
+  }
+  if (value > 0.55) {
+    return '#E7AB76';
+  }
+  if (value <= 0.7) {
+    return '#F9D878';
+  }
+  if (value > 0.75) {
+    return '#B1C780';
+  }
+  if (value <= 0.85) {
+    return '#71B98D';
   }
   return getGradientColor(value);
 }

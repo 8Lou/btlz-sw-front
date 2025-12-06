@@ -1,11 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Select } from '@/shared/ui/select/Select';
 import Checkbox from '@/shared/ui/checkbox/Checkbox';
 import { CheckboxStates, Filter, FilterValues, Ordering } from '../../types';
 import styles from './FilterPanel.module.scss';
 import Button from '@/shared/ui/button/Button';
 import { ALL_OPTION } from '@/app/rnp/consts/consts';
-import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import { months } from '@/shared/consts/months';
 
 export interface RnpFiltersData {
@@ -57,9 +56,14 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   };
 
   const [monthValue, setMonthValue] = useState(getCurrentMonth());
-  const [sortValue, setSortValue] = useState(ALL_OPTION);
+  const getDefaultSortValue = () => {
+    const ordersSumRubOrdering = orderings.find((o) => o.type === 'ordersSumRub');
+    return ordersSumRubOrdering?.label || ALL_OPTION;
+  };
+  const [sortValue, setSortValue] = useState(getDefaultSortValue());
   const [filterValue1, setFilterValue1] = useState(ALL_OPTION);
   const [filterValue2, setFilterValue2] = useState(ALL_OPTION);
+  const sortInitializedRef = useRef(false);
 
   const cabinetFilter = filters.find((f) => f.type === 'cabinet');
 
@@ -83,7 +87,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
 
   const orderingLabels = [ALL_OPTION, ...orderings.map((o) => o.label)];
 
-  const filterTypes = [ALL_OPTION, ...filters.map((f) => f.label)];
+  const filterTypes = [ALL_OPTION, ...filters.filter((f) => f.type !== 'cabinet').map((f) => f.label)];
 
   const selectedFilter = filters.find((f) => f.label === filterValue1);
   const selectedFilterValues =
@@ -145,9 +149,20 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
     }
   }, [filterValue1]);
 
+  useEffect(() => {
+    if (!sortInitializedRef.current && orderings.length > 0) {
+      const ordersSumRubOrdering = orderings.find((o) => o.type === 'ordersSumRub');
+      if (ordersSumRubOrdering) {
+        setSortValue(ordersSumRubOrdering.label);
+        sortInitializedRef.current = true;
+      }
+    }
+  }, [orderings]);
+
   const resetFilters = () => {
     setSid('');
-    setSortValue(ALL_OPTION);
+    const ordersSumRubOrdering = orderings.find((o) => o.type === 'ordersSumRub');
+    setSortValue(ordersSumRubOrdering?.label || ALL_OPTION);
     setFilterValue1(ALL_OPTION);
     setFilterValue2(ALL_OPTION);
     setMonthValue(getCurrentMonth());
@@ -225,9 +240,6 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             onChange={onCheckboxChange(option.key)}
           />
           <div className={styles.checkboxLabel}>{option.label}</div>
-          <InfoTooltip text="Доп. информация" position="top">
-            <span className="infoItem">ⓘ</span>
-          </InfoTooltip>
         </div>
       ))}
       <Button variant="outline" onClick={resetFilters}>

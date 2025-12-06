@@ -2,7 +2,6 @@ import React from 'react';
 import { MiniChart } from '@/shared/ui/chart';
 import { CheckboxStates, ChartData } from '../../types';
 import styles from './ChartSection.module.scss';
-import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 
 interface ChartSectionProps {
   chartsData: ChartData[];
@@ -29,9 +28,6 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
                 <div className={styles.titleCell}>
                   <div className={styles.titleText}>
                     {item.title}
-                    <InfoTooltip text="Доп. информация" position="top">
-                      <span className="infoItem">ⓘ</span>
-                    </InfoTooltip>
                   </div>
                 </div>
                 <div className={styles.chartCell}>
@@ -52,22 +48,12 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
               >
                 <div className={styles.labelText}>
                   {item.labels[0]}
-                  {item.labels[0] && !item.tooltipDisable && (
-                    <InfoTooltip text="Доп. информация" position="top">
-                      <span className="infoItem">ⓘ</span>
-                    </InfoTooltip>
-                  )}
                 </div>
               </div>
               {rowHasSecond && (
                 <div className={styles.labelCell} style={{ height: 29.5 }}>
                   <div className={styles.labelText}>
                     {item.labels[1]}
-                    {item.labels[1] && !item.tooltipDisable && (
-                      <InfoTooltip text="Доп. информация" position="top">
-                        <span className="infoItem">ⓘ</span>
-                      </InfoTooltip>
-                    )}
                   </div>
                 </div>
               )}

@@ -1,3 +1,4 @@
+//TODO need decomposite
 'use client';
 
 import React, {
@@ -35,10 +36,10 @@ interface ProductData {
   productId: string;
   imageSrc: string;
   warningsCount: number;
-  organicPercent: string;
-  searchAdsPercent: string;
-  categoryAdsPercent: string;
-  externalPercent: string;
+  organicPercent: number;
+  searchAdsPercent: number;
+  categoryAdsPercent: number;
+  externalPercent: number;
   title: string;
   article: string;
   tags: string[];
@@ -217,10 +218,10 @@ export default function RnpPage() {
           productId: String(product.nmId),
           imageSrc: product.cardData.imageUrl,
           warningsCount: 0,
-          organicPercent: `${product.cardData.organicPercent}%`,
-          searchAdsPercent: `${product.cardData.advSearchPercent}%`,
-          categoryAdsPercent: `${product.cardData.advPolkiPercent}%`,
-          externalPercent: `${product.cardData.advExternalPercent}%`,
+          organicPercent: product.cardData.organicPercent ?? 0,
+          searchAdsPercent: product.cardData.advSearchPercent ?? 0,
+          categoryAdsPercent: product.cardData.advPolkiPercent ?? 0,
+          externalPercent: product.cardData.advExternalPercent ?? 0,
           title: product.cardData.title,
           article: product.cardData.vendorCode,
           tags: product.cardData.tags || [],
@@ -465,22 +466,22 @@ export default function RnpPage() {
           },
         };
       })
-      .filter(Boolean) as Array<{
-      product: ProductData;
-      productMetrics: ReturnType<typeof buildProductData>;
-      productData: {
-        productId: string;
-        imageSrc: string;
-        warningsCount: number;
-        organicPercent: string;
-        searchAdsPercent: string;
-        categoryAdsPercent: string;
-        externalPercent: string;
-        title: string;
-        article: string;
-        tags: string[];
-      };
-    }>;
+      .filter((item): item is {
+        product: ProductData;
+        productMetrics: ReturnType<typeof buildProductData>;
+        productData: {
+          productId: string;
+          imageSrc: string;
+          warningsCount: number;
+          organicPercent: number;
+          searchAdsPercent: number;
+          categoryAdsPercent: number;
+          externalPercent: number;
+          title: string;
+          article: string;
+          tags: string[];
+        };
+      } => item !== null);
   }, [products, productsApiData, computedMetrics]);
 
   const toggleWarning = useCallback((id: string) => {

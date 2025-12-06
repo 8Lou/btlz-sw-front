@@ -3,7 +3,6 @@ import styles from './MetricRow.module.scss';
 import { LinkButton } from '@/shared/ui/link-button';
 import Popover from '@/shared/ui/popover';
 import ChevronDownIcon from '../../../../../public/images/icons/ChevronDownIcon';
-import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 
 interface MetricRowProps {
   title: string;
@@ -72,9 +71,6 @@ export const MetricRow: React.FC<MetricRowProps> = ({
       <div className={styles.titleCell}>
         <div className={styles.titleText}>
           {title}
-          <InfoTooltip text="Доп. информация" position="top">
-            <span className="infoItem">ⓘ</span>
-          </InfoTooltip>
           {linkButtonTitle && (
             <Popover
               isOpen={isPopoverOpen}

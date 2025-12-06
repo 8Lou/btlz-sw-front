@@ -25,16 +25,18 @@ export const WarningsSection: React.FC<WarningSectionProps> = ({ showActualDataC
                     Смотреть все
                 </div>
             </div>
-            {items.map((item, index) => (
-                <div key={index} className={styles.warningRow}>
-                    <div className={`${styles.warningCell} ${styles.warningCellWithRightBorder} ${index < items.length - 1 ? styles.warningCellWithBottomBorder : ''}`}>
-                        {item.problem}
+            <div className={styles.warningsList}>
+                {items.map((item, index) => (
+                    <div key={index} className={styles.warningRow}>
+                        <div className={`${styles.warningCell} ${styles.warningCellWithRightBorder} ${index < items.length - 1 ? styles.warningCellWithBottomBorder : ''}`}>
+                            {item.problem}
+                        </div>
+                        <div className={`${styles.warningCell} ${index < items.length - 1 ? styles.warningCellWithBottomBorder : ''}`}>
+                            {item.indicator}
+                        </div>
                     </div>
-                    <div className={`${styles.warningCell} ${index < items.length - 1 ? styles.warningCellWithBottomBorder : ''}`}>
-                        {item.indicator}
-                    </div>
-                </div>
-            ))}
+                ))}
+            </div>
         </div>
     );
 };

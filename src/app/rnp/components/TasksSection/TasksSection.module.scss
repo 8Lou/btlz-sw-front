@@ -1,6 +1,7 @@
 .container {
   max-height: 286px;
   font-size: 12px;
+  line-height: 120%;
   height: 100%;
   max-width: 1084px;
   border-right: 1px solid #78829D;
@@ -10,8 +11,10 @@
   font-weight: 500;
   display: flex;
   justify-content: space-between;
-  padding: 13px 16px;
+  padding: 12px 16px;
   background-color: rgba(246, 177, 0, 0.2);
+  border-top: 1px solid #DBDFE9;
+  border-bottom: 1px solid #DBDFE9;
 }
 
 .viewAll {

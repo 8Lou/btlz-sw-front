@@ -109,9 +109,6 @@ export const PeriodTableHeader = forwardRef<HTMLDivElement, PeriodTableHeaderPro
                                     onChange={handleTempCheckboxChange(option.key)}
                                   />
                                   <span className={popoverStyles.popoverLabel}>{option.label}</span>
-                                  <InfoTooltip text="Доп. информация" position="top">
-                                    <span className="infoItem">ⓘ</span>
-                                  </InfoTooltip>
                                 </div>
                               ))}
                             </div>
@@ -211,9 +208,6 @@ export const PeriodTableHeader = forwardRef<HTMLDivElement, PeriodTableHeaderPro
                       style={{ backgroundColor: dateItem.headerBg }}
                     >
                       {dateItem.date}
-                      <InfoTooltip text="Доп. информация" position="top">
-                        <span className="infoItem">ⓘ</span>
-                      </InfoTooltip>
                     </div>
                   ))}
                 </>

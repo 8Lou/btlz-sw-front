@@ -28,6 +28,8 @@
   &:hover {
     cursor: pointer;
     color: #5911B7;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 }
 
@@ -51,21 +53,28 @@
 
 .warningsButton {
   cursor: pointer;
-  padding: 8px 16px;
-  font-size: 12px;
+  padding: 6px 16px;
+  font-size: 14px;
   color: #762ADA;
   display: flex;
-  justify-content: space-between;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+
+  &.warningsButtonOpen {
+    color: #5911B7;
+  }
 }
 
 .rightSection {
   width: 153px;
   font-weight: 500;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .metricRow {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   height: 30px;
   padding: 8px 16px;
@@ -77,9 +86,10 @@
 }
 
 .titleRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   height: 60px;
   padding: 8px 16px;
   line-height: 120%;
@@ -88,6 +98,7 @@
   word-wrap: break-word;
   word-break: break-word;
   overflow-wrap: break-word;
+  text-overflow: ellipsis;
 }
 
 .tagsRow {

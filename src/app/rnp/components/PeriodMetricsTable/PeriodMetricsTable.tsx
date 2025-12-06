@@ -211,9 +211,6 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                         metricName={item.metricName}
                         color={item.color}
                         type={item.chartType}
-                        secondaryData={item.secondaryData}
-                        secondaryMetricName={item.secondaryMetricName}
-                        secondaryColor={item.secondaryColor}
                       />
                     </div>
                   </div>

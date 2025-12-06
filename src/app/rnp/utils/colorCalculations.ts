@@ -1,8 +1,6 @@
 import {
   getDynamicsColor,
-  getAdvDynamicsColor,
   getForecastRatioColor,
-  getAdvForecastRatioColor,
   getStocksEnoughForColor,
   getKrrrPercentColor,
   getLocalizationPercentColor,
@@ -51,11 +49,11 @@ export function calculateDynamicsColors(dynamics: {
     advBudget: {
       sum: {
         value: dynamics.advBudget.sum,
-        textColor: getAdvDynamicsColor(dynamics.advBudget.sum),
+        textColor: getDynamicsColor(dynamics.advBudget.sum),
       },
       advPercent: {
         value: dynamics.advBudget.advPercent,
-        textColor: getAdvDynamicsColor(dynamics.advBudget.advPercent),
+        textColor: getDynamicsColor(dynamics.advBudget.advPercent),
       },
     },
     profit: {
@@ -114,11 +112,11 @@ export function calculateForecastRatiosColors(
     advBudget: {
       sum: {
         value: calcRatio(plan.advBudget.sum, forecast.advBudget.sum),
-        textColor: getAdvForecastRatioColor(calcRatio(plan.advBudget.sum, forecast.advBudget.sum)),
+        textColor: getForecastRatioColor(calcRatio(plan.advBudget.sum, forecast.advBudget.sum)),
       },
       advPercent: {
         value: calcRatio(plan.advBudget.advPercent, forecast.advBudget.advPercent),
-        textColor: getAdvForecastRatioColor(calcRatio(plan.advBudget.advPercent, forecast.advBudget.advPercent)),
+        textColor: getForecastRatioColor(calcRatio(plan.advBudget.advPercent, forecast.advBudget.advPercent)),
       },
     },
     profit: {

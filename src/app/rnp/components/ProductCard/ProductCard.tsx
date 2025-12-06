@@ -7,7 +7,6 @@ import { routes } from '@/routes/routes';
 import { useParams } from 'next/navigation';
 import { formatPercent } from '@/utils/format';
 import MinusIcon from '../../../../../public/images/icons/MinusIcon';
-import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 
 interface ProductCardProps {
   productId: string;
@@ -15,10 +14,10 @@ interface ProductCardProps {
   warningsCount: number;
   onWarningsToggle: () => void;
   warningsOpen: boolean;
-  organicPercent: string;
-  searchAdsPercent: string;
-  categoryAdsPercent: string;
-  externalPercent: string;
+  organicPercent: number | string;
+  searchAdsPercent: number | string;
+  categoryAdsPercent: number | string;
+  externalPercent: number | string;
   title: string;
   article: string;
   tags: string[];
@@ -63,7 +62,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               Нет фото
             </span>
           )}
-          <div className={styles.warningsButton} onClick={onWarningsToggle}>
+          <div className={`${styles.warningsButton} ${warningsOpen ? styles.warningsButtonOpen : ''}`} onClick={onWarningsToggle}>
             Опасности ({warningsCount}){warningsOpen ? <MinusIcon /> : <PlusIcon />}
           </div>
         </div>
@@ -71,36 +70,24 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <div className={styles.metricRow}>
             <div className={styles.metricTitle}>
               Органика
-              <InfoTooltip text="Доп. информация" position="top">
-                <span className="infoItem">ⓘ</span>
-              </InfoTooltip>
             </div>
             <div>{formatPercent(organicPercent)}</div>
           </div>
           <div className={styles.metricRow}>
             <div className={styles.metricTitle}>
               РК Поиск
-              <InfoTooltip text="Доп. информация" position="top">
-                <span className="infoItem">ⓘ</span>
-              </InfoTooltip>
             </div>
             <div>{formatPercent(searchAdsPercent)}</div>
           </div>
           <div className={styles.metricRow}>
             <div className={styles.metricTitle}>
               РК Полки
-              <InfoTooltip text="Доп. информация" position="top">
-                <span className="infoItem">ⓘ</span>
-              </InfoTooltip>
             </div>
             <div>{formatPercent(categoryAdsPercent)}</div>
           </div>
           <div className={styles.metricRow}>
             <div className={styles.metricTitle}>
               Внешка
-              <InfoTooltip text="Доп. информация" position="top">
-                <span className="infoItem">ⓘ</span>
-              </InfoTooltip>
             </div>
             <div>{formatPercent(externalPercent)}</div>
           </div>

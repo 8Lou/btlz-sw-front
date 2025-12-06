@@ -8,7 +8,7 @@ import { TasksSection } from '@/app/rnp/components';
 import { ActionsSection } from '@/app/rnp/components';
 import { MiniChart } from '@/shared/ui/chart';
 import styles from './ProductMetricsTable.module.scss';
-import {CheckboxStates, MetricData, ChartData, DualChartData, DynamicsData, MonthData} from '../../types';
+import {CheckboxStates, MetricData, ChartData, DualChartData, DynamicsData, MonthData, ApiTaskItem } from '../../types';
 import { useTableCellSelection } from '@/hooks/useTableCellSelection';
 
 interface ForecastData {
@@ -27,10 +27,10 @@ interface ProductData {
   productId: string;
   imageSrc: string;
   warningsCount: number;
-  organicPercent: string;
-  searchAdsPercent: string;
-  categoryAdsPercent: string;
-  externalPercent: string;
+  organicPercent: number;
+  searchAdsPercent: number;
+  categoryAdsPercent: number;
+  externalPercent: number;
   title: string;
   article: string;
   tags: string[];
@@ -56,7 +56,7 @@ interface ProductMetricsTableProps {
   chartDates?: string[];
   productData?: ProductData;
   warnings?: Array<{ problem: string; indicator: string }>;
-  tasks?: { hypothesis: string; dateFrom: string; dateTo: string; staff: string }[];
+  tasks?: ApiTaskItem[];
   actionLog?: { date: string | Date; actionLog: string[] }[];
 }
 
@@ -114,9 +114,6 @@ const LazyCharts: React.FC<{ charts: DualChartData[]; dates?: string[] }> = ({ c
                 metricName={item.metricName}
                 color={item.color}
                 type={item.chartType}
-                secondaryData={item.secondaryData}
-                secondaryMetricName={item.secondaryMetricName}
-                secondaryColor={item.secondaryColor}
               />
             ) : (
               <div style={{ height: 64 }} />
@@ -165,13 +162,13 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                 <ProductCard
                   productId={productData?.productId || '123456789'}
                   imageSrc={productData?.imageSrc || ''}
-                  warningsCount={productData?.warningsCount || 0}
+                  warningsCount={warnings?.length || 0}
                   onWarningsToggle={onWarningsToggle}
                   warningsOpen={warningsOpen}
-                  organicPercent={productData?.organicPercent || '0%'}
-                  searchAdsPercent={productData?.searchAdsPercent || '0%'}
-                  categoryAdsPercent={productData?.categoryAdsPercent || '0%'}
-                  externalPercent={productData?.externalPercent || '0%'}
+                  organicPercent={productData?.organicPercent ?? 0}
+                  searchAdsPercent={productData?.searchAdsPercent ?? 0}
+                  categoryAdsPercent={productData?.categoryAdsPercent ?? 0}
+                  externalPercent={productData?.externalPercent ?? 0}
                   title={productData?.title || 'Заголовок'}
                   article={productData?.article || 'Артикул'}
                   tags={productData?.tags || ['Тег']}

@@ -1,5 +1,4 @@
 import React from 'react';
-import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 
 interface MetricData {
   title: string;
@@ -20,9 +19,6 @@ export const MetricBlock: React.FC<MetricBlockProps> = ({
     <div>
       <div className="sticky top-0 z-30 w-[120px] px-4 py-[11.5px] flex gap-1 items-center font-medium text-xs text-[#090E1C] bg-[#F1F1F4] border-b border-r border-[#78829D] shadow-sm">
         {header}
-        <InfoTooltip text="Доп. информация" position="top">
-          <span className="infoItem">ⓘ</span>
-        </InfoTooltip>
       </div>
       <div className="text-sm text-[#252F4A] border-r border-[#78829D]">
         {metrics.map((metric, index) => (
