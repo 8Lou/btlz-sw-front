@@ -284,8 +284,16 @@ export function buildPeriodData(
       const baseSeries =
         mcd.ordersCount || mcd.discountedPriceWithSpp || mcd.buyoutsCount || mcd.advPercent || mcd.profitWithAdv || [];
       dates30 = baseSeries.map((p) => formatDate(p.date));
+      
+      const averageCheckData = dailyData && Array.isArray(dailyData)
+        ? dailyData.map((dayItem: DailyDataItem) => ({
+            date: dayItem.date,
+            value: dayItem.price?.discountedPriceWithSpp || 0,
+          }))
+        : mcd.discountedPriceWithSpp;
+      
       charts30 = [
-        { metricName: 'Средний чек', chartData: getFacts(mcd.discountedPriceWithSpp), color: '#0000FF', chartType: ChartType.LINE },
+        { metricName: 'Средний чек', chartData: getFacts(averageCheckData), color: '#0000FF', chartType: ChartType.LINE },
         {
           metricName: 'Заказов',
           chartData: getFacts(mcd.ordersCount),
@@ -664,10 +672,18 @@ export function buildProductData(
     const mcd = monthData?.chartData as MonthChartData | undefined;
     if (mcd) {
       const baseSeries =
-        mcd.ordersCount || mcd.discountedPriceWithSpp || mcd.buyoutsCount || mcd.advPercent || mcd.profitWithAdv || [];
+        mcd.ordersCount || mcd.sppPercent || mcd.buyoutsCount || mcd.advPercent || mcd.profitWithAdv || [];
       dates30 = baseSeries.map((p) => formatDate(p.date));
+      
+      const averageCheckData = dailyData && Array.isArray(dailyData)
+        ? dailyData.map((dayItem: DailyDataItem) => ({
+            date: dayItem.date,
+            value: dayItem.price?.discountedPriceWithSpp || 0,
+          }))
+        : mcd.discountedPriceWithSpp;
+      
       charts30 = [
-        { metricName: 'Средний чек', chartData: getFacts(mcd.sppPercent), color: '#0000FF', chartType: ChartType.LINE },
+        { metricName: 'Средний чек', chartData: getFacts(averageCheckData), color: '#0000FF', chartType: ChartType.LINE },
         {
           metricName: 'Заказов',
           chartData: getFacts(mcd.ordersCount),
