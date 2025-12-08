@@ -1,4 +1,3 @@
-// Multiply by 100 and add %
 export const DECIMAL_PERCENTAGE_FIELDS = [
   //Unit
   'basePercMp',
@@ -39,14 +38,11 @@ export const DECIMAL_PERCENTAGE_FIELDS = [
   'margWithAdv',
 ];
 
-// Only add %
 export const READY_PERCENTAGE_FIELDS = [
-  //Unit
   'tax',
   'vatPerc',
 ];
 
-// (0.2 → 20.00%)
 export const formatAsPercentage = (value: string | number | null): string => {
   if (value === null || value === undefined || value === '') {
     return '-';
@@ -58,7 +54,6 @@ export const formatAsPercentage = (value: string | number | null): string => {
     return String(value);
   }
 
-  // (0.2 → 20.00%)
   const percentage = numValue * 100;
 
   return `${percentage.toLocaleString('ru-RU', {
@@ -67,7 +62,6 @@ export const formatAsPercentage = (value: string | number | null): string => {
   })}%`;
 };
 
-// (20 → 20.00%)
 export const formatAsReadyPercentage = (value: string | number | null): string => {
   if (value === null || value === undefined || value === '') {
     return '-';
@@ -99,7 +93,6 @@ export const isPercentageField = (columnKey: string): boolean => {
   );
 };
 
-// (12.34%)
 export const PERCENTAGE_TWO_DECIMAL_FIELDS = [
   // Unit
   'buyoutPercent',
@@ -125,7 +118,6 @@ export const PERCENTAGE_TWO_DECIMAL_FIELDS = [
   'buyoutPercentDay',
 ];
 
-// (12.3%)
 export const PERCENTAGE_ONE_DECIMAL_FIELDS = [
   // Unit
   'basePercMp',
@@ -140,7 +132,6 @@ export const PERCENTAGE_ONE_DECIMAL_FIELDS = [
   'localization',
 ];
 
-// (12%)
 export const PERCENTAGE_ZERO_DECIMAL_FIELDS = [
   // Unit
   'promoPerc',

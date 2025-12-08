@@ -174,7 +174,7 @@ export default function UnitMain() {
     curSort,
   } = useTable(newColumns);
 
-  const { unitData, enrichPageData, filterFields, totalData } = UseUnitTableData(
+  const { unitData, setUnitData, enrichPageData, filterFields, totalData } = UseUnitTableData(
     revalidationFlag,
     curFilters,
     curSortValue,
@@ -313,6 +313,15 @@ export default function UnitMain() {
               enrichPageData={enrichPageData}
               isLoadingData={false}
               totalData={totalData}
+              onOptimisticUpdate={(rowIndex, field, value) => {
+                setUnitData((prev) => {
+                  const newData = [...prev];
+                  if (newData[rowIndex]) {
+                    newData[rowIndex] = { ...newData[rowIndex], [field]: value };
+                  }
+                  return newData;
+                });
+              }}
             ></BaseTable>
           </BaseTableProvider>
         </div>

@@ -1,12 +1,8 @@
-// src/hooks/useTableCellSelection.ts
 import { useEffect, useRef, useCallback } from 'react';
 
 interface UseTableCellSelectionOptions {
-  /** Селектор ячеек с данными (не заголовки) */
   cellSelector?: string;
-  /** Селектор контейнера (по умолчанию — сам ref) */
   containerSelector?: string;
-  /** Класс для выделенной ячейки */
   selectedClass?: string;
 }
 
@@ -18,16 +14,14 @@ export const useTableCellSelection = ({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const selectedCellRef = useRef<HTMLElement | null>(null);
 
-  // Очистка значения
   const cleanValue = (text: string): string => {
     return text
-      .replace(/[^\d,.-]/g, '') // Удаляем всё кроме цифр, запятых, точек, минусов
-      .replace(/\s+/g, '')      // Удаляем все пробелы
-      .replace(/\.(\d*)\.(?=\d)/g, '.$1') // Защита от нескольких точек
-      .replace(/,(\d{3})/g, '$1'); // Убираем запятые как разделители тысяч
+      .replace(/[^\d,.-]/g, '')
+      .replace(/\s+/g, '')
+      .replace(/\.(\d*)\.(?=\d)/g, '.$1')
+      .replace(/,(\d{3})/g, '$1');
   };
 
-  // Копирование в буфер
   const copyToClipboard = useCallback(async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -43,7 +37,6 @@ export const useTableCellSelection = ({
     }
   }, []);
 
-  // Обработчик клика по ячейке
   const handleCellClick = useCallback(
     (e: MouseEvent) => {
       const target = e.target as HTMLElement;
@@ -55,19 +48,16 @@ export const useTableCellSelection = ({
         : containerRef.current;
       if (!container || !container.contains(cell)) return;
 
-      // Снимаем выделение с предыдущей
       if (selectedCellRef.current) {
         selectedCellRef.current.classList.remove(selectedClass);
       }
 
-      // Выделяем новую
       cell.classList.add(selectedClass);
       selectedCellRef.current = cell as HTMLElement;
     },
     [cellSelector, containerSelector, selectedClass]
   );
 
-  // Снятие выделения при клике вне
   const handleClickOutside = useCallback(
     (e: MouseEvent) => {
       const target = e.target as HTMLElement;
@@ -81,8 +71,6 @@ export const useTableCellSelection = ({
     },
     [selectedClass]
   );
-
-  // Обработчик копирования (Ctrl+C)
   const handleCopy = useCallback(
     (e: ClipboardEvent) => {
       if (!selectedCellRef.current) return;
@@ -96,14 +84,12 @@ export const useTableCellSelection = ({
     [copyToClipboard]
   );
 
-  // Поддержка контекстного меню
   const handleContextMenu = useCallback(
     (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       const cell = target.closest(cellSelector);
       if (!cell) return;
 
-      // Если клик по уже выделенной — позволяем копирование
       if (selectedCellRef.current === cell) {
         setTimeout(() => {
           document.addEventListener('copy', handleCopy, { once: true });
@@ -113,7 +99,6 @@ export const useTableCellSelection = ({
     [cellSelector, handleCopy]
   );
 
-  // Подписка на события
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;

@@ -22,15 +22,19 @@ type RowWithTags = Row & { tags: Array<{ id: string; name: string }> };
 
 const TagsCell = ({ row }: { row: Row }) => {
   const typedRow = row as RowWithTags;
-  const { allTags, revalidateTags, revalidateTable } = useBaseTableContext();
+  const { allTags, revalidateTags } = useBaseTableContext();
   const { workspace } = useWorkspace();
   const { showToast } = useToast();
   const [selectedTag, setSelectedTag] = useState('');
-  const [hiddenCnt, setHiddenCnt] = useState(0);
   const popoverRef = useRef<PopoverRef>(null);
+  const [localTags, setLocalTags] = useState<RowWithTags['tags']>(typedRow.tags || []);
 
-  const filteredTags = useMemo(() => {
-    const tags = (typedRow.tags?.map((el) => el.name) as unknown as string[]) || [];
+  useEffect(() => {
+    setLocalTags(typedRow.tags || []);
+  }, [typedRow.tags]);
+
+  const { filteredTags, hiddenCnt } = useMemo(() => {
+    const tags = (localTags?.map((el) => el.name) as unknown as string[]) || [];
     const rowTagsLength = tags.reduce((acc, el) => {
       return acc + el.length + 20;
     }, 0);
@@ -38,12 +42,17 @@ const TagsCell = ({ row }: { row: Row }) => {
     if (rowTagsLength > 90) {
       const newArr = [...tags];
       const removedElements = newArr.sort((a, b) => b.length - a.length).splice(2);
-      setHiddenCnt(removedElements.length);
-      return newArr;
+      return {
+        filteredTags: newArr,
+        hiddenCnt: removedElements.length,
+      };
     } else {
-      return tags;
+      return {
+        filteredTags: tags,
+        hiddenCnt: 0,
+      };
     }
-  }, [row.tags]);
+  }, [localTags]);
 
   const removeTagFromCart = async (e: React.SyntheticEvent, row: RowWithTags, tagName: string) => {
     const tagId = allTags.find((el) => el.name === tagName)?.id;
@@ -57,7 +66,7 @@ const TagsCell = ({ row }: { row: Row }) => {
         nmId: row.nmId as number,
         tagId,
       });
-      revalidateTable();
+      setLocalTags((prev) => prev?.filter((t) => t.name !== tagName));
       revalidateTags();
     } catch (error) {
       if (error instanceof Error) {
@@ -76,6 +85,8 @@ const TagsCell = ({ row }: { row: Row }) => {
       content={
         <TagContent
           row={typedRow}
+          rowTags={localTags || []}
+          onTagsUpdate={setLocalTags}
           onClose={() => popoverRef.current?.hide()}
         />
       }
@@ -116,22 +127,24 @@ const TagsCell = ({ row }: { row: Row }) => {
 
 type TagPopoverProps = {
   row: RowWithTags;
+  rowTags: RowWithTags['tags'];
+  onTagsUpdate: (tags: RowWithTags['tags']) => void;
   onClose: () => void;
 };
 
 type TagItem = WbTag & SelectableItem;
 
-const TagContent = ({ row, onClose }: TagPopoverProps) => {
-  const { allTags, revalidateTags, revalidateTable } = useBaseTableContext();
+const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) => {
+  const { allTags, revalidateTags } = useBaseTableContext();
   const { workspace } = useWorkspace();
   const { showToast } = useToast();
 
   const initialSelectedTagIds = useMemo(() => {
-    return (row.tags || []).map((tag) => {
+    return (rowTags || []).map((tag) => {
       const foundTag = allTags.find((t) => t.name === tag.name);
       return foundTag?.id;
     }).filter((id): id is number => id !== undefined);
-  }, [row.tags, allTags]);
+  }, [rowTags, allTags]);
 
   const [selectedTagIds, setSelectedTagIds] = useState<number[]>(initialSelectedTagIds);
 
@@ -153,7 +166,6 @@ const TagContent = ({ row, onClose }: TagPopoverProps) => {
     }
     await addNewTag(workspace.id, { name });
     revalidateTags();
-    revalidateTable();
   };
 
   const updateTagHandler = async (tag: TagItem, newName: string) => {
@@ -162,7 +174,6 @@ const TagContent = ({ row, onClose }: TagPopoverProps) => {
     }
     await updateTag(workspace.id, { name: newName, id: tag.id });
     revalidateTags();
-    revalidateTable();
   };
 
   const deleteTagHandler = async (tag: TagItem) => {
@@ -171,7 +182,6 @@ const TagContent = ({ row, onClose }: TagPopoverProps) => {
     }
     await deleteTag(workspace.id, { id: tag.id });
     revalidateTags();
-    revalidateTable();
   };
 
   const handleTagToggle = (tag: TagItem) => {
@@ -198,26 +208,40 @@ const TagContent = ({ row, onClose }: TagPopoverProps) => {
     }
 
     try {
-      for (const tagId of tagsToRemove) {
-        await deleteTagFromCard(workspace.id, {
-          sid: row.sid as number,
-          nmId: row.nmId as number,
-          tagId,
-        });
+      let updatedSelectedTagIds = selectedTagIds;
+
+      if (tagsToRemove.length > 0) {
+        for (const tagId of tagsToRemove) {
+          await deleteTagFromCard(workspace.id, {
+            sid: row.sid as number,
+            nmId: row.nmId as number,
+            tagId,
+          });
+        }
+        updatedSelectedTagIds = selectedTagIds.filter((id) => !tagsToRemove.includes(id));
+        setSelectedTagIds(updatedSelectedTagIds);
       }
 
-      if (selectedTagIds.length > 0) {
+      const finalTagsToAdd = updatedSelectedTagIds.filter((id) => !initialSelectedTagIds.includes(id));
+
+      if (finalTagsToAdd.length > 0) {
         await addTagsToCart(workspace.id, {
           sid: row.sid as number,
           nmId: row.nmId as number,
-          tagIds: selectedTagIds,
+          tagIds: finalTagsToAdd,
         });
       }
 
+      const updatedTags =
+        updatedSelectedTagIds
+          .map((id) => allTags.find((t) => t.id === id))
+          .filter((t): t is WbTag => Boolean(t))
+          .map((t) => ({ id: String(t.id), name: t.name }));
+      onTagsUpdate(updatedTags);
       revalidateTags();
-      revalidateTable();
       onClose();
     } catch (error) {
+      revalidateTags();
       if (error instanceof Error) {
         showToast(error.message, ToastType.Error);
       }

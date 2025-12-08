@@ -22,6 +22,7 @@ const ColumnsSettingsContent = ({
 
   const filteredCols = useMemo(() => {
     return columns.filter((column: Column) => {
+      if (column.isDelim) return false;
       return (
         column.title?.toLowerCase().includes(searchCols.toLowerCase()) ||
         column.groupId?.toLowerCase() === searchCols.toLowerCase()
@@ -45,9 +46,13 @@ const ColumnsSettingsContent = ({
   };
 
   const resetHandler = () => {
-    const ids = columns.map((col) => col.id);
-    setSelectedColumns(ids);
-    setCurrentColumns(ids);
+    const allIds = columns.map((col) => col.id);
+    const nonDelimIds = allIds.filter((id, index) => {
+      const col = columns[index];
+      return col && !col.isDelim;
+    });
+    setSelectedColumns(nonDelimIds);
+    setCurrentColumns(allIds);
   };
 
   return (
@@ -59,7 +64,7 @@ const ColumnsSettingsContent = ({
         <Input
           height={32}
           withIcon={true}
-          placeholder='Поиск столбцов'
+          placeholder="Поиск столбцов"
           onChange={(e) => {
             setSearchCol(e.target.value);
           }}
@@ -69,7 +74,13 @@ const ColumnsSettingsContent = ({
       <div className={styles.columnsSettingsWp}>
         {filteredCols.map((column: Column, i) => {
           return (
-            <div className={styles.columnSetting} key={`${column.id}-${i}`}>
+            <div
+              className={styles.columnSetting}
+              key={`${column.id}-${i}`}
+              onClick={() => {
+                updateColumns(column.id);
+              }}
+            >
               <div className={styles.checkBox}>
                 <Checkbox
                   size="sm"
@@ -79,12 +90,15 @@ const ColumnsSettingsContent = ({
                   }}
                 />
               </div>
-              <div className={styles.title}>{column.title}{column.chapter ? (' ' + column.chapter) : ''}</div>
+              <div className={styles.title}>
+                {column.title}
+                {column.chapter ? ' ' + column.chapter : ''}
+              </div>
             </div>
           );
         })}
       </div>
-      <div className={styles.delim}/>
+      <div className={styles.delim} />
       <div className={styles.columnsSettingsButtons}>
         <Button size={'xxs'} onClick={applyHandler} variant={'primary'}>
           Применить

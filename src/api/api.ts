@@ -785,6 +785,34 @@ export async function patchUnitInput(payload: PatchUnitInputPayload): Promise<{ 
   return json;
 }
 
+export type PatchSearchPercentPayload = {
+  workspaceId: number;
+  sid: string;
+  date: string;
+  nmId: string | number;
+  searchPercent: number;
+};
+
+export async function patchSearchPercent(payload: PatchSearchPercentPayload): Promise<{ message: string }> {
+  const { workspaceId, sid, ...body } = payload;
+  const res = await fetch(`${API_URL}/wb-search-percents?workspaceId=${workspaceId}&sid=${sid}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    },
+    body: JSON.stringify(body),
+    next: {
+      tags: ['unit-table'],
+    },
+  });
+  const json = await res.json();
+  if (!res.ok) {
+    throw new Error(json.message || 'Ошибка обновления');
+  }
+  return json;
+}
+
 /**
  * Получает данные checklist с поддержкой пагинации
  * @param nmId - ID товара
@@ -1214,7 +1242,6 @@ export async function deleteSearchKey(workspaceId: number, value: SearchKeyType[
   });
 }
 
-// Тип для параметров запроса
 interface SearchKeysParams {
   workspaceId: number;
   sid: string;

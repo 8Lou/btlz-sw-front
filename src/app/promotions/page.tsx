@@ -69,7 +69,6 @@ export default function PromotionsPage() {
       setData(processedData);
       setOriginalData(processedData);
       if (processedData.length > 0) {
-        //TODO move to a separate config и чекнуть бэк
         const orderedColumns = [
           'id',
           'srid',

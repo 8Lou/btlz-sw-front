@@ -135,10 +135,6 @@ export function UseUnitTableData(
         subjectName: res.filters.find((filter) => filter?.type === 'category')!.values,
         tags: res.filters.find((filter) => filter?.type === 'tag')!.values,
         gluing: res.filters.find((filter) => filter?.type === 'splice')!.values,
-        // vendorCode: res.filters.vendorCode,
-        // brand: res.filters.brand,
-        // subjectName: res.filters.subjectName,
-        // tags: res.filters.tags,
       });
     };
     getFilters();
@@ -146,6 +142,7 @@ export function UseUnitTableData(
 
   return {
     unitData,
+    setUnitData,
     enrichPageData,
     isLoadingUnit,
     curIndex,

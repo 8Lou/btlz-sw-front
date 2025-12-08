@@ -6,7 +6,6 @@ function useClickOutside<T extends HTMLElement = HTMLElement>(
 ) {
   useEffect(() => {
     const listener = (event: MouseEvent | TouchEvent) => {
-      // Если клик внутри элемента — не вызываем обработчик
       if (!ref.current || ref.current.contains(event.target as Node)) {
         return;
       }

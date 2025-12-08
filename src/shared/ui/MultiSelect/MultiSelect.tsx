@@ -200,18 +200,20 @@ export function MultiSelect({
               <Checkbox
                 checked={selectedItems.length === 0}
                 className={multiSelectStyles.checkBox}
+                onChange={selectAll}
               />
               <div className={multiSelectStyles.optionText}>{placeholder}</div>
             </li>
             {options.map((id, index) => (
               <li 
                 key={`${id}-${index}`} 
-                className={!selectedItems.includes(id) ? multiSelectStyles.active : ''}
+                className={!selectedItems.includes(id) ? multiSelectStyles.active : multiSelectStyles.option}
                 onClick={() => handleSelect(id)}
               >
                 <Checkbox
                   checked={!selectedItems.includes(id)}
                   className={multiSelectStyles.checkBox}
+                  onChange={() => handleSelect(id)}
                 />
                 <div className={multiSelectStyles.optionText}>{renderOption(id)}</div>
               </li>

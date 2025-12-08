@@ -59,6 +59,9 @@ const InfoTooltip = ({ text, children, position = 'bottom', className = '' }: In
           style={{ top: `${tooltipPosition.top}px`, left: `${tooltipPosition.left}px` }}
         >
           {position === 'top' && <div className={styles.arrowTop}></div>}
+          {position === 'bottom' && <div className={styles.arrowBottom}></div>}
+          {position === 'left' && <div className={styles.arrowLeft}></div>}
+          {position === 'right' && <div className={styles.arrowRight}></div>}
           <div>{text}</div>
         </div>,
         document.body

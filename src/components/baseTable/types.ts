@@ -67,4 +67,5 @@ export interface BaseTableProps {
   pageSizeOptions?: number[];
   defaultPageSize?: number;
   totalData?: number;
+  onOptimisticUpdate?: (rowIndex: number, field: string, value: string | number) => void;
 }

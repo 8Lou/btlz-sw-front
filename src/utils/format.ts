@@ -87,6 +87,7 @@ export function formatCellValueForCopy(value: unknown): string {
   return String(value);
 }
 
+//TODO refactor, duplicate logic with formatNumber
 export function formatDecimalValueRender(value?: string | null | number, toFixed: number = 2) {
   if (!value && value !== 0 && value !== '') {
     return '0,00';

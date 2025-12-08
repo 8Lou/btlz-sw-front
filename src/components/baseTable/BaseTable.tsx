@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { BaseTableProps, Column } from '@/components/baseTable/types';
 import TableBody from '@/components/baseTable/components/TableBody';
 import TableSettings from '@/components/baseTable/components/TableSettings';
@@ -25,11 +25,8 @@ function BaseTable({
   isLoadingData,
   enrichPageData,
   totalData,
+  onOptimisticUpdate,
 }: BaseTableProps) {
-  const filteredColumns = useMemo(() => {
-    return columns.filter((column) => !column.isDelim);
-  }, [columns]);
-
   const tableWpRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
 
@@ -57,7 +54,7 @@ function BaseTable({
         </div>
       ) : null}
       <TableSettings
-        columns={filteredColumns}
+        columns={columns}
         currentColumns={currentColumns}
         setCurrentColumns={setCurrentColumns}
         curFilters={curFilters}
@@ -79,6 +76,7 @@ function BaseTable({
           curSort={curSort}
           curSortValue={curSortValue}
           enrichPageData={enrichPageData}
+          onOptimisticUpdate={onOptimisticUpdate}
         />
       </div>
     </div>

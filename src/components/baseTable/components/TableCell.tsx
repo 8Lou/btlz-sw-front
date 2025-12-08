@@ -5,7 +5,7 @@ import styles from './baseTable.styles.module.scss';
 import useClickOutside from '@/hooks/useClickOutside';
 import AcceptIcon from '../../../../public/images/icons/AcceptIcon';
 import CrossIcon from '../../../../public/images/icons/CrossIcon';
-import { patchUnitInput } from '@/api/api';
+import { patchUnitInput, patchSearchPercent } from '@/api/api';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
 import clsx from 'clsx';
@@ -20,18 +20,22 @@ type PropsTypes = {
   rowIndex: number;
   onSelectCell: (rowIndex: number, col: Column) => void;
   selectedCell: string;
+  onOptimisticUpdate?: (rowIndex: number, field: string, value: string | number) => void;
 };
 
-const nonEditableColls = ['item', 'tags'];
+const nonEditableColls = ['item', 'tags', 'clickToCart', 'cartToOrder', 'clickToOrder'];
 
-const TableCell = ({ col, row, revalidate, rowIndex, onSelectCell, selectedCell }: PropsTypes) => {
+const TableCell = ({ col, row, revalidate, rowIndex, onSelectCell, selectedCell, onOptimisticUpdate }: PropsTypes) => {
   const isNormalColumn = !col.isDelim;
   const [isEditing, setEditing] = React.useState(false);
-  const isEditable = !col.cellBg && !nonEditableColls.includes(col.id) && !col.customRender;
+  const customRenderResult = col.customRender ? col.customRender(row) : null;
+  const isCustomRenderString = col.customRender && typeof customRenderResult === 'string';
+  const isPercentageField = isCustomRenderString && (customRenderResult as string).includes('%');
+  const isEditable = !col.cellBg && !nonEditableColls.includes(col.id) && (!col.customRender || isCustomRenderString);
   const cellValue = col.customRenderValue
     ? col.customRenderValue(row)
-    : col.customRender && typeof col.customRender(row) === 'string'
-      ? (col.customRender(row) as string).replace('%', '').replace(' ₽', '')
+    : isCustomRenderString
+      ? (customRenderResult as string).replace('%', '').replace('₽', '')
       : (row[col.id] as string);
   const [inputValue, setInputValue] = React.useState(`${cellValue}`);
   const { showToast } = useToast();
@@ -47,19 +51,38 @@ const TableCell = ({ col, row, revalidate, rowIndex, onSelectCell, selectedCell 
   const textColor = col.textColor ? col.textColor(row) : null;
 
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const justOpenedRef = useRef(false);
 
   useClickOutside(wrapperRef, () => {
+    if (justOpenedRef.current) {
+      justOpenedRef.current = false;
+      return;
+    }
     setInputValue('');
     setEditing(false);
   });
 
   const cellClick = (e: React.SyntheticEvent) => {
+    
     if (!isEditable || isEditing) {
       return;
     }
+    
     e.stopPropagation();
-    setInputValue(cellValue as string);
-    setEditing(!isEditing);
+    let valueToEdit = cellValue as string;
+    if (isPercentageField) {
+      const rawValue = row[col.id];
+      const numValue = typeof rawValue === 'number' ? rawValue : Number(rawValue);
+      if (!isNaN(numValue)) {
+        valueToEdit = (numValue * 100).toString();
+      }
+    }
+    setInputValue(valueToEdit);
+    setEditing(true);
+    justOpenedRef.current = true;
+    setTimeout(() => {
+      justOpenedRef.current = false;
+    }, 100);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -92,30 +115,69 @@ const TableCell = ({ col, row, revalidate, rowIndex, onSelectCell, selectedCell 
     }
   }, [showCopyMessage]);
 
+
   const onSave = async (e: React.SyntheticEvent) => {
     e.stopPropagation();
     if (row.workspaceId || workspace?.id) {
       try {
-        const res = await patchUnitInput({
-          sid: String(row.sid),
-          workspaceId: Number(row.workspaceId || workspace?.id),
-          date: String(row.date),
-          nmId: String(row.nmId),
-          field: col.id,
-          value: inputValue || '',
-        });
-        if ((res as unknown as { success: boolean }).success) {
-          showToast(`Поле "${col.title} успешно обновлено"`, ToastType.Access);
-          setEditing(false);
+        const workspaceId = Number(row.workspaceId || workspace?.id);
+        let valueToUpdate: string | number = inputValue || '';
+        let valueToSend: string | number = inputValue || '';
+        
+        if (col.id === 'searchPercent') {
+          const searchPercentValue = Number(inputValue);
+          if (!isNaN(searchPercentValue)) {
+            valueToSend = searchPercentValue / 100;
+            valueToUpdate = valueToSend;
+          }
+        } else if (isPercentageField) {
+          const numValue = Number(inputValue);
+          if (!isNaN(numValue)) {
+            valueToSend = numValue / 100;
+            valueToUpdate = valueToSend;
+          }
+        }
+        
+        if (onOptimisticUpdate) {
+          onOptimisticUpdate(rowIndex, col.id, valueToUpdate);
+        }
+        
+        setEditing(false);
+        showToast(`Поле "${col.title} успешно обновлено"`, ToastType.Access);
+        
+        try {
+          if (col.id === 'searchPercent') {
+            await patchSearchPercent({
+              workspaceId,
+              sid: String(row.sid),
+              date: String(row.date),
+              nmId: String(row.nmId),
+              searchPercent: valueToSend as number,
+            });
+          } else {
+            await patchUnitInput({
+              sid: String(row.sid),
+              workspaceId,
+              date: String(row.date),
+              nmId: String(row.nmId),
+              field: col.id,
+              value: valueToSend,
+            });
+          }
+        } catch (apiError) {
           if (revalidate) {
             revalidate();
           }
+          throw apiError;
         }
       } catch (e) {
         if (e instanceof Error) {
           showToast(`Error: ${e.message}`, ToastType.Error);
         } else {
           showToast('An unexpected error occurred', ToastType.Error);
+        }
+        if (revalidate) {
+          revalidate();
         }
       }
     }

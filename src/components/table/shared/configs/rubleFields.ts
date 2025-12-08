@@ -1,5 +1,5 @@
 export const RUBLE_FIELDS = [
-  // Unit поля
+  // Unit
   'sebesRub',
   'markirovkaRub',
   'taxTotalRub',
@@ -39,7 +39,7 @@ export const RUBLE_FIELDS = [
   'promoTotalCost',
   // ExternalCosts
   'costs',
-  // Check list поля
+  // Check list
   'cpmAuto',
   'cpcAuto',
   'cpmRsCat',

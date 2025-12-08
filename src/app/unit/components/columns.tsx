@@ -77,7 +77,7 @@ const finances_rk_group_name = 'Расчет итоговых финансов c
 const finances_rk = [
   {
     title: 'Расходы',
-    chapter: '(Итоговые финансы с ДРР)',
+    chapter: '(Расчет итоговых финансов c ДРР)',
     id: 'expensesWithAdv',
     width: 150,
 
@@ -90,8 +90,8 @@ const finances_rk = [
   },
   {
     title: 'Прибыль',
-    chapter: '(Итоговые финансы с ДРР)',
-    id: 'margWithoutDrrProfit',
+    chapter: '(Расчет итоговых финансов c ДРР)',
+    id: 'profitWithAdv',
     width: 150,
 
     tooltipText: 'Расчетная прибыль на 1 ед. товара',
@@ -99,12 +99,12 @@ const finances_rk = [
     groupColor: '',
     headCellBg: rk_head,
     cellBg: cellsBgs[1],
-    customRender: (row: Row) => formatCurrencyRub(row.margWithoutDrrProfit),
+    customRender: (row: Row) => formatCurrencyRub(row.profitWithAdv),
   },
   {
     title: 'Маржа',
-    chapter: '(Итоговые финансы с ДРР)',
-    id: 'drrMarg',
+    chapter: '(Расчет итоговых финансов c ДРР)',
+    id: 'margWithAdv',
     width: 100,
 
     tooltipText:
@@ -112,13 +112,13 @@ const finances_rk = [
     groupId: finances_rk_group_name,
     groupColor: '',
     headCellBg: rk_head,
-    customRender: (row: Row) => formatPercent(row.drrMarg),
+    customRender: (row: Row) => formatPercent(row.margWithAdv),
     isCalcColor: (row: Row) => {
-      const value = Number(row.drrMarg);
-      if (value < 0.10) {
+      const value = Number(row.margWithAdv);
+      if (value < 0.1) {
         return calcColors_3.bad;
       }
-      if (value >= 0.10 && value < 0.15) {
+      if (value >= 0.1 && value < 0.15) {
         return calcColors_3.warning;
       }
       if (value >= 0.15 && value < 0.25) {
@@ -128,7 +128,7 @@ const finances_rk = [
   },
   {
     title: 'ROI',
-    chapter: '(Итоговые финансы с ДРР)',
+    chapter: '(Расчет итоговых финансов c ДРР)',
     id: 'roiWithAdv',
     width: 100,
     tooltipText:
@@ -142,10 +142,10 @@ const finances_rk = [
       if (value < 0.36) {
         return calcColors_3.bad;
       }
-      if (value >= 0.35 && value < 0.70) {
+      if (value >= 0.35 && value < 0.7) {
         return calcColors_3.warning;
       }
-      if (value >= 0.70 && value < 0.120) {
+      if (value >= 0.7 && value < 0.12) {
         return calcColors_3.good;
       }
     },
@@ -284,6 +284,7 @@ export const columns = [
     groupId: '',
     groupColor: '',
     headCellBg: headerCellsBgs[1],
+    customRender: (row: Row) => formatPercent(row.addPercMp),
   },
   {
     title: 'Итог. % МП',
@@ -330,7 +331,7 @@ export const columns = [
     groupColor: '',
     headCellBg: headerCellsBgs[1],
     cellBg: cellsBgs[0],
-    customRender: (row: Row) => formatCurrencyRub(row.deliveryMpWithBuyoutRub),
+    customRender: (row: Row) => formatCurrencyRub(row.logisticPlanWithBuyoutPerc),
   },
   {
     title: 'Логистика МП с % выкупа (финотчет)',
@@ -438,9 +439,9 @@ export const columns = [
   },
   {
     title: 'Приёмка, средний коэфф. 90Д',
-    id: 'priemkaRub',
+    id: 'priemkaCoefficient',
     width: 150,
-    customRender: (row: Row) => formatDecimalValueRender(row.priemkaRub, 1),
+    customRender: (row: Row) => formatDecimalValueRender(row.priemkaCoefficient, 1),
     tooltipText:
       'Фактическая стоимость приемки 1 ед. товара за крайние 90Д.\nРассчитывается как средневзвешенное значение стоимости приемки одного товара на основе данных API WB о платной приемке.',
     groupId: '',
@@ -519,7 +520,7 @@ export const columns = [
     groupId: '',
     groupColor: '',
     headCellBg: headerCellsBgs[0],
-    customRender: (row: Row) => formatDecimalValueRender(((row?.tax || 0) as number) * 100, 0),
+    customRender: (row: Row) => formatPercent(row?.tax),
   },
 
   {
@@ -628,14 +629,14 @@ export const columns = [
   {
     title: 'Прибыль',
     chapter: '(Итоговые финансы до ДРР)',
-    id: 'profitWithAdv',
+    id: 'profitWithoutAdv',
     width: 150,
 
     tooltipText: 'Расчетная прибыль с учётом расходов на рекламу за день',
     groupId: 'Итоговые финансы до ДРР',
     headCellBg: headerCellsBgs[1],
     cellBg: cellsBgs[2],
-    customRender: (row: Row) => formatCurrencyRub(row.profitWithAdv),
+    customRender: (row: Row) => formatCurrencyRub(row.profitWithoutAdv),
   },
   {
     title: 'Маржа',
@@ -665,7 +666,7 @@ export const columns = [
   {
     title: 'ROI',
     chapter: '(Итоговые финансы до ДРР)',
-    id: 'margWithoutDrrRoi',
+    id: 'roiWithoutAdv',
     width: 100,
 
     tooltipText:
@@ -674,9 +675,9 @@ export const columns = [
     groupId: 'Итоговые финансы до ДРР',
     headCellBg: headerCellsBgs[1],
     cellBg: cellsBgs[2],
-    customRender: (row: Row) => formatPercent(row.margWithoutDrrRoi),
+    customRender: (row: Row) => formatPercent(row.roiWithoutAdv),
     isCalcColor: (row: Row) => {
-      const value = Number(row.margWithoutDrrRoi);
+      const value = Number(row.roiWithoutAdv);
       if (value < 0.36) {
         return calcColors_3.bad;
       }
@@ -697,7 +698,7 @@ export const columns = [
     groupId: 'Итоговые финансы до ДРР',
     headCellBg: headerCellsBgs[1],
     cellBg: cellsBgs[2],
-    customRender: (row: Row) => formatCurrencyRub(row.naRsDoDrr),
+    customRender: (row: Row) => formatCurrencyRub(row.forPayWithoutAdv),
   },
   {
     title: '',
@@ -828,7 +829,7 @@ export const columns = [
   },
   {
     title: 'Макс CPM',
-    id: 'margWithDrrMaxCpm',
+    id: 'maxCpm',
     width: 120,
 
     tooltipText:
@@ -837,7 +838,7 @@ export const columns = [
     groupColor: '',
     headCellBg: headerCellsBgs[4],
     cellBg: cellsBgs[1],
-    customRender: (row: Row) => formatCurrencyRub(row.margWithDrrMaxCpm),
+    customRender: (row: Row) => formatCurrencyRub(row.maxCpm),
   },
   {
     title: 'Макс цена клика',
@@ -896,13 +897,13 @@ export const columns = [
   },
   {
     title: 'Желаемая маржа до ДРР',
-    id: 'targetMarg',
+    id: 'margWithoutDrrTargetMarg',
     width: 150,
 
     tooltipText: 'Расчёт по Марже',
     groupId: 'Расчёт по Марже до ДРР',
     headCellBg: headerCellsBgs[3],
-    customRender: (row: Row) => formatPercent(row.targetMarg),
+    customRender: (row: Row) => formatPercent(row.margWithoutDrrTargetMarg),
   },
   {
     title: 'Цена до СПП',
@@ -915,12 +916,12 @@ export const columns = [
     groupId: 'Расчёт по Марже до ДРР',
     headCellBg: headerCellsBgs[3],
     cellBg: cellsBgs[1],
-    customRender: (row: Row) => formatCurrencyRub(row.priceBeforeSpp),
+    customRender: (row: Row) => formatCurrencyRub(row.margWithoutDrrPriceWithoutSpp),
   },
   {
     title: 'Цена с СПП',
     chapter: '(Расчёт по марже до ДРР)',
-    id: 'priceWithSpp',
+    id: 'margWithoutDrrPriceWithSpp',
     width: 120,
 
     tooltipText:
@@ -928,18 +929,18 @@ export const columns = [
     groupId: 'Расчёт по Марже до ДРР',
     headCellBg: headerCellsBgs[3],
     cellBg: cellsBgs[1],
-    customRender: (row: Row) => formatCurrencyRub(row.priceWithSpp),
+    customRender: (row: Row) => formatCurrencyRub(row.margWithoutDrrPriceWithSpp),
   },
   {
     title: 'Прибыль',
-    id: 'profit',
+    id: 'margWithoutDrrProfit',
     width: 120,
 
     tooltipText: 'Расчетная прибыль на 1 ед. товара на основе желаемой маржи.',
     groupId: 'Расчёт по Марже до ДРР',
     headCellBg: headerCellsBgs[3],
     cellBg: cellsBgs[1],
-    customRender: (row: Row) => formatCurrencyRub(row.profit),
+    customRender: (row: Row) => formatCurrencyRub(row.margWithoutDrrProfit),
   },
   {
     title: 'ROI',
@@ -968,7 +969,7 @@ export const columns = [
     tooltipText: 'Укажите желаемую маржинальность для расчета (заполняется вручную)',
     groupId: 'Расчет по Марже с ДРР',
     headCellBg: headerCellsBgs[5],
-    customRender: (row: Row) => formatPercent(row.targetMargWithDrr),
+    customRender: (row: Row) => formatPercent(row.margWithDrrTargetMarg),
   },
   {
     title: 'Нужный ДРР',
@@ -979,19 +980,19 @@ export const columns = [
     groupId: 'Расчет по Марже с ДРР',
     headCellBg: headerCellsBgs[5],
     cellBg: cellsBgs[1],
-    customRender: (row: Row) => formatPercent(row.currentDrr),
+    customRender: (row: Row) => formatPercent(row.margWithDrrCurrentDrr),
   },
   {
     title: 'Макс CPM',
     chapter: '(Расчёт по марже с ДРР)',
-    id: 'maxCpm',
+    id: 'margWithDrrMaxCpm',
     width: 125,
 
     tooltipText: 'Расчетный максимальный CPM для рекламы. Старайтесь ориентироваться больше на ДРР',
     groupId: 'Расчет по Марже с ДРР',
     headCellBg: headerCellsBgs[5],
     cellBg: cellsBgs[1],
-    customRender: (row: Row) => formatCurrencyRub(row.maxCpm),
+    customRender: (row: Row) => formatCurrencyRub(row.margWithDrrMaxCpm),
   },
   {
     title: 'Макс цена клика',
@@ -1002,7 +1003,7 @@ export const columns = [
     groupId: 'Расчет по Марже с ДРР',
     headCellBg: headerCellsBgs[5],
     cellBg: cellsBgs[1],
-    customRender: (row: Row) => formatCurrencyRub(row.maxClickPrice),
+    customRender: (row: Row) => formatCurrencyRub(row.margWithDrrMaxCpc),
   },
   {
     title: '',
@@ -1018,7 +1019,7 @@ export const columns = [
     tooltipText: 'Расчёт по ДРР',
     groupId: 'Расчёт по ДРР',
     headCellBg: headerCellsBgs[4],
-    customRender: (row: Row) => formatPercent(row.targetDrr),
+    customRender: (row: Row) => formatPercent(row.drrTarget),
   },
   {
     title: 'Маржа',
@@ -1030,7 +1031,7 @@ export const columns = [
     groupId: 'Расчёт по ДРР',
     headCellBg: headerCellsBgs[4],
     cellBg: cellsBgs[1],
-    customRender: (row: Row) => formatPercent(row.calcDrrMarg),
+    customRender: (row: Row) => formatPercent(row.drrMarg),
   },
   {
     title: 'Макс CPM',

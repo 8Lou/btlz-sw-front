@@ -16,12 +16,13 @@ import { useBaseTableContext } from '@/components/baseTable/BaseTableContext';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
 import SelectableItemsModal, { SelectableItem } from '@/components/baseTable/components/SelectableItemsModal';
+import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 
 type SelectableSearchKey = SearchKeyType & SelectableItem;
 
 const SearchCell = ({ row }: { row: Row }) => {
   const { workspace } = useWorkspace();
-  const { revalidateTags, revalidateTable } = useBaseTableContext();
+  const { revalidateTags } = useBaseTableContext();
   const { showToast } = useToast();
   const allSearchKeyValues = row.searchKeys as unknown as SearchKeyDto[];
   const popoverRef = useRef<PopoverRef>(null);
@@ -83,18 +84,18 @@ const SearchCell = ({ row }: { row: Row }) => {
     if (!workspace) {
       return;
     }
-    const originalValue = allSearchKeyValues.find(
-      (val) => val.searchKey === item.id
-    ) as SearchKeyDto;
-    if (originalValue) {
-      await deleteSearchKey(
-        workspace.id,
-        [{ searchKey: originalValue.searchKey, nmId: row.nmId as number }],
-        row.sid as string,
-      );
-      revalidateTags();
-      revalidateTable();
+    const originalValue = allSearchKeyValues.find((val) => val.searchKey === item.id) as SearchKeyDto;
+    if (!originalValue) {
+      return;
     }
+    await deleteSearchKey(
+      workspace.id,
+      [{ searchKey: originalValue.searchKey, nmId: row.nmId as number }],
+      row.sid as string,
+    );
+    setLocalSearchKeys((prev) => prev.filter((val) => val.searchKey !== originalValue.searchKey));
+    setSelectedItemIds((prev) => prev.filter((id) => id !== item.id));
+    revalidateTags();
   };
 
   const addItemToCart = async (items: SearchKeyType[], isActive: boolean) => {
@@ -106,7 +107,6 @@ const SearchCell = ({ row }: { row: Row }) => {
     } else {
       await enableSearchKey({ workspaceId: workspace.id, sid: row.sid as string }, items);
     }
-    revalidateTable();
   };
 
   const handleItemToggle = (item: SelectableSearchKey) => {
@@ -137,24 +137,29 @@ const SearchCell = ({ row }: { row: Row }) => {
       for (const itemId of itemsToDisable) {
         const item = items.find((i) => i.id === itemId);
         if (item) {
-          await addItemToCart(
-            [{ searchKey: item.searchKey, nmId: row.nmId }] as SearchKeyType[],
-            true,
-          );
+          await addItemToCart([{ searchKey: item.searchKey, nmId: row.nmId }] as SearchKeyType[], true);
         }
       }
 
       for (const itemId of itemsToEnable) {
         const item = items.find((i) => i.id === itemId);
         if (item) {
-          await addItemToCart(
-            [{ searchKey: item.searchKey, nmId: row.nmId }] as SearchKeyType[],
-            false,
-          );
+          await addItemToCart([{ searchKey: item.searchKey, nmId: row.nmId }] as SearchKeyType[], false);
         }
       }
 
-      revalidateTable();
+      setLocalSearchKeys((prev) =>
+        prev.map((sk) => {
+          if (itemsToEnable.includes(sk.searchKey)) {
+            return { ...sk, isActive: true };
+          }
+          if (itemsToDisable.includes(sk.searchKey)) {
+            return { ...sk, isActive: false };
+          }
+          return sk;
+        }),
+      );
+
       revalidateTags();
       popoverRef.current?.hide();
     } catch (error) {
@@ -173,7 +178,7 @@ const SearchCell = ({ row }: { row: Row }) => {
     return selectedItemIds.includes(item.id);
   };
 
-  const currentSearchKeys = allSearchKeyValues.filter((el) => el.isActive);
+  const currentSearchKeys = localSearchKeys.filter((el) => el.isActive);
 
   return (
     <Popover
@@ -201,11 +206,16 @@ const SearchCell = ({ row }: { row: Row }) => {
         />
       }
     >
-      <div className={tagsStyles.tagsCell}>
-        {currentSearchKeys.map((el) => el.searchKey).join(', ')}
-      </div>
+      <InfoTooltip text={currentSearchKeys.map((el) => el.searchKey).join(', ')} position="right">
+        <div className={tagsStyles.tagsCell}>
+          <div className={tagsStyles.searchText}>
+            {currentSearchKeys.map((el) => el.searchKey).join(', ')}
+          </div>
+        </div>
+      </InfoTooltip>
     </Popover>
   );
 };
 
 export default SearchCell;
+

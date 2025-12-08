@@ -20,6 +20,7 @@ type PropsType = {
   curSortValue: string;
   curSort: boolean;
   enrichPageData: (value: number) => void;
+  onOptimisticUpdate?: (rowIndex: number, field: string, value: string | number) => void;
 };
 
 const ROW_HEIGHT = 60;
@@ -32,6 +33,7 @@ const VirtualRows = React.memo(function VirtualRows({
   width,
   onSelectCell,
   selectedCell,
+  onOptimisticUpdate,
 }: {
   virtualItems: VirtualItem[];
   data: Row[];
@@ -40,6 +42,7 @@ const VirtualRows = React.memo(function VirtualRows({
   selectedCell: string;
   revalidate?: () => void;
   width?: number;
+  onOptimisticUpdate?: (rowIndex: number, field: string, value: string | number) => void;
 }) {
   return (
     <>
@@ -65,6 +68,7 @@ const VirtualRows = React.memo(function VirtualRows({
                 rowIndex={virtualRow.index}
                 onSelectCell={onSelectCell}
                 selectedCell={selectedCell}
+                onOptimisticUpdate={onOptimisticUpdate}
               />
             ))}
           </div>
@@ -86,6 +90,7 @@ const TableBody = ({
   curSort,
   sortFn,
   enrichPageData,
+  onOptimisticUpdate,
 }: PropsType) => {
   const fixedGap = useMemo(
     () => (fixedColumns[0]?.width || 0) + (fixedColumns[1]?.width || 0),
@@ -228,6 +233,7 @@ const TableBody = ({
             revalidate={revalidate}
             onSelectCell={onSelectCell}
             selectedCell={selectedCell}
+            onOptimisticUpdate={onOptimisticUpdate}
           />
         </div>
       </div>
@@ -257,6 +263,7 @@ const TableBody = ({
             width={tableWidth + 23}
             onSelectCell={onSelectCell}
             selectedCell={selectedCell}
+            onOptimisticUpdate={onOptimisticUpdate}
           />
         </div>
       </div>

@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Group } from '@/components/baseTable/components/groups';
 
 export function useTable(columns: Column[]) {
-  const [curSort, setCurSort] = useState<boolean>(true);
+  const [curSort, setCurSort] = useState<boolean>(false);
   const [curSortValue, setCurSortValue] = useState<string>('nmId');
   const [currentColumns, setCurrentColumns] = useState(columns.map((el) => el.id));
   const [curFilters, setCurFilters] = useState({
@@ -27,7 +27,9 @@ export function useTable(columns: Column[]) {
     [curSort, curSortValue],
   );
 
-  const activeColumns = columns.filter((c) => currentColumns.includes(c.id));
+  const activeColumns = useMemo(() => {
+    return columns.filter((c) => currentColumns.includes(c.id));
+  }, [columns, currentColumns]);
 
   const fixedColumns = [
     activeColumns.find((el) => el.id === 'item'),
@@ -36,18 +38,15 @@ export function useTable(columns: Column[]) {
   const scrollableColumns = activeColumns.filter((el) => el.id !== 'item' && el.id !== 'nmId');
 
   const allWidth = useMemo(() => {
-    return columns.reduce((acc, col) => acc + col.width, 0);
-  }, [columns]);
+    return activeColumns.reduce((acc, col) => acc + col.width, 0);
+  }, [activeColumns]);
 
-  // Группировка колонок по groupId или title
   const groups = useMemo(() => {
     const arr: Group[] = [];
-    // Проходим по колонкам, группируем по groupId или title
     let currentGroup: Group | null = null;
     activeColumns.forEach((col) => {
       const groupKey = col.groupId;
 
-      // Если у колонки есть группа (groupId или title)
       if (groupKey) {
         if (!currentGroup || currentGroup.title !== groupKey) {
           currentGroup = { title: groupKey, columns: [col], groupColor: col.groupColor };
@@ -56,7 +55,6 @@ export function useTable(columns: Column[]) {
           currentGroup.columns.push(col);
         }
       } else {
-        // Если группа отсутствует - создаем отдельную группу на одну колонку
         arr.push({ title: null, columns: [col] });
         currentGroup = null;
       }

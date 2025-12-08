@@ -12,7 +12,7 @@
 
 .tagsCell {
   display: flex;
-  word-break: keep-all;
+  word-break: break-word;
   flex-wrap: wrap;
   max-width: 240px;
   overflow: hidden;
@@ -24,11 +24,19 @@
     display: block;
   }
   > *:not(.tagItem) {
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    overflow: hidden;
     display: block;
     max-width: 100%;
+  }
+
+  .searchText {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: normal;
+    word-break: break-word;
+    line-height: 120%;
   }
 
   .tagItem {

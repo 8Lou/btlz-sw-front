@@ -66,12 +66,10 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
         }
       };
 
-      // Небольшая задержка для надежности
       setTimeout(updatePosition, 50);
     }
   }, [loginWpEl, fixedPosition]);
 
-  // Дополнительное обновление позиции при изменении loginWpEl
   useEffect(() => {
     if (loginWpEl && fixedPosition) {
       const updatePosition = () => {
@@ -89,7 +87,6 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [loginWpEl]);
 
-  // Сбрасываем позицию при смене маршрута
   useEffect(() => {
     setFixedPosition(null);
   }, [pathname]);

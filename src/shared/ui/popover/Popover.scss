@@ -60,7 +60,6 @@
     line-height: 1.4;
   }
 
-  // Позиционирование стрелки
   &.popover-top {
     .popover-arrow {
       bottom: -6px;
@@ -182,7 +181,6 @@
   }
 }
 
-// Анимация
 @keyframes popover-fade-in {
   from {
     opacity: 0;
@@ -194,7 +192,6 @@
   }
 }
 
-// Темная тема
 .popover-content.dark {
   background: $popover-dark-bg;
   border-color: $border-color-dark;

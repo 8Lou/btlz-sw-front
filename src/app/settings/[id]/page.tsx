@@ -156,7 +156,7 @@ export default function SettingsPage() {
                 disabled={isSaving}
                 onClick={() => {
                   setIsSaving(true);
-                  setTimeout(() => setIsSaving(false), 2000); // пример
+                  setTimeout(() => setIsSaving(false), 2000);
                 }}
               >
                 {isSaving ? <Spinner/> : 'Сохранить'}

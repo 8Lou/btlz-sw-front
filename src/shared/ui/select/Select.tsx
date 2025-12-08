@@ -150,7 +150,7 @@ export function Select({
         width: `${position.width}px`,
         zIndex: 9999,
       }}
-      onClick={(e) => e.stopPropagation()} // важно: клик внутри не должен закрывать
+      onClick={(e) => e.stopPropagation()}
     >
       {isLoading ? (
         <div className={`${styles.emptyState} ${getOptionSizeClass()}`}>Загрузка...</div>

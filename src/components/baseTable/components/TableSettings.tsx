@@ -9,12 +9,12 @@ import Popover from '@/shared/ui/popover/PopoverWithTrigger';
 import FiltersPopover from '@/components/baseTable/components/FiltersPopover';
 import ColumnsSettingsContent from '@/components/baseTable/components/ColumnsSettingsContent';
 import PlusIcon from '../../../../public/images/icons/PlusIcon';
-import FilterIcon from '../../../../public/images/icons/FilterIcon';
 import ImportFIleModal from '@/components/baseTable/components/ImportFIleModal';
 import { Select } from '@/shared/ui/select/Select';
 import { useBaseTableContext } from '@/components/baseTable/BaseTableContext';
 import Button from '@/shared/ui/button/Button';
 import { filterFields, frontFilters } from '@/app/unit/types';
+import SecondFilterIcon from '@/public/images/icons/SecondFilterIcon';
 
 export type TableSettingsPropTypes = {
   columns: Column[];
@@ -94,7 +94,6 @@ const TableSettings = ({
   return (
     <div className={styles.tableSettings}>
       <div className={styles.left}>
-        <div>
           <Select
             size="sm"
             width={250}
@@ -109,7 +108,34 @@ const TableSettings = ({
             }}
             placeholder="Выберите кабинет"
           />
-        </div>
+          <Popover
+            trigger='click'
+            placement='bottom'
+            visible={filterVisible}
+            clickOutSideClb={() => setFilterVisible(false)}
+            content={
+              <FiltersPopover
+                curFilters={curFilters}
+                updateFilter={updateFilter}
+                resetFilters={resetFilters}
+                filterFields={filterFields}
+                allDataLength={allDataLength}
+                curDataLength={curDataLength}
+              />
+            }
+          >
+            <Button
+              onClick={() => setFilterVisible(true)}
+              className={`${styles.filterButton} ${filterVisible ? styles.isActive : ''}`}
+              size='xxs'
+              variant='outline'
+            >
+              <div className={styles.buttonMargin}>
+                <SecondFilterIcon />
+              </div>
+              Фильтр
+            </Button>
+          </Popover>
       </div>
       <div className={styles.right}>
         <Popover
@@ -132,34 +158,6 @@ const TableSettings = ({
             variant='outline'
           >
             <GearSixIcon width={14} height={16} />
-          </Button>
-        </Popover>
-        <Popover
-          trigger='click'
-          placement='bottom'
-          visible={filterVisible}
-          clickOutSideClb={() => setFilterVisible(false)}
-          content={
-            <FiltersPopover
-              curFilters={curFilters}
-              updateFilter={updateFilter}
-              resetFilters={resetFilters}
-              filterFields={filterFields}
-              allDataLength={allDataLength}
-              curDataLength={curDataLength}
-            />
-          }
-        >
-          <Button
-            onClick={() => setFilterVisible(true)}
-            className={`${styles.filterButton} ${filterVisible ? styles.isActive : ''}`}
-            size='xxs'
-            variant='outline'
-          >
-            <div className={styles.buttonMargin}>
-              <FilterIcon width={14} height={16} />
-            </div>
-            Фильтр
           </Button>
         </Popover>
         <Button

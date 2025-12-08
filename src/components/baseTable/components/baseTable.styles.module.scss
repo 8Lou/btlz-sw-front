@@ -103,7 +103,7 @@
     -1px 0 0 0 #C4CADA,
     0 1px 0 0 #C4CADA,
     0 -1px 0 0 #C4CADA;
-  padding: 8px;
+  padding: 0 8px;
   box-sizing: border-box;
   font-size: 14px;
   align-items: center;
@@ -172,6 +172,7 @@
       outline: none;
       -webkit-appearance: none;
       appearance: none;
+      color: #000000;
       
       &:focus {
         outline: none;
@@ -276,6 +277,11 @@
     }
   }
 
+  .left {
+    display: flex;
+    gap: 10px
+  }
+
   .buttonMargin {
     margin-right: 4px;
   }
@@ -301,19 +307,21 @@
   }
 
   .columnsSettingsWp {
-    padding: 11px 10px;
-    height: 290px;
+    padding: 8px 0;
+    height: 320px;
     overflow-y: auto;
 
     .columnSetting {
+      cursor: pointer;
+      height: 40px;
       display: flex;
-      margin-bottom: 24px;
+      align-items: center;
 
       &:last-child {
         margin-bottom: 10px;
       }
       .checkBox {
-        margin-right: 10px;
+        margin: 0 10px;
       }
     }
   }
@@ -485,7 +493,7 @@
 .search {
   position: relative;
   height: 32px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   border-radius: 6px;
   border: 1px solid #F9F9F9;
 
