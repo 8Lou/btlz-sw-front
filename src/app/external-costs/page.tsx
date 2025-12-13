@@ -183,7 +183,7 @@ export default function ExternalCostsPage() {
     const date = new Date().toISOString().slice(0, 10);
     setIsImporting(true);
     try {
-      const response = await importExternalCostsData(id, selectedCabinetSid, date, headers, rows);
+      const response = await importExternalCostsData<{ message: string }>(id, selectedCabinetSid, date, headers, rows);
       showToast(response.message, ToastType.Access);
       setIsImportModalOpen(false);
       await fetchTableDataRef.current?.();

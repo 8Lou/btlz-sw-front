@@ -191,7 +191,7 @@ export default function UnitMain() {
     setIsImporting(true);
     try {
       const normalizedRows = normalizeRows(rows);
-      const response = await apiImportUnitData(
+      const response = await apiImportUnitData<{ message: string }>(
         id,
         selectedCabinetSid,
         date,
