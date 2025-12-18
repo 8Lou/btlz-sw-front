@@ -17,7 +17,6 @@
   overflow-x: auto;
   width: 100%;
   max-width: fit-content;
-  margin: 0 auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
   overscroll-behavior-x: none;
@@ -70,22 +69,14 @@
 }
 
 .headerTitle {
+  width: 100%;
+  text-align: center;
   padding: 11px 16px;
 }
 
 .headerSettings {
   display: flex;
   align-items: center;
-}
-
-.settingVisibles {
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #762ADA;
-  font-size: 12px;
-  margin-right: 8px;
 }
 
 .planDayHeader {

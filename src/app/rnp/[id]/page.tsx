@@ -49,8 +49,6 @@ export default function RnpPage() {
   const params = useParams();
   const [warningsOpenState, setWarningsOpenState] = useState<Record<string, boolean>>({});
   const [checkboxStates, setCheckboxStates] = useState<CheckboxStates>({
-    considerBuyoutPercent: true,
-    showByDays: false,
     showActualDataCharts: false,
   });
   const [filters, setFilters] = useState<Filter[]>([]);
@@ -201,7 +199,6 @@ export default function RnpPage() {
                   const idx = prevCount + i;
                   const metrics = buildProductData(
                     productsData[idx],
-                    checkboxStates.considerBuyoutPercent,
                   );
                   next.set(idx, metrics);
                 }
@@ -254,40 +251,10 @@ export default function RnpPage() {
   }, [params?.id, currentFiltersData, currentLimit, runWithScrollAnchor]);
 
   const handleCheckboxChange = (key: keyof typeof checkboxStates) => (checked: boolean) => {
-    const currentScrollPosition = scrollRefs.current[0]?.scrollLeft || 0;
-
     setCheckboxStates((prev) => ({
       ...prev,
       [key]: checked,
     }));
-
-    if (key === 'showByDays' && checked && datesDataRef.current) {
-      setTimeout(() => {
-        datesDataRef.current?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-          inline: 'nearest',
-        });
-
-        setTimeout(() => {
-          const firstScrollableElement = scrollRefs.current[0];
-          if (firstScrollableElement && scrollbarRef.current) {
-            const max = firstScrollableElement.scrollWidth - firstScrollableElement.clientWidth;
-            if (max > 0) {
-              const columnWidth = 150;
-              const newScrollPosition = Math.min(currentScrollPosition + columnWidth, max);
-
-              firstScrollableElement.scrollTo({
-                left: newScrollPosition,
-                behavior: 'smooth',
-              });
-
-              scrollbarRef.current.updatePosition(newScrollPosition, max);
-            }
-          }
-        }, 400);
-      }, 100);
-    }
   };
 
   const syncScroll = useCallback(
@@ -353,23 +320,6 @@ export default function RnpPage() {
     };
   }, []);
 
-  useEffect(() => {
-    const updateScrollbarForDaysToggle = () => {
-      const firstScrollableElement = scrollRefs.current[0];
-      if (firstScrollableElement && scrollbarRef.current) {
-        const max = firstScrollableElement.scrollWidth - firstScrollableElement.clientWidth;
-        if (max > 0) {
-          const currentPosition = firstScrollableElement.scrollLeft || 0;
-          scrollbarRef.current.updatePosition(currentPosition, max);
-        }
-      }
-    };
-
-    const timeoutId = setTimeout(updateScrollbarForDaysToggle, 50);
-
-    return () => clearTimeout(timeoutId);
-  }, [checkboxStates.showByDays]);
-
   const [computedMetrics, setComputedMetrics] = useState<
     Map<number, ReturnType<typeof buildProductData>>
   >(new Map());
@@ -418,7 +368,7 @@ export default function RnpPage() {
           if (productApiData && !newMap.has(index)) {
             newMap.set(
               index,
-              buildProductData(productApiData, checkboxStates.considerBuyoutPercent),
+              buildProductData(productApiData),
             );
           }
         });
@@ -441,7 +391,7 @@ export default function RnpPage() {
     };
 
     computeChunk();
-  }, [products, productsApiData, checkboxStates.considerBuyoutPercent]);
+  }, [products, productsApiData]);
 
   const productsWithMetrics = useMemo(() => {
     return products
@@ -544,7 +494,7 @@ export default function RnpPage() {
             if (productApiData && !newMap.has(index)) {
               newMap.set(
                 index,
-                buildProductData(productApiData, checkboxStates.considerBuyoutPercent),
+                buildProductData(productApiData),
               );
             }
           });
@@ -572,7 +522,6 @@ export default function RnpPage() {
     visibleProductIndices,
     computedMetrics,
     productsApiData,
-    checkboxStates.considerBuyoutPercent,
   ]);
 
   useEffect(() => {

@@ -1,6 +1,4 @@
 export interface CheckboxStates {
-  considerBuyoutPercent: boolean;
-  showByDays: boolean;
   showActualDataCharts: boolean;
 }
 

@@ -40,7 +40,6 @@ const getFacts = (arr?: { value: number }[], mapper?: (v: number) => number) =>
 
 export function buildPeriodData(
   response: ChartApiResponse | undefined,
-  considerBuyoutPercent: boolean,
 ): {
   chartsData: ChartData[];
   dayPlanData: MetricData[];
@@ -92,9 +91,7 @@ export function buildPeriodData(
 
   if (chartData && actualData && monthData) {
     const dates = chartData.openCardCount?.map((item: ChartDataItem) => formatDate(item.date)) || [];
-    const stocksEnoughForValue = considerBuyoutPercent
-      ? (actualData?.stocksEnoughForWithBuyoutPercent ?? actualData?.stocksEnoughFor ?? 0)
-      : (actualData?.stocksEnoughFor ?? 0);
+    const stocksEnoughForValue = actualData?.stocksEnoughForWithBuyoutPercent ?? actualData?.stocksEnoughFor ?? 0
     const buyoutValues = [
       `${actualData?.stocks ?? 0}`,
       `${stocksEnoughForValue}`,
@@ -416,7 +413,6 @@ export function buildPeriodData(
 
 export function buildProductData(
   product: ProductApiData | undefined,
-  considerBuyoutPercent: boolean,
 ): {
   chartsData: ChartData[];
   dayPlanData: MetricData[];
@@ -469,9 +465,7 @@ export function buildProductData(
 
   if (chartData && actualData && monthData) {
     const dates = chartData.openCardCount?.map((item: ChartDataItem) => formatDate(item.date)) || [];
-    const stocksEnoughForValue = considerBuyoutPercent 
-      ? (actualData?.stocksEnoughForWithBuyoutPercent ?? actualData?.stocksEnoughFor ?? 0)
-      : (actualData?.stocksEnoughFor ?? 0);
+    const stocksEnoughForValue = actualData?.stocksEnoughForWithBuyoutPercent ?? actualData?.stocksEnoughFor ?? 0
 
     chartsData.push(
       {

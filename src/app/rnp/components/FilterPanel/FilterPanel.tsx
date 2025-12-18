@@ -6,10 +6,14 @@ import styles from './FilterPanel.module.scss';
 import Button from '@/shared/ui/button/Button';
 import { ALL_OPTION } from '@/app/rnp/consts/consts';
 import { months } from '@/shared/consts/months';
+import CrossLit from '@/public/images/icons/CrossLit';
+import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
+
+export type FilterType = 'category' | 'brand' | 'tag' | 'splice'
 
 export interface RnpFiltersData {
   filters: Array<{
-    type: 'category' | 'brand' | 'tag' | 'splice';
+    type: FilterType;
     values: string[];
   }>;
   month: number;
@@ -32,9 +36,8 @@ interface FilterPanelProps {
 
 const checkboxOptions = [
   {
-    key: 'considerBuyoutPercent' as keyof CheckboxStates,
-    label: 'Учесть % выкупа',
-    tooltip: 'Доп. информация',
+    key: 'showActualDataCharts' as keyof CheckboxStates,
+    label: 'Показать доп. графики',
   },
 ];
 
@@ -61,16 +64,13 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
     return ordersSumRubOrdering?.label || ALL_OPTION;
   };
   const [sortValue, setSortValue] = useState(getDefaultSortValue());
-  const [filterValue1, setFilterValue1] = useState(ALL_OPTION);
-  const [filterValue2, setFilterValue2] = useState(ALL_OPTION);
+  const [filterCategory, setFilterCategory] = useState(ALL_OPTION);
+  const [filterValue, setFilterValue] = useState(ALL_OPTION);
+  const [extraCategory, setExtraCategory] = useState(ALL_OPTION);
+  const [extraValue, setExtraValue] = useState(ALL_OPTION);
   const sortInitializedRef = useRef(false);
 
   const cabinetFilter = filters.find((f) => f.type === 'cabinet');
-
-  const cabinetTitles = [
-    ALL_OPTION,
-    ...(cabinetFilter?.values.map((e: { title: string; value: string }) => e.title) || []),
-  ];
 
   const titleToValueMap = new Map<string, string>();
   titleToValueMap.set(ALL_OPTION, ALL_OPTION);
@@ -78,44 +78,53 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
     titleToValueMap.set(e.title, e.value);
   });
 
-  const currentCabinetTitle =
-    sid === ALL_OPTION
-      ? ALL_OPTION
-      : cabinetFilter?.values.find(
-          (e: { title: string; value: string }) => e.value === sid,
-        )?.title || ALL_OPTION;
-
   const orderingLabels = [ALL_OPTION, ...orderings.map((o) => o.label)];
 
-  const filterTypes = [ALL_OPTION, ...filters.filter((f) => f.type !== 'cabinet').map((f) => f.label)];
+  const filterCategoryOptions = [ALL_OPTION, ...filters.map((f) => f.label)];
 
-  const selectedFilter = filters.find((f) => f.label === filterValue1);
+  const selectedFilter = filters.find((f) => f.label === filterCategory);
+  const selectedExtraFilter = filters.find((f) => f.label === extraCategory);
   const selectedFilterValues =
-    filterValue1 === ALL_OPTION
+    filterCategory === ALL_OPTION
       ? []
       : [ALL_OPTION, ...(selectedFilter?.values?.map((v) => v.title) ?? [])];
+  const selectedExtraFilterValues =
+    extraCategory === ALL_OPTION
+      ? []
+      : [ALL_OPTION, ...(selectedExtraFilter?.values?.map((v) => v.title) ?? [])];
 
   const monthOptions = months.map((m) => m.label);
 
   const selectedMonthLabel = months.find((m) => m.value === monthValue)?.label || '';
 
-  const buildFiltersData = (): RnpFiltersData => {
-    const activeFilters: RnpFiltersData['filters'] = [];
-
+  const addFilter = (value: string, category: string, filter: Filter | undefined, list: RnpFiltersData['filters']) => {
     if (
-      filterValue1 !== ALL_OPTION &&
-      filterValue2 !== ALL_OPTION &&
-      selectedFilter
+      value !== ALL_OPTION &&
+      category !== ALL_OPTION &&
+      filter
     ) {
-      const filterType = selectedFilter.type as 'category' | 'brand' | 'tag' | 'splice';
-      const selectedValueObj = selectedFilter.values.find(v => v.title === filterValue2);
-      const actualValue = selectedValueObj?.value || filterValue2;
+      if (filter.type === 'cabinet') {
+        setSid(titleToValueMap.get(value) ?? '');
 
-      activeFilters.push({
+        return;
+      }
+
+      const filterType = filter.type as FilterType;
+      const selectedValueObj = filter.values.find(v => v.title === value);
+      const actualValue = selectedValueObj?.value || value;
+
+      list.push({
         type: filterType,
         values: [actualValue],
       });
     }
+  }
+
+  const buildFiltersData = (): RnpFiltersData => {
+    const activeFilters: RnpFiltersData['filters'] = [];
+
+    addFilter(filterValue, filterCategory, selectedFilter, activeFilters)
+    addFilter(extraValue, extraCategory, selectedExtraFilter, activeFilters)
 
     const selectedOrdering = orderings.find((o) => o.label === sortValue);
     const sortType =
@@ -125,7 +134,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
       filters: activeFilters,
       month: monthValue ? parseInt(monthValue) : 10,
       sort: sortType,
-      buyoutType: checkboxStates.considerBuyoutPercent ? 'expected' : 'fact',
+      buyoutType: 'expected',
       drrType: 'orders',
     };
   };
@@ -138,16 +147,17 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
     sid,
     monthValue,
     sortValue,
-    filterValue1,
-    filterValue2,
-    checkboxStates.considerBuyoutPercent,
+    filterCategory,
+    filterValue,
+    extraCategory,
+    extraValue,
   ]);
 
   useEffect(() => {
-    if (filterValue1 === ALL_OPTION) {
-      setFilterValue2(ALL_OPTION);
+    if (filterCategory === ALL_OPTION) {
+      setFilterValue(ALL_OPTION);
     }
-  }, [filterValue1]);
+  }, [filterCategory]);
 
   useEffect(() => {
     if (!sortInitializedRef.current && orderings.length > 0) {
@@ -163,31 +173,17 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
     setSid('');
     const ordersSumRubOrdering = orderings.find((o) => o.type === 'ordersSumRub');
     setSortValue(ordersSumRubOrdering?.label || ALL_OPTION);
-    setFilterValue1(ALL_OPTION);
-    setFilterValue2(ALL_OPTION);
+    setFilterCategory(ALL_OPTION);
+    setFilterValue(ALL_OPTION);
+    setExtraCategory(ALL_OPTION);
+    setExtraValue(ALL_OPTION);
     setMonthValue(getCurrentMonth());
   };
 
   return (
     <div className={styles.container}>
+      <div className={styles.sectionTitle}>Выберите месяц</div>
       <div className={styles.selectsRow}>
-        <Select
-          size="sm"
-          value={currentCabinetTitle}
-          onChange={(selectedTitle) => {
-            const selectedValue = selectedTitle === ALL_OPTION
-              ? ''
-              : titleToValueMap.get(selectedTitle);
-
-            setSid(selectedValue ?? '');
-          }}
-          options={cabinetTitles}
-          placeholder="Выберите кабинет"
-          width={190}
-          isLoading={isLoadingFilters && cabinetTitles.length === 1}
-          hasError={hasErrorFilters}
-          renderOption={(title) => title}
-        />
         <Select
           size="sm"
           value={selectedMonthLabel}
@@ -197,8 +193,13 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
           }}
           options={monthOptions}
           placeholder="Месяц"
-          width={80}
         />
+        
+        <InfoTooltip text='Сбросить всё' position='right'>
+          <Button variant="outline" onClick={resetFilters} size='sm' className={styles.clearButton}>
+            <CrossLit className={styles.clearIcon} color='#99A1B7' />
+          </Button>
+        </InfoTooltip>
       </div>
       <div className={styles.section}>
         <div className={styles.sectionTitle}>Сортировать по</div>
@@ -207,6 +208,8 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
           value={sortValue}
           onChange={setSortValue}
           options={orderingLabels}
+          isLoading={isLoadingFilters}
+          hasError={hasErrorFilters}
           placeholder="Выберите сортировку"
         />
       </div>
@@ -215,20 +218,47 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
         <div className={styles.filterRow}>
           <Select
             size="sm"
-            value={filterValue1}
-            onChange={setFilterValue1}
-            options={filterTypes}
+            value={filterCategory}
+            onChange={(v) => { setFilterCategory(v); setFilterValue(ALL_OPTION)}}
+            options={filterCategoryOptions.filter((type) => type !== extraCategory || type === ALL_OPTION)}
             placeholder="Выберите"
             width={136}
+            isLoading={isLoadingFilters}
+            hasError={hasErrorFilters}
           />
           <Select
             size="sm"
-            value={filterValue2}
-            onChange={setFilterValue2}
+            value={filterValue}
+            onChange={setFilterValue}
             options={selectedFilterValues as string[]}
             placeholder="Выберите"
             width={136}
-            disabled={filterValue1 === ALL_OPTION}
+            disabled={filterCategory === ALL_OPTION}
+            isLoading={isLoadingFilters}
+            hasError={hasErrorFilters}
+          />
+        </div>
+        <div className={styles.filterRow}>
+          <Select
+            size="sm"
+            value={extraCategory}
+            onChange={(v) => { setExtraCategory(v); setExtraValue(ALL_OPTION)}}
+            options={filterCategoryOptions.filter((type) => type !== filterCategory || type === ALL_OPTION)}
+            placeholder="Выберите"
+            width={136}
+            isLoading={isLoadingFilters}
+            hasError={hasErrorFilters}
+          />
+          <Select
+            size="sm"
+            value={extraValue}
+            onChange={setExtraValue}
+            options={selectedExtraFilterValues as string[]}
+            placeholder="Выберите"
+            width={136}
+            disabled={extraCategory === ALL_OPTION}
+            isLoading={isLoadingFilters}
+            hasError={hasErrorFilters}
           />
         </div>
       </div>
@@ -242,9 +272,6 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
           <div className={styles.checkboxLabel}>{option.label}</div>
         </div>
       ))}
-      <Button variant="outline" onClick={resetFilters}>
-        Сбросить все
-      </Button>
     </div>
   );
 };

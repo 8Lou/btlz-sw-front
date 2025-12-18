@@ -4,6 +4,7 @@ import { IconProps } from '@/shared/types/types';
 const CrossLit = ({ width = 6, height = 6, color = '#4B5675', className = '' }: IconProps) => {
   return (
     <svg
+      className={className}
       width={width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}

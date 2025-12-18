@@ -309,7 +309,7 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                 </div>
                 <div>
                   <div
-                    className={`${styles.lastColumn} ${checkboxStates.showByDays ? styles.lastColumnWithBorder : ''}`}
+                    className={`${styles.lastColumn} ${styles.lastColumnWithBorder}`}
                   >
                     {dynamicsData.map((item, index) => (
                       <div
@@ -335,51 +335,49 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
               </div>
               {warningsOpen && <TasksSection tasks={tasks} />}
             </div>
-            {checkboxStates.showByDays && (
-              <div>
-                <div className={styles.daysSection}>
-                  <div>
-                    <div className={styles.daysSpacerColumn}>
-                      <div className={styles.daysSpacer}></div>
-                    </div>
+            <div>
+              <div className={styles.daysSection}>
+                <div>
+                  <div className={styles.daysSpacerColumn}>
+                    <div className={styles.daysSpacer}></div>
                   </div>
-                  {datesData.map((dateItem, dateIndex) => (
-                    <div key={dateIndex}>
-                      <div
-                        className={`${styles.dateColumn} ${dateIndex === datesData.length - 1 ? styles.dateColumnLast : ''}`}
-                      >
-                        {dateItem.values.map((valuePair, index) => (
-                          <div
-                            key={index}
-                            className={`${styles.dateRow} ${index === dateItem.values.length - 1 ? styles.dateRowLast : ''}`}
-                          >
-                            <div className={styles.dateCell}>
-                              <div className={styles.dateCellTop}>
-                                <div className={styles.dateValue} data-cell-value>{valuePair[0]}</div>
-                              </div>
-                              <div className={styles.dateCellBottom}>
-                                <div className={styles.dateValue} data-cell-value>{valuePair[1]}</div>
-                              </div>
+                </div>
+                {datesData.map((dateItem, dateIndex) => (
+                  <div key={dateIndex}>
+                    <div
+                      className={`${styles.dateColumn} ${dateIndex === datesData.length - 1 ? styles.dateColumnLast : ''}`}
+                    >
+                      {dateItem.values.map((valuePair, index) => (
+                        <div
+                          key={index}
+                          className={`${styles.dateRow} ${index === dateItem.values.length - 1 ? styles.dateRowLast : ''}`}
+                        >
+                          <div className={styles.dateCell}>
+                            <div className={styles.dateCellTop}>
+                              <div className={styles.dateValue} data-cell-value>{valuePair[0]}</div>
+                            </div>
+                            <div className={styles.dateCellBottom}>
+                              <div className={styles.dateValue} data-cell-value>{valuePair[1]}</div>
                             </div>
                           </div>
-                        ))}
-                      </div>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-                {warningsOpen && (
-                  <ActionsSection
-                    actionLog={actionLog?.map((item) => ({
-                      date:
-                        typeof item.date === 'string'
-                          ? item.date
-                          : item.date.toISOString().slice(0, 10),
-                      actionLog: item.actionLog,
-                    }))}
-                  />
-                )}
+                  </div>
+                ))}
               </div>
-            )}
+              {warningsOpen && (
+                <ActionsSection
+                  actionLog={actionLog?.map((item) => ({
+                    date:
+                      typeof item.date === 'string'
+                        ? item.date
+                        : item.date.toISOString().slice(0, 10),
+                    actionLog: item.actionLog,
+                  }))}
+                />
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -393,15 +391,9 @@ export const ProductMetricsTable = React.memo(
     if (prevProps.warningsOpen !== nextProps.warningsOpen) return false;
     if (prevProps.productData !== nextProps.productData) return false;
     if (prevProps.onWarningsToggle !== nextProps.onWarningsToggle) return false;
-    if (prevProps.checkboxStates.showByDays !== nextProps.checkboxStates.showByDays) return false;
     if (
       prevProps.checkboxStates.showActualDataCharts !==
       nextProps.checkboxStates.showActualDataCharts
-    )
-      return false;
-    if (
-      prevProps.checkboxStates.considerBuyoutPercent !==
-      nextProps.checkboxStates.considerBuyoutPercent
     )
       return false;
     if (prevProps.dayPlanData !== nextProps.dayPlanData) return false;
