@@ -52,7 +52,7 @@ export default function MiniBarChart({
         />
         <Bar 
           dataKey={metricName}
-          radius={[4, 4, 0, 0]}
+          radius={[0, 0, 0, 0]}
           onMouseEnter={(_data: unknown, index: number) => {
             setHoveredIndex(index);
           }}

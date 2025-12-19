@@ -7,17 +7,17 @@ import { routes } from '@/routes/routes';
 import { useParams } from 'next/navigation';
 import { formatPercent } from '@/utils/format';
 import MinusIcon from '../../../../../public/images/icons/MinusIcon';
+import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 
 interface ProductCardProps {
   productId: string;
+  avgPrice: number;
+  avgPriceWithSpp: number;
   imageSrc: string;
   warningsCount: number;
   onWarningsToggle: () => void;
   warningsOpen: boolean;
   organicPercent: number | string;
-  searchAdsPercent: number | string;
-  categoryAdsPercent: number | string;
-  externalPercent: number | string;
   title: string;
   article: string;
   tags: string[];
@@ -25,14 +25,13 @@ interface ProductCardProps {
 
 export const ProductCard: React.FC<ProductCardProps> = ({
   productId,
+  avgPrice,
+  avgPriceWithSpp,
   imageSrc,
   warningsCount,
   onWarningsToggle,
   warningsOpen,
   organicPercent,
-  searchAdsPercent,
-  categoryAdsPercent,
-  externalPercent,
   title,
   article,
   tags,
@@ -67,29 +66,25 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
         </div>
         <div className={styles.rightSection}>
-          <div className={styles.metricRow}>
-            <div className={styles.metricTitle}>
-              Органика
+          <div className={styles.titleRow}>
+            <div className={styles.titleContainer}>
+              <div>{formatPercent(organicPercent)}</div>
+              <div className={styles.metricTitle}>
+                Органика
+              </div>
             </div>
-            <div>{formatPercent(organicPercent)}</div>
+          </div>
+          <div className={styles.metricRow}>
+            <InfoTooltip text='Цена до СПП' position='left'>
+              <div className={styles.metricTitle}>
+                {avgPrice} р.
+              </div>
+            </InfoTooltip>
           </div>
           <div className={styles.metricRow}>
             <div className={styles.metricTitle}>
-              РК Поиск
+              {avgPriceWithSpp} р.
             </div>
-            <div>{formatPercent(searchAdsPercent)}</div>
-          </div>
-          <div className={styles.metricRow}>
-            <div className={styles.metricTitle}>
-              РК Полки
-            </div>
-            <div>{formatPercent(categoryAdsPercent)}</div>
-          </div>
-          <div className={styles.metricRow}>
-            <div className={styles.metricTitle}>
-              Внешка
-            </div>
-            <div>{formatPercent(externalPercent)}</div>
           </div>
           <div className={styles.titleRow}>{title}</div>
           <div className={styles.titleRow}>{article}</div>

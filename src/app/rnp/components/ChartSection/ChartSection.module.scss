@@ -9,7 +9,7 @@
 .row {
   display: flex;
   font-size: 14px;
-  color: #252F4A;
+  color: var(--text-black);
   border-color: #78829D;
 }
 
@@ -32,7 +32,7 @@
   font-size: 14px;
   line-height: 120%;
   font-weight: 500;
-  color: #252F4A;
+  color: var(--text-black);
 }
 
 .chartCell {
@@ -59,7 +59,7 @@
 .labelText {
   font-size: 14px;
   line-height: 1rem;
-  color: #252F4A;
+  color: var(--text-black);
 }
 
 .valueColumn {
@@ -79,7 +79,7 @@
   height: 100%;
   font-size: 14px;
   line-height: 110%;
-  color: #252F4A;
+  color: var(--text-black);
   padding: 4px;
   display: flex;
   justify-content: center;

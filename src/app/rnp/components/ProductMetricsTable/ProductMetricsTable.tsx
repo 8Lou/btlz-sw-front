@@ -10,6 +10,7 @@ import { MiniChart } from '@/shared/ui/chart';
 import styles from './ProductMetricsTable.module.scss';
 import {CheckboxStates, MetricData, ChartData, DualChartData, DynamicsData, MonthData, ApiTaskItem } from '../../types';
 import { useTableCellSelection } from '@/hooks/useTableCellSelection';
+import clsx from 'clsx';
 
 interface ForecastData {
   values: [string, string];
@@ -26,6 +27,8 @@ interface DateData {
 interface ProductData {
   productId: string;
   imageSrc: string;
+  avgPrice: number;
+  avgPriceWithSpp: number;
   warningsCount: number;
   organicPercent: number;
   searchAdsPercent: number;
@@ -161,14 +164,13 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
               <div className={styles.stickyColumnInner}>
                 <ProductCard
                   productId={productData?.productId || '123456789'}
+                  avgPrice={productData?.avgPrice ?? 0}
+                  avgPriceWithSpp={productData?.avgPriceWithSpp ?? 0}
                   imageSrc={productData?.imageSrc || ''}
                   warningsCount={warnings?.length || 0}
                   onWarningsToggle={onWarningsToggle}
                   warningsOpen={warningsOpen}
                   organicPercent={productData?.organicPercent ?? 0}
-                  searchAdsPercent={productData?.searchAdsPercent ?? 0}
-                  categoryAdsPercent={productData?.categoryAdsPercent ?? 0}
-                  externalPercent={productData?.externalPercent ?? 0}
                   title={productData?.title || 'Заголовок'}
                   article={productData?.article || 'Артикул'}
                   tags={productData?.tags || ['Тег']}
@@ -342,29 +344,34 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                     <div className={styles.daysSpacer}></div>
                   </div>
                 </div>
-                {datesData.map((dateItem, dateIndex) => (
-                  <div key={dateIndex}>
-                    <div
-                      className={`${styles.dateColumn} ${dateIndex === datesData.length - 1 ? styles.dateColumnLast : ''}`}
-                    >
-                      {dateItem.values.map((valuePair, index) => (
-                        <div
-                          key={index}
-                          className={`${styles.dateRow} ${index === dateItem.values.length - 1 ? styles.dateRowLast : ''}`}
-                        >
-                          <div className={styles.dateCell}>
-                            <div className={styles.dateCellTop}>
-                              <div className={styles.dateValue} data-cell-value>{valuePair[0]}</div>
+                {datesData.map((dateItem, dateIndex) => {
+                  const isLastColumn = dateIndex === datesData.length - 1
+                  return (
+                    <div key={dateIndex}>
+                      <div
+                        className={clsx(styles.dateColumn, isLastColumn && styles.dateColumnLast)}
+                      >
+                        {dateItem.values.map((valuePair, index) => {
+                          const isLastRow = index === dateItem.values.length - 1
+                          return (
+                            <div
+                              key={index}
+                              className={clsx(styles.dateRow, isLastRow && styles.dateRowLast)}
+                            >
+                              <div className={styles.dateCell}>
+                                <div className={styles.dateCellTop}>
+                                  <div className={styles.dateValue} data-cell-value>{valuePair[0]}</div>
+                                </div>
+                                <div className={styles.dateCellBottom}>
+                                  <div className={styles.dateValue} data-cell-value>{valuePair[1]}</div>
+                                </div>
+                              </div>
                             </div>
-                            <div className={styles.dateCellBottom}>
-                              <div className={styles.dateValue} data-cell-value>{valuePair[1]}</div>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
+                          )
+                        })}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                )})}
               </div>
               {warningsOpen && (
                 <ActionsSection

@@ -4,6 +4,9 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --white-active: #f9f9f9;
+  --white-normal: #fff;
+  --text-black: #090E1C;
 }
 
 @theme inline {

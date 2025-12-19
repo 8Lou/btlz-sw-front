@@ -48,7 +48,7 @@
 
 .metricsSection {
   font-size: 14px;
-  color: #252F4A;
+  color: var(--text-black);
   border-left: 1px solid #78829D;
 }
 
@@ -63,7 +63,7 @@
 
 .metricsColumn {
   font-size: 14px;
-  color: #252F4A;
+  color: var(--text-black);
   border-right: 1px solid #78829D;
 }
 
@@ -82,10 +82,11 @@
 }
 
 .metricCellTop {
+  background-color: var(--white-active);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 119px;
+  width: 105px;
   height: 29.5px;
   border-bottom: 1px solid #DBDFE9;
 }
@@ -94,9 +95,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 119px;
+  width: 105px;
   height: 29.5px;
-  background-color: #F1F1F4;
 }
 
 .metricValue {
@@ -104,7 +104,7 @@
   text-align: center;
   font-size: 14px;
   padding: 4px 8px;
-  color: #252F4A;
+  color: var(--text-black);
 }
 
 .chartsColumn {
@@ -202,7 +202,7 @@
   width: 100%;
   text-align: center;
   font-size: 14px;
-  color: #252F4A;
+  color: var(--text-black);
   padding: 4px 8px;
   display: inline-block;
   box-sizing: border-box;

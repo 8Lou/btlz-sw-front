@@ -312,29 +312,35 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                     <div className={styles.daysSpacer}></div>
                   </div>
                 </div>
-                {datesData.map((dateItem, dateIndex) => (
-                  <div key={dateIndex}>
-                    <div
-                      className={`${styles.dateColumn} ${dateIndex === datesData.length - 1 ? styles.dateColumnLast : ''}`}
-                    >
-                      {dateItem.values.map((valuePair, index) => (
-                        <div
-                          key={index}
-                          className={`${styles.dateRow} ${index === dateItem.values.length - 1 ? styles.dateRowLast : ''}`}
-                        >
-                          <div className={styles.dateCell}>
-                            <div className={styles.dateCellTop}>
-                              <div className={styles.dateValue} data-cell-value>{valuePair[0]}</div>
+                {datesData.map((dateItem, dateIndex) => {
+                  const isLastColumn = dateIndex === datesData.length - 1
+                  return (
+                    <div key={dateIndex}>
+                      <div
+                        className={clsx(styles.dateColumn, isLastColumn && styles.dateColumnLast)}
+                      >
+                        {dateItem.values.map((valuePair, index) => {
+                          const isLastRow = index === dateItem.values.length - 1
+                          return (
+                            <div
+                              key={index}
+                              className={clsx(styles.dateRow, isLastRow && styles.dateRowLast)}
+                            >
+                              <div className={styles.dateCell}>
+                                <div className={styles.dateCellTop}>
+                                  <div className={styles.dateValue} data-cell-value>{valuePair[0]}</div>
+                                </div>
+                                <div className={styles.dateCellBottom}>
+                                  <div className={styles.dateValue} data-cell-value>{valuePair[1]}</div>
+                                </div>
+                              </div>
                             </div>
-                            <div className={styles.dateCellBottom}>
-                              <div className={styles.dateValue} data-cell-value>{valuePair[1]}</div>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
+                            )
+                        })}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                    )
+                })}
               </div>
             </div>
           </div>

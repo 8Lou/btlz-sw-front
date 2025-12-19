@@ -346,6 +346,7 @@ const MiniChart = React.memo(function MiniChart({
           height={chartHeight}
           data={finalChartData}
           style={{ outline: 'none' }}
+          margin={{ top: 4, right: 4, bottom: 2, left: 4 }}
           barCategoryGap="10%"
           barGap={hasSecondaryData ? "-50%" : "0%"}
           onMouseEnter={() => {
@@ -380,7 +381,7 @@ const MiniChart = React.memo(function MiniChart({
           {finalYAxisDomain && <YAxis domain={finalYAxisDomain} hide allowDataOverflow allowDecimals={false} />}
           <Bar 
             dataKey={metricName}
-            radius={[4, 4, 0, 0]}
+            radius={[0, 0, 0, 0]}
             maxBarSize={hasSecondaryData ? 20 : 30}
             isAnimationActive={false}
             onMouseEnter={(_data: unknown, index: number, event: React.MouseEvent) => {
@@ -437,7 +438,7 @@ const MiniChart = React.memo(function MiniChart({
           {hasSecondaryData && (
             <Bar 
               dataKey={secondaryMetricName}
-              radius={[4, 4, 0, 0]}
+              radius={[0, 0, 0, 0]}
               maxBarSize={20}
               isAnimationActive={false}
               onMouseEnter={(_data: unknown, index: number, event: React.MouseEvent) => {

@@ -1,8 +1,7 @@
 import React, { forwardRef } from 'react';
 import styles from './PeriodTableHeader.module.scss';
 import { CheckboxStates, DateData } from '../../types';
-import QuestionIcon from '../../../../../public/images/icons/QuestionIcon';
-import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
+import clsx from 'clsx';
 
 interface PeriodTableHeaderProps {
   checkboxStates: CheckboxStates;
@@ -27,9 +26,6 @@ export const PeriodTableHeader = forwardRef<HTMLDivElement, PeriodTableHeaderPro
                   <div className={styles.headerSettings}>
                     <div className={styles.planDayHeader}>
                       План день
-                      <InfoTooltip text="Доп. информация" position="top">
-                        <QuestionIcon color="#CCCED2" className="cursorPointer" />
-                      </InfoTooltip>
                     </div>
                   </div>
                 </div>
@@ -38,64 +34,42 @@ export const PeriodTableHeader = forwardRef<HTMLDivElement, PeriodTableHeaderPro
             <div className={styles.scrollableColumns}>
               <div className={`${styles.columnHeader} ${styles.planMonthColumn}`}>
                 План месяц
-                <InfoTooltip text="Доп. информация" position="top">
-                  <QuestionIcon color="#CCCED2" className="cursorPointer" />
-                </InfoTooltip>
               </div>
               <div className={`${styles.columnHeader} ${styles.forecastColumn}`}>
                 Прогноз мес.
-                <InfoTooltip text="Доп. информация" position="top">
-                  <QuestionIcon color="#CCCED2" className="cursorPointer" />
-                </InfoTooltip>
               </div>
               <div className={`${styles.columnHeader} ${styles.factMonthColumn}`}>
                 Факт месяц
-                <InfoTooltip text="Доп. информация" position="top">
-                  <QuestionIcon color="#CCCED2" className="cursorPointer" />
-                </InfoTooltip>
               </div>
               <div className={`${styles.columnHeader} ${styles.chartColumn}`}>
                 График 30 дней
-                <InfoTooltip text="Доп. информация" position="top">
-                  <QuestionIcon color="#CCCED2" className="cursorPointer" />
-                </InfoTooltip>
               </div>
               <div className={styles.spacer} />
               <div className={`${styles.columnHeader} ${styles.threeWeekColumn}`}>
-                3 Нед
-                <InfoTooltip text="Доп. информация" position="top">
-                  <QuestionIcon color="#CCCED2" className="cursorPointer" />
-                </InfoTooltip>
+                3 Недели
               </div>
               <div className={`${styles.columnHeader} ${styles.oneWeekColumn}`}>
-                2 Нед
-                <InfoTooltip text="Доп. информация" position="top">
-                  <QuestionIcon color="#CCCED2" className="cursorPointer" />
-                </InfoTooltip>
+                2 Недели
               </div>
               <div className={`${styles.columnHeader} ${styles.oneWeekColumn}`}>
-                1 Нед
-                <InfoTooltip text="Доп. информация" position="top">
-                  <QuestionIcon color="#CCCED2" className="cursorPointer" />
-                </InfoTooltip>
+                1 Неделя
               </div>
               <div className={`${styles.columnHeader} ${styles.dynamicWeekColumn}`}>
-                Дин. Нед.
-                <InfoTooltip text="Доп. информация" position="top">
-                  <QuestionIcon color="#CCCED2" className="cursorPointer" />
-                </InfoTooltip>
+                Динамика Недели
               </div>
               <>
                 <div className={styles.daysSpacer} />
-                {datesData.map((dateItem, dateIndex) => (
-                  <div
-                    key={dateIndex}
-                    className={`${styles.dateColumn} ${dateIndex !== datesData.length - 1 ? styles.dateColumnWithBorder : ''}`}
-                    style={{ backgroundColor: dateItem.headerBg }}
-                  >
-                    {dateItem.date}
-                  </div>
-                ))}
+                {datesData.map((dateItem, dateIndex) => {
+                  const isLast = dateIndex !== datesData.length - 1
+                  return (
+                    <div
+                      key={dateIndex}
+                      className={clsx(styles.dateColumn, isLast && styles.dateColumnWithBorder)}
+                      style={{ backgroundColor: dateItem.headerBg }}
+                    >
+                      {dateItem.date}
+                    </div>
+                )})}
               </>
             </div>
           </div>

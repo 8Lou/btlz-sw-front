@@ -35,6 +35,8 @@ interface ProductData {
   id: string;
   productId: string;
   imageSrc: string;
+  avgPrice: number;
+  avgPriceWithSpp: number;
   warningsCount: number;
   organicPercent: number;
   searchAdsPercent: number;
@@ -214,6 +216,8 @@ export default function RnpPage() {
           id: `product-${product.nmId}`,
           productId: String(product.nmId),
           imageSrc: product.cardData.imageUrl,
+          avgPrice: product.cardData.avgPrice,
+          avgPriceWithSpp: product.cardData.avgPriceWithSpp,
           warningsCount: 0,
           organicPercent: product.cardData.organicPercent ?? 0,
           searchAdsPercent: product.cardData.advSearchPercent ?? 0,
@@ -405,6 +409,8 @@ export default function RnpPage() {
           productData: {
             productId: product.productId,
             imageSrc: product.imageSrc,
+            avgPrice: product.avgPrice,
+            avgPriceWithSpp: product.avgPriceWithSpp,
             warningsCount: product.warningsCount,
             organicPercent: product.organicPercent,
             searchAdsPercent: product.searchAdsPercent,
@@ -422,6 +428,8 @@ export default function RnpPage() {
         productData: {
           productId: string;
           imageSrc: string;
+          avgPrice: number;
+          avgPriceWithSpp: number;
           warningsCount: number;
           organicPercent: number;
           searchAdsPercent: number;

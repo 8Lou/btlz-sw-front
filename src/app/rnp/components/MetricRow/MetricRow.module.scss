@@ -8,7 +8,7 @@
 }
 
 .titleCell {
-  width: 120px;
+  width: 115px;
   height: 59px;
   padding: 8px 16px;
   border-right: 1px solid #DBDFE9;
@@ -17,9 +17,10 @@
 }
 
 .titleText {
+  font-family: var(--font-roboto);
   font-weight: 600;
   font-size: 14px;
-  color: #252F4A;
+  color: var(--text-black);
 }
 
 .dropdownContent {
@@ -31,11 +32,12 @@
   border-radius: 8px;
   padding: 11.5px 10px;
   &:hover {
-    background-color: #F9F9F9;
+    background-color: var(--white-active);
   }
 }
 
 .labelTop {
+  background-color: var(--white-active);
   width: 119px;
   height: 29.5px;
   padding-left: 16px;
@@ -48,7 +50,6 @@
 }
 
 .labelBottom {
-  background-color: #F1F1F4;
   width: 119px;
   height: 29.5px;
   padding-left: 16px;
@@ -61,7 +62,7 @@
 
 .labelText {
   font-size: 14px;
-  color: #252F4A;
+  color: var(--text-black);
 }
 
 .valuesColumn {
@@ -69,7 +70,8 @@
 }
 
 .valueTop {
-  width: 119px;
+  background-color: var(--white-active);
+  width: 99px;
   height: 29.5px;
   border-bottom: 1px solid #DBDFE9;
   display: flex;
@@ -78,8 +80,7 @@
 }
 
 .valueBottom {
-  background-color: #F1F1F4;
-  width: 119px;
+  width: 99px;
   height: 29.5px;
   display: flex;
   align-items: center;
@@ -89,8 +90,8 @@
 .valueText {
   width: 100%;
   font-size: 14px;
-  color: #252F4A;
-  padding: 4px 8px;
+  color: var(--text-black);
+  padding: 4px 1px;
   display: inline-block;
   box-sizing: border-box;
 }

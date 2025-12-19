@@ -1,6 +1,6 @@
 .container {
   font-size: 14px;
-  color: #252F4A;
+  color: var(--text-black);
   border-right: 1px solid #78829D;
 }
 
@@ -18,7 +18,8 @@
 }
 
 .valueTop {
-  width: 119px;
+  background-color: var(--white-active);
+  width: 104px;
   height: 29.5px;
   border-bottom: 1px solid #DBDFE9;
   border-right: 1px solid #DBDFE9;
@@ -28,8 +29,7 @@
 }
 
 .valueBottom {
-  background-color: #F1F1F4;
-  width: 119px;
+  width: 104px;
   height: 29.5px;
   border-right: 1px solid #DBDFE9;
   display: flex;
@@ -40,8 +40,8 @@
 .valueText {
   width: 100%;
   font-size: 14px;
-  color: #252F4A;
-  padding: 4px 8px;
+  color: var(--text-black);
+  padding: 4px 1px;
   display: inline-block;
   box-sizing: border-box;
 }
@@ -51,7 +51,8 @@
 }
 
 .percentTop {
-  width: 80px;
+  background-color: var(--white-active);
+  width: 60px;
   height: 29.5px;
   border-bottom: 1px solid #DBDFE9;
   display: flex;
@@ -60,8 +61,7 @@
 }
 
 .percentBottom {
-  background-color: #F1F1F4;
-  width: 80px;
+  width: 60px;
   height: 29.5px;
   display: flex;
   align-items: center;
@@ -71,7 +71,7 @@
 .percentText {
   width: 100%;
   font-size: 14px;
-  color: #252F4A;
+  color: var(--text-black);
   padding: 1px;
   display: inline-block;
   box-sizing: border-box;

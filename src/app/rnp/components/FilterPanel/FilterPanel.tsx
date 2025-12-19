@@ -81,6 +81,8 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   const orderingLabels = [ALL_OPTION, ...orderings.map((o) => o.label)];
 
   const filterCategoryOptions = [ALL_OPTION, ...filters.map((f) => f.label)];
+  const categoryOptions = filterCategoryOptions.filter((type) => type !== extraCategory || type === ALL_OPTION)
+  const extraCategoryOptions = filterCategoryOptions.filter((type) => type !== filterCategory || type === ALL_OPTION)
 
   const selectedFilter = filters.find((f) => f.label === filterCategory);
   const selectedExtraFilter = filters.find((f) => f.label === extraCategory);
@@ -97,28 +99,45 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
 
   const selectedMonthLabel = months.find((m) => m.value === monthValue)?.label || '';
 
-  const addFilter = (value: string, category: string, filter: Filter | undefined, list: RnpFiltersData['filters']) => {
-    if (
-      value !== ALL_OPTION &&
-      category !== ALL_OPTION &&
-      filter
-    ) {
-      if (filter.type === 'cabinet') {
-        setSid(titleToValueMap.get(value) ?? '');
+  const handleCabinetFilter = (value: string) => {
+    const sid = titleToValueMap.get(value);
 
-        return;
-      }
-
-      const filterType = filter.type as FilterType;
-      const selectedValueObj = filter.values.find(v => v.title === value);
-      const actualValue = selectedValueObj?.value || value;
-
-      list.push({
-        type: filterType,
-        values: [actualValue],
-      });
+    if (sid) {
+      setSid(sid);
     }
-  }
+  };
+
+  const addFilter = (
+    value: string,
+    category: string,
+    filter: Filter | undefined,
+    list: RnpFiltersData['filters'],
+  ) => {
+    if (
+      value === ALL_OPTION ||
+      category === ALL_OPTION ||
+      !filter
+    ) {
+      return;
+    }
+
+    if (filter.type === 'cabinet') {
+      handleCabinetFilter(value)
+
+      return;
+    }
+
+    const selectedValue = filter.values?.find(v => v.title === value);
+
+    if (!selectedValue) {
+      return;
+    }
+
+    list.push({
+      type: filter.type as FilterType,
+      values: [selectedValue.value],
+    });
+  };
 
   const buildFiltersData = (): RnpFiltersData => {
     const activeFilters: RnpFiltersData['filters'] = [];
@@ -138,6 +157,16 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
       drrType: 'orders',
     };
   };
+
+  const handleCategoryChange = (value: string) => {
+    setFilterCategory(value);
+    setFilterValue(ALL_OPTION)
+  }
+
+  const handleExtraCategoryChange = (value: string) => {
+    setExtraCategory(value);
+    setExtraValue(ALL_OPTION)
+  }
 
   useEffect(() => {
     if (onFiltersChange) {
@@ -171,13 +200,10 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
 
   const resetFilters = () => {
     setSid('');
-    const ordersSumRubOrdering = orderings.find((o) => o.type === 'ordersSumRub');
-    setSortValue(ordersSumRubOrdering?.label || ALL_OPTION);
     setFilterCategory(ALL_OPTION);
     setFilterValue(ALL_OPTION);
     setExtraCategory(ALL_OPTION);
     setExtraValue(ALL_OPTION);
-    setMonthValue(getCurrentMonth());
   };
 
   return (
@@ -219,8 +245,8 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
           <Select
             size="sm"
             value={filterCategory}
-            onChange={(v) => { setFilterCategory(v); setFilterValue(ALL_OPTION)}}
-            options={filterCategoryOptions.filter((type) => type !== extraCategory || type === ALL_OPTION)}
+            onChange={handleCategoryChange}
+            options={categoryOptions}
             placeholder="Выберите"
             width={136}
             isLoading={isLoadingFilters}
@@ -230,7 +256,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             size="sm"
             value={filterValue}
             onChange={setFilterValue}
-            options={selectedFilterValues as string[]}
+            options={selectedFilterValues}
             placeholder="Выберите"
             width={136}
             disabled={filterCategory === ALL_OPTION}
@@ -242,8 +268,8 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
           <Select
             size="sm"
             value={extraCategory}
-            onChange={(v) => { setExtraCategory(v); setExtraValue(ALL_OPTION)}}
-            options={filterCategoryOptions.filter((type) => type !== filterCategory || type === ALL_OPTION)}
+            onChange={handleExtraCategoryChange}
+            options={extraCategoryOptions}
             placeholder="Выберите"
             width={136}
             isLoading={isLoadingFilters}
@@ -253,7 +279,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             size="sm"
             value={extraValue}
             onChange={setExtraValue}
-            options={selectedExtraFilterValues as string[]}
+            options={selectedExtraFilterValues}
             placeholder="Выберите"
             width={136}
             disabled={extraCategory === ALL_OPTION}

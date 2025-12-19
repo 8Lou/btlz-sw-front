@@ -5,7 +5,7 @@
   width: 310px;
   height: 300px;
   padding: 12px 16px 14px 16px;
-  background-color: #F9F9F9;
+  background-color: var(--white-normal);
   border-right: 1px solid #78829D;
 }
 
@@ -50,6 +50,7 @@
 }
 
 .checkboxLabel {
-  font-size: 12px;
-  color: #78829D;
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--text-black);
 }

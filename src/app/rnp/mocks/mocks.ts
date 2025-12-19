@@ -15,7 +15,7 @@ export const mockClicksData: ChartData[] = [
     title: 'Остатки',
     metricName: 'Остатков',
     chartData: Array(31).fill(0),
-    labels: ['Общий % локальных заказов'],
+    labels: ['Локализация'],
     values: ['0%'],
     valueColors: [''],
     color: '',
@@ -55,7 +55,7 @@ export const mockClicksData: ChartData[] = [
 
 export const mockMetricsData: MetricData[] = [
   {
-    title: 'Средний чек',
+    title: 'Цена',
     labels: ['Цена с СПП', 'СПП'],
     values: ['0 ₽', '0%'],
   },
@@ -71,7 +71,7 @@ export const mockMetricsData: MetricData[] = [
     linkButtonTitle: ['Факт', 'Прогноз'],
   },
   {
-    title: 'Рекламный бюджет',
+    title: 'Реклама',
     labels: ['Сумма, ₽', 'ДРР'],
     values: ['0 ₽', '0%'],
     linkButtonTitle: ['от Выкупов', 'от Заказов'],

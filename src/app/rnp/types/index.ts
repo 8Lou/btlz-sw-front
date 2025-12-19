@@ -419,6 +419,8 @@ export interface ProductApiData {
   nmId: number;
   cardData: {
     imageUrl: string;
+    avgPrice: number;
+    avgPriceWithSpp: number;
     organicPercent: number;
     advSearchPercent: number;
     advPolkiPercent: number;

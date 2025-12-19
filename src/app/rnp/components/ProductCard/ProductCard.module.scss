@@ -67,15 +67,16 @@
 }
 
 .rightSection {
+  color: var(--text-black);
   width: 153px;
-  font-weight: 500;
+  font-weight: 400;
   font-size: 14px;
 }
 
 .metricRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   height: 30px;
   padding: 8px 16px;
   border-bottom: 1px solid #C4CADA;
@@ -83,6 +84,8 @@
 
 .metricTitle {
   display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .titleRow {
@@ -99,6 +102,15 @@
   word-break: break-word;
   overflow-wrap: break-word;
   text-overflow: ellipsis;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.titleContainer {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .tagsRow {
