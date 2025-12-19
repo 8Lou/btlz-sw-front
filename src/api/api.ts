@@ -48,13 +48,18 @@ export async function login<T>(email: string, password: string): Promise<T> {
   return handleResponse<T>(res);
 }
 
-export async function register<T>(email: string, name: string, password: string): Promise<T> {
+export async function register<T>(
+  email: string,
+  name: string,
+  password: string,
+  invitationToken?: string | null,
+): Promise<T> {
   const res = await fetch(`${API_URL}/auth/register`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ email, name, password }),
+    body: JSON.stringify({ email, name, password, invitationToken }),
   });
   return handleResponse<T>(res);
 }
@@ -143,10 +148,14 @@ export async function addWbCabinetToken<T>(
   return handleResponse<T>(res);
 }
 
-export async function deleteWbCabinetToken<T>(sid: string): Promise<T> {
+export async function deleteWbCabinetToken<T>(
+  sid: string,
+  workspaceId: string | number | Array<string> | Array<number>,
+): Promise<T> {
   const res = await fetch(`${API_URL}/wb-cabinet/${sid}/token`, {
     method: 'DELETE',
-    headers: getAuthHeaders(false),
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ workspaceId }),
   });
   return handleResponse<T>(res);
 }
@@ -795,6 +804,57 @@ async function apiRequest<T>(
     method,
     headers: getAuthHeaders(),
     body: body ? JSON.stringify(body) : undefined,
+  });
+  return handleResponse<T>(res);
+}
+
+export async function inviteAdmin<T>(
+  workspaceId: string | number,
+  data: {
+    email: string;
+    cabinetIds: string[];
+  },
+): Promise<T> {
+  const res = await fetch(`${API_URL}/workspaces/${workspaceId}/invite-admin`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  });
+  return handleResponse<T>(res);
+}
+
+export async function getUsers<T>(workspaceId: string | Array<string> | undefined): Promise<T> {
+  const url = new URL(`${API_URL}/workspaces/${workspaceId}/members`);
+
+  const res = await fetch(url.toString(), {
+    method: 'GET',
+    headers: getAuthHeaders(),
+  });
+  return handleResponse<T>(res);
+}
+
+export async function deleteWorkspaceMember<T>(
+  workspaceId: string | number,
+  memberId: string | number,
+): Promise<T> {
+  const res = await fetch(`${API_URL}/workspaces/${workspaceId}/members/${memberId}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(false),
+  });
+  return handleResponse<T>(res);
+}
+
+export async function updateAdminCabinets<T>(
+  workspaceId: number,
+  adminId: number,
+  data: {
+    cabinetIds: string[];
+  },
+): Promise<T> {
+  const res = await fetch(`${API_URL}/workspaces/${workspaceId}/admins/${adminId}/cabinets`, {
+    method: 'PUT',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
   });
   return handleResponse<T>(res);
 }

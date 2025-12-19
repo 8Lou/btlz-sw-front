@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { Suspense, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { routes } from '@/routes/routes';
 import Button from '@/shared/ui/button/Button';
 import { register } from '@/api/api';
@@ -15,7 +15,7 @@ import ToastAnchor from '@/hooks/ToastAnchor';
 import { ToastType } from '@/contexts/ToastContext/types';
 import styles from './RegistrationPage.module.scss';
 
-export default function RegistrationPage() {
+function RegistrationForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
@@ -23,6 +23,8 @@ export default function RegistrationPage() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { showToast } = useToast();
+  const searchParams = useSearchParams();
+  const invitationToken = searchParams?.get('invitationToken');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,7 +35,7 @@ export default function RegistrationPage() {
     }
 
     setLoading(true);
-    register<ResponseMessage>(email, name, password)
+    register<ResponseMessage>(email, name, password, invitationToken || null)
       .then((response) => {
         if (response.success) {
           showToast(response.message, ToastType.Access);
@@ -118,5 +120,19 @@ export default function RegistrationPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function RegistrationPage() {
+  return (
+    <Suspense fallback={
+      <div className={styles.container}>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+          <Spinner />
+        </div>
+      </div>
+    }>
+      <RegistrationForm />
+    </Suspense>
   );
 }

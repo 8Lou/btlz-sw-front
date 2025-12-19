@@ -12,20 +12,20 @@ export const DropdownMenu = ({
   options,
   selectedValues,
   onApply,
-  onReset,
   searchPlaceholder,
   selectAllLabel = 'Выбрать все',
   selectVisible,
   onClose,
+  allOptionValue = 'Все',
 }: {
   options: string[];
   selectedValues: string[];
   onApply: (values: string[]) => void;
-  onReset: () => void;
   searchPlaceholder: string;
   selectAllLabel?: string;
   selectVisible?: boolean;
   onClose?: () => void;
+  allOptionValue?: string;
 }) => {
   const [searchValue, setSearchValue] = useState('');
   const [tempSelected, setTempSelected] = useState<string[]>(selectedValues);
@@ -34,42 +34,32 @@ export const DropdownMenu = ({
     setTempSelected(selectedValues);
   }, [selectedValues]);
 
-  const hasAllOption = options.includes('Все');
+  const hasAllOption = allOptionValue ? options.includes(allOptionValue) : false;
+
   const filteredOptions = useMemo(() => {
-    return options.filter((option) => option.toLowerCase().includes(searchValue.toLowerCase()));
+    const q = searchValue.toLowerCase();
+    return options.filter((option) => option.toLowerCase().includes(q));
   }, [options, searchValue]);
 
   const handleToggle = (value: string) => {
-    if (value === 'Все') {
-      if (tempSelected.includes('Все')) {
-        setTempSelected([]);
-      } else {
-        setTempSelected(['Все']);
-      }
-    } else {
-      const newSelected = tempSelected.filter((v) => v !== 'Все');
-      if (newSelected.includes(value)) {
-        setTempSelected(newSelected.filter((v) => v !== value));
-      } else {
-        setTempSelected([...newSelected, value]);
-      }
+    if (hasAllOption && allOptionValue && value === allOptionValue) {
+      setTempSelected((prev) => (prev.includes(allOptionValue) ? [] : [allOptionValue]));
+      return;
     }
+
+    setTempSelected((prev) => {
+      const next = hasAllOption && allOptionValue ? prev.filter((v) => v !== allOptionValue) : prev;
+      return next.includes(value) ? next.filter((v) => v !== value) : [...next, value];
+    });
   };
 
   const handleSelectAll = () => {
-    if (hasAllOption) {
-      if (tempSelected.includes('Все')) {
-        setTempSelected([]);
-      } else {
-        setTempSelected(['Все']);
-      }
-    } else {
-      if (tempSelected.length === filteredOptions.length) {
-        setTempSelected([]);
-      } else {
-        setTempSelected([...filteredOptions]);
-      }
+    if (hasAllOption && allOptionValue) {
+      setTempSelected((prev) => (prev.includes(allOptionValue) ? [] : [allOptionValue]));
+      return;
     }
+
+    setTempSelected((prev) => (prev.length === filteredOptions.length ? [] : [...filteredOptions]));
   };
 
   const handleApply = () => {
@@ -78,33 +68,25 @@ export const DropdownMenu = ({
   };
 
   const handleReset = () => {
-    setTempSelected([]);
-    onReset();
+    setTempSelected(selectedValues);
   };
 
-  const isAllSelected = hasAllOption
-    ? tempSelected.includes('Все')
+  const isAllSelected = hasAllOption && allOptionValue
+    ? tempSelected.includes(allOptionValue)
     : filteredOptions.length > 0 && tempSelected.length === filteredOptions.length;
 
   return (
     <div className={styles.dropdownMenu}>
       <div className={styles.searchWrapper}>
-        <div className={styles.searchIcon}>
-          <SearchIcon />
-        </div>
         <Input
+          prefixIcon={<SearchIcon />}
           placeholder={searchPlaceholder}
-          style={{ height: 32, paddingLeft: 28 }}
           onChange={(e) => setSearchValue(e.target.value)}
         />
       </div>
       {selectVisible && (
         <div className={styles.searchWrapper}>
-          <Select
-            value="Все добавленные разделы"
-            onChange={() => {}}
-            options={['Все добавленные разделы"']}
-          />
+          <Select value="Все добавленные разделы" onChange={() => {}} options={['Все добавленные разделы"']} />
         </div>
       )}
       <div className={styles.optionsList}>
@@ -143,3 +125,5 @@ export const DropdownMenu = ({
     </div>
   );
 };
+
+

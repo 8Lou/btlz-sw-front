@@ -56,6 +56,11 @@ export function UseUnitTableData(
     tags: [],
     gluing: [],
   });
+  const filterFieldsRef = useRef<filterFields>(filterFields);
+
+  useEffect(() => {
+    filterFieldsRef.current = filterFields;
+  }, [filterFields]);
 
   const { workspace } = useWorkspace();
 
@@ -66,7 +71,7 @@ export function UseUnitTableData(
     setIsLoadingUnit(true);
     currentPageRef.current = 1;
     const getData = async () => {
-      const res = await getDataRq(workspace, selectedCabinetSid || '', 1, initialLoadItems, curFilters, filterFields, {
+      const res = await getDataRq(workspace, selectedCabinetSid || '', 1, initialLoadItems, curFilters, filterFieldsRef.current, {
         field: curSortValue,
         direction: curSort ? DESC_ASC.DESC : DESC_ASC.ASC,
       });
@@ -82,7 +87,6 @@ export function UseUnitTableData(
     curSortValue,
     curFilters,
     selectedCabinetSid,
-    filterFields,
   ]);
 
   const enrichPageData = async (idx: number) => {
@@ -101,7 +105,7 @@ export function UseUnitTableData(
         currentPageRef.current,
         loadMoreItems,
         curFilters,
-        filterFields,
+        filterFieldsRef.current,
         {
           field: curSortValue,
           direction: curSort ? DESC_ASC.DESC : DESC_ASC.ASC,

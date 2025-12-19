@@ -9,10 +9,11 @@
 }
 
 .th {
-  padding: 11px 16px;
-  font-size: 12px;
-  font-weight: 400;
-  color: #4B5675;
+  padding: 10px 16px;
+  font-size: 16px;
+  line-height: 122%;
+  font-weight: 500;
+  color: #090E1C;
   border-bottom: 1px solid #DBDFE9;
   border-right: 1px solid #DBDFE9;
   text-wrap: nowrap;
@@ -30,10 +31,21 @@
   gap: 8px;
 }
 
-.sortButton {}
+.sortButton {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
 
 .sortButton:hover {
   cursor: pointer;
+  opacity: 0.8;
 }
 
 .sortIcon {
@@ -41,20 +53,24 @@
   height: 16px;
 }
 
-.sortIconDesc {
+.sortIconAsc {
   width: 16px;
   height: 16px;
   rotate: 180deg;
 }
 
-.tbody {}
+.sortIconDesc {
+  width: 16px;
+  height: 16px;
+}
+
 
 .row {
   border-bottom: 1px solid #f1f1f4;
 }
 
 .td {
-  height: 60px;
+  height: 70px;
   font-size: 14px;
   color: #071437;
   vertical-align: middle;

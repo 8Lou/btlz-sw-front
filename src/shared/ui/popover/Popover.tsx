@@ -11,6 +11,9 @@ interface PopoverProps {
   onClose: () => void;
   position?: 'top' | 'bottom' | 'left' | 'right';
   offset?: number;
+  align?: 'start' | 'center' | 'end';
+  offsetX?: number;
+  offsetY?: number;
   className?: string;
   triggerClassName?: string;
   customTop?: number;
@@ -24,10 +27,13 @@ export default function Popover({
   onClose,
   position = 'bottom',
   offset = 8,
+  align = 'start',
+  offsetX = 0,
+  offsetY = 0,
   className = '',
   triggerClassName = '',
   customLeft = 0,
-  customTop = 0
+  customTop = 0,
 }: PopoverProps) {
   const [popoverPosition, setPopoverPosition] = useState({ top: 0, left: 0 });
   const triggerRef = useRef<HTMLDivElement>(null);
@@ -37,38 +43,67 @@ export default function Popover({
     if (isOpen && triggerRef.current) {
       const triggerRect = triggerRef.current.getBoundingClientRect();
       const popoverRect = popoverRef.current?.getBoundingClientRect();
+      const popoverWidth = popoverRect?.width || 0;
+      const popoverHeight = popoverRect?.height || 0;
 
       let top = 0;
       let left = 0;
 
       switch (position) {
         case 'bottom':
-          top = triggerRect.bottom + offset - customTop;
-          left = triggerRect.left - customLeft;
+          top = triggerRect.bottom + offset;
+          if (align === 'center') {
+            left = triggerRect.left + triggerRect.width / 2 - popoverWidth / 2;
+          } else if (align === 'end') {
+            left = triggerRect.right - popoverWidth;
+          } else {
+            left = triggerRect.left;
+          }
           break;
         case 'top':
-          top = triggerRect.top - (popoverRect?.height || 0) - offset;
-          left = triggerRect.left;
+          top = triggerRect.top - popoverHeight - offset;
+          if (align === 'center') {
+            left = triggerRect.left + triggerRect.width / 2 - popoverWidth / 2;
+          } else if (align === 'end') {
+            left = triggerRect.right - popoverWidth;
+          } else {
+            left = triggerRect.left;
+          }
           break;
         case 'right':
-          top = triggerRect.top;
           left = triggerRect.right + offset;
+          if (align === 'center') {
+            top = triggerRect.top + triggerRect.height / 2 - popoverHeight / 2;
+          } else if (align === 'end') {
+            top = triggerRect.bottom - popoverHeight;
+          } else {
+            top = triggerRect.top;
+          }
           break;
         case 'left':
-          top = triggerRect.top;
-          left = triggerRect.left - (popoverRect?.width || 0) - offset;
+          left = triggerRect.left - popoverWidth - offset;
+          if (align === 'center') {
+            top = triggerRect.top + triggerRect.height / 2 - popoverHeight / 2;
+          } else if (align === 'end') {
+            top = triggerRect.bottom - popoverHeight;
+          } else {
+            top = triggerRect.top;
+          }
           break;
       }
 
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
 
-      if (left + (popoverRect?.width || 0) > viewportWidth) {
-        left = viewportWidth - (popoverRect?.width || 0) - 16;
+      left = left + offsetX - customLeft;
+      top = top + offsetY - customTop;
+
+      if (left + popoverWidth > viewportWidth) {
+        left = viewportWidth - popoverWidth - 16;
       }
 
-      if (top + (popoverRect?.height || 0) > viewportHeight) {
-        top = viewportHeight - (popoverRect?.height || 0) - 16;
+      if (top + popoverHeight > viewportHeight) {
+        top = viewportHeight - popoverHeight - 16;
       }
 
       if (left < 0) left = 16;
@@ -76,7 +111,7 @@ export default function Popover({
 
       setPopoverPosition({ top, left });
     }
-  }, [isOpen, position, offset]);
+  }, [isOpen, position, offset, align, offsetX, offsetY, customLeft, customTop]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {

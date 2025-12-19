@@ -1,6 +1,6 @@
 import React, { CSSProperties, Dispatch, SetStateAction, ReactNode, useState, useMemo } from 'react';
 import Modal from '@/shared/ui/modal/Modal';
-import SimpleTable, { SimpleTableColumn } from '@/shared/ui/simple-table/SimpleTable';
+import SimpleTable, { SimpleTableColumn, SortDirection } from '@/shared/ui/simple-table/SimpleTable';
 import { LinkButton } from '@/shared/ui/link-button';
 import styles from './HistoryPayModal.module.scss';
 
@@ -40,15 +40,15 @@ interface PaymentRow {
 
 const HistoryPayModal = ({ isOpen, onClose }: PropTypes) => {
   const [sortKey, setSortKey] = useState<keyof PaymentRow | undefined | string>();
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+  const [sortDirection, setSortDirection] = useState<SortDirection>(SortDirection.Asc);
 
   const handleSort = (key: string) => {
     const typedKey = key as keyof PaymentRow;
     if (sortKey === typedKey) {
-      setSortDirection(prev => (prev === 'asc' ? 'desc' : 'asc'));
+      setSortDirection(prev => (prev === SortDirection.Asc ? SortDirection.Desc : SortDirection.Asc));
     } else {
       setSortKey(typedKey);
-      setSortDirection('asc');
+      setSortDirection(SortDirection.Asc);
     }
   };
 
@@ -214,10 +214,10 @@ const HistoryPayModal = ({ isOpen, onClose }: PropTypes) => {
       const bValue = toComparable(accessor(b));
 
       if (typeof aValue === 'number' && typeof bValue === 'number') {
-        return sortDirection === 'asc' ? aValue - bValue : bValue - aValue;
+        return sortDirection === SortDirection.Asc ? aValue - bValue : bValue - aValue;
       }
 
-      return sortDirection === 'asc'
+      return sortDirection === SortDirection.Asc
         ? String(aValue).localeCompare(String(bValue))
         : String(bValue).localeCompare(String(aValue));
     });

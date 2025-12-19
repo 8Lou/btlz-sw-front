@@ -192,14 +192,12 @@ function SelectableItemsModal<T extends SelectableItem>({
       >
         <div className={styles.title}>{title}</div>
         <div className={styles.search}>
-          <div className={styles.searchIcon}>
-            <SearchIcon />
-          </div>
           <Input
             autoFocus={true}
             placeholder={searchPlaceholder}
-            height={32}
             withIcon={true}
+            size="sm"
+            prefixIcon={<SearchIcon width={13} height={13} />}
             onClick={(e) => e.stopPropagation()}
             onChange={(e) => {
               e.preventDefault();

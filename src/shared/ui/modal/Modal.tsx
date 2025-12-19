@@ -13,6 +13,8 @@ interface ModalProps {
   forceStyles?: CSSProperties;
   additionalButtonsTop?: React.ReactNode;
   contentClassName?: string;
+  closeOnOverlayClick?: boolean;
+  xVisible?: boolean;
 }
 
 const Modal = ({
@@ -24,6 +26,8 @@ const Modal = ({
   forceStyles,
   contentClassName,
   additionalButtonsTop,
+  closeOnOverlayClick = false,
+  xVisible = false,
 }: ModalProps) => {
   useEffect(() => {
     if (isOpen) {
@@ -72,12 +76,19 @@ const Modal = ({
   };
 
   return (
-    <div className={styles.overlay}>
+    <div
+      className={styles.overlay}
+      onMouseDown={(e) => {
+        if (!closeOnOverlayClick || !onClose) return;
+        if (e.target !== e.currentTarget) return;
+        onClose();
+      }}
+    >
       <div style={forceStyles || {}} className={`${styles.modal} ${getSizeClass()}`}>
         {title && (
           <div className={styles.header}>
             {title && <h2 className={styles.title}>{title}</h2>}
-            {onClose && (
+            {xVisible && (
               <button onClick={onClose} className={styles.closeButton} aria-label="Закрыть">
                 <X size={24} />
               </button>

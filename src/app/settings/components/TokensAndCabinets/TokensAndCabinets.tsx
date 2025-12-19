@@ -1,36 +1,21 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import Button from '@/shared/ui/button/Button';
-import { addWbCabinetToken, deleteWbCabinetToken, getWorkspaceByID } from '@/api/api';
+import { addWbCabinetToken, deleteWbCabinetToken } from '@/api/api';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import { ToastType } from '@/contexts/ToastContext/types';
 import styles from './TokensAndCabinets.module.scss';
 import { Select } from '@/shared/ui/select/Select';
 import PlusIcon from '@/public/images/icons/PlusIcon';
-import { SimpleTable, type SimpleTableColumn } from '@/shared/ui/simple-table';
+import { SimpleTable, type SimpleTableColumn, SortDirection } from '@/shared/ui/simple-table';
 import TrashIcon03 from '@/public/images/icons/TrashIcon03';
 import AddTokenModal from './AddTokenModal';
 import DeleteTokenModal from './DeleteTokenModal';
-
-interface Workspace {
-  id: number;
-  name: string;
-  description: string;
-  slug: string;
-  image: string | null;
-  ownerId: number;
-  createdAt: string;
-  updatedAt: string;
-  wbCabinet?: WbToken[];
-}
-
-interface WorkspaceResponse {
-  success: boolean;
-  message: string;
-  data: Workspace;
-}
+import { useWorkspace } from '@/contexts/WorkspaceContext';
+import { useAuth } from '@/contexts/AuthContext';
+import { canManageCabinetTokens, getActorRole } from '@/app/settings/permissions/roleAccess';
 
 enum TokenStatus {
   UNKNOWN = 'UNKNOWN',
@@ -53,48 +38,35 @@ interface TokensAndCabinetsProps {
 
 export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProps) {
   const { showToast } = useToast();
+  const { workspace, loading: workspaceLoading, refresh } = useWorkspace();
+  const { user: currentUser } = useAuth();
   const [loading, setLoading] = useState(false);
   const [isAddTokenModalOpen, setIsAddTokenModalOpen] = useState(false);
   const [isDeleteTokenModalOpen, setIsDeleteTokenModalOpen] = useState(false);
   const [tokenValue, setTokenValue] = useState('');
   const [tokenToDelete, setTokenToDelete] = useState<string | null>(null);
-  const [wbTokens, setWbTokens] = useState<WbToken[]>([]);
-  const [isTokensLoading, setIsTokensLoading] = useState(true);
-  const [tokensChanged, setTokensChanged] = useState(0);
   const [sortKey, setSortKey] = useState<string>('name');
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+  const [sortDirection, setSortDirection] = useState<SortDirection>(SortDirection.Asc);
   const [selected, setSelected] = useState('option1');
-  const [error, setError] = useState(false);
 
-  useEffect(() => {
-    const fetchWorkspaceData = async () => {
-      if (!workspaceId) return;
-      try {
-        setIsTokensLoading(true);
-        const workspace = await getWorkspaceByID<WorkspaceResponse>(workspaceId);
-        const tokens = (workspace.data.wbCabinet || []).map((token): WbToken => ({
-          ...token,
-          status: (token.status === 'ACTIVE' ? TokenStatus.ACTIVE : TokenStatus.UNKNOWN) as TokenStatus,
-          dateAdded: (token as WbToken).dateAdded || (token as WbToken).dateAdded || '',
-          marketplace: (token as WbToken).marketplace || 'Wildberries',
-        }));
-        setWbTokens(tokens);
-      } catch (e: unknown) {
-        setError(true);
-        if (e instanceof Error) {
-          showToast(e.message, ToastType.Error);
-        } else {
-          showToast('Произошла неизвестная ошибка', ToastType.Error);
-        }
-      } finally {
-        setIsTokensLoading(false);
-      }
-    };
+  const wbTokens = useMemo(() => {
+    if (!workspace?.wbCabinet) return [];
+    return workspace.wbCabinet.map((token): WbToken => ({
+      ...token,
+      status: (token.status === 'ACTIVE' ? TokenStatus.ACTIVE : TokenStatus.UNKNOWN) as TokenStatus,
+      dateAdded: (token as WbToken).dateAdded || '',
+      marketplace: (token as WbToken).marketplace || 'Wildberries',
+    }));
+  }, [workspace?.wbCabinet]);
 
-    fetchWorkspaceData();
-  }, [workspaceId, tokensChanged]);
+  const actorRole = useMemo(
+    () => getActorRole({ workspaceOwnerId: workspace?.ownerId, currentUserId: currentUser?.id }),
+    [workspace?.ownerId, currentUser?.id],
+  );
+  const canManageTokens = useMemo(() => canManageCabinetTokens(actorRole), [actorRole]);
 
   const handleAddToken = useCallback(async () => {
+    if (!canManageTokens) return showToast('Недостаточно прав', ToastType.Error);
     if (!tokenValue) return showToast('Введите пожалуйста токен', ToastType.Error);
     if (!workspaceId) return showToast('Ошибка id пространства', ToastType.Error);
     try {
@@ -103,37 +75,51 @@ export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProp
       showToast('Токен успешно добавлен', ToastType.Access);
       setIsAddTokenModalOpen(false);
       setTokenValue('');
-      setTokensChanged((prev) => prev + 1);
+      refresh();
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'Ошибка', ToastType.Error);
     } finally {
       setLoading(false);
     }
-  }, [tokenValue, workspaceId, showToast]);
+  }, [canManageTokens, tokenValue, workspaceId, showToast, refresh]);
 
   const handleDeleteToken = useCallback(async (sid: string) => {
+    if (!workspaceId) {
+      showToast('Ошибка id пространства', ToastType.Error);
+      return;
+    }
+    if (!canManageTokens) {
+      showToast('Недостаточно прав', ToastType.Error);
+      return;
+    }
     try {
       setLoading(true);
-      await deleteWbCabinetToken(sid);
-      setWbTokens((prev) => prev.filter((token) => token.sid !== sid));
+      await deleteWbCabinetToken(sid, workspaceId);
       showToast('Токен успешно деактивирован', ToastType.Access);
-      setTokensChanged((prev) => prev + 1);
+      refresh();
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'Ошибка', ToastType.Error);
     } finally {
       setLoading(false);
     }
-  }, [showToast]);
+  }, [workspaceId, canManageTokens, showToast, refresh]);
 
   const closeTokenModal = () => {
     setIsAddTokenModalOpen(false);
     setTokenValue('');
   };
 
-  const handleOpenDeleteModal = useCallback((sid: string) => {
-    setTokenToDelete(sid);
-    setIsDeleteTokenModalOpen(true);
-  }, []);
+  const handleOpenDeleteModal = useCallback(
+    (sid: string) => {
+      if (!canManageTokens) {
+        showToast('Недостаточно прав', ToastType.Error);
+        return;
+      }
+      setTokenToDelete(sid);
+      setIsDeleteTokenModalOpen(true);
+    },
+    [canManageTokens, showToast],
+  );
 
   const handleCloseDeleteModal = useCallback(() => {
     setIsDeleteTokenModalOpen(false);
@@ -153,12 +139,12 @@ export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProp
   const handleSort = useCallback(
     (key: string) => {
       if (sortKey === key) {
-        setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+        setSortDirection((prev) => (prev === SortDirection.Asc ? SortDirection.Desc : SortDirection.Asc));
         return;
       }
 
       setSortKey(key);
-      setSortDirection('asc');
+      setSortDirection(SortDirection.Asc);
     },
     [sortKey],
   );
@@ -241,14 +227,14 @@ export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProp
             variant="link"
             size="sm"
             onClick={() => handleOpenDeleteModal(token.sid)}
-            disabled={token.status === TokenStatus.UNKNOWN}
+            disabled={token.status === TokenStatus.UNKNOWN || !canManageTokens}
           >
             <TrashIcon03 />
           </Button>
         ),
       },
     ],
-    [formatDate, getMarketplace, getTokenValue, handleOpenDeleteModal],
+    [formatDate, getMarketplace, getTokenValue, handleOpenDeleteModal, canManageTokens],
   );
 
   const sortedTokens = useMemo(() => {
@@ -294,10 +280,10 @@ export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProp
       const bValue = toComparable(accessor(b));
 
       if (typeof aValue === 'number' && typeof bValue === 'number') {
-        return sortDirection === 'asc' ? aValue - bValue : bValue - aValue;
+        return sortDirection === SortDirection.Asc ? aValue - bValue : bValue - aValue;
       }
 
-      return sortDirection === 'asc'
+      return sortDirection === SortDirection.Asc
         ? String(aValue).localeCompare(String(bValue))
         : String(bValue).localeCompare(String(aValue));
     });
@@ -308,7 +294,18 @@ export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProp
       <div className={styles.controls}>
         <Select value="Wildberries" onChange={() => {}} options={['Wildberries']} width={200} />
         <div className={styles.addTokenBtn}>
-          <Button variant="primary" size="xs" onClick={() => setIsAddTokenModalOpen(true)}>
+          <Button
+            variant="primary"
+            size="xs"
+            disabled={!canManageTokens}
+            onClick={() => {
+              if (!canManageTokens) {
+                showToast('Недостаточно прав', ToastType.Error);
+                return;
+              }
+              setIsAddTokenModalOpen(true);
+            }}
+          >
             <PlusIcon width={15} height={15} color="white" />
             Добавить токен
           </Button>
@@ -316,7 +313,7 @@ export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProp
       </div>
       <div>
         <div>
-          {isTokensLoading ? (
+          {workspaceLoading ? (
             <div className={styles.loadingCellContent}>
               <Spinner />
             </div>
@@ -339,7 +336,6 @@ export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProp
         onSelectMarketplace={setSelected}
         tokenValue={tokenValue}
         onTokenChange={handleTokenValueChange}
-        error={error}
         loading={loading}
         onSubmit={handleAddToken}
         onClose={closeTokenModal}

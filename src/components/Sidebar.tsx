@@ -20,12 +20,13 @@ import PlanningIcon from '../../public/images/icons/PlanningIcon';
 import ExternalCostsIcon from '../../public/images/icons/ExternalCostsIcon';
 import TgIcon from '../../public/images/icons/TgIcon';
 import ChatIcon from '../../public/images/icons/ChatIcon';
+import styles from './Sidebar.module.scss';
 
 export default function Sidebar() {
   const params = useParams();
   const pathname = usePathname();
   const id = params?.id as string;
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(true);
 
   useEffect(() => {
     const event = new CustomEvent('sidebarToggle', {
@@ -60,12 +61,12 @@ export default function Sidebar() {
 
   return (
     <motion.aside
-      animate={{ width: isCollapsed ? 64 : 280 }}
+      animate={{ width: isCollapsed ? 68 : 280 }}
       transition={{ duration: 0.3, ease: 'easeInOut' }}
-      className="z-70 h-screen bg-white border-r-1 border-[#DBDFE9] flex flex-col overflow-hidden"
+      className={styles.sidebar}
     >
       <motion.div
-        className="flex items-center gap-[10px] p-3 pt-6 flex-shrink-0"
+        className={styles.logoContainer}
         animate={{
           justifyContent: isCollapsed ? 'center' : 'flex-start',
           marginLeft: isCollapsed ? 0 : 12,
@@ -95,7 +96,7 @@ export default function Sidebar() {
                 delay: isCollapsed ? 0 : 0.1,
                 ease: 'easeInOut',
               }}
-              className="max-w-[163px] text-xs/3.5 text-[#4B5675]"
+              className={styles.logoText}
             >
               Автоматизированная система аналитики
             </motion.div>
@@ -103,14 +104,55 @@ export default function Sidebar() {
         </AnimatePresence>
       </motion.div>
 
-      <nav className="flex-1 px-3 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent hover:scrollbar-thumb-gray-400">
-        <div className="space-y-1">
+      <nav className={styles.nav}>
+        <div className={styles.navList}>
+          <motion.div
+            className={styles.collapseButton}
+            animate={{
+              justifyContent: isCollapsed ? 'center' : 'flex-start',
+            }}
+            transition={{
+              duration: 0.3,
+              ease: 'easeInOut',
+              delay: isCollapsed ? 0 : 0,
+            }}
+            onClick={() => setIsCollapsed(!isCollapsed)}
+          >
+            <motion.div
+              animate={{ rotate: !isCollapsed ? 180 : 0 }}
+              transition={{
+                duration: 0.3,
+                ease: 'easeInOut',
+                delay: isCollapsed ? 0 : 0,
+              }}
+            >
+              <PrevIcon />
+            </motion.div>
+            <AnimatePresence mode="wait">
+              {!isCollapsed && (
+                <motion.span
+                  key="collapse-text"
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -10 }}
+                  transition={{
+                    duration: 0.2,
+                    delay: isCollapsed ? 0 : 0.1,
+                    ease: 'easeInOut',
+                  }}
+                >
+                  Свернуть меню
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </motion.div>
           {items.map(({ href, label, icon: Icon }, index) => {
           const isActive = isActiveRoute(href);
           return (
             <motion.div
               key={`${href}-${index}-${label}`}
               initial={false}
+              className={styles.navItemWrapper}
               animate={{
                 justifyContent: isCollapsed ? 'center' : 'flex-start',
               }}
@@ -122,11 +164,9 @@ export default function Sidebar() {
             >
               <Link
                 href={href}
-                className={`flex items-center p-3 text-[#252F4A] transition rounded-lg ${
-                  isActive ? 'font-medium bg-[#F9F9F9]' : 'font-normal'
-                }`}
+                className={`${styles.navLink} ${isActive ? styles.active : ''}`}
               >
-                <div className="flex-shrink-0">
+                <div className={styles.iconWrapper}>
                   <Icon color={isActive ? '#000' : '#99A1B7'} />
                 </div>
                 <AnimatePresence mode="wait">
@@ -141,7 +181,7 @@ export default function Sidebar() {
                         delay: isCollapsed ? 0 : 0.1 + index * 0.02,
                         ease: 'easeInOut',
                       }}
-                      className="ml-3 text-base overflow-hidden whitespace-nowrap"
+                      className={styles.navLabel}
                     >
                       {label}
                     </motion.span>
@@ -153,8 +193,9 @@ export default function Sidebar() {
         })}
         </div>
       </nav>
-      <div className="flex-shrink-0 px-3 pb-3 space-y-[10px]">
+      <div className={styles.footer}>
         <motion.div
+          className={styles.footerItemWrapper}
           animate={{
             justifyContent: isCollapsed ? 'center' : 'flex-start',
           }}
@@ -164,7 +205,7 @@ export default function Sidebar() {
             delay: isCollapsed ? 0 : 0,
           }}
         >
-          <Link href="" className="flex p-3 gap-3 bg-[#0E84E30D] border-[#0E84E31A] rounded-lg">
+          <Link href="" className={`${styles.footerLink} ${styles.tgLink}`}>
             <TgIcon />
             <AnimatePresence mode="wait">
               {!isCollapsed && (
@@ -179,8 +220,8 @@ export default function Sidebar() {
                     ease: 'easeInOut',
                   }}
                 >
-                  <div className="text-sm text-[#252F4A]">Канал основателя</div>
-                  <div className="max-w-[200px] text-[10px] text-[#78829D]">
+                  <div className={styles.footerTitle}>Канал основателя</div>
+                  <div className={styles.footerDescription}>
                     Все меняется 1 днём на ВБ. То СПП 10%, следующий день резко 35%...
                   </div>
                 </motion.div>
@@ -189,6 +230,7 @@ export default function Sidebar() {
           </Link>
         </motion.div>
         <motion.div
+          className={styles.footerItemWrapper}
           animate={{
             justifyContent: isCollapsed ? 'center' : 'flex-start',
           }}
@@ -198,7 +240,7 @@ export default function Sidebar() {
             delay: isCollapsed ? 0 : 0,
           }}
         >
-          <Link href="" className="flex p-3 gap-3 bg-[#762ADA0D] border-[#762ADA1A] rounded-lg">
+          <Link href="" className={`${styles.footerLink} ${styles.chatLink}`}>
             <ChatIcon />
             <AnimatePresence mode="wait">
               {!isCollapsed && (
@@ -213,8 +255,8 @@ export default function Sidebar() {
                     ease: 'easeInOut',
                   }}
                 >
-                  <div className="text-sm text-[#252F4A]">Канал основателя</div>
-                  <div className="max-w-[200px] text-[10px] text-[#78829D]">
+                  <div className={styles.footerTitle}>Канал основателя</div>
+                  <div className={styles.footerDescription}>
                     Все меняется 1 днём на ВБ. То СПП 10%, следующий день резко 35%...
                   </div>
                 </motion.div>
@@ -223,46 +265,6 @@ export default function Sidebar() {
           </Link>
         </motion.div>
       </div>
-      <motion.div
-        className="cursor-pointer flex gap-4 text-base text-[#252F4A] items-center p-3 flex-shrink-0"
-        animate={{
-          justifyContent: isCollapsed ? 'center' : 'flex-start',
-        }}
-        transition={{
-          duration: 0.3,
-          ease: 'easeInOut',
-          delay: isCollapsed ? 0 : 0,
-        }}
-        onClick={() => setIsCollapsed(!isCollapsed)}
-      >
-        <motion.div
-          animate={{ rotate: !isCollapsed ? 180 : 0 }}
-          transition={{
-            duration: 0.3,
-            ease: 'easeInOut',
-            delay: isCollapsed ? 0 : 0,
-          }}
-        >
-          <PrevIcon />
-        </motion.div>
-        <AnimatePresence mode="wait">
-          {!isCollapsed && (
-            <motion.span
-              key="collapse-text"
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -10 }}
-              transition={{
-                duration: 0.2,
-                delay: isCollapsed ? 0 : 0.1,
-                ease: 'easeInOut',
-              }}
-            >
-              Свернуть меню
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </motion.div>
     </motion.aside>
   );
 }

@@ -19,6 +19,10 @@ import GearSixIcon from '@/public/images/icons/GearSixIcon';
 import styles from './Header.module.scss';
 import UsersIcon from '@/public/images/icons/UsersIcon';
 import Avatar from '@/shared/ui/avatar/Avatar';
+import { getRoleLabel } from '@/utils/getRoleLabel';
+import clsx from 'clsx';
+import { useCurrentRole } from '@/utils/useCurrentRole';
+import { Role } from '@/app/settings/types/types';
 
 export default function Header() {
   const router = useRouter();
@@ -28,6 +32,8 @@ export default function Header() {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { showToast } = useToast();
   const workspaceId = String(user?.workspaceIds?.[0]);
+  const currentRole = useCurrentRole();
+  const roleStyle = currentRole === Role.Owner ? styles.ownerBadge : styles.adminBadge
 
   const handleLogout = () => {
     logout<ResponseMessage>()
@@ -61,6 +67,7 @@ export default function Header() {
     { name: 'Пользователи и роли', href: '', icon: UsersIcon },
   ];
 
+  if (!currentRole) return;
   return (
     <>
       <motion.header
@@ -88,12 +95,10 @@ export default function Header() {
                       <div className={styles.userInfo}>
                         <Avatar name={user?.name || 'User'} size={56} variant="headerLarge" />
                         <div className={styles.userDetails}>
-                          <div className={styles.adminBadge}>
-                            Администратор
+                          <div className={clsx(roleStyle)}>
+                            {getRoleLabel(currentRole)}
                           </div>
-                          <p className={styles.userName}>
-                            {user?.name}
-                          </p>
+                          <p className={styles.userName}>{user?.name}</p>
                           <p className={styles.userEmail}>{user?.email}</p>
                         </div>
                       </div>
@@ -126,9 +131,7 @@ export default function Header() {
                                 <div>{tab.name}</div>
                               </div>
                               {tab.dateEnd && (
-                                <div className={styles.dropdownTabDate}>
-                                  до {tab.dateEnd}
-                                </div>
+                                <div className={styles.dropdownTabDate}>до {tab.dateEnd}</div>
                               )}
                             </div>
                           </Link>
@@ -136,11 +139,7 @@ export default function Header() {
                       </div>
 
                       <div className={styles.logoutSection}>
-                        <Button
-                          onClick={handleLogout}
-                          variant="outline"
-                          size="md"
-                        >
+                        <Button onClick={handleLogout} variant="outline" size="md">
                           Выйти
                         </Button>
                       </div>

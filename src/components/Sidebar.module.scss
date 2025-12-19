@@ -1,0 +1,136 @@
+.sidebar {
+  z-index: 70;
+  height: 100vh;
+  background: white;
+  border-right: 1px solid #DBDFE9;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.logoContainer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 24px 12px 0 12px;
+  flex-shrink: 0;
+}
+
+.logoText {
+  max-width: 163px;
+  font-size: 12px;
+  line-height: 120%;
+  color: #4B5675;
+}
+
+.nav {
+  flex: 1;
+  padding: 0 12px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #D1D5DB transparent;
+
+  &::-webkit-scrollbar {
+    width: thin;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: #D1D5DB;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &:hover::-webkit-scrollbar-thumb {
+    background-color: #9CA3AF;
+  }
+}
+
+.navList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.collapseButton {
+  cursor: pointer;
+  display: flex;
+  gap: 16px;
+  font-size: 16px;
+  color: #252F4A;
+  align-items: center;
+  padding: 12px;
+  flex-shrink: 0;
+}
+
+.navItemWrapper {
+  display: flex;
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  color: #252F4A;
+  transition: all 0.2s;
+  border-radius: 8px;
+  font-weight: normal;
+
+  &.active {
+    font-weight: 500;
+    background: #F9F9F9;
+  }
+}
+
+.iconWrapper {
+  flex-shrink: 0;
+}
+
+.navLabel {
+  margin-left: 12px;
+  font-size: 16px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.footer {
+  flex-shrink: 0;
+  padding: 0 12px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footerItemWrapper {
+  display: flex;
+}
+
+.footerLink {
+  display: flex;
+  padding: 12px;
+  gap: 12px;
+  border-radius: 8px;
+
+  &.tgLink {
+    background: #0E84E30D;
+    border: 1px solid #0E84E31A;
+  }
+
+  &.chatLink {
+    background: #762ADA0D;
+    border: 1px solid #762ADA1A;
+  }
+}
+
+.footerTitle {
+  font-size: 14px;
+  color: #252F4A;
+}
+
+.footerDescription {
+  max-width: 200px;
+  font-size: 10px;
+  color: #78829D;
+}
+

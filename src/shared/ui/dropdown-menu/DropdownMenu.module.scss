@@ -11,15 +11,6 @@
   border-bottom: 1px solid #F1F1F4;
 }
 
-.searchIcon {
-  position: absolute;
-  left: 15px;
-  top: 27px;
-  transform: translateY(-50%);
-  z-index: 1;
-  pointer-events: none;
-}
-
 .optionsList {
   max-height: 250px;
   overflow-y: auto;
@@ -60,7 +51,5 @@
   padding: 10px 20px 20px;
   border-top: 1px solid #F1F1F4;
 }
-
-
 
 

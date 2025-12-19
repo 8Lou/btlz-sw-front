@@ -1,46 +1,31 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { getWorkspaceByID } from '@/api/api';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import { routes } from '@/routes/routes';
 import { useAuthRedirect } from '@/hooks/useAuthRedirect';
 import { ToastType } from '@/contexts/ToastContext/types';
+import { useWorkspace } from '@/contexts/WorkspaceContext';
 import styles from './SettingsPage.module.scss';
 import PersonalData from '@/app/settings/components/PersonalData/PersonalData';
 import TaxData from '@/app/settings/components/TaxData/TaxData';
 import TokensAndCabinets from '@/app/settings/components/TokensAndCabinets/TokensAndCabinets';
-import Button from '@/shared/ui/button/Button';
 import TariffsData from '@/app/settings/components/TariffsData/TariffsData';
 import UsersAndRoles from '@/app/settings/components/UsersAndRoles/UsersAndRoles';
-
-interface ApiError {
-  message: string;
-}
-
-interface Workspace {
-  id: number;
-}
-
-interface WorkspaceResponse {
-  success: boolean;
-  message: string;
-  data: Workspace;
-}
 
 export default function SettingsPage() {
   const params = useParams();
   const router = useRouter();
   const { isLoading } = useAuthRedirect();
   const { showToast } = useToast();
-  const [, setWorkspaceId] = useState<number | null>(null);
+  const { loading: workspaceLoading, error: workspaceError } = useWorkspace();
   const id = params?.id;
-  const [isSaving, setIsSaving] = useState(false);
   const [justUpdated, setJustUpdated] = useState(false);
   const [notFound, setNotFound] = useState(false);
   const [activeTab, setActiveTab] = useState<'profile' | 'tokens' | 'tariff' | 'roles'>('profile');
+  const hasHandledError = useRef(false);
 
   const tabs: {
     key: 'profile' | 'tokens' | 'tariff' | 'roles';
@@ -54,56 +39,30 @@ export default function SettingsPage() {
   ];
 
   useEffect(() => {
-    if (isSaving) return;
-    let retryTimeout: NodeJS.Timeout | null = null;
+    if (justUpdated) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('justUpdated');
+      window.history.replaceState({}, '', url.pathname);
+      setJustUpdated(false);
+    }
+  }, [justUpdated]);
 
-    const fetchWorkspaceData = async () => {
-      if (!id) return;
-      try {
-        const workspace = await getWorkspaceByID<WorkspaceResponse>(id);
-        setWorkspaceId(workspace.data.id);
-        setJustUpdated(false);
+  useEffect(() => {
+    if (workspaceError && !workspaceLoading && !hasHandledError.current) {
+      hasHandledError.current = true;
+      setNotFound(true);
+      showToast('Рабочая область не найдена', ToastType.Error);
+      router.push(routes.LOGIN);
+    }
+  }, [workspaceError, workspaceLoading, router, showToast]);
 
-        if (justUpdated) {
-          const url = new URL(window.location.href);
-          url.searchParams.delete('justUpdated');
-          window.history.replaceState({}, '', url.pathname);
-        }
-      } catch (error) {
-        const apiError = error as ApiError;
-        if (justUpdated) {
-          retryTimeout = setTimeout(fetchWorkspaceData, 1000);
-          showToast(apiError.message, ToastType.Error);
-          return;
-        } else {
-          setNotFound(true);
-          showToast('Рабочая область не найдена', ToastType.Error);
-          router.push(routes.HOME);
-        }
-      }
-    };
-
-    fetchWorkspaceData();
-
-    return () => {
-      if (retryTimeout) clearTimeout(retryTimeout);
-    };
-  }, [id, justUpdated, isSaving, router, showToast]);
-
-  if (isLoading || notFound) {
+  if (isLoading || workspaceLoading || notFound) {
     return (
       <div className={styles.loadingContainer}>
         <Spinner />
       </div>
     );
   }
-
-  const currentTab = tabs.find(t => t.key === activeTab);
-  const showButtons = currentTab?.hasSaveButtons;
-
-  const handleCancel = () => {
-    router.push(routes.HOME);
-  };
 
   return (
     <>
@@ -147,26 +106,6 @@ export default function SettingsPage() {
             </div>
           )}
         </div>
-
-        {showButtons && (
-          <div className={styles.buttonsWrapper}>
-            <div className={styles.buttonsCotainer}>
-              <Button
-                variant="primary"
-                disabled={isSaving}
-                onClick={() => {
-                  setIsSaving(true);
-                  setTimeout(() => setIsSaving(false), 2000);
-                }}
-              >
-                {isSaving ? <Spinner/> : 'Сохранить'}
-              </Button>
-              <Button variant="outline" onClick={handleCancel}>
-                Отмена
-              </Button>
-            </div>
-          </div>
-        )}
       </div>
     </>
   );

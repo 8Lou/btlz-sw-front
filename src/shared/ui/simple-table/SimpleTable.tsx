@@ -3,6 +3,11 @@ import clsx from 'clsx';
 import styles from './SimpleTable.module.scss';
 import FilterIcon from '@/public/images/icons/FilterIcon';
 
+export enum SortDirection {
+  Asc = 'asc',
+  Desc = 'desc',
+}
+
 export type Align = 'left' | 'center' | 'right';
 
 type StyleProp<T> = React.CSSProperties | ((row: T) => React.CSSProperties | undefined);
@@ -25,8 +30,8 @@ export interface SimpleTableColumn<T> {
 export interface SimpleTableProps<T> {
   columns: SimpleTableColumn<T>[];
   data: T[];
-  sortKey?: string;
-  sortDirection?: 'asc' | 'desc';
+  sortKey?: string | null;
+  sortDirection?: SortDirection | null;
   onSort?: (key: string) => void;
   rowKey?: (row: T, index: number) => React.Key;
   emptyText?: string;
@@ -44,19 +49,17 @@ export function SimpleTable<T extends Record<string, unknown>>({
   className,
 }: SimpleTableProps<T>) {
   const renderSortIcon = (columnKey: string) => {
-    if (!onSort || sortKey !== columnKey) {
-      return <FilterIcon className={styles.sortIcon} />;
+    const isSorted = sortKey === columnKey;
+
+    if (!isSorted || !sortDirection) {
+      return <FilterIcon color='#78829D' className={styles.sortIcon} />;
     }
 
-    if (sortDirection === 'asc') {
-      return <FilterIcon className={styles.sortIcon} />;
+    if (sortDirection === SortDirection.Desc) {
+      return <FilterIcon color='#090E1C' className={styles.sortIconDesc} />;
     }
 
-    if (sortDirection === 'desc') {
-      return <FilterIcon className={styles.sortIconDesc} />;
-    }
-
-    return <FilterIcon className={styles.sortIcon} />;
+    return <FilterIcon color='#090E1C' className={styles.sortIconAsc} />;
   };
 
   const getRowKey = (row: T, index: number) => {

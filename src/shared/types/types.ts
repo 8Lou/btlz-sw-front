@@ -5,12 +5,18 @@ export interface IconProps {
   className?: string;
 }
 
+export interface UserRole {
+  workspaceId: number;
+  role: 'owner' | 'admin';
+}
+
 export interface User {
   id: number;
   email: string;
   name: string;
   hasCabinets: boolean;
   workspaceIds: number[];
+  roles?: UserRole[];
 }
 
 export interface LoginResponse {

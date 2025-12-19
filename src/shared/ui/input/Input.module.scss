@@ -9,18 +9,38 @@
   margin-bottom: 4px;
 }
 
+.field {
+  position: relative;
+}
+
 .input {
   width: 100%;
-  padding: 8px 12px;
+  box-sizing: border-box;
+  padding: 0 12px;
   padding-right: 40px;
   border: 1px solid #DBDFE9;
   border-radius: 6px;
   background-color: #F9F9F9;
   font-size: 14px;
+  line-height: 20px;
   transition: all 0.2s ease;
 
-  &.height {
+  &.sizeSm {
     height: 32px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+
+  &.sizeMd {
+    height: 40px;
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+
+  &.sizeLg {
+    height: 48px;
+    padding-top: 13px;
+    padding-bottom: 13px;
   }
 
   &.withIcon {
@@ -56,23 +76,25 @@
 .prefixIcon {
   position: absolute;
   left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
   display: flex;
   align-items: center;
   pointer-events: none;
+  top: 0;
+  bottom: 0;
 }
 
 .toggleButton {
   position: absolute;
   right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
   cursor: pointer;
   color: #99A1B7;
   background: none;
   border: none;
   padding: 0;
+  display: flex;
+  align-items: center;
+  top: 0;
+  bottom: 0;
   
   &:hover {
     color: #6B7280;
