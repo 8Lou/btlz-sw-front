@@ -192,14 +192,13 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
               </div>
               {warningsOpen && (
                 <WarningsSection
-                  showActualDataCharts={checkboxStates.showActualDataCharts}
                   warnings={warnings}
                 />
               )}
             </div>
           </div>
           <div className={styles.scrollableColumns}>
-            <div>
+            <div className={styles.scrollableWrapper}>
               <div className={styles.scrollableColumn}>
                 <div>
                   <div className={styles.metricsColumn}>
@@ -334,11 +333,7 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                     ))}
                   </div>
                 </div>
-              </div>
-              {warningsOpen && <TasksSection tasks={tasks} />}
-            </div>
-            <div>
-              <div className={styles.daysSection}>
+                <div className={styles.daysSection}>
                 <div>
                   <div className={styles.daysSpacerColumn}>
                     <div className={styles.daysSpacer}></div>
@@ -373,17 +368,21 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                     </div>
                 )})}
               </div>
-              {warningsOpen && (
-                <ActionsSection
-                  actionLog={actionLog?.map((item) => ({
-                    date:
-                      typeof item.date === 'string'
-                        ? item.date
-                        : item.date.toISOString().slice(0, 10),
-                    actionLog: item.actionLog,
-                  }))}
-                />
-              )}
+              </div>
+              {warningsOpen &&
+                <div className={styles.sectionsContainer}>
+                  <TasksSection tasks={tasks} />
+                  <ActionsSection
+                    actionLog={actionLog?.map((item) => ({
+                      date:
+                        typeof item.date === 'string'
+                          ? item.date
+                          : item.date.toISOString().slice(0, 10),
+                      actionLog: item.actionLog,
+                    }))}
+                  />
+                </div>
+              }
             </div>
           </div>
         </div>

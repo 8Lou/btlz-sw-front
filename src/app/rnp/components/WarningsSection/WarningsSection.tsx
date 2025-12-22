@@ -1,5 +1,6 @@
 import React from 'react';
 import styles from './WarningsSection.module.scss';
+import clsx from 'clsx';
 
 interface WarningItem {
     problem: string;
@@ -7,7 +8,6 @@ interface WarningItem {
 }
 
 interface WarningSectionProps {
-    showActualDataCharts: boolean;
     warnings?: Array<WarningItem>;
 }
 
@@ -15,24 +15,26 @@ const defaultWarningItems: WarningItem[] = [
     { problem: "Нет данных", indicator: "" },
 ];
 
-export const WarningsSection: React.FC<WarningSectionProps> = ({ showActualDataCharts, warnings }) => {
+export const WarningsSection: React.FC<WarningSectionProps> = ({ warnings }) => {
     const items = (warnings && warnings.length > 0) ? warnings : defaultWarningItems;
     return (
-        <div className={`${styles.container} ${showActualDataCharts ? styles.containerFullWidth : styles.containerFixedWidth}`}>
+        <div className={styles.container}>
             <div className={styles.header}>
-                Точки роста
-                <div className={styles.viewAll}>
-                    Смотреть все
+                <div className={clsx(styles.warningCell, styles.headerCell)}>
+                    Показатель
+                </div>
+                <div className={clsx(styles.warningCell, styles.headerCell)}>
+                    Проблема
                 </div>
             </div>
             <div className={styles.warningsList}>
                 {items.map((item, index) => (
                     <div key={index} className={styles.warningRow}>
-                        <div className={`${styles.warningCell} ${styles.warningCellWithRightBorder} ${index < items.length - 1 ? styles.warningCellWithBottomBorder : ''}`}>
-                            {item.problem}
-                        </div>
-                        <div className={`${styles.warningCell} ${index < items.length - 1 ? styles.warningCellWithBottomBorder : ''}`}>
+                        <div className={clsx(styles.warningCell, styles.warningIndicator)}>
                             {item.indicator}
+                        </div>
+                        <div className={styles.warningCell}>
+                            {item.problem}
                         </div>
                     </div>
                 ))}

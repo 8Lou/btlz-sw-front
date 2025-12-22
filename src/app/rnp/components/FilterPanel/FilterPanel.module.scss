@@ -32,7 +32,7 @@
 }
 
 .sectionTitle {
-  font-size: 12px;
+  font-size: 14px;
   color: #252F4A;
 }
 
@@ -42,15 +42,31 @@
   gap: 6px;
 }
 
+.selectBox {
+  & span {
+    font-size: 14px;
+  }
+}
+
 .checkboxOption {
   margin-top: auto;
   display: flex;
   align-items: center;
   gap: 6px;
+  cursor: pointer;
+  width: fit-content;
+  
+  &:hover > div:first-child {
+    &[class*="bg-white"] {
+      border-color: #762ADA;
+    }
+  }
 }
 
 .checkboxLabel {
   font-weight: 400;
   font-size: 14px;
   color: var(--text-black);
+  cursor: pointer;
+  user-select: none;
 }

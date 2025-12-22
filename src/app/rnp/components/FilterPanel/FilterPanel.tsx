@@ -211,6 +211,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
       <div className={styles.sectionTitle}>Выберите месяц</div>
       <div className={styles.selectsRow}>
         <Select
+          className={styles.selectBox}
           size="sm"
           value={selectedMonthLabel}
           onChange={(value) => {
@@ -230,6 +231,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
       <div className={styles.section}>
         <div className={styles.sectionTitle}>Сортировать по</div>
         <Select
+          className={styles.selectBox}
           size="sm"
           value={sortValue}
           onChange={setSortValue}
@@ -243,6 +245,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
         <div className={styles.sectionTitle}>Фильтровать по</div>
         <div className={styles.filterRow}>
           <Select
+            className={styles.selectBox}
             size="sm"
             value={filterCategory}
             onChange={handleCategoryChange}
@@ -253,6 +256,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             hasError={hasErrorFilters}
           />
           <Select
+            className={styles.selectBox}
             size="sm"
             value={filterValue}
             onChange={setFilterValue}
@@ -266,6 +270,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
         </div>
         <div className={styles.filterRow}>
           <Select
+            className={styles.selectBox}
             size="sm"
             value={extraCategory}
             onChange={handleExtraCategoryChange}
@@ -276,6 +281,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             hasError={hasErrorFilters}
           />
           <Select
+            className={styles.selectBox}
             size="sm"
             value={extraValue}
             onChange={setExtraValue}
@@ -289,7 +295,14 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
         </div>
       </div>
       {checkboxOptions.map((option) => (
-        <div key={option.key} className={styles.checkboxOption}>
+        <div
+          key={option.key}
+          className={styles.checkboxOption}
+          onClick={() => {
+            const currentChecked = checkboxStates[option.key];
+            onCheckboxChange(option.key)(!currentChecked);
+          }}
+        >
           <Checkbox
             size="sm"
             checked={checkboxStates[option.key]}
