@@ -2,6 +2,7 @@
 
 import React, { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import Image from 'next/image';
 import { resetPassword } from '@/api/api';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { routes } from '@/routes/routes';
@@ -15,7 +16,7 @@ import styles from './ResetPassword.module.scss';
 function ResetPasswordContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { showToast } = useToast();
+  const { showToast } = useToast({ isShortVariant: true });
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -79,10 +80,13 @@ function ResetPasswordContent() {
   return (
     <div className={styles.container}>
       <div className={styles.leftPanel}>
-        <img
+        <Image
           src="/images/backgrounds/login_background.png"
           alt="Login Background"
           className={styles.backgroundImage}
+          width={1920}
+          height={1080}
+          priority
         />
         <div className={styles.logoContainer}>
           <Logo10X width={96} height={39} />
@@ -109,7 +113,7 @@ function ResetPasswordContent() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Введите новый пароль"
-                togglePassword={true}
+                postfixIcon={true}
                 required
               />
 
@@ -120,7 +124,7 @@ function ResetPasswordContent() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Повторите новый пароль"
-                togglePassword={true}
+                postfixIcon={true}
                 required
               />
 

@@ -5,9 +5,9 @@ import {
   ReactNode,
   SetStateAction,
   useContext,
-  useMemo,
   useState,
   useEffect,
+  useMemo,
 } from 'react';
 import { usePathname } from 'next/navigation';
 import ToastContainer from '@/shared/ui/toast/ToastContainer';
@@ -17,42 +17,52 @@ interface Toast {
   id: string;
   message: string;
   type: ToastType;
+  isShortVariant?: boolean;
 }
 
 interface ToastContextProps {
-  showToast: (message: string, type?: ToastType) => void;
+  showToast: (message: string, type?: ToastType, isShortVariant?: boolean) => void;
   loginWpEl?: ReactNode;
   setLoginWpEl?: Dispatch<SetStateAction<HTMLDivElement | null>>;
   hasActiveToasts: boolean;
+  toasts: Toast[];
 }
 
 const ToastContext = createContext<ToastContextProps | undefined>(undefined);
 
-export const useToast = () => {
+interface UseToastOptions {
+  isShortVariant?: boolean;
+}
+
+export const useToast = (options?: UseToastOptions) => {
   const context = useContext(ToastContext);
   if (!context) throw new Error('toastContext must be used within ToastProvider');
-  return context;
+  
+  const defaultIsShortVariant = options?.isShortVariant ?? false;
+  
+  const showToastWithVariant = (message: string, type?: ToastType) => {
+    context.showToast(message, type, defaultIsShortVariant);
+  };
+  
+  return {
+    ...context,
+    showToast: showToastWithVariant,
+  };
 };
-
-const authPathNames = ['login', 'register', 'forgot-password', 'welcome'];
 
 export const ToastProvider = ({ children }: { children: ReactNode }) => {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [loginWpEl, setLoginWpEl] = useState<HTMLDivElement | null>(null);
   const [fixedPosition, setFixedPosition] = useState<{top: number, left: number, width: number} | null>(null);
   const pathname = usePathname();
-  const showToast = (message: string, type: ToastType = ToastType.Access) => {
+  const showToast = (message: string, type: ToastType = ToastType.Access, isShortVariant: boolean = false) => {
     const id = crypto.randomUUID();
-    setToasts((prev) => [...prev, { id, message, type }]);
+    setToasts((prev) => [...prev, { id, message, type, isShortVariant }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 4000);
   };
-  const isAuthRoute = useMemo(() => {
-    return authPathNames.includes(pathname.replace('/', ''));
-  }, [pathname]);
-
-
+  
   useEffect(() => {
     if (loginWpEl && !fixedPosition) {
       const updatePosition = () => {
@@ -93,10 +103,23 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
 
   const loginWpStyles = fixedPosition || {};
 
+  const isLoginPage = pathname === '/login' || pathname === '/register';
+
+  const mainToasts = useMemo(() => {
+    if (isLoginPage && loginWpEl) {
+      return toasts;
+    }
+    return toasts.filter((t) => t.isShortVariant !== true);
+  }, [toasts, loginWpEl, isLoginPage, pathname]);
+
+  const shouldRenderMainContainer = mainToasts.length > 0;
+
   return (
-    <ToastContext.Provider value={{ showToast, setLoginWpEl, hasActiveToasts: toasts.length > 0 }}>
+    <ToastContext.Provider value={{ showToast, setLoginWpEl, hasActiveToasts: toasts.length > 0, toasts }}>
       {children}
-      <ToastContainer toasts={toasts} isAuthRoute={isAuthRoute} position={loginWpStyles} />
+      {shouldRenderMainContainer && (
+        <ToastContainer toasts={mainToasts} position={loginWpStyles} />
+      )}
     </ToastContext.Provider>
   );
 };

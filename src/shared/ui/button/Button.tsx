@@ -5,7 +5,14 @@ import styles from './Button.module.scss';
 import clsx from 'clsx';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'primary-disabled' | 'outline' | 'ghost' | 'ghost-danger' | 'link';
+  variant?:
+    | 'primary'
+    | 'secondary'
+    | 'primary-disabled'
+    | 'outline'
+    | 'ghost'
+    | 'ghost-danger'
+    | 'link';
   size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg';
   children: React.ReactNode;
   onClick?: () => void;
@@ -27,6 +34,8 @@ const Button = ({
     switch (variant) {
       case 'primary':
         return styles.primary;
+      case 'secondary':
+        return styles.secondary;
       case 'primary-disabled':
         return styles['primary-disabled'];
       case 'outline':

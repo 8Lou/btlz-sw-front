@@ -2,6 +2,7 @@
 
 import React, { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import Image from 'next/image';
 import { verifyEmail } from '@/api/api';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { routes } from '@/routes/routes';
@@ -51,10 +52,13 @@ function VerifyEmailContent() {
   return (
     <div className={styles.container}>
       <div className={styles.leftPanel}>
-        <img
+        <Image
           src="/images/backgrounds/login_background.png"
           alt="Login Background"
           className={styles.backgroundImage}
+          width={1920}
+          height={1080}
+          priority
         />
         <div className={styles.logoContainer}>
           <Logo10X width={96} height={39} />

@@ -10,7 +10,6 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 16px;
 }
 
 .typeLabel {
@@ -25,12 +24,22 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 0 16px;
+}
+
+.periodCell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .amountCell {
   font-weight: 500;
-  padding: 0 16px;
+}
+
+.typePayCell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .statusCell {
@@ -38,7 +47,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 16px;
 }
 
 .statusText {
@@ -55,6 +63,10 @@
   &.pending {
     color: #F6B100;
   }
+}
+
+.refresh {
+  cursor: pointer;
 }
 
 

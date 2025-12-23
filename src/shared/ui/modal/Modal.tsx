@@ -15,6 +15,7 @@ interface ModalProps {
   contentClassName?: string;
   closeOnOverlayClick?: boolean;
   xVisible?: boolean;
+  customWidth?: string | number;
 }
 
 const Modal = ({
@@ -28,6 +29,7 @@ const Modal = ({
   additionalButtonsTop,
   closeOnOverlayClick = false,
   xVisible = false,
+  customWidth,
 }: ModalProps) => {
   useEffect(() => {
     if (isOpen) {
@@ -84,7 +86,13 @@ const Modal = ({
         onClose();
       }}
     >
-      <div style={forceStyles || {}} className={`${styles.modal} ${getSizeClass()}`}>
+      <div 
+        style={{
+          ...forceStyles,
+          ...(customWidth && { width: typeof customWidth === 'number' ? `${customWidth}px` : customWidth, maxWidth: typeof customWidth === 'number' ? `${customWidth}px` : customWidth }),
+        }} 
+        className={`${styles.modal} ${getSizeClass()}`}
+      >
         {title && (
           <div className={styles.header}>
             {title && <h2 className={styles.title}>{title}</h2>}

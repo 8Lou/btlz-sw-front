@@ -1,105 +1,29 @@
-import React, { useCallback, useMemo } from 'react';
-import clsx from 'clsx';
+import React from 'react';
 import { SimpleTableColumn } from '@/shared/ui/simple-table/SimpleTable';
 import { Role, UserRow } from '@/app/settings/types/types';
 import Avatar from '@/shared/ui/avatar/Avatar';
-import Popover from '@/shared/ui/popover/Popover';
-// TODO wait full version role model
-// import ChevronDownIcon from '@/public/images/icons/ChevronDownIcon';
 import styles from './UsersAndRoles.module.scss';
-import { RoleDropdown } from './RoleDropdown';
 import TrashIcon03 from '@/public/images/icons/TrashIcon03';
-import { ChipsWithOverflow } from './ChipsWithOverflow';
-import { DropdownMenu } from '@/shared/ui/dropdown-menu';
-import { DropdownCell } from '@/shared/ui/dropdown-cell';
+import { DropdownCellInner } from './DropdownCellInner';
+import { RoleCellWrapper } from './RoleCellWrapper';
 
-type DropdownColumnKey = 'cabinets' | 'sections' | 'sku' | 'mp';
+type DropdownColumnKey = 'cabinets';
 
-type DropdownCellProps = {
-  selectedValues: string[];
-  options: string[];
-  placeholder: string;
-  onApply: (values: string[]) => void;
+type DropdownColumnConfig = {
+  key: DropdownColumnKey;
+  title: string;
+  options?: string[];
+  placeholder?: string;
+  onChange?: (userId: string, values: string[]) => void;
+  width?: string;
   selectVisible?: boolean;
-  isOpen: boolean;
-  onToggle: () => void;
-  onClose: () => void;
-  formatDisplayValue: (values: string[], maxVisible?: number) => string;
+  sortable?: boolean;
   popoverPosition?: 'top' | 'bottom' | 'left' | 'right';
   popoverOffset?: number;
   popoverAlign?: 'start' | 'center' | 'end';
   popoverOffsetX?: number;
   popoverOffsetY?: number;
-  isActive?: boolean;
 };
-
-const DropdownCellInner = React.memo(
-  ({
-    selectedValues,
-    options,
-    placeholder,
-    onApply,
-    selectVisible,
-    isOpen,
-    onToggle,
-    onClose,
-    formatDisplayValue,
-    popoverPosition,
-    popoverOffset,
-    popoverAlign,
-    popoverOffsetX,
-    popoverOffsetY,
-    isActive,
-  }: DropdownCellProps) => {
-    const handleApply = useCallback(
-      (values: string[]) => {
-        onApply(values);
-        onClose();
-      },
-      [onApply, onClose],
-    );
-
-    const content = useMemo(
-      () => (
-        <DropdownMenu
-          options={options}
-          selectedValues={selectedValues}
-          onApply={handleApply}
-          searchPlaceholder={placeholder}
-          selectVisible={selectVisible}
-          onClose={onClose}
-        />
-      ),
-      [options, selectedValues, handleApply, placeholder, selectVisible, onClose],
-    );
-
-    return (
-      <DropdownCell
-        isOpen={isOpen}
-        onClose={onClose}
-        onToggle={onToggle}
-        position={popoverPosition ?? 'bottom'}
-        offset={popoverOffset ?? 17}
-        align={popoverAlign}
-        offsetX={popoverOffsetX}
-        offsetY={popoverOffsetY}
-        content={content}
-        triggerClassName={styles.popoverTrigger}
-        clickAreaClassName={styles.dropdownTriggerWrapper}
-      >
-        <div className={clsx(styles.dropdownTrigger, isActive && styles.cellActive)}>
-          <ChipsWithOverflow
-            values={selectedValues}
-            emptyLabel={formatDisplayValue(selectedValues)}
-            maxRows={2}
-          />
-        </div>
-      </DropdownCell>
-    );
-  },
-);
-
-DropdownCellInner.displayName = 'DropdownCellInner';
 
 export interface TableColumnsParams {
   openPopovers: Record<string, boolean>;
@@ -118,6 +42,7 @@ export interface TableColumnsParams {
   allSections: string[];
   allSKU: string[];
 }
+
 
 export const createTableColumns = ({
   openPopovers,
@@ -138,98 +63,6 @@ export const createTableColumns = ({
   // allSections,
   // allSKU,
 }: TableColumnsParams): SimpleTableColumn<UserRow>[] => {
-  type DropdownColumnConfig = {
-    key: DropdownColumnKey;
-    title: string;
-    options?: string[];
-    placeholder?: string;
-    onChange?: (userId: string, values: string[]) => void;
-    width?: string;
-    selectVisible?: boolean;
-    sortable?: boolean;
-    popoverPosition?: 'top' | 'bottom' | 'left' | 'right';
-    popoverOffset?: number;
-    popoverAlign?: 'start' | 'center' | 'end';
-    popoverOffsetX?: number;
-    popoverOffsetY?: number;
-  };
-
-  type RoleCellWrapperProps = {
-    row: UserRow;
-    openPopovers: Record<string, boolean>;
-    onToggle: (key: string) => void;
-    onClose: (key: string) => void;
-    handleRoleChange: (userId: string, newRole: UserRow['role']) => void;
-    getRoleClassName: (role: UserRow['role']) => string;
-    getRoleLabel: (role: UserRow['role']) => string;
-  };
-
-  const RoleCellWrapper = React.memo(
-    ({
-      row,
-      openPopovers,
-      // TODO wait full version role model
-      // onToggle,
-      onClose,
-      handleRoleChange,
-      getRoleClassName,
-      getRoleLabel,
-    }: RoleCellWrapperProps) => {
-      const popoverKey = `${row.id}-role`;
-      const isOpen = openPopovers[popoverKey] || false;
-
-      const handleRoleChangeCallback = useCallback(
-        (role: UserRow['role']) => {
-          handleRoleChange(row.id, role);
-        },
-        [row.id, handleRoleChange],
-      );
-
-      const handleClose = useCallback(() => {
-        onClose(popoverKey);
-      }, [popoverKey, onClose]);
-
-      // TODO wait full version role model
-      // const handleToggle = useCallback(() => {
-      //   onToggle(popoverKey);
-      // }, [popoverKey, onToggle]);
-
-      const content = useMemo(
-        () => (
-          <RoleDropdown
-            currentRole={row.role}
-            onRoleChange={handleRoleChangeCallback}
-            onClose={handleClose}
-          />
-        ),
-        [row.role, handleRoleChangeCallback, handleClose],
-      );
-
-      return (
-        <Popover
-          isOpen={isOpen}
-          onClose={handleClose}
-          position="bottom"
-          offset={17}
-          content={content}
-        >
-          <div
-            className={styles.roleContainer}
-            // TODO wait full version role model
-            // onClick={handleToggle}
-          >
-            <div className={`${styles.roleBadge} ${getRoleClassName(row.role)}`}>
-              {getRoleLabel(row.role)}
-            </div>
-            {/*TODO wait full version role model*/}
-            {/*<ChevronDownIcon width={26} height={26} color="#99A1B7" />*/}
-          </div>
-        </Popover>
-      );
-    },
-  );
-
-  RoleCellWrapper.displayName = 'RoleCellWrapper';
 
   const createDropdownColumn = ({
     key,
@@ -245,46 +78,54 @@ export const createTableColumns = ({
     popoverAlign,
     popoverOffsetX,
     popoverOffsetY,
-  }: DropdownColumnConfig): SimpleTableColumn<UserRow> => ({
-    key,
-    title,
-    sortable,
-    width,
-    align: 'left',
-    sortAccessor: (row: UserRow) => {
-      const values = (row[key] ?? []) as string[];
-      return values.join(', ').toLowerCase();
-    },
-    render: (row: UserRow) => {
-      if (!options || !placeholder || !onChange) {
+  }: DropdownColumnConfig): SimpleTableColumn<UserRow> => {
+    const popoverKeyBase = key;
+    
+    return {
+      key,
+      title,
+      sortable,
+      width,
+      align: 'left',
+      sortAccessor: (row: UserRow) => {
         const values = (row[key] ?? []) as string[];
-        return formatDisplayValue(values);
-      }
+        return values.join(', ').toLowerCase();
+      },
+      cellClassName: (row: UserRow) => {
+        const popoverKey = `${row.id}-${popoverKeyBase}`;
+        const isActive = openPopovers[popoverKey] || false;
+        return isActive ? styles.cellActive : undefined;
+      },
+      render: (row: UserRow) => {
+        if (!options || !placeholder || !onChange) {
+          const values = (row[key] ?? []) as string[];
+          return formatDisplayValue(values);
+        }
 
-      const popoverKey = `${row.id}-${key}`;
-      const isActive = openPopovers[popoverKey] || false;
+        const popoverKey = `${row.id}-${key}`;
+        const isActive = openPopovers[popoverKey] || false;
 
-      return (
-        <DropdownCellInner
-          selectedValues={(row[key] ?? []) as string[]}
-          options={options}
-          placeholder={placeholder}
-          onApply={(values) => onChange(row.id, values)}
-          selectVisible={selectVisible}
-          isOpen={isActive}
-          onToggle={() => handleTogglePopover(popoverKey)}
-          onClose={() => handleClosePopover(popoverKey)}
-          formatDisplayValue={formatDisplayValue}
-          popoverPosition={popoverPosition}
-          popoverOffset={popoverOffset}
-          popoverAlign={popoverAlign}
-          popoverOffsetX={popoverOffsetX}
-          popoverOffsetY={popoverOffsetY}
-          isActive={isActive}
-        />
-      );
-    },
-  });
+        return (
+          <DropdownCellInner
+            selectedValues={(row[key] ?? []) as string[]}
+            options={options}
+            placeholder={placeholder}
+            onApply={(values) => onChange(row.id, values)}
+            selectVisible={selectVisible}
+            isOpen={isActive}
+            onToggle={() => handleTogglePopover(popoverKey)}
+            onClose={() => handleClosePopover(popoverKey)}
+            formatDisplayValue={formatDisplayValue}
+            popoverPosition={popoverPosition}
+            popoverOffset={popoverOffset}
+            popoverAlign={popoverAlign}
+            popoverOffsetX={popoverOffsetX}
+            popoverOffsetY={popoverOffsetY}
+          />
+        );
+      },
+    };
+  };
 
   return [
     {

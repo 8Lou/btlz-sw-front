@@ -12,8 +12,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 24px 12px 0 12px;
+  padding: 24px 12px 20px 12px;
   flex-shrink: 0;
+  overflow: hidden;
 }
 
 .logoText {
@@ -92,6 +93,7 @@
   font-size: 16px;
   overflow: hidden;
   white-space: nowrap;
+  display: inline-block;
 }
 
 .footer {

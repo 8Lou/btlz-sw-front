@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import clsx from 'clsx';
 import styles from './LinkButton.module.scss';
 
 export type LinkButtonVariant = 'primary' | 'active' | 'disabled';
@@ -10,6 +11,7 @@ interface LinkButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
   size?: 'small' | 'medium' | 'large';
   icon?: React.ReactNode;
   iconRotated?: boolean;
+  underlined?: boolean;
   children: React.ReactNode;
 }
 
@@ -17,7 +19,8 @@ const LinkButton = ({
   variant = 'primary', 
   size = 'medium',
   icon, 
-  iconRotated = false, 
+  iconRotated = false,
+  underlined = false,
   children, 
   className,
   disabled,
@@ -50,14 +53,20 @@ const LinkButton = ({
   };
 
   const getIconClass = () => {
-    return `${styles.icon} ${iconRotated ? styles.rotated : ''}`;
+    return clsx(styles.icon, iconRotated && styles.rotated);
   };
 
   return (
     <button
       {...props}
       disabled={disabled || variant === 'disabled'}
-      className={`${styles.linkButton} ${getVariantClass()} ${getSizeClass()} ${className || ''}`}
+      className={clsx(
+        styles.linkButton,
+        getVariantClass(),
+        getSizeClass(),
+        underlined && styles.underlined,
+        className
+      )}
     >
       {children}
       {icon && (

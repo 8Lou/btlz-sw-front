@@ -1,5 +1,6 @@
 import { Select } from '@/shared/ui/select/Select';
 import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { Settings } from 'lucide-react';
 import Modal from '@/shared/ui/modal/Modal';
@@ -75,10 +76,13 @@ export const HeaderTableControlPanel = ({
             </div>
             {productImage && productName && (
               <div className="flex items-center gap-3">
-                <img
+                <Image
                   src={productImage + 'images/c246x328/1.webp'}
                   alt="Товар"
                   className="w-12 h-12 object-cover rounded border border-gray-200"
+                  width={48}
+                  height={48}
+                  unoptimized
                 />
                 <span className="text-lg font-medium text-gray-700">{productName}</span>
               </div>

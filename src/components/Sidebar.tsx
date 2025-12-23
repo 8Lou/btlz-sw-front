@@ -59,43 +59,88 @@ export default function Sidebar() {
     { href: routes.EXTERNAL_COSTS(id), label: 'Внешние расходы', icon: ExternalCostsIcon },
   ];
 
+  const transitionConfig = {
+    duration: 0.3,
+    ease: [0.4, 0, 0.2, 1] as const,
+  };
+
+  const textEnterTransition = {
+    duration: 0.2,
+    delay: 0.1,
+    ease: [0.4, 0, 0.2, 1] as const,
+  };
+
+  const textExitTransition = {
+    duration: 0.15,
+    delay: 0,
+    ease: [0.4, 0, 0.2, 1] as const,
+  };
+
+  const footerExitTransition = {
+    duration: 0.15,
+    delay: 0.15,
+    ease: [0.4, 0, 0.2, 1] as const,
+  };
+
+  const iconsCenterTransition = {
+    duration: 0.2,
+    delay: 0.5,
+    ease: [0.4, 0, 0.2, 1] as const,
+  };
+
+  const logoSizeTransition = {
+    duration: 0.2,
+    delay: 0.65,
+    ease: [0.4, 0, 0.2, 1] as const,
+  };
+
+  const footerEnterTransition = {
+    duration: 0.2,
+    delay: 0.3,
+    ease: [0.4, 0, 0.2, 1] as const,
+  };
+
+  const getSidebarTransition = (isClosing: boolean) => ({
+    duration: 0.3,
+    delay: isClosing ? 0.2 : 0,
+    ease: [0.4, 0, 0.2, 1] as const,
+  });
+
   return (
     <motion.aside
+      layout
       animate={{ width: isCollapsed ? 68 : 280 }}
-      transition={{ duration: 0.3, ease: 'easeInOut' }}
+      transition={getSidebarTransition(isCollapsed)}
       className={styles.sidebar}
     >
       <motion.div
+        layout
         className={styles.logoContainer}
         animate={{
           justifyContent: isCollapsed ? 'center' : 'flex-start',
-          marginLeft: isCollapsed ? 0 : 12,
-          marginRight: isCollapsed ? 0 : 12,
-          marginBottom: isCollapsed ? 25 : 20,
+          paddingLeft: isCollapsed ? 12 : 12,
+          paddingRight: isCollapsed ? 12 : 12,
         }}
-        transition={{ duration: 0.3, ease: 'easeInOut' }}
+        transition={isCollapsed ? iconsCenterTransition : transitionConfig}
       >
         <motion.div
+          layout
           animate={{
             width: isCollapsed ? 44 : 59,
             height: isCollapsed ? 18 : 24,
           }}
-          transition={{ duration: 0.3, ease: 'easeInOut' }}
+          transition={isCollapsed ? logoSizeTransition : transitionConfig}
         >
           <Logo10X width={isCollapsed ? 44 : 59} height={isCollapsed ? 18 : 24} />
         </motion.div>
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false}>
           {!isCollapsed && (
             <motion.div
               key="logo-text"
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -10 }}
-              transition={{
-                duration: 0.25,
-                delay: isCollapsed ? 0 : 0.1,
-                ease: 'easeInOut',
-              }}
+              initial={{ opacity: 0, width: 0 }}
+              animate={{ opacity: 1, width: 'auto' }}
+              exit={{ opacity: 0, width: 0 }}
+              transition={isCollapsed ? textExitTransition : textEnterTransition}
               className={styles.logoText}
             >
               Автоматизированная система аналитики
@@ -107,39 +152,28 @@ export default function Sidebar() {
       <nav className={styles.nav}>
         <div className={styles.navList}>
           <motion.div
+            layout
             className={styles.collapseButton}
             animate={{
               justifyContent: isCollapsed ? 'center' : 'flex-start',
             }}
-            transition={{
-              duration: 0.3,
-              ease: 'easeInOut',
-              delay: isCollapsed ? 0 : 0,
-            }}
+            transition={isCollapsed ? iconsCenterTransition : transitionConfig}
             onClick={() => setIsCollapsed(!isCollapsed)}
           >
             <motion.div
               animate={{ rotate: !isCollapsed ? 180 : 0 }}
-              transition={{
-                duration: 0.3,
-                ease: 'easeInOut',
-                delay: isCollapsed ? 0 : 0,
-              }}
+              transition={transitionConfig}
             >
               <PrevIcon />
             </motion.div>
-            <AnimatePresence mode="wait">
+            <AnimatePresence initial={false}>
               {!isCollapsed && (
                 <motion.span
                   key="collapse-text"
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -10 }}
-                  transition={{
-                    duration: 0.2,
-                    delay: isCollapsed ? 0 : 0.1,
-                    ease: 'easeInOut',
-                  }}
+                  initial={{ opacity: 0, width: 0 }}
+                  animate={{ opacity: 1, width: 'auto' }}
+                  exit={{ opacity: 0, width: 0 }}
+                  transition={isCollapsed ? textExitTransition : textEnterTransition}
                 >
                   Свернуть меню
                 </motion.span>
@@ -151,16 +185,12 @@ export default function Sidebar() {
           return (
             <motion.div
               key={`${href}-${index}-${label}`}
-              initial={false}
+              layout
               className={styles.navItemWrapper}
               animate={{
                 justifyContent: isCollapsed ? 'center' : 'flex-start',
               }}
-              transition={{
-                duration: 0.3,
-                ease: 'easeInOut',
-                delay: isCollapsed ? 0 : index * 0.02,
-              }}
+              transition={isCollapsed ? iconsCenterTransition : transitionConfig}
             >
               <Link
                 href={href}
@@ -169,18 +199,14 @@ export default function Sidebar() {
                 <div className={styles.iconWrapper}>
                   <Icon color={isActive ? '#000' : '#99A1B7'} />
                 </div>
-                <AnimatePresence mode="wait">
+                <AnimatePresence initial={false}>
                   {!isCollapsed && (
                     <motion.span
                       key={`nav-${label}`}
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -10 }}
-                      transition={{
-                        duration: 0.2,
-                        delay: isCollapsed ? 0 : 0.1 + index * 0.02,
-                        ease: 'easeInOut',
-                      }}
+                      initial={{ opacity: 0, width: 0 }}
+                      animate={{ opacity: 1, width: 'auto' }}
+                      exit={{ opacity: 0, width: 0 }}
+                      transition={isCollapsed ? textExitTransition : textEnterTransition}
                       className={styles.navLabel}
                     >
                       {label}
@@ -193,32 +219,33 @@ export default function Sidebar() {
         })}
         </div>
       </nav>
-      <div className={styles.footer}>
+      <motion.div
+        className={styles.footer}
+        animate={{
+          opacity: isCollapsed ? 0 : 1,
+          height: isCollapsed ? 0 : 'auto',
+        }}
+        transition={isCollapsed ? footerExitTransition : footerEnterTransition}
+        style={{ overflow: 'hidden' }}
+      >
         <motion.div
+          layout
           className={styles.footerItemWrapper}
           animate={{
             justifyContent: isCollapsed ? 'center' : 'flex-start',
           }}
-          transition={{
-            duration: 0.3,
-            ease: 'easeInOut',
-            delay: isCollapsed ? 0 : 0,
-          }}
+          transition={isCollapsed ? iconsCenterTransition : transitionConfig}
         >
           <Link href="" className={`${styles.footerLink} ${styles.tgLink}`}>
             <TgIcon />
-            <AnimatePresence mode="wait">
+            <AnimatePresence initial={false}>
               {!isCollapsed && (
                 <motion.div
                   key="tg-channel"
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -10 }}
-                  transition={{
-                    duration: 0.2,
-                    delay: isCollapsed ? 0 : 0.1,
-                    ease: 'easeInOut',
-                  }}
+                  initial={{ opacity: 0, width: 0 }}
+                  animate={{ opacity: 1, width: 'auto' }}
+                  exit={{ opacity: 0, width: 0 }}
+                  transition={isCollapsed ? textExitTransition : textEnterTransition}
                 >
                   <div className={styles.footerTitle}>Канал основателя</div>
                   <div className={styles.footerDescription}>
@@ -230,30 +257,23 @@ export default function Sidebar() {
           </Link>
         </motion.div>
         <motion.div
+          layout
           className={styles.footerItemWrapper}
           animate={{
             justifyContent: isCollapsed ? 'center' : 'flex-start',
           }}
-          transition={{
-            duration: 0.3,
-            ease: 'easeInOut',
-            delay: isCollapsed ? 0 : 0,
-          }}
+          transition={isCollapsed ? iconsCenterTransition : transitionConfig}
         >
           <Link href="" className={`${styles.footerLink} ${styles.chatLink}`}>
             <ChatIcon />
-            <AnimatePresence mode="wait">
+            <AnimatePresence initial={false}>
               {!isCollapsed && (
                 <motion.div
                   key="chat-channel"
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -10 }}
-                  transition={{
-                    duration: 0.2,
-                    delay: isCollapsed ? 0 : 0.1,
-                    ease: 'easeInOut',
-                  }}
+                  initial={{ opacity: 0, width: 0 }}
+                  animate={{ opacity: 1, width: 'auto' }}
+                  exit={{ opacity: 0, width: 0 }}
+                  transition={isCollapsed ? textExitTransition : textEnterTransition}
                 >
                   <div className={styles.footerTitle}>Канал основателя</div>
                   <div className={styles.footerDescription}>
@@ -264,7 +284,7 @@ export default function Sidebar() {
             </AnimatePresence>
           </Link>
         </motion.div>
-      </div>
+      </motion.div>
     </motion.aside>
   );
 }

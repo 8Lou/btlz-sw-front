@@ -3,7 +3,7 @@ import { Row } from '@/components/baseTable/types';
 import { getFilterFields, getUnitData } from '@/api/api';
 import { useWorkspace, Workspace } from '@/contexts/WorkspaceContext';
 import { filterFields, frontFilters, frontSort } from '@/app/unit/types';
-import { DESC_ASC } from '@/shared/types/types';
+import { Sort } from '@/shared/types/enums';
 
 export const defaultItemsLength = 10;
 export const initialLoadItems = 20;
@@ -73,7 +73,7 @@ export function UseUnitTableData(
     const getData = async () => {
       const res = await getDataRq(workspace, selectedCabinetSid || '', 1, initialLoadItems, curFilters, filterFieldsRef.current, {
         field: curSortValue,
-        direction: curSort ? DESC_ASC.DESC : DESC_ASC.ASC,
+        direction: curSort ? Sort.DESC : Sort.ASC,
       });
       setUnitData(res.data);
       setTotalData((res as unknown as { pagination: { total: number } }).pagination.total);
@@ -108,7 +108,7 @@ export function UseUnitTableData(
         filterFieldsRef.current,
         {
           field: curSortValue,
-          direction: curSort ? DESC_ASC.DESC : DESC_ASC.ASC,
+          direction: curSort ? Sort.DESC : Sort.ASC,
         },
       );
 

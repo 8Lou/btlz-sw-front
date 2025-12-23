@@ -10,10 +10,22 @@ import { ToastType } from '@/contexts/ToastContext/types';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import styles from './SettingsPage.module.scss';
 import PersonalData from '@/app/settings/components/PersonalData/PersonalData';
-import TaxData from '@/app/settings/components/TaxData/TaxData';
 import TokensAndCabinets from '@/app/settings/components/TokensAndCabinets/TokensAndCabinets';
 import TariffsData from '@/app/settings/components/TariffsData/TariffsData';
 import UsersAndRoles from '@/app/settings/components/UsersAndRoles/UsersAndRoles';
+import { SettingsTab, UserRow } from '@/app/settings/types/types';
+import { getUsers } from '@/api/api';
+
+const tabs: {
+  key: SettingsTab;
+  label: string;
+  hasSaveButtons: boolean;
+}[] = [
+  { key: SettingsTab.Profile, label: 'Профиль', hasSaveButtons: true },
+  { key: SettingsTab.Tokens, label: 'Токены и кабинеты', hasSaveButtons: true },
+  { key: SettingsTab.Tariff, label: 'Тариф', hasSaveButtons: false },
+  { key: SettingsTab.Roles, label: 'Пользователи и роли', hasSaveButtons: true },
+];
 
 export default function SettingsPage() {
   const params = useParams();
@@ -24,19 +36,46 @@ export default function SettingsPage() {
   const id = params?.id;
   const [justUpdated, setJustUpdated] = useState(false);
   const [notFound, setNotFound] = useState(false);
-  const [activeTab, setActiveTab] = useState<'profile' | 'tokens' | 'tariff' | 'roles'>('profile');
+  const [activeTab, setActiveTab] = useState<SettingsTab>(SettingsTab.Profile);
   const hasHandledError = useRef(false);
+  const [users, setUsers] = useState<UserRow[]>([]);
+  const hasFetchedUsers = useRef(false);
 
-  const tabs: {
-    key: 'profile' | 'tokens' | 'tariff' | 'roles';
-    label: string;
-    hasSaveButtons: boolean;
-  }[] = [
-    { key: 'profile', label: 'Профиль', hasSaveButtons: true },
-    { key: 'tokens', label: 'Токены и кабинеты', hasSaveButtons: true },
-    { key: 'tariff', label: 'Тариф', hasSaveButtons: false },
-    { key: 'roles', label: 'Пользователи и роли', hasSaveButtons: true },
-  ];
+  useEffect(() => {
+    if (!id) return;
+    if (hasFetchedUsers.current) return;
+    hasFetchedUsers.current = true;
+
+    type ApiCabinet = string | { name?: string; sid?: string };
+    type ApiUser = Omit<UserRow, 'cabinets'> & { cabinets?: ApiCabinet[] };
+    type GetUsersResponse = { data: ApiUser[]; message: string; success?: boolean };
+
+    getUsers<GetUsersResponse>(String(id))
+      .then((res) => {
+        const normalizedUsers: UserRow[] = (res.data || []).map((user) => {
+          const cabinetsSource = user.cabinets ?? [];
+          const cabinets = Array.isArray(cabinetsSource)
+            ? cabinetsSource.map((c) => {
+                if (typeof c === 'string') return c;
+                return c.name ?? c.sid ?? String(c);
+              })
+            : [];
+
+          return {
+            ...user,
+            cabinets,
+          } as UserRow;
+        });
+
+        showToast(res.message, ToastType.Access);
+        setUsers(normalizedUsers);
+      })
+      .catch((error: unknown) => {
+        const message = error instanceof Error ? error.message : 'Не удалось загрузить пользователей';
+        showToast(message, ToastType.Error);
+        console.error(error);
+      });
+  }, [id, showToast]);
 
   useEffect(() => {
     if (justUpdated) {
@@ -82,27 +121,25 @@ export default function SettingsPage() {
             </div>
           ))}
         </div>
-
         <div className={styles.tabBody}>
-          {activeTab === 'profile' && (
-            <div className={styles.tabPane}>
-              <PersonalData />
-              <TaxData />
+          {activeTab === SettingsTab.Profile && (
+            <div className={styles.tabPanel}>
+              <PersonalData users={users} setUsers={setUsers} />
             </div>
           )}
-          {activeTab === 'tokens' && id && (
-            <div className={styles.tabPane}>
+          {activeTab === SettingsTab.Tokens && id && (
+            <div className={styles.tabPanel}>
               <TokensAndCabinets workspaceId={String(id)} />
             </div>
           )}
-          {activeTab === 'tariff' && id && (
-            <div className={styles.tabPane}>
+          {activeTab === SettingsTab.Tariff && id && (
+            <div className={styles.tabPanel}>
               <TariffsData />
             </div>
           )}
-          {activeTab === 'roles' && id && (
-            <div className={styles.tabPane}>
-              <UsersAndRoles/>
+          {activeTab === SettingsTab.Roles && id && (
+            <div className={styles.tabPanel}>
+              <UsersAndRoles users={users} setUsers={setUsers} workspaceId={String(id)} />
             </div>
           )}
         </div>

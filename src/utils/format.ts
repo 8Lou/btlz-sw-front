@@ -112,3 +112,12 @@ export const formatDateToDDMM = (dateStr: string): string => {
   return `${day}.${month}`;
 };
 
+export function formatDisplayValue(values: string[], maxVisible: number = 2): string {
+  if (values.length === 0) return '';
+  if (values.includes('Все')) return 'Все';
+  if (values.length <= maxVisible) {
+    return values.join(', ');
+  }
+  return `${values.slice(0, maxVisible).join(', ')}, +${values.length - maxVisible}`;
+}
+

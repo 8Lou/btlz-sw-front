@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import styles from './UsersAndRoles.module.scss';
-import SimpleTable, { SimpleTableColumn, SortDirection } from '@/shared/ui/simple-table/SimpleTable';
+import SimpleTable, { SimpleTableColumn } from '@/shared/ui/simple-table/SimpleTable';
+import { useTableSort } from '@/hooks/useTableSort';
 import { createTableColumns } from './tableColumns';
 import Input from '@/shared/ui/input/Input';
 import { Select } from '@/shared/ui/select/Select';
@@ -11,12 +12,13 @@ import PlusIcon from '@/public/images/icons/PlusIcon';
 import SearchIcon from '@/public/images/icons/SearchIcon';
 import AddNewUserModal from '@/app/settings/components/AddNewUserModal/AddNewUserModal';
 import ConfirmAddNewUserModal from '@/app/settings/components/ConfirmAddNewUserModal/ConfirmAddNewUserModal';
-import { deleteWorkspaceMember, getUsers, updateAdminCabinets } from '@/api/api';
-import { useParams } from 'next/navigation';
+import { deleteWorkspaceMember, updateAdminCabinets } from '@/api/api';
 import { Role, UserRow } from '@/app/settings/types/types';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
 import { getRoleLabel } from '@/utils/getRoleLabel';
+import { formatDisplayValue } from '@/utils/format';
+import { sortTableData } from '@/utils/sortTableData';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { useAuth } from '@/contexts/AuthContext';
 import {
@@ -45,22 +47,14 @@ const allSKU = [
   '678965432345',
 ];
 
-type ApiCabinet = string | { name?: string; sid?: string };
-
-type ApiUser = Omit<UserRow, 'cabinets'> & {
-  cabinets?: ApiCabinet[];
-};
-
-interface GetUsersResponse {
-  data: ApiUser[];
-  message: string;
-  success?: boolean;
+interface UsersAndRolesProps {
+  users: UserRow[];
+  setUsers: React.Dispatch<React.SetStateAction<UserRow[]>>;
+  workspaceId?: string;
 }
 
-export default function UsersAndRoles() {
-  const [sortKey, setSortKey] = useState<string | null>(null);
-  const [sortDirection, setSortDirection] = useState<SortDirection | null>(null);
-  const [users, setUsers] = useState<UserRow[]>([]);
+export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAndRolesProps) {
+  const { sortKey, sortDirection, handleSort } = useTableSort();
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<string>('__ALL_ROLES__');
   const [cabinetFilter, setCabinetFilter] = useState<string>('__ALL_CABINETS__');
@@ -70,12 +64,9 @@ export default function UsersAndRoles() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [userIdToDelete, setUserIdToDelete] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-  const params = useParams();
-  const workspaceId = params?.id as string | undefined;
   const { showToast } = useToast();
   const { workspace } = useWorkspace();
   const { user: currentUser } = useAuth();
-  const hasFetchedRef = useRef(false);
 
   const cabinetMap = useMemo<Map<string, string>>(() => {
     const map = new Map<string, string>();
@@ -107,50 +98,6 @@ export default function UsersAndRoles() {
     () => (allCabinets.length > 0 ? ['__ALL_CABINETS__', ...allCabinets] : ['__ALL_CABINETS__']),
     [allCabinets],
   );
-
-  useEffect(() => {
-    if (!workspaceId) return;
-    if (hasFetchedRef.current) return;
-    hasFetchedRef.current = true;
-
-    getUsers<GetUsersResponse>(String(workspaceId))
-      .then((res) => {
-        const normalizedUsers: UserRow[] = (res.data || []).map((user) => {
-          const cabinetsSource = user.cabinets ?? [];
-          const cabinets = Array.isArray(cabinetsSource)
-            ? cabinetsSource.map((c) => {
-                if (typeof c === 'string') {
-                  return c;
-                }
-                return c.name ?? c.sid ?? String(c);
-              })
-            : [];
-
-          return {
-            ...user,
-            cabinets,
-          } as UserRow;
-        });
-
-        showToast(res.message, ToastType.Access);
-        setUsers(normalizedUsers);
-      })
-      .catch((error: unknown) => {
-        const message =
-          error instanceof Error ? error.message : 'Не удалось загрузить пользователей';
-        showToast(message, ToastType.Error);
-        console.error(error);
-      });
-  }, [workspaceId]);
-
-  const formatDisplayValue = useCallback((values: string[], maxVisible: number = 2) => {
-    if (values.length === 0) return '';
-    if (values.includes('Все')) return 'Все';
-    if (values.length <= maxVisible) {
-      return values.join(', ');
-    }
-    return `${values.slice(0, maxVisible).join(', ')}, +${values.length - maxVisible}`;
-  }, []);
 
   const getRoleClassName = useCallback((role: UserRow['role']) => {
     switch (role) {
@@ -284,23 +231,6 @@ export default function UsersAndRoles() {
     setOpenPopovers((prev) => ({ ...prev, [key]: false }));
   }, []);
 
-  const handleSort = useCallback(
-    (key: string) => {
-      if (sortKey === key) {
-        if (sortDirection === SortDirection.Asc) {
-          setSortDirection(SortDirection.Desc);
-        } else if (sortDirection === SortDirection.Desc) {
-          setSortKey(null);
-          setSortDirection(null);
-        }
-      } else {
-        setSortKey(key);
-        setSortDirection(SortDirection.Asc);
-      }
-    },
-    [sortKey, sortDirection],
-  );
-
   const columns: SimpleTableColumn<UserRow>[] = useMemo(
     () =>
       createTableColumns({
@@ -372,60 +302,10 @@ export default function UsersAndRoles() {
     });
   }, [users, searchQuery, roleFilter, cabinetFilter]);
 
-  const sortedUsers = useMemo(() => {
-    const usersCopy = [...filteredUsers];
-    if (!sortKey || !sortDirection) {
-      return usersCopy;
-    }
-    const column = columns.find((col) => col.key === sortKey && col.sortable);
-    if (!column) {
-      return usersCopy;
-    }
-
-    const accessor = column.sortAccessor
-      ? column.sortAccessor
-      : (row: UserRow) => row[column.key as keyof UserRow];
-
-    const toComparable = (value: unknown): string | number => {
-      if (value === null || value === undefined) {
-        return '';
-      }
-
-      if (value instanceof Date) {
-        return value.getTime();
-      }
-
-      if (typeof value === 'number') {
-        return value;
-      }
-
-      if (typeof value === 'string') {
-        return value.toLowerCase();
-      }
-
-      if (typeof value === 'object') {
-        const primitive = (value as { valueOf: () => unknown }).valueOf?.();
-        if (primitive !== value) {
-          return toComparable(primitive);
-        }
-      }
-
-      return String(value);
-    };
-
-    return usersCopy.sort((a, b) => {
-      const aValue = toComparable(accessor(a));
-      const bValue = toComparable(accessor(b));
-
-      if (typeof aValue === 'number' && typeof bValue === 'number') {
-        return sortDirection === SortDirection.Asc ? aValue - bValue : bValue - aValue;
-      }
-
-      return sortDirection === SortDirection.Asc
-        ? String(aValue).localeCompare(String(bValue))
-        : String(bValue).localeCompare(String(aValue));
-    });
-  }, [filteredUsers, sortKey, sortDirection, columns]);
+  const sortedUsers = useMemo(
+    () => sortTableData(filteredUsers, columns, sortKey, sortDirection),
+    [filteredUsers, sortKey, sortDirection, columns],
+  );
 
   return (
     <div className={styles.container}>
@@ -496,6 +376,7 @@ export default function UsersAndRoles() {
         onSort={handleSort}
       />
       <AddNewUserModal isOpen={openModalAddUser} onClose={setOpenModalAddUser} />
+
       <ConfirmAddNewUserModal
         isOpen={openModalConfirmAddUser}
         onClose={setOpenModalConfirmAddUser}

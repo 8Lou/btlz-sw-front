@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { login } from '@/api/api';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { routes } from '@/routes/routes';
@@ -22,7 +23,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [password, setPassword] = useState('');
   const router = useRouter();
-  const { showToast } = useToast();
+  const { showToast } = useToast({ isShortVariant: true });
   const { setLogin } = useAuth();
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -61,10 +62,13 @@ export default function LoginPage() {
   return (
     <div className={styles.container}>
       <div className={styles.leftPanel}>
-        <img
+        <Image
           src="/images/backgrounds/login_background.png"
           alt="Login Background"
           className={styles.backgroundImage}
+          width={1920}
+          height={1080}
+          priority
         />
         <div className={styles.logoContainer}>
           <Logo10X width={96} height={39} />
@@ -90,7 +94,7 @@ export default function LoginPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                togglePassword={true}
+                postfixIcon={true}
               />
               <Link
                 href={routes.FORGOT_PASSWORD}

@@ -1,10 +1,15 @@
-import React, { ChangeEvent, KeyboardEvent } from 'react';
+import React, { ChangeEvent, KeyboardEvent, useState, useCallback, useMemo } from 'react';
 import Modal from '@/shared/ui/modal/Modal';
 import Button from '@/shared/ui/button/Button';
-import Spinner from '@/shared/ui/spinner/Spinner';
 import Radio from '@/shared/ui/radio/Radio';
 import Textarea from '@/shared/ui/textarea/Textarea';
 import styles from './TokensAndCabinets.module.scss';
+import { InstructionButton } from '@/shared/ui/instruction-button/InstructionButton';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
+import { addWbCabinetToken } from '@/api/api';
+import { ToastType } from '@/contexts/ToastContext/types';
+import ToastContainer from '@/shared/ui/toast/ToastContainer';
+import SpinnerGap from '@/public/images/icons/SpinnerGap';
 
 interface AddTokenModalProps {
   isOpen: boolean;
@@ -13,8 +18,9 @@ interface AddTokenModalProps {
   tokenValue: string;
   onTokenChange: (value: string) => void;
   error?: boolean;
-  loading?: boolean;
-  onSubmit: () => void;
+  workspaceId: string;
+  canManageTokens: boolean;
+  onSuccess: () => void;
   onClose: () => void;
 }
 
@@ -25,10 +31,18 @@ const AddTokenModal = ({
   tokenValue,
   onTokenChange,
   error,
-  loading,
-  onSubmit,
+  workspaceId,
+  canManageTokens,
+  onSuccess,
   onClose,
 }: AddTokenModalProps) => {
+  const { showToast, toasts } = useToast({ isShortVariant: true });
+  const [loading, setLoading] = useState(false);
+
+  const modalToasts = useMemo(() => {
+    return toasts.filter((t) => t.isShortVariant === true);
+  }, [toasts]);
+
   const handleTextareaChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     onTokenChange(event.target.value.replace(/\s/g, ''));
   };
@@ -45,19 +59,46 @@ const AddTokenModal = ({
     onTokenChange(`${tokenValue}${text}`);
   };
 
+  const handleSubmit = useCallback(async () => {
+    if (!canManageTokens) {
+      showToast('Недостаточно прав', ToastType.Error);
+      return;
+    }
+    if (!tokenValue) {
+      showToast('Введите пожалуйста токен', ToastType.Error);
+      return;
+    }
+    if (!workspaceId) {
+      showToast('Ошибка id пространства', ToastType.Error);
+      return;
+    }
+    try {
+      setLoading(true);
+      await addWbCabinetToken(tokenValue, workspaceId);
+      showToast('Токен успешно добавлен', ToastType.Access);
+      onClose();
+      onTokenChange('');
+      onSuccess();
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Ошибка', ToastType.Error);
+    } finally {
+      setLoading(false);
+    }
+  }, [canManageTokens, tokenValue, workspaceId, showToast, onClose, onTokenChange, onSuccess]);
+
   return (
     <Modal
       isOpen={isOpen}
       additionalButtonsTop={
         <div className={styles.modalActions}>
           <div className={styles.modalActionsClose}>
-            <Button variant="outline" onClick={onClose}>
+            <Button size="sm" variant="outline" onClick={onClose}>
               Отмена
             </Button>
           </div>
           <div className={styles.modalActionsAdd}>
-            <Button variant="primary" onClick={onSubmit}>
-              {loading ? <Spinner /> : 'Добавить'}
+            <Button size="sm" variant="primary" onClick={handleSubmit}>
+              {loading ? <SpinnerGap width={14} height={14} /> : 'Подключить'}
             </Button>
           </div>
         </div>
@@ -95,6 +136,17 @@ const AddTokenModal = ({
             required
             onKeyDown={handleTextareaKeyDown}
             onPaste={handleTextareaPaste}
+          />
+          <div className={styles.toastWrapper}>
+            <ToastContainer toasts={modalToasts} />
+          </div>
+        </div>
+        <div className={styles.btnInfo}>
+          <InstructionButton
+            buttonText="Где взять токен"
+            modalImageSrc="/images/info.png"
+            className={styles.tokenHelpButton}
+            disabled={loading}
           />
         </div>
       </div>

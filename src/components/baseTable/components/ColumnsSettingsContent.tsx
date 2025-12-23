@@ -63,7 +63,6 @@ const ColumnsSettingsContent = ({
         </div>
         <Input
           height={32}
-          withIcon={true}
           placeholder="Поиск столбцов"
           onChange={(e) => {
             setSearchCol(e.target.value);

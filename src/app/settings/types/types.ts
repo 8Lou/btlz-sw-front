@@ -3,6 +3,13 @@ export enum Role {
   Admin = 'admin',
 }
 
+export enum SettingsTab {
+  Profile = 'profile',
+  Tokens = 'tokens',
+  Tariff = 'tariff',
+  Roles = 'roles',
+}
+
 export interface UserRow extends Record<string, unknown> {
   id: string;
   name: string;

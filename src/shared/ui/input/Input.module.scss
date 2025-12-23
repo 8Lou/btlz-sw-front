@@ -1,4 +1,4 @@
-.inputContainer {
+.inputWrapper {
   position: relative;
 }
 
@@ -9,15 +9,12 @@
   margin-bottom: 4px;
 }
 
-.field {
+.inputContainer {
   position: relative;
-}
-
-.input {
+  display: flex;
+  align-items: center;
   width: 100%;
   box-sizing: border-box;
-  padding: 0 12px;
-  padding-right: 40px;
   border: 1px solid #DBDFE9;
   border-radius: 6px;
   background-color: #F9F9F9;
@@ -25,26 +22,42 @@
   line-height: 20px;
   transition: all 0.2s ease;
 
-  &.sizeSm {
-    height: 32px;
-    padding-top: 5px;
-    padding-bottom: 5px;
-  }
+  .input {
+    outline: none;
+    border: none;
+    background: transparent;
+    width: 100%;
+    height: 100%;
 
-  &.sizeMd {
-    height: 40px;
-    padding-top: 9px;
-    padding-bottom: 9px;
-  }
+    &.sizeSm {
+      height: 30px;
+      padding: 0 10px;
+    }
 
-  &.sizeLg {
-    height: 48px;
-    padding-top: 13px;
-    padding-bottom: 13px;
-  }
+    &.sizeSmWithPrefixIcon {
+      height: 30px;
+      padding: 0 0 0 10px;
+    }
 
-  &.withIcon {
-    padding-left: 28px;
+    &.sizeMd {
+      height: 38px;
+      padding: 0 12px;
+    }
+
+    &.sizeMdWithPrefixIcon {
+      height: 38px;
+      padding: 0 0 0 12px;
+    }
+
+    &.sizeLg {
+      height: 46px;
+      padding: 0 14px;
+    }
+
+    &.sizeLgWithPrefixIcon {
+      height: 46px;
+      padding: 0 0 0 14px;
+    }
   }
 
   &:focus {
@@ -69,34 +82,53 @@
   }
 }
 
-.withPrefixIcon {
-  padding-left: 40px;
-}
-
 .prefixIcon {
-  position: absolute;
-  left: 12px;
-  display: flex;
-  align-items: center;
-  pointer-events: none;
-  top: 0;
-  bottom: 0;
+  &.prefixIconSizeSm{
+    margin: 0 4px 0 10px;
+  }
+
+  &.prefixIconSizeMd{
+    margin: 0 6px 0 10px;
+  }
+
+  &.prefixIconSizeLg{
+    margin: 0 6px 0 10px;
+  }
 }
 
-.toggleButton {
-  position: absolute;
-  right: 12px;
+.postfixIcon {
   cursor: pointer;
   color: #99A1B7;
   background: none;
   border: none;
-  padding: 0;
   display: flex;
   align-items: center;
-  top: 0;
-  bottom: 0;
-  
-  &:hover {
+
+  &.postfixIconSizeSm{
+    margin-right: 11px;
+  }
+
+  &.postfixIconSizeMd{
+    margin-right: 12.5px;
+  }
+
+  &.postfixIconSizeLg{
+    margin-right: 14px;
+  }
+
+  &:hover:not(:disabled) {
     color: #6B7280;
   }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.errorMessage {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #EF4444;
+  line-height: 16px;
 }

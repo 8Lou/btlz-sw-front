@@ -75,25 +75,3 @@ export interface AddPromotionsFormData {
   priceWithoutSpp?: string;
   _inputMode?: 'srid' | 'sku';
 }
-
-export interface ChecklistItem extends Record<string, string | number | null> {
-  id: string;
-  nmId: string;
-  date: string;
-  workspaceId: number;
-}
-
-export interface ChecklistPaginationResponse {
-  data: ChecklistItem[];
-  pagination: {
-    total: number;
-    page: number;
-    limit: number;
-    hasNext: boolean;
-  };
-}
-
-export enum DESC_ASC {
-  DESC = 'DESC',
-  ASC = 'ASC',
-}

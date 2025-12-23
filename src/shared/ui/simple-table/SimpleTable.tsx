@@ -52,14 +52,14 @@ export function SimpleTable<T extends Record<string, unknown>>({
     const isSorted = sortKey === columnKey;
 
     if (!isSorted || !sortDirection) {
-      return <FilterIcon color='#78829D' className={styles.sortIcon} />;
+      return <FilterIcon color='#4B5675' className={styles.sortIcon} />;
     }
 
     if (sortDirection === SortDirection.Desc) {
-      return <FilterIcon color='#090E1C' className={styles.sortIconDesc} />;
+      return <FilterIcon color='#4B5675' className={styles.sortIconDesc} />;
     }
 
-    return <FilterIcon color='#090E1C' className={styles.sortIconAsc} />;
+    return <FilterIcon color='#4B5675' className={styles.sortIconAsc} />;
   };
 
   const getRowKey = (row: T, index: number) => {

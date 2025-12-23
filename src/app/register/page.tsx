@@ -2,6 +2,7 @@
 
 import React, { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import Image from 'next/image';
 import { routes } from '@/routes/routes';
 import Button from '@/shared/ui/button/Button';
 import { register } from '@/api/api';
@@ -22,7 +23,7 @@ function RegistrationForm() {
   const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const { showToast } = useToast();
+  const { showToast } = useToast({ isShortVariant: true });
   const searchParams = useSearchParams();
   const invitationToken = searchParams?.get('invitationToken');
 
@@ -55,10 +56,13 @@ function RegistrationForm() {
   return (
     <div className={styles.container}>
       <div className={styles.leftPanel}>
-        <img
+        <Image
           src="/images/backgrounds/login_background.png"
           alt="Login Background"
           className={styles.backgroundImage}
+          width={1920}
+          height={1080}
+          priority
         />
         <div className={styles.logoContainer}>
           <Logo10X width={96} height={39} />
@@ -88,7 +92,7 @@ function RegistrationForm() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              togglePassword={true}
+              postfixIcon={true}
               required
             />
             <Input
@@ -96,7 +100,7 @@ function RegistrationForm() {
               type="password"
               value={passwordConfirm}
               onChange={(e) => setPasswordConfirm(e.target.value)}
-              togglePassword={true}
+              postfixIcon={true}
               required
             />
 

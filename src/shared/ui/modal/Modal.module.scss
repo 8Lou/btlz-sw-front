@@ -48,14 +48,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 25px 24px ;
+  padding: 14.5px 16px;
   position: relative;
   flex-shrink: 0;
   border-bottom: 1px solid #F1F1F4;
 }
 
 .title {
-  font-size: 1.125rem;
+  font-size: 18px;
+  line-height: 130%;
   font-weight: 600;
   color: #1f2937;
   margin: 0;

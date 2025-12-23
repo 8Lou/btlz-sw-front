@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import { TagList } from '@/shared/ui/tag';
 import PlusIcon from '../../../../../public/images/icons/PlusIcon';
 import styles from './ProductCard.module.scss';
@@ -49,12 +50,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
 
           {imageSrc ? (
-            <img
+            <Image
               src={`${imageSrc}images/c246x328/1.webp`}
               alt="Image product"
               width={157}
               height={210}
               className={styles.image}
+              unoptimized
             />
           ) : (
             <span className={styles.noImage}>

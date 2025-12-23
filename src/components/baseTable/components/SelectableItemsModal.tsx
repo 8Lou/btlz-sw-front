@@ -11,6 +11,7 @@ import MenuDotes from '@/public/images/icons/MenuDotes';
 import useClickOutside from '@/hooks/useClickOutside';
 import clsx from 'clsx';
 import Popover from '@/shared/ui/popover/PopoverWithTrigger';
+import { Sizes } from '@/shared/types/enums';
 
 export interface SelectableItem {
   id: string | number;
@@ -195,8 +196,7 @@ function SelectableItemsModal<T extends SelectableItem>({
           <Input
             autoFocus={true}
             placeholder={searchPlaceholder}
-            withIcon={true}
-            size="sm"
+            size={Sizes.Sm}
             prefixIcon={<SearchIcon width={13} height={13} />}
             onClick={(e) => e.stopPropagation()}
             onChange={(e) => {

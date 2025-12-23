@@ -1,10 +1,11 @@
 .container {
-  padding: 24px;
+  padding: 12px 24px 24px 24px;
 }
 
 .title {
   font-size: 16px;
   font-weight: 600;
+  line-height: 120%;
   color: #111827;
   margin-bottom: 24px;
 }
@@ -75,25 +76,51 @@
   }
 }
 
-.fieldsRow {
+.formContainer {
   display: flex;
-  gap: 24px;
-  align-items: flex-start;
-}
+  align-items: center;
+  justify-content: space-between;
 
-.field {
-  max-width: 200px;
-  flex: 1;
-}
-
-@media (max-width: 768px) {
-  .fieldsRow {
-    flex-direction: column;
-    gap: 16px;
+  .personalDataContainer {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
   }
 
-  .field {
-    width: 100%;
+  .personalData {
+    max-width: 200px;
+    flex: 1;
+  }
+
+  .saveDataContainer {
+    display: flex;
+    width: 247px;
+    gap: 16px;
+
+    button {
+      width: 114px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .PersonalDataContainer {
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .personalData {
+      width: 100%;
+    }
+  }
+}
+
+.role {
+  &Owner {
+    color: #D81A48
+  }
+  
+  &Admin {
+    color: #056EE9;
   }
 }
 

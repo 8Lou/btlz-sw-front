@@ -36,7 +36,6 @@
 }
 
 .nameCell {
-  padding: 0 16px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -64,7 +63,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 4px 14px;
   width: 100%;
   height: 100%;
 }
@@ -85,7 +83,6 @@
 .roleContainer {
   width: 100%;
   display: flex;
-  padding: 0 16px;
   align-items: center;
   justify-content: space-between;
 }
@@ -103,10 +100,6 @@
   }
 }
 
-.cellActive {
-  border: 2px solid #762ADA;
-  transition: border-color 0.2s;
-}
 
 .roleOwner {
   background: #FFEEF3;
@@ -199,3 +192,7 @@
   background-color: #F9F9F9;
 }
 
+.cellActive {
+  border: 2px solid #762ADA !important;
+  transition: border-color 0.2s;
+}

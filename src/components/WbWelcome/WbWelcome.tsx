@@ -1,5 +1,6 @@
 'use client';
 import React, { useState } from 'react';
+import Image from 'next/image';
 import Button from '@/shared/ui/button/Button';
 import { addWbCabinetToken } from '@/api/api';
 import { useAuth } from '@/contexts/AuthContext';
@@ -16,6 +17,7 @@ import styles from './WbWelcome.module.scss';
 import ToastAnchor from '@/hooks/ToastAnchor';
 import { Textarea } from '@/shared/ui/textarea/Textarea';
 import { LinkButton } from '@/shared/ui/link-button';
+import { InstructionButton } from '@/shared/ui/instruction-button/InstructionButton';
 
 export default function WbWelcome() {
   const { isAuth, isLoading } = useAuthRedirect();
@@ -23,7 +25,6 @@ export default function WbWelcome() {
   const [loading, setLoading] = useState(false);
   const [token, setToken] = useState('');
   const [selected, setSelected] = useState('option1');
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const [showInstruction, setShowInstruction] = useState(false);
@@ -63,7 +64,6 @@ export default function WbWelcome() {
   };
 
   const handleSkipToSettings = () => {
-    setIsModalOpen(false);
     setIsSuccessModalOpen(false);
     setIsVideoModalOpen(false);
     window.location.href = routes.SETTINGS(workspaceId);
@@ -86,10 +86,13 @@ export default function WbWelcome() {
   return (
     <div className={styles.container}>
       <div className={styles.leftPanel}>
-        <img
+        <Image
           src="/images/backgrounds/login_background.png"
           alt="Welcome Background"
           className={styles.backgroundImage}
+          width={1920}
+          height={1080}
+          priority
         />
         <div className={styles.logoContainer}>
           <Logo10X width={96} height={39} />
@@ -153,13 +156,16 @@ export default function WbWelcome() {
               >
                 Где взять токен
               </LinkButton>
-              <LinkButton onClick={() => setIsModalOpen(true)} className={styles.tokenHelpButton}>
-                Инструкция
-              </LinkButton>
+              <InstructionButton
+                buttonText="Инструкция"
+                modalImageSrc="/images/info.png"
+                className={styles.tokenHelpButton}
+                disabled={loading}
+              />
             </div>
             {showInstruction && (
               <div className={styles.instructionBox}>
-                <img src="/images/instruction-how-create-token.png" alt="How create toket" />
+                <Image src="/images/instruction-how-create-token.png" alt="How create toket" width={800} height={600} />
               </div>
             )}
             <Button
@@ -174,21 +180,9 @@ export default function WbWelcome() {
         </div>
       </div>
 
-      <Modal isOpen={isModalOpen} size="md">
-        <img src="/images/info.png" alt="Welcome Background" className={styles.modalImage} />
-        <Button
-          onClick={() => setIsModalOpen(false)}
-          className={styles.modalButton}
-          size="lg"
-          disabled={loading}
-        >
-          Все понятно, спасибо!
-        </Button>
-      </Modal>
-
       <Modal isOpen={isSuccessModalOpen} size="md">
         <div className={styles.successModal}>
-          <img src="/images/success.png" alt="Success" className={styles.successImage} />
+          <Image src="/images/success.png" alt="Success" className={styles.successImage} width={200} height={200} />
           <h1 className={styles.successTitle}>Добро пожаловать в 10Х</h1>
           <p className={styles.successDescription}>
             Для вашего первого визита, мы подготовили небольшой видео ролик, который поможет вам

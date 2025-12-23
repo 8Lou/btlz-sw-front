@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { getCellColor } from '@/components/table/utils/getCellColor';
 import { TableBodyProps } from '@/components/table/types/types';
 import DatePicker from 'react-datepicker';
@@ -26,7 +27,7 @@ interface ImageCellProps {
 }
 
 export function ImageCell({ imageUrl }: ImageCellProps) {
-  const [imageError, setImageError] = useState(false);
+  const [imageError, ] = useState(false);
 
   if (!imageUrl || imageUrl === '') {
     return <span className="text-gray-400">-</span>;
@@ -38,12 +39,13 @@ export function ImageCell({ imageUrl }: ImageCellProps) {
 
   return (
     <div className="flex items-center justify-center">
-      <img
+      <Image
         src={imageUrl + 'images/c246x328/1.webp'}
         alt="Товар"
         className="w-10 h-10 object-cover rounded border border-gray-200"
-        onError={() => setImageError(true)}
-        onLoad={() => setImageError(false)}
+        width={40}
+        height={40}
+        unoptimized
       />
     </div>
   );

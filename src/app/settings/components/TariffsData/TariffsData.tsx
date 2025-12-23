@@ -3,10 +3,12 @@ import Button from '@/shared/ui/button/Button';
 import RetangleIcon from '@/public/images/icons/RetangleIcon';
 import CheckIcon from '@/public/images/icons/CheckIcon';
 import HistoryPayModal from '@/app/settings/components/HistoryPayModal/HistoryPayModal';
+import PaymentMethodModal from '@/app/settings/components/PaymentMethodModal/PaymentMethodModal';
 import { useState } from 'react';
 
 export default function TariffsData() {
-  const [openHistoryPay ,setOpenHistoryPay ] = useState<boolean>(false);
+  const [openHistoryPay, setOpenHistoryPay] = useState<boolean>(false);
+  const [openPaymentMethod, setOpenPaymentMethod] = useState<boolean>(false);
   return (
     <div>
       <div className={styles.containerTariffInfo}>
@@ -31,6 +33,11 @@ export default function TariffsData() {
         <div className={styles.buttons}>
           <div className={styles.buttonsPrimary}>
             <Button size="xxs">Подключить автопродление</Button>
+          </div>
+          <div className={styles.buttonsSecondary}>
+            <Button variant="secondary" size="xxs" onClick={() => setOpenPaymentMethod(true)}>
+              Оплатить
+            </Button>
           </div>
           <div className={styles.buttonsOutline}>
             <Button size="xxs" variant="outline" onClick={() => setOpenHistoryPay(!openHistoryPay)}>
@@ -253,7 +260,8 @@ export default function TariffsData() {
           </div>
         </div>
       </div>
-      <HistoryPayModal isOpen={openHistoryPay} onClose={setOpenHistoryPay}/>
+      <HistoryPayModal isOpen={openHistoryPay} onClose={setOpenHistoryPay} />
+      <PaymentMethodModal isOpen={openPaymentMethod} onClose={() => setOpenPaymentMethod(false)} />
     </div>
   );
 }

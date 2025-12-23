@@ -1,0 +1,44 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin: 37px 39px;
+  padding: 50px 16px;
+  border: 1px solid #762ADA;
+  border-radius: 6px;
+  background: #F9F9F9;
+}
+
+.paymentOption {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.optionContent {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+}
+
+.optionTitle {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 16px;
+  font-weight: 400;
+  color: #090E1C;
+  line-height: 120%;
+}
+
+.optionUMoneyBtn {
+  display: flex;
+  justify-content: center;
+}
+
+.optionCheckBtn {
+  width: 200px;
+  margin: 0 auto;
+}
+

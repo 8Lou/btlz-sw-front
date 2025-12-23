@@ -8,11 +8,11 @@ interface Toast {
   id: string;
   message: string;
   type: ToastType;
+  isShortVariant?: boolean;
 }
 
 interface ToastContainerProps {
   toasts: Toast[];
-  isAuthRoute: boolean;
   position?: {
     top?: number;
     left?: number;
@@ -22,16 +22,21 @@ interface ToastContainerProps {
 
 export default function ToastContainer({
   toasts,
-  isAuthRoute,
   position = {},
 }: ToastContainerProps) {
+  const isShortVariant = toasts.some((t) => t.isShortVariant === true);
+  
+  if (toasts.length === 0) {
+    return null;
+  }
+  
   return (
     <div
-      style={isAuthRoute ? { 
+      style={isShortVariant ? { 
         ...position,
         maxWidth: position.width ? `${position.width}px` : '100%'
       } : {}}
-      className={`${isAuthRoute ? styles.loginNote : styles.fixedNote}`}
+      className={`${isShortVariant ? styles.loginNote : styles.fixedNote}`}
     >
       <AnimatePresence>
         {toasts.map(({ id, message, type }) => {
