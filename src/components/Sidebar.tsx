@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
 import { routes } from '@/routes/routes';
 import { useParams, usePathname } from 'next/navigation';
 import PrevIcon from '../../public/images/icons/PrevIcon';
@@ -59,138 +58,56 @@ export default function Sidebar() {
     { href: routes.EXTERNAL_COSTS(id), label: 'Внешние расходы', icon: ExternalCostsIcon },
   ];
 
-  const transitionConfig = {
-    duration: 0.3,
-    ease: [0.4, 0, 0.2, 1] as const,
-  };
-
-  const textEnterTransition = {
-    duration: 0.2,
-    delay: 0.1,
-    ease: [0.4, 0, 0.2, 1] as const,
-  };
-
-  const textExitTransition = {
-    duration: 0.15,
-    delay: 0,
-    ease: [0.4, 0, 0.2, 1] as const,
-  };
-
-  const footerExitTransition = {
-    duration: 0.15,
-    delay: 0.15,
-    ease: [0.4, 0, 0.2, 1] as const,
-  };
-
-  const iconsCenterTransition = {
-    duration: 0.2,
-    delay: 0.5,
-    ease: [0.4, 0, 0.2, 1] as const,
-  };
-
-  const logoSizeTransition = {
-    duration: 0.2,
-    delay: 0.65,
-    ease: [0.4, 0, 0.2, 1] as const,
-  };
-
-  const footerEnterTransition = {
-    duration: 0.2,
-    delay: 0.3,
-    ease: [0.4, 0, 0.2, 1] as const,
-  };
-
-  const getSidebarTransition = (isClosing: boolean) => ({
-    duration: 0.3,
-    delay: isClosing ? 0.2 : 0,
-    ease: [0.4, 0, 0.2, 1] as const,
-  });
-
   return (
-    <motion.aside
-      layout
-      animate={{ width: isCollapsed ? 68 : 280 }}
-      transition={getSidebarTransition(isCollapsed)}
+    <aside
       className={styles.sidebar}
+      style={{ width: isCollapsed ? 68 : 280 }}
     >
-      <motion.div
-        layout
+      <div
         className={styles.logoContainer}
-        animate={{
+        style={{
           justifyContent: isCollapsed ? 'center' : 'flex-start',
-          paddingLeft: isCollapsed ? 12 : 12,
-          paddingRight: isCollapsed ? 12 : 12,
+          paddingLeft: 12,
+          paddingRight: 12,
         }}
-        transition={isCollapsed ? iconsCenterTransition : transitionConfig}
       >
-        <motion.div
-          layout
-          animate={{
-            width: isCollapsed ? 44 : 59,
-            height: isCollapsed ? 18 : 24,
-          }}
-          transition={isCollapsed ? logoSizeTransition : transitionConfig}
-        >
+        <div>
           <Logo10X width={isCollapsed ? 44 : 59} height={isCollapsed ? 18 : 24} />
-        </motion.div>
-        <AnimatePresence initial={false}>
-          {!isCollapsed && (
-            <motion.div
-              key="logo-text"
-              initial={{ opacity: 0, width: 0 }}
-              animate={{ opacity: 1, width: 'auto' }}
-              exit={{ opacity: 0, width: 0 }}
-              transition={isCollapsed ? textExitTransition : textEnterTransition}
-              className={styles.logoText}
-            >
-              Автоматизированная система аналитики
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
+        </div>
+        {!isCollapsed && (
+          <div className={styles.logoText}>
+            Автоматизированная система аналитики
+          </div>
+        )}
+      </div>
 
       <nav className={styles.nav}>
+        <div
+          className={styles.collapseButton}
+          style={{
+            justifyContent: isCollapsed ? 'center' : 'flex-start',
+          }}
+          onClick={() => setIsCollapsed(!isCollapsed)}
+        >
+          <div style={{ transform: !isCollapsed ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+            <PrevIcon />
+          </div>
+          {!isCollapsed && (
+            <span>
+              Свернуть меню
+            </span>
+          )}
+        </div>
         <div className={styles.navList}>
-          <motion.div
-            layout
-            className={styles.collapseButton}
-            animate={{
-              justifyContent: isCollapsed ? 'center' : 'flex-start',
-            }}
-            transition={isCollapsed ? iconsCenterTransition : transitionConfig}
-            onClick={() => setIsCollapsed(!isCollapsed)}
-          >
-            <motion.div
-              animate={{ rotate: !isCollapsed ? 180 : 0 }}
-              transition={transitionConfig}
-            >
-              <PrevIcon />
-            </motion.div>
-            <AnimatePresence initial={false}>
-              {!isCollapsed && (
-                <motion.span
-                  key="collapse-text"
-                  initial={{ opacity: 0, width: 0 }}
-                  animate={{ opacity: 1, width: 'auto' }}
-                  exit={{ opacity: 0, width: 0 }}
-                  transition={isCollapsed ? textExitTransition : textEnterTransition}
-                >
-                  Свернуть меню
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </motion.div>
           {items.map(({ href, label, icon: Icon }, index) => {
           const isActive = isActiveRoute(href);
           return (
-            <motion.div
+            <div
               key={`${href}-${index}-${label}`}
-              layout
               className={styles.navItemWrapper}
-              animate={{
+              style={{
                 justifyContent: isCollapsed ? 'center' : 'flex-start',
               }}
-              transition={isCollapsed ? iconsCenterTransition : transitionConfig}
             >
               <Link
                 href={href}
@@ -199,92 +116,55 @@ export default function Sidebar() {
                 <div className={styles.iconWrapper}>
                   <Icon color={isActive ? '#000' : '#99A1B7'} />
                 </div>
-                <AnimatePresence initial={false}>
-                  {!isCollapsed && (
-                    <motion.span
-                      key={`nav-${label}`}
-                      initial={{ opacity: 0, width: 0 }}
-                      animate={{ opacity: 1, width: 'auto' }}
-                      exit={{ opacity: 0, width: 0 }}
-                      transition={isCollapsed ? textExitTransition : textEnterTransition}
-                      className={styles.navLabel}
-                    >
-                      {label}
-                    </motion.span>
-                  )}
-                </AnimatePresence>
+                {!isCollapsed && (
+                  <span className={styles.navLabel}>
+                    {label}
+                  </span>
+                )}
               </Link>
-            </motion.div>
+            </div>
           );
         })}
         </div>
       </nav>
-      <motion.div
-        className={styles.footer}
-        animate={{
-          opacity: isCollapsed ? 0 : 1,
-          height: isCollapsed ? 0 : 'auto',
-        }}
-        transition={isCollapsed ? footerExitTransition : footerEnterTransition}
-        style={{ overflow: 'hidden' }}
-      >
-        <motion.div
-          layout
+      <div className={styles.footer} style={{ overflow: 'hidden' }}>
+        <div
           className={styles.footerItemWrapper}
-          animate={{
+          style={{
             justifyContent: isCollapsed ? 'center' : 'flex-start',
           }}
-          transition={isCollapsed ? iconsCenterTransition : transitionConfig}
         >
           <Link href="" className={`${styles.footerLink} ${styles.tgLink}`}>
             <TgIcon />
-            <AnimatePresence initial={false}>
-              {!isCollapsed && (
-                <motion.div
-                  key="tg-channel"
-                  initial={{ opacity: 0, width: 0 }}
-                  animate={{ opacity: 1, width: 'auto' }}
-                  exit={{ opacity: 0, width: 0 }}
-                  transition={isCollapsed ? textExitTransition : textEnterTransition}
-                >
-                  <div className={styles.footerTitle}>Канал основателя</div>
-                  <div className={styles.footerDescription}>
-                    Все меняется 1 днём на ВБ. То СПП 10%, следующий день резко 35%...
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {!isCollapsed && (
+              <div>
+                <div className={styles.footerTitle}>Канал основателя</div>
+                <div className={styles.footerDescription}>
+                  Все меняется 1 днём на ВБ. То СПП 10%, следующий день резко 35%...
+                </div>
+              </div>
+            )}
           </Link>
-        </motion.div>
-        <motion.div
-          layout
+        </div>
+        <div
           className={styles.footerItemWrapper}
-          animate={{
+          style={{
             justifyContent: isCollapsed ? 'center' : 'flex-start',
           }}
-          transition={isCollapsed ? iconsCenterTransition : transitionConfig}
         >
           <Link href="" className={`${styles.footerLink} ${styles.chatLink}`}>
             <ChatIcon />
-            <AnimatePresence initial={false}>
-              {!isCollapsed && (
-                <motion.div
-                  key="chat-channel"
-                  initial={{ opacity: 0, width: 0 }}
-                  animate={{ opacity: 1, width: 'auto' }}
-                  exit={{ opacity: 0, width: 0 }}
-                  transition={isCollapsed ? textExitTransition : textEnterTransition}
-                >
-                  <div className={styles.footerTitle}>Канал основателя</div>
-                  <div className={styles.footerDescription}>
-                    Все меняется 1 днём на ВБ. То СПП 10%, следующий день резко 35%...
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {!isCollapsed && (
+              <div>
+                <div className={styles.footerTitle}>Канал основателя</div>
+                <div className={styles.footerDescription}>
+                  Все меняется 1 днём на ВБ. То СПП 10%, следующий день резко 35%...
+                </div>
+              </div>
+            )}
           </Link>
-        </motion.div>
-      </motion.div>
-    </motion.aside>
+        </div>
+      </div>
+    </aside>
   );
 }
