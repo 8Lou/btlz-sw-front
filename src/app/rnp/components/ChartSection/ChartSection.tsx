@@ -10,7 +10,7 @@ interface ChartSectionProps {
 
 export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkboxStates }) => {
   const containerStyle = {
-    width: checkboxStates.showActualDataCharts ? '460px' : '212px',
+    width: checkboxStates.showActualDataCharts ? '448px' : '200px',
   } as React.CSSProperties;
 
   return (

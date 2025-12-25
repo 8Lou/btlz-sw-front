@@ -158,7 +158,7 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
           </div>
           <div className={styles.scrollableColumns}>
             <div>
-              <div className={styles.metricsColumn}>
+              <div className={clsx(styles.planMonthColumn, styles.metricsColumn)}>
                 {monthPlanData.map((item, index) => (
                   <div
                     key={index}
@@ -282,7 +282,7 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
             </div>
             <div>
               <div
-                className={clsx(styles.lastColumn, styles.lastColumnWithBorder)}
+                className={clsx(styles.dynamicWeekColumn, styles.lastColumn, styles.lastColumnWithBorder)}
               >
                 {dynamicsData.map((item, index) => (
                   <div
@@ -321,6 +321,7 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                       >
                         {dateItem.values.map((valuePair, index) => {
                           const isLastRow = index === dateItem.values.length - 1
+                          const colorPair = dateItem.colors?.[index]
                           return (
                             <div
                               key={index}
@@ -328,10 +329,22 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                             >
                               <div className={styles.dateCell}>
                                 <div className={styles.dateCellTop}>
-                                  <div className={styles.dateValue} data-cell-value>{valuePair[0]}</div>
+                                  <div 
+                                    className={styles.dateValue} 
+                                    style={{ backgroundColor: colorPair?.[0] || undefined }}
+                                    data-cell-value
+                                  >
+                                    {valuePair[0]}
+                                  </div>
                                 </div>
                                 <div className={styles.dateCellBottom}>
-                                  <div className={styles.dateValue} data-cell-value>{valuePair[1]}</div>
+                                  <div 
+                                    className={styles.dateValue} 
+                                    style={{ backgroundColor: colorPair?.[1] || undefined }}
+                                    data-cell-value
+                                  >
+                                    {valuePair[1]}
+                                  </div>
                                 </div>
                               </div>
                             </div>

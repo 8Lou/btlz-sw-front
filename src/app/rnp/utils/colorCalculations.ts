@@ -5,6 +5,8 @@ import {
   getKrrrPercentColor,
   getLocalizationPercentColor,
   getWarningsCountColor,
+  getDailyPlanColor,
+  getDailyPlanColorForAdv,
 } from '../consts/colorSchemes';
 import { MonthMetricData, CalculatedDynamicsData, CalculatedForecastRatios } from '../types';
 
@@ -146,5 +148,13 @@ export function calculateLocalizationPercentColor(value: number): string {
 
 export function calculateWarningsCountColor(value: number): string {
   return getWarningsCountColor(value);
+}
+
+export function calculateDailyPlanColor(actualValue: number, planValue: number): string {
+  return getDailyPlanColor(actualValue, planValue);
+}
+
+export function calculateDailyPlanColorForAdv(actualValue: number, planValue: number): string {
+  return getDailyPlanColorForAdv(actualValue, planValue);
 }
 

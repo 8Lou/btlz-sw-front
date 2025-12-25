@@ -81,6 +81,14 @@
   border-right: 1px solid #78829D;
 }
 
+.dynamicWeekColumn,
+.planMonthColumn {
+  & .metricCellTop,
+  & .metricCellBottom {
+    width: 79px;
+  }
+}
+
 .metricRow {
   display: flex;
   border-bottom: 1px solid #78829D;
@@ -117,7 +125,7 @@
   width: 100%;
   text-align: center;
   font-size: 14px;
-  padding: 4px 8px;
+  padding: 4px 2px;
   color: var(--text-black);
 }
 
@@ -203,7 +211,7 @@
   width: 119px;
   height: 29.5px;
   border-bottom: 1px solid #DBDFE9;
-  background-color: #EAFFF1;
+  background-color: #fff;
 }
 
 .dateCellBottom {
@@ -212,7 +220,7 @@
   justify-content: center;
   width: 119px;
   height: 29.5px;
-  background-color: #FFEEF3;
+  background-color: #fff;
 }
 
 .dateValue {

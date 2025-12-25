@@ -65,6 +65,14 @@
   border-right: 1px solid #78829D;
 }
 
+.planMonthColumn,
+.dynamicWeekColumn {
+  & .metricCellTop,
+  & .metricCellBottom {
+    width: 79px;
+  }
+}
+
 .metricRow {
   display: flex;
   border-bottom: 1px solid #78829D;
@@ -203,7 +211,7 @@
 .dateCellTop {
   width: 119px;
   height: 29.5px;
-  background-color: #EAFFF1;
+  background-color: #fff;
   border-bottom: 1px solid #DBDFE9;
   display: flex;
   align-items: center;
@@ -213,7 +221,7 @@
 .dateCellBottom {
   width: 119px;
   height: 29.5px;
-  background-color: #FFEEF3;
+  background-color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;

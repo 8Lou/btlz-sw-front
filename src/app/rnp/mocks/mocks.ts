@@ -58,6 +58,7 @@ export const mockMetricsData: MetricData[] = [
     title: 'Цена',
     labels: ['Цена с СПП', 'СПП'],
     values: ['0 ₽', '0%'],
+    linkButtonTitle: ['до СПП', 'с СПП'],
   },
   {
     title: 'Заказы',
@@ -74,7 +75,7 @@ export const mockMetricsData: MetricData[] = [
     title: 'Реклама',
     labels: ['Сумма, ₽', 'ДРР'],
     values: ['0 ₽', '0%'],
-    linkButtonTitle: ['от Выкупов', 'от Заказов'],
+    linkButtonTitle: ['Выкупы', 'Заказы'],
   },
   {
     title: 'Прибыль расчет',

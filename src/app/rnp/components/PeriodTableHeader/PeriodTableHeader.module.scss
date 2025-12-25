@@ -62,12 +62,12 @@
 }
 
 .headerRowWithCharts {
-  min-width: 1128px;
+  min-width: 1051px;
   height: 40px;
 }
 
 .headerRowWithoutCharts {
-  min-width: 880px;
+  width: 803px;
   height: 40px;
 }
 
@@ -87,7 +87,7 @@
   justify-content: center;
   gap: 4px;
   align-items: center;
-  width: 100px;
+  width: 80px;
   height: 40px;
   border-left: 1px solid #78829D;
 }
@@ -112,7 +112,7 @@
 }
 
 .planMonthColumn {
-  width: 106px;
+  width: 80px;
   border-right: 1px solid #78829D;
 }
 
@@ -150,7 +150,7 @@
 }
 
 .dynamicWeekColumn {
-  width: 105px;
+  width: 79px;
 }
 
 .daysSpacer {

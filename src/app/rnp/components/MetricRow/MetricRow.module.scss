@@ -8,9 +8,9 @@
 }
 
 .titleCell {
-  width: 115px;
+  width: 90px;
   height: 59px;
-  padding: 8px 16px;
+  padding: 10px 12px;
   border-right: 1px solid #DBDFE9;
   display: flex;
   align-items: center;
@@ -36,13 +36,17 @@
   }
 }
 
-.labelTop {
-  background-color: var(--white-active);
-  width: 119px;
-  height: 29.5px;
-  padding-left: 16px;
+.labelTop,
+.labelBottom {
+  width: 108px;
+  padding-left: 12px;
   padding-top: 4px;
   padding-bottom: 4px;
+}
+
+.labelTop {
+  background-color: var(--white-active);
+  height: 29.5px;
   border-right: 1px solid #DBDFE9;
   border-bottom: 1px solid #DBDFE9;
   display: flex;
@@ -50,11 +54,7 @@
 }
 
 .labelBottom {
-  width: 119px;
   height: 29.5px;
-  padding-left: 16px;
-  padding-top: 4px;
-  padding-bottom: 4px;
   border-right: 1px solid #DBDFE9;
   display: flex;
   align-items: center;
@@ -71,7 +71,7 @@
 
 .valueTop {
   background-color: var(--white-active);
-  width: 99px;
+  width: 79px;
   height: 29.5px;
   border-bottom: 1px solid #DBDFE9;
   display: flex;
@@ -80,7 +80,7 @@
 }
 
 .valueBottom {
-  width: 99px;
+  width: 79px;
   height: 29.5px;
   display: flex;
   align-items: center;

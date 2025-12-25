@@ -88,8 +88,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               {avgPriceWithSpp} р.
             </div>
           </div>
-          <div className={styles.titleRow}>{title}</div>
-          <div className={styles.titleRow}>{article}</div>
+          <div className={styles.titleRow}><span>{title}</span></div>
+          <div className={styles.titleRow}><span>{article}</span></div>
           <div className={styles.tagsRow}>
             <TagList tags={tags} maxWidth={100} />
           </div>

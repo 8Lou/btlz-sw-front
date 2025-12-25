@@ -8,7 +8,7 @@ import { TasksSection } from '@/app/rnp/components';
 import { ActionsSection } from '@/app/rnp/components';
 import { MiniChart } from '@/shared/ui/chart';
 import styles from './ProductMetricsTable.module.scss';
-import {CheckboxStates, MetricData, ChartData, DualChartData, DynamicsData, MonthData, ApiTaskItem } from '../../types';
+import {CheckboxStates, MetricData, ChartData, DualChartData, DynamicsData, MonthData, ApiTaskItem, DateData } from '../../types';
 import { useTableCellSelection } from '@/hooks/useTableCellSelection';
 import clsx from 'clsx';
 
@@ -16,12 +16,6 @@ interface ForecastData {
   values: [string, string];
   percent: [string, string];
   colors: [string, string];
-}
-
-interface DateData {
-  date: string;
-  headerBg: string;
-  values: [string, string][];
 }
 
 interface ProductData {
@@ -201,7 +195,7 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
             <div className={styles.scrollableWrapper}>
               <div className={styles.scrollableColumn}>
                 <div>
-                  <div className={styles.metricsColumn}>
+                  <div className={clsx(styles.planMonthColumn, styles.metricsColumn)}>
                     {monthPlanData.map((item, index) => (
                       <div
                         key={index}
@@ -310,7 +304,7 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                 </div>
                 <div>
                   <div
-                    className={`${styles.lastColumn} ${styles.lastColumnWithBorder}`}
+                    className={clsx(styles.dynamicWeekColumn, styles.lastColumn, styles.lastColumnWithBorder)}
                   >
                     {dynamicsData.map((item, index) => (
                       <div
@@ -348,6 +342,7 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                       >
                         {dateItem.values.map((valuePair, index) => {
                           const isLastRow = index === dateItem.values.length - 1
+                          const colorPair = dateItem.colors?.[index]
                           return (
                             <div
                               key={index}
@@ -355,10 +350,22 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                             >
                               <div className={styles.dateCell}>
                                 <div className={styles.dateCellTop}>
-                                  <div className={styles.dateValue} data-cell-value>{valuePair[0]}</div>
+                                  <div 
+                                    className={styles.dateValue} 
+                                    style={{ backgroundColor: colorPair?.[0] || undefined }}
+                                    data-cell-value
+                                  >
+                                    {valuePair[0]}
+                                  </div>
                                 </div>
                                 <div className={styles.dateCellBottom}>
-                                  <div className={styles.dateValue} data-cell-value>{valuePair[1]}</div>
+                                  <div 
+                                    className={styles.dateValue} 
+                                    style={{ backgroundColor: colorPair?.[1] || undefined }}
+                                    data-cell-value
+                                  >
+                                    {valuePair[1]}
+                                  </div>
                                 </div>
                               </div>
                             </div>

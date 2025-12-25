@@ -21,8 +21,10 @@ import {
   calculateKrrrPercentColor,
   calculateLocalizationPercentColor,
   calculateWarningsCountColor,
+  calculateDailyPlanColor,
+  calculateDailyPlanColorForAdv,
 } from '../../utils/colorCalculations';
-import { getForecastRatioColor } from '../../consts/colorSchemes';
+import { getAbcAnalysisColor, getAdvForecastColor, getForecastRatioColor } from '../../consts/colorSchemes';
 
 function formatDate(dateStr: string): string {
   const [, month, day] = dateStr.split('-');
@@ -93,7 +95,7 @@ export function buildPeriodData(
     const dates = chartData.openCardCount?.map((item: ChartDataItem) => formatDate(item.date)) || [];
     const stocksEnoughForValue = actualData?.stocksEnoughForWithBuyoutPercent ?? actualData?.stocksEnoughFor ?? 0
     const buyoutValues = [
-      `${actualData?.stocks ?? 0}`,
+      formatNumber(actualData?.stocks),
       `${stocksEnoughForValue}`,
     ];
     chartsData.push(
@@ -177,6 +179,7 @@ export function buildPeriodData(
         title: 'Цена',
         labels: ['Цена с СПП', 'СПП'],
         values: [formatCurrencyRub(monthData?.dayPlan?.price?.discountedPriceWithSpp), formatPercent(monthData?.dayPlan?.price?.sppPercent)],
+        linkButtonTitle: ['до СПП', 'с СПП'],
       },
       {
         title: 'Заказы',
@@ -193,7 +196,7 @@ export function buildPeriodData(
         title: 'Реклама',
         labels: ['Сумма, ₽', 'ДРР'],
         values: [formatNumber(monthData?.dayPlan?.advBudget?.sum), formatPercent(monthData?.dayPlan?.advBudget?.advPercent)],
-        linkButtonTitle: ['от Выкупов', 'от Заказов'],
+        linkButtonTitle: ['Выкупы', 'Заказы'],
       },
       {
         title: 'Прибыль расчет',
@@ -214,8 +217,8 @@ export function buildPeriodData(
       {
         values: [formatCurrencyRub(monthData?.forecast?.price?.discountedPriceWithSpp), formatPercent(monthData?.forecast?.price?.sppPercent)],
         percent: [
-          formatPercent(monthData?.forecastRatios?.price?.discountedPriceWithSpp || 0),
-          formatPercent(monthData?.forecastRatios?.price?.sppPercent || 0),
+          formatPercent(monthData?.forecastRatios?.price?.discountedPriceWithSpp || 0, 1),
+          formatPercent(monthData?.forecastRatios?.price?.sppPercent || 0, 1),
         ],
         colors: [
           getForecastRatioColor(monthData?.forecastRatios?.price?.discountedPriceWithSpp || 0),
@@ -251,8 +254,8 @@ export function buildPeriodData(
           formatPercent(monthData?.forecastRatios?.advBudget?.advPercent || 0),
         ],
         colors: [
-          getForecastRatioColor(monthData?.forecastRatios?.advBudget?.sum || 0),
-          getForecastRatioColor(monthData?.forecastRatios?.advBudget?.advPercent || 0),
+          getAdvForecastColor(monthData?.forecastRatios?.advBudget?.sum || 0),
+          getAdvForecastColor(monthData?.forecastRatios?.advBudget?.advPercent || 0),
         ],
       },
       {
@@ -379,7 +382,31 @@ export function buildPeriodData(
     );
 
     if (dailyData && Array.isArray(dailyData)) {
+      const dayPlan = monthData?.dayPlan;
       dailyData.forEach((dayItem: DailyDataItem, index: number) => {
+        const colors: [string, string][] | undefined = [
+          [
+            calculateDailyPlanColor(dayItem.price?.discountedPriceWithSpp || 0, dayPlan?.price?.discountedPriceWithSpp || 0),
+            calculateDailyPlanColor(dayItem.price?.sppPercent || 0, dayPlan?.price?.sppPercent || 0),
+          ],
+          [
+            calculateDailyPlanColor(dayItem.orders?.sum || 0, dayPlan?.orders?.sum || 0),
+            calculateDailyPlanColor(dayItem.orders?.quantity || 0, dayPlan?.orders?.quantity || 0),
+          ],
+          [
+            calculateDailyPlanColor(dayItem.buyouts?.sum || 0, dayPlan?.buyouts?.sum || 0),
+            calculateDailyPlanColor(dayItem.buyouts?.quantity || 0, dayPlan?.buyouts?.quantity || 0),
+          ],
+          [
+            calculateDailyPlanColorForAdv(dayItem.advBudget?.sum || 0, dayPlan?.advBudget?.sum || 0),
+            calculateDailyPlanColorForAdv(dayItem.advBudget?.advPercent || 0, dayPlan?.advBudget?.advPercent || 0),
+          ],
+          [
+            calculateDailyPlanColor(dayItem.profit?.sum || 0, dayPlan?.profit?.sum || 0),
+            calculateDailyPlanColor(dayItem.profit?.margWithAdvPercent || 0, dayPlan?.profit?.margWithAdvPercent || 0),
+          ],
+        ];
+        
         datesData.push({
           date: formatDateFull(dayItem.date),
           headerBg: index % 2 === 0 ? '#DBDFE9' : '#F1F1F4',
@@ -390,6 +417,7 @@ export function buildPeriodData(
             [formatNumber(dayItem.advBudget?.sum || 0), formatPercent(dayItem.advBudget?.advPercent || 0)],
             [formatNumber(dayItem.profit?.sum || 0), formatPercent(dayItem.profit?.margWithAdvPercent || 0)],
           ],
+          colors,
         });
       });
     }
@@ -476,7 +504,7 @@ export function buildProductData(
         values: [`${actualData.warningsCount || 0}`, actualData.abcAnalysisCategory || ''],
         valueColors: [
           calculateWarningsCountColor(Number(actualData.warningsCount || 0)),
-          '',
+          getAbcAnalysisColor(actualData.abcAnalysisCategory),
         ],
         color: '#3100f6',
         chartType: ChartType.BAR,
@@ -506,7 +534,7 @@ export function buildProductData(
           chartData.buyoutPercent?.map((item: ChartDataItem) => item.value || 0).map((val: number) => val * 100) || [],
         labels: ['Остатки', 'Хватит на'],
         values: [
-          `${actualData?.stocks ?? 0}`,
+          formatNumber(actualData?.stocks),
           `${stocksEnoughForValue}`,
         ],
         valueColors: [
@@ -556,6 +584,7 @@ export function buildProductData(
         title: 'Цена',
         labels: ['Цена с СПП', 'СПП'],
         values: [formatCurrencyRub(monthData?.dayPlan?.price?.discountedPriceWithSpp), formatPercent(monthData?.dayPlan?.price?.sppPercent)],
+        linkButtonTitle: ['до СПП', 'с СПП'],
       },
       {
         title: 'Заказы',
@@ -572,7 +601,7 @@ export function buildProductData(
         title: 'Реклама',
         labels: ['Сумма, ₽', 'ДРР'],
         values: [formatNumber(monthData?.dayPlan?.advBudget?.sum), formatPercent(monthData?.dayPlan?.advBudget?.advPercent)],
-        linkButtonTitle: ['от Выкупов', 'от Заказов'],
+        linkButtonTitle: ['Выкупы', 'Заказы'],
       },
       {
         title: 'Прибыль расчет',
@@ -595,8 +624,8 @@ export function buildProductData(
       {
         values: [formatCurrencyRub(monthData?.forecast?.price?.discountedPriceWithSpp), formatPercent(monthData?.forecast?.price?.sppPercent)],
         percent: [
-          formatPercent(monthData?.forecastRatios?.price?.discountedPriceWithSpp || 0),
-          formatPercent(monthData?.forecastRatios?.price?.sppPercent || 0),
+          formatPercent(monthData?.forecastRatios?.price?.discountedPriceWithSpp || 0, 1),
+          formatPercent(monthData?.forecastRatios?.price?.sppPercent || 0, 1),
         ],
         colors: [
           getForecastRatioColor(monthData?.forecastRatios?.price?.discountedPriceWithSpp || 0),
@@ -632,8 +661,8 @@ export function buildProductData(
           formatPercent(monthData?.forecastRatios?.advBudget?.advPercent || 0),
         ],
         colors: [
-          getForecastRatioColor(monthData?.forecastRatios?.advBudget?.sum || 0),
-          getForecastRatioColor(monthData?.forecastRatios?.advBudget?.advPercent || 0),
+          getAdvForecastColor(monthData?.forecastRatios?.advBudget?.sum || 0),
+          getAdvForecastColor(monthData?.forecastRatios?.advBudget?.advPercent || 0),
         ],
       },
       {
@@ -770,7 +799,33 @@ export function buildProductData(
     );
 
     if (dailyData && Array.isArray(dailyData)) {
+      const dayPlan = monthData?.dayPlan;
       dailyData.forEach((dayItem: DailyDataItem, index: number) => {
+        const colors: [string, string][] | undefined = [
+          [
+            calculateDailyPlanColor(dayItem.price?.discountedPriceWithSpp || 0, dayPlan?.price?.discountedPriceWithSpp || 0),
+            calculateDailyPlanColor(dayItem.price?.sppPercent || 0, dayPlan?.price?.sppPercent || 0),
+          ],
+          [
+            calculateDailyPlanColor(dayItem.orders?.sum || 0, dayPlan?.orders?.sum || 0),
+            calculateDailyPlanColor(dayItem.orders?.quantity || 0, dayPlan?.orders?.quantity || 0),
+          ],
+          [
+            calculateDailyPlanColor(dayItem.buyouts?.sum || 0, dayPlan?.buyouts?.sum || 0),
+            calculateDailyPlanColor(dayItem.buyouts?.quantity || 0, dayPlan?.buyouts?.quantity || 0),
+          ],
+          [
+            calculateDailyPlanColorForAdv(dayItem.advBudget?.sum || 0, dayPlan?.advBudget?.sum || 0),
+            calculateDailyPlanColorForAdv(dayItem.advBudget?.advPercent || 0, dayPlan?.advBudget?.advPercent || 0),
+          ],
+          isInUnit
+            ? [
+                calculateDailyPlanColor(dayItem.profit?.sum || 0, dayPlan?.profit?.sum || 0),
+                calculateDailyPlanColor(dayItem.profit?.margWithAdvPercent || 0, dayPlan?.profit?.margWithAdvPercent || 0),
+              ]
+            : ['', ''],
+        ];
+        
         datesData.push({
           date: formatDateFull(dayItem.date),
           headerBg: index % 2 === 0 ? '#DBDFE9' : '#F1F1F4',
@@ -783,6 +838,7 @@ export function buildProductData(
               ? [formatNumber(dayItem.profit?.sum || 0), formatPercent(dayItem.profit?.margWithAdvPercent || 0)]
               : ['Нет в Юнит', 'Нет в Юнит'],
           ],
+          colors,
         });
       });
     }

@@ -47,11 +47,11 @@ export const MetricRow: React.FC<MetricRowProps> = ({
     }
     if (onFilterChange && linkButtonTitle) {
       const lower = value.toLowerCase();
-      if (lower.includes('от заказов')) {
+      if (lower.includes('заказы')) {
         onFilterChange('drrType', 'orders');
         return;
       }
-      if (lower.includes('от выкупов')) {
+      if (lower.includes('выкупы')) {
         onFilterChange('drrType', 'buyouts');
         return;
       }

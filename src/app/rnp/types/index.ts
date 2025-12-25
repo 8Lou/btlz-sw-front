@@ -13,6 +13,7 @@ export interface DateData {
   date: string;
   headerBg: string;
   values: [string, string][];
+  colors?: [string, string][];
 }
 
 export enum ChartType {

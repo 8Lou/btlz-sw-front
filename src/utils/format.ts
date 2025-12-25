@@ -10,15 +10,15 @@ export function formatCurrencyRub(value: number | string | null | undefined): st
   }).format(num as number);
 }
 
-export function formatPercent(value: number | string | null | undefined): string {
+export function formatPercent(value: number | string | null | undefined, fractionDigits: number = 2): string {
   if (value === null || value === undefined) return '0,00%';
   const num = typeof value === 'string' ? Number(value) : value;
   if (!isFinite(num as number)) return '0%';
   const raw = num as number;
   const percentValue = raw * 100;
   const formatted = new Intl.NumberFormat('ru-RU', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
   }).format(percentValue);
   return `${formatted}%`;
 }

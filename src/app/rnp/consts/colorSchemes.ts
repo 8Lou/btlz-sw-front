@@ -3,6 +3,10 @@ export const ColorSchemes = {
     up: '#17C653',
     down: '#F8285A',
   },
+  advForecast: {
+    lessThen100: '#17C653',
+    above100: '#F8285A',
+  },
   forecastRatios: {
     lessThen70: '#F8285A',
     from70To85: '#F6B100',
@@ -10,8 +14,8 @@ export const ColorSchemes = {
     above100: '#17C653',
   },
   daily: {
-    up: '#17C653',
-    down: '#F8285A',
+    up: '#EAFFF1',
+    down: '#FFEEF3',
   },
   gradient: [
     '#E37E73',
@@ -50,7 +54,18 @@ export const ColorSchemes = {
     from5To8: '#E7AB76',
     above8: '#E37E73',
   },
+  abcAnalysis: {
+    default: '#fff',
+    hold: '#CDD9F5',
+    develop: '#BFE0CE',
+    merge: '#EDCDCD',
+    top: '#70B98E',
+  }
 };
+
+export function getAdvForecastColor(value: number): string {
+  return value > 1 ? ColorSchemes.advForecast.above100 : ColorSchemes.advForecast.lessThen100;
+}
 
 export function getDynamicsColor(value: number): string {
   return value > 0 ? ColorSchemes.dynamics.up : ColorSchemes.dynamics.down;
@@ -101,16 +116,16 @@ export function getLocalizationPercentColor(value: number): string {
   if (value <= 0.5) {
     return '#E37E73';
   }
-  if (value > 0.55) {
+  if (value <= 0.6) {
     return '#E7AB76';
   }
   if (value <= 0.7) {
     return '#F9D878';
   }
-  if (value > 0.75) {
+  if (value < 0.85) {
     return '#B1C780';
   }
-  if (value <= 0.85) {
+  if (value >= 0.85) {
     return '#71B98D';
   }
   return getGradientColor(value);
@@ -123,3 +138,21 @@ export function getWarningsCountColor(value: number): string {
   return ColorSchemes.warnings.above8;
 }
 
+export function getAbcAnalysisColor(value: string): string {
+  const category = (value || '').toLowerCase();
+
+  if (category.includes('удерживать')) return ColorSchemes.abcAnalysis.hold;
+  if (category.includes('развивать')) return ColorSchemes.abcAnalysis.develop;
+  if (category.includes('сливать')) return ColorSchemes.abcAnalysis.merge;
+  if (category.includes('топ')) return ColorSchemes.abcAnalysis.top;
+  
+  return ColorSchemes.abcAnalysis.default;
+}
+
+export function getDailyPlanColor(actualValue: number, planValue: number): string {
+  return actualValue >= planValue ? ColorSchemes.daily.up : ColorSchemes.daily.down;
+}
+
+export function getDailyPlanColorForAdv(actualValue: number, planValue: number): string {
+  return actualValue <= planValue ? ColorSchemes.daily.up : ColorSchemes.daily.down;
+}
