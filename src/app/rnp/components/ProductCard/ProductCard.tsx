@@ -70,8 +70,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <div className={styles.rightSection}>
           <div className={styles.titleRow}>
             <div className={styles.titleContainer}>
-              <div>{formatPercent(organicPercent)}</div>
-              <div className={styles.metricTitle}>
+              <div className={styles.metricTitle}>{formatPercent(organicPercent)}</div>
+              <div>
                 Органика
               </div>
             </div>

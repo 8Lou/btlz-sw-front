@@ -1,3 +1,6 @@
+@use '@/shared/styles/rnp-table-variables.scss' as *;
+@use '@/shared/styles/typography-variables.scss' as *;
+
 .row {
   display: flex;
   border-color: #78829D;
@@ -8,7 +11,7 @@
 }
 
 .titleCell {
-  width: 90px;
+  @include rnp-width(header, metric-headers);
   height: 59px;
   padding: 10px 12px;
   border-right: 1px solid #DBDFE9;
@@ -17,10 +20,7 @@
 }
 
 .titleText {
-  font-family: var(--font-roboto);
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--text-black);
+  @include typography(headings, h3);
 }
 
 .dropdownContent {
@@ -37,11 +37,20 @@
 }
 
 .labelTop,
-.labelBottom {
-  width: 108px;
+.labelBottom,
+.titleCell {
   padding-left: 12px;
   padding-top: 4px;
   padding-bottom: 4px;
+
+  @media (max-width: 1919px) {
+    padding-left: 8px;
+  }
+}
+
+.labelTop,
+.labelBottom {
+  @include rnp-width(header, metric-subheaders);
 }
 
 .labelTop {
@@ -61,7 +70,6 @@
 }
 
 .labelText {
-  font-size: 14px;
   color: var(--text-black);
 }
 
@@ -69,10 +77,14 @@
   text-align: center;
 }
 
+.valueTop,
+.valueBottom {
+  @include rnp-width-calc(header, plan-day, width, '- 1px');
+  height: 29.5px;
+}
+
 .valueTop {
   background-color: var(--white-active);
-  width: 79px;
-  height: 29.5px;
   border-bottom: 1px solid #DBDFE9;
   display: flex;
   align-items: center;
@@ -80,8 +92,6 @@
 }
 
 .valueBottom {
-  width: 79px;
-  height: 29.5px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -89,7 +99,6 @@
 
 .valueText {
   width: 100%;
-  font-size: 14px;
   color: var(--text-black);
   padding: 4px 1px;
   display: inline-block;

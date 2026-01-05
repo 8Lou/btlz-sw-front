@@ -6,6 +6,18 @@ if (!API_URL) {
   throw new Error('NEXT_PUBLIC_API_URL is not defined');
 }
 
+export class ApiError extends Error {
+  statusCode: number;
+  statusText: string;
+
+  constructor(message: string, statusCode: number, statusText: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.statusCode = statusCode;
+    this.statusText = statusText;
+  }
+}
+
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
     let message: string;
@@ -17,7 +29,7 @@ async function handleResponse<T>(res: Response): Promise<T> {
     } catch {
       message = `Ошибка ${res.status}: ${res.statusText}`;
     }
-    throw new Error(message);
+    throw new ApiError(message, res.status, res.statusText);
   }
   return res.json();
 }

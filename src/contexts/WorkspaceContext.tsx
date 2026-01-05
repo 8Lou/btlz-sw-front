@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react';
-import { getWorkspaceByID, logout } from '@/api/api';
+import { getWorkspaceByID, logout, ApiError } from '@/api/api';
 import { useParams, useRouter } from 'next/navigation';
 import { ResponseMessage } from '@/shared/types/types';
 import { routes } from '@/routes/routes';
@@ -33,11 +33,6 @@ interface WorkspaceResponse {
   success: boolean;
   message: string;
   data: Workspace;
-}
-
-interface ApiError {
-  statusCode?: number;
-  message?: string;
 }
 
 interface WorkspaceContextType {
@@ -73,8 +68,8 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
         setError('Ошибка загрузки пространства');
       }
       if (
-        (e as ApiError)?.statusCode === 401 ||
-        (e as ApiError)?.message?.includes('Unauthorized')
+        (e instanceof ApiError && e.statusCode === 401) ||
+        (e instanceof Error && e.message?.includes('Unauthorized'))
       ) {
         showToast('Сессия закончена, произвожу выход...', ToastType.Access);
         logout<ResponseMessage>()

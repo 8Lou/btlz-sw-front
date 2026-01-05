@@ -1,13 +1,14 @@
+@use '@/shared/styles/rnp-table-variables.scss' as *;
+@use '@/shared/styles/typography-variables.scss' as *;
+
 .container {
   position: sticky;
   top: 0;
   z-index: 40;
   background-color: white;
-  padding: 0 1rem;
   width: 100%;
   max-width: 100vw;
-  font-weight: 500;
-  font-size: 14px;
+  @include typography(headings, h3)
 }
 
 .scrollContainer {
@@ -53,21 +54,18 @@
 .headerRow {
   display: flex;
   justify-content: space-between;
-  font-weight: 500;
-  font-size: 14px;
-  line-height: 16px;
   color: var(--text-black);
   background-color: #F1F1F4;
   border-bottom: 1px solid #78829D;
 }
 
 .headerRowWithCharts {
-  min-width: 1051px;
+  @include rnp-width(special, header-min-width-with-charts, min-width);
   height: 40px;
 }
 
 .headerRowWithoutCharts {
-  width: 803px;
+  @include rnp-width(special, header-width-without-charts);
   height: 40px;
 }
 
@@ -84,10 +82,11 @@
 
 .planDayHeader {
   display: flex;
+  text-align: center;
   justify-content: center;
   gap: 4px;
   align-items: center;
-  width: 80px;
+  @include rnp-width(header, plan-day);
   height: 40px;
   border-left: 1px solid #78829D;
 }
@@ -102,7 +101,6 @@
   justify-content: center;
   gap: 4px;
   align-items: center;
-  line-height: 16px;
   color: var(--text-black);
   background-color: #F1F1F4;
   border-bottom: 1px solid #78829D;
@@ -112,49 +110,44 @@
 }
 
 .planMonthColumn {
-  width: 80px;
+  @include rnp-width(header, plan-month);
   border-right: 1px solid #78829D;
 }
 
 .forecastColumn {
-  width: 165px;
+  @include rnp-width(header, forecast);
   border-right: 1px solid #78829D;
 }
 
 .factMonthColumn {
-  width: 106px;
+  @include rnp-width(header, fact-month);
   border-right: 1px solid #78829D;
 }
 
 .chartColumn {
-  width: 150px;
+  @include rnp-width(header, chart);
   border-right: 1px solid #78829D;
 }
 
 .spacer {
-  width: 13px;
+  @include rnp-width-calc(special, spacer, width, '+ 1px');
   height: 40px;
   background-color: #F1F1F4;
   border-bottom: 1px solid #78829D;
   border-right: 1px solid #78829D;
 }
 
-.threeWeekColumn {
-  width: 106px;
-  border-right: 1px solid #78829D;
-}
-
-.oneWeekColumn {
-  width: 106px;
+.weekColumn {
+  @include rnp-width(header, week);
   border-right: 1px solid #78829D;
 }
 
 .dynamicWeekColumn {
-  width: 79px;
+  @include rnp-width(header, dynamic-week);
 }
 
 .daysSpacer {
-  width: 14px;
+  @include rnp-width-calc(special, spacer, width, '+ 2px');
   height: 40px;
   background-color: #F1F1F4;
   border-bottom: 1px solid #78829D;
@@ -164,12 +157,11 @@
 
 .dateColumn {
   height: 100%;
-  width: 120px;
+  @include rnp-width(header, date);
   display: flex;
   gap: 4px;
   align-items: center;
   justify-content: center;
-  line-height: 16px;
   border-bottom: 1px solid #78829D;
   padding: 2px;
 }

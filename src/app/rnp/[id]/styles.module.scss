@@ -1,14 +1,29 @@
+@use '@/shared/styles/rnp-table-variables.scss' as *;
+@use '@/shared/styles/typography-variables.scss' as *;
+
 .title {
-  margin: 23px 30px;
+  margin: 16px 30px;
   font-size: 20px;
   font-weight: 600;
 }
 
+.container {
+  padding: 0 16px;
+
+  @media (max-width: 1919px) {
+    padding: 0 6px;
+  }
+}
+
+.productContainer {
+  display: contents;
+}
+
 .content {
   display: flex;
+  align-items: flex-start;
   flex-direction: column;
-  gap: 12px;
+  @include rnp-width(special, spacer, gap);
+  @include typography(body, body);
   width: 100%;
-  padding-left: 16px;
-  padding-right: 16px;
 }

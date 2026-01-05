@@ -20,6 +20,7 @@ import ExternalCostsIcon from '../../public/images/icons/ExternalCostsIcon';
 import TgIcon from '../../public/images/icons/TgIcon';
 import ChatIcon from '../../public/images/icons/ChatIcon';
 import styles from './Sidebar.module.scss';
+import clsx from 'clsx';
 
 export default function Sidebar() {
   const params = useParams();
@@ -61,7 +62,7 @@ export default function Sidebar() {
   return (
     <aside
       className={styles.sidebar}
-      style={{ width: isCollapsed ? 68 : 280 }}
+      style={{ width: isCollapsed ? 60 : 280 }}
     >
       <div
         className={styles.logoContainer}
@@ -81,7 +82,7 @@ export default function Sidebar() {
         )}
       </div>
 
-      <nav className={styles.nav}>
+      <nav className={clsx(styles.nav, isCollapsed && styles.navCollapsed)}>
         <div
           className={styles.collapseButton}
           style={{

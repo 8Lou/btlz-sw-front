@@ -1,0 +1,143 @@
+@use 'sass:map';
+
+$typography: (
+  full: (
+    headings: (
+      h2: (
+        font-size: 18px,
+        line-height: 130%,
+        font-weight: 600,
+      ),
+      h3: (
+        font-size: 14px,
+        line-height: 120%,
+        font-weight: 500,
+      ),
+    ),
+    body: (
+      body-lg: (
+        font-size: 16px,
+        line-height: 120%,
+        font-weight: 400,
+      ),
+      body: (
+        font-size: 14px,
+        line-height: 120%,
+        font-weight: 400,
+      ),
+    ),
+    labels: (
+    ),
+    buttons: (
+    ),
+    special: (
+    ),
+  ),
+  md: (
+    headings: (
+      h2: (
+        font-size: 14px,
+        line-height: 120%,
+        font-weight: 500,
+      ),
+      h3: (
+        font-size: 12px,
+        line-height: 120%,
+        font-weight: 500,
+      ),
+    ),
+    body: (
+      body-lg: (
+        font-size: 14px,
+        line-height: 120%,
+        font-weight: 400,
+      ),
+      body: (
+        font-size: 12px,
+        line-height: 120%,
+        font-weight: 400,
+      ),
+    ),
+    labels: (
+    ),
+    buttons: (
+    ),
+    special: (
+    ),
+  ),
+  sm: (
+    headings: (
+      h2: (
+        font-size: 14px,
+        line-height: 120%,
+        font-weight: 500,
+      ),
+      h3: (
+        font-size: 12px,
+        line-height: 120%,
+        font-weight: 500,
+      ),
+    ),
+    body: (
+      body-lg: (
+        font-size: 14px,
+        line-height: 120%,
+        font-weight: 400,
+      ),
+      body: (
+        font-size: 12px,
+        line-height: 120%,
+        font-weight: 400,
+      ),
+    ),
+    labels: (
+    ),
+    buttons: (
+    ),
+    special: (
+    ),
+  ),
+);
+
+@function get-typography($breakpoint, $category, $name, $property: font-size) {
+  $breakpoint-map: map.get($typography, $breakpoint);
+  @if not $breakpoint-map {
+    @error "Breakpoint '#{$breakpoint}' not found in $typography. Available: #{map.keys($typography)}";
+  }
+
+  $category-map: map.get($breakpoint-map, $category);
+  @if not $category-map {
+    @error "Category '#{$category}' not found for breakpoint '#{$breakpoint}'. Available: #{map.keys($breakpoint-map)}";
+  }
+
+  $name-map: map.get($category-map, $name);
+  @if not $name-map {
+    @error "Name '#{$name}' not found for category '#{$category}' in breakpoint '#{$breakpoint}'. Available: #{map.keys($category-map)}";
+  }
+
+  $value: map.get($name-map, $property);
+  @if not $value {
+    @error "Property '#{$property}' not found for '#{$name}' in category '#{$category}' at breakpoint '#{$breakpoint}'. Available: #{map.keys($name-map)}";
+  }
+
+  @return $value;
+}
+
+@mixin typography($category, $name) {
+  font-size: get-typography(full, $category, $name, font-size);
+  line-height: get-typography(full, $category, $name, line-height);
+  font-weight: get-typography(full, $category, $name, font-weight);
+
+  @media (max-width: 1919px) {
+    font-size: get-typography(md, $category, $name, font-size);
+    line-height: get-typography(md, $category, $name, line-height);
+    font-weight: get-typography(md, $category, $name, font-weight);
+  }
+
+  @media (max-width: 1279px) {
+    font-size: get-typography(sm, $category, $name, font-size);
+    line-height: get-typography(sm, $category, $name, line-height);
+    font-weight: get-typography(sm, $category, $name, font-weight);
+  }
+}
+

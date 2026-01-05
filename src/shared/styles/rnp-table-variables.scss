@@ -1,0 +1,148 @@
+@use 'sass:map';
+
+$rnp-column-widths: (
+  full: (
+    header: (
+      chart-headers: 118px,
+      metric-headers: 90px,
+      metric-subheaders: 108px,
+      plan-day: 80px,
+      plan-month: 80px,
+      forecast: 165px,
+      fact-month: 101px,
+      chart: 150px,
+      week: 101px,
+      dynamic-week: 79px,
+      days-spacer: 14px,
+      date: 120px,
+    ),
+    special: (
+      left-panel: 301px,
+      spacer: 12px,
+      header-min-width-with-charts: 1053px,
+      header-width-without-charts: 803px,
+      task-section: 899px,
+    ),
+    cell: (
+      forecast-values:  104px,
+      forecast-percent:  60px,
+      metric-standard: 100px,
+      metric-narrow: 79px,
+      chart: 149px,
+      date: 119px,
+    ),
+  ),
+  md: (
+    header: (
+      chart-headers: 80px,
+      metric-headers: 79px,
+      metric-subheaders: 89px,
+      plan-day: 69px,
+      plan-month: 70px,
+      forecast: 124px,
+      fact-month: 75px,
+      chart: 138px,
+      spacer: 12px,
+      week: 75px,
+      dynamic-week: 69px,
+      days-spacer: 13px,
+      date: 114px,
+    ),
+    special: (
+      left-panel: 244px,
+      spacer: 8px,
+      header-min-width-with-charts: 910px,
+      header-width-without-charts: 659px,
+      task-section: 708px,
+    ),
+    cell: (
+      forecast-values:  74px,
+      forecast-percent:  49px,
+      metric-standard: 74px,
+      metric-narrow: 69px,
+      chart: 137px,
+      date: 113px,
+      spacer: 11px,
+    ),
+  ),
+  sm: (
+    header: (
+      chart-headers: 80px,
+      metric-headers: 79px,
+      metric-subheaders: 89px,
+      plan-day: 69px,
+      plan-month: 69px,
+      forecast: 124px,
+      fact-month: 75px,
+      chart: 138px,
+      spacer: 12px,
+      week: 75px,
+      dynamic-week: 68px,
+      days-spacer: 13px,
+      date: 114px,
+    ),
+    special: (
+      left-panel: 244px,
+      spacer: 8px,
+      header-min-width-with-charts: 910px,
+      header-width-without-charts: 659px,
+      task-section: 708px,
+    ),
+    cell: (
+      forecast-values:  74px,
+      forecast-percent:  49px,
+      metric-standard: 74px,
+      metric-narrow: 68px,
+      chart: 137px,
+      date: 113px,
+      spacer: 11px,
+    ),
+  ),
+);
+
+@function get-rnp-width($breakpoint, $type, $name) {
+  $breakpoint-map: map.get($rnp-column-widths, $breakpoint);
+  @if not $breakpoint-map {
+    @error "Breakpoint '#{$breakpoint}' not found in $rnp-column-widths. Available: #{map.keys($rnp-column-widths)}";
+  }
+
+  $type-map: map.get($breakpoint-map, $type);
+  @if not $type-map {
+    @error "Type '#{$type}' not found for breakpoint '#{$breakpoint}'. Available: #{map.keys($breakpoint-map)}";
+  }
+
+  $value: map.get($type-map, $name);
+  @if not $value {
+    @error "Name '#{$name}' not found for type '#{$type}' in breakpoint '#{$breakpoint}'. Available: #{map.keys($type-map)}";
+  }
+
+  @return $value;
+}
+
+@mixin rnp-width($type, $name, $property: width) {
+  #{$property}: get-rnp-width(full, $type, $name);
+
+  @media (max-width: 1919px) {
+    #{$property}: get-rnp-width(md, $type, $name);
+  }
+
+  @media (max-width: 1279px) {
+    #{$property}: get-rnp-width(sm, $type, $name);
+  }
+}
+
+@mixin rnp-width-calc($type, $name, $property: width, $calc-expression: '') {
+  $full-value: get-rnp-width(full, $type, $name);
+  $md-value: get-rnp-width(md, $type, $name);
+  $sm-value: get-rnp-width(sm, $type, $name);
+  
+  #{$property}: calc(#{$full-value} #{$calc-expression});
+
+  @media (max-width: 1919px) {
+    #{$property}: calc(#{$md-value} #{$calc-expression});
+  }
+
+  @media (max-width: 1279px) {
+    #{$property}: calc(#{$sm-value} #{$calc-expression});
+  }
+}

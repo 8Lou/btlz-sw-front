@@ -13,13 +13,12 @@ import React, {
 import { useParams } from 'next/navigation';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import CustomScrollbar, { CustomScrollbarHandle } from '@/shared/ui/scrollbar/CustomScrollbar';
-import { PeriodMetricsTable } from '@/app/rnp/components';
-import { ProductMetricsTable } from '@/app/rnp/components';
-import { PeriodTableHeader } from '@/app/rnp/components';
+import { PeriodMetricsTable, PeriodTableHeader, RnpProductItem } from '@/app/rnp/components';
 import { CheckboxStates, DateData, Filter, Ordering, ProductApiData } from '@/app/rnp/types';
 import { getWbRnpOptions, getWbRnpCards } from '@/api/api';
 import { RnpFiltersData } from '@/app/rnp/components';
 import { buildProductData } from '@/app/rnp/components/PeriodMetricsTable/transform';
+import { parseRouteParam } from '@/utils/webUtils';
 import styles from './styles.module.scss';
 
 interface RnpOptions {
@@ -111,12 +110,13 @@ export default function RnpPage() {
 
   useEffect(() => {
     const fetchOptions = async () => {
-      if (!params?.id) return;
+      const workspaceId = parseRouteParam(params?.id);
+      if (!workspaceId) return;
       const requestId = ++optionsRequestIdRef.current;
       setIsLoadingFilters(true);
       setHasErrorFilters(false);
       try {
-        const data = await getWbRnpOptions<RnpOptions>(Number(params.id));
+        const data = await getWbRnpOptions<RnpOptions>(workspaceId);
         if (optionsRequestIdRef.current !== requestId) return;
         if (data && data.filters && data.orderings) {
           setFilters(data.filters || []);
@@ -153,9 +153,10 @@ export default function RnpPage() {
 
   useEffect(() => {
     const fetchProducts = async () => {
-      if (!params?.id || !currentFiltersData) return;
+      const workspaceId = parseRouteParam(params?.id);
+      if (!workspaceId || !currentFiltersData) return;
       const key = JSON.stringify({
-        id: Number(params.id),
+        id: workspaceId,
         page: 1,
         limit: currentLimit,
         buyoutType: currentFiltersData.buyoutType ?? 'fact',
@@ -174,7 +175,7 @@ export default function RnpPage() {
         const requestId = ++productsRequestIdRef.current;
         const response = await getWbRnpCards<ProductsResponse>(
           {
-            workspaceId: Number(params.id),
+            workspaceId: workspaceId,
             sid: sid,
             page: 1,
             limit: currentLimit,
@@ -322,7 +323,7 @@ export default function RnpPage() {
       clearTimeout(timeoutId);
       window.removeEventListener('resize', handleResize);
     };
-  }, []);
+  }, [products.length, datesData.length]);
 
   const [computedMetrics, setComputedMetrics] = useState<
     Map<number, ReturnType<typeof buildProductData>>
@@ -397,6 +398,8 @@ export default function RnpPage() {
     computeChunk();
   }, [products, productsApiData]);
 
+  const PRODUCT_SCROLL_REF_OFFSET = 2;
+
   const productsWithMetrics = useMemo(() => {
     return products
       .map((product, index) => {
@@ -442,12 +445,25 @@ export default function RnpPage() {
       } => item !== null);
   }, [products, productsApiData, computedMetrics]);
 
+  const productsActionLogs = useMemo(() => {
+    return productsApiData.map((productApiData) => {
+      if (!productApiData?.daily) return undefined;
+      return productApiData.daily
+        .filter((day) => day.actionLog && day.actionLog.length > 0)
+        .map((day) => ({
+          date: day.date,
+          actionLog: day.actionLog || [],
+        }));
+    });
+  }, [productsApiData]);
+
   const toggleWarning = useCallback((id: string) => {
     setWarningsOpenState((prev) => ({
       ...prev,
       [id]: !prev[id],
     }));
   }, []);
+
 
   useEffect(() => {
     if (products.length > 0) {
@@ -533,7 +549,10 @@ export default function RnpPage() {
   ]);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
+    const isBrowser = typeof window !== 'undefined';
+    const supportsIntersectionObserver = isBrowser && 'IntersectionObserver' in window;
+
+    if (!isBrowser || !supportsIntersectionObserver) {
       setVisibleProductIndices(new Set(products.map((_, index) => index)));
       return;
     }
@@ -579,7 +598,11 @@ export default function RnpPage() {
 
   useEffect(() => {
     if (!hasMore || isLoadingMore) return;
-    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
+
+    const isBrowser = typeof window !== 'undefined';
+    const supportsIntersectionObserver = isBrowser && 'IntersectionObserver' in window;
+    if (!isBrowser || !supportsIntersectionObserver) return;
+
     if (!initialLoadDone) return;
     const obs = new IntersectionObserver(
       (entries) => {
@@ -602,79 +625,60 @@ export default function RnpPage() {
   return (
     <LayoutTablePage>
       <h1 className={styles.title}>РНП</h1>
-      <PeriodTableHeader
-        ref={datesDataRef}
-        checkboxStates={checkboxStates}
-        datesData={datesData.length > 0 ? datesData : []}
-        scrollRef={(el) => {
-          scrollRefs.current[0] = el;
-        }}
-        onScroll={syncScroll(0)}
-        onCheckboxChange={handleCheckboxChange}
-      />
-      <div className={styles.content}>
-        <PeriodMetricsTable
-          sid={sid}
-          setSid={setSid}
+      <div className={styles.container}>
+        <PeriodTableHeader
+          ref={datesDataRef}
           checkboxStates={checkboxStates}
-          onCheckboxChange={handleCheckboxChange}
+          datesData={datesData}
           scrollRef={(el) => {
-            scrollRefs.current[1] = el;
+            scrollRefs.current[0] = el;
           }}
-          onScroll={syncScroll(1)}
-          filters={filters}
-          orderings={orderings}
-          isLoadingFilters={isLoadingFilters}
-          hasErrorFilters={hasErrorFilters}
-          workspaceId={params?.id ? Number(params.id) : undefined}
-          onDatesDataChange={setDatesData}
-          onFiltersDataChange={setCurrentFiltersData}
+          onScroll={syncScroll(0)}
+          onCheckboxChange={handleCheckboxChange}
         />
-        {(() => {
-          const renderProduct = (product: ProductData, index: number) => {
-            const productWithMetrics = productsWithMetrics[index];
-            if (!productWithMetrics) return null;
+        <div className={styles.content}>
+          <PeriodMetricsTable
+            sid={sid}
+            setSid={setSid}
+            checkboxStates={checkboxStates}
+            onCheckboxChange={handleCheckboxChange}
+            scrollRef={(el) => {
+              scrollRefs.current[1] = el;
+            }}
+            onScroll={syncScroll(1)}
+            filters={filters}
+            orderings={orderings}
+            isLoadingFilters={isLoadingFilters}
+            hasErrorFilters={hasErrorFilters}
+            workspaceId={parseRouteParam(params?.id)}
+            onDatesDataChange={setDatesData}
+            onFiltersDataChange={setCurrentFiltersData}
+          />
+          {products.map((product, index) => {
+            const scrollRefIndex = index + PRODUCT_SCROLL_REF_OFFSET;
             return (
-              <div
+              <RnpProductItem
                 key={product.id}
-                data-product-index={index}
-                ref={(el) => {
+                product={product}
+                index={index}
+                productWithMetrics={productsWithMetrics[index]}
+                productApiData={productsApiData[index]}
+                actionLog={productsActionLogs[index]}
+                checkboxStates={checkboxStates}
+                warningsOpen={warningsOpenState[product.id] ?? false}
+                onWarningsToggle={() => toggleWarning(product.id)}
+                scrollRefIndex={scrollRefIndex}
+                onScrollRef={(el) => {
+                  scrollRefs.current[scrollRefIndex] = el;
+                }}
+                onScroll={syncScroll(scrollRefIndex)}
+                onProductRef={(el) => {
                   productRefs.current[index] = el;
                 }}
-              >
-                <ProductMetricsTable
-                  checkboxStates={checkboxStates}
-                  warningsOpen={warningsOpenState[product.id] || false}
-                  onWarningsToggle={() => toggleWarning(product.id)}
-                  scrollRef={(el) => {
-                    scrollRefs.current[index + 2] = el;
-                  }}
-                  onScroll={syncScroll(index + 2)}
-                  clicksData={productWithMetrics.productMetrics.chartsData}
-                  dayPlanData={productWithMetrics.productMetrics.dayPlanData}
-                  monthPlanData={productWithMetrics.productMetrics.monthPlanData}
-                  monthlyForecastData={productWithMetrics.productMetrics.monthlyForecastData}
-                  factMonthData={productWithMetrics.productMetrics.factMonthData}
-                  chartFor30days={productWithMetrics.productMetrics.charts30}
-                  week1Data={productWithMetrics.productMetrics.week1Data}
-                  week2Data={productWithMetrics.productMetrics.week1Data}
-                  week3Data={productWithMetrics.productMetrics.week1Data}
-                  dynamicsData={productWithMetrics.productMetrics.dynamicsData}
-                  datesData={productWithMetrics.productMetrics.datesData}
-                  chartDates={productWithMetrics.productMetrics.dates30}
-                  productData={productWithMetrics.productData}
-                  warnings={productsApiData[index]?.warnings}
-                  tasks={productsApiData[index]?.actionPlan}
-                  actionLog={productsApiData[index]?.daily?.filter(day => day.actionLog && day.actionLog.length > 0).map(day => ({
-                    date: day.date,
-                    actionLog: day.actionLog || [],
-                  }))}
-                />
-              </div>
+              />
             );
-          };
-          return products.map((product, index) => renderProduct(product, index));
-        })()}
+          })}
+        </div>
       </div>
       <div ref={sentinelRef} style={{ padding: '12px 0', textAlign: 'center' }}>
         {isLoadingMore && 'Загрузка данных…'}

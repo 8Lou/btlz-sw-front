@@ -1,7 +1,7 @@
+@use '@/shared/styles/rnp-table-variables.scss' as *;
+
 .container {
   height: 100%;
-  font-size: 14px;
-  color: var(--text-black);
   border-right: 1px solid #78829D;
 }
 
@@ -18,10 +18,14 @@
   text-align: center;
 }
 
+.valueTop,
+.valueBottom {
+  @include rnp-width(cell, forecast-values);
+  height: 29.5px;
+}
+
 .valueTop {
   background-color: var(--white-active);
-  width: 104px;
-  height: 29.5px;
   border-bottom: 1px solid #DBDFE9;
   border-right: 1px solid #DBDFE9;
   display: flex;
@@ -30,8 +34,6 @@
 }
 
 .valueBottom {
-  width: 104px;
-  height: 29.5px;
   border-right: 1px solid #DBDFE9;
   display: flex;
   align-items: center;
@@ -40,21 +42,24 @@
 
 .valueText {
   width: 100%;
-  font-size: 14px;
-  color: var(--text-black);
   padding: 4px 1px;
   display: inline-block;
   box-sizing: border-box;
 }
 
 .percentColumn {
+  overflow: hidden;
   text-align: center;
+}
+
+.percentTop,
+.percentBottom {
+  @include rnp-width(cell, forecast-percent);
+  height: 29.5px;
 }
 
 .percentTop {
   background-color: var(--white-active);
-  width: 60px;
-  height: 29.5px;
   border-bottom: 1px solid #DBDFE9;
   display: flex;
   align-items: center;
@@ -62,8 +67,6 @@
 }
 
 .percentBottom {
-  width: 60px;
-  height: 29.5px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -71,8 +74,6 @@
 
 .percentText {
   width: 100%;
-  font-size: 14px;
-  color: var(--text-black);
   padding: 1px;
   display: inline-block;
   box-sizing: border-box;

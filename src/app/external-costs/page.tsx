@@ -12,6 +12,7 @@ import {
   deleteExternalCost,
   getExternalCostsData,
   importExternalCostsData,
+  ApiError,
 } from '@/api/api';
 import { useParams } from 'next/navigation';
 import Spinner from '@/shared/ui/spinner/Spinner';
@@ -135,19 +136,21 @@ export default function ExternalCostsPage() {
       setData([]);
       setOriginalData([]);
       setColumns([]);
-      const apiError = error as { statusCode?: number; message?: string };
-      const errorMessage = apiError.message || 'Ошибка загрузки данных';
+      const errorMessage = error instanceof Error ? error.message : 'Ошибка загрузки данных';
       showToast(errorMessage, ToastType.Error);
       if (
         errorMessage.includes('fetch') ||
         errorMessage.includes('network') ||
         errorMessage.includes('Failed to fetch') ||
         errorMessage.includes('NetworkError') ||
-        apiError.statusCode === 401 ||
+        (error instanceof ApiError && error.statusCode === 401) ||
         errorMessage.includes('Unauthorized')
       ) {
         setHasNetworkError(true);
-      } else if (apiError.statusCode === 429 || errorMessage.includes('Too Many Requests')) {
+      } else if (
+        (error instanceof ApiError && error.statusCode === 429) ||
+        errorMessage.includes('Too Many Requests')
+      ) {
         setHasRateLimitError(true);
       }
     } finally {

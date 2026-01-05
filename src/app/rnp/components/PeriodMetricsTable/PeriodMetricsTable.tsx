@@ -19,6 +19,7 @@ import {
 import { mockChartFor30days, mockClicksData, mockMetricsData, mockMonthlyForecastData, mockMonthPlanData } from "@/app/rnp/mocks/mocks";
 import { buildPeriodData } from './transform';
 import { useTableCellSelection } from '@/hooks/useTableCellSelection';
+import useChartAdaptiveResize from '@/hooks/useChartAdaptiveResize';
 import clsx from 'clsx';
 
 export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
@@ -51,6 +52,7 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
     mockMonthlyForecastData.map((f) => ({ values: f.values, colors: f.colors }))
   );
   const [datesData, setDatesData] = useState<DateData[]>([]);
+  const chartDimensions = useChartAdaptiveResize();
 
   const { containerRef } = useTableCellSelection({
     cellSelector: '[data-cell-value]',
@@ -212,15 +214,12 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                         metricName={item.metricName}
                         color={item.color}
                         type={item.chartType}
+                        width={chartDimensions.width}
+                        height={chartDimensions.height}
                       />
                     </div>
                   </div>
                 ))}
-              </div>
-            </div>
-            <div>
-              <div className={styles.spacerColumn}>
-                <div className={styles.spacer}></div>
               </div>
             </div>
             <div>

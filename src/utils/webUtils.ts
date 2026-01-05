@@ -18,3 +18,10 @@ export function removeFromLocalStorage(key: string) {
     window.localStorage.removeItem(key);
   }
 }
+
+export function parseRouteParam(param: string | string[] | undefined): number | undefined {
+  if (!param) return undefined;
+  const paramStr = Array.isArray(param) ? param[0] : param;
+  const numId = Number(paramStr);
+  return isNaN(numId) ? undefined : numId;
+}

@@ -1,3 +1,5 @@
+@use '@/shared/styles/rnp-table-variables.scss' as *;
+
 .container {
   width: 100%;
   max-width: 100vw;
@@ -11,7 +13,6 @@
   overflow-y: hidden;
   width: 100%;
   max-width: fit-content;
-  margin: 0 auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
   overscroll-behavior-x: none;
@@ -42,19 +43,30 @@
   display: flex;
   width: 100%;
   flex: 1;
+  @include rnp-width(special, spacer, gap)
 }
 
 .stickyColumnContent {
   background-color: white;
+  display: flex;
+  flex-direction: column;
 }
 
 .stickyColumnInner {
   display: flex;
+  width: fit-content;
+  flex-shrink: 0;
+}
+
+.warningsSectionWrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-sizing: border-box;
 }
 
 .metricsSection {
-  font-size: 14px;
-  color: var(--text-black);
   border-left: 1px solid #78829D;
 }
 
@@ -76,8 +88,6 @@
 
 .metricsColumn {
   height: 100%;
-  font-size: 14px;
-  color: var(--text-black);
   border-right: 1px solid #78829D;
 }
 
@@ -85,7 +95,7 @@
 .planMonthColumn {
   & .metricCellTop,
   & .metricCellBottom {
-    width: 79px;
+    @include rnp-width(cell, metric-narrow);
   }
 }
 
@@ -108,7 +118,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 105px;
+  @include rnp-width(cell, metric-standard);
   height: 29.5px;
   border-bottom: 1px solid #DBDFE9;
 }
@@ -117,16 +127,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 105px;
+  @include rnp-width(cell, metric-standard);
   height: 29.5px;
 }
 
 .metricValue {
   width: 100%;
   text-align: center;
-  font-size: 14px;
   padding: 4px 2px;
-  color: var(--text-black);
 }
 
 .chartsColumn {
@@ -146,7 +154,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 149px;
+  @include rnp-width(cell, chart);
   height: 59px;
   padding: 0;
 }
@@ -156,7 +164,7 @@
 }
 
 .spacer {
-  width: 12px;
+  @include rnp-width(special, spacer);
   height: 300px;
 }
 
@@ -178,7 +186,7 @@
 }
 
 .daysSpacer {
-  width: 12px;
+  @include rnp-width(special, spacer);
   height: 300px;
 }
 
@@ -208,7 +216,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 119px;
+  @include rnp-width(cell, date);
   height: 29.5px;
   border-bottom: 1px solid #DBDFE9;
   background-color: #fff;
@@ -218,18 +226,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 119px;
+  @include rnp-width(cell, date);
   height: 29.5px;
   background-color: #fff;
 }
 
 .dateValue {
+  height: 100%;
   width: 100%;
   text-align: center;
-  font-size: 14px;
-  color: var(--text-black);
   padding: 4px 8px;
-  display: inline-block;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  display: flex;
   box-sizing: border-box;
 }
 

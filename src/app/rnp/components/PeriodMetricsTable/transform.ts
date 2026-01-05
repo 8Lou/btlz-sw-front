@@ -177,7 +177,7 @@ export function buildPeriodData(
     dayPlanData.push(
       {
         title: 'Цена',
-        labels: ['Цена с СПП', 'СПП'],
+        labels: ['Средний чек', 'СПП'],
         values: [formatCurrencyRub(monthData?.dayPlan?.price?.discountedPriceWithSpp), formatPercent(monthData?.dayPlan?.price?.sppPercent)],
         linkButtonTitle: ['до СПП', 'с СПП'],
       },
@@ -321,7 +321,7 @@ export function buildPeriodData(
     week: MonthMetricData | undefined,
   ) => {
     target.push(
-      { title: 'Цена', labels: ['Цена с СПП', 'СПП'], values: [formatCurrencyRub(week?.price?.discountedPriceWithSpp), formatPercent(week?.price?.sppPercent || 0)] },
+      { title: 'Цена', labels: ['Средний чек', 'СПП'], values: [formatCurrencyRub(week?.price?.discountedPriceWithSpp), formatPercent(week?.price?.sppPercent || 0)] },
       { title: 'Заказы', labels: ['Сумма, ₽', 'Кол-во'], values: [formatNumber(week?.orders?.sum), formatNumber(week?.orders?.quantity)] },
       { title: 'Выкупы', labels: ['Сумма, ₽', 'Кол-во'], values: [formatNumber(week?.buyouts?.sum), formatNumber(week?.buyouts?.quantity)] },
       { title: 'Реклама', labels: ['Сумма, ₽', 'ДРР'], values: [formatNumber(week?.advBudget?.sum), formatPercent(week?.advBudget?.advPercent || 0)] },
@@ -582,7 +582,7 @@ export function buildProductData(
     dayPlanData.push(
       {
         title: 'Цена',
-        labels: ['Цена с СПП', 'СПП'],
+        labels: ['Средний чек', 'СПП'],
         values: [formatCurrencyRub(monthData?.dayPlan?.price?.discountedPriceWithSpp), formatPercent(monthData?.dayPlan?.price?.sppPercent)],
         linkButtonTitle: ['до СПП', 'с СПП'],
       },
@@ -734,7 +734,7 @@ export function buildProductData(
     week: MonthMetricData | undefined,
   ) => {
     target.push(
-      { title: 'Цена', labels: ['Цена с СПП', 'СПП'], values: [formatCurrencyRub(week?.price?.discountedPriceWithSpp), formatPercent(week?.price?.sppPercent)] },
+      { title: 'Цена', labels: ['Средний чек', 'СПП'], values: [formatCurrencyRub(week?.price?.discountedPriceWithSpp), formatPercent(week?.price?.sppPercent)] },
       { title: 'Заказы', labels: ['Сумма, ₽', 'Кол-во'], values: [formatNumber(week?.orders?.sum), formatNumber(week?.orders?.quantity)] },
       { title: 'Выкупы', labels: ['Сумма, ₽', 'Кол-во'], values: [formatNumber(week?.buyouts?.sum), formatNumber(week?.buyouts?.quantity)] },
       { title: 'Реклама', labels: ['Сумма, ₽', 'ДРР'], values: [formatNumber(week?.advBudget?.sum), formatPercent(week?.advBudget?.advPercent)] },

@@ -8,6 +8,7 @@ import { ALL_OPTION } from '@/app/rnp/consts/consts';
 import { months } from '@/shared/consts/months';
 import CrossLit from '@/public/images/icons/CrossLit';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
+import clsx from 'clsx';
 
 export type FilterType = 'category' | 'brand' | 'tag' | 'splice'
 
@@ -208,7 +209,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
 
   return (
     <div className={styles.container}>
-      <div className={styles.sectionTitle}>Выберите месяц</div>
+      <div className={clsx(styles.sectionTitle, styles.monthTitle)}>Выберите месяц</div>
       <div className={styles.selectsRow}>
         <Select
           className={styles.selectBox}
@@ -221,12 +222,6 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
           options={monthOptions}
           placeholder="Месяц"
         />
-        
-        <InfoTooltip text='Сбросить всё' position='right'>
-          <Button variant="outline" onClick={resetFilters} size='sm' className={styles.clearButton}>
-            <CrossLit className={styles.clearIcon} color='#99A1B7' />
-          </Button>
-        </InfoTooltip>
       </div>
       <div className={styles.section}>
         <div className={styles.sectionTitle}>Сортировать по</div>
@@ -251,7 +246,6 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             onChange={handleCategoryChange}
             options={categoryOptions}
             placeholder="Выберите"
-            width={136}
             isLoading={isLoadingFilters}
             hasError={hasErrorFilters}
           />
@@ -262,7 +256,6 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             onChange={setFilterValue}
             options={selectedFilterValues}
             placeholder="Выберите"
-            width={136}
             disabled={filterCategory === ALL_OPTION}
             isLoading={isLoadingFilters}
             hasError={hasErrorFilters}
@@ -276,7 +269,6 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             onChange={handleExtraCategoryChange}
             options={extraCategoryOptions}
             placeholder="Выберите"
-            width={136}
             isLoading={isLoadingFilters}
             hasError={hasErrorFilters}
           />
@@ -287,30 +279,36 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             onChange={setExtraValue}
             options={selectedExtraFilterValues}
             placeholder="Выберите"
-            width={136}
             disabled={extraCategory === ALL_OPTION}
             isLoading={isLoadingFilters}
             hasError={hasErrorFilters}
           />
         </div>
       </div>
-      {checkboxOptions.map((option) => (
-        <div
-          key={option.key}
-          className={styles.checkboxOption}
-          onClick={() => {
-            const currentChecked = checkboxStates[option.key];
-            onCheckboxChange(option.key)(!currentChecked);
-          }}
-        >
-          <Checkbox
-            size="sm"
-            checked={checkboxStates[option.key]}
-            onChange={onCheckboxChange(option.key)}
-          />
-          <div className={styles.checkboxLabel}>{option.label}</div>
-        </div>
-      ))}
-    </div>
+      <div className={styles.bottomSection}>
+        {checkboxOptions.map((option) => (
+          <div
+            key={option.key}
+            className={styles.checkboxOption}
+            onClick={() => {
+              const currentChecked = checkboxStates[option.key];
+              onCheckboxChange(option.key)(!currentChecked);
+            }}
+          >
+            <Checkbox
+              size="sm"
+              checked={checkboxStates[option.key]}
+              onChange={onCheckboxChange(option.key)}
+            />
+            <div className={styles.checkboxLabel}>{option.label}</div>
+          </div>
+        ))}
+        <InfoTooltip text='Сбросить всё' position='right'>
+          <Button variant="outline" onClick={resetFilters} size='sm' className={styles.clearButton}>
+            <CrossLit className={styles.clearIcon} color='#99A1B7' />
+          </Button>
+        </InfoTooltip>
+      </div>
+  </div>
   );
 };

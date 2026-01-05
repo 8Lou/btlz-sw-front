@@ -44,14 +44,13 @@ export const PeriodTableHeader = forwardRef<HTMLDivElement, PeriodTableHeaderPro
               <div className={`${styles.columnHeader} ${styles.chartColumn}`}>
                 График 30 дней
               </div>
-              <div className={styles.spacer} />
-              <div className={`${styles.columnHeader} ${styles.threeWeekColumn}`}>
+              <div className={`${styles.columnHeader} ${styles.weekColumn}`}>
                 3 Недели
               </div>
-              <div className={`${styles.columnHeader} ${styles.oneWeekColumn}`}>
+              <div className={`${styles.columnHeader} ${styles.weekColumn}`}>
                 2 Недели
               </div>
-              <div className={`${styles.columnHeader} ${styles.oneWeekColumn}`}>
+              <div className={`${styles.columnHeader} ${styles.weekColumn}`}>
                 1 Неделя
               </div>
               <div className={`${styles.columnHeader} ${styles.dynamicWeekColumn}`}>

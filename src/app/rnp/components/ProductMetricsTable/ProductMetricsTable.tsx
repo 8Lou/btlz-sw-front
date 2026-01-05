@@ -10,7 +10,9 @@ import { MiniChart } from '@/shared/ui/chart';
 import styles from './ProductMetricsTable.module.scss';
 import {CheckboxStates, MetricData, ChartData, DualChartData, DynamicsData, MonthData, ApiTaskItem, DateData } from '../../types';
 import { useTableCellSelection } from '@/hooks/useTableCellSelection';
+import { useStickyColumnWidth } from '@/hooks/useStickyColumnWidth';
 import clsx from 'clsx';
+import useChartAdaptiveResize from '@/hooks/useChartAdaptiveResize';
 
 interface ForecastData {
   values: [string, string];
@@ -60,6 +62,7 @@ interface ProductMetricsTableProps {
 const LazyCharts: React.FC<{ charts: DualChartData[]; dates?: string[] }> = ({ charts, dates }) => {
   const refs = useRef<Array<HTMLDivElement | null>>([]);
   const [visible, setVisible] = useState<Set<number>>(new Set());
+  const chartDimensions = useChartAdaptiveResize();
 
   useEffect(() => {
     if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
@@ -111,6 +114,8 @@ const LazyCharts: React.FC<{ charts: DualChartData[]; dates?: string[] }> = ({ c
                 metricName={item.metricName}
                 color={item.color}
                 type={item.chartType}
+                width={chartDimensions.width}
+                height={chartDimensions.height}
               />
             ) : (
               <div style={{ height: 64 }} />
@@ -149,13 +154,18 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
     cellSelector: '[data-cell-value]',
     selectedClass: styles.selectedCell,
   });
+  const stickyColumnInnerRef = useRef<HTMLDivElement>(null);
+  const stickyColumnContentRef = useRef<HTMLDivElement>(null);
+
+  useStickyColumnWidth(stickyColumnInnerRef, stickyColumnContentRef, warningsOpen);
+
   return (
     <div ref={containerRef} className={styles.container}>
       <div ref={scrollRef} onScroll={onScroll} className={styles.scrollContainer}>
         <div className={styles.flexContainer}>
           <div className={styles.stickyColumn}>
-            <div className={styles.stickyColumnContent}>
-              <div className={styles.stickyColumnInner}>
+            <div ref={stickyColumnContentRef} className={styles.stickyColumnContent}>
+              <div ref={stickyColumnInnerRef} className={styles.stickyColumnInner}>
                 <ProductCard
                   productId={productData?.productId || '123456789'}
                   avgPrice={productData?.avgPrice ?? 0}
@@ -185,9 +195,11 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                 </div>
               </div>
               {warningsOpen && (
-                <WarningsSection
-                  warnings={warnings}
-                />
+                <div className={styles.warningsSectionWrapper}>
+                  <WarningsSection
+                    warnings={warnings}
+                  />
+                </div>
               )}
             </div>
           </div>
@@ -238,11 +250,6 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                 <div>
                   <div className={styles.chartsColumn}>
                     <LazyCharts charts={chartFor30days} dates={chartDates} />
-                  </div>
-                </div>
-                <div>
-                  <div className={styles.spacerColumn}>
-                    <div className={styles.spacer}></div>
                   </div>
                 </div>
                 <div>

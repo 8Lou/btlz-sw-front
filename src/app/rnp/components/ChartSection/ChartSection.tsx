@@ -2,6 +2,7 @@ import React from 'react';
 import { MiniChart } from '@/shared/ui/chart';
 import { CheckboxStates, ChartData } from '../../types';
 import styles from './ChartSection.module.scss';
+import clsx from 'clsx';
 
 interface ChartSectionProps {
   chartsData: ChartData[];
@@ -9,15 +10,16 @@ interface ChartSectionProps {
 }
 
 export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkboxStates }) => {
-  const containerStyle = {
-    width: checkboxStates.showActualDataCharts ? '448px' : '200px',
-  } as React.CSSProperties;
-
   return (
-    <div className={styles.container} style={containerStyle}>
+    <div className={styles.container}>
       {chartsData.map((item, index) => {
         const rowHasSecond = Boolean(item.labels[1]);
         const valueHasSecond = Boolean(item.values[1]);
+        const labelCellStyles = clsx(
+          styles.labelCell,
+          rowHasSecond && styles.borderBottomLight,
+          (index === 0) && styles.firstLabelCell
+        )
         return (
           <div
             key={index}
@@ -43,7 +45,7 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
             )}
             <div className={styles.labelsColumn}>
               <div
-                className={`${styles.labelCell} ${rowHasSecond ? styles.borderBottomLight : ''}`}
+                className={labelCellStyles}
                 style={{ height: rowHasSecond ? 29.5 : 59 }}
               >
                 <div className={styles.labelText}>

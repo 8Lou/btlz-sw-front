@@ -56,7 +56,7 @@ export const mockClicksData: ChartData[] = [
 export const mockMetricsData: MetricData[] = [
   {
     title: 'Цена',
-    labels: ['Цена с СПП', 'СПП'],
+    labels: ['Средний чек', 'СПП'],
     values: ['0 ₽', '0%'],
     linkButtonTitle: ['до СПП', 'с СПП'],
   },

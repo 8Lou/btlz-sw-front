@@ -1,12 +1,18 @@
+@use '@/shared/styles/rnp-table-variables.scss' as *;
+
 .container {
   display: flex;
   flex-direction: column;
-  margin-right: 12px;
-  width: 301px;
+  @include rnp-width(special, spacer, margin-right);
+  @include rnp-width(special, left-panel);
   height: 300px;
-  padding: 12px 16px 14px 16px;
+  padding: 16px;
   background-color: var(--white-normal);
   border-right: 1px solid #78829D;
+
+  @media (max-width: 1920px) {
+    padding: 16px 8px 16px 10px;
+  }
 }
 
 .selectsRow {
@@ -15,13 +21,18 @@
 }
 
 .clearButton {
-  height: 100%;
+  height: 32px;
   width: 35px;
+  background-color: var(--white-active) !important;
 }
 
 .clearIcon {
   width: 12px;
   height: 12px;
+}
+
+.monthTitle {
+  padding-bottom: 6px;
 }
 
 .section {
@@ -32,7 +43,6 @@
 }
 
 .sectionTitle {
-  font-size: 14px;
   color: #252F4A;
 }
 
@@ -43,13 +53,14 @@
 }
 
 .selectBox {
-  & span {
-    font-size: 14px;
+  flex: 1;
+  min-width: 0;
+  & button {
+    font-size: inherit;
   }
 }
 
 .checkboxOption {
-  margin-top: auto;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -64,9 +75,14 @@
 }
 
 .checkboxLabel {
-  font-weight: 400;
-  font-size: 14px;
   color: var(--text-black);
   cursor: pointer;
   user-select: none;
+}
+
+.bottomSection {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
