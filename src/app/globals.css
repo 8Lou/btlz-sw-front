@@ -1,17 +1,54 @@
 @import 'tailwindcss';
 @tailwind utilities;
 
+@theme {
+  --color-gray-50: oklch(0.984 0.003 247.858);
+  --color-gray-100: #f9f9f9;
+  --color-gray-200: #f1f1f4;
+  --color-gray-300: #dbdfe9;
+  --color-gray-400: #c4cada;
+  --color-gray-500: #99a1b7;
+  --color-gray-600: #78829d;
+  --color-gray-700: #4b5675;
+  --color-gray-800: #252f4a;
+  --color-gray-900: #090e1c;
+  --color-gray-950: oklch(0.129 0.042 264.695);
+
+  --color-primary: #762ADA;
+  --color-primary-active: #5911B7;
+  --color-primary-clarity: #762ADA33;
+  --color-primary-light: #F8F3FF;
+
+  --color-secondary: #2C36F6;
+  --color-secondary-active: #161FD0;
+  --color-secondary-clarity: #2C36F633;
+  --color-secondary-light: #EFF0FF;
+
+  --color-success: #17C653;
+  --color-success-active: #04B440;
+  --color-success-clarity: #17C65333;
+  --color-success-light: #EAFFF1;
+
+  --color-danger: #F8285A;
+  --color-danger-active: #D81A48;
+  --color-danger-clarity: #F8285A33;
+  --color-danger-light: #FFEEF3;
+
+  --color-warning: #F6B100;
+  --color-warning-active: #DFA000;
+  --color-warning-clarity: #F6B10033;
+  --color-warning-light: #FFF8DD;
+
+  --color-background: #ffffff;
+  --color-foreground: #171717;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
   --white-active: #f9f9f9;
   --white-normal: #fff;
-  --text-black: #090E1C;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --text-black: #090e1c;
 }
 
 body {
@@ -27,7 +64,7 @@ body {
   width: 201px;
   font-size: 18px;
   line-height: 19px;
-  color: #4B5675;
+  color: #4b5675;
 }
 
 .shadow-top {
@@ -42,74 +79,6 @@ body {
   50% {
     opacity: 0;
   }
-}
-
-.react-datepicker {
-  font-size: 14px;
-  border-radius: 12px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
-  border: 1px solid #e5e7eb;
-  background: #fff;
-}
-.react-datepicker__header {
-  background-color: #fff !important;
-  border-top-left-radius: 12px;
-  border-top-right-radius: 12px;
-  border-bottom: 1px solid #e5e7eb;
-}
-.react-datepicker__day,
-.react-datepicker__day-name {
-  border-radius: 8px;
-  transition:
-    background 0.15s,
-    color 0.15s;
-}
-.react-datepicker__day--selected,
-.react-datepicker__day--keyboard-selected {
-  background: oklch(62.3% 0.214 259.815) !important;
-  color: #fff !important;
-}
-.react-datepicker__day--today {
-  border: 1px solid oklch(62.3% 0.214 259.815);
-  background: #f3f4f6;
-  color: oklch(62.3% 0.214 259.815);
-}
-.react-datepicker__day--outside-month {
-  color: #d1d5db;
-}
-.react-datepicker__day:hover {
-  background: #e0e7ff;
-  color: #1e40af;
-}
-.react-datepicker__input-container input {
-  width: 100%;
-  min-width: 0;
-  border-radius: 8px;
-  border: none;
-  background: transparent;
-  font-size: 14px;
-  outline: none;
-  box-shadow: none;
-}
-.react-datepicker__input-container input:focus {
-  outline: none;
-  box-shadow: none;
-  border: none;
-}
-.react-datepicker__input-container input {
-  width: 100%;
-  min-width: 0;
-  border-radius: 8px;
-  border: none;
-  background: transparent;
-  font-size: 14px;
-  outline: none;
-  box-shadow: none;
-}
-.react-datepicker__input-container input:focus {
-  outline: none;
-  box-shadow: none;
-  border: none;
 }
 
 /* Стили для ограничения строк в заголовках таблицы */
@@ -146,7 +115,7 @@ body {
 }
 
 .f-s-11 {
-    font-size: 11px;
+  font-size: 11px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
@@ -169,7 +138,8 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
-html, body {
+html,
+body {
   overscroll-behavior-y: none;
 }
 
@@ -195,13 +165,13 @@ html, body {
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: #D1D5DB;
+  background: #d1d5db;
   border-radius: 3px;
   transition: background 0.2s ease;
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: #9CA3AF;
+  background: #9ca3af;
 }
 
 .scrollbar-hide {
@@ -214,20 +184,20 @@ html, body {
 }
 
 .textLeft {
-    text-align: left;
+  text-align: left;
 }
 
 .textLeft * {
-    text-align: left;
+  text-align: left;
 }
 
 .pageHeader {
-    margin-bottom: 23px ;
-    font-size: 1.5rem;
-    line-height: calc(2 / 1.5);
-    font-weight: 500;
+  margin-bottom: 23px;
+  font-size: 1.5rem;
+  line-height: calc(2 / 1.5);
+  font-weight: 500;
 }
 
 .cursorPointer {
-    cursor: pointer;
+  cursor: pointer;
 }
