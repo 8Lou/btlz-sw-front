@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { PlusCircleIcon } from 'lucide-react';
 
-interface Props extends React.ButtonHTMLAttributes<HTMLButtonElement> {}
+type Props = React.ButtonHTMLAttributes<HTMLButtonElement>;
 
 export default function PlusButton(props: Props) {
   const { className, ...rest } = props;

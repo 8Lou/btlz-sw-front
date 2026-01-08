@@ -1,4 +1,4 @@
-import ru from 'date-fns/locale/ru';
+import { ru } from 'date-fns/locale/ru';
 import ReactDatePicker, { DatePickerProps, registerLocale } from 'react-datepicker';
 
 registerLocale('ru', ru);

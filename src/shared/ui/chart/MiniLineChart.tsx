@@ -27,7 +27,7 @@ export default function MiniLineChart({
     <ResponsiveContainer width={width} height={height}>
       <LineChart data={chartData}>
         <Tooltip 
-          formatter={(value: number) => value.toLocaleString()}
+          formatter={(value) => typeof value === 'number' ? value.toLocaleString() : String(value ?? '')}
           contentStyle={{
             fontSize: '12px',
             padding: '4px 8px',

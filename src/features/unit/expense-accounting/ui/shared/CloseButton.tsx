@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { ChevronUp } from 'lucide-react';
 
-interface Props extends React.ButtonHTMLAttributes<HTMLButtonElement> {}
+type Props = React.ButtonHTMLAttributes<HTMLButtonElement>;
 
 export default function CloseButton(props: Props) {
   const { className, ...rest } = props;

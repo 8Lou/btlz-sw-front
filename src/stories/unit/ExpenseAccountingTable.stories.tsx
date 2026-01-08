@@ -163,34 +163,36 @@ const createNewRecord: () => ExpenseRecord = () => ({
   ],
 });
 
-const meta = {
-  component: () => {
-    const [data, setData] = useState(DATA);
+const ExpenseAccountingTableStory = () => {
+  const [data, setData] = useState(DATA);
 
-    return (
+  return (
+    <div
+      style={{
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}
+    >
       <div
         style={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
+          width: '900px',
         }}
       >
-        <div
-          style={{
-            width: '900px',
+        <ExpenseAccountingTable
+          data={data}
+          onClose={() => alert('closed')}
+          onAddRecord={() => {
+            setData({ ...data, records: [createNewRecord(), ...data.records] });
           }}
-        >
-          <ExpenseAccountingTable
-            data={data}
-            onClose={() => alert('closed')}
-            onAddRecord={() => {
-              setData({ ...data, records: [createNewRecord(), ...data.records] });
-            }}
-          />
-        </div>
+        />
       </div>
-    );
-  },
+    </div>
+  );
+};
+
+const meta = {
+  component: ExpenseAccountingTableStory,
 } satisfies Meta<typeof ExpenseAccountingTable>;
 
 export default meta;
