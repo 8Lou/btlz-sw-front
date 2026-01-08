@@ -1,12 +1,12 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useVirtualizer, type VirtualItem } from '@tanstack/react-virtual';
-import { Column, Row } from '@/components/baseTable/types';
+import { initialLoadItems } from '@/app/unit/components/tableHooks';
 import styles from '@/components/baseTable/components/baseTable.styles.module.scss';
+import { Group } from '@/components/baseTable/components/groups';
 import TableCell from '@/components/baseTable/components/TableCell';
 import TableHead from '@/components/baseTable/components/TableHead';
-import { Group } from '@/components/baseTable/components/groups';
+import { Column, Row } from '@/components/baseTable/types';
 import useClickOutside from '@/hooks/useClickOutside';
-import { initialLoadItems } from '@/app/unit/components/tableHooks';
+import { useVirtualizer, type VirtualItem } from '@tanstack/react-virtual';
+import React, { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 type PropsType = {
   width: number;
@@ -53,6 +53,7 @@ const VirtualRows = React.memo(function VirtualRows({
           <div
             className={styles.tableRow}
             key={virtualRow.key}
+            data-row-index={virtualRow.index}
             style={{
               width: width ?? '100%',
               height: virtualRow.size,
@@ -131,7 +132,7 @@ const TableBody = ({
   const syncScroll = useCallback(
     (sourceIndex: number) => (e: Event) => {
       if (isSyncing.current) return;
-      
+
       const element = e.currentTarget as HTMLDivElement;
       const scrollTop = element.scrollTop;
 
@@ -150,7 +151,8 @@ const TableBody = ({
         const scrollBottom = scrollTop + visibleHeight;
         const distanceToBottom = totalHeight - scrollBottom;
         const LOAD_THRESHOLD_PX = 200;
-        const isNearBottom = scrollBottom >= totalHeight - LOAD_THRESHOLD_PX || distanceToBottom <= LOAD_THRESHOLD_PX;
+        const isNearBottom =
+          scrollBottom >= totalHeight - LOAD_THRESHOLD_PX || distanceToBottom <= LOAD_THRESHOLD_PX;
 
         if (
           pageDataLengthRef.current &&
@@ -171,7 +173,7 @@ const TableBody = ({
   useEffect(() => {
     const fixedScrollElement = fixedScrollRef.current;
     const parentScrollElement = parentRef.current;
-    
+
     if (!fixedScrollElement || !parentScrollElement) return;
 
     scrollRefs.current[0] = fixedScrollElement;
@@ -221,9 +223,9 @@ const TableBody = ({
             fixedGap={fixedGap}
           />
         </div>
-        <div 
-          ref={fixedScrollRef} 
-          className={`${styles.tableBodyScrolls} ${styles.tableBodyScrollsHidden}`} 
+        <div
+          ref={fixedScrollRef}
+          className={`${styles.tableBodyScrolls} ${styles.tableBodyScrollsHidden}`}
           style={{ height: totalSize, overflowY: 'auto' }}
         >
           <VirtualRows
@@ -254,7 +256,11 @@ const TableBody = ({
             fixedGap={fixedGap}
           />
         </div>
-        <div ref={scrollableScrollRef} className={styles.tableBodyScrolls} style={{ height: totalSize }}>
+        <div
+          ref={scrollableScrollRef}
+          className={styles.tableBodyScrolls}
+          style={{ height: totalSize }}
+        >
           <VirtualRows
             virtualItems={virtualItems}
             columns={scrollableColumns}

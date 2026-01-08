@@ -2,18 +2,29 @@ import { Group } from '@/components/baseTable/components/groups';
 import { Dispatch, SetStateAction } from 'react';
 import { filterFields } from '@/app/unit/types';
 
-export interface Column {
-  title: string | null; // заголовок группы, если есть группировка
+export type JsonValue =
+  | string
+  | number
+  | boolean
+  | null
+  | undefined
+  | JsonValue[]
+  | { [key: string]: JsonValue };
+
+export type Row = Record<string, JsonValue>;
+
+export interface Column<TRow extends Row = Row> {
+  title: string | null;
   id: string;
-  customRender?: (row: Row) => React.ReactNode;
+  customRender?: (row: TRow, options: { index: number }) => React.ReactNode;
   width: number;
   isSorted?: boolean;
-  filterFn?: (rows: Row[], filterValue: string | number) => Row[];
+  filterFn?: (rows: TRow[], filterValue: string | number) => TRow[];
   isActive?: boolean;
   customHeader?: React.ReactNode | string;
-  customRenderValue?: (row: Row) => string;
+  customRenderValue?: (row: TRow) => string;
   tooltipText?: string;
-  groupId?: string; // для группировки колонок с одним заголовком
+  groupId?: string;
   groupColor?: string;
   description?: string;
   headCellBg?: string;
@@ -23,15 +34,13 @@ export interface Column {
   isDelim?: boolean;
   headerCellWidth?: number;
   bgFormatingField?: string;
-  isCalcColor?: (row: Row) => void;
-  textColor?: (row: Row) => string | null | undefined;
+  isCalcColor?: (row: TRow) => void;
+  textColor?: (row: TRow) => string | null | undefined;
   chapter?: string;
 }
 
-export type Row = Record<string, string | number | null>;
-
-export interface BaseTableProps {
-  columns: Column[];
+export interface BaseTableProps<TRow extends Row = Row> {
+  columns: Column<TRow>[];
   revalidate: () => void;
   enrichPageData: (idx: number) => void;
   updateSort: (value: string) => void;
@@ -55,12 +64,12 @@ export interface BaseTableProps {
   >;
   currentColumns: string[];
   setCurrentColumns: Dispatch<SetStateAction<string[]>>;
-  fixedColumns: Array<Column | undefined>;
-  scrollableColumns: Column[];
+  fixedColumns: Array<Column<TRow> | undefined>;
+  scrollableColumns: Column<TRow>[];
   filterFields: filterFields;
   allWidth: number;
-  groups: Group[];
-  pageData: Row[];
+  groups: Group<TRow>[];
+  pageData: TRow[];
   curSortValue: string;
   curSort: boolean;
   isLoadingData: boolean;
@@ -68,4 +77,5 @@ export interface BaseTableProps {
   defaultPageSize?: number;
   totalData?: number;
   onOptimisticUpdate?: (rowIndex: number, field: string, value: string | number) => void;
+  ref?: React.Ref<HTMLDivElement | null>;
 }

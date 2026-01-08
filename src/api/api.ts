@@ -1,4 +1,5 @@
 import { frontFilters, frontSort } from '@/app/unit/types';
+import { Row } from '@/components/baseTable/types';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -177,7 +178,7 @@ export async function importUnitData<T>(
   sid: string,
   date: string,
   headers: string[],
-  rows: Record<string, string | number | null>[],
+  rows: Row[],
 ): Promise<T> {
   const url = new URL(`${API_URL}/wb-unit-input/bulk`);
   url.searchParams.append('workspaceId', workspaceId.toString());

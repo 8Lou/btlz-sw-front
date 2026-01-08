@@ -21,3 +21,5 @@ export type frontSort = {
   field: string;
   direction: string;
 };
+
+export type { UnitRow } from './UnitRow';

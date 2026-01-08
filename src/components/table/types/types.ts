@@ -1,6 +1,7 @@
 import React from 'react';
+import { Row } from '@/components/baseTable/types';
 
-export type Row = Record<string, string | number | null>;
+export type { Row };
 export type SortDirection = 'asc' | 'desc' | null;
 
 export interface LocalChange {

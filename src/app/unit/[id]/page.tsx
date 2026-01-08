@@ -1,29 +1,25 @@
 //TODO need decomposite
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
-import { useAuthRedirect } from '@/hooks/useAuthRedirect';
-import Spinner from '@/shared/ui/spinner/Spinner';
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { useToast } from '@/contexts/ToastContext/ToastContext';
-import { ImportDataModal } from '@/components/ImportDataModal';
-import {
-  deleteUnitData,
-  getTags,
-  importUnitData as apiImportUnitData,
-  WbTag,
-} from '@/api/api';
-import { normalizeRows } from '@/utils/normalizeRows';
-import ConfirmDeleteModal from '@/shared/ui/modal/ConfirmDeleteModal';
-import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
-import { ToastType } from '@/contexts/ToastContext/types';
-import BaseTable from '@/components/baseTable/BaseTable';
+import { importUnitData as apiImportUnitData, deleteUnitData, getTags, WbTag } from '@/api/api';
 import { columns as newColumns } from '@/app/unit/components/columns';
-import { BaseTableProvider } from '@/components/baseTable/BaseTableContext';
-import { useWorkspace } from '@/contexts/WorkspaceContext';
-import { Row } from '@/components/baseTable/types';
 import { defaultItemsLength, UseUnitTableData } from '@/app/unit/components/tableHooks';
+import BaseTable from '@/components/baseTable/BaseTable';
+import { BaseTableProvider } from '@/components/baseTable/BaseTableContext';
 import { useTable } from '@/components/baseTable/hooks';
+import { Row, Column, JsonValue } from '@/components/baseTable/types';
+import { ImportDataModal } from '@/components/ImportDataModal';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
+import { ToastType } from '@/contexts/ToastContext/types';
+import { useWorkspace } from '@/contexts/WorkspaceContext';
+import { useAuthRedirect } from '@/hooks/useAuthRedirect';
+import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
+import ConfirmDeleteModal from '@/shared/ui/modal/ConfirmDeleteModal';
+import Spinner from '@/shared/ui/spinner/Spinner';
+import { normalizeRows } from '@/utils/normalizeRows';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import React, { useEffect, useRef, useState } from 'react';
+import { TableContext } from '../contexts/TableElementContext';
 import styles from './styles.module.scss';
 
 export default function UnitMain() {
@@ -59,6 +55,8 @@ export default function UnitMain() {
   const revalidateTable = () => {
     setRevalidationFlag(!revalidationFlag);
   };
+
+  const tableRef = useRef<HTMLDivElement | null>(null);
 
   const { workspace } = useWorkspace();
 
@@ -208,34 +206,28 @@ export default function UnitMain() {
     }
   };
 
+  const normalizeWorkspaceId = (value: JsonValue, fallback: number): number => {
+    if (typeof value === 'number') return value;
+    if (typeof value === 'string') {
+      const parsed = Number(value);
+      return isNaN(parsed) ? fallback : parsed;
+    }
+    return fallback;
+  };
+
+  const createDeleteItem = (item: Row) => ({
+    workspaceId: normalizeWorkspaceId(item.workspaceId, id),
+    sid: String(item.sid ?? ''),
+    date: String(item.date ?? ''),
+    nmId: String(item.nm_id ?? item.nmId ?? ''),
+  });
+
   const handleDeleteConfirmed = async () => {
     setIsDeleting(true);
     try {
-      let body;
-      if (selectedItems.length === 1) {
-        const item = selectedItems[0];
-        body = {
-          workspaceId:
-            typeof item.workspaceId === 'string'
-              ? Number(item.workspaceId)
-              : item.workspaceId || id,
-          sid: String(item.sid),
-          date: String(item.date),
-          nmId: String(item.nm_id || item.nmId),
-        };
-      } else {
-        body = {
-          items: selectedItems.map((item) => ({
-            workspaceId:
-              typeof item.workspaceId === 'string'
-                ? Number(item.workspaceId)
-                : item.workspaceId || id,
-            sid: String(item.sid),
-            date: String(item.date),
-            nmId: String(item.nm_id || item.nmId),
-          })),
-        };
-      }
+      const body = selectedItems.length === 1
+        ? createDeleteItem(selectedItems[0])
+        : { items: selectedItems.map(createDeleteItem) };
       await deleteUnitData(body);
       showToast('Удаление успешно', ToastType.Access);
       setIsDeleteModalOpen(false);
@@ -294,35 +286,38 @@ export default function UnitMain() {
               setSelectedCabinetSid,
             }}
           >
-            <BaseTable
-              revalidate={revalidateTable}
-              columns={newColumns}
-              updateSort={updateSort}
-              curFilters={curFilters}
-              setCurFilters={setCurFilters}
-              currentColumns={currentColumns}
-              setCurrentColumns={setCurrentColumns}
-              fixedColumns={fixedColumns}
-              scrollableColumns={scrollableColumns}
-              filterFields={filterFields}
-              allWidth={allWidth}
-              groups={groups}
-              pageData={unitData}
-              curSortValue={curSortValue}
-              curSort={curSort}
-              enrichPageData={enrichPageData}
-              isLoadingData={false}
-              totalData={totalData}
-              onOptimisticUpdate={(rowIndex, field, value) => {
-                setUnitData((prev) => {
-                  const newData = [...prev];
-                  if (newData[rowIndex]) {
-                    newData[rowIndex] = { ...newData[rowIndex], [field]: value };
-                  }
-                  return newData;
-                });
-              }}
-            ></BaseTable>
+            <TableContext value={{ tableRef }}>
+              <BaseTable
+                ref={tableRef}
+                revalidate={revalidateTable}
+                columns={newColumns as unknown as Column[]}
+                updateSort={updateSort}
+                curFilters={curFilters}
+                setCurFilters={setCurFilters}
+                currentColumns={currentColumns}
+                setCurrentColumns={setCurrentColumns}
+                fixedColumns={fixedColumns as unknown as Array<Column | undefined>}
+                scrollableColumns={scrollableColumns as unknown as Column[]}
+                filterFields={filterFields}
+                allWidth={allWidth}
+                groups={groups as unknown as Array<{ title: string | null; columns: Column[]; groupColor?: string }>}
+                pageData={unitData}
+                curSortValue={curSortValue}
+                curSort={curSort}
+                enrichPageData={enrichPageData}
+                isLoadingData={false}
+                totalData={totalData}
+                onOptimisticUpdate={(rowIndex, field, value) => {
+                  setUnitData((prev) => {
+                    const newData = [...prev];
+                    if (newData[rowIndex]) {
+                      newData[rowIndex] = { ...newData[rowIndex], [field]: value };
+                    }
+                    return newData;
+                  });
+                }}
+              ></BaseTable>
+            </TableContext>
           </BaseTableProvider>
         </div>
       </div>

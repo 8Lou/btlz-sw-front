@@ -1,8 +1,8 @@
-import { Column } from '@/components/baseTable/types';
+import { Column, Row } from '@/components/baseTable/types';
 import { useCallback, useMemo, useState } from 'react';
 import { Group } from '@/components/baseTable/components/groups';
 
-export function useTable(columns: Column[]) {
+export function useTable<TRow extends Row>(columns: Column<TRow>[]) {
   const [curSort, setCurSort] = useState<boolean>(false);
   const [curSortValue, setCurSortValue] = useState<string>('nmId');
   const [currentColumns, setCurrentColumns] = useState(columns.map((el) => el.id));
@@ -42,15 +42,15 @@ export function useTable(columns: Column[]) {
   }, [activeColumns]);
 
   const groups = useMemo(() => {
-    const arr: Group[] = [];
-    let currentGroup: Group | null = null;
+    const arr: Group<TRow>[] = [];
+    let currentGroup: Group<TRow> | null = null;
     activeColumns.forEach((col) => {
       const groupKey = col.groupId;
 
       if (groupKey) {
         if (!currentGroup || currentGroup.title !== groupKey) {
           currentGroup = { title: groupKey, columns: [col], groupColor: col.groupColor };
-          arr.push(currentGroup as Group);
+          arr.push(currentGroup as Group<TRow>);
         } else {
           currentGroup.columns.push(col);
         }

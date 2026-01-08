@@ -1,10 +1,11 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
-import { BaseTableProps, Column } from '@/components/baseTable/types';
 import TableBody from '@/components/baseTable/components/TableBody';
 import TableSettings from '@/components/baseTable/components/TableSettings';
-import styles from './components/baseTable.styles.module.scss';
+import { BaseTableProps, Column } from '@/components/baseTable/types';
 import Spinner from '@/shared/ui/spinner/Spinner';
+import { useEffect, useRef, useState } from 'react';
+import { mergeRefs } from 'react-merge-refs';
+import styles from './components/baseTable.styles.module.scss';
 
 function BaseTable({
   columns,
@@ -26,6 +27,7 @@ function BaseTable({
   enrichPageData,
   totalData,
   onOptimisticUpdate,
+  ref,
 }: BaseTableProps) {
   const tableWpRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
@@ -47,7 +49,7 @@ function BaseTable({
   }, []);
 
   return (
-    <div ref={tableWpRef} className={styles.tableWp}>
+    <div ref={mergeRefs([ref, tableWpRef])} className={styles.tableWp}>
       {isLoadingData ? (
         <div className={styles.tableLoader}>
           <Spinner size="18" color="#fff" />

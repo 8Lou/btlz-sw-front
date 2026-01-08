@@ -286,17 +286,17 @@ export function TableBody({
                     </select>
                   </div>
                 ) : isPercentageTwoDecimalField(col) ? (
-                  formatPercentageTwoDecimals(row[col], isDecimalPercentageField(col))
+                  formatPercentageTwoDecimals(typeof row[col] === 'string' || typeof row[col] === 'number' ? row[col] : null, isDecimalPercentageField(col))
                 ) : isPercentageOneDecimalField(col) ? (
-                  formatPercentageOneDecimal(row[col], isDecimalPercentageField(col))
+                  formatPercentageOneDecimal(typeof row[col] === 'string' || typeof row[col] === 'number' ? row[col] : null, isDecimalPercentageField(col))
                 ) : isPercentageZeroDecimalField(col) ? (
-                  formatPercentageZeroDecimals(row[col], isDecimalPercentageField(col))
+                  formatPercentageZeroDecimals(typeof row[col] === 'string' || typeof row[col] === 'number' ? row[col] : null, isDecimalPercentageField(col))
                 ) : isDecimalPercentageField(col) ? (
-                  formatAsPercentage(row[col])
+                  formatAsPercentage(typeof row[col] === 'string' || typeof row[col] === 'number' ? row[col] : null)
                 ) : isReadyPercentageField(col) ? (
-                  formatAsReadyPercentage(row[col])
+                  formatAsReadyPercentage(typeof row[col] === 'string' || typeof row[col] === 'number' ? row[col] : null)
                 ) : isRubleField(col) ? (
-                  formatAsRubles(row[col])
+                  formatAsRubles(typeof row[col] === 'string' || typeof row[col] === 'number' ? row[col] : null)
                 ) : typeof row[col] === 'number' ? (
                   Number(row[col]).toLocaleString('en-US', {
                     minimumFractionDigits: 0,
@@ -308,9 +308,13 @@ export function TableBody({
                   <TagsCell tags={row[col] as string[]} />
                 ) : col === 'basket' && typeof row[col] === 'string' && row[col] ? (
                   <ImageCell imageUrl={row[col] as string} />
-                ) : (
-                  (row[col] ?? '-')
-                )}
+                ) : (() => {
+                  const value = row[col];
+                  if (value === null || value === undefined) return '-';
+                  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') return value;
+                  if (Array.isArray(value) || typeof value === 'object') return JSON.stringify(value);
+                  return String(value);
+                })()}
               </td>
             );
           })}

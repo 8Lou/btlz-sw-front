@@ -28,7 +28,7 @@ const nonEditableColls = ['item', 'tags', 'clickToCart', 'cartToOrder', 'clickTo
 const TableCell = ({ col, row, revalidate, rowIndex, onSelectCell, selectedCell, onOptimisticUpdate }: PropsTypes) => {
   const isNormalColumn = !col.isDelim;
   const [isEditing, setEditing] = React.useState(false);
-  const customRenderResult = col.customRender ? col.customRender(row) : null;
+  const customRenderResult = col.customRender ? col.customRender(row, { index: rowIndex }) : null;
   const isCustomRenderString = col.customRender && typeof customRenderResult === 'string';
   const isPercentageField = isCustomRenderString && (customRenderResult as string).includes('%');
   const isEditable = !col.cellBg && !nonEditableColls.includes(col.id) && (!col.customRender || isCustomRenderString);
@@ -231,7 +231,13 @@ const TableCell = ({ col, row, revalidate, rowIndex, onSelectCell, selectedCell,
           </div>
         </div>
       )}
-      {col.customRender && !col.isDelim ? col.customRender(row) : !col.isDelim ? row[col.id] : ''}
+      {col.customRender && !col.isDelim ? col.customRender(row, {  index: rowIndex }) : !col.isDelim ? (() => {
+        const value = row[col.id];
+        if (value === null || value === undefined) return '';
+        if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') return value;
+        if (Array.isArray(value) || typeof value === 'object') return JSON.stringify(value);
+        return String(value);
+      })() : ''}
     </div>
   );
 };

@@ -13,6 +13,7 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
+    "@floating-ui/react": "^0.27.16",
     "@tanstack/react-virtual": "^3.13.12",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
@@ -22,6 +23,8 @@
     "react": "^19.1.2",
     "react-datepicker": "^8.10.0",
     "react-dom": "^19.1.2",
+    "react-merge-refs": "^3.0.2",
+    "react-use-measure": "^2.1.7",
     "recharts": "^3.2.1",
     "root": "github:tanstack/react-virtual",
     "sass": "^1.93.2",

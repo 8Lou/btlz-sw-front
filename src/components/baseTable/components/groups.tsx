@@ -1,10 +1,10 @@
 import React from 'react';
-import { Column } from '@/components/baseTable/types';
+import { Column, Row } from '@/components/baseTable/types';
 import styles from './baseTable.styles.module.scss';
 
-export type Group = {
+export type Group<TRow extends Row = Row> = {
   title: string | null;
-  columns: Column[];
+  columns: Column<TRow>[];
   groupColor?: string;
 };
 
