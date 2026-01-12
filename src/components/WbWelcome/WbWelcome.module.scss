@@ -95,9 +95,19 @@
   }
 }
 
-.submitButton {
-  max-width: 350px;
+.buttonsContainer {
+  display: flex;
+  gap: 64px;
+  max-width: 500px;
   margin: 4rem auto 0;
+  width: 100%;
+}
+
+.submitButton {
+  width: 100%;
+}
+
+.skipMainButton {
   width: 100%;
 }
 

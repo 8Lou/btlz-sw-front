@@ -1,3 +1,5 @@
+import { Cabinet } from '@/app/settings/types/types';
+
 export function formatCurrencyRub(value: number | string | null | undefined): string {
   if (value === null || value === undefined) return '0 ₽';
   const num = typeof value === 'string' ? Number(value) : value;
@@ -112,12 +114,25 @@ export const formatDateToDDMM = (dateStr: string): string => {
   return `${day}.${month}`;
 };
 
-export function formatDisplayValue(values: string[], maxVisible: number = 2): string {
+export function formatDisplayValue(values: Cabinet[] | string[], maxVisible: number = 2): string {
   if (values.length === 0) return '';
-  if (values.includes('Все')) return 'Все';
-  if (values.length <= maxVisible) {
-    return values.join(', ');
+  
+  const isStringArray = (arr: Cabinet[] | string[]): arr is string[] => {
+    return arr.length > 0 && typeof arr[0] === 'string';
+  };
+  
+  if (isStringArray(values) && values.includes('Все')) {
+    return 'Все';
   }
-  return `${values.slice(0, maxVisible).join(', ')}, +${values.length - maxVisible}`;
+  
+  const stringValues = values.map((value) => {
+    if (typeof value === 'string') return value;
+    return value.name;
+  });
+  
+  if (stringValues.length <= maxVisible) {
+    return stringValues.join(', ');
+  }
+  return `${stringValues.slice(0, maxVisible).join(', ')}, +${stringValues.length - maxVisible}`;
 }
 

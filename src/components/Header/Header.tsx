@@ -23,6 +23,7 @@ import { getRoleLabel } from '@/utils/getRoleLabel';
 import clsx from 'clsx';
 import { useCurrentRole } from '@/utils/useCurrentRole';
 import { Role } from '@/app/settings/types/types';
+import { getSettingsRoute } from '@/shared/utils/getSettingsRoute';
 
 export default function Header() {
   const router = useRouter();
@@ -31,9 +32,10 @@ export default function Header() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { showToast } = useToast();
-  const workspaceId = String(user?.workspaceIds?.[0]);
   const currentRole = useCurrentRole();
-  const roleStyle = currentRole === Role.Owner ? styles.ownerBadge : styles.adminBadge
+  const roleStyle = currentRole ? (currentRole === Role.Owner ? styles.ownerBadge : styles.adminBadge) : '';
+  const workspaceId = user?.workspaceIds?.[0];
+  const settingsRoute = getSettingsRoute(workspaceId);
 
   const handleLogout = () => {
     logout<ResponseMessage>()
@@ -63,11 +65,10 @@ export default function Header() {
 
   const dropdownTabs = [
     { name: 'Мои токены', href: '', icon: MyTokensIcon, dateEnd: '20.09.2025' },
-    { name: 'Мой профиль', href: routes.SETTINGS(workspaceId), icon: MyProfileIcon },
+    { name: 'Мой профиль', href: settingsRoute, icon: MyProfileIcon },
     { name: 'Пользователи и роли', href: '', icon: UsersIcon },
   ];
 
-  if (!currentRole) return;
   return (
     <>
       <motion.header
@@ -77,7 +78,7 @@ export default function Header() {
       >
         <div className={styles.container}>
           <SupportIcon className={styles.supportIcon} />
-          <Link href={routes.SETTINGS(workspaceId)}>
+          <Link href={settingsRoute}>
             <GearSixIcon />
           </Link>
           <div className={styles.authContainer}>
@@ -95,9 +96,9 @@ export default function Header() {
                       <div className={styles.userInfo}>
                         <Avatar name={user?.name || 'User'} size={56} variant="headerLarge" />
                         <div className={styles.userDetails}>
-                          <div className={clsx(roleStyle)}>
+                          {currentRole && <div className={clsx(roleStyle)}>
                             {getRoleLabel(currentRole)}
-                          </div>
+                          </div>}
                           <p className={styles.userName}>{user?.name}</p>
                           <p className={styles.userEmail}>{user?.email}</p>
                         </div>

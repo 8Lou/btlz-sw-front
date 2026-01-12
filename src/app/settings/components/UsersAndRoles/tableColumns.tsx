@@ -1,6 +1,6 @@
 import React from 'react';
 import { SimpleTableColumn } from '@/shared/ui/simple-table/SimpleTable';
-import { Role, UserRow } from '@/app/settings/types/types';
+import { Role, UserRow, Cabinet } from '@/app/settings/types/types';
 import Avatar from '@/shared/ui/avatar/Avatar';
 import styles from './UsersAndRoles.module.scss';
 import TrashIcon03 from '@/public/images/icons/TrashIcon03';
@@ -88,6 +88,11 @@ export const createTableColumns = ({
       width,
       align: 'left',
       sortAccessor: (row: UserRow) => {
+        if (key === 'cabinets') {
+          const cabinets = (row[key] ?? []) as Cabinet[];
+          const values = cabinets.map((c) => c.name);
+          return values.join(', ').toLowerCase();
+        }
         const values = (row[key] ?? []) as string[];
         return values.join(', ').toLowerCase();
       },
@@ -97,8 +102,17 @@ export const createTableColumns = ({
         return isActive ? styles.cellActive : undefined;
       },
       render: (row: UserRow) => {
+        const getValues = () => {
+          if (key === 'cabinets') {
+            const cabinets = (row[key] ?? []) as Cabinet[];
+            return cabinets.map((c) => c.name);
+          }
+          return (row[key] ?? []) as string[];
+        };
+
+        const values = getValues();
+
         if (!options || !placeholder || !onChange) {
-          const values = (row[key] ?? []) as string[];
           return formatDisplayValue(values);
         }
 
@@ -107,7 +121,7 @@ export const createTableColumns = ({
 
         return (
           <DropdownCellInner
-            selectedValues={(row[key] ?? []) as string[]}
+            selectedValues={values}
             options={options}
             placeholder={placeholder}
             onApply={(values) => onChange(row.id, values)}

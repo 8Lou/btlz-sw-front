@@ -4,10 +4,11 @@ export const routes = {
   REGISTER: '/register',
   FORGOT_PASSWORD: '/forgot-password',
   WELCOME: '/welcome',
+  SETTINGS_BASE: '/settings',
   SETTINGS: (id: string) => `/settings/${id}`,
   CHECKLIST: (id: string) => `/checklist/${id}`,
   UNIT: (id: string) => `/unit/${id}`,
-  PROMOTIONS: (id: string) => `/promotions/${id}`,
-  EXTERNAL_COSTS: (id: string) => `/external-costs/${id}`,
+  // PROMOTIONS: (id: string) => `/promotions/${id}`,
+  // EXTERNAL_COSTS: (id: string) => `/external-costs/${id}`,
   RNP: (id: string) => `/rnp/${id}`,
 } as const;

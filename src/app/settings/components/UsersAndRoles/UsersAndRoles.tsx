@@ -13,7 +13,7 @@ import SearchIcon from '@/public/images/icons/SearchIcon';
 import AddNewUserModal from '@/app/settings/components/AddNewUserModal/AddNewUserModal';
 import ConfirmAddNewUserModal from '@/app/settings/components/ConfirmAddNewUserModal/ConfirmAddNewUserModal';
 import { deleteWorkspaceMember, updateAdminCabinets } from '@/api/api';
-import { Role, UserRow } from '@/app/settings/types/types';
+import { Role, UserRow, Cabinet } from '@/app/settings/types/types';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
 import { getRoleLabel } from '@/utils/getRoleLabel';
@@ -30,6 +30,7 @@ import {
 } from '@/app/settings/permissions/roleAccess';
 import ConfirmDeleteModal from '@/shared/ui/modal/ConfirmDeleteModal';
 import { ResponseMessage } from '@/shared/types/types';
+import { getAllCabinetsFromMembers } from '@/shared/utils/getAllCabinetsFromMembers';
 
 const allSections = [
   'Название раздела 1',
@@ -68,20 +69,19 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
   const { workspace } = useWorkspace();
   const { user: currentUser } = useAuth();
 
+  const allCabinetsData = useMemo(() => getAllCabinetsFromMembers(users), [users]);
+
   const cabinetMap = useMemo<Map<string, string>>(() => {
     const map = new Map<string, string>();
-    if (workspace?.wbCabinet) {
-      workspace.wbCabinet.forEach((cabinet) => {
-        map.set(cabinet.name, cabinet.sid);
-      });
-    }
+    allCabinetsData.forEach((cabinet) => {
+      map.set(cabinet.name, cabinet.sid);
+    });
     return map;
-  }, [workspace?.wbCabinet]);
+  }, [allCabinetsData]);
 
   const allCabinets = useMemo<string[]>(() => {
-    if (!workspace?.wbCabinet) return [];
-    return workspace.wbCabinet.map((cabinet) => cabinet.name);
-  }, [workspace?.wbCabinet]);
+    return allCabinetsData.map((cabinet) => cabinet.name);
+  }, [allCabinetsData]);
 
   const actorRole = useMemo(
     () => getActorRole({ workspaceOwnerId: workspace?.ownerId, currentUserId: currentUser?.id }),
@@ -128,10 +128,10 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
       }
 
       const currentCabinets = user.cabinets || [];
-      const sortedCurrent = [...currentCabinets].sort().join(',');
+      const currentNames = currentCabinets.map((c) => c.name).sort().join(',');
       const sortedNew = [...newCabinets].sort().join(',');
 
-      if (sortedCurrent === sortedNew) {
+      if (currentNames === sortedNew) {
         return;
       }
 
@@ -149,8 +149,12 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
 
       updateAdminCabinets(workspaceIdNum, userIdNum, { cabinetIds: cabinetSids })
         .then(() => {
+          const newCabinetsData = newCabinets
+            .map((name) => allCabinetsData.find((c) => c.name === name))
+            .filter((c): c is Cabinet => c !== undefined);
+
           setUsers((prevUsers) =>
-            prevUsers.map((u) => (u.id === userId ? { ...u, cabinets: newCabinets } : u)),
+            prevUsers.map((u) => (u.id === userId ? { ...u, cabinets: newCabinetsData } : u)),
           );
           showToast('Кабинеты успешно обновлены', ToastType.Access);
         })
@@ -161,7 +165,7 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
           console.error(error);
         });
     },
-    [workspaceId, users, cabinetMap, showToast],
+    [workspaceId, users, cabinetMap, showToast, allCabinetsData],
   );
 
   const handleSectionsChange = useCallback((userId: string, newSections: string[]) => {
@@ -279,7 +283,7 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
       }
 
       if (!isAllCabinets) {
-        const userCabinets = Array.isArray(u.cabinets) ? u.cabinets : [];
+        const userCabinets = Array.isArray(u.cabinets) ? u.cabinets.map((c) => c.name) : [];
         if (
           !hasCabinetAccess({
             role: u.role,
@@ -375,7 +379,7 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
         sortDirection={sortDirection}
         onSort={handleSort}
       />
-      <AddNewUserModal isOpen={openModalAddUser} onClose={setOpenModalAddUser} />
+      <AddNewUserModal isOpen={openModalAddUser} onClose={setOpenModalAddUser} cabinets={allCabinetsData} />
 
       <ConfirmAddNewUserModal
         isOpen={openModalConfirmAddUser}

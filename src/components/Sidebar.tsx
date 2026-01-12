@@ -4,6 +4,8 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { routes } from '@/routes/routes';
 import { useParams, usePathname } from 'next/navigation';
+import { useWorkspaceNavigation } from '@/hooks/useWorkspaceNavigation';
+import { useAuth } from '@/contexts/AuthContext';
 import PrevIcon from '../../public/images/icons/PrevIcon';
 import Logo10X from '../../public/images/icons/Logo10X';
 import ChecklistIcon from '../../public/images/icons/ChecklistIcon';
@@ -25,8 +27,12 @@ import clsx from 'clsx';
 export default function Sidebar() {
   const params = useParams();
   const pathname = usePathname();
-  const id = params?.id as string;
+  const { user } = useAuth();
+  const urlId = params?.id as string;
+  const userWorkspaceId = user?.workspaceIds?.[0];
+  const workspaceId = urlId || (userWorkspaceId ? String(userWorkspaceId) : undefined);
   const [isCollapsed, setIsCollapsed] = useState(true);
+  const { navigateToWorkspaceRoute } = useWorkspaceNavigation();
 
   useEffect(() => {
     const event = new CustomEvent('sidebarToggle', {
@@ -35,28 +41,29 @@ export default function Sidebar() {
     window.dispatchEvent(event);
   }, [isCollapsed]);
 
-  if (!id) {
-    return null;
-  }
-
   const isActiveRoute = (href: string) => {
     if (!href) return false;
     return pathname === href;
   };
 
+  const getRoute = (routeFn: (id: string) => string) => {
+    if (!workspaceId) return '';
+    return routeFn(workspaceId);
+  };
+
   const items = [
-    { href: routes.RNP(id), label: 'РНП', icon: RNPIcon },
-    { href: routes.CHECKLIST(id), label: 'Чек-лист', icon: ChecklistIcon },
-    { href: '', label: 'Сводный чек-лист', icon: ChecklistIcon },
-    { href: routes.UNIT(id), label: 'Unit', icon: UnitIcon },
-    { href: routes.PROMOTIONS(id), label: 'Раздачи', icon: PromotionsIcon },
-    { href: '', label: 'ОпиУ', icon: OPIUIcon },
-    { href: '', label: 'Фин отчет SKU', icon: FinReportSKUIcon },
-    { href: '', label: 'Джем', icon: JamIcon },
-    { href: '', label: 'Акции', icon: StockIcon },
-    { href: '', label: 'Отчет Telegram', icon: TelegramReportIcon },
-    { href: '', label: 'Планирование', icon: PlanningIcon },
-    { href: routes.EXTERNAL_COSTS(id), label: 'Внешние расходы', icon: ExternalCostsIcon },
+    { href: getRoute(routes.RNP), label: 'РНП', icon: RNPIcon, requiresWorkspace: true },
+    { href: '', label: 'Чек-лист', icon: ChecklistIcon, requiresWorkspace: false },
+    { href: '', label: 'Сводный чек-лист', icon: ChecklistIcon, requiresWorkspace: false },
+    { href: getRoute(routes.UNIT), label: 'Unit', icon: UnitIcon, requiresWorkspace: true },
+    { href: '', label: 'Раздачи', icon: PromotionsIcon, requiresWorkspace: false },
+    { href: '', label: 'ОпиУ', icon: OPIUIcon, requiresWorkspace: false },
+    { href: '', label: 'Фин отчет SKU', icon: FinReportSKUIcon, requiresWorkspace: false },
+    { href: '', label: 'Джем', icon: JamIcon, requiresWorkspace: false },
+    { href: '', label: 'Акции', icon: StockIcon, requiresWorkspace: false },
+    { href: '', label: 'Отчет Telegram', icon: TelegramReportIcon, requiresWorkspace: false },
+    { href: '', label: 'Планирование', icon: PlanningIcon, requiresWorkspace: false },
+    { href: '', label: 'Внешние расходы', icon: ExternalCostsIcon, requiresWorkspace: false },
   ];
 
   return (
@@ -100,8 +107,20 @@ export default function Sidebar() {
           )}
         </div>
         <div className={styles.navList}>
-          {items.map(({ href, label, icon: Icon }, index) => {
+          {items.map(({ href, label, icon: Icon, requiresWorkspace }, index) => {
           const isActive = isActiveRoute(href);
+          const handleClick = (e: React.MouseEvent) => {
+            e.preventDefault();
+            if (requiresWorkspace) {
+              if (href) {
+                navigateToWorkspaceRoute(href, true);
+              } else {
+                navigateToWorkspaceRoute('', true);
+              }
+            } else if (href) {
+              navigateToWorkspaceRoute(href, false);
+            }
+          };
           return (
             <div
               key={`${href}-${index}-${label}`}
@@ -110,19 +129,40 @@ export default function Sidebar() {
                 justifyContent: isCollapsed ? 'center' : 'flex-start',
               }}
             >
-              <Link
-                href={href}
-                className={`${styles.navLink} ${isActive ? styles.active : ''}`}
-              >
-                <div className={styles.iconWrapper}>
-                  <Icon color={isActive ? '#000' : '#99A1B7'} />
+              {href || requiresWorkspace ? (
+                <div
+                  onClick={handleClick}
+                  className={`${styles.navLink} ${isActive ? styles.active : ''}`}
+                  role="link"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleClick(e as unknown as React.MouseEvent);
+                    }
+                  }}
+                >
+                  <div className={styles.iconWrapper}>
+                    <Icon color={isActive ? '#000' : '#99A1B7'} />
+                  </div>
+                  {!isCollapsed && (
+                    <span className={styles.navLabel}>
+                      {label}
+                    </span>
+                  )}
                 </div>
-                {!isCollapsed && (
-                  <span className={styles.navLabel}>
-                    {label}
-                  </span>
-                )}
-              </Link>
+              ) : (
+                <div className={`${styles.navLink} ${styles.disabled}`}>
+                  <div className={styles.iconWrapper}>
+                    <Icon color="#99A1B7" />
+                  </div>
+                  {!isCollapsed && (
+                    <span className={styles.navLabel}>
+                      {label}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
           );
         })}

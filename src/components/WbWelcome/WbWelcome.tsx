@@ -6,7 +6,6 @@ import { addWbCabinetToken } from '@/api/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAuthRedirect } from '@/hooks/useAuthRedirect';
 import Spinner from '@/shared/ui/spinner/Spinner';
-import { routes } from '@/routes/routes';
 import Radio from '@/shared/ui/radio/Radio';
 import Modal from '@/shared/ui/modal/Modal';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
@@ -18,10 +17,13 @@ import ToastAnchor from '@/hooks/ToastAnchor';
 import { Textarea } from '@/shared/ui/textarea/Textarea';
 import { LinkButton } from '@/shared/ui/link-button';
 import { InstructionButton } from '@/shared/ui/instruction-button/InstructionButton';
+import { useRouter } from 'next/navigation';
+import { getSettingsRoute } from '@/shared/utils/getSettingsRoute';
 
 export default function WbWelcome() {
   const { isAuth, isLoading } = useAuthRedirect();
   const { user } = useAuth();
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [token, setToken] = useState('');
   const [selected, setSelected] = useState('option1');
@@ -30,7 +32,8 @@ export default function WbWelcome() {
   const [showInstruction, setShowInstruction] = useState(false);
   const [error, setError] = useState(false);
   const { showToast } = useToast();
-  const workspaceId = String(user?.workspaceIds?.[0]);
+  const workspaceId = user?.workspaceIds?.[0];
+  const settingsRoute = getSettingsRoute(workspaceId);
 
   const startProcess = async () => {
     setShowInstruction(false);
@@ -66,7 +69,7 @@ export default function WbWelcome() {
   const handleSkipToSettings = () => {
     setIsSuccessModalOpen(false);
     setIsVideoModalOpen(false);
-    window.location.href = routes.SETTINGS(workspaceId);
+    router.push(settingsRoute);
   };
 
   const handleToggleInstruction = () => {
@@ -168,14 +171,25 @@ export default function WbWelcome() {
                 <Image src="/images/instruction-how-create-token.png" alt="How create toket" width={800} height={600} />
               </div>
             )}
-            <Button
-              onClick={startProcess}
-              className={styles.submitButton}
-              size="lg"
-              disabled={loading}
-            >
-              {loading ? <Spinner /> : 'Подключить'}
-            </Button>
+            <div className={styles.buttonsContainer}>
+              <Button
+                onClick={startProcess}
+                className={styles.submitButton}
+                size="lg"
+                disabled={loading}
+              >
+                {loading ? <Spinner /> : 'Подключить'}
+              </Button>
+              <Button
+                onClick={() => router.push(settingsRoute)}
+                className={styles.skipMainButton}
+                size="lg"
+                variant="secondary"
+                disabled={loading}
+              >
+                Пропустить
+              </Button>
+            </div>
           </div>
         </div>
       </div>

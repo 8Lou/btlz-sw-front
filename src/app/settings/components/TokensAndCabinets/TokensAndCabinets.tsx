@@ -19,6 +19,8 @@ import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { canManageCabinetTokens, getActorRole } from '@/app/settings/permissions/roleAccess';
 import { formatDisplayValue } from '@/utils/format';
+import { UserRow } from '@/app/settings/types/types';
+import { getAllCabinetsFromMembers } from '@/shared/utils/getAllCabinetsFromMembers';
 
 enum TokenStatus {
   UNKNOWN = 'UNKNOWN',
@@ -37,9 +39,10 @@ export interface WbToken extends Record<string, unknown> {
 
 interface TokensAndCabinetsProps {
   workspaceId: string;
+  users: UserRow[];
 }
 
-export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProps) {
+export default function TokensAndCabinets({ workspaceId, users }: TokensAndCabinetsProps) {
   const { showToast } = useToast({ isShortVariant: false });
   const { workspace, loading: workspaceLoading, refresh } = useWorkspace();
   const { user: currentUser } = useAuth();
@@ -53,15 +56,19 @@ export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProp
   });
   const [selected, setSelected] = useState('option1');
 
+  const allCabinets = useMemo(() => getAllCabinetsFromMembers(users), [users]);
+
   const wbTokens = useMemo(() => {
-    if (!workspace?.wbCabinet) return [];
-    return workspace.wbCabinet.map((token): WbToken => ({
-      ...token,
-      status: (token.status === 'ACTIVE' ? TokenStatus.ACTIVE : TokenStatus.UNKNOWN) as TokenStatus,
-      dateAdded: (token as WbToken).dateAdded || '',
-      marketplace: (token as WbToken).marketplace || 'Wildberries',
+    return allCabinets.map((cabinet): WbToken => ({
+      sid: cabinet.sid,
+      name: cabinet.name,
+      tradeMark: '',
+      status: TokenStatus.ACTIVE,
+      dateAdded: cabinet.dateAdded || '',
+      marketplace: cabinet.marketplace || 'Wildberries',
+      token: cabinet.token,
     }));
-  }, [workspace?.wbCabinet]);
+  }, [allCabinets]);
 
   const actorRole = useMemo(
     () => getActorRole({ workspaceOwnerId: workspace?.ownerId, currentUserId: currentUser?.id }),
@@ -146,11 +153,10 @@ export default function TokensAndCabinets({ workspaceId }: TokensAndCabinetsProp
 
   const getCabinetNamesForToken = useCallback(
     (token: WbToken): string[] => {
-      if (!workspace?.wbCabinet) return [];
-      const cabinet = workspace.wbCabinet.find((cab) => cab.sid === token.sid);
+      const cabinet = allCabinets.find((cab) => cab.sid === token.sid);
       return cabinet ? [cabinet.name] : [];
     },
-    [workspace?.wbCabinet],
+    [allCabinets],
   );
 
   const columnsDefinition: SimpleTableColumn<WbToken>[] = useMemo(

@@ -106,8 +106,9 @@ export default function PersonalData({
           return values.join(', ').toLowerCase();
         },
         render: (row: UserRow) => {
-          const values = Array.isArray(row.cabinets) ? row.cabinets : [];
-          const label = formatDisplayValue(values);
+          const cabinets = Array.isArray(row.cabinets) ? row.cabinets : [];
+          const cabinetNames = cabinets.map((c) => c.name);
+          const label = formatDisplayValue(cabinetNames);
           return <div>{label}</div>;
         },
       },

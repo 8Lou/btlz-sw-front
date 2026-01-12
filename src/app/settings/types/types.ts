@@ -10,11 +10,19 @@ export enum SettingsTab {
   Roles = 'roles',
 }
 
+export interface Cabinet {
+  sid: string;
+  name: string;
+  token?: string;
+  marketplace?: string;
+  dateAdded?: string;
+}
+
 export interface UserRow extends Record<string, unknown> {
   id: string;
   name: string;
   email: string;
-  cabinets: string[];
+  cabinets: Cabinet[];
   // sections: string[];
   // sku: string[];
   role: Role;

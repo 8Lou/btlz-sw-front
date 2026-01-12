@@ -12,6 +12,7 @@ import { ToastType } from '@/contexts/ToastContext/types';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import { useAuth } from '@/contexts/AuthContext';
 import { canInviteUsers, getActorRole } from '@/app/settings/permissions/roleAccess';
+import { Cabinet } from '@/app/settings/types/types';
 
 const modalStyles = {
   position: 'absolute',
@@ -25,10 +26,11 @@ interface PropTypes {
   isOpen: boolean;
   onClose: Dispatch<SetStateAction<boolean>>;
   setOpenModalConfirmAddUser?: Dispatch<SetStateAction<boolean>>;
+  cabinets?: Cabinet[];
 }
 
 
-const AddNewUserModal = ({ isOpen, onClose, setOpenModalConfirmAddUser }: PropTypes) => {
+const AddNewUserModal = ({ isOpen, onClose, setOpenModalConfirmAddUser, cabinets = [] }: PropTypes) => {
   const { workspace } = useWorkspace();
   const { user: currentUser } = useAuth();
   const params = useParams();
@@ -39,7 +41,6 @@ const AddNewUserModal = ({ isOpen, onClose, setOpenModalConfirmAddUser }: PropTy
   const workspaceId = params?.id as string;
 
   const allCabinetsValue = '__ALL_CABINETS__';
-  const cabinets = workspace?.wbCabinet || [];
   const cabinetOptions = cabinets.map((cabinet) => cabinet.sid);
   const cabinetOptionsWithAll = cabinetOptions.length > 0 ? [allCabinetsValue, ...cabinetOptions] : [];
   const getCabinetName = (sid: string) => {

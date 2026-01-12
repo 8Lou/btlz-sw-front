@@ -9,14 +9,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ToastType } from '@/contexts/ToastContext/types';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 
-interface WbCabinet {
-  sid: string;
-  name: string;
-  tradeMark: string;
-  status: string;
-  token: string;
-}
-
 export interface Workspace {
   id: number;
   name: string;
@@ -26,7 +18,6 @@ export interface Workspace {
   ownerId: number;
   createdAt: string;
   updatedAt: string;
-  wbCabinet?: WbCabinet[];
 }
 
 interface WorkspaceResponse {

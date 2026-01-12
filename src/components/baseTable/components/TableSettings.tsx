@@ -1,6 +1,5 @@
 import React, { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import styles from './baseTable.styles.module.scss';
-import { useWorkspace } from '@/contexts/WorkspaceContext';
 import GearSixIcon from '../../../../public/images/icons/Gear.SixIcon';
 import Modal from '@/shared/ui/modal/Modal';
 import { Column } from '@/components/baseTable/types';
@@ -15,6 +14,7 @@ import { useBaseTableContext } from '@/components/baseTable/BaseTableContext';
 import Button from '@/shared/ui/button/Button';
 import { filterFields, frontFilters } from '@/app/unit/types';
 import SecondFilterIcon from '@/public/images/icons/SecondFilterIcon';
+import { useCabinets } from '@/hooks/useCabinets';
 
 export type TableSettingsPropTypes = {
   columns: Column[];
@@ -47,7 +47,7 @@ const TableSettings = ({
   curDataLength,
 }: TableSettingsPropTypes) => {
   const [columnsModal, setColumnsModal] = useState<boolean>(false);
-  const { workspace } = useWorkspace();
+  const { cabinets } = useCabinets();
   const [isOpenImportFile, setIsOpenImportFile] = useState<boolean>(false);
   const { selectedCabinetSid, setSelectedCabinetSid } = useBaseTableContext();
   const [settingsVisible, setSettingsVisible] = useState<boolean>(false);
@@ -101,9 +101,10 @@ const TableSettings = ({
             onChange={(val: string) => {
               setSelectedCabinetSid(val.includes('Все') ? '' : val);
             }}
-            options={['Все', ...(workspace?.wbCabinet?.map((cab) => String(cab.sid)) || [])]}
+            options={['Все', ...cabinets.map((cab) => String(cab.sid))]}
             renderOption={(sid: string) => {
-              const cab = workspace?.wbCabinet?.find((c) => String(c.sid) === sid);
+              if (sid === 'Все') return 'Все';
+              const cab = cabinets.find((c) => String(c.sid) === sid);
               return cab ? cab.name : sid;
             }}
             placeholder="Выберите кабинет"

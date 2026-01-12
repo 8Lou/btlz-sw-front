@@ -6,6 +6,7 @@ import { Settings } from 'lucide-react';
 import Modal from '@/shared/ui/modal/Modal';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import { TableControlPanelProps } from '@/components/table/types/types';
+import { useCabinets } from '@/hooks/useCabinets';
 
 export const HeaderTableControlPanel = ({
   pageName,
@@ -26,6 +27,7 @@ export const HeaderTableControlPanel = ({
 }: TableControlPanelProps) => {
   const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
   const { workspace } = useWorkspace();
+  const { cabinets, loading: cabinetsLoading } = useCabinets();
 
   useEffect(() => {
     try {
@@ -39,8 +41,8 @@ export const HeaderTableControlPanel = ({
   }, [selectedCabinetSid, setSelectedCabinetSid]);
 
   useEffect(() => {
-    if (workspace?.wbCabinet && workspace.wbCabinet.length > 0 && !selectedCabinetSid) {
-      const firstCabinetSid = workspace.wbCabinet[0].sid;
+    if (cabinets.length > 0 && !selectedCabinetSid) {
+      const firstCabinetSid = cabinets[0].sid;
       setSelectedCabinetSid(firstCabinetSid);
 
       try {
@@ -49,7 +51,7 @@ export const HeaderTableControlPanel = ({
         console.warn('Failed to save cabinet sid to localStorage:', e);
       }
     }
-  }, [workspace, selectedCabinetSid, setSelectedCabinetSid]);
+  }, [cabinets, selectedCabinetSid, setSelectedCabinetSid]);
 
   useEffect(() => {
     if (selectedCabinetSid) {
@@ -89,7 +91,7 @@ export const HeaderTableControlPanel = ({
             )}
           </div>
           <div className="m-4 flex gap-4 justify-start">
-            {!workspace ? (
+            {!workspace || cabinetsLoading ? (
               <Spinner />
             ) : (
               <Select
@@ -97,9 +99,9 @@ export const HeaderTableControlPanel = ({
                 onChange={(val: string) => {
                   setSelectedCabinetSid(val);
                 }}
-                options={workspace?.wbCabinet?.map((cab) => String(cab.sid)) || []}
+                options={cabinets.map((cab) => String(cab.sid))}
                 renderOption={(sid: string) => {
-                  const cab = workspace?.wbCabinet?.find((c) => String(c.sid) === sid);
+                  const cab = cabinets.find((c) => String(c.sid) === sid);
                   return cab ? cab.name : sid;
                 }}
                 placeholder="Выберите кабинет"
