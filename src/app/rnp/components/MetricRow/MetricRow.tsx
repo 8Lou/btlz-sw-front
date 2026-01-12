@@ -3,6 +3,8 @@ import styles from './MetricRow.module.scss';
 import { LinkButton } from '@/shared/ui/link-button';
 import Popover from '@/shared/ui/popover';
 import ChevronDownIcon from '../../../../../public/images/icons/ChevronDownIcon';
+import { WbRnpFilterType } from '@/api/api';
+import { BuyoutType, DrrType, CheckType } from '@/app/rnp/types';
 
 interface MetricRowProps {
   title: string;
@@ -11,8 +13,8 @@ interface MetricRowProps {
   hasBorder?: boolean;
   linkButtonTitle?: [string, string];
   filterKey?: 'buyoutType' | 'drrType';
-  filterValues?: [string, string];
-  onFilterChange?: (key: 'buyoutType' | 'drrType', value: string) => void;
+  filterValues?: [BuyoutType | DrrType, BuyoutType | DrrType];
+  onFilterChange?: (filter: Partial<WbRnpFilterType>) => void;
 }
 
 export const MetricRow: React.FC<MetricRowProps> = ({
@@ -41,26 +43,34 @@ export const MetricRow: React.FC<MetricRowProps> = ({
     if (onFilterChange && filterKey && linkButtonTitle && filterValues) {
       const idx = linkButtonTitle.indexOf(value);
       if (idx !== -1) {
-        onFilterChange(filterKey, filterValues[idx]);
+        onFilterChange({[filterKey]: filterValues[idx]});
         return;
       }
     }
     if (onFilterChange && linkButtonTitle) {
       const lower = value.toLowerCase();
       if (lower.includes('заказы')) {
-        onFilterChange('drrType', 'orders');
+        onFilterChange({drrType: DrrType.ORDERS});
         return;
       }
       if (lower.includes('выкупы')) {
-        onFilterChange('drrType', 'buyouts');
+        onFilterChange({drrType: DrrType.BUYOUTS});
         return;
       }
       if (lower.includes('факт')) {
-        onFilterChange('buyoutType', 'fact');
+        onFilterChange({buyoutType: BuyoutType.FACT});
         return;
       }
       if (lower.includes('прогноз')) {
-        onFilterChange('buyoutType', 'expected');
+        onFilterChange({buyoutType: BuyoutType.EXPECTED});
+        return;
+      }
+      if (lower.includes('до спп')) {
+        onFilterChange({checkType: CheckType.WITHOUT_SPP});
+        return;
+      }
+      if (lower.includes('с спп')) {
+        onFilterChange({checkType: CheckType.WITH_SPP});
         return;
       }
     }

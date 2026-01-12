@@ -21,9 +21,19 @@ export enum ChartType {
   LINE = 'line'
 }
 
-export enum ChartValueType {
-  PERCENTAGE = 'percentage',
-  DEFAULT = 'default',
+export enum BuyoutType {
+  FACT = 'fact',
+  EXPECTED = 'expected',
+}
+
+export enum DrrType {
+  ORDERS = 'orders',
+  BUYOUTS = 'buyouts',
+}
+
+export enum CheckType {
+  WITH_SPP = 'withSpp',
+  WITHOUT_SPP = 'withoutSpp',
 }
 
 export interface ChartData {
@@ -134,7 +144,7 @@ export interface ChartDataItem {
 }
 
 export type MonthChartData = {
-  discountedPriceWithSpp?: { date: string; value: number }[];
+  avgCheck?: { date: string; value: number }[];
   ordersCount?: { date: string; value: number }[];
   buyoutsCount?: { date: string; value: number }[];
   advPercent?: { date: string; value: number }[];
@@ -144,7 +154,7 @@ export type MonthChartData = {
 
 export interface MonthMetricData {
   price: {
-    discountedPriceWithSpp: number;
+    avgCheck: number;
     sppPercent: number;
   };
   orders: {
@@ -167,7 +177,7 @@ export interface MonthMetricData {
 
 export interface MonthForecastRatios {
   price: {
-    discountedPriceWithSpp: number;
+    avgCheck: number;
     sppPercent: number;
   };
   orders: {
@@ -190,7 +200,7 @@ export interface MonthForecastRatios {
 
 export interface MonthDynamicsData {
   price: {
-    discountedPriceWithSpp: number;
+    avgCheck: number;
     sppPercent: number;
   };
   orders: {
@@ -213,7 +223,7 @@ export interface MonthDynamicsData {
 
 export interface CalculatedForecastRatios {
   price: {
-    discountedPriceWithSpp: {
+    avgCheck: {
       value: number;
       textColor: string;
     };
@@ -266,7 +276,7 @@ export interface CalculatedForecastRatios {
 
 export interface CalculatedDynamicsData {
   price: {
-    discountedPriceWithSpp: {
+    avgCheck: {
       value: number;
       textColor: string;
     };
@@ -320,7 +330,7 @@ export interface CalculatedDynamicsData {
 export interface DailyDataItem {
   date: string;
   price: {
-    discountedPriceWithSpp: number;
+    avgCheck: number;
     sppPercent: number;
   };
   orders: {

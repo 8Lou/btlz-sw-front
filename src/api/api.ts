@@ -1,5 +1,6 @@
 import { frontFilters, frontSort } from '@/app/unit/types';
 import { Row } from '@/components/baseTable/types';
+import { BuyoutType, DrrType, CheckType } from '@/app/rnp/types';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -572,11 +573,15 @@ export interface WbRnpFilter {
   values: string[];
 }
 
-export interface GetWbRnpCommonPayload {
+export interface WbRnpFilterType {
+  buyoutType?: BuyoutType;
+  drrType?: DrrType;
+  checkType?: CheckType;
+}
+
+export interface GetWbRnpCommonPayload extends WbRnpFilterType {
   filters?: WbRnpFilter[];
   month: number;
-  buyoutType?: 'fact' | 'expected';
-  drrType?: 'orders' | 'buyouts';
 }
 
 export interface GetWbRnpCommonQuery {
@@ -590,7 +595,7 @@ export async function getWbRnpCommon<T>(
   payload: GetWbRnpCommonPayload,
 ): Promise<T> {
   const { workspaceId, sid = 'all', noCache } = query;
-  const { filters, month, buyoutType, drrType } = payload;
+  const { filters, month, buyoutType, drrType, checkType } = payload;
 
   const url = new URL(`${API_URL}/wb-rnp/common`);
   url.searchParams.append('workspaceId', workspaceId.toString());
@@ -599,7 +604,7 @@ export async function getWbRnpCommon<T>(
     url.searchParams.append('noCache', noCache.toString());
   }
 
-  const body: { month: number; filters?: WbRnpFilter[]; buyoutType?: string; drrType?: string } = {
+  const body: { month: number; filters?: WbRnpFilter[]; buyoutType?: BuyoutType; drrType?: DrrType; checkType?: CheckType } = {
     month,
   };
 
@@ -611,6 +616,9 @@ export async function getWbRnpCommon<T>(
   }
   if (drrType !== undefined) {
     body.drrType = drrType;
+  }
+  if (checkType !== undefined) {
+    body.checkType = checkType;
   }
 
   const res = await fetch(url.toString(), {
@@ -671,6 +679,7 @@ export interface GetWbRnpCardsPayload {
   sort: string;
   buyoutType?: string;
   drrType?: string;
+  checkType?: string;
 }
 
 export async function getWbRnpCards<T>(
@@ -678,7 +687,7 @@ export async function getWbRnpCards<T>(
   payload: GetWbRnpCardsPayload,
 ): Promise<T> {
   const { workspaceId, sid, page, limit } = query;
-  const { filters, month, sort, buyoutType, drrType } = payload;
+  const { filters, month, sort, buyoutType, drrType, checkType } = payload;
 
   const url = new URL(`${API_URL}/wb-rnp/cards`);
   url.searchParams.append('workspaceId', workspaceId.toString());
@@ -698,6 +707,7 @@ export async function getWbRnpCards<T>(
     filters?: WbRnpFilter[];
     buyoutType?: string;
     drrType?: string;
+    checkType?: string;
   } = {
     month,
     sort,
@@ -711,6 +721,9 @@ export async function getWbRnpCards<T>(
   }
   if (drrType !== undefined) {
     body.drrType = drrType;
+  }
+  if (checkType !== undefined) {
+    body.checkType = checkType;
   }
 
   const res = await fetch(url.toString(), {

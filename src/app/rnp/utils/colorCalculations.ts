@@ -11,7 +11,7 @@ import {
 import { MonthMetricData, CalculatedDynamicsData, CalculatedForecastRatios } from '../types';
 
 export function calculateDynamicsColors(dynamics: {
-  price: { discountedPriceWithSpp: number; sppPercent: number };
+  price: { avgCheck: number; sppPercent: number };
   orders: { sum: number; quantity: number };
   buyouts: { sum: number; quantity: number };
   advBudget: { sum: number; advPercent: number };
@@ -19,9 +19,9 @@ export function calculateDynamicsColors(dynamics: {
 }): CalculatedDynamicsData {
   return {
     price: {
-      discountedPriceWithSpp: {
-        value: dynamics.price.discountedPriceWithSpp,
-        textColor: getDynamicsColor(dynamics.price.discountedPriceWithSpp),
+      avgCheck: {
+        value: dynamics.price.avgCheck,
+        textColor: getDynamicsColor(dynamics.price.avgCheck),
       },
       sppPercent: {
         value: dynamics.price.sppPercent,
@@ -82,9 +82,9 @@ export function calculateForecastRatiosColors(
 
   return {
     price: {
-      discountedPriceWithSpp: {
-        value: calcRatio(plan.price.discountedPriceWithSpp, forecast.price.discountedPriceWithSpp),
-        textColor: getForecastRatioColor(calcRatio(plan.price.discountedPriceWithSpp, forecast.price.discountedPriceWithSpp)),
+      avgCheck: {
+        value: calcRatio(plan.price.avgCheck, forecast.price.avgCheck),
+        textColor: getForecastRatioColor(calcRatio(plan.price.avgCheck, forecast.price.avgCheck)),
       },
       sppPercent: {
         value: calcRatio(plan.price.sppPercent, forecast.price.sppPercent),

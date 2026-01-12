@@ -14,7 +14,7 @@ import { useParams } from 'next/navigation';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import CustomScrollbar, { CustomScrollbarHandle } from '@/shared/ui/scrollbar/CustomScrollbar';
 import { PeriodMetricsTable, PeriodTableHeader, RnpProductItem } from '@/app/rnp/components';
-import { CheckboxStates, DateData, Filter, Ordering, ProductApiData } from '@/app/rnp/types';
+import { CheckboxStates, DateData, Filter, Ordering, ProductApiData, BuyoutType, DrrType } from '@/app/rnp/types';
 import { getWbRnpOptions, getWbRnpCards } from '@/api/api';
 import { RnpFiltersData } from '@/app/rnp/components';
 import { buildProductData } from '@/app/rnp/components/PeriodMetricsTable/transform';
@@ -159,8 +159,8 @@ export default function RnpPage() {
         id: workspaceId,
         page: 1,
         limit: currentLimit,
-        buyoutType: currentFiltersData.buyoutType ?? 'fact',
-        drrType: currentFiltersData.drrType ?? 'orders',
+        buyoutType: currentFiltersData.buyoutType ?? BuyoutType.FACT,
+        drrType: currentFiltersData.drrType ?? DrrType.ORDERS,
         month: currentFiltersData.month,
         sort: currentFiltersData.sort,
         filters: currentFiltersData.filters,
@@ -186,6 +186,7 @@ export default function RnpPage() {
             sort: currentFiltersData.sort,
             buyoutType: currentFiltersData.buyoutType,
             drrType: currentFiltersData.drrType,
+            checkType: currentFiltersData.checkType
           },
         );
         if (productsRequestIdRef.current !== requestId) return;

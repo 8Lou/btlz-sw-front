@@ -4,7 +4,7 @@ import { MetricRow } from '@/app/rnp/components';
 import { ChartSection } from '@/app/rnp/components';
 import { ForecastBlock } from '@/app/rnp/components';
 import { MiniChart } from '@/shared/ui/chart';
-import { getWbRnpCommon } from '@/api/api';
+import { getWbRnpCommon, WbRnpFilterType } from '@/api/api';
 import styles from './PeriodMetricsTable.module.scss';
 import {
   MetricData,
@@ -15,6 +15,9 @@ import {
   DateData,
   ChartApiResponse,
   PeriodMetricsTableProps, MonthData,
+  BuyoutType,
+  DrrType,
+  CheckType,
 } from '../../types';
 import { mockChartFor30days, mockClicksData, mockMetricsData, mockMonthlyForecastData, mockMonthPlanData } from "@/app/rnp/mocks/mocks";
 import { buildPeriodData } from './transform';
@@ -60,18 +63,20 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
   });
 
   const handleFiltersChange = (data: RnpFiltersData) => {
-    setCurrentFiltersData(data);
+    setCurrentFiltersData((prev) => ({...prev, ...data}));
     onFiltersDataChange?.(data);
   };
 
-  const handleInlineFilterChange = (key: 'buyoutType' | 'drrType', value: string) => {
+  const handleInlineFilterChange = (filter: Partial<WbRnpFilterType>) => {
     setCurrentFiltersData(prev => {
       const next: RnpFiltersData = {
         filters: prev?.filters || [],
         month: prev?.month ?? new Date().getMonth() + 1,
         sort: prev?.sort || 'ordersSumRub',
-        buyoutType: key === 'buyoutType' ? (value as 'fact' | 'expected') : (prev?.buyoutType ?? 'fact'),
-        drrType: key === 'drrType' ? (value as 'orders' | 'buyouts') : (prev?.drrType ?? 'orders'),
+        buyoutType: prev?.buyoutType ?? BuyoutType.FACT,
+        drrType: prev?.drrType ?? DrrType.ORDERS,
+        checkType: prev?.checkType ?? CheckType.WITHOUT_SPP,
+        ...filter,
       };
       onFiltersDataChange?.(next);
       return next;
@@ -146,10 +151,10 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                       }
                       filterValues={
                         (item.title.toLowerCase().includes('дрр')
-                          ? ['orders','buyouts']
+                          ? [DrrType.ORDERS, DrrType.BUYOUTS]
                           : (item.title.toLowerCase().includes('выкуп') || item.title.toLowerCase().includes('выкупы')
-                              ? ['fact','expected']
-                              : undefined)) as [string, string] | undefined
+                              ? [BuyoutType.FACT, BuyoutType.EXPECTED]
+                              : undefined)) as [BuyoutType | DrrType, BuyoutType | DrrType] | undefined
                       }
                       onFilterChange={handleInlineFilterChange}
                     />

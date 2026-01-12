@@ -9,18 +9,17 @@ import { months } from '@/shared/consts/months';
 import CrossLit from '@/public/images/icons/CrossLit';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import clsx from 'clsx';
+import { WbRnpFilterType } from '@/api/api';
 
 export type FilterType = 'category' | 'brand' | 'tag' | 'splice'
 
-export interface RnpFiltersData {
+export interface RnpFiltersData extends WbRnpFilterType {
   filters: Array<{
     type: FilterType;
     values: string[];
   }>;
   month: number;
   sort: string;
-  buyoutType?: 'fact' | 'expected';
-  drrType?: 'orders' | 'buyouts';
 }
 
 interface FilterPanelProps {
@@ -154,8 +153,6 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
       filters: activeFilters,
       month: monthValue ? parseInt(monthValue) : 10,
       sort: sortType,
-      buyoutType: 'expected',
-      drrType: 'orders',
     };
   };
 

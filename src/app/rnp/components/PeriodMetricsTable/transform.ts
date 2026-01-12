@@ -260,7 +260,7 @@ export function buildPeriodData(
       {
         title: 'Цена',
         labels: ['Средний чек', 'СПП'],
-        values: [formatCurrencyRub(monthData?.dayPlan?.price?.discountedPriceWithSpp), formatPercent(monthData?.dayPlan?.price?.sppPercent)],
+        values: [formatCurrencyRub(monthData?.dayPlan?.price?.avgCheck), formatPercent(monthData?.dayPlan?.price?.sppPercent)],
         linkButtonTitle: ['до СПП', 'с СПП'],
       },
       {
@@ -288,7 +288,7 @@ export function buildPeriodData(
     );
 
     monthPlanData.push(
-      { values: [formatCurrencyRub(monthData?.plan?.price?.discountedPriceWithSpp), formatPercent(monthData?.plan?.price?.sppPercent)] },
+      { values: [formatCurrencyRub(monthData?.plan?.price?.avgCheck), formatPercent(monthData?.plan?.price?.sppPercent)] },
       { values: [formatNumber(monthData?.plan?.orders?.sum), formatNumber(monthData?.plan?.orders?.quantity)] },
       { values: [formatNumber(monthData?.plan?.buyouts?.sum), formatNumber(monthData?.plan?.buyouts?.quantity)] },
       { values: [formatNumber(monthData?.plan?.advBudget?.sum), formatPercent(monthData?.plan?.advBudget?.advPercent)] },
@@ -297,13 +297,13 @@ export function buildPeriodData(
 
     monthlyForecastData.push(
       {
-        values: [formatCurrencyRub(monthData?.forecast?.price?.discountedPriceWithSpp), formatPercent(monthData?.forecast?.price?.sppPercent)],
+        values: [formatCurrencyRub(monthData?.forecast?.price?.avgCheck), formatPercent(monthData?.forecast?.price?.sppPercent)],
         percent: [
-          formatPercent(monthData?.forecastRatios?.price?.discountedPriceWithSpp || 0, 1),
+          formatPercent(monthData?.forecastRatios?.price?.avgCheck || 0, 1),
           formatPercent(monthData?.forecastRatios?.price?.sppPercent || 0, 1),
         ],
         colors: [
-          getForecastRatioColor(monthData?.forecastRatios?.price?.discountedPriceWithSpp || 0),
+          getForecastRatioColor(monthData?.forecastRatios?.price?.avgCheck || 0),
           getForecastRatioColor(monthData?.forecastRatios?.price?.sppPercent || 0),
         ],
       },
@@ -354,7 +354,7 @@ export function buildPeriodData(
     );
 
       factMonthData.push(
-      { values: [formatCurrencyRub(monthData?.fact?.price?.discountedPriceWithSpp), formatPercent(monthData?.fact?.price?.sppPercent)] },
+      { values: [formatCurrencyRub(monthData?.fact?.price?.avgCheck), formatPercent(monthData?.fact?.price?.sppPercent)] },
       { values: [formatNumber(monthData?.fact?.orders?.sum), formatNumber(monthData?.fact?.orders?.quantity)] },
       { values: [formatNumber(monthData?.fact?.buyouts?.sum), formatNumber(monthData?.fact?.buyouts?.quantity)] },
       { values: [formatNumber(monthData?.fact?.advBudget?.sum), formatPercent(monthData?.fact?.advBudget?.advPercent)] },
@@ -364,15 +364,15 @@ export function buildPeriodData(
     const mcd = monthData?.chartData as MonthChartData | undefined;
     if (mcd) {
       const baseSeries =
-        mcd.ordersCount || mcd.discountedPriceWithSpp || mcd.buyoutsCount || mcd.advPercent || mcd.profitWithAdv || [];
+        mcd.ordersCount || mcd.avgCheck || mcd.buyoutsCount || mcd.advPercent || mcd.profitWithAdv || [];
       dates30 = baseSeries.map((p) => formatDate(p.date));
       
       const averageCheckData = dailyData && Array.isArray(dailyData)
         ? dailyData.map((dayItem: DailyDataItem) => ({
             date: dayItem.date,
-            value: dayItem.price?.discountedPriceWithSpp || 0,
+            value: dayItem.price?.avgCheck || 0,
           }))
-        : mcd.discountedPriceWithSpp;
+        : mcd.avgCheck;
       
       charts30 = [
         { metricName: 'Цена', chartData: getFacts(averageCheckData), color: '#3100f6', chartType: ChartType.LINE },
@@ -403,7 +403,7 @@ export function buildPeriodData(
     week: MonthMetricData | undefined,
   ) => {
     target.push(
-      { title: 'Цена', labels: ['Средний чек', 'СПП'], values: [formatCurrencyRub(week?.price?.discountedPriceWithSpp), formatPercent(week?.price?.sppPercent || 0)] },
+      { title: 'Цена', labels: ['Средний чек', 'СПП'], values: [formatCurrencyRub(week?.price?.avgCheck), formatPercent(week?.price?.sppPercent || 0)] },
       { title: 'Заказы', labels: ['Сумма, ₽', 'Кол-во'], values: [formatNumber(week?.orders?.sum), formatNumber(week?.orders?.quantity)] },
       { title: 'Выкупы', labels: ['Сумма, ₽', 'Кол-во'], values: [formatNumber(week?.buyouts?.sum), formatNumber(week?.buyouts?.quantity)] },
       { title: 'Реклама', labels: ['Сумма, ₽', 'ДРР'], values: [formatNumber(week?.advBudget?.sum), formatPercent(week?.advBudget?.advPercent || 0)] },
@@ -418,7 +418,7 @@ export function buildPeriodData(
     const dynamics: CalculatedDynamicsData | undefined = monthData?.dynamics
       ? calculateDynamicsColors({
           price: {
-            discountedPriceWithSpp: monthData.dynamics.price.discountedPriceWithSpp,
+            avgCheck: monthData.dynamics.price.avgCheck,
             sppPercent: monthData.dynamics.price.sppPercent,
           },
           orders: {
@@ -442,8 +442,8 @@ export function buildPeriodData(
 
     dynamicsData.push(
       {
-        values: [formatCurrencyRub(monthData?.dynamics?.price?.discountedPriceWithSpp || 0), formatPercent(monthData?.dynamics?.price?.sppPercent || 0)],
-        colors: [dynamics?.price?.discountedPriceWithSpp?.textColor || '', dynamics?.price?.sppPercent?.textColor || ''],
+        values: [formatCurrencyRub(monthData?.dynamics?.price?.avgCheck || 0), formatPercent(monthData?.dynamics?.price?.sppPercent || 0)],
+        colors: [dynamics?.price?.avgCheck?.textColor || '', dynamics?.price?.sppPercent?.textColor || ''],
       },
       {
         values: [formatNumber(monthData?.dynamics?.orders?.sum || 0), formatNumber(monthData?.dynamics?.orders?.quantity || 0)],
@@ -468,7 +468,7 @@ export function buildPeriodData(
       dailyData.forEach((dayItem: DailyDataItem) => {
         const colors: [string, string][] | undefined = [
           [
-            calculateDailyPlanColor(dayItem.price?.discountedPriceWithSpp || 0, dayPlan?.price?.discountedPriceWithSpp || 0),
+            calculateDailyPlanColor(dayItem.price?.avgCheck || 0, dayPlan?.price?.avgCheck || 0),
             calculateDailyPlanColor(dayItem.price?.sppPercent || 0, dayPlan?.price?.sppPercent || 0),
           ],
           [
@@ -493,7 +493,7 @@ export function buildPeriodData(
           date: formatDateFull(dayItem.date),
           headerBg: '',
           values: [
-            [formatCurrencyRub(dayItem.price?.discountedPriceWithSpp || 0), formatPercent(dayItem.price?.sppPercent || 0)],
+            [formatCurrencyRub(dayItem.price?.avgCheck || 0), formatPercent(dayItem.price?.sppPercent || 0)],
             [formatNumber(dayItem.orders?.sum || 0), `${formatNumber(dayItem.orders?.quantity) || 0}`],
             [formatNumber(dayItem.buyouts?.sum || 0), `${formatNumber(dayItem.buyouts?.quantity) || 0}`],
             [formatNumber(dayItem.advBudget?.sum || 0), formatPercent(dayItem.advBudget?.advPercent || 0)],
@@ -672,7 +672,7 @@ export function buildProductData(
       {
         title: 'Цена',
         labels: ['Средний чек', 'СПП'],
-        values: [formatCurrencyRub(monthData?.dayPlan?.price?.discountedPriceWithSpp), formatPercent(monthData?.dayPlan?.price?.sppPercent)],
+        values: [formatCurrencyRub(monthData?.dayPlan?.price?.avgCheck), formatPercent(monthData?.dayPlan?.price?.sppPercent)],
         linkButtonTitle: ['до СПП', 'с СПП'],
       },
       {
@@ -700,7 +700,7 @@ export function buildProductData(
     );
 
     monthPlanData.push(
-      { values: [formatCurrencyRub(monthData?.plan?.price?.discountedPriceWithSpp), formatPercent(monthData?.plan?.price?.sppPercent)] },
+      { values: [formatCurrencyRub(monthData?.plan?.price?.avgCheck), formatPercent(monthData?.plan?.price?.sppPercent)] },
       { values: [formatNumber(monthData?.plan?.orders?.sum), formatNumber(monthData?.plan?.orders?.quantity)] },
       { values: [formatNumber(monthData?.plan?.buyouts?.sum), formatNumber(monthData?.plan?.buyouts?.quantity)] },
       { values: [formatNumber(monthData?.plan?.advBudget?.sum), formatPercent(monthData?.plan?.advBudget?.advPercent)] },
@@ -711,13 +711,13 @@ export function buildProductData(
 
     monthlyForecastData.push(
       {
-        values: [formatCurrencyRub(monthData?.forecast?.price?.discountedPriceWithSpp), formatPercent(monthData?.forecast?.price?.sppPercent)],
+        values: [formatCurrencyRub(monthData?.forecast?.price?.avgCheck), formatPercent(monthData?.forecast?.price?.sppPercent)],
         percent: [
-          formatPercent(monthData?.forecastRatios?.price?.discountedPriceWithSpp || 0, 1),
+          formatPercent(monthData?.forecastRatios?.price?.avgCheck || 0, 1),
           formatPercent(monthData?.forecastRatios?.price?.sppPercent || 0, 1),
         ],
         colors: [
-          getForecastRatioColor(monthData?.forecastRatios?.price?.discountedPriceWithSpp || 0),
+          getForecastRatioColor(monthData?.forecastRatios?.price?.avgCheck || 0),
           getForecastRatioColor(monthData?.forecastRatios?.price?.sppPercent || 0),
         ],
       },
@@ -772,7 +772,7 @@ export function buildProductData(
     );
 
     factMonthData.push(
-      { values: [formatCurrencyRub(monthData?.fact?.price?.discountedPriceWithSpp), formatPercent(monthData?.fact?.price?.sppPercent)] },
+      { values: [formatCurrencyRub(monthData?.fact?.price?.avgCheck), formatPercent(monthData?.fact?.price?.sppPercent)] },
       { values: [formatNumber(monthData?.fact?.orders?.sum), `${monthData?.fact?.orders?.quantity}`] },
       { values: [formatNumber(monthData?.fact?.buyouts?.sum), `${monthData?.fact?.buyouts?.quantity}`] },
       { values: [formatNumber(monthData?.fact?.advBudget?.sum), formatPercent(monthData?.fact?.advBudget?.advPercent)] },
@@ -790,9 +790,9 @@ export function buildProductData(
       const averageCheckData = dailyData && Array.isArray(dailyData)
         ? dailyData.map((dayItem: DailyDataItem) => ({
             date: dayItem.date,
-            value: dayItem.price?.discountedPriceWithSpp || 0,
+            value: dayItem.price?.avgCheck || 0,
           }))
-        : mcd.discountedPriceWithSpp;
+        : mcd.avgCheck;
       
       charts30 = [
         { metricName: 'Цена', chartData: getFacts(averageCheckData), color: '#3100f6', chartType: ChartType.LINE },
@@ -823,7 +823,7 @@ export function buildProductData(
     week: MonthMetricData | undefined,
   ) => {
     target.push(
-      { title: 'Цена', labels: ['Средний чек', 'СПП'], values: [formatCurrencyRub(week?.price?.discountedPriceWithSpp), formatPercent(week?.price?.sppPercent)] },
+      { title: 'Цена', labels: ['Средний чек', 'СПП'], values: [formatCurrencyRub(week?.price?.avgCheck), formatPercent(week?.price?.sppPercent)] },
       { title: 'Заказы', labels: ['Сумма, ₽', 'Кол-во'], values: [formatNumber(week?.orders?.sum), formatNumber(week?.orders?.quantity)] },
       { title: 'Выкупы', labels: ['Сумма, ₽', 'Кол-во'], values: [formatNumber(week?.buyouts?.sum), formatNumber(week?.buyouts?.quantity)] },
       { title: 'Реклама', labels: ['Сумма, ₽', 'ДРР'], values: [formatNumber(week?.advBudget?.sum), formatPercent(week?.advBudget?.advPercent)] },
@@ -840,7 +840,7 @@ export function buildProductData(
     const dynamics: CalculatedDynamicsData | undefined = monthData?.dynamics
       ? calculateDynamicsColors({
           price: {
-            discountedPriceWithSpp: monthData.dynamics.price.discountedPriceWithSpp,
+            avgCheck: monthData.dynamics.price.avgCheck,
             sppPercent: monthData.dynamics.price.sppPercent,
           },
           orders: {
@@ -864,8 +864,8 @@ export function buildProductData(
 
     dynamicsData.push(
       {
-        values: [formatCurrencyRub(monthData?.dynamics?.price?.discountedPriceWithSpp || 0), formatPercent(monthData?.dynamics?.price?.sppPercent || 0)],
-        colors: [dynamics?.price?.discountedPriceWithSpp?.textColor || '', dynamics?.price?.sppPercent?.textColor || ''],
+        values: [formatCurrencyRub(monthData?.dynamics?.price?.avgCheck || 0), formatPercent(monthData?.dynamics?.price?.sppPercent || 0)],
+        colors: [dynamics?.price?.avgCheck?.textColor || '', dynamics?.price?.sppPercent?.textColor || ''],
       },
       {
         values: [formatNumber(monthData?.dynamics?.orders?.sum || 0), `${monthData?.dynamics?.orders?.quantity || 0}`],
@@ -892,7 +892,7 @@ export function buildProductData(
       dailyData.forEach((dayItem: DailyDataItem) => {
         const colors: [string, string][] | undefined = [
           [
-            calculateDailyPlanColor(dayItem.price?.discountedPriceWithSpp || 0, dayPlan?.price?.discountedPriceWithSpp || 0),
+            calculateDailyPlanColor(dayItem.price?.avgCheck || 0, dayPlan?.price?.avgCheck || 0),
             calculateDailyPlanColor(dayItem.price?.sppPercent || 0, dayPlan?.price?.sppPercent || 0),
           ],
           [
@@ -919,7 +919,7 @@ export function buildProductData(
           date: formatDateFull(dayItem.date),
           headerBg: '',
           values: [
-            [formatCurrencyRub(dayItem.price?.discountedPriceWithSpp || 0), formatPercent(dayItem.price?.sppPercent || 0)],
+            [formatCurrencyRub(dayItem.price?.avgCheck || 0), formatPercent(dayItem.price?.sppPercent || 0)],
             [formatNumber(dayItem.orders?.sum || 0), `${dayItem.orders?.quantity || 0}`],
             [formatNumber(dayItem.buyouts?.sum || 0), `${dayItem.buyouts?.quantity || 0}`],
             [formatNumber(dayItem.advBudget?.sum || 0), formatPercent(dayItem.advBudget?.advPercent || 0)],

@@ -653,7 +653,7 @@
             "month": {
                 "dayPlan": {
                     "price": {
-                        "discountedPriceWithSpp": 1433,
+                        "avgCheck": 1433,
                         "sppPercent": 0.1389
                     },
                     "orders": {
@@ -675,7 +675,7 @@
                 },
                 "plan": {
                     "price": {
-                        "discountedPriceWithSpp": 1433,
+                        "avgCheck": 1433,
                         "sppPercent": 0.1389
                     },
                     "orders": {
@@ -697,7 +697,7 @@
                 },
                 "forecast": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -719,7 +719,7 @@
                 },
                 "forecastRatios": {
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "textColor": "#F8285A"
                         },
@@ -771,7 +771,7 @@
                 },
                 "fact": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -792,7 +792,7 @@
                     }
                 },
                 "chartData": {
-                    "discountedPriceWithSpp": [
+                    "avgCheck": [
                         {
                             "date": "2025-10-18",
                             "fact": 0
@@ -1495,7 +1495,7 @@
                 },
                 "week3": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -1517,7 +1517,7 @@
                 },
                 "week2": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -1539,7 +1539,7 @@
                 },
                 "week1": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -1561,7 +1561,7 @@
                 },
                 "dynamics": {
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "textColor": "#F8285A"
                         },
@@ -1616,7 +1616,7 @@
                 {
                     "date": "2025-11-01",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -1669,7 +1669,7 @@
                 {
                     "date": "2025-11-02",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -1722,7 +1722,7 @@
                 {
                     "date": "2025-11-03",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -1775,7 +1775,7 @@
                 {
                     "date": "2025-11-04",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -1828,7 +1828,7 @@
                 {
                     "date": "2025-11-05",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -1881,7 +1881,7 @@
                 {
                     "date": "2025-11-06",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -1934,7 +1934,7 @@
                 {
                     "date": "2025-11-07",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -1987,7 +1987,7 @@
                 {
                     "date": "2025-11-08",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -2040,7 +2040,7 @@
                 {
                     "date": "2025-11-09",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -2093,7 +2093,7 @@
                 {
                     "date": "2025-11-10",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -2146,7 +2146,7 @@
                 {
                     "date": "2025-11-11",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -2199,7 +2199,7 @@
                 {
                     "date": "2025-11-12",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -2252,7 +2252,7 @@
                 {
                     "date": "2025-11-13",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -2305,7 +2305,7 @@
                 {
                     "date": "2025-11-14",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -2358,7 +2358,7 @@
                 {
                     "date": "2025-11-15",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -2411,7 +2411,7 @@
                 {
                     "date": "2025-11-16",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -2464,7 +2464,7 @@
                 {
                     "date": "2025-11-17",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -3312,7 +3312,7 @@
             "month": {
                 "dayPlan": {
                     "price": {
-                        "discountedPriceWithSpp": 1351,
+                        "avgCheck": 1351,
                         "sppPercent": 0.1966
                     },
                     "orders": {
@@ -3334,7 +3334,7 @@
                 },
                 "plan": {
                     "price": {
-                        "discountedPriceWithSpp": 1351,
+                        "avgCheck": 1351,
                         "sppPercent": 0.1966
                     },
                     "orders": {
@@ -3356,7 +3356,7 @@
                 },
                 "forecast": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -3378,7 +3378,7 @@
                 },
                 "forecastRatios": {
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "textColor": "#F8285A"
                         },
@@ -3430,7 +3430,7 @@
                 },
                 "fact": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -3451,7 +3451,7 @@
                     }
                 },
                 "chartData": {
-                    "discountedPriceWithSpp": [
+                    "avgCheck": [
                         {
                             "date": "2025-10-18",
                             "fact": 0
@@ -4154,7 +4154,7 @@
                 },
                 "week3": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -4176,7 +4176,7 @@
                 },
                 "week2": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -4198,7 +4198,7 @@
                 },
                 "week1": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -4220,7 +4220,7 @@
                 },
                 "dynamics": {
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "textColor": "#F8285A"
                         },
@@ -4275,7 +4275,7 @@
                 {
                     "date": "2025-11-01",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -4328,7 +4328,7 @@
                 {
                     "date": "2025-11-02",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -4381,7 +4381,7 @@
                 {
                     "date": "2025-11-03",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -4434,7 +4434,7 @@
                 {
                     "date": "2025-11-04",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -4487,7 +4487,7 @@
                 {
                     "date": "2025-11-05",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -4540,7 +4540,7 @@
                 {
                     "date": "2025-11-06",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -4593,7 +4593,7 @@
                 {
                     "date": "2025-11-07",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -4646,7 +4646,7 @@
                 {
                     "date": "2025-11-08",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -4699,7 +4699,7 @@
                 {
                     "date": "2025-11-09",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -4752,7 +4752,7 @@
                 {
                     "date": "2025-11-10",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -4805,7 +4805,7 @@
                 {
                     "date": "2025-11-11",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -4858,7 +4858,7 @@
                 {
                     "date": "2025-11-12",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -4911,7 +4911,7 @@
                 {
                     "date": "2025-11-13",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -4964,7 +4964,7 @@
                 {
                     "date": "2025-11-14",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -5017,7 +5017,7 @@
                 {
                     "date": "2025-11-15",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -5070,7 +5070,7 @@
                 {
                     "date": "2025-11-16",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -5123,7 +5123,7 @@
                 {
                     "date": "2025-11-17",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -5971,7 +5971,7 @@
             "month": {
                 "dayPlan": {
                     "price": {
-                        "discountedPriceWithSpp": 538,
+                        "avgCheck": 538,
                         "sppPercent": 0.194
                     },
                     "orders": {
@@ -5993,7 +5993,7 @@
                 },
                 "plan": {
                     "price": {
-                        "discountedPriceWithSpp": 538,
+                        "avgCheck": 538,
                         "sppPercent": 0.194
                     },
                     "orders": {
@@ -6015,7 +6015,7 @@
                 },
                 "forecast": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -6037,7 +6037,7 @@
                 },
                 "forecastRatios": {
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "textColor": "#F8285A"
                         },
@@ -6089,7 +6089,7 @@
                 },
                 "fact": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -6110,7 +6110,7 @@
                     }
                 },
                 "chartData": {
-                    "discountedPriceWithSpp": [
+                    "avgCheck": [
                         {
                             "date": "2025-10-18",
                             "fact": 0
@@ -6813,7 +6813,7 @@
                 },
                 "week3": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -6835,7 +6835,7 @@
                 },
                 "week2": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -6857,7 +6857,7 @@
                 },
                 "week1": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -6879,7 +6879,7 @@
                 },
                 "dynamics": {
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "textColor": "#F8285A"
                         },
@@ -6934,7 +6934,7 @@
                 {
                     "date": "2025-11-01",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -6987,7 +6987,7 @@
                 {
                     "date": "2025-11-02",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -7040,7 +7040,7 @@
                 {
                     "date": "2025-11-03",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -7093,7 +7093,7 @@
                 {
                     "date": "2025-11-04",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -7146,7 +7146,7 @@
                 {
                     "date": "2025-11-05",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -7199,7 +7199,7 @@
                 {
                     "date": "2025-11-06",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -7252,7 +7252,7 @@
                 {
                     "date": "2025-11-07",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -7305,7 +7305,7 @@
                 {
                     "date": "2025-11-08",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -7358,7 +7358,7 @@
                 {
                     "date": "2025-11-09",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -7411,7 +7411,7 @@
                 {
                     "date": "2025-11-10",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -7464,7 +7464,7 @@
                 {
                     "date": "2025-11-11",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -7517,7 +7517,7 @@
                 {
                     "date": "2025-11-12",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -7570,7 +7570,7 @@
                 {
                     "date": "2025-11-13",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -7623,7 +7623,7 @@
                 {
                     "date": "2025-11-14",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -7676,7 +7676,7 @@
                 {
                     "date": "2025-11-15",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -7729,7 +7729,7 @@
                 {
                     "date": "2025-11-16",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -7782,7 +7782,7 @@
                 {
                     "date": "2025-11-17",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -8630,7 +8630,7 @@
             "month": {
                 "dayPlan": {
                     "price": {
-                        "discountedPriceWithSpp": 650,
+                        "avgCheck": 650,
                         "sppPercent": 0.1314
                     },
                     "orders": {
@@ -8652,7 +8652,7 @@
                 },
                 "plan": {
                     "price": {
-                        "discountedPriceWithSpp": 650,
+                        "avgCheck": 650,
                         "sppPercent": 0.1314
                     },
                     "orders": {
@@ -8674,7 +8674,7 @@
                 },
                 "forecast": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -8696,7 +8696,7 @@
                 },
                 "forecastRatios": {
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "textColor": "#F8285A"
                         },
@@ -8748,7 +8748,7 @@
                 },
                 "fact": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -8769,7 +8769,7 @@
                     }
                 },
                 "chartData": {
-                    "discountedPriceWithSpp": [
+                    "avgCheck": [
                         {
                             "date": "2025-10-18",
                             "fact": 0
@@ -9472,7 +9472,7 @@
                 },
                 "week3": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -9494,7 +9494,7 @@
                 },
                 "week2": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -9516,7 +9516,7 @@
                 },
                 "week1": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -9538,7 +9538,7 @@
                 },
                 "dynamics": {
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "textColor": "#F8285A"
                         },
@@ -9593,7 +9593,7 @@
                 {
                     "date": "2025-11-01",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -9646,7 +9646,7 @@
                 {
                     "date": "2025-11-02",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -9699,7 +9699,7 @@
                 {
                     "date": "2025-11-03",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -9752,7 +9752,7 @@
                 {
                     "date": "2025-11-04",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -9805,7 +9805,7 @@
                 {
                     "date": "2025-11-05",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -9858,7 +9858,7 @@
                 {
                     "date": "2025-11-06",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -9911,7 +9911,7 @@
                 {
                     "date": "2025-11-07",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -9964,7 +9964,7 @@
                 {
                     "date": "2025-11-08",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -10017,7 +10017,7 @@
                 {
                     "date": "2025-11-09",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -10070,7 +10070,7 @@
                 {
                     "date": "2025-11-10",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -10123,7 +10123,7 @@
                 {
                     "date": "2025-11-11",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -10176,7 +10176,7 @@
                 {
                     "date": "2025-11-12",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -10229,7 +10229,7 @@
                 {
                     "date": "2025-11-13",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -10282,7 +10282,7 @@
                 {
                     "date": "2025-11-14",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -10335,7 +10335,7 @@
                 {
                     "date": "2025-11-15",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -10388,7 +10388,7 @@
                 {
                     "date": "2025-11-16",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -10441,7 +10441,7 @@
                 {
                     "date": "2025-11-17",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -11289,7 +11289,7 @@
             "month": {
                 "dayPlan": {
                     "price": {
-                        "discountedPriceWithSpp": 888,
+                        "avgCheck": 888,
                         "sppPercent": 0.1715
                     },
                     "orders": {
@@ -11311,7 +11311,7 @@
                 },
                 "plan": {
                     "price": {
-                        "discountedPriceWithSpp": 888,
+                        "avgCheck": 888,
                         "sppPercent": 0.1715
                     },
                     "orders": {
@@ -11333,7 +11333,7 @@
                 },
                 "forecast": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -11355,7 +11355,7 @@
                 },
                 "forecastRatios": {
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "textColor": "#F8285A"
                         },
@@ -11407,7 +11407,7 @@
                 },
                 "fact": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -11428,7 +11428,7 @@
                     }
                 },
                 "chartData": {
-                    "discountedPriceWithSpp": [
+                    "avgCheck": [
                         {
                             "date": "2025-10-18",
                             "fact": 0
@@ -12131,7 +12131,7 @@
                 },
                 "week3": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -12153,7 +12153,7 @@
                 },
                 "week2": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -12175,7 +12175,7 @@
                 },
                 "week1": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -12197,7 +12197,7 @@
                 },
                 "dynamics": {
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "textColor": "#F8285A"
                         },
@@ -12252,7 +12252,7 @@
                 {
                     "date": "2025-11-01",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -12305,7 +12305,7 @@
                 {
                     "date": "2025-11-02",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -12358,7 +12358,7 @@
                 {
                     "date": "2025-11-03",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -12411,7 +12411,7 @@
                 {
                     "date": "2025-11-04",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -12464,7 +12464,7 @@
                 {
                     "date": "2025-11-05",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -12517,7 +12517,7 @@
                 {
                     "date": "2025-11-06",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -12570,7 +12570,7 @@
                 {
                     "date": "2025-11-07",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -12623,7 +12623,7 @@
                 {
                     "date": "2025-11-08",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -12676,7 +12676,7 @@
                 {
                     "date": "2025-11-09",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -12729,7 +12729,7 @@
                 {
                     "date": "2025-11-10",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -12782,7 +12782,7 @@
                 {
                     "date": "2025-11-11",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -12835,7 +12835,7 @@
                 {
                     "date": "2025-11-12",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -12888,7 +12888,7 @@
                 {
                     "date": "2025-11-13",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -12941,7 +12941,7 @@
                 {
                     "date": "2025-11-14",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -12994,7 +12994,7 @@
                 {
                     "date": "2025-11-15",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -13047,7 +13047,7 @@
                 {
                     "date": "2025-11-16",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -13100,7 +13100,7 @@
                 {
                     "date": "2025-11-17",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -13948,7 +13948,7 @@
             "month": {
                 "dayPlan": {
                     "price": {
-                        "discountedPriceWithSpp": 1245,
+                        "avgCheck": 1245,
                         "sppPercent": 0.1456
                     },
                     "orders": {
@@ -13970,7 +13970,7 @@
                 },
                 "plan": {
                     "price": {
-                        "discountedPriceWithSpp": 1245,
+                        "avgCheck": 1245,
                         "sppPercent": 0.1456
                     },
                     "orders": {
@@ -13992,7 +13992,7 @@
                 },
                 "forecast": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -14014,7 +14014,7 @@
                 },
                 "forecastRatios": {
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "textColor": "#F8285A"
                         },
@@ -14066,7 +14066,7 @@
                 },
                 "fact": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -14087,7 +14087,7 @@
                     }
                 },
                 "chartData": {
-                    "discountedPriceWithSpp": [
+                    "avgCheck": [
                         {
                             "date": "2025-10-18",
                             "fact": 0
@@ -14790,7 +14790,7 @@
                 },
                 "week3": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -14812,7 +14812,7 @@
                 },
                 "week2": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -14834,7 +14834,7 @@
                 },
                 "week1": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -14856,7 +14856,7 @@
                 },
                 "dynamics": {
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "textColor": "#F8285A"
                         },
@@ -14911,7 +14911,7 @@
                 {
                     "date": "2025-11-01",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -14964,7 +14964,7 @@
                 {
                     "date": "2025-11-02",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -15017,7 +15017,7 @@
                 {
                     "date": "2025-11-03",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -15070,7 +15070,7 @@
                 {
                     "date": "2025-11-04",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -15123,7 +15123,7 @@
                 {
                     "date": "2025-11-05",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -15176,7 +15176,7 @@
                 {
                     "date": "2025-11-06",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -15229,7 +15229,7 @@
                 {
                     "date": "2025-11-07",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -15282,7 +15282,7 @@
                 {
                     "date": "2025-11-08",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -15335,7 +15335,7 @@
                 {
                     "date": "2025-11-09",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -15388,7 +15388,7 @@
                 {
                     "date": "2025-11-10",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -15441,7 +15441,7 @@
                 {
                     "date": "2025-11-11",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -15494,7 +15494,7 @@
                 {
                     "date": "2025-11-12",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -15547,7 +15547,7 @@
                 {
                     "date": "2025-11-13",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -15600,7 +15600,7 @@
                 {
                     "date": "2025-11-14",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -15653,7 +15653,7 @@
                 {
                     "date": "2025-11-15",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -15706,7 +15706,7 @@
                 {
                     "date": "2025-11-16",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -15759,7 +15759,7 @@
                 {
                     "date": "2025-11-17",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -16607,7 +16607,7 @@
             "month": {
                 "dayPlan": {
                     "price": {
-                        "discountedPriceWithSpp": 1083,
+                        "avgCheck": 1083,
                         "sppPercent": 0.1574
                     },
                     "orders": {
@@ -16629,7 +16629,7 @@
                 },
                 "plan": {
                     "price": {
-                        "discountedPriceWithSpp": 1083,
+                        "avgCheck": 1083,
                         "sppPercent": 0.1574
                     },
                     "orders": {
@@ -16651,7 +16651,7 @@
                 },
                 "forecast": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -16673,7 +16673,7 @@
                 },
                 "forecastRatios": {
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "textColor": "#F8285A"
                         },
@@ -16725,7 +16725,7 @@
                 },
                 "fact": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -16746,7 +16746,7 @@
                     }
                 },
                 "chartData": {
-                    "discountedPriceWithSpp": [
+                    "avgCheck": [
                         {
                             "date": "2025-10-18",
                             "fact": 0
@@ -17449,7 +17449,7 @@
                 },
                 "week3": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -17471,7 +17471,7 @@
                 },
                 "week2": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -17493,7 +17493,7 @@
                 },
                 "week1": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -17515,7 +17515,7 @@
                 },
                 "dynamics": {
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "textColor": "#F8285A"
                         },
@@ -17570,7 +17570,7 @@
                 {
                     "date": "2025-11-01",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -17623,7 +17623,7 @@
                 {
                     "date": "2025-11-02",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -17676,7 +17676,7 @@
                 {
                     "date": "2025-11-03",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -17729,7 +17729,7 @@
                 {
                     "date": "2025-11-04",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -17782,7 +17782,7 @@
                 {
                     "date": "2025-11-05",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -17835,7 +17835,7 @@
                 {
                     "date": "2025-11-06",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -17888,7 +17888,7 @@
                 {
                     "date": "2025-11-07",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -17941,7 +17941,7 @@
                 {
                     "date": "2025-11-08",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -17994,7 +17994,7 @@
                 {
                     "date": "2025-11-09",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -18047,7 +18047,7 @@
                 {
                     "date": "2025-11-10",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -18100,7 +18100,7 @@
                 {
                     "date": "2025-11-11",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -18153,7 +18153,7 @@
                 {
                     "date": "2025-11-12",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -18206,7 +18206,7 @@
                 {
                     "date": "2025-11-13",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -18259,7 +18259,7 @@
                 {
                     "date": "2025-11-14",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -18312,7 +18312,7 @@
                 {
                     "date": "2025-11-15",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -18365,7 +18365,7 @@
                 {
                     "date": "2025-11-16",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -18418,7 +18418,7 @@
                 {
                     "date": "2025-11-17",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -19268,7 +19268,7 @@
             "month": {
                 "dayPlan": {
                     "price": {
-                        "discountedPriceWithSpp": 509,
+                        "avgCheck": 509,
                         "sppPercent": 0.1425
                     },
                     "orders": {
@@ -19290,7 +19290,7 @@
                 },
                 "plan": {
                     "price": {
-                        "discountedPriceWithSpp": 509,
+                        "avgCheck": 509,
                         "sppPercent": 0.1425
                     },
                     "orders": {
@@ -19312,7 +19312,7 @@
                 },
                 "forecast": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -19334,7 +19334,7 @@
                 },
                 "forecastRatios": {
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "textColor": "#F8285A"
                         },
@@ -19386,7 +19386,7 @@
                 },
                 "fact": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -19407,7 +19407,7 @@
                     }
                 },
                 "chartData": {
-                    "discountedPriceWithSpp": [
+                    "avgCheck": [
                         {
                             "date": "2025-10-18",
                             "fact": 0
@@ -20110,7 +20110,7 @@
                 },
                 "week3": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -20132,7 +20132,7 @@
                 },
                 "week2": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -20154,7 +20154,7 @@
                 },
                 "week1": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -20176,7 +20176,7 @@
                 },
                 "dynamics": {
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "textColor": "#F8285A"
                         },
@@ -20231,7 +20231,7 @@
                 {
                     "date": "2025-11-01",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -20284,7 +20284,7 @@
                 {
                     "date": "2025-11-02",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -20337,7 +20337,7 @@
                 {
                     "date": "2025-11-03",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -20390,7 +20390,7 @@
                 {
                     "date": "2025-11-04",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -20443,7 +20443,7 @@
                 {
                     "date": "2025-11-05",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -20496,7 +20496,7 @@
                 {
                     "date": "2025-11-06",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -20549,7 +20549,7 @@
                 {
                     "date": "2025-11-07",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -20602,7 +20602,7 @@
                 {
                     "date": "2025-11-08",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -20655,7 +20655,7 @@
                 {
                     "date": "2025-11-09",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -20708,7 +20708,7 @@
                 {
                     "date": "2025-11-10",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -20761,7 +20761,7 @@
                 {
                     "date": "2025-11-11",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -20814,7 +20814,7 @@
                 {
                     "date": "2025-11-12",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -20867,7 +20867,7 @@
                 {
                     "date": "2025-11-13",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -20920,7 +20920,7 @@
                 {
                     "date": "2025-11-14",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -20973,7 +20973,7 @@
                 {
                     "date": "2025-11-15",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -21026,7 +21026,7 @@
                 {
                     "date": "2025-11-16",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -21079,7 +21079,7 @@
                 {
                     "date": "2025-11-17",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -21927,7 +21927,7 @@
             "month": {
                 "dayPlan": {
                     "price": {
-                        "discountedPriceWithSpp": 1077,
+                        "avgCheck": 1077,
                         "sppPercent": 0.1693
                     },
                     "orders": {
@@ -21949,7 +21949,7 @@
                 },
                 "plan": {
                     "price": {
-                        "discountedPriceWithSpp": 1077,
+                        "avgCheck": 1077,
                         "sppPercent": 0.1693
                     },
                     "orders": {
@@ -21971,7 +21971,7 @@
                 },
                 "forecast": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -21993,7 +21993,7 @@
                 },
                 "forecastRatios": {
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "textColor": "#F8285A"
                         },
@@ -22045,7 +22045,7 @@
                 },
                 "fact": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -22066,7 +22066,7 @@
                     }
                 },
                 "chartData": {
-                    "discountedPriceWithSpp": [
+                    "avgCheck": [
                         {
                             "date": "2025-10-18",
                             "fact": 0
@@ -22769,7 +22769,7 @@
                 },
                 "week3": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -22791,7 +22791,7 @@
                 },
                 "week2": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -22813,7 +22813,7 @@
                 },
                 "week1": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -22835,7 +22835,7 @@
                 },
                 "dynamics": {
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "textColor": "#F8285A"
                         },
@@ -22890,7 +22890,7 @@
                 {
                     "date": "2025-11-01",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -22943,7 +22943,7 @@
                 {
                     "date": "2025-11-02",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -22996,7 +22996,7 @@
                 {
                     "date": "2025-11-03",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -23049,7 +23049,7 @@
                 {
                     "date": "2025-11-04",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -23102,7 +23102,7 @@
                 {
                     "date": "2025-11-05",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -23155,7 +23155,7 @@
                 {
                     "date": "2025-11-06",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -23208,7 +23208,7 @@
                 {
                     "date": "2025-11-07",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -23261,7 +23261,7 @@
                 {
                     "date": "2025-11-08",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -23314,7 +23314,7 @@
                 {
                     "date": "2025-11-09",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -23367,7 +23367,7 @@
                 {
                     "date": "2025-11-10",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -23420,7 +23420,7 @@
                 {
                     "date": "2025-11-11",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -23473,7 +23473,7 @@
                 {
                     "date": "2025-11-12",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -23526,7 +23526,7 @@
                 {
                     "date": "2025-11-13",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -23579,7 +23579,7 @@
                 {
                     "date": "2025-11-14",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -23632,7 +23632,7 @@
                 {
                     "date": "2025-11-15",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -23685,7 +23685,7 @@
                 {
                     "date": "2025-11-16",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -23738,7 +23738,7 @@
                 {
                     "date": "2025-11-17",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -24586,7 +24586,7 @@
             "month": {
                 "dayPlan": {
                     "price": {
-                        "discountedPriceWithSpp": 1048,
+                        "avgCheck": 1048,
                         "sppPercent": 0.1373
                     },
                     "orders": {
@@ -24608,7 +24608,7 @@
                 },
                 "plan": {
                     "price": {
-                        "discountedPriceWithSpp": 1048,
+                        "avgCheck": 1048,
                         "sppPercent": 0.1373
                     },
                     "orders": {
@@ -24630,7 +24630,7 @@
                 },
                 "forecast": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -24652,7 +24652,7 @@
                 },
                 "forecastRatios": {
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "textColor": "#F8285A"
                         },
@@ -24704,7 +24704,7 @@
                 },
                 "fact": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -24725,7 +24725,7 @@
                     }
                 },
                 "chartData": {
-                    "discountedPriceWithSpp": [
+                    "avgCheck": [
                         {
                             "date": "2025-10-18",
                             "fact": 0
@@ -25428,7 +25428,7 @@
                 },
                 "week3": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -25450,7 +25450,7 @@
                 },
                 "week2": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -25472,7 +25472,7 @@
                 },
                 "week1": {
                     "price": {
-                        "discountedPriceWithSpp": 0,
+                        "avgCheck": 0,
                         "sppPercent": 0
                     },
                     "orders": {
@@ -25494,7 +25494,7 @@
                 },
                 "dynamics": {
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "textColor": "#F8285A"
                         },
@@ -25549,7 +25549,7 @@
                 {
                     "date": "2025-11-01",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -25602,7 +25602,7 @@
                 {
                     "date": "2025-11-02",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -25655,7 +25655,7 @@
                 {
                     "date": "2025-11-03",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -25708,7 +25708,7 @@
                 {
                     "date": "2025-11-04",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -25761,7 +25761,7 @@
                 {
                     "date": "2025-11-05",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -25814,7 +25814,7 @@
                 {
                     "date": "2025-11-06",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -25867,7 +25867,7 @@
                 {
                     "date": "2025-11-07",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -25920,7 +25920,7 @@
                 {
                     "date": "2025-11-08",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -25973,7 +25973,7 @@
                 {
                     "date": "2025-11-09",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -26026,7 +26026,7 @@
                 {
                     "date": "2025-11-10",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -26079,7 +26079,7 @@
                 {
                     "date": "2025-11-11",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -26132,7 +26132,7 @@
                 {
                     "date": "2025-11-12",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -26185,7 +26185,7 @@
                 {
                     "date": "2025-11-13",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -26238,7 +26238,7 @@
                 {
                     "date": "2025-11-14",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -26291,7 +26291,7 @@
                 {
                     "date": "2025-11-15",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -26344,7 +26344,7 @@
                 {
                     "date": "2025-11-16",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
@@ -26397,7 +26397,7 @@
                 {
                     "date": "2025-11-17",
                     "price": {
-                        "discountedPriceWithSpp": {
+                        "avgCheck": {
                             "value": 0,
                             "color": "#FFEEF3"
                         },
