@@ -36,6 +36,11 @@ export enum CheckType {
   WITHOUT_SPP = 'withoutSpp',
 }
 
+export enum ChartValueType {
+  PERCENTAGE = 'percentage',
+  DEFAULT = 'default',
+}
+
 export interface ChartData {
   chartType: ChartType;
   title: string;
