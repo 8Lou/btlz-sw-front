@@ -33,6 +33,7 @@
 }
 
 .navCollapsed {
+  align-items: center;
   padding: 0;
 }
 
@@ -74,43 +75,6 @@
   flex-shrink: 0;
 }
 
-.navItemWrapper {
-  display: flex;
-}
-
-.navLink {
-  display: flex;
-  align-items: center;
-  padding: 12px;
-  color: #252F4A;
-  transition: all 0.2s;
-  border-radius: 8px;
-  font-weight: normal;
-  overflow-x: hidden;
-  cursor: pointer;
-
-  &.active {
-    font-weight: 500;
-    background: #F9F9F9;
-  }
-
-  &.disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-  }
-}
-
-.iconWrapper {
-  flex-shrink: 0;
-}
-
-.navLabel {
-  margin-left: 12px;
-  font-size: 16px;
-  overflow: hidden;
-  white-space: nowrap;
-  display: inline-block;
-}
 
 .footer {
   flex-shrink: 0;

@@ -114,6 +114,7 @@ const LazyCharts: React.FC<{ charts: DualChartData[]; dates?: string[] }> = ({ c
                 metricName={item.metricName}
                 color={item.color}
                 type={item.chartType}
+                valueType={item.valueType}
                 width={chartDimensions.width}
                 height={chartDimensions.height}
               />

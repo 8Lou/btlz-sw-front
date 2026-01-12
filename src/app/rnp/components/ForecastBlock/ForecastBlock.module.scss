@@ -20,6 +20,7 @@
 
 .valueTop,
 .valueBottom {
+  padding-top: 1px;
   @include rnp-width(cell, forecast-values);
   height: 29.5px;
 }

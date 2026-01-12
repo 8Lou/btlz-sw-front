@@ -3,6 +3,7 @@ import {
   ChartData,
   ChartDataItem,
   ChartType,
+  ChartValueType,
   DateData,
   DynamicsData,
   DualChartData,
@@ -36,6 +37,84 @@ function formatDateFull(dateStr: string): string {
   return `${day}.${month}.${year}`;
 }
 
+function formatDateToISO(year: number, month: number, day: number): string {
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+const EMPTY_METRIC_VALUES: [string, string] = ['0', '0'];
+const NOT_IN_UNIT_VALUES: [string, string] = ['Нет в Юнит', 'Нет в Юнит'];
+
+function fillDatesDataToEndOfMonth(
+  dailyData: DailyDataItem[],
+  isInUnit: boolean = true,
+): DateData[] {
+  if (!dailyData || dailyData.length === 0) {
+    return [];
+  }
+
+  const firstDate = dailyData[0].date;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(firstDate)) {
+    console.warn('Invalid date format:', firstDate);
+    return [];
+  }
+  
+  const date = new Date(firstDate + 'T00:00:00');
+  if (isNaN(date.getTime())) {
+    console.warn('Invalid date:', firstDate);
+    return [];
+  }
+
+  const year = date.getFullYear();
+  const month = date.getMonth() + 1;
+  const lastDayOfMonth = new Date(year, month, 0).getDate();
+
+  const existingDates = new Set(dailyData.map(item => item.date));
+  const newDatesData: DateData[] = [];
+  
+  for (let day = 1; day <= lastDayOfMonth; day++) {
+    const dateStr = formatDateToISO(year, month, day);
+    
+    if (existingDates.has(dateStr)) {
+      continue;
+    }
+    
+    const emptyValues: [string, string][] = [
+      EMPTY_METRIC_VALUES,
+      EMPTY_METRIC_VALUES,
+      EMPTY_METRIC_VALUES,
+      EMPTY_METRIC_VALUES,
+      isInUnit ? EMPTY_METRIC_VALUES : NOT_IN_UNIT_VALUES,
+    ];
+    
+    newDatesData.push({
+      date: formatDateFull(dateStr),
+      headerBg: '',
+      values: emptyValues,
+      colors: undefined,
+    });
+  }
+  
+  return newDatesData;
+}
+
+function sortDatesDataAndRecalculateHeaderBg(datesData: DateData[]): DateData[] {
+  const parseDate = (dateStr: string): Date => {
+    const [day, month, year] = dateStr.split('.');
+    return new Date(Number(year), Number(month) - 1, Number(day));
+  };
+
+  const sorted = [...datesData].sort((a, b) => {
+    const dateA = parseDate(a.date);
+    const dateB = parseDate(b.date);
+    return dateA.getTime() - dateB.getTime();
+  });
+
+  return sorted.map((item, index) => ({
+    ...item,
+    headerBg: index % 2 === 0 ? '#DBDFE9' : '#F1F1F4',
+  }));
+}
+
 const getFacts = (arr?: { value: number }[], mapper?: (v: number) => number) =>
   (arr || []).map((p) => (mapper ? mapper(p.value || 0) : p.value || 0));
 
@@ -65,7 +144,7 @@ export function buildPeriodData(
   const week2Data: MetricData[] = [];
   const week3Data: MetricData[] = [];
   const dynamicsData: DynamicsData[] = [];
-  const datesData: DateData[] = [];
+  let datesData: DateData[] = [];
   let charts30: DualChartData[] = [];
   let dates30: string[] | undefined = undefined;
 
@@ -141,6 +220,7 @@ export function buildPeriodData(
         color: '#FF9900',
         chartType: ChartType.LINE,
         dates,
+        valueType: ChartValueType.PERCENTAGE,
       },
       {
         title: 'КРРР',
@@ -156,6 +236,7 @@ export function buildPeriodData(
         color: '#762ADA',
         chartType: ChartType.LINE,
         dates,
+        valueType: ChartValueType.PERCENTAGE,
       },
       {
         title: 'Маржа до ДРР',
@@ -171,6 +252,7 @@ export function buildPeriodData(
         color: '#17C653',
         chartType: ChartType.LINE,
         dates,
+        valueType: ChartValueType.PERCENTAGE,
       },
     );
 
@@ -306,7 +388,7 @@ export function buildPeriodData(
           color: '#f1aa38',
           chartType: ChartType.BAR,
         },
-        { metricName: 'ДРР', chartData: getFacts(mcd.advPercent, (v) => v * 100), color: '#ea331f', chartType: ChartType.LINE },
+        { metricName: 'ДРР', chartData: getFacts(mcd.advPercent, (v) => v * 100), color: '#ea331f', chartType: ChartType.LINE, valueType: ChartValueType.PERCENTAGE },
         {
           metricName: 'Прибыль',
           chartData: getFacts(mcd.profitWithAdv),
@@ -383,7 +465,7 @@ export function buildPeriodData(
 
     if (dailyData && Array.isArray(dailyData)) {
       const dayPlan = monthData?.dayPlan;
-      dailyData.forEach((dayItem: DailyDataItem, index: number) => {
+      dailyData.forEach((dayItem: DailyDataItem) => {
         const colors: [string, string][] | undefined = [
           [
             calculateDailyPlanColor(dayItem.price?.discountedPriceWithSpp || 0, dayPlan?.price?.discountedPriceWithSpp || 0),
@@ -409,7 +491,7 @@ export function buildPeriodData(
         
         datesData.push({
           date: formatDateFull(dayItem.date),
-          headerBg: index % 2 === 0 ? '#DBDFE9' : '#F1F1F4',
+          headerBg: '',
           values: [
             [formatCurrencyRub(dayItem.price?.discountedPriceWithSpp || 0), formatPercent(dayItem.price?.sppPercent || 0)],
             [formatNumber(dayItem.orders?.sum || 0), `${formatNumber(dayItem.orders?.quantity) || 0}`],
@@ -420,6 +502,10 @@ export function buildPeriodData(
           colors,
         });
       });
+      
+      const missingDates = fillDatesDataToEndOfMonth(dailyData, true);
+      datesData.push(...missingDates);
+      datesData = sortDatesDataAndRecalculateHeaderBg(datesData);
     }
   }
 
@@ -464,7 +550,7 @@ export function buildProductData(
   const week2Data: MetricData[] = [];
   const week3Data: MetricData[] = [];
   const dynamicsData: DynamicsData[] = [];
-  const datesData: DateData[] = [];
+  let datesData: DateData[] = [];
   let charts30: DualChartData[] = [];
   let dates30: string[] | undefined = undefined;
 
@@ -544,6 +630,7 @@ export function buildProductData(
         color: '#FF9900',
         chartType: ChartType.LINE,
         dates,
+        valueType: ChartValueType.PERCENTAGE,
       },
       {
         title: 'КРРР',
@@ -559,6 +646,7 @@ export function buildProductData(
         color: '#762ADA',
         chartType: ChartType.LINE,
         dates,
+        valueType: ChartValueType.PERCENTAGE,
       },
       {
         title: 'Маржа до ДРР',
@@ -576,6 +664,7 @@ export function buildProductData(
         color: '#17C653',
         chartType: ChartType.LINE,
         dates,
+        valueType: ChartValueType.PERCENTAGE,
       },
     );
 
@@ -719,7 +808,7 @@ export function buildProductData(
           color: '#f1aa38',
           chartType: ChartType.BAR,
         },
-        { metricName: 'ДРР', chartData: getFacts(mcd.advPercent, (v) => v * 100), color: '#ea331f', chartType: ChartType.LINE },
+        { metricName: 'ДРР', chartData: getFacts(mcd.advPercent, (v) => v * 100), color: '#ea331f', chartType: ChartType.LINE, valueType: ChartValueType.PERCENTAGE },
         {
           metricName: 'Прибыль',
           chartData: getFacts(mcd.profitWithAdv),
@@ -800,7 +889,7 @@ export function buildProductData(
 
     if (dailyData && Array.isArray(dailyData)) {
       const dayPlan = monthData?.dayPlan;
-      dailyData.forEach((dayItem: DailyDataItem, index: number) => {
+      dailyData.forEach((dayItem: DailyDataItem) => {
         const colors: [string, string][] | undefined = [
           [
             calculateDailyPlanColor(dayItem.price?.discountedPriceWithSpp || 0, dayPlan?.price?.discountedPriceWithSpp || 0),
@@ -828,7 +917,7 @@ export function buildProductData(
         
         datesData.push({
           date: formatDateFull(dayItem.date),
-          headerBg: index % 2 === 0 ? '#DBDFE9' : '#F1F1F4',
+          headerBg: '',
           values: [
             [formatCurrencyRub(dayItem.price?.discountedPriceWithSpp || 0), formatPercent(dayItem.price?.sppPercent || 0)],
             [formatNumber(dayItem.orders?.sum || 0), `${dayItem.orders?.quantity || 0}`],
@@ -841,6 +930,10 @@ export function buildProductData(
           colors,
         });
       });
+      
+      const missingDates = fillDatesDataToEndOfMonth(dailyData, isInUnit);
+      datesData.push(...missingDates);
+      datesData = sortDatesDataAndRecalculateHeaderBg(datesData);
     }
   }
 

@@ -23,7 +23,7 @@
   display: flex;
   align-items: flex-start;
   flex-direction: column;
-  @include rnp-width(special, spacer, gap);
+  @include rnp-width(special, vertical-spacer, gap);
   @include typography(body, body);
   width: 100%;
 }

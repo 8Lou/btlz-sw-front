@@ -39,6 +39,9 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
                     metricName={item.metricName}
                     color={item.color}
                     type={item.chartType}
+                    valueType={item.valueType}
+                    width={148}
+                    height={58}
                   />
                 </div>
               </>

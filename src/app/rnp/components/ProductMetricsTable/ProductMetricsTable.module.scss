@@ -88,7 +88,7 @@
 
 .metricsColumn {
   height: 100%;
-  border-right: 1px solid #78829D;
+  border-right: 1px solid #DBDFE9;
 }
 
 .dynamicWeekColumn,
@@ -114,6 +114,7 @@
 }
 
 .metricCellTop {
+  padding-top: 1px;
   background-color: var(--white-active);
   display: flex;
   align-items: center;
@@ -124,6 +125,7 @@
 }
 
 .metricCellBottom {
+  padding-top: 1px;
   display: flex;
   align-items: center;
   justify-content: center;

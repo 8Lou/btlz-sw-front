@@ -21,8 +21,10 @@ import PlanningIcon from '../../public/images/icons/PlanningIcon';
 import ExternalCostsIcon from '../../public/images/icons/ExternalCostsIcon';
 import TgIcon from '../../public/images/icons/TgIcon';
 import ChatIcon from '../../public/images/icons/ChatIcon';
-import styles from './Sidebar.module.scss';
+import styles from './Sidebar/Sidebar.module.scss';
 import clsx from 'clsx';
+import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
+import { SidebarButton } from './Sidebar/SidebarButton';
 
 export default function Sidebar() {
   const params = useParams();
@@ -108,64 +110,43 @@ export default function Sidebar() {
         </div>
         <div className={styles.navList}>
           {items.map(({ href, label, icon: Icon, requiresWorkspace }, index) => {
-          const isActive = isActiveRoute(href);
-          const handleClick = (e: React.MouseEvent) => {
-            e.preventDefault();
-            if (requiresWorkspace) {
-              if (href) {
-                navigateToWorkspaceRoute(href, true);
-              } else {
-                navigateToWorkspaceRoute('', true);
+            const isActive = href ? isActiveRoute(href) : false;
+            const key = href ? `${href}-${label}` : `item-${index}-${label}`;
+            
+            const handleClick = (e: React.MouseEvent) => {
+              e.preventDefault();
+              if (requiresWorkspace) {
+                if (href) {
+                  navigateToWorkspaceRoute(href, true);
+                } else {
+                  navigateToWorkspaceRoute('', true);
+                }
+                setIsCollapsed(true);
+              } else if (href) {
+                navigateToWorkspaceRoute(href, false);
+                setIsCollapsed(true);
               }
-            } else if (href) {
-              navigateToWorkspaceRoute(href, false);
-            }
-          };
-          return (
-            <div
-              key={`${href}-${index}-${label}`}
-              className={styles.navItemWrapper}
-              style={{
-                justifyContent: isCollapsed ? 'center' : 'flex-start',
-              }}
-            >
-              {href || requiresWorkspace ? (
-                <div
-                  onClick={handleClick}
-                  className={`${styles.navLink} ${isActive ? styles.active : ''}`}
-                  role="link"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleClick(e as unknown as React.MouseEvent);
-                    }
-                  }}
-                >
-                  <div className={styles.iconWrapper}>
-                    <Icon color={isActive ? '#000' : '#99A1B7'} />
-                  </div>
-                  {!isCollapsed && (
-                    <span className={styles.navLabel}>
-                      {label}
-                    </span>
-                  )}
-                </div>
-              ) : (
-                <div className={`${styles.navLink} ${styles.disabled}`}>
-                  <div className={styles.iconWrapper}>
-                    <Icon color="#99A1B7" />
-                  </div>
-                  {!isCollapsed && (
-                    <span className={styles.navLabel}>
-                      {label}
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
-          );
-        })}
+            };
+            
+            const button = (
+              <SidebarButton
+                key={key}
+                requiresWorkspace={requiresWorkspace}
+                handleClick={handleClick}
+                href={href}
+                label={label}
+                Icon={Icon}
+                isCollapsed={isCollapsed}
+                isActive={isActive}
+              />
+            );
+
+            return isCollapsed ? (
+              <InfoTooltip key={key} text={label} position='right'>
+                {button}
+              </InfoTooltip>
+            ) : button;
+          })}
         </div>
       </nav>
       <div className={styles.footer} style={{ overflow: 'hidden' }}>

@@ -3,6 +3,8 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { BarChart, Bar, LineChart, Line, Tooltip, Cell, YAxis } from 'recharts';
+import { ChartValueType } from '@/app/rnp/types';
+import { formatNumber, formatPercent } from '@/utils/format';
 
 export enum ChartType {
   BAR = 'bar',
@@ -40,6 +42,7 @@ interface MiniChartProps {
   secondaryData?: number[];
   secondaryMetricName?: string;
   secondaryColor?: string;
+  valueType?: ChartValueType;
 }
 
 const MiniChart = React.memo(function MiniChart({ 
@@ -52,7 +55,8 @@ const MiniChart = React.memo(function MiniChart({
   type,
   secondaryData,
   secondaryMetricName = 'Значение 2',
-  secondaryColor = '#ff6b6b'
+  secondaryColor = '#ff6b6b',
+  valueType = ChartValueType.DEFAULT
 }: MiniChartProps) {
   const chartHeight = 58;
   const effectiveColor = color || '#8884d8';
@@ -116,7 +120,9 @@ const MiniChart = React.memo(function MiniChart({
       return [minValue - padding, maxValue + padding];
     }
     
-    return [minValue, maxValue];
+    const range = maxValue - minValue;
+    const padding = range * 0.05; // 5% padding сверху и снизу
+    return [minValue - padding, maxValue + padding];
   }, []);
 
   const getBarChartDomain = useCallback((
@@ -429,6 +435,22 @@ const MiniChart = React.memo(function MiniChart({
     color: '#252F4A'
   }), []);
 
+  const formatTooltipValue = useCallback((value: number | undefined): string => {
+    if (value === undefined || value === null) {
+      return '0';
+    }
+    
+    if (!isFinite(value) || isNaN(value)) {
+      return '0';
+    }
+    
+    if (valueType === ChartValueType.PERCENTAGE) {
+      return formatPercent(value / 100, 2);
+    }
+    
+    return formatNumber(value, 0);
+  }, [valueType]);
+
   const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload }) => {
     if (!isMouseOverChart || !tooltipActive) {
       return null;
@@ -447,7 +469,7 @@ const MiniChart = React.memo(function MiniChart({
             {tooltipData.date}
           </div>
           <div style={tooltipValueStyle}>
-            {metricName} {tooltipData.value !== undefined ? Math.round(tooltipData.value).toLocaleString() : '0'}
+            {metricName} {formatTooltipValue(tooltipData.value)}
           </div>
         </div>,
         document.body
@@ -483,7 +505,7 @@ const MiniChart = React.memo(function MiniChart({
           height={chartHeight}
           data={finalChartData}
           style={{ outline: 'none' }}
-          margin={{ top: 4, right: 4, bottom: 2, left: 4 }}
+          margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
           barCategoryGap="10%"
           barGap={hasSecondaryData ? "-50%" : "0%"}
           onMouseEnter={() => {
@@ -515,7 +537,7 @@ const MiniChart = React.memo(function MiniChart({
             {...commonTooltipProps}
             active={tooltipActive && hoveredIndex !== null}
           />
-          {finalYAxisDomain && <YAxis domain={finalYAxisDomain} hide allowDataOverflow allowDecimals={false} />}
+          {finalYAxisDomain && <YAxis domain={finalYAxisDomain} hide allowDecimals={false} />}
           <Bar 
             dataKey={metricName}
             radius={[0, 0, 0, 0]}
@@ -628,6 +650,7 @@ const MiniChart = React.memo(function MiniChart({
           height={chartHeight}
           data={finalChartData}
           style={{ outline: 'none' }}
+          margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
         onMouseMove={(state: unknown, e?: React.SyntheticEvent) => {
           if (!isMouseOverChart) return;
           const stateObj = state as { activeTooltipIndex?: number | string } | null;
@@ -706,9 +729,9 @@ const MiniChart = React.memo(function MiniChart({
           {...commonTooltipProps}
           active={tooltipActive && hoveredIndex !== null}
         />
-        {finalYAxisDomain && <YAxis domain={finalYAxisDomain} hide allowDataOverflow allowDecimals={false} />}
+        {finalYAxisDomain && <YAxis domain={finalYAxisDomain} hide allowDecimals={false} />}
         <Line 
-          type="monotone" 
+          type="linear" 
           dataKey={metricName}
           stroke={color} 
           strokeWidth={2}
@@ -745,7 +768,7 @@ const MiniChart = React.memo(function MiniChart({
         />
         {hasSecondaryData && (
           <Line 
-            type="monotone" 
+            type="linear" 
             dataKey={secondaryMetricName}
             stroke={secondaryColor} 
             strokeWidth={2}

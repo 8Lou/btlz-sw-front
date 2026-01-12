@@ -21,6 +21,11 @@ export enum ChartType {
   LINE = 'line'
 }
 
+export enum ChartValueType {
+  PERCENTAGE = 'percentage',
+  DEFAULT = 'default',
+}
+
 export interface ChartData {
   chartType: ChartType;
   title: string;
@@ -32,6 +37,7 @@ export interface ChartData {
   values: string[];
   valueColors?: string[];
   color: string;
+  valueType?: ChartValueType;
 }
 
 export interface DualChartData {
@@ -39,6 +45,7 @@ export interface DualChartData {
   chartData: number[];
   color: string;
   chartType: ChartType;
+  valueType?: ChartValueType,
   secondaryData?: number[];
   secondaryMetricName?: string;
   secondaryColor?: string;

@@ -62,7 +62,7 @@
 .metricsColumn {
   height: 100%;
   color: var(--text-black);
-  border-right: 1px solid #78829D;
+  border-right: 1px solid #DBDFE9;
 }
 
 .planMonthColumn,
@@ -87,6 +87,7 @@
 }
 
 .metricCellTop {
+  padding-top: 1px;
   background-color: var(--white-active);
   @include rnp-width(cell, metric-standard);
   height: 29.5px;
@@ -97,6 +98,7 @@
 }
 
 .metricCellBottom {
+  padding-top: 1px;
   @include rnp-width(cell, metric-standard);
   height: 29.5px;
   display: flex;

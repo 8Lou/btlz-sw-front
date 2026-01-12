@@ -1,0 +1,65 @@
+'use client';
+
+import React from 'react';
+import clsx from 'clsx';
+
+type SidebarButtonProps = {
+  handleClick: (e: React.MouseEvent) => void;
+  requiresWorkspace: boolean;
+  Icon: React.ComponentType<{ color: string }>;
+  label: string;
+  href: string;
+  isActive: boolean;
+  isCollapsed: boolean;
+};
+
+export const SidebarButton: React.FC<SidebarButtonProps> = ({
+  handleClick,
+  requiresWorkspace,
+  Icon,
+  href,
+  label,
+  isActive,
+  isCollapsed,
+}) => {
+  const isAble = href || requiresWorkspace
+  return (
+    <div
+      className={clsx('flex cursor-pointer', {
+        'justify-center': isCollapsed,
+        'justify-start': !isCollapsed,
+      })}
+    >
+      <div
+        onClick={handleClick}
+        className={clsx(
+          'flex items-center p-3 text-[#252F4A] transition-all duration-200 rounded-lg overflow-x-hidden',
+          {
+            'font-medium bg-[#F9F9F9]': isActive,
+            'font-normal': !isActive,
+            'cursor-not-allowed': !isAble,
+            'opacity-50': !isAble
+          }
+        )}
+        role="link"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleClick(e as unknown as React.MouseEvent);
+          }
+        }}
+      >
+        <div className="flex-shrink-0">
+          <Icon color={isActive ? '#5911B7' : '#99A1B7'} />
+        </div>
+        {!isCollapsed && (
+          <span className="ml-3 text-base overflow-hidden whitespace-nowrap inline-block">
+            {label}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+};
+

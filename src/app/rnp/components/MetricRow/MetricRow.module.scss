@@ -24,6 +24,7 @@
 }
 
 .dropdownContent {
+  @include typography(body, body);
   padding: 8px;
 }
 
@@ -79,6 +80,7 @@
 
 .valueTop,
 .valueBottom {
+  padding-top: 1px;
   @include rnp-width-calc(header, plan-day, width, '- 1px');
   height: 29.5px;
 }
