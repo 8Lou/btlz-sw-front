@@ -1,0 +1,220 @@
+'use client';
+
+import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { useRouter, useParams } from 'next/navigation';
+import clsx from 'clsx';
+import DownIcon from '@/public/images/icons/DownIcon';
+import { useWorkspace } from '@/contexts/WorkspaceContext';
+import { routes } from '@/routes/routes';
+import LogoutIcon from '@/public/images/icons/LogoutIcon';
+import CreateGroupButton from './CreateGroupButton';
+
+const DROPDOWN_CLOSE_DELAY = 150;
+const CLICK_OUTSIDE_DELAY = 100;
+
+export interface CabinetGroup {
+  id: string;
+  name: string;
+  isDisabled?: boolean;
+}
+
+export interface CabinetGroupSelectProps {
+  groups?: CabinetGroup[];
+  selectedGroupId?: string;
+  onGroupSelect?: (groupId: string) => void;
+  onCreateGroup?: () => void;
+  onLeaveGroup?: () => void;
+  className?: string;
+}
+
+const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
+  groups: externalGroups,
+  selectedGroupId: externalSelectedWorkspaceId,
+  onGroupSelect: externalOnGroupSelect,
+  onCreateGroup,
+  onLeaveGroup,
+  className = '',
+}) => {
+  const router = useRouter();
+  const params = useParams();
+  const { allWorkspaces } = useWorkspace();
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  const workspaceGroups = useMemo<CabinetGroup[]>(() => {
+    return allWorkspaces.map((ws) => ({
+      id: String(ws.id),
+      name: ws.name,
+      isDisabled: false,
+    }));
+  }, [allWorkspaces]);
+
+  const groups = externalGroups || workspaceGroups;
+
+  const currentWorkspaceId = typeof params?.id === 'string' ? params.id : undefined;
+  const selectedWorkspaceId = externalSelectedWorkspaceId || currentWorkspaceId || null;
+  const selectedGroup = groups.find((group) => group.id === selectedWorkspaceId);
+
+  const handleGroupSelect = (groupId: string) => {
+    if (externalOnGroupSelect) {
+      externalOnGroupSelect(groupId);
+    } else {
+      try {
+        router.push(routes.SETTINGS(groupId));
+      } catch (error) {
+        console.error('Failed to navigate to settings:', error);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+
+      const clickedButton = target.closest('button');
+      if (clickedButton && dropdownRef.current?.contains(clickedButton)) {
+        return;
+      }
+
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(target) &&
+        triggerRef.current &&
+        !triggerRef.current.contains(target)
+      ) {
+        setIsOpen(false);
+      }
+    };
+
+    const timeoutId = setTimeout(() => {
+      document.addEventListener('click', handleClickOutside, true);
+    }, CLICK_OUTSIDE_DELAY);
+
+    return () => {
+      clearTimeout(timeoutId);
+      document.removeEventListener('click', handleClickOutside, true);
+    };
+  }, [isOpen]);
+
+  const closeDropdown = () => {
+    setIsOpen(false);
+  };
+
+  const handleGroupClick = (groupId: string) => {
+    handleGroupSelect(groupId);
+    closeDropdown();
+  };
+
+  const handleCreateGroup = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (onCreateGroup) {
+      onCreateGroup();
+    }
+
+    setTimeout(() => {
+      closeDropdown();
+    }, DROPDOWN_CLOSE_DELAY);
+  };
+
+  const handleLeaveGroup = () => {
+    if (onLeaveGroup) {
+      onLeaveGroup();
+    }
+    closeDropdown();
+  };
+
+  return (
+    <div className={`relative ${className}`}>
+      {selectedGroup?.name ? (
+        <button
+          ref={triggerRef}
+          type="button"
+          className="rounded-md border border-[#dbdfe9] px-2.5 py-2 flex justify-between items-center relative w-[198px] h-8 bg-[#f9f9f9] cursor-pointer outline-none focus:outline-none focus-visible:outline-none"
+          onClick={() => setIsOpen(!isOpen)}
+          aria-label="Выбор группы кабинетов"
+        >
+          <span className="flex-1 text-left text-sm text-black truncate">
+            {selectedGroup?.name}
+          </span>
+          <DownIcon
+            className={clsx(
+              'w-4 h-4 ml-2 transition-transform duration-200 ease-in-out flex-shrink-0',
+              isOpen && 'rotate-180'
+            )}
+          />
+        </button>
+      ) : (
+        <CreateGroupButton onClick={handleCreateGroup} />
+      )}
+
+      {isOpen && (
+        <div
+          ref={dropdownRef}
+          className="overflow-hidden rounded-lg border border-[#dbdfe9] flex flex-col gap-0 items-center absolute w-[217px] bg-white top-full mt-1 z-50 right-0"
+          onMouseDown={(e) => {
+            e.stopPropagation();
+          }}
+        >
+          <>
+            <div className="px-4 py-3 flex flex-col gap-1 items-start self-stretch relative w-full">
+              {groups.map((group) => {
+                const isActive = group.id === selectedWorkspaceId;
+                const isDisabled = group.isDisabled;
+
+                return (
+                  <div
+                    key={group.id}
+                    className={`rounded-lg px-4 py-3 flex gap-4 items-center self-stretch relative w-full h-10 cursor-pointer transition-colors ${
+                      isDisabled ? 'bg-[#ececf0]/[54%]' : 'hover:bg-[#ECECF08A]'
+                    }`}
+                    onClick={() => !isDisabled && handleGroupClick(group.id)}
+                  >
+                    <div className="flex gap-4 items-center flex-1 relative w-full min-w-0">
+                      <small
+                        className={`text-sm leading-[17px] truncate flex-1 min-w-0 ${
+                          isActive ? 'text-[#5911b7]' : 'text-black'
+                        }`}
+                      >
+                        <span
+                          className={`text-sm font-normal ${
+                            isActive ? 'text-[#5911b7]' : 'text-black'
+                          }`}
+                        >
+                          {group.name}
+                        </span>
+                      </small>
+                      {isDisabled && (
+                        <div className="overflow-hidden relative w-6 h-6 bg-transparent" />
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="border-x-0 border-t border-b-0 border-[#f1f1f4] px-3 py-[18px] flex flex-col gap-3 justify-center items-center self-stretch relative w-full">
+              <CreateGroupButton onClick={handleCreateGroup} />
+
+              <button
+                className="cursor-pointer overflow-hidden rounded-md border border-[#dbdfe9] px-3 py-[11px] flex gap-[5px] justify-center items-center relative w-[193px] h-8 bg-white hover:bg-gray-50 transition-colors"
+                onClick={handleLeaveGroup}
+              >
+                <LogoutIcon />
+                <small className="text-sm leading-4 text-[#252f4a]">
+                  <span className="text-[#252f4a] text-sm font-medium">Покинуть группу</span>
+                </small>
+              </button>
+            </div>
+          </>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default CabinetGroupSelect;

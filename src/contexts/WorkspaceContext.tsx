@@ -28,9 +28,11 @@ interface WorkspaceResponse {
 
 interface WorkspaceContextType {
   workspace: Workspace | null;
+  allWorkspaces: Workspace[];
   loading: boolean;
   error: string | null;
   refresh: () => void;
+  loadAllWorkspaces: () => Promise<void>;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextType | undefined>(undefined);
@@ -38,10 +40,11 @@ const WorkspaceContext = createContext<WorkspaceContextType | undefined>(undefin
 export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
   const params = useParams();
   const { showToast } = useToast();
-  const { setLogout } = useAuth();
+  const { setLogout, user } = useAuth();
   const router = useRouter();
   const id = params?.id as string;
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
+  const [allWorkspaces, setAllWorkspaces] = useState<Workspace[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -76,13 +79,41 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const loadAllWorkspaces = async () => {
+    if (!user?.workspaceIds || user.workspaceIds.length === 0) {
+      setAllWorkspaces([]);
+      return;
+    }
+
+    try {
+      const workspacePromises = user.workspaceIds.map((workspaceId) =>
+        getWorkspaceByID<WorkspaceResponse>(String(workspaceId))
+      );
+      const results = await Promise.all(workspacePromises);
+      const workspaces = results.map((res) => res.data);
+      setAllWorkspaces(workspaces);
+    } catch (e) {
+      console.error('Error loading all workspaces:', e);
+      setAllWorkspaces([]);
+    }
+  };
+
   useEffect(() => {
     fetchWorkspace();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
+  useEffect(() => {
+    if (user?.workspaceIds && user.workspaceIds.length > 0) {
+      loadAllWorkspaces();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.workspaceIds]);
+
   return (
-    <WorkspaceContext.Provider value={{ workspace, loading, error, refresh: fetchWorkspace }}>
+    <WorkspaceContext.Provider
+      value={{ workspace, allWorkspaces, loading, error, refresh: fetchWorkspace, loadAllWorkspaces }}
+    >
       {children}
     </WorkspaceContext.Provider>
   );

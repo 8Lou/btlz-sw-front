@@ -60,10 +60,10 @@
     }
   }
 
-  &:focus {
+  &:focus-within {
     outline: none;
     border-color: #762ADA;
-    box-shadow: 0 0 0 2px rgba(118, 42, 218, 0.1);
+    box-shadow: 0 0 0 2px rgba(118, 42, 218, 0.2);
   }
 
   &:disabled {
@@ -75,9 +75,9 @@
   &.error {
     border-color: #EF4444;
     
-    &:focus {
+    &:focus-within {
       border-color: #EF4444;
-      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.1);
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
     }
   }
 }

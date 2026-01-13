@@ -24,6 +24,9 @@ import clsx from 'clsx';
 import { useCurrentRole } from '@/utils/useCurrentRole';
 import { Role } from '@/app/settings/types/types';
 import { getSettingsRoute } from '@/shared/utils/getSettingsRoute';
+import CabinetGroupSelect from '@/components/Header/CabinetGroupSelect';
+import CreateGroupModal from '@/components/Header/CabinetGroupSelect/CreateGroupModal';
+import { useWorkspace } from '@/contexts/WorkspaceContext';
 
 export default function Header() {
   const router = useRouter();
@@ -36,6 +39,8 @@ export default function Header() {
   const roleStyle = currentRole ? (currentRole === Role.Owner ? styles.ownerBadge : styles.adminBadge) : '';
   const workspaceId = user?.workspaceIds?.[0];
   const settingsRoute = getSettingsRoute(workspaceId);
+  const { loadAllWorkspaces } = useWorkspace();
+  const [isCreateGroupModalOpen, setIsCreateGroupModalOpen] = useState(false);
 
   const handleLogout = () => {
     logout<ResponseMessage>()
@@ -77,6 +82,9 @@ export default function Header() {
         transition={{ type: 'spring', stiffness: 200, damping: 30 }}
       >
         <div className={styles.container}>
+          <CabinetGroupSelect
+            onCreateGroup={() => setIsCreateGroupModalOpen(true)}
+          />
           <SupportIcon className={styles.supportIcon} />
           <Link href={settingsRoute}>
             <GearSixIcon />
@@ -152,6 +160,15 @@ export default function Header() {
           </div>
         </div>
       </motion.header>
+
+      <CreateGroupModal
+        isOpen={isCreateGroupModalOpen}
+        onClose={() => setIsCreateGroupModalOpen(false)}
+        onSuccess={() => {
+          loadAllWorkspaces();
+          setIsCreateGroupModalOpen(false);
+        }}
+      />
     </>
   );
 }

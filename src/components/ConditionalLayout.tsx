@@ -14,7 +14,7 @@ interface ConditionalLayoutProps {
   showSidebar?: boolean;
 }
 
-export default function ConditionalLayout({
+function ConditionalLayoutContent({
   children,
   showHeader = true,
   showSidebar = true,
@@ -73,4 +73,8 @@ export default function ConditionalLayout({
       </motion.div>
     </div>
   );
+}
+
+export default function ConditionalLayout(props: ConditionalLayoutProps) {
+  return <ConditionalLayoutContent {...props} />;
 }
