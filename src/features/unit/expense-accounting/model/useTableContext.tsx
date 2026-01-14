@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { TableContext } from '../contexts/TableElementContext';
+import { TableContext } from './TableElementContext';
 
 export function useTableContext() {
   const context = useContext(TableContext);

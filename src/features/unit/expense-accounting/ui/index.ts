@@ -1,3 +1,4 @@
+import ExpenseAccounting from './ExpenseAccounting';
 import ExpenseAccountingTable from './ExpenseAccountingTable';
 
-export { ExpenseAccountingTable };
+export { ExpenseAccounting, ExpenseAccountingTable };

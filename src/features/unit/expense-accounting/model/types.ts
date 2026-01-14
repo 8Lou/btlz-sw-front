@@ -1,10 +1,9 @@
 export interface ProductOption {
   barcode: string;
-  size: string;
+  techSize: string;
 }
 
 export interface ExpenseItem {
-  nmId: number;
   barcode: string;
   /** Stands for `purchaseCost`. */
   sebesRub: number | null;
@@ -14,7 +13,6 @@ export interface ExpenseItem {
 }
 
 export interface ExpenseRecord {
-  id: number;
   dateFrom: Date;
   items: ExpenseItem[];
   isSaved: boolean;

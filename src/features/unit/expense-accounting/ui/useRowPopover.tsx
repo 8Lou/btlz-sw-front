@@ -17,6 +17,7 @@ type Props = {
   isOpen: boolean;
   setIsOpen: (value: boolean) => void;
   tableWidth: number | string | null;
+  hasDraftChanges: boolean;
 };
 
 export function useRowPopover({
@@ -24,6 +25,7 @@ export function useRowPopover({
   isOpen,
   setIsOpen,
   tableWidth = `calc(100vw - 105px)`,
+  hasDraftChanges,
 }: Props) {
   const tableWidthStr = useMemo(() => {
     if (tableWidth === null) return null;
@@ -37,7 +39,7 @@ export function useRowPopover({
     widthRef.current = tableWidthStr;
   }, [tableWidthStr]);
 
-  const { refs, floatingStyles, context, middlewareData, update } = useFloating({
+  const { refs, floatingStyles, context, middlewareData, update, placement } = useFloating({
     open: shouldBeOpen,
     placement: 'bottom-start',
     strategy: 'fixed',
@@ -74,13 +76,29 @@ export function useRowPopover({
     }
   }, [tableWidthStr, shouldBeOpen, update]);
 
+  const showConfirm = false;
+
   const click = useClick(context);
   const dismiss = useDismiss(context, {
-    outsidePress: false,
+    enabled: !showConfirm,
+    outsidePress: (event) => {
+      if (hasDraftChanges) {
+        event.preventDefault();
+        return confirm('Есть не сохраненные изменения. Вы уверены, что хотите закрыть?');
+      }
+      return true;
+    },
   });
   const role = useRole(context);
 
   const { getReferenceProps, getFloatingProps } = useInteractions([click, dismiss, role]);
-
-  return { getReferenceProps, getFloatingProps, refs, floatingStyles, context, middlewareData };
+  return {
+    getReferenceProps,
+    getFloatingProps,
+    refs,
+    floatingStyles,
+    context,
+    middlewareData,
+    placement,
+  };
 }

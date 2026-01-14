@@ -124,3 +124,9 @@ export const useWorkspace = () => {
   if (!ctx) throw new Error('useWorkspace должен использоваться внутри WorkspaceProvider');
   return ctx;
 };
+
+export const useWorkspaceId = () => {
+  const params = useParams();
+  const id = params?.id;
+  return id ? parseInt(id as string) : null;
+};

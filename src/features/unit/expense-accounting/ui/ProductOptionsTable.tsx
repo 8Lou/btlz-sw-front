@@ -7,7 +7,7 @@ interface Props {
 export default function ProductOptionsTable({ options }: Props) {
   return (
     <div className="relative overflow-x-auto">
-      <table className="w-[275px] text-sm text-center text-body">
+      <table className="w-68.75 text-sm text-center text-body">
         <thead className="text-sm text-body bg-neutral-secondary-medium">
           <tr>
             <th scope="col" className="px-2 py-3 h-11 font-medium">
@@ -22,7 +22,7 @@ export default function ProductOptionsTable({ options }: Props) {
           {options.map((option) => (
             <tr key={option.barcode} className="bg-neutral-primary">
               <td className="px-2 py-3 whitespace-nowrap font-medium">{option.barcode}</td>
-              <td className="px-2 py-3 whitespace-nowrap font-medium">{option.size}</td>
+              <td className="px-2 py-3 whitespace-nowrap font-medium">{option.techSize}</td>
             </tr>
           ))}
         </tbody>

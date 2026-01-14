@@ -58,8 +58,11 @@ const TableCell = ({ col, row, revalidate, rowIndex, onSelectCell, selectedCell,
       justOpenedRef.current = false;
       return;
     }
-    setInputValue('');
-    setEditing(false);
+
+    if (isEditing) {
+      setInputValue('');
+      setEditing(false);
+    }
   });
 
   const cellClick = (e: React.SyntheticEvent) => {
@@ -190,7 +193,6 @@ const TableCell = ({ col, row, revalidate, rowIndex, onSelectCell, selectedCell,
 
   const onClickHandler = () => {
     onSelectCell(rowIndex, col);
-    wrapperRef.current?.focus();
   };
 
   return (

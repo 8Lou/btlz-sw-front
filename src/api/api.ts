@@ -1,8 +1,8 @@
+import { BuyoutType, CheckType, DrrType } from '@/app/rnp/types';
 import { frontFilters, frontSort } from '@/app/unit/types';
 import { Row } from '@/components/baseTable/types';
-import { BuyoutType, DrrType, CheckType } from '@/app/rnp/types';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+export const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 if (!API_URL) {
   throw new Error('NEXT_PUBLIC_API_URL is not defined');
@@ -20,7 +20,7 @@ export class ApiError extends Error {
   }
 }
 
-async function handleResponse<T>(res: Response): Promise<T> {
+export async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
     let message: string;
     try {
@@ -36,7 +36,7 @@ async function handleResponse<T>(res: Response): Promise<T> {
   return res.json();
 }
 
-function getAuthHeaders(includeContentType = true): HeadersInit {
+export function getAuthHeaders(includeContentType = true): HeadersInit {
   const token = localStorage.getItem('token');
   const headers: HeadersInit = {};
   

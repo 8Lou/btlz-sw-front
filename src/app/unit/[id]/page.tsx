@@ -19,7 +19,7 @@ import Spinner from '@/shared/ui/spinner/Spinner';
 import { normalizeRows } from '@/utils/normalizeRows';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
-import { TableContext } from '../contexts/TableElementContext';
+import { TableContext } from '@/features/unit/expense-accounting';
 import styles from './styles.module.scss';
 
 export default function UnitMain() {

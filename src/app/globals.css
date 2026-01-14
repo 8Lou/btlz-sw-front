@@ -39,6 +39,9 @@
   --color-warning-clarity: #F6B10033;
   --color-warning-light: #FFF8DD;
 
+  --shadow-popover-md: 0px 4px 7.8px rgba(0, 0, 0, 0.09), inset 0px 4px 8px rgba(0, 0, 0, 0.08);
+  --shadow-popover-md-top: 0px -4px 7.8px rgba(0, 0, 0, 0.09), inset 0px -4px 8px rgba(0, 0, 0, 0.08);
+
   --color-background: #ffffff;
   --color-foreground: #171717;
 }

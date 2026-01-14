@@ -193,7 +193,7 @@ export const columns: Column<UnitRow>[] = [
     headCellBg: headerCellsBgs[0],
     cellBg: cellsBgs[0],
     customRender: (row: UnitRow, { index }: { index: number }) => {
-      return <SkuCell {...row} index={index} />;
+      return <SkuCell {...row} productOptions={row.barcodes || []} index={index} />;
     },
   },
   {
@@ -657,10 +657,10 @@ export const columns: Column<UnitRow>[] = [
     customRender: (row: UnitRow) => formatPercent(row.margWithoutAdv),
     isCalcColor: (row: UnitRow) => {
       const value = Number(row.margWithoutAdv);
-      if (value < 0.10) {
+      if (value < 0.1) {
         return calcColors_3.bad;
       }
-      if (value >= 0.10 && value < 0.15) {
+      if (value >= 0.1 && value < 0.15) {
         return calcColors_3.warning;
       }
       if (value >= 0.15 && value < 0.25) {
@@ -686,10 +686,10 @@ export const columns: Column<UnitRow>[] = [
       if (value < 0.36) {
         return calcColors_3.bad;
       }
-      if (value >= 0.35 && value < 0.70) {
+      if (value >= 0.35 && value < 0.7) {
         return calcColors_3.warning;
       }
-      if (value >= 0.70 && value < 0.120) {
+      if (value >= 0.7 && value < 0.12) {
         return calcColors_3.good;
       }
     },

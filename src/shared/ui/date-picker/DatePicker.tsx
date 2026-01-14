@@ -3,8 +3,8 @@ import ReactDatePicker, { DatePickerProps, registerLocale } from 'react-datepick
 
 registerLocale('ru', ru);
 
-import 'react-datepicker/dist/react-datepicker.module.css';
-import './DatePicker.module.scss';
+import 'react-datepicker/dist/react-datepicker.css';
+import './DatePicker.scss';
 
 const DatePicker = (props: DatePickerProps) => {
   const { locale = 'ru', calendarClassName = 'react-datepicker--default', ...rest } = props;

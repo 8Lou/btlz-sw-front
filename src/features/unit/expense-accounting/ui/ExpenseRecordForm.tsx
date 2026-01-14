@@ -1,8 +1,10 @@
+import { ExpenseRecord } from '@/features/unit/expense-accounting/model/types';
+import clsx from 'clsx';
 import { format } from 'date-fns';
 import { CheckIcon, TrashIcon, XIcon } from 'lucide-react';
-import { ExpenseRecord } from '@/features/unit/expense-accounting/model/types';
+import { useCallback } from 'react';
+import Confirmation from './Confirmation';
 import ExpenseInputCell from './ExpenseInputCell';
-import clsx from 'clsx';
 
 export type CostChangeType = 'sebesRub' | 'markirovkaRub' | 'additionalCosts';
 
@@ -16,6 +18,7 @@ interface Props {
   record: ExpenseRecord;
   onCostChange?: (params: CostChangeParams) => void;
   onSave?: () => void;
+  onCancel?: () => void;
   onRemove?: () => void;
   errors?: string[];
 }
@@ -24,24 +27,27 @@ export default function ExpenseRecordForm({
   record,
   onCostChange,
   onSave,
+  onCancel,
   onRemove,
   errors = [],
 }: Props) {
   const date = format(record.dateFrom, 'dd.MM.yyyy');
   const isSaved = record.isSaved || false;
 
-  function handleCostChange(params: CostChangeParams) {
-    if (onCostChange) {
-      onCostChange(params);
-    }
-  }
+  const handleCostChange = useCallback(
+    (params: CostChangeParams) => {
+      if (onCostChange) {
+        onCostChange(params);
+      }
+    },
+    [onCostChange],
+  );
 
   return (
     <div
       className={clsx('bg-[#762ADA08] border px-5 py-3.5 rounded-lg', {
         'border-red-300': errors.length > 0,
         'border-[#0E84E31A]': errors.length === 0,
-        'opacity-90': isSaved,
       })}
       aria-labelledby={`record-${date}-title`}
     >
@@ -62,22 +68,34 @@ export default function ExpenseRecordForm({
               >
                 <CheckIcon className="text-success" size={18} />
               </button>
-              <button
-                onClick={onRemove}
-                aria-label="Отменить изменения"
-                className="p-1 hover:bg-danger-light rounded cursor-pointer"
+              <Confirmation
+                title="Отменить изменения?"
+                confirmText="Да, отменить"
+                cancelText="Нет"
+                onConfirm={onCancel}
               >
-                <XIcon className="text-danger" size={18} />
-              </button>
+                <button
+                  aria-label="Отменить изменения"
+                  className="p-1 hover:bg-danger-light rounded cursor-pointer"
+                >
+                  <XIcon className="text-danger" size={18} />
+                </button>
+              </Confirmation>
             </>
           ) : (
-            <button
-              onClick={onRemove}
-              aria-label="Удалить запись"
-              className="p-1 hover:bg-gray-200 rounded cursor-pointer"
+            <Confirmation
+              title="Удалить запись?"
+              confirmText="Да, удалить"
+              cancelText="Отмена"
+              onConfirm={onRemove}
             >
-              <TrashIcon size={18} />
-            </button>
+              <button
+                aria-label="Удалить запись"
+                className="p-1 hover:bg-gray-200 rounded cursor-pointer"
+              >
+                <TrashIcon size={18} />
+              </button>
+            </Confirmation>
           )}
         </div>
       </div>
@@ -98,18 +116,17 @@ export default function ExpenseRecordForm({
         <table className="w-full text-sm text-center text-body">
           <thead className="bg-neutral-secondary-medium">
             <tr>
-              <th className="px-1.5 py-3 font-medium">Закупка</th>
-              <th className="px-1.5 py-3 font-medium">Маркировка</th>
-              <th className="px-1.5 py-3 font-medium">Доп. расходы</th>
+              <th className="px-1.5 py-3 font-medium whitespace-nowrap">Закупка</th>
+              <th className="px-1.5 py-3 font-medium whitespace-nowrap">Маркировка</th>
+              <th className="px-1.5 py-3 font-medium whitespace-nowrap">Доп. расходы</th>
             </tr>
           </thead>
           <tbody>
             {record.items.map((item) => (
               <tr key={item.barcode} className="bg-neutral-primary">
                 <td className="px-1.5 py-1.5 h-11">
-                  {/* TODO: Это замоканные поля ввода, будет изменено в рамках другого ПР. */}
                   <ExpenseInputCell
-                    value={item.sebesRub?.toString() ?? ''}
+                    value={item.sebesRub ?? ''}
                     onChange={(value) =>
                       handleCostChange({ barcode: item.barcode, field: 'sebesRub', value })
                     }
@@ -119,7 +136,7 @@ export default function ExpenseRecordForm({
                 </td>
                 <td className="px-1.5 py-1.5 h-11">
                   <ExpenseInputCell
-                    value={item.markirovkaRub?.toString() ?? ''}
+                    value={item.markirovkaRub ?? ''}
                     onChange={(value) =>
                       handleCostChange({ barcode: item.barcode, field: 'markirovkaRub', value })
                     }
@@ -129,7 +146,7 @@ export default function ExpenseRecordForm({
                 </td>
                 <td className="px-1.5 py-1.5 h-11">
                   <ExpenseInputCell
-                    value={item.additionalCosts?.toString() ?? ''}
+                    value={item.additionalCosts ?? ''}
                     onChange={(value) =>
                       handleCostChange({ barcode: item.barcode, field: 'additionalCosts', value })
                     }

@@ -1,4 +1,5 @@
 import { Row, JsonValue } from "@/components/baseTable/types";
+import { ProductOption } from "@/features/unit/expense-accounting";
 
 export interface UnitRow extends Row {
   date: string;
@@ -82,4 +83,6 @@ export interface UnitRow extends Row {
   drrMaxCpm: number;
   drrMaxCpc: number;
   ctrClickToCart?: number;
+  // @ts-expect-error Универсальный Row не подходит для такого типа
+  barcodes?: ProductOption[];
 }

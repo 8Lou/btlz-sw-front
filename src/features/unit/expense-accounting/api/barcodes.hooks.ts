@@ -1,0 +1,55 @@
+'use client';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { USE_BARCODES_REAL_API } from '../config/feature-flag';
+import type { WbBarcodeCreateDTO } from '../model/barcode.types';
+import { ExpenseMapperService } from '../model/mapper';
+import { WbBarcodesRealApi } from './barcodes.api';
+import { WbBarcodesMockApi } from './barcodes.mock.api';
+
+const BarcodesApi = USE_BARCODES_REAL_API ? WbBarcodesRealApi : WbBarcodesMockApi;
+export const wbUnitBarcodesApi = new BarcodesApi();
+
+export const expenseQueryKeys = {
+  all: ['wb-unit-barcodes'] as const,
+  detail: (workspaceId: number, nmId: number) =>
+    [...expenseQueryKeys.all, workspaceId, nmId] as const,
+};
+
+export const useExpenseAccountingDetail = (workspaceId: number, nmId: number) => {
+  return useQuery({
+    queryKey: expenseQueryKeys.detail(workspaceId, nmId),
+    queryFn: async () => {
+      const barcodes = await wbUnitBarcodesApi.get(workspaceId, [nmId]);
+      return ExpenseMapperService.apiToRecords(barcodes[0].dates);
+    },
+    enabled: !!workspaceId,
+    staleTime: 5 * 60 * 1000,
+  });
+};
+
+export const useCreateExpenseAccounting = (workspaceId: number) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: WbBarcodeCreateDTO) => wbUnitBarcodesApi.create(workspaceId, data),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({
+        queryKey: expenseQueryKeys.detail(workspaceId, data.nmId),
+      });
+    },
+  });
+};
+
+export const useDeleteExpenseAccounting = (workspaceId: number) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ nmId, dateFrom }: { nmId: number; dateFrom: string }) =>
+      wbUnitBarcodesApi.delete(workspaceId, nmId, dateFrom),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: expenseQueryKeys.detail(workspaceId, variables.nmId),
+      });
+    },
+  });
+};

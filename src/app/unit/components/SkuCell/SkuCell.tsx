@@ -1,20 +1,29 @@
 import TableCell from '@/components/table/TableCell';
+import { useWorkspaceId } from '@/contexts/WorkspaceContext';
+import {
+  ExpenseAccounting,
+  ProductOption,
+  useRowPopover,
+  useTableContext,
+} from '@/features/unit/expense-accounting';
+import { useMeasure } from '@/shared/lib/use-measure';
 import { FloatingFocusManager, FloatingPortal, useTransitionStyles } from '@floating-ui/react';
 import clsx from 'clsx';
+import { ChevronDownIcon } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useMeasure } from '../../hooks/useMeasure';
-import { useRowPopover } from '../../hooks/useRowPopover';
-import { useTableContext } from '../../hooks/useTableContext';
 
 type Props = {
   nmId: number;
+  productOptions: ProductOption[];
   index: number;
 };
 
 /**
- * Component for displaying SKU cell. On click shows expense management table {@link ExpenseAccountingTable}.
+ * Component for displaying SKU cell. On click shows expense management table {@link ExpenseAccounting}.
  */
-function SkuCell({ nmId, index }: Props) {
+function SkuCell({ nmId, index, productOptions }: Props) {
+  const workspaceId = useWorkspaceId();
+
   const [isOpen, setIsOpen] = useState(false);
   const cellRef = useRef<HTMLDivElement | null>(null);
 
@@ -23,7 +32,9 @@ function SkuCell({ nmId, index }: Props) {
 
   const [rowRef, setRowRef] = useState<HTMLElement | null>(null);
 
-  const tableWidth = tableRect?.width || null;
+  const tableWidth = tableRect?.width ? tableRect?.width - 2 : null;
+
+  const [hasDraftChanges, setHasDraftChanges] = useState(false);
 
   useEffect(() => {
     if (tableRef?.current && measureRef) {
@@ -61,28 +72,45 @@ function SkuCell({ nmId, index }: Props) {
     }
   }, [isOpen, index]);
 
-  const { getReferenceProps, context, getFloatingProps, refs, floatingStyles, middlewareData } =
-    useRowPopover({
-      isOpen,
-      setIsOpen,
-      reference: rowRef,
-      tableWidth,
-    });
+  const {
+    getReferenceProps,
+    context,
+    getFloatingProps,
+    refs,
+    floatingStyles,
+    middlewareData,
+    placement,
+  } = useRowPopover({
+    isOpen,
+    setIsOpen,
+    reference: rowRef,
+    tableWidth,
+    hasDraftChanges,
+  });
 
   const { isMounted, styles } = useTransitionStyles(context, {
-    duration: 100,
+    duration: 50,
   });
+
+  function handleClose() {
+    setIsOpen(false);
+  }
+
+  function handelHasDraftChanges(hasDraftChanges: boolean) {
+    setHasDraftChanges(hasDraftChanges);
+  }
 
   return (
     <>
       <TableCell ref={cellRef} {...getReferenceProps()} className="cursor-pointer">
-        <div className="flex h-full items-center justify-center">{nmId}</div>
+        <div className="flex h-full items-center justify-center">
+          {nmId} <ChevronDownIcon className="ml-2 text-gray-500" size={14} />
+        </div>
       </TableCell>
 
       <FloatingPortal>
         {isMounted && (
-          <FloatingFocusManager context={context} modal={false}>
-            {/* TODO: Mock data just for demonstration */}
+          <FloatingFocusManager context={context} modal={true}>
             <div
               ref={refs.setFloating}
               className="z-9999"
@@ -93,15 +121,26 @@ function SkuCell({ nmId, index }: Props) {
             >
               <div
                 className={clsx(
-                  'bg-gray-200 p-5 transition-opacity duration-100',
+                  'transition-opacity duration-50 border-t border-b border-gray-300',
+                  'before:content-[""] before:absolute before:inset-0 before:pointer-events-none',
                   middlewareData.hide?.referenceHidden ? 'opacity-0' : 'opacity-100',
+                  placement === 'top-start'
+                    ? 'before:shadow-popover-md-top'
+                    : 'before:shadow-popover-md',
                 )}
                 style={{
                   ...styles,
                 }}
               >
-                <h2 className="text-6xl pb-3.5">Floating UI Works</h2>
-                Floating UI Works Floating UI Works Floating UI Works
+                {workspaceId && (
+                  <ExpenseAccounting
+                    nmId={nmId}
+                    workspaceId={workspaceId}
+                    productOptions={productOptions}
+                    onClose={handleClose}
+                    onHasDraftChanges={handelHasDraftChanges}
+                  />
+                )}
               </div>
             </div>
           </FloatingFocusManager>
