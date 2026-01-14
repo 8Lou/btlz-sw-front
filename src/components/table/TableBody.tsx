@@ -21,6 +21,7 @@ import {
 } from '@/components/table/shared/configs/percentageFields';
 import { formatAsRubles, isRubleField } from '@/components/table/shared/configs/rubleFields';
 import { dateLittleEndianFormat } from '@/components/table/shared/configs/dateLittleEndianFormat';
+import { Row } from '../baseTable/types';
 
 interface ImageCellProps {
   imageUrl: string;
@@ -99,7 +100,7 @@ function TagsCell({ tags }: TagsCellProps) {
   );
 }
 
-export function TableBody({
+export function TableBody<TRow extends Row>({
   currentData,
   startIndex,
   editMode,
@@ -130,7 +131,7 @@ export function TableBody({
   editableColumns,
   isBlockBoundary,
   selectedCell,
-}: TableBodyProps) {
+}: TableBodyProps<TRow>) {
   const [datePickerCell, setDatePickerCell] = useState<{ row: number; col: number } | null>(null);
 
   return (

@@ -1,14 +1,5 @@
 'use client';
 
-import { ReusableTable } from '@/components/table/ReusableTable';
-import React, { useCallback, useEffect, useState } from 'react';
-import Button from '@/shared/ui/button/Button';
-import { useToast } from '@/contexts/ToastContext/ToastContext';
-import { Edit2, Plus, Trash2 } from 'lucide-react';
-import type { Row } from '@/components/table/types/types';
-import { LocalChange } from '@/components/table/types/types';
-import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
-import { HeaderTableControlPanel } from '@/components/table/HeaderTableControlPanel';
 import {
   createPromotionByDateNmId,
   createPromotionBySrid,
@@ -16,18 +7,28 @@ import {
   getPromotionData,
   updatePromotions,
 } from '@/api/api';
-import { useParams } from 'next/navigation';
-import Spinner from '@/shared/ui/spinner/Spinner';
-import { AddPromotionsModal } from '@/components/AddPromotionsModal';
-import { AddPromotionsFormData, PromotionData } from '@/shared/types/types';
-import { russianColumnsNames } from './table-configs/russianColumnsNames';
-import { columnColors } from './table-configs/columnColors';
 import { hiddenColumns as hiddenColumnsConfig } from '@/app/promotions/table-configs/hiddenColumns';
+import { AddPromotionsModal } from '@/components/AddPromotionsModal';
+import { ColumnName } from '@/components/baseTable/types';
+import { HeaderTableControlPanel } from '@/components/table/HeaderTableControlPanel';
+import { ReusableTable } from '@/components/table/ReusableTable';
+import { LocalChange } from '@/components/table/types/types';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
+import { AddPromotionsFormData, PromotionData } from '@/shared/types/types';
+import Button from '@/shared/ui/button/Button';
+import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
+import Spinner from '@/shared/ui/spinner/Spinner';
+import { Edit2, Plus, Trash2 } from 'lucide-react';
+import { useParams } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
+import { columnColors } from './table-configs/columnColors';
+import { russianColumnsNames } from './table-configs/russianColumnsNames';
 
-const processApiData = (apiData: PromotionData[]) => {
-  return apiData as unknown as Record<string, string | number | null>[];
-};
+// TODO: Зачем была использовано эта функция?
+// const processApiData = (apiData: PromotionData[]) => {
+//   return apiData as unknown as Record<string, string | number | null>[];
+// };
 
 interface resultAddPromotions {
   success: boolean;
@@ -35,24 +36,24 @@ interface resultAddPromotions {
   created: number;
 }
 
-type DistributionRow = ReturnType<typeof processApiData>[number];
-
 export default function PromotionsPage() {
   const params = useParams();
   const { showToast } = useToast();
   const workspaceId = Number(params?.id);
-  const [data, setData] = useState<DistributionRow[]>([]);
-  const [originalData, setOriginalData] = useState<DistributionRow[]>([]);
-  const [columns, setColumns] = useState<string[]>([]);
+  const [data, setData] = useState<PromotionData[]>([]);
+  const [originalData, setOriginalData] = useState<PromotionData[]>([]);
+  const [columns, setColumns] = useState<ColumnName<PromotionData>[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [editMode, setEditMode] = useState(false);
-  const [selectedItems, setSelectedItems] = useState<Row[]>([]);
+  const [selectedItems, setSelectedItems] = useState<PromotionData[]>([]);
   const [selectedCabinetSid, setSelectedCabinetSid] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [localChanges, setLocalChanges] = useState<LocalChange[]>([]);
-  const [hiddenColumns, setHiddenColumns] = useState<Set<string>>(new Set(hiddenColumnsConfig));
+  const [hiddenColumns, setHiddenColumns] = useState<Set<ColumnName<PromotionData>>>(
+    new Set(hiddenColumnsConfig as ColumnName<PromotionData>[]),
+  );
 
   const fetchData = useCallback(async () => {
     if (!workspaceId || isNaN(workspaceId)) {
@@ -65,11 +66,11 @@ export default function PromotionsPage() {
       setIsLoading(true);
       setError(null);
       const apiData = await getPromotionData<PromotionData[]>(workspaceId);
-      const processedData = processApiData(apiData);
+      const processedData = apiData; // TODO: `processApiData(apiData);` - эта функция ничего не делает, зачем это было использовано? 
       setData(processedData);
       setOriginalData(processedData);
       if (processedData.length > 0) {
-        const orderedColumns = [
+        const orderedColumns: ColumnName<PromotionData>[] = [
           'id',
           'srid',
           'barcode',
@@ -96,9 +97,9 @@ export default function PromotionsPage() {
           'subjectName',
         ];
 
-        const allKeys = new Set<string>();
+        const allKeys = new Set<ColumnName<PromotionData>>();
         processedData.forEach((item) => {
-          Object.keys(item).forEach((key) => allKeys.add(key));
+          (Object.keys(item) as ColumnName<PromotionData>[]).forEach((key) => allKeys.add(key));
         });
 
         const availableColumns = orderedColumns.filter((col) => allKeys.has(col));
@@ -377,12 +378,12 @@ export default function PromotionsPage() {
     setIsAddModalOpen(true);
   };
 
-  const hasSrid = (row: Row): boolean => {
+  const hasSrid = (row: PromotionData): boolean => {
     const srid = row.srid;
     return typeof srid === 'string' && srid.trim() !== '';
   };
 
-  const getConditionalCellColor = (column: string, row: Row): string => {
+  const getConditionalCellColor = (column: string, row: PromotionData): string => {
     if (hasSrid(row)) {
       return sridEditableColumns.includes(column) ? 'bg-white' : 'bg-gray-100';
     } else {
@@ -390,7 +391,7 @@ export default function PromotionsPage() {
     }
   };
 
-  const canEditCell = (column: string, row: Row): boolean => {
+  const canEditCell = (column: string, row: PromotionData): boolean => {
     if (hasSrid(row)) {
       return sridEditableColumns.includes(column);
     } else {
@@ -477,7 +478,7 @@ export default function PromotionsPage() {
         setSelectedCabinetSid={(sid: string | number) => setSelectedCabinetSid(String(sid))}
         tableDataLength={data.length}
       />
-      <ReusableTable
+      <ReusableTable<PromotionData>
         data={data}
         columns={columns}
         currentPage={currentPage}

@@ -1,21 +1,21 @@
-import { useState } from 'react';
-import { Row } from '../types/types';
+import { ColumnName, Row } from '@/components/baseTable/types';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
-import {ToastType} from "@/contexts/ToastContext/types";
+import { ToastType } from "@/contexts/ToastContext/types";
+import { useState } from 'react';
 
 export interface EditingCell {
   row: number;
   col: number;
 }
 
-interface UseTableEditingProps {
-  onCellEdit?: (row: number, column: string, value: string | number) => void;
-  visibleColumns: string[];
-  currentData: Row[];
+interface UseTableEditingProps<TRow extends Row> {
+  onCellEdit?: (row: number, column: ColumnName<TRow>, value: string | number) => void;
+  visibleColumns: (ColumnName<TRow>)[];
+  currentData: TRow[];
   isIsoDate: (val: string) => boolean;
 }
 
-const NUMERIC_FIELDS = [
+const NUMERIC_FIELDS: (number | string | symbol)[] = [
   'count',
   'priceWithSpp',
   'promosCosts',
@@ -93,12 +93,12 @@ const validateBooleanField = (
   return { isValid: true };
 };
 
-export function useTableEditing({
+export function useTableEditing<TRow extends Row>({
   onCellEdit,
   visibleColumns,
   currentData,
   isIsoDate,
-}: UseTableEditingProps) {
+}: UseTableEditingProps<TRow>) {
   const { showToast } = useToast();
   const [editingCell, setEditingCell] = useState<EditingCell | null>(null);
   const [editValue, setEditValue] = useState<string>('');

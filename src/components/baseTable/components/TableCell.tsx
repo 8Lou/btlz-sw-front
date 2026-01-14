@@ -1,6 +1,6 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
-import { Column, Row } from '@/components/baseTable/types';
+import React, { JSX, useEffect, useRef, useState } from 'react';
+import { Column, ColumnName, Row } from '@/components/baseTable/types';
 import styles from './baseTable.styles.module.scss';
 import useClickOutside from '@/hooks/useClickOutside';
 import AcceptIcon from '../../../../public/images/icons/AcceptIcon';
@@ -13,30 +13,41 @@ import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { formatingColors } from '@/app/unit/components/columns';
 import { formatCellValueForCopy } from '@/utils/format';
 
-type PropsTypes = {
-  col: Column;
-  row: Row;
+type PropsTypes<TRow extends Row> = {
+  col: Column<TRow>;
+  row: TRow;
   revalidate?: () => void;
   rowIndex: number;
-  onSelectCell: (rowIndex: number, col: Column) => void;
+  onSelectCell: (rowIndex: number, col: Column<TRow>) => void;
   selectedCell: string;
   onOptimisticUpdate?: (rowIndex: number, field: string, value: string | number) => void;
 };
 
 const nonEditableColls = ['item', 'tags', 'clickToCart', 'cartToOrder', 'clickToOrder'];
 
-const TableCell = ({ col, row, revalidate, rowIndex, onSelectCell, selectedCell, onOptimisticUpdate }: PropsTypes) => {
+const TableCell = <TRow extends Row>({
+  col,
+  row,
+  revalidate,
+  rowIndex,
+  onSelectCell,
+  selectedCell,
+  onOptimisticUpdate,
+}: PropsTypes<TRow>) => {
   const isNormalColumn = !col.isDelim;
   const [isEditing, setEditing] = React.useState(false);
   const customRenderResult = col.customRender ? col.customRender(row, { index: rowIndex }) : null;
   const isCustomRenderString = col.customRender && typeof customRenderResult === 'string';
   const isPercentageField = isCustomRenderString && (customRenderResult as string).includes('%');
-  const isEditable = !col.cellBg && !nonEditableColls.includes(col.id) && (!col.customRender || isCustomRenderString);
+  const isEditable =
+    !col.cellBg &&
+    !nonEditableColls.includes(col.id) &&
+    (!col.customRender || isCustomRenderString);
   const cellValue = col.customRenderValue
     ? col.customRenderValue(row)
     : isCustomRenderString
       ? (customRenderResult as string).replace('%', '').replace('₽', '')
-      : (row[col.id] as string);
+      : (row[col.id as ColumnName<TRow>] as string);
   const [inputValue, setInputValue] = React.useState(`${cellValue}`);
   const { showToast } = useToast();
   const isCellActive = selectedCell === `${rowIndex}-${col.id}` && isNormalColumn;
@@ -66,15 +77,14 @@ const TableCell = ({ col, row, revalidate, rowIndex, onSelectCell, selectedCell,
   });
 
   const cellClick = (e: React.SyntheticEvent) => {
-    
     if (!isEditable || isEditing) {
       return;
     }
-    
+
     e.stopPropagation();
     let valueToEdit = cellValue as string;
     if (isPercentageField) {
-      const rawValue = row[col.id];
+      const rawValue = row[col.id as ColumnName<TRow>];
       const numValue = typeof rawValue === 'number' ? rawValue : Number(rawValue);
       if (!isNaN(numValue)) {
         valueToEdit = (numValue * 100).toString();
@@ -118,15 +128,14 @@ const TableCell = ({ col, row, revalidate, rowIndex, onSelectCell, selectedCell,
     }
   }, [showCopyMessage]);
 
-
   const onSave = async (e: React.SyntheticEvent) => {
     e.stopPropagation();
-    if (row.workspaceId || workspace?.id) {
+    if ((row as { workspaceId?: number }).workspaceId || workspace?.id) {
       try {
-        const workspaceId = Number(row.workspaceId || workspace?.id);
+        const workspaceId = Number((row as { workspaceId?: number }).workspaceId || workspace?.id);
         let valueToUpdate: string | number = inputValue || '';
         let valueToSend: string | number = inputValue || '';
-        
+
         if (col.id === 'searchPercent') {
           const searchPercentValue = Number(inputValue);
           if (!isNaN(searchPercentValue)) {
@@ -140,29 +149,29 @@ const TableCell = ({ col, row, revalidate, rowIndex, onSelectCell, selectedCell,
             valueToUpdate = valueToSend;
           }
         }
-        
+
         if (onOptimisticUpdate) {
           onOptimisticUpdate(rowIndex, col.id, valueToUpdate);
         }
-        
+
         setEditing(false);
         showToast(`Поле "${col.title} успешно обновлено"`, ToastType.Access);
-        
+
         try {
           if (col.id === 'searchPercent') {
             await patchSearchPercent({
               workspaceId,
-              sid: String(row.sid),
-              date: String(row.date),
-              nmId: String(row.nmId),
+              sid: String((row as { sid?: string }).sid),
+              date: String((row as { date?: string }).date),
+              nmId: String((row as { nmId?: string }).nmId),
               searchPercent: valueToSend as number,
             });
           } else {
             await patchUnitInput({
-              sid: String(row.sid),
+              sid: String((row as { sid?: string }).sid),
               workspaceId,
-              date: String(row.date),
-              nmId: String(row.nmId),
+              date: String((row as { date?: string }).date),
+              nmId: String((row as { nmId?: string }).nmId),
               field: col.id,
               value: valueToSend,
             });
@@ -233,15 +242,24 @@ const TableCell = ({ col, row, revalidate, rowIndex, onSelectCell, selectedCell,
           </div>
         </div>
       )}
-      {col.customRender && !col.isDelim ? col.customRender(row, {  index: rowIndex }) : !col.isDelim ? (() => {
-        const value = row[col.id];
-        if (value === null || value === undefined) return '';
-        if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') return value;
-        if (Array.isArray(value) || typeof value === 'object') return JSON.stringify(value);
-        return String(value);
-      })() : ''}
+      {col.customRender && !col.isDelim
+        ? col.customRender(row, { index: rowIndex })
+        : !col.isDelim
+          ? (() => {
+              const value = row[col.id as ColumnName<TRow>];
+              if (value === null || value === undefined) return '';
+              if (
+                typeof value === 'string' ||
+                typeof value === 'number' ||
+                typeof value === 'boolean'
+              )
+                return value;
+              if (Array.isArray(value) || typeof value === 'object') return JSON.stringify(value);
+              return String(value);
+            })()
+          : ''}
     </div>
   );
 };
 
-export default React.memo(TableCell);
+export default React.memo(TableCell) as <TRow extends Row>(props: PropsTypes<TRow>) => JSX.Element;

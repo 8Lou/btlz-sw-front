@@ -1,6 +1,6 @@
-import React, { createContext, ReactNode, useContext } from 'react';
 import { WbTag } from '@/api/api';
-import { Row } from '@/components/baseTable/types';
+import { UnitRow } from '@/app/unit/types';
+import React, { createContext, ReactNode, useContext } from 'react';
 
 /**
  * Контекст для тех данных которых не должно быть в BaseTable
@@ -33,9 +33,10 @@ const [BaseTableProvider, useBaseTableContext] = createGenericContext<{
   allTags: WbTag[];
   revalidateTags: () => void;
   revalidateTable: () => void;
-  importUnitData: (headers: string[], rows: Row[]) => Promise<void>;
+  importUnitData: (headers: string[], rows: UnitRow[]) => Promise<void>;
   selectedCabinetSid: string
   setSelectedCabinetSid: (selectedCabinetSid: string) => void
 }>();
 
 export { BaseTableProvider, useBaseTableContext };
+

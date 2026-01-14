@@ -1,16 +1,18 @@
-import { Row, JsonValue } from "@/components/baseTable/types";
-import { ProductOption } from "@/features/unit/expense-accounting";
+import { SearchKeyDto } from '@/api/api';
+import { ProductOption } from '@/features/unit/expense-accounting';
 
-export interface UnitRow extends Row {
+export interface UnitRow {
+  workspaceId: number; // TODO: Этого поля нет
   date: string;
   sid: string;
   imageUrl: string;
   subjectName: string;
   title: string;
   nmId: number;
-  tags: JsonValue[];
+  nm_id?: number; // TODO: Этого поля не должно быть
+  tags: { id: string; name: string }[];
   searchPercent: number;
-  searchKeys: JsonValue[];
+  searchKeys: SearchKeyDto[];
   sebesRub: number;
   markirovkaRub: number;
   basePercMp: number;
@@ -54,11 +56,11 @@ export interface UnitRow extends Row {
   forPayWithAdv: number;
   ctrSearch: number;
   clickToCart: number;
-  clickToCartGradientPercent: JsonValue;
+  clickToCartGradientPercent: unknown;
   cartToOrder: number;
-  cartToOrderGradientPercent: JsonValue;
+  cartToOrderGradientPercent: unknown;
   clickToOrder: number;
-  clickToOrderGradientPercent: JsonValue;
+  clickToOrderGradientPercent: unknown;
   clicksPerCart: number;
   clicksPerOrder: number;
   clicksPerBuyout: number;
@@ -83,6 +85,8 @@ export interface UnitRow extends Row {
   drrMaxCpm: number;
   drrMaxCpc: number;
   ctrClickToCart?: number;
-  // @ts-expect-error Универсальный Row не подходит для такого типа
   barcodes?: ProductOption[];
+
+  /**  TODO: это поле не приходит, но ожидается в {@link ItemColumn} */
+  basket?: string;
 }

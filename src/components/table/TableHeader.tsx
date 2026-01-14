@@ -4,8 +4,9 @@ import { TableHeaderProps } from '@/components/table/types/types';
 import { Tooltip } from '@/shared/ui/tooltip/Tooltip';
 import { isGroupedColumn } from '@/app/unit/table-configs/columnGroups';
 import './styles/grouped-columns.css';
+import { Row } from '../baseTable/types';
 
-export function TableHeader({
+export function TableHeader<TRow extends Row>({
   // columns,
   visibleColumns,
   editMode,
@@ -37,7 +38,7 @@ export function TableHeader({
   total,
   columnGroups,
   isBlockBoundary,
-}: TableHeaderProps) {
+}: TableHeaderProps<TRow>) {
   const getSortIcon = (column: string) => {
     if (sortConfig.key !== column) return <ChevronsUpDown size={15} />;
     return sortConfig.direction === 'asc' ? (

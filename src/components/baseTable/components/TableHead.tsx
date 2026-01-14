@@ -1,20 +1,19 @@
-import React from 'react';
-import styles from './baseTable.styles.module.scss';
-import { Column } from '@/components/baseTable/types';
 import HeaderCell from '@/components/baseTable/components/HeaderCell';
 import HeaderGroups, { Group } from '@/components/baseTable/components/groups';
+import { Column, Row } from '@/components/baseTable/types';
+import styles from './baseTable.styles.module.scss';
 
-type PropsType = {
-  fixedCols: Column[];
-  scrolledCols: Column[];
-  groups: Group[];
+type PropsType<TRow extends Row> = {
+  fixedCols: Column<TRow>[];
+  scrolledCols: Column<TRow>[];
+  groups: Group<TRow>[];
   sortFn: (val: string) => void;
   curSortValue: string;
   curSort: boolean;
   fixedGap: number;
 };
 
-const TableHead = ({
+const TableHead = <TRow extends Row>({
   fixedCols,
   scrolledCols,
   groups,
@@ -22,7 +21,7 @@ const TableHead = ({
   curSortValue,
   curSort,
   fixedGap,
-}: PropsType) => {
+}: PropsType<TRow>) => {
   const allWidth = [...scrolledCols].reduce((acc, col) => acc + col.width, 0);
 
   return (
@@ -30,7 +29,7 @@ const TableHead = ({
       <div className={styles.tableHead}>
         <HeaderGroups width={allWidth} groupsGap={fixedGap} groups={groups} />
         <div className={styles.fixedColsWp}>
-          {fixedCols.map((col: Column, i) => (
+          {fixedCols.map((col, i) => (
             <HeaderCell
               curSort={curSort}
               curSortValue={curSortValue}
@@ -41,7 +40,7 @@ const TableHead = ({
           ))}
         </div>
         <div className={styles.headScrolled}>
-          {scrolledCols.map((col: Column, i) => (
+          {scrolledCols.map((col, i) => (
             <HeaderCell
               curSort={curSort}
               curSortValue={curSortValue}

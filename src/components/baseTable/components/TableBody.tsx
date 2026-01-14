@@ -6,16 +6,16 @@ import TableHead from '@/components/baseTable/components/TableHead';
 import { Column, Row } from '@/components/baseTable/types';
 import useClickOutside from '@/hooks/useClickOutside';
 import { useVirtualizer, type VirtualItem } from '@tanstack/react-virtual';
-import React, { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { JSX, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-type PropsType = {
+type PropsType<TRow extends Row> = {
   width: number;
-  pageData?: Row[];
-  scrollableColumns: Column[];
-  fixedColumns: Column[];
+  pageData?: TRow[];
+  scrollableColumns: Column<TRow>[];
+  fixedColumns: Column<TRow>[];
   revalidate?: () => void;
   tableWpDimensions: { width: number; height: number };
-  groups: Group[];
+  groups: Group<TRow>[];
   sortFn: (val: string) => void;
   curSortValue: string;
   curSort: boolean;
@@ -25,7 +25,19 @@ type PropsType = {
 
 const ROW_HEIGHT = 60;
 
-const VirtualRows = React.memo(function VirtualRows({
+interface VirtualRowsProps<TRow extends Row> {
+  virtualItems: VirtualItem[];
+  data: TRow[];
+  columns: Column<TRow>[];
+  onSelectCell: (rowIndex: number, col: Column<TRow>) => void;
+  selectedCell: string;
+  revalidate?: () => void;
+  width?: number;
+  onOptimisticUpdate?: (rowIndex: number, field: string, value: string | number) => void;
+}
+
+
+const VirtualRows = React.memo(function VirtualRows<TRow extends Row>({
   virtualItems,
   data,
   columns,
@@ -34,16 +46,7 @@ const VirtualRows = React.memo(function VirtualRows({
   onSelectCell,
   selectedCell,
   onOptimisticUpdate,
-}: {
-  virtualItems: VirtualItem[];
-  data: Row[];
-  columns: Column[];
-  onSelectCell: (rowIndex: number, col: Column) => void;
-  selectedCell: string;
-  revalidate?: () => void;
-  width?: number;
-  onOptimisticUpdate?: (rowIndex: number, field: string, value: string | number) => void;
-}) {
+}: VirtualRowsProps<TRow>) {
   return (
     <>
       {virtualItems.map((virtualRow) => {
@@ -77,9 +80,9 @@ const VirtualRows = React.memo(function VirtualRows({
       })}
     </>
   );
-});
+}) as <TRow extends Row>(props: VirtualRowsProps<TRow>) => JSX.Element;
 
-const TableBody = ({
+const TableBody = <TRow extends Row>({
   width,
   pageData = [],
   fixedColumns,
@@ -92,7 +95,7 @@ const TableBody = ({
   sortFn,
   enrichPageData,
   onOptimisticUpdate,
-}: PropsType) => {
+}: PropsType<TRow>) => {
   const fixedGap = useMemo(
     () => (fixedColumns[0]?.width || 0) + (fixedColumns[1]?.width || 0),
     [fixedColumns],
@@ -104,7 +107,7 @@ const TableBody = ({
   const tableWidth = useMemo(() => width - fixedGap, [width, fixedGap]);
 
   const [lastLoadedIdx, setLastLoadedIdx] = useState<number>(-1);
-  const [selectedCell, setSelectedCell] = useState('');
+  const [selectedCell, setSelectedCell] = useState<string>('');
   const pageDataLengthRef = useRef<number>(0);
   const isSyncing = useRef(false);
 
@@ -192,7 +195,7 @@ const TableBody = ({
     };
   }, [syncScroll]);
 
-  const onSelectCell = useCallback((rowIndex: number, col: Column) => {
+  const onSelectCell = useCallback((rowIndex: number, col: Column<TRow>) => {
     setSelectedCell(`${rowIndex}-${col.id}`);
   }, []);
 
@@ -261,7 +264,7 @@ const TableBody = ({
           className={styles.tableBodyScrolls}
           style={{ height: totalSize }}
         >
-          <VirtualRows
+          <VirtualRows<TRow>
             virtualItems={virtualItems}
             columns={scrollableColumns}
             data={pageData}

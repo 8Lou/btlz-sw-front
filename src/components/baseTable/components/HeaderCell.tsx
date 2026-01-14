@@ -1,17 +1,17 @@
 import React from 'react';
-import { Column } from '@/components/baseTable/types';
+import { Column, Row } from '@/components/baseTable/types';
 import styles from './baseTable.styles.module.scss';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import FilterIcon from '@/public/images/icons/FilterIcon';
 import QuestionIcon from '@/public/images/icons/QuestionIcon';
 
-const HeaderCell = ({
+const HeaderCell = <TRow extends Row>({
   col,
   sortFn,
   curSortValue,
   curSort,
 }: {
-  col: Column;
+  col: Column<TRow>;
   sortFn: (val: string) => void;
   curSortValue: string;
   curSort: boolean;

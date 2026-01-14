@@ -4,8 +4,9 @@ import { Select } from '@/shared/ui/select-progressive/SelectProgressive';
 import { TableSettingsPropTypes } from '@/components/baseTable/components/TableSettings';
 import { MultiSelect } from '@/shared/ui/MultiSelect/MultiSelect';
 import Button from '@/shared/ui/button/Button';
+import { Row } from '../types';
 
-export const FiltersPopover = ({
+export const FiltersPopover = <TRow extends Row>({
   curFilters,
   updateFilter,
   resetFilters,
@@ -13,10 +14,10 @@ export const FiltersPopover = ({
   allDataLength,
   curDataLength,
 }: {
-  curFilters: TableSettingsPropTypes['curFilters'];
+  curFilters: TableSettingsPropTypes<TRow>['curFilters'];
   updateFilter: (key: keyof typeof curFilters, value: string | string[]) => void;
   resetFilters: () => void;
-  filterFields: TableSettingsPropTypes['filterFields'];
+  filterFields: TableSettingsPropTypes<TRow>['filterFields'];
   allDataLength?: number;
   curDataLength?: number;
 }) => {

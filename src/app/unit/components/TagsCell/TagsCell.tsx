@@ -1,10 +1,3 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Row } from '@/components/baseTable/types';
-import tagsStyles from './tagsCell.module.scss';
-import CrossLit from '@/public/images/icons/CrossLit';
-import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
-import { PopoverRef } from '@/shared/ui/popover/types';
-import { useBaseTableContext } from '@/components/baseTable/BaseTableContext';
 import {
   addNewTag,
   addTagsToCart,
@@ -13,28 +6,35 @@ import {
   updateTag,
   WbTag,
 } from '@/api/api';
-import { useWorkspace } from '@/contexts/WorkspaceContext';
+import { useBaseTableContext } from '@/components/baseTable/BaseTableContext';
+import SelectableItemsModal, {
+  SelectableItem,
+} from '@/components/baseTable/components/SelectableItemsModal';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
-import SelectableItemsModal, { SelectableItem } from '@/components/baseTable/components/SelectableItemsModal';
+import { useWorkspace } from '@/contexts/WorkspaceContext';
+import CrossLit from '@/public/images/icons/CrossLit';
+import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
+import { PopoverRef } from '@/shared/ui/popover/types';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { UnitRow } from '../../types';
+import tagsStyles from './tagsCell.module.scss';
 
-type RowWithTags = Row & { tags: Array<{ id: string; name: string }> };
-
-const TagsCell = ({ row }: { row: Row }) => {
-  const typedRow = row as RowWithTags;
+const TagsCell = ({ row }: { row: UnitRow }) => {
+  const typedRow = row;
   const { allTags, revalidateTags } = useBaseTableContext();
   const { workspace } = useWorkspace();
   const { showToast } = useToast();
   const [selectedTag, setSelectedTag] = useState('');
   const popoverRef = useRef<PopoverRef>(null);
-  const [localTags, setLocalTags] = useState<RowWithTags['tags']>(typedRow.tags || []);
+  const [localTags, setLocalTags] = useState(typedRow.tags || []);
 
   useEffect(() => {
     setLocalTags(typedRow.tags || []);
   }, [typedRow.tags]);
 
   const { filteredTags, hiddenCnt } = useMemo(() => {
-    const tags = (localTags?.map((el) => el.name) as unknown as string[]) || [];
+    const tags = localTags?.map((el) => el.name) || [];
     const rowTagsLength = tags.reduce((acc, el) => {
       return acc + el.length + 20;
     }, 0);
@@ -54,7 +54,7 @@ const TagsCell = ({ row }: { row: Row }) => {
     }
   }, [localTags]);
 
-  const removeTagFromCart = async (e: React.SyntheticEvent, row: RowWithTags, tagName: string) => {
+  const removeTagFromCart = async (e: React.SyntheticEvent, row: UnitRow, tagName: string) => {
     const tagId = allTags.find((el) => el.name === tagName)?.id;
     e.stopPropagation();
     if (!workspace || !tagId) {
@@ -62,8 +62,8 @@ const TagsCell = ({ row }: { row: Row }) => {
     }
     try {
       await deleteTagFromCard(workspace?.id, {
-        sid: row.sid as number,
-        nmId: row.nmId as number,
+        sid: row.sid,
+        nmId: row.nmId,
         tagId,
       });
       setLocalTags((prev) => prev?.filter((t) => t.name !== tagName));
@@ -126,9 +126,9 @@ const TagsCell = ({ row }: { row: Row }) => {
 };
 
 type TagPopoverProps = {
-  row: RowWithTags;
-  rowTags: RowWithTags['tags'];
-  onTagsUpdate: (tags: RowWithTags['tags']) => void;
+  row: UnitRow;
+  rowTags: UnitRow['tags'];
+  onTagsUpdate: (tags: UnitRow['tags']) => void;
   onClose: () => void;
 };
 
@@ -140,10 +140,12 @@ const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) =>
   const { showToast } = useToast();
 
   const initialSelectedTagIds = useMemo(() => {
-    return (rowTags || []).map((tag) => {
-      const foundTag = allTags.find((t) => t.name === tag.name);
-      return foundTag?.id;
-    }).filter((id): id is number => id !== undefined);
+    return (rowTags || [])
+      .map((tag) => {
+        const foundTag = allTags.find((t) => t.name === tag.name);
+        return foundTag?.id;
+      })
+      .filter((id): id is number => id !== undefined);
   }, [rowTags, allTags]);
 
   const [selectedTagIds, setSelectedTagIds] = useState<number[]>(initialSelectedTagIds);
@@ -213,8 +215,8 @@ const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) =>
       if (tagsToRemove.length > 0) {
         for (const tagId of tagsToRemove) {
           await deleteTagFromCard(workspace.id, {
-            sid: row.sid as number,
-            nmId: row.nmId as number,
+            sid: row.sid,
+            nmId: row.nmId,
             tagId,
           });
         }
@@ -222,21 +224,22 @@ const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) =>
         setSelectedTagIds(updatedSelectedTagIds);
       }
 
-      const finalTagsToAdd = updatedSelectedTagIds.filter((id) => !initialSelectedTagIds.includes(id));
+      const finalTagsToAdd = updatedSelectedTagIds.filter(
+        (id) => !initialSelectedTagIds.includes(id),
+      );
 
       if (finalTagsToAdd.length > 0) {
         await addTagsToCart(workspace.id, {
-          sid: row.sid as number,
-          nmId: row.nmId as number,
+          sid: row.sid,
+          nmId: row.nmId,
           tagIds: finalTagsToAdd,
         });
       }
 
-      const updatedTags =
-        updatedSelectedTagIds
-          .map((id) => allTags.find((t) => t.id === id))
-          .filter((t): t is WbTag => Boolean(t))
-          .map((t) => ({ id: String(t.id), name: t.name }));
+      const updatedTags = updatedSelectedTagIds
+        .map((id) => allTags.find((t) => t.id === id))
+        .filter((t): t is WbTag => Boolean(t))
+        .map((t) => ({ id: String(t.id), name: t.name }));
       onTagsUpdate(updatedTags);
       revalidateTags();
       onClose();

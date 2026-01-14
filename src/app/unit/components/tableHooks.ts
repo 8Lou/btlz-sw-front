@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Row } from '@/components/baseTable/types';
 import { getFilterFields, getUnitData } from '@/api/api';
 import { useWorkspace, Workspace } from '@/contexts/WorkspaceContext';
-import { filterFields, frontFilters, frontSort } from '@/app/unit/types';
+import { filterFields, frontFilters, frontSort, UnitRow } from '@/app/unit/types';
 import { Sort } from '@/shared/types/enums';
 
 export const defaultItemsLength = 10;
@@ -25,7 +24,7 @@ const getDataRq = async (
     ...curFilters,
     nmId: filterFields.nmId.map((el) => el.value).filter((el) => !curFilters.nmId.includes(el)),
   };
-  return await getUnitData<{ data: Row[] }>(
+  return await getUnitData<{ data: UnitRow[] }>(
     workspace.id,
     sid ? [sid] : [],
     from,
@@ -42,7 +41,7 @@ export function UseUnitTableData(
   curSort: boolean,
   selectedCabinetSid?: string,
 ) {
-  const [unitData, setUnitData] = useState<Row[]>([]);
+  const [unitData, setUnitData] = useState<UnitRow[]>([]);
   const [isLoadingUnit, setIsLoadingUnit] = useState(false);
   const indexRef = useRef<number>(0);
   const [curIndex, setCurIndex] = useState(0);

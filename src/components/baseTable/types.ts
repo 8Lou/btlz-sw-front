@@ -1,21 +1,13 @@
+import { filterFields } from '@/app/unit/types';
 import { Group } from '@/components/baseTable/components/groups';
 import { Dispatch, SetStateAction } from 'react';
-import { filterFields } from '@/app/unit/types';
 
-export type JsonValue =
-  | string
-  | number
-  | boolean
-  | null
-  | undefined
-  | JsonValue[]
-  | { [key: string]: JsonValue };
+export type Row = object;
+export type ColumnName<TRow> = keyof TRow & string;
 
-export type Row = Record<string, JsonValue>;
-
-export interface Column<TRow extends Row = Row> {
+export interface Column<TRow extends Row> {
   title: string | null;
-  id: string;
+  id: string; // TODO: Кажется, что необходимо использовать `ColumnName<TRow>`, но почему-то это не так
   customRender?: (row: TRow, options: { index: number }) => React.ReactNode;
   width: number;
   isSorted?: boolean;
@@ -33,13 +25,13 @@ export interface Column<TRow extends Row = Row> {
   customSortFn?: (...args: unknown[]) => unknown;
   isDelim?: boolean;
   headerCellWidth?: number;
-  bgFormatingField?: string;
+  bgFormatingField?: ColumnName<TRow>;
   isCalcColor?: (row: TRow) => void;
   textColor?: (row: TRow) => string | null | undefined;
   chapter?: string;
 }
 
-export interface BaseTableProps<TRow extends Row = Row> {
+export interface BaseTableProps<TRow extends Row> {
   columns: Column<TRow>[];
   revalidate: () => void;
   enrichPageData: (idx: number) => void;
@@ -62,9 +54,9 @@ export interface BaseTableProps<TRow extends Row = Row> {
       gluing: string;
     }>
   >;
-  currentColumns: string[];
-  setCurrentColumns: Dispatch<SetStateAction<string[]>>;
-  fixedColumns: Array<Column<TRow> | undefined>;
+  currentColumns: ColumnName<TRow>[];
+  setCurrentColumns: Dispatch<SetStateAction<ColumnName<TRow>[]>>;
+  fixedColumns: Array<Column<TRow>>;
   scrollableColumns: Column<TRow>[];
   filterFields: filterFields;
   allWidth: number;

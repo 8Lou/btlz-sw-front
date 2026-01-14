@@ -1,11 +1,11 @@
-import { Column, Row } from '@/components/baseTable/types';
+import { Column, ColumnName, Row } from '@/components/baseTable/types';
 import { useCallback, useMemo, useState } from 'react';
 import { Group } from '@/components/baseTable/components/groups';
 
 export function useTable<TRow extends Row>(columns: Column<TRow>[]) {
   const [curSort, setCurSort] = useState<boolean>(false);
   const [curSortValue, setCurSortValue] = useState<string>('nmId');
-  const [currentColumns, setCurrentColumns] = useState(columns.map((el) => el.id));
+  const [currentColumns, setCurrentColumns] = useState(columns.map((el) => el.id as ColumnName<TRow>));
   const [curFilters, setCurFilters] = useState({
     nmId: [] as string[],
     vendorCode: '',
@@ -28,13 +28,13 @@ export function useTable<TRow extends Row>(columns: Column<TRow>[]) {
   );
 
   const activeColumns = useMemo(() => {
-    return columns.filter((c) => currentColumns.includes(c.id));
+    return columns.filter((c) => currentColumns.includes(c.id as ColumnName<TRow>));
   }, [columns, currentColumns]);
 
   const fixedColumns = [
     activeColumns.find((el) => el.id === 'item'),
     activeColumns.find((el) => el.id === 'nmId'),
-  ].filter((el) => el);
+  ].filter<Column<TRow>>((el) => el !== undefined);
   const scrollableColumns = activeColumns.filter((el) => el.id !== 'item' && el.id !== 'nmId');
 
   const allWidth = useMemo(() => {

@@ -1,4 +1,4 @@
-import { Row } from '@/components/table/types/types';
+import { Row } from "@/components/baseTable/types";
 
 const NUMERIC_FIELDS = [
   'sebes_rub',
@@ -18,9 +18,11 @@ const NUMERIC_FIELDS = [
   'buyout_percent',
 ];
 
-export function normalizeRows(rows: Row[]): Row[] {
+type NumericField = typeof NUMERIC_FIELDS[number];
+
+export function normalizeRows<TRow extends Row>(rows: TRow[]): TRow[] {
   return rows.map((row) => {
-    const newRow = { ...row };
+    const newRow = { ...row } as Record<NumericField, unknown>;
     NUMERIC_FIELDS.forEach((field) => {
       if (newRow[field] !== undefined && newRow[field] !== null && newRow[field] !== '') {
         const value = String(newRow[field])
@@ -34,6 +36,6 @@ export function normalizeRows(rows: Row[]): Row[] {
         }
       }
     });
-    return newRow;
+    return newRow as TRow;
   });
 }

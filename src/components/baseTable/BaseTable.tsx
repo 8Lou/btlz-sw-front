@@ -1,13 +1,13 @@
 'use client';
 import TableBody from '@/components/baseTable/components/TableBody';
 import TableSettings from '@/components/baseTable/components/TableSettings';
-import { BaseTableProps, Column } from '@/components/baseTable/types';
+import { BaseTableProps, Row } from '@/components/baseTable/types';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import { useEffect, useRef, useState } from 'react';
 import { mergeRefs } from 'react-merge-refs';
 import styles from './components/baseTable.styles.module.scss';
 
-function BaseTable({
+function BaseTable<TRow extends Row>({
   columns,
   revalidate,
   updateSort,
@@ -28,7 +28,7 @@ function BaseTable({
   totalData,
   onOptimisticUpdate,
   ref,
-}: BaseTableProps) {
+}: BaseTableProps<TRow>) {
   const tableWpRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
 
@@ -67,7 +67,7 @@ function BaseTable({
       />
       <div className={styles.tableInner}>
         <TableBody
-          fixedColumns={fixedColumns as Column[]}
+          fixedColumns={fixedColumns}
           scrollableColumns={scrollableColumns}
           width={allWidth}
           pageData={pageData}

@@ -2,18 +2,18 @@ import React from 'react';
 import { Column, Row } from '@/components/baseTable/types';
 import styles from './baseTable.styles.module.scss';
 
-export type Group<TRow extends Row = Row> = {
+export type Group<TRow extends Row> = {
   title: string | null;
   columns: Column<TRow>[];
   groupColor?: string;
 };
 
-const HeaderGroups = ({
+const HeaderGroups = <TRow extends Row>({
   groups,
   groupsGap,
   width,
 }: {
-  groups: Group[];
+  groups: Group<TRow>[];
   groupsGap: number;
   width: number;
 }) => {

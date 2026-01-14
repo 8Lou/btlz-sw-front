@@ -1,14 +1,15 @@
-import { Select } from '@/shared/ui/select/Select';
-import React, { useEffect, useState } from 'react';
-import Image from 'next/image';
-import { useWorkspace } from '@/contexts/WorkspaceContext';
-import { Settings } from 'lucide-react';
-import Modal from '@/shared/ui/modal/Modal';
-import Spinner from '@/shared/ui/spinner/Spinner';
 import { TableControlPanelProps } from '@/components/table/types/types';
+import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { useCabinets } from '@/hooks/useCabinets';
+import Modal from '@/shared/ui/modal/Modal';
+import { Select } from '@/shared/ui/select/Select';
+import Spinner from '@/shared/ui/spinner/Spinner';
+import { Settings } from 'lucide-react';
+import Image from 'next/image';
+import { useEffect, useState } from 'react';
+import { Row } from '../baseTable/types';
 
-export const HeaderTableControlPanel = ({
+export const HeaderTableControlPanel = <TRow extends Row>({
   pageName,
   buttons,
   filters,
@@ -24,7 +25,7 @@ export const HeaderTableControlPanel = ({
   setItemsPerPage,
   productImage,
   productName,
-}: TableControlPanelProps) => {
+}: TableControlPanelProps<TRow>) => {
   const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
   const { workspace } = useWorkspace();
   const { cabinets, loading: cabinetsLoading } = useCabinets();

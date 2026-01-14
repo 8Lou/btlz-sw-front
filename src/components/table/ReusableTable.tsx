@@ -1,27 +1,27 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
-import Modal from '@/shared/ui/modal/Modal';
-import Button from '@/shared/ui/button/Button';
-import { TableHeader } from '@/components/table/TableHeader';
+import { useTableData } from '@/components/table/hooks/useTableData';
+import { useTableEditing } from '@/components/table/hooks/useTableEditing';
+import { useTableSelection } from '@/components/table/hooks/useTableSelection';
 import { TableBody } from '@/components/table/TableBody';
-import { isIsoDate } from '@/shared/consts/isIsoDate';
+import { TableHeader } from '@/components/table/TableHeader';
 import {
   LocalChange,
   ReusableTableProps,
-  Row,
   SortDirection,
 } from '@/components/table/types/types';
 import { getSelectOptions } from '@/components/table/utils/getSelectOptions';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
-import { useTableData } from '@/components/table/hooks/useTableData';
-import { useTableSelection } from '@/components/table/hooks/useTableSelection';
-import { useTableEditing } from '@/components/table/hooks/useTableEditing';
-import Spinner from '@/shared/ui/spinner/Spinner';
-import { FooterTableControlPanel } from './FooterTableControlPanel';
 import { ToastType } from '@/contexts/ToastContext/types';
+import { isIsoDate } from '@/shared/consts/isIsoDate';
+import Button from '@/shared/ui/button/Button';
+import Modal from '@/shared/ui/modal/Modal';
+import Spinner from '@/shared/ui/spinner/Spinner';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ColumnName, Row } from '../baseTable/types';
+import { FooterTableControlPanel } from './FooterTableControlPanel';
 
-export function ReusableTable({
+export function ReusableTable<TRow extends Row>({
   data,
   columns,
   currentPage,
@@ -53,16 +53,16 @@ export function ReusableTable({
   total = false,
   columnGroups,
   isBlockBoundary,
-}: ReusableTableProps) {
+}: ReusableTableProps<TRow>) {
   const { showToast } = useToast();
-  const [tableData, setTableData] = useState<Row[]>(data);
+  const [tableData, setTableData] = useState<TRow[]>(data);
   const [hoveredCol, setHoveredCol] = useState<number | null>(null);
   const [selectedCell, setSelectedCell] = useState<{ row: number; col: number } | null>(null);
-  const [sortConfig, setSortConfig] = useState<{ key: string; direction: SortDirection }>({
+  const [sortConfig, setSortConfig] = useState<{ key: ColumnName<TRow> | ''; direction: SortDirection }>({
     key: '',
     direction: null,
   });
-  const [selectedColumns] = useState<Set<string>>(new Set());
+  const [selectedColumns] = useState<Set<ColumnName<TRow>>>(new Set());
   const [hiddenRows] = useState<Set<number>>(new Set());
   const [lastAddedRowIdx, setLastAddedRowIdx] = useState<number | null>(null);
   const [openSelect, setOpenSelect] = useState<{ row: number; col: number } | null>(null);
@@ -83,7 +83,7 @@ export function ReusableTable({
   }, [localChanges, onLocalChangesChange]);
 
   //TODO move to a separate config
-  const NUMERIC_FIELDS = [
+  const NUMERIC_FIELDS: (string | number | symbol)[] = [
     'count',
     'priceWithSpp',
     'promosCosts',
@@ -115,7 +115,7 @@ export function ReusableTable({
   ];
 
   //TODO move to a separate config
-  const BOOLEAN_FIELDS = [
+  const BOOLEAN_FIELDS: (string | number | symbol)[] = [
     'review',
     'cashback',
     'isReturned',
@@ -125,7 +125,7 @@ export function ReusableTable({
   ];
 
   const validateNumericField = (
-    column: string,
+    column: ColumnName<TRow>,
     value: string | number | boolean,
   ): { isValid: boolean; errorMessage?: string } => {
     if (!NUMERIC_FIELDS.includes(column)) {
@@ -155,7 +155,7 @@ export function ReusableTable({
   };
 
   const validateBooleanField = (
-    column: string,
+    column: ColumnName<TRow>,
     value: string | number | boolean,
   ): { isValid: boolean; errorMessage?: string } => {
     if (!BOOLEAN_FIELDS.includes(column)) {
@@ -178,10 +178,10 @@ export function ReusableTable({
 
   const handleLocalCellEdit = (
     rowIdx: number,
-    column: string,
+    column: ColumnName<TRow>,
     value: string | number | boolean,
   ) => {
-    const row = tableData[rowIdx];
+    const row = tableData[rowIdx] as { id?: string }; // TODO: Почему-то строго ожидается наличие id
     if (!row || !row.id) return;
 
     const rowId = row.id as string;
@@ -233,15 +233,15 @@ export function ReusableTable({
     }
   }, [openSelect]);
 
-  const isSelectColumn = (column: string): boolean => {
-    return ['taxType'].includes(column);
+  const isSelectColumn = (column: ColumnName<TRow>): boolean => {
+    return (['taxType'] as (string | number | symbol)[]).includes(column);
   };
 
   const handleSelectCellClick = (rowIdx: number, colIdx: number, e: React.MouseEvent) => {
     if (isDragging) return;
     e.stopPropagation();
 
-    const column = visibleColumns[colIdx];
+    const column = visibleColumns[colIdx] as ColumnName<TRow>;
     if (!isSelectColumn(column)) return;
 
     if (rowIdx >= 0) {
@@ -285,7 +285,7 @@ export function ReusableTable({
     summableColumns,
   });
 
-  const handleSort = (key: string) => {
+  const handleSort = (key: ColumnName<TRow>) => {
     let direction: SortDirection;
 
     if (sortConfig.key === key) {
@@ -341,7 +341,7 @@ export function ReusableTable({
 
     setSelectedCell({ row: rowIdx, col: colIdx });
 
-    const column = visibleColumns[colIdx];
+    const column = visibleColumns[colIdx] as (ColumnName<TRow>); // TODO: Make visible columns strict typed as ColumnName<TRow> 
     const row = currentData[rowIdx];
 
     if (editMode && isEditing && editingCell) {
@@ -412,7 +412,7 @@ export function ReusableTable({
           const headerCells = [];
           for (let c = colStart; c <= colEnd; c++) {
             if (russianColumnsNames) {
-              headerCells.push(russianColumnsNames[columns[c]] || columns[c]);
+              headerCells.push(russianColumnsNames[columns[c] as string] || columns[c]);
             }
           }
           rows.push(headerCells.join('\t'));
@@ -486,7 +486,7 @@ export function ReusableTable({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const toggleColumnVisibility = (column: string, hideColumns?: string[]) => {
+  const toggleColumnVisibility = (column: ColumnName<TRow>, hideColumns?: ColumnName<TRow>[]) => {
     setHiddenColumns((prev) => {
       const newHidden = new Set(prev);
       const columnsToToggle = hideColumns ? [...new Set([...hideColumns, column])] : [column];
@@ -502,7 +502,7 @@ export function ReusableTable({
     });
   };
 
-  const handleColumnToggle = (column: string) => {
+  const handleColumnToggle = (column: ColumnName<TRow>) => {
     setHiddenColumns((prev) => {
       const newHidden = new Set(prev);
       if (newHidden.has(column)) {
@@ -514,7 +514,7 @@ export function ReusableTable({
     });
   };
 
-  const handleSelectRow = (row: Row, checked: boolean) => {
+  const handleSelectRow = (row: TRow, checked: boolean) => {
     if (checked) {
       setSelectedItems([...selectedItems, row]);
     } else {
@@ -557,7 +557,7 @@ export function ReusableTable({
     return columnColors?.[column] || '';
   };
 
-  const isRowEmpty = (row: Row) => visibleColumns.every((col) => !row[col]);
+  const isRowEmpty = (row: TRow) => visibleColumns.every((col) => !row[col]);
 
   const handleAddRow = () => {
     if (
@@ -569,9 +569,9 @@ export function ReusableTable({
       return;
     }
     setTableData((prev) => {
-      const newRow: Row = {};
-      visibleColumns.forEach((col) => {
-        newRow[col] = '';
+      const newRow: TRow = {} as TRow;
+      visibleColumns.forEach((col: ColumnName<TRow>) => {
+        newRow[col] = '' as never; // TODO: Row заполняется пустыми строками, что может не соответствовать интерфейсу
       });
       const newData = [...prev, newRow];
       setSelectionStart({ row: newData.length - 1, col: 0 });
@@ -595,9 +595,9 @@ export function ReusableTable({
       return;
     }
     setTableData((prev) => {
-      const newRow: Row = {};
-      visibleColumns.forEach((col) => {
-        newRow[col] = '';
+      const newRow: TRow = {} as TRow;
+      visibleColumns.forEach((col: ColumnName<TRow>) => {
+        newRow[col] = '' as never; // TODO: Row заполняется пустыми строками, что может не соответствовать интерфейсу
       });
       const newData = [...prev.slice(0, rowIdx + 1), newRow, ...prev.slice(rowIdx + 1)];
       setSelectionStart({ row: rowIdx + 1, col: 0 });
@@ -633,7 +633,7 @@ export function ReusableTable({
     }
   }, [data, editMode]);
 
-  const handleCellDateChange = (rowIdx: number, column: string, value: string) => {
+  const handleCellDateChange = (rowIdx: number, column: ColumnName<TRow>, value: string) => {
     if (onCellEdit) {
       onCellEdit(rowIdx, column, value);
     } else {

@@ -7,11 +7,11 @@ import { defaultItemsLength, UseUnitTableData } from '@/app/unit/components/tabl
 import BaseTable from '@/components/baseTable/BaseTable';
 import { BaseTableProvider } from '@/components/baseTable/BaseTableContext';
 import { useTable } from '@/components/baseTable/hooks';
-import { Row, Column, JsonValue } from '@/components/baseTable/types';
 import { ImportDataModal } from '@/components/ImportDataModal';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
+import { TableContext } from '@/features/unit/expense-accounting';
 import { useAuthRedirect } from '@/hooks/useAuthRedirect';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import ConfirmDeleteModal from '@/shared/ui/modal/ConfirmDeleteModal';
@@ -19,7 +19,7 @@ import Spinner from '@/shared/ui/spinner/Spinner';
 import { normalizeRows } from '@/utils/normalizeRows';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
-import { TableContext } from '@/features/unit/expense-accounting';
+import { UnitRow } from '../types';
 import styles from './styles.module.scss';
 
 export default function UnitMain() {
@@ -35,7 +35,7 @@ export default function UnitMain() {
   const [selectedCabinetSid, setSelectedCabinetSid] = useState<string>('');
   const [isImporting, setIsImporting] = useState(false);
   const fetchTableDataRef = useRef<(() => void) | null>(null);
-  const [selectedItems, setSelectedItems] = useState<Row[]>([]);
+  const [selectedItems, setSelectedItems] = useState<UnitRow[]>([]);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [filters, setFilters] = useState<{
@@ -180,7 +180,7 @@ export default function UnitMain() {
     selectedCabinetSid,
   );
 
-  const importUnitData = async (headers: string[], rows: Row[]) => {
+  const importUnitData = async (headers: string[], rows: UnitRow[]) => {
     if (!selectedCabinetSid || !id || isNaN(id)) {
       showToast('Выберите кабинет', ToastType.Error);
       return;
@@ -206,7 +206,7 @@ export default function UnitMain() {
     }
   };
 
-  const normalizeWorkspaceId = (value: JsonValue, fallback: number): number => {
+  const normalizeWorkspaceId = (value: number, fallback: number): number => {
     if (typeof value === 'number') return value;
     if (typeof value === 'string') {
       const parsed = Number(value);
@@ -215,7 +215,7 @@ export default function UnitMain() {
     return fallback;
   };
 
-  const createDeleteItem = (item: Row) => ({
+  const createDeleteItem = (item: UnitRow) => ({
     workspaceId: normalizeWorkspaceId(item.workspaceId, id),
     sid: String(item.sid ?? ''),
     date: String(item.date ?? ''),
@@ -257,7 +257,7 @@ export default function UnitMain() {
     <LayoutTablePage>
       <div className={styles.unitPage}>
         <h1 className={'pageHeader'}>Unit экономика</h1>
-        <ImportDataModal
+        <ImportDataModal<UnitRow>
           isOpen={isImportModalOpen}
           onClose={() => setIsImportModalOpen(false)}
           onImport={(headers, rows) => importUnitData(headers, rows)}
@@ -290,17 +290,17 @@ export default function UnitMain() {
               <BaseTable
                 ref={tableRef}
                 revalidate={revalidateTable}
-                columns={newColumns as unknown as Column[]}
+                columns={newColumns}
                 updateSort={updateSort}
                 curFilters={curFilters}
                 setCurFilters={setCurFilters}
                 currentColumns={currentColumns}
                 setCurrentColumns={setCurrentColumns}
-                fixedColumns={fixedColumns as unknown as Array<Column | undefined>}
-                scrollableColumns={scrollableColumns as unknown as Column[]}
+                fixedColumns={fixedColumns}
+                scrollableColumns={scrollableColumns}
                 filterFields={filterFields}
                 allWidth={allWidth}
-                groups={groups as unknown as Array<{ title: string | null; columns: Column[]; groupColor?: string }>}
+                groups={groups}
                 pageData={unitData}
                 curSortValue={curSortValue}
                 curSort={curSort}

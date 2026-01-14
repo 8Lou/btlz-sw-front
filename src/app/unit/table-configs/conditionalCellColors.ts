@@ -1,6 +1,10 @@
-import { Row } from '@/components/table/types/types';
+import { ColumnName, Row } from '@/components/baseTable/types';
 
-export const getConditionalCellColor = (column: string, row: Row, allData?: Row[]): string => {
+export const getConditionalCellColor = <TRow extends Row>(
+  column: ColumnName<TRow>,
+  row: TRow,
+  allData?: TRow[],
+): string => {
   if (column === 'turnover') {
     const value = row[column];
     const numValue = typeof value === 'number' ? value : Number(value);
@@ -54,8 +58,8 @@ export const getConditionalCellColor = (column: string, row: Row, allData?: Row[
   }
 
   if (column === 'buyoutPercent') {
-    const buyoutPercent = row['buyoutPercent'];
-    const buyoutPercentSpecial = row['buyoutPercentSpecial'];
+    const buyoutPercent = (row as { buyoutPercent: number })['buyoutPercent'];
+    const buyoutPercentSpecial = (row as { buyoutPercentSpecial: number })['buyoutPercentSpecial'];
 
     const buyoutPercentValue =
       typeof buyoutPercent === 'number' ? buyoutPercent : Number(buyoutPercent);

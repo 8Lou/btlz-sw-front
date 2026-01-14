@@ -1,8 +1,3 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Row } from '@/components/baseTable/types';
-import tagsStyles from '../TagsCell/tagsCell.module.scss';
-import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
-import { PopoverRef } from '@/shared/ui/popover/types';
 import {
   addSearchKey,
   deleteSearchKey,
@@ -11,20 +6,25 @@ import {
   SearchKeyDto,
   SearchKeyType,
 } from '@/api/api';
-import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { useBaseTableContext } from '@/components/baseTable/BaseTableContext';
+import SelectableItemsModal, { SelectableItem } from '@/components/baseTable/components/SelectableItemsModal';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
-import SelectableItemsModal, { SelectableItem } from '@/components/baseTable/components/SelectableItemsModal';
+import { useWorkspace } from '@/contexts/WorkspaceContext';
+import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
+import { PopoverRef } from '@/shared/ui/popover/types';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { UnitRow } from '../../types';
+import tagsStyles from '../TagsCell/tagsCell.module.scss';
 
 type SelectableSearchKey = SearchKeyType & SelectableItem;
 
-const SearchCell = ({ row }: { row: Row }) => {
+const SearchCell = ({ row }: { row: UnitRow }) => {
   const { workspace } = useWorkspace();
   const { revalidateTags } = useBaseTableContext();
   const { showToast } = useToast();
-  const allSearchKeyValues = row.searchKeys as unknown as SearchKeyDto[];
+  const allSearchKeyValues = row.searchKeys;
   const popoverRef = useRef<PopoverRef>(null);
 
   const [localSearchKeys, setLocalSearchKeys] = useState<SearchKeyDto[]>(allSearchKeyValues);
@@ -84,7 +84,7 @@ const SearchCell = ({ row }: { row: Row }) => {
     if (!workspace) {
       return;
     }
-    const originalValue = allSearchKeyValues.find((val) => val.searchKey === item.id) as SearchKeyDto;
+    const originalValue = allSearchKeyValues.find((val) => val.searchKey === item.id);
     if (!originalValue) {
       return;
     }

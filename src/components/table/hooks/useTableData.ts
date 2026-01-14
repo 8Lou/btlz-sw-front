@@ -1,19 +1,20 @@
+import { ColumnName, Row } from '@/components/baseTable/types';
 import { useMemo } from 'react';
-import { Row, SortDirection } from '../types/types';
+import { SortDirection } from '../types/types';
 
-interface UseTableDataProps {
-  data: Row[];
-  columns: string[];
+interface UseTableDataProps<TRow extends Row> {
+  data: TRow[];
+  columns: (ColumnName<TRow>)[];
   currentPage: number;
   itemsPerPage: number;
   selectedProduct: string;
   dateRange: { from: string; to: string };
   hiddenRows: Set<number>;
-  sortConfig: { key: string; direction: SortDirection };
-  summableColumns?: string[];
+  sortConfig: { key: '' | ColumnName<TRow>; direction: SortDirection };
+  summableColumns?: (ColumnName<TRow>)[];
 }
 
-export function useTableData({
+export function useTableData<TRow extends Row>({
   data,
   currentPage,
   itemsPerPage,
@@ -22,14 +23,15 @@ export function useTableData({
   hiddenRows,
   sortConfig,
   summableColumns,
-}: UseTableDataProps) {
+}: UseTableDataProps<TRow>) {
   const filteredData = useMemo(() => {
     const safeData = Array.isArray(data) ? data : [];
 
     const filtered = safeData
       .filter((row) => {
-        const matchesProduct = selectedProduct === 'all' || row.nm_id === Number(selectedProduct);
-        const rowDate = new Date(row.date as string);
+        const dryRow = row as { nm_id: number; date: string } // TODO: Почему строго ожидается наличие этих полей
+        const matchesProduct = selectedProduct === 'all' || dryRow.nm_id === Number(selectedProduct);
+        const rowDate = new Date(dryRow.date as string);
         const fromDate = dateRange.from ? new Date(dateRange.from) : null;
         const toDate = dateRange.to ? new Date(dateRange.to) : null;
         const matchesDate = (!fromDate || rowDate >= fromDate) && (!toDate || rowDate <= toDate);
@@ -46,6 +48,11 @@ export function useTableData({
     }
 
     const sorted = [...filteredData].sort((a, b) => {
+      if (sortConfig.key === '') {
+        // TODO: Скорее всего ожидается, что сортировки нет
+        return 0;
+      }
+      
       const aValue = a[sortConfig.key];
       const bValue = b[sortConfig.key];
 
@@ -110,7 +117,7 @@ export function useTableData({
   const totals = useMemo(() => {
     const totalsObj: Record<string, number> = {};
     summableColumns?.forEach((col) => {
-      totalsObj[col] = filteredData.reduce((sum, row) => {
+      totalsObj[col as string] = filteredData.reduce((sum, row) => {
         const value = row[col];
         return sum + (typeof value === 'number' ? value : 0);
       }, 0);

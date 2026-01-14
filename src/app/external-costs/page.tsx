@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import Button from '@/shared/ui/button/Button';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { Download, Edit2, Plus, Trash2 } from 'lucide-react';
-import type { Row } from '@/components/table/types/types';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { ImportDataModal } from '@/components/ImportDataModal';
 import {
@@ -26,10 +25,23 @@ import { hiddenColumns as hiddenColumnsConfig } from './table-configs/hiddenColu
 import { russianColumnsNames } from './table-configs/russianColumnsNames';
 import { columnColors } from '@/app/external-costs/table-configs/columnColors';
 import { ToastType } from '@/contexts/ToastContext/types';
+import { ColumnName } from '@/components/baseTable/types';
+
+/** TODO: Этот тип нигде не был определен в проект, его нужно закончить. */
+interface ExternalCost {
+  id: number;
+  sid: string | null;
+  nmId: string | number | null;
+  nm_id: string | number | null;
+  dateIntegration: string | null;
+  source: string | null;
+  costs: number | null;
+  comment: string | null;
+}
 
 export default function ExternalCostsPage() {
-  const [data, setData] = useState<Row[]>([]);
-  const [columns, setColumns] = useState<string[]>([]);
+  const [data, setData] = useState<ExternalCost[]>([]);
+  const [columns, setColumns] = useState<(ColumnName<ExternalCost>)[]>([]);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [addForm, setAddForm] = useState({
@@ -40,10 +52,10 @@ export default function ExternalCostsPage() {
     costs: '',
     comment: '',
   });
-  const [, setOriginalData] = useState<Row[]>([]);
+  const [, setOriginalData] = useState<ExternalCost[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [editMode, setEditMode] = useState(false);
-  const [selectedItems, setSelectedItems] = useState<Row[]>([]);
+  const [selectedItems, setSelectedItems] = useState<ExternalCost[]>([]);
   const [selectedCabinetSid, setSelectedCabinetSid] = useState('');
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
@@ -52,7 +64,7 @@ export default function ExternalCostsPage() {
   const [hasRateLimitError, setHasRateLimitError] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [hiddenColumns, setHiddenColumns] = useState<Set<string>>(new Set(hiddenColumnsConfig));
+  const [hiddenColumns, setHiddenColumns] = useState(new Set(hiddenColumnsConfig as (ColumnName<ExternalCost>)[]));
   const fetchTableDataRef = useRef<(() => void) | null>(null);
   const { workspace } = useWorkspace();
   const { showToast } = useToast();
@@ -117,7 +129,7 @@ export default function ExternalCostsPage() {
     if (!id || isNaN(id) || hasNetworkError || hasRateLimitError) return;
     try {
       setIsTableLoading(true);
-      const apiData = await getExternalCostsData<Row[] | { data: Row[] }>(id);
+      const apiData = await getExternalCostsData<ExternalCost[] | { data: ExternalCost[] }>(id);
       const rows = Array.isArray(apiData)
         ? apiData
         : Array.isArray(apiData.data)
@@ -126,7 +138,7 @@ export default function ExternalCostsPage() {
       setData(rows);
       setOriginalData(rows);
       if (rows.length > 0) {
-        setColumns(Object.keys(rows[0]));
+        setColumns(Object.keys(rows[0]) as (ColumnName<ExternalCost>)[]);
       } else {
         setColumns([]);
       }
@@ -186,7 +198,13 @@ export default function ExternalCostsPage() {
     const date = new Date().toISOString().slice(0, 10);
     setIsImporting(true);
     try {
-      const response = await importExternalCostsData<{ message: string }>(id, selectedCabinetSid, date, headers, rows);
+      const response = await importExternalCostsData<{ message: string }>(
+        id,
+        selectedCabinetSid,
+        date,
+        headers,
+        rows,
+      );
       showToast(response.message, ToastType.Access);
       setIsImportModalOpen(false);
       await fetchTableDataRef.current?.();
@@ -244,7 +262,7 @@ export default function ExternalCostsPage() {
       );
   };
 
-  const handleColumnToggle = (column: string) => {
+  const handleColumnToggle = (column: ColumnName<ExternalCost>) => {
     setHiddenColumns((prev) => {
       const newHidden = new Set(prev);
       if (newHidden.has(column)) {

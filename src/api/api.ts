@@ -1,6 +1,5 @@
 import { BuyoutType, CheckType, DrrType } from '@/app/rnp/types';
-import { frontFilters, frontSort } from '@/app/unit/types';
-import { Row } from '@/components/baseTable/types';
+import { frontFilters, frontSort, UnitRow } from '@/app/unit/types';
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -203,7 +202,7 @@ export async function importUnitData<T>(
   sid: string,
   date: string,
   headers: string[],
-  rows: Row[],
+  rows: UnitRow[],
 ): Promise<T> {
   const url = new URL(`${API_URL}/wb-unit-input/bulk`);
   url.searchParams.append('workspaceId', workspaceId.toString());
@@ -760,7 +759,7 @@ export async function getWbRnpCards<T>(
 
 export async function addTagsToCart<T>(
   workspaceId: number,
-  data: { sid: number; nmId: number; tagIds: Array<number | undefined> },
+  data: { sid: string; nmId: number; tagIds: Array<number | undefined> },
 ): Promise<T> {
   const { sid, nmId, tagIds } = data;
   const url = new URL(`${API_URL}/wb-tags/cards/${sid}/${nmId}/add`);
@@ -776,7 +775,7 @@ export async function addTagsToCart<T>(
 
 export async function deleteTagFromCard<T>(
   workspaceId: number,
-  data: { sid: number; nmId: number; tagId: number },
+  data: { sid: string; nmId: number; tagId: number },
 ): Promise<T> {
   const { sid, nmId, tagId } = data;
   const url = new URL(`${API_URL}/wb-tags/cards/${sid}/${nmId}/tags/${tagId}`);

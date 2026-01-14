@@ -2,7 +2,7 @@ import React, { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import styles from './baseTable.styles.module.scss';
 import GearSixIcon from '../../../../public/images/icons/Gear.SixIcon';
 import Modal from '@/shared/ui/modal/Modal';
-import { Column } from '@/components/baseTable/types';
+import { Column, ColumnName, Row } from '@/components/baseTable/types';
 import Checkbox from '@/shared/ui/checkbox/Checkbox';
 import Popover from '@/shared/ui/popover/PopoverWithTrigger';
 import FiltersPopover from '@/components/baseTable/components/FiltersPopover';
@@ -16,10 +16,10 @@ import { filterFields, frontFilters } from '@/app/unit/types';
 import SecondFilterIcon from '@/public/images/icons/SecondFilterIcon';
 import { useCabinets } from '@/hooks/useCabinets';
 
-export type TableSettingsPropTypes = {
-  columns: Column[];
-  currentColumns: string[];
-  setCurrentColumns: Dispatch<SetStateAction<string[]>>;
+export type TableSettingsPropTypes<TRow extends Row> = {
+  columns: Column<TRow>[];
+  currentColumns: ColumnName<TRow>[];
+  setCurrentColumns: Dispatch<SetStateAction<ColumnName<TRow>[]>>;
   curFilters: frontFilters;
   setCurFilters: Dispatch<
     SetStateAction<{
@@ -36,7 +36,7 @@ export type TableSettingsPropTypes = {
   curDataLength?: number;
 };
 
-const TableSettings = ({
+const TableSettings = <TRow extends Row>({
   columns,
   currentColumns,
   setCurrentColumns,
@@ -45,7 +45,7 @@ const TableSettings = ({
   filterFields,
   allDataLength,
   curDataLength,
-}: TableSettingsPropTypes) => {
+}: TableSettingsPropTypes<TRow>) => {
   const [columnsModal, setColumnsModal] = useState<boolean>(false);
   const { cabinets } = useCabinets();
   const [isOpenImportFile, setIsOpenImportFile] = useState<boolean>(false);
@@ -53,8 +53,8 @@ const TableSettings = ({
   const [settingsVisible, setSettingsVisible] = useState<boolean>(false);
   const [filterVisible, setFilterVisible] = useState<boolean>(false);
 
-  const updateColumns = (str: string) => {
-    const arr = [...currentColumns];
+  const updateColumns = (str: ColumnName<TRow>) => {
+    const arr: ColumnName<TRow>[] = [...currentColumns];
     const index = arr.indexOf(str);
     if (index === -1) {
       arr.push(str);
@@ -175,16 +175,16 @@ const TableSettings = ({
       </div>
       <Modal isOpen={columnsModal} onClose={() => setColumnsModal(false)} title="Колонки">
         <div className={styles.columnSettingsModal}>
-          {columns.map((column: Column, i) => {
+          {columns.map((column, i) => {
             return (
               <div className={styles.columnSetting} key={`${column.id}-${i}`}>
                 <div className={styles.title}>{column.title}</div>
                 <div>
                   <Checkbox
                     size="sm"
-                    checked={currentColumns.includes(column.id)}
+                    checked={currentColumns.includes(column.id as ColumnName<TRow>)}
                     onChange={() => {
-                      updateColumns(column.id);
+                      updateColumns(column.id as ColumnName<TRow>);
                     }}
                   />
                 </div>
