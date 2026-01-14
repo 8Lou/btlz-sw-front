@@ -2,7 +2,7 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import Button from '@/shared/ui/button/Button';
-import { deleteWbCabinetToken } from '@/api/api';
+import { deleteWbCabinetToken, updateWorkspace } from '@/api/api';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import { ToastType } from '@/contexts/ToastContext/types';
@@ -21,6 +21,7 @@ import { canManageCabinetTokens, getActorRole } from '@/app/settings/permissions
 import { formatDisplayValue } from '@/utils/format';
 import { UserRow } from '@/app/settings/types/types';
 import { getAllCabinetsFromMembers } from '@/shared/utils/getAllCabinetsFromMembers';
+import EditableInput from '@/shared/ui/editable-input';
 
 enum TokenStatus {
   UNKNOWN = 'UNKNOWN',
@@ -44,7 +45,7 @@ interface TokensAndCabinetsProps {
 
 export default function TokensAndCabinets({ workspaceId, users }: TokensAndCabinetsProps) {
   const { showToast } = useToast({ isShortVariant: false });
-  const { workspace, loading: workspaceLoading, refresh } = useWorkspace();
+  const { workspace, loading: workspaceLoading, refresh, loadAllWorkspaces } = useWorkspace();
   const { user: currentUser } = useAuth();
   const [isAddTokenModalOpen, setIsAddTokenModalOpen] = useState(false);
   const [isDeleteTokenModalOpen, setIsDeleteTokenModalOpen] = useState(false);
@@ -244,9 +245,36 @@ export default function TokensAndCabinets({ workspaceId, users }: TokensAndCabin
     [wbTokens, sortKey, sortDirection, columnsDefinition],
   );
 
+  const handleUpdateName = useCallback(
+    async (newName: string) => {
+      if (!workspaceId || !workspace) {
+        showToast('Ошибка: рабочее пространство не найдено', ToastType.Error);
+        return;
+      }
+      if (!canManageTokens) {
+        showToast('Недостаточно прав', ToastType.Error);
+        return;
+      }
+      try {
+        await updateWorkspace(workspaceId, { name: newName });
+        showToast('Название успешно обновлено', ToastType.Access);
+        await Promise.all([refresh(), loadAllWorkspaces()]);
+      } catch (error) {
+        showToast(error instanceof Error ? error.message : 'Ошибка обновления названия', ToastType.Error);
+      }
+    },
+    [workspaceId, workspace, canManageTokens, showToast, refresh, loadAllWorkspaces],
+  );
+
   return (
     <>
       <div className={styles.controls}>
+        <EditableInput
+          value={workspace?.name || ''}
+          onSave={handleUpdateName}
+          placeholder="Введите название"
+          disabled={!canManageTokens}
+        />
         <Select value="Wildberries" onChange={() => {}} options={['Wildberries']} width={200} />
         <div className={styles.addTokenBtn}>
           <Button

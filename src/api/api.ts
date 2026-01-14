@@ -115,6 +115,25 @@ export async function getWorkspaceByID<T>(id: string | Array<string>): Promise<T
   return handleResponse<T>(res);
 }
 
+export async function updateWorkspace<T>(
+  workspaceId: string | number,
+  data: {
+    name?: string;
+    description?: string;
+  },
+): Promise<T> {
+  const res = await fetch(`${API_URL}/workspaces/${workspaceId}`, {
+    method: 'PATCH',
+    headers: {
+      ...getAuthHeaders(),
+      'Content-Type': 'application/json',
+      accept: 'application/json',
+    },
+    body: JSON.stringify(data),
+  });
+  return handleResponse<T>(res);
+}
+
 export async function verifyEmail<T>(token: string): Promise<T> {
   const res = await fetch(`${API_URL}/auth/verify-email`, {
     method: 'POST',

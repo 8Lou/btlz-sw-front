@@ -28,6 +28,12 @@
   color: #252F4A;
   white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
+
+  @media (max-width: 1403px) {
+    max-width: 100%;
+    width: 100%;
+  }
 }
 
 .loadingCellContent {
