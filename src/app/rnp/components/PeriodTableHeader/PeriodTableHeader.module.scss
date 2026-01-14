@@ -19,6 +19,7 @@
   overflow-x: auto;
   width: 100%;
   max-width: fit-content;
+  min-width: 0;
   scrollbar-width: none;
   -ms-overflow-style: none;
   overscroll-behavior-x: none;
@@ -44,52 +45,65 @@
   background-color: white;
   border-right: 1px solid #78829D;
   flex-shrink: 0;
-  width: fit-content;
   box-shadow: 4px 0 6px -1px rgba(0, 0, 0, 0.1);
+  
+  @include rnp-width-sum(
+    (special, spacer, 2),
+    (special, left-panel),
+    (column, chart-section-header),
+    (column, chart-section-value),
+    (column, metric-header),
+    (column, metric-subheader),
+    (column, plan-day),
+    3px,
+  );
+
+  &.withCharts {
+    @include rnp-width-sum(
+      (special, spacer, 2),
+      (special, left-panel),
+      (column, chart-section-header),
+      (column, chart-section-value),
+      (column, metric-header),
+      (column, metric-subheader),
+      (column, plan-day),
+      (column, extra-chart-title),
+      (column, extra-chart),
+      3px,
+    );
+  }
 }
 
 .stickyColumnContent {
+  width: 100%;
   background-color: white;
 }
 
 .headerRow {
+  width: 100%;
   display: flex;
   justify-content: space-between;
   color: var(--text-black);
   background-color: #F1F1F4;
 }
 
-.headerRowWithCharts {
-  @include rnp-width(special, header-min-width-with-charts, min-width);
-  height: 40px;
-}
-
-.headerRowWithoutCharts {
-  @include rnp-width(special, header-width-without-charts);
-  height: 40px;
-}
-
 .headerTitle {
   width: 100%;
   text-align: center;
   padding: 11px 16px;
-}
-
-.headerSettings {
-  display: flex;
-  align-items: center;
+  border-right: 1px solid #DBDFE9;
 }
 
 .planDayHeader {
+  flex-shrink: 0;
   padding: 0 12px;
   display: flex;
   text-align: center;
   justify-content: center;
   gap: 4px;
   align-items: center;
-  @include rnp-width(header, plan-day);
+  @include rnp-width-sum((column, plan-day), 1px);
   height: 40px;
-  border-left: 1px solid #DBDFE9;
 }
 
 .scrollableColumns {
@@ -109,55 +123,54 @@
   text-align: center;
 }
 
+.factMonthColumn,
+.weekColumn {
+  @include rnp-width(column, metric);
+}
+
 .planMonthColumn {
-  @include rnp-width(header, plan-month);
+  @include rnp-width(column, plan-month);
+  padding: 0 12px;
   border-right: 1px solid #DBDFE9;
 }
 
 .forecastColumn {
-  @include rnp-width(header, forecast);
+  @include rnp-width-sum(
+    (column, metric),
+    (column, forecast-percent)
+  );
   border-right: 1px solid #78829D;
 }
 
 .factMonthColumn {
-  @include rnp-width(header, fact-month);
   padding: 0 12px;
   border-right: 1px solid #DBDFE9;
 }
 
 .chartColumn {
-  @include rnp-width(header, chart);
-  border-right: 1px solid #78829D;
-}
-
-.spacer {
-  @include rnp-width-calc(special, spacer, width, '+ 1px');
-  height: 40px;
-  background-color: #F1F1F4;
-  border-bottom: 1px solid #78829D;
+  @include rnp-width(column, chart);
   border-right: 1px solid #78829D;
 }
 
 .weekColumn {
-  @include rnp-width(header, week);
   border-right: 1px solid #DBDFE9;
 }
 
 .dynamicWeekColumn {
-  @include rnp-width(header, dynamic-week);
+  @include rnp-width(column, dynamic-week);
+  border-right: 1px solid #78829d;
 }
 
 .daysSpacer {
-  @include rnp-width-calc(special, spacer, width, '+ 2px');
+  @include rnp-width(special, spacer, width);
   height: 40px;
   background-color: #F1F1F4;
-  border-left: 1px solid #78829D;
   border-right: 1px solid #78829D;
 }
 
 .dateColumn {
   height: 100%;
-  @include rnp-width(header, date);
+  @include rnp-width(column, metric);
   display: flex;
   gap: 4px;
   align-items: center;

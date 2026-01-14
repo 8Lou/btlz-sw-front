@@ -17,16 +17,14 @@ export const PeriodTableHeader = forwardRef<HTMLDivElement, PeriodTableHeaderPro
       <div ref={ref} className={styles.container}>
         <div ref={scrollRef} onScroll={onScroll} className={styles.scrollContainer}>
           <div className={styles.flexContainer}>
-            <div className={styles.stickyColumn}>
+            <div className={clsx(styles.stickyColumn, checkboxStates.showActualDataCharts && styles.withCharts)}>
               <div className={styles.stickyColumnContent}>
                 <div
-                  className={`${styles.headerRow} ${checkboxStates.showActualDataCharts ? styles.headerRowWithCharts : styles.headerRowWithoutCharts}`}
+                  className={styles.headerRow}
                 >
                   <div className={styles.headerTitle}>Показатели актуальные</div>
-                  <div className={styles.headerSettings}>
-                    <div className={styles.planDayHeader}>
-                      План день
-                    </div>
+                  <div className={styles.planDayHeader}>
+                    План день
                   </div>
                 </div>
               </div>

@@ -118,7 +118,7 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
     <div ref={containerRef} className={styles.container}>
       <div ref={scrollRef} onScroll={onScroll} className={styles.scrollContainer}>
         <div className={styles.flexContainer}>
-          <div className={styles.stickyColumn}>
+          <div className={clsx(styles.stickyColumn, checkboxStates.showActualDataCharts && styles.withCharts)}>
             <div className={styles.stickyColumnContent}>
               <div className={styles.stickyColumnInner}>
                 <FilterPanel
@@ -312,11 +312,7 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
             </div>
             <div>
               <div className={styles.daysSection}>
-                <div>
-                  <div className={styles.daysSpacerColumn}>
-                    <div className={styles.daysSpacer}></div>
-                  </div>
-                </div>
+                <div className={styles.daysSpacer}></div>
                 {datesData.map((dateItem, dateIndex) => {
                   const isLastColumn = dateIndex === datesData.length - 1
                   return (

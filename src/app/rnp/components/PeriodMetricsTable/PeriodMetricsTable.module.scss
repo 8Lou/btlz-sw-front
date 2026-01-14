@@ -37,19 +37,54 @@
   background-color: white;
   border-right: 1px solid #78829D;
   flex-shrink: 0;
-  width: fit-content;
   box-shadow: 4px 0 6px -1px rgba(0, 0, 0, 0.1);
+
+  @include rnp-width-sum(
+    (special, spacer, 2),
+    (special, left-panel),
+    (column, chart-section-header),
+    (column, chart-section-value),
+    (column, metric-header),
+    (column, metric-subheader),
+    (column, plan-day),
+    3px,
+  );
+
+  &.withCharts {
+    @include rnp-width-sum(
+      (special, spacer, 2),
+      (special, left-panel),
+      (column, chart-section-header),
+      (column, chart-section-value),
+      (column, metric-header),
+      (column, metric-subheader),
+      (column, plan-day),
+      (column, extra-chart-title),
+      (column, extra-chart),
+      3px,
+    );
+  }
 }
 
 .stickyColumnContent {
+  width: 100%;
   background-color: white;
 }
 
 .stickyColumnInner {
   display: flex;
+  width: 100%;
+  flex-shrink: 0;
 }
 
 .metricsSection {
+  @include rnp-width-sum(
+    (column, metric-header),
+    (column, metric-subheader),
+    (column, plan-day),
+    2px,
+  );
+  overflow: hidden;
   color: var(--text-black);
   border-left: 1px solid #78829D;
 }
@@ -60,20 +95,18 @@
 }
 
 .metricsColumn {
+  @include rnp-width(column, metric);
   height: 100%;
   color: var(--text-black);
   border-right: 1px solid #DBDFE9;
 }
 
-.planMonthColumn,
-.dynamicWeekColumn {
-  & .metricCellTop,
-  & .metricCellBottom {
-    @include rnp-width(cell, metric-narrow);
-  }
+.planMonthColumn {
+  @include rnp-width(column, plan-month);
 }
 
 .metricRow {
+  width: 100%;
   display: flex;
   border-bottom: 1px solid #78829D;
 }
@@ -83,13 +116,14 @@
 }
 
 .metricCell {
+  width: 100%;
   text-align: center;
 }
 
 .metricCellTop {
+  width: 100%;
   padding-top: 1px;
   background-color: var(--white-active);
-  @include rnp-width(cell, metric-standard);
   height: 29.5px;
   border-bottom: 1px solid #DBDFE9;
   display: flex;
@@ -98,8 +132,8 @@
 }
 
 .metricCellBottom {
+  width: 100%;
   padding-top: 1px;
-  @include rnp-width(cell, metric-standard);
   height: 29.5px;
   display: flex;
   align-items: center;
@@ -116,18 +150,18 @@
 
 .selectedCell {
   outline: 1px solid #762ADA;
-  outline-offset: -1px;
   background-color: #F9F9F9;
-  border-radius: 4px;
 }
 
 .chartsColumn {
+  @include rnp-width(column, chart);
   height: 100%;
   color: #252F4A;
   border-right: 1px solid #78829D;
 }
 
 .chartRow {
+  width: 100%;
   display: flex;
   color: #252F4A;
   border-bottom: 1px solid #78829D;
@@ -138,7 +172,7 @@
 }
 
 .chartCell {
-  @include rnp-width(cell, chart);
+  width: 100%;
   height: 59px;
   padding: 0;
   display: flex;
@@ -146,19 +180,14 @@
   justify-content: center;
 }
 
-.spacerColumn {
-  color: #252F4A;
-  border-right: 1px solid #78829D;
-}
-
-.spacer {
-  @include rnp-width(special, spacer);
-  height: 300px;
-}
-
 .lastColumn {
+  @include rnp-width(column, metric);
   height: 100%;
   color: #252F4A;
+}
+
+.dynamicWeekColumn {
+  @include rnp-width(column, dynamic-week);
 }
 
 .lastColumnWithBorder {
@@ -170,17 +199,14 @@
   white-space: nowrap;
 }
 
-.daysSpacerColumn {
-  color: #252F4A;
-  border-right: 1px solid #78829D;
-}
-
 .daysSpacer {
   @include rnp-width(special, spacer);
+  border-right: 1px solid #78829D;
   height: 300px;
 }
 
 .dateColumn {
+  @include rnp-width(column, metric);
   height: 100%;
   border-right: 1px solid #78829D;
 }
@@ -190,6 +216,7 @@
 }
 
 .dateRow {
+  width: 100%;
   display: flex;
   border-bottom: 1px solid #78829D;
 }
@@ -199,11 +226,12 @@
 }
 
 .dateCell {
+  width: 100%;
   text-align: center;
 }
 
 .dateCellTop {
-  @include rnp-width(cell, date);
+  width: 100%;
   height: 29.5px;
   background-color: #fff;
   border-bottom: 1px solid #DBDFE9;
@@ -213,7 +241,7 @@
 }
 
 .dateCellBottom {
-  @include rnp-width(cell, date);
+  width: 100%;
   height: 29.5px;
   background-color: #fff;
   display: flex;

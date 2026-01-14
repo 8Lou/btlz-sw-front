@@ -10,7 +10,6 @@ import { MiniChart } from '@/shared/ui/chart';
 import styles from './ProductMetricsTable.module.scss';
 import {CheckboxStates, MetricData, ChartData, DualChartData, DynamicsData, MonthData, ApiTaskItem, DateData } from '../../types';
 import { useTableCellSelection } from '@/hooks/useTableCellSelection';
-import { useStickyColumnWidth } from '@/hooks/useStickyColumnWidth';
 import clsx from 'clsx';
 import useChartAdaptiveResize from '@/hooks/useChartAdaptiveResize';
 
@@ -155,18 +154,14 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
     cellSelector: '[data-cell-value]',
     selectedClass: styles.selectedCell,
   });
-  const stickyColumnInnerRef = useRef<HTMLDivElement>(null);
-  const stickyColumnContentRef = useRef<HTMLDivElement>(null);
-
-  useStickyColumnWidth(stickyColumnInnerRef, stickyColumnContentRef, warningsOpen);
 
   return (
     <div ref={containerRef} className={styles.container}>
       <div ref={scrollRef} onScroll={onScroll} className={styles.scrollContainer}>
         <div className={styles.flexContainer}>
-          <div className={styles.stickyColumn}>
-            <div ref={stickyColumnContentRef} className={styles.stickyColumnContent}>
-              <div ref={stickyColumnInnerRef} className={styles.stickyColumnInner}>
+          <div className={clsx(styles.stickyColumn, checkboxStates.showActualDataCharts && styles.withCharts)}>
+            <div className={styles.stickyColumnContent}>
+              <div className={styles.stickyColumnInner}>
                 <ProductCard
                   productId={productData?.productId || '123456789'}
                   avgPrice={productData?.avgPrice ?? 0}
@@ -336,11 +331,7 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                   </div>
                 </div>
                 <div className={styles.daysSection}>
-                <div>
-                  <div className={styles.daysSpacerColumn}>
-                    <div className={styles.daysSpacer}></div>
-                  </div>
-                </div>
+                <div className={styles.daysSpacer}></div>
                 {datesData.map((dateItem, dateIndex) => {
                   const isLastColumn = dateIndex === datesData.length - 1
                   return (

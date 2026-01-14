@@ -4,6 +4,7 @@
 .container {
   @include rnp-width(special, spacer, margin-right);
   @include rnp-width(special, left-panel);
+  flex-shrink: 0;
   height: 300px;
   background-color: #F9F9F9;
   border-right: 1px solid #78829D;

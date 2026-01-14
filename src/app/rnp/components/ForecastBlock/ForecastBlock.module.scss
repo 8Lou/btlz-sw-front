@@ -1,6 +1,10 @@
 @use '@/shared/styles/rnp-table-variables.scss' as *;
 
 .container {
+  @include rnp-width-sum(
+    (column, metric),
+    (column, forecast-percent),
+  );
   height: 100%;
   border-right: 1px solid #78829D;
 }
@@ -15,13 +19,14 @@
 }
 
 .valuesColumn {
+  @include rnp-width(column, metric);
   text-align: center;
 }
 
 .valueTop,
 .valueBottom {
   padding-top: 1px;
-  @include rnp-width(cell, forecast-values);
+  width: 100%;
   height: 29.5px;
 }
 
@@ -49,13 +54,14 @@
 }
 
 .percentColumn {
+  @include rnp-width(column, forecast-percent);
   overflow: hidden;
   text-align: center;
 }
 
 .percentTop,
 .percentBottom {
-  @include rnp-width(cell, forecast-percent);
+  width: 100%;
   height: 29.5px;
 }
 

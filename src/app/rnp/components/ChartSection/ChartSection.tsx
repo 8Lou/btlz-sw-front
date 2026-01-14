@@ -10,8 +10,9 @@ interface ChartSectionProps {
 }
 
 export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkboxStates }) => {
+  const displayCharts = checkboxStates.showActualDataCharts
   return (
-    <div className={styles.container}>
+    <div className={clsx(styles.container, displayCharts && styles.withCharts)}>
       {chartsData.map((item, index) => {
         const rowHasSecond = Boolean(item.labels[1]);
         const valueHasSecond = Boolean(item.values[1]);
@@ -25,7 +26,7 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
             key={index}
             className={`${styles.row} ${index !== chartsData.length - 1 ? styles.rowBorderBottom : ''}`}
           >
-            {checkboxStates.showActualDataCharts && (
+            {displayCharts && (
               <>
                 <div className={styles.titleCell}>
                   <div className={styles.titleText}>

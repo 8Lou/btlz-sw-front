@@ -2,6 +2,7 @@
 @use '@/shared/styles/typography-variables.scss' as *;
 
 .row {
+  width: 100%;
   display: flex;
   border-color: #78829D;
 }
@@ -11,7 +12,7 @@
 }
 
 .titleCell {
-  @include rnp-width(header, metric-headers);
+  @include rnp-width(column, metric-header);
   height: 59px;
   padding: 10px 12px;
   border-right: 1px solid #DBDFE9;
@@ -49,15 +50,19 @@
   }
 }
 
+div:has(> .labelTop) {
+  border-right: 1px solid #DBDFE9;
+  @include rnp-width(column, metric-subheader);
+}
+
 .labelTop,
 .labelBottom {
-  @include rnp-width(header, metric-subheaders);
+  width: 100%;
 }
 
 .labelTop {
   background-color: var(--white-active);
   height: 29.5px;
-  border-right: 1px solid #DBDFE9;
   border-bottom: 1px solid #DBDFE9;
   display: flex;
   align-items: center;
@@ -65,7 +70,6 @@
 
 .labelBottom {
   height: 29.5px;
-  border-right: 1px solid #DBDFE9;
   display: flex;
   align-items: center;
 }
@@ -75,13 +79,14 @@
 }
 
 .valuesColumn {
+  @include rnp-width(column, plan-day);
   text-align: center;
 }
 
 .valueTop,
 .valueBottom {
+  width: 100%;
   padding-top: 1px;
-  @include rnp-width-calc(header, plan-day, width, '- 1px');
   height: 29.5px;
 }
 

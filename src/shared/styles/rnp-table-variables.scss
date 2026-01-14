@@ -1,104 +1,70 @@
 @use 'sass:map';
+@use 'sass:math';
+@use 'sass:meta';
+@use 'sass:list';
 
 $rnp-column-widths: (
   full: (
-    header: (
-      chart-headers: 118px,
-      metric-headers: 90px,
-      metric-subheaders: 108px,
+    column: (
+      chart-section-header: 118px,
+      chart-section-value: 80px,
+      metric-header: 90px,
+      metric-subheader: 108px,
       plan-day: 80px,
       plan-month: 100px,
-      forecast: 161px,
-      fact-month: 101px,
+      metric: 100px,
+      forecast-percent: 60px,
       chart: 150px,
-      week: 101px,
-      dynamic-week: 99px,
-      days-spacer: 14px,
-      date: 100px,
+      dynamic-week: 100px,
+      extra-chart-title: 100px,
+      extra-chart: 150px,
     ),
     special: (
       left-panel: 301px,
       spacer: 12px,
       vertical-spacer: 30px,
-      header-min-width-with-charts: 1053px,
-      header-width-without-charts: 803px,
-      task-section: 915px,
-    ),
-    cell: (
-      forecast-values:  100px,
-      forecast-percent:  60px,
-      metric-standard: 100px,
-      metric-narrow: 99px,
-      chart: 149px,
-      date: 99px,
     ),
   ),
   md: (
-    header: (
-      chart-headers: 80px,
-      metric-headers: 79px,
-      metric-subheaders: 89px,
-      plan-day: 69px,
+    column: (
+      chart-section-header: 86px,
+      chart-section-value: 74px,
+      metric-header: 80px,
+      metric-subheader: 90px,
+      plan-day: 70px,
       plan-month: 70px,
-      forecast: 124px,
-      fact-month: 75px,
+      metric: 76px,
+      forecast-percent: 50px,
       chart: 138px,
-      spacer: 12px,
-      week: 75px,
-      dynamic-week: 69px,
-      days-spacer: 13px,
-      date: 100px,
+      dynamic-week: 70px,
+      extra-chart-title: 100px,
+      extra-chart: 150px,
     ),
     special: (
       left-panel: 244px,
       spacer: 8px,
       vertical-spacer: 20px,
-      header-min-width-with-charts: 909px,
-      header-width-without-charts: 659px,
-      task-section: 702px,
-    ),
-    cell: (
-      forecast-values:  74px,
-      forecast-percent:  49px,
-      metric-standard: 74px,
-      metric-narrow: 69px,
-      chart: 137px,
-      date: 99px,
-      spacer: 11px,
     ),
   ),
   sm: (
-    header: (
-      chart-headers: 80px,
-      metric-headers: 79px,
-      metric-subheaders: 89px,
-      plan-day: 69px,
+    column: (
+      chart-section-header: 86px,
+      chart-section-value: 74px,
+      metric-header: 80px,
+      metric-subheader: 90px,
+      plan-day: 70px,
       plan-month: 70px,
-      forecast: 124px,
-      fact-month: 75px,
+      metric: 76px,
+      forecast-percent: 50px,
       chart: 138px,
-      spacer: 12px,
-      week: 75px,
-      dynamic-week: 69px,
-      days-spacer: 13px,
-      date: 100px,
+      dynamic-week: 70px,
+      extra-chart-title: 100px,
+      extra-chart: 150px,
     ),
     special: (
       left-panel: 244px,
       spacer: 8px,
       vertical-spacer: 12px,
-      header-min-width-with-charts: 909px,
-      header-width-without-charts: 659px,
-      task-section: 702px,
-    ),
-    cell: (
-      forecast-values:  74px,
-      forecast-percent:  49px,
-      metric-standard: 74px,
-      metric-narrow: 69px,
-      chart: 137px,
-      date: 99px,
-      spacer: 11px,
     ),
   ),
 );
@@ -131,6 +97,46 @@ $rnp-column-widths: (
 
   @media (max-width: 1279px) {
     #{$property}: get-rnp-width(sm, $type, $name);
+  }
+}
+
+@function get-rnp-width-sum($breakpoint, $items) {
+  $sum: 0px;
+  
+  @each $item in $items {
+    @if meta.type-of($item) == list {
+      // [type, name] / [type, name, multiplier]
+      $type: list.nth($item, 1);
+      $name: list.nth($item, 2);
+      $multiplier: 1;
+      @if list.length($item) > 2 {
+        $multiplier: list.nth($item, 3);
+      }
+      $value: get-rnp-width($breakpoint, $type, $name);
+      $multiplied-value: $value * $multiplier;
+      $sum: $sum + $multiplied-value;
+    } @else if meta.type-of($item) == number {
+      $sum: $sum + $item;
+    }
+  }
+  
+  @return $sum;
+}
+
+@mixin rnp-width-sum($pairs...) {
+  $property: width;
+  $full-sum: get-rnp-width-sum(full, $pairs);
+  $md-sum: get-rnp-width-sum(md, $pairs);
+  $sm-sum: get-rnp-width-sum(sm, $pairs);
+  
+  #{$property}: $full-sum;
+
+  @media (max-width: 1919px) {
+    #{$property}: $md-sum;
+  }
+
+  @media (max-width: 1279px) {
+    #{$property}: $sm-sum;
   }
 }
 
