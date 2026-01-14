@@ -8,6 +8,7 @@ import Radio from '@/shared/ui/radio/Radio';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
 import SpinnerGap from '@/public/images/icons/SpinnerGap';
+import { initializeWbCabinetToken } from '@/api/api';
 
 const MAX_GROUP_NAME_LENGTH = 100;
 const MIN_GROUP_NAME_LENGTH = 1;
@@ -21,18 +22,22 @@ interface CreateGroupModalProps {
 const CreateGroupModal = ({ isOpen, onClose, onSuccess }: CreateGroupModalProps) => {
   const { showToast } = useToast();
   const [groupName, setGroupName] = useState('');
-  const [description, setDescription] = useState('');
+  const [token, setToken] = useState('');
   const [selectedMarketplace, setSelectedMarketplace] = useState('option1');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [tokenError, setTokenError] = useState(false);
+  const [tokenErrorMessage, setTokenErrorMessage] = useState('');
 
   const resetForm = useCallback(() => {
     setGroupName('');
-    setDescription('');
+    setToken('');
     setSelectedMarketplace('option1');
     setError(false);
     setErrorMessage('');
+    setTokenError(false);
+    setTokenErrorMessage('');
     setLoading(false);
   }, []);
 
@@ -51,28 +56,40 @@ const CreateGroupModal = ({ isOpen, onClose, onSuccess }: CreateGroupModalProps)
     setErrorMessage('');
   };
 
-  const handleTextareaChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
-    setDescription(event.target.value);
+  const handleTokenChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
+    const pastedText = e.target.value.replace(/\s/g, '');
+    setToken(pastedText);
+    setTokenError(false);
+    setTokenErrorMessage('');
+  };
+
+  const handleTokenPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    e.preventDefault();
+    const pastedText = e.clipboardData.getData('text/plain').replace(/\s/g, '');
+    setToken(pastedText);
+    setTokenError(false);
+    setTokenErrorMessage('');
   };
 
   const validateForm = (): boolean => {
     const trimmedName = groupName.trim();
+    const trimmedToken = token.trim();
     
-    if (!trimmedName) {
-      setError(true);
-      setErrorMessage('Group name is required');
-      showToast('Введите название группы', ToastType.Error);
+    if (!trimmedToken) {
+      setTokenError(true);
+      setTokenErrorMessage('Введите токен');
+      showToast('Введите токен', ToastType.Error);
       return false;
     }
 
-    if (trimmedName.length < MIN_GROUP_NAME_LENGTH) {
+    if (trimmedName && trimmedName.length < MIN_GROUP_NAME_LENGTH) {
       setError(true);
       setErrorMessage(`Group name must be at least ${MIN_GROUP_NAME_LENGTH} character`);
       showToast(`Название группы должно содержать минимум ${MIN_GROUP_NAME_LENGTH} символ`, ToastType.Error);
       return false;
     }
 
-    if (trimmedName.length > MAX_GROUP_NAME_LENGTH) {
+    if (trimmedName && trimmedName.length > MAX_GROUP_NAME_LENGTH) {
       setError(true);
       setErrorMessage(`Group name must not exceed ${MAX_GROUP_NAME_LENGTH} characters`);
       showToast(`Название группы не должно превышать ${MAX_GROUP_NAME_LENGTH} символов`, ToastType.Error);
@@ -90,12 +107,9 @@ const CreateGroupModal = ({ isOpen, onClose, onSuccess }: CreateGroupModalProps)
     try {
       setLoading(true);
       
-      // TODO: Implement API call when backend is ready
-      // await createWorkspace({ 
-      //   name: groupName.trim(), 
-      //   description: description.trim(), 
-      //   marketplace: selectedMarketplace 
-      // });
+      const marketplace = selectedMarketplace === 'option1' ? 'Wildberries' : 'Ozon';
+      const workspaceName = groupName.trim() || undefined;
+      await initializeWbCabinetToken(token.trim(), { workspaceName, marketplace });
       
       showToast('Группа успешно создана', ToastType.Access);
       onClose();
@@ -104,13 +118,13 @@ const CreateGroupModal = ({ isOpen, onClose, onSuccess }: CreateGroupModalProps)
       }
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : 'Ошибка создания группы';
-      setError(true);
-      setErrorMessage(errorMsg);
+      setTokenError(true);
+      setTokenErrorMessage(errorMsg);
       showToast(errorMsg, ToastType.Error);
     } finally {
       setLoading(false);
     }
-  }, [groupName, description, selectedMarketplace, showToast, onClose, onSuccess]);
+  }, [token, groupName, selectedMarketplace, showToast, onClose, onSuccess]);
 
   const handleClose = () => {
     if (!loading) {
@@ -164,21 +178,35 @@ const CreateGroupModal = ({ isOpen, onClose, onSuccess }: CreateGroupModalProps)
           value={groupName}
           onChange={(e) => handleInputChange(e.target.value)}
           placeholder="Использовать дефолтное название из API"
-          error={error}
           errorMessage={errorMessage}
           disabled={loading}
           maxLength={MAX_GROUP_NAME_LENGTH}
         />
-        <Textarea
-          value={description}
-          onChange={handleTextareaChange}
-          placeholder="Введите описание группы (необязательно)"
-          rows={4}
-          disabled={loading}
-        />
+        <div>
+          <Textarea
+            error={tokenError}
+            placeholder="Введите токен"
+            value={token}
+            onChange={handleTokenChange}
+            rows={4}
+            required
+            disabled={loading}
+            onKeyDown={(e) => {
+              if (e.key === ' ' || e.key === 'Tab' || e.key === 'Enter') {
+                e.preventDefault();
+              }
+            }}
+            onPaste={handleTokenPaste}
+          />
+          {tokenErrorMessage && (
+            <div className="text-sm text-[#F8285A] mt-1" role="alert">
+              {tokenErrorMessage}
+            </div>
+          )}
+        </div>
       </div>
     </Modal>
-  ), [isOpen, loading, groupName, description, selectedMarketplace, error, errorMessage, handleClose, handleSubmit, handleInputChange, handleTextareaChange]);
+  ), [isOpen, loading, groupName, token, selectedMarketplace, error, errorMessage, tokenError, tokenErrorMessage, handleClose, handleSubmit, handleInputChange, handleTokenChange, handleTokenPaste]);
 
   if (typeof window !== 'undefined') {
     return createPortal(modalContent, document.body);

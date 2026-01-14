@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import Button from '@/shared/ui/button/Button';
-import { addWbCabinetToken } from '@/api/api';
+import { initializeWbCabinetToken } from '@/api/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAuthRedirect } from '@/hooks/useAuthRedirect';
 import Spinner from '@/shared/ui/spinner/Spinner';
@@ -45,7 +45,7 @@ export default function WbWelcome() {
 
     setLoading(true);
     try {
-      await addWbCabinetToken(token, workspaceId);
+      await initializeWbCabinetToken(token, { marketplace: 'Wildberries' });
       showToast('Токен успешно добавлен!', ToastType.Access);
       setIsSuccessModalOpen(true);
     } catch (e: unknown) {

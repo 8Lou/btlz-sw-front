@@ -138,7 +138,6 @@ export function Select({
     return styles.width200;
   };
 
-  // === Dropdown контент ===
   const dropdownContent = isOpen && isMounted && (
     <div
       ref={dropdownRef}
@@ -148,7 +147,7 @@ export function Select({
         top: `${position.top}px`,
         left: `${position.left}px`,
         width: `${position.width}px`,
-        zIndex: 9999,
+        zIndex: 10001,
       }}
       onClick={(e) => e.stopPropagation()}
     >

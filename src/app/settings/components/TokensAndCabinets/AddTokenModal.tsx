@@ -74,7 +74,8 @@ const AddTokenModal = ({
     }
     try {
       setLoading(true);
-      await addWbCabinetToken(tokenValue, workspaceId);
+      const marketplace = selectedMarketplace === 'option1' ? 'Wildberries' : 'Ozon';
+      await addWbCabinetToken(tokenValue, workspaceId, marketplace);
       showToast('Токен успешно добавлен', ToastType.Access);
       onClose();
       onTokenChange('');
@@ -84,7 +85,7 @@ const AddTokenModal = ({
     } finally {
       setLoading(false);
     }
-  }, [canManageTokens, tokenValue, workspaceId, showToast, onClose, onTokenChange, onSuccess]);
+  }, [canManageTokens, tokenValue, workspaceId, selectedMarketplace, showToast, onClose, onTokenChange, onSuccess]);
 
   return (
     <Modal

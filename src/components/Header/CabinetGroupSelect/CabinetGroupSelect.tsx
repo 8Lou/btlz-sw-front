@@ -8,6 +8,13 @@ import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { routes } from '@/routes/routes';
 import LogoutIcon from '@/public/images/icons/LogoutIcon';
 import CreateGroupButton from './CreateGroupButton';
+import { leaveWorkspace } from '@/api/api';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
+import { ToastType } from '@/contexts/ToastContext/types';
+import { useCurrentRole } from '@/utils/useCurrentRole';
+import { Role } from '@/app/settings/types/types';
+import { useAuth } from '@/contexts/AuthContext';
+import Spinner from '@/shared/ui/spinner/Spinner';
 
 const DROPDOWN_CLOSE_DELAY = 150;
 const CLICK_OUTSIDE_DELAY = 100;
@@ -37,7 +44,10 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
 }) => {
   const router = useRouter();
   const params = useParams();
-  const { allWorkspaces } = useWorkspace();
+  const { allWorkspaces, refresh } = useWorkspace();
+  const { showToast } = useToast();
+  const { isLoading: isAuthLoading, user } = useAuth();
+  const currentRole = useCurrentRole();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -55,6 +65,11 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
   const currentWorkspaceId = typeof params?.id === 'string' ? params.id : undefined;
   const selectedWorkspaceId = externalSelectedWorkspaceId || currentWorkspaceId || null;
   const selectedGroup = groups.find((group) => group.id === selectedWorkspaceId);
+
+  const isLoading = externalGroups
+    ? false
+    : isAuthLoading ||
+      (user?.workspaceIds && user.workspaceIds.length > 0 && allWorkspaces.length === 0);
 
   const handleGroupSelect = (groupId: string) => {
     if (externalOnGroupSelect) {
@@ -121,16 +136,43 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
     }, DROPDOWN_CLOSE_DELAY);
   };
 
-  const handleLeaveGroup = () => {
+  const handleLeaveGroup = async () => {
+    if (currentRole === Role.Owner) {
+      showToast('Владелец не может покинуть рабочее пространство', ToastType.Error);
+      closeDropdown();
+      return;
+    }
+
+    if (!selectedWorkspaceId) {
+      showToast('Ошибка: не найден workspaceId', ToastType.Error);
+      closeDropdown();
+      return;
+    }
+
     if (onLeaveGroup) {
       onLeaveGroup();
     }
-    closeDropdown();
+
+    try {
+      await leaveWorkspace(selectedWorkspaceId);
+      showToast('Вы успешно покинули рабочее пространство', ToastType.Access);
+      refresh();
+      router.push(routes.LOGIN);
+    } catch (error) {
+      const errorMsg = error instanceof Error ? error.message : 'Ошибка при выходе из рабочего пространства';
+      showToast(errorMsg, ToastType.Error);
+    } finally {
+      closeDropdown();
+    }
   };
 
   return (
     <div className={`relative ${className}`}>
-      {selectedGroup?.name ? (
+      {isLoading ? (
+        <div className="rounded-md border border-[#dbdfe9] px-2.5 py-2 flex justify-center items-center relative w-[198px] h-8 bg-[#f9f9f9]">
+          <Spinner size="16" />
+        </div>
+      ) : selectedGroup?.name ? (
         <button
           ref={triggerRef}
           type="button"
@@ -201,7 +243,7 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
               <CreateGroupButton onClick={handleCreateGroup} />
 
               <button
-                className="cursor-pointer overflow-hidden rounded-md border border-[#dbdfe9] px-3 py-[11px] flex gap-[5px] justify-center items-center relative w-[193px] h-8 bg-white hover:bg-gray-50 transition-colors"
+                className="cursor-pointer overflow-hidden rounded-md border border-[#dbdfe9] px-3 py-[11px] flex gap-[5px] justify-center items-center relative w-[193px] h-8 bg-white hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={handleLeaveGroup}
               >
                 <LogoutIcon />

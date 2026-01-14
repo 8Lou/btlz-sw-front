@@ -19,7 +19,9 @@ export const mockUsersData: UserRow[] = [
     id: '2',
     name: 'Александра',
     email: 'sasha@mail.ru',
-    cabinets: Array(10).fill(null).map(() => createCabinet('ИП Александра А. В.')),
+    cabinets: Array(10)
+      .fill(null)
+      .map((_, index) => createCabinet(`ИП Александра А. В. ${index + 1}`, `mock-sid-alexandra-${index + 1}`)),
     sections: ['Название раздела'],
     sku: ['3456345664543', '234523525235'],
     role: Role.Admin,

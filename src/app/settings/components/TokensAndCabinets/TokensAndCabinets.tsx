@@ -281,6 +281,7 @@ export default function TokensAndCabinets({ workspaceId, users }: TokensAndCabin
               onSort={handleSort}
               className={styles.table}
               emptyText="Токены не найдены"
+              rowKey={(row) => row.sid}
             />
           )}
         </div>

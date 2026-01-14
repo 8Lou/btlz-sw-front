@@ -151,13 +151,37 @@ export async function resetPassword<T>(token: string, password: string): Promise
 
 export async function addWbCabinetToken<T>(
   token: string,
-  workspaceId: string | number | Array<string> | Array<number>,
+  workspaceId: string | number,
   marketplace: 'Wildberries' | 'Ozon' = 'Wildberries',
 ): Promise<T> {
-  const res = await fetch(`${API_URL}/wb-cabinet/add-token`, {
+  const res = await fetch(`${API_URL}/wb-cabinet/workspaces/${workspaceId}/add-token`, {
     method: 'POST',
     headers: getAuthHeaders(),
-    body: JSON.stringify({ token, workspaceId, marketplace }),
+    body: JSON.stringify({ token, marketplace }),
+  });
+  return handleResponse<T>(res);
+}
+
+export async function initializeWbCabinetToken<T>(
+  token: string,
+  options?: {
+    workspaceName?: string;
+    marketplace?: 'Wildberries' | 'Ozon';
+  },
+): Promise<T> {
+  const body: { token: string; workspaceName?: string; marketplace: 'Wildberries' | 'Ozon' } = {
+    token,
+    marketplace: options?.marketplace || 'Wildberries',
+  };
+  
+  if (options?.workspaceName) {
+    body.workspaceName = options.workspaceName;
+  }
+
+  const res = await fetch(`${API_URL}/wb-cabinet/initialize-token`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(body),
   });
   return handleResponse<T>(res);
 }
@@ -864,6 +888,14 @@ export async function deleteWorkspaceMember<T>(
   memberId: string | number,
 ): Promise<T> {
   const res = await fetch(`${API_URL}/workspaces/${workspaceId}/members/${memberId}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(false),
+  });
+  return handleResponse<T>(res);
+}
+
+export async function leaveWorkspace<T>(workspaceId: string | number): Promise<T> {
+  const res = await fetch(`${API_URL}/workspaces/${workspaceId}/members/me`, {
     method: 'DELETE',
     headers: getAuthHeaders(false),
   });
