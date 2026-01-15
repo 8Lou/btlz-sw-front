@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { login } from '@/api/api';
@@ -22,9 +22,28 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [password, setPassword] = useState('');
+  const [redirectPath, setRedirectPath] = useState<string | null>(null);
   const router = useRouter();
   const { showToast } = useToast({ isShortVariant: true });
-  const { setLogin } = useAuth();
+  const { setLogin, isAuth, isLoading, user } = useAuth();
+
+  useEffect(() => {
+    if (!isLoading && isAuth && user) {
+      const workspaceId = String(user.workspaceIds?.[0]);
+      if (user.hasCabinets) {
+        router.push(routes.SETTINGS(workspaceId));
+      } else {
+        router.push(routes.WELCOME);
+      }
+    }
+  }, [isAuth, isLoading, user, router]);
+
+  useEffect(() => {
+    if (redirectPath && isAuth) {
+      router.push(redirectPath);
+      setRedirectPath(null);
+    }
+  }, [isAuth, redirectPath, router]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,10 +63,11 @@ export default function LoginPage() {
 
         const workspaceId = String(response?.data?.user?.workspaceIds?.[0]);
 
+        // Сохраняем путь для редиректа, редирект произойдет в useEffect после обновления isAuth
         if (response?.data?.user?.hasCabinets) {
-          router.push(routes.SETTINGS(workspaceId));
+          setRedirectPath(routes.SETTINGS(workspaceId));
         } else {
-          router.push(routes.WELCOME);
+          setRedirectPath(routes.WELCOME);
         }
       })
       .catch((err) => {

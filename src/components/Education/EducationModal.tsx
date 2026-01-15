@@ -20,7 +20,8 @@ const EducationModal = () => {
   const [loading, setLoading] = useState(true);
   const pathname = usePathname();
   const allEducations = readFromLocalStorage('education');
-  const curEducationPageName = educationPages.find((pageName) => pathname.includes(pageName));
+  const pathnameSegments = (pathname ?? '').split('/').filter(Boolean);
+  const curEducationPageName = educationPages.find((pageName) => pathnameSegments.includes(pageName));
 
   useEffect(() => {
     if (!allEducations) {
@@ -37,9 +38,9 @@ const EducationModal = () => {
       return;
     }
 
-    const cur = educationPages.find((pageName) => pathname.includes(pageName));
+    const cur = educationPages.find((pageName) => pathnameSegments.includes(pageName));
     setShowEducation(readFromLocalStorage('education')[cur || '']);
-  }, [allEducations, curEducationPageName, pathname]);
+  }, [allEducations, curEducationPageName, pathnameSegments]);
 
   const onSkip = () => {
     if (!curEducationPageName) {
@@ -49,7 +50,7 @@ const EducationModal = () => {
     setShowEducation(false);
   };
 
-  if (!isShowEducation || !educationPages.find((pageName) => pathname.includes(pageName))) {
+  if (!isShowEducation || !educationPages.find((pageName) => pathnameSegments.includes(pageName))) {
     return null;
   }
 
@@ -90,7 +91,7 @@ const EducationModal = () => {
     </Modal>,
     <Modal key={'2'} isOpen={showPlayerModal} onClose={() => setShowPlayerModal(false)}>
       <div className={styles.iframeWp}>
-        {loading ? <Spinner /> : null}`
+        {loading ? <Spinner /> : null}
         <iframe
           src={educationVideos[curEducationPageName as keyof typeof educationVideos]}
           frameBorder="0"
