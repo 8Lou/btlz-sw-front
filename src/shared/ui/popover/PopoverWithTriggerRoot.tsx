@@ -55,14 +55,14 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
       visibleRef.current = visible;
     }, [uncontrolledVisible, controlledVisible, isControlled, visible]);
 
-    const setVisible = (value: boolean) => {
+    const setVisible = useCallback((value: boolean) => {
       if (!isControlled) {
         setUncontrolledVisible(value);
       }
       if (onVisibleChange) {
         onVisibleChange(value);
       }
-    };
+    }, [isControlled, onVisibleChange]);
 
     useImperativeHandle(ref, () => ({
       show: () => setVisible(true),

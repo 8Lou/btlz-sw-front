@@ -1,5 +1,6 @@
 export interface IconProps {
   color?: string;
+  size?: string | number;
   width?: string | number;
   height?: string | number;
   className?: string;

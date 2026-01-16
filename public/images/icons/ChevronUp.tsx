@@ -1,14 +1,15 @@
 import { IconProps } from '@/shared/types/types';
 
 const ChevronUpIcon = ({
+  size,
   width = 24,
   height = 24,
   color = '#000000',
   className = '',
 }: IconProps) => (
   <svg
-    width={width}
-    height={height}
+    width={size ?? width}
+    height={size ?? height}
     viewBox="0 0 24 24"
     fill="none"
     className={className}
