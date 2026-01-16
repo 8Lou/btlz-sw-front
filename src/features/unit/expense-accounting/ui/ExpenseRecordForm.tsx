@@ -1,4 +1,4 @@
-import { ExpenseRecord } from '@/features/unit/expense-accounting/model/types';
+import { ExpenseRecord } from '../model/types';
 import clsx from 'clsx';
 import { format } from 'date-fns';
 import { CheckIcon2, TrashIcon, CrossIcon } from '@/icons';
@@ -63,6 +63,7 @@ export default function ExpenseRecordForm({
               <button
                 onClick={onSave}
                 aria-label="Сохранить запись"
+                data-testid="expense-record-form-save-btn"
                 className="p-1 hover:bg-success-light rounded cursor-pointer"
                 disabled={errors.length > 0}
               >
@@ -76,6 +77,7 @@ export default function ExpenseRecordForm({
               >
                 <button
                   aria-label="Отменить изменения"
+                  data-testid="expense-record-form-cancel-btn"
                   className="p-1 hover:bg-danger-light rounded cursor-pointer"
                 >
                   <CrossIcon className="text-danger" width={16} height={16} />
@@ -91,6 +93,7 @@ export default function ExpenseRecordForm({
             >
               <button
                 aria-label="Удалить запись"
+                data-testid="expense-record-form-delete-btn"
                 className="p-1 hover:bg-gray-200 rounded cursor-pointer"
               >
                 <TrashIcon />
@@ -105,7 +108,9 @@ export default function ExpenseRecordForm({
         <div className="mb-3 p-2 bg-red-50 border border-red-200 rounded">
           <ul className="text-sm text-red-600">
             {errors.map((error, index) => (
-              <li key={index}>• {error}</li>
+              <li data-testid={`expense-record-error-${index}`} key={index}>
+                • {error}
+              </li>
             ))}
           </ul>
         </div>

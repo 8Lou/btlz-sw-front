@@ -1,5 +1,6 @@
 export interface WbBarcodeResponse {
   nmId: number;
+  occupiedDates: string[];
   dates: WbBarcodeRecord[];
 }
 

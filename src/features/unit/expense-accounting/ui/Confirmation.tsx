@@ -102,6 +102,7 @@ export default function Confirmation({
         className={`inline-block ${className}`}
         role="button"
         tabIndex={0}
+        data-testid="confirmation-trigger"
       >
         {children}
       </div>
@@ -118,15 +119,21 @@ export default function Confirmation({
           role="dialog"
           aria-modal="true"
           aria-labelledby="confirmation-title"
+          data-testid="confirmation-dialog"
         >
           <h3
             id="confirmation-title"
             className="text-sm pt-4 pb-3 mb-3 border-b-2 border-gray-100 text-gray-600 pl-6 pr-12 text-nowrap font-medium select-none"
+            data-testid="confirmation-title"
           >
             {title}
           </h3>
 
-          {message && <p className="text-md text-gray-800 mb-4">{message}</p>}
+          {message && (
+            <p className="text-md text-gray-800 mb-4" data-testid="confirmation-message">
+              {message}
+            </p>
+          )}
 
           <ul className="text-md text-body font-medium" aria-labelledby="dropdown-states-button">
             <li>
@@ -134,6 +141,7 @@ export default function Confirmation({
                 type="button"
                 onClick={handleConfirm}
                 className="inline-flex items-center text-danger-active w-full py-3 px-6 text-nowrap transition-colors bg-danger-clarity hover:bg-danger-light select-none cursor-pointer"
+                data-testid="confirmation-confirm-btn"
               >
                 {confirmText}
               </button>
@@ -143,6 +151,7 @@ export default function Confirmation({
                 type="button"
                 onClick={handleCancel}
                 className="inline-flex items-center w-full py-3 px-6 text-nowrap transition-colors hover:bg-gray-200 select-none cursor-pointer"
+                data-testid="confirmation-cancel-btn"
               >
                 {cancelText}
               </button>

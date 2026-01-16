@@ -18,9 +18,14 @@ export const useExpenseAccounting = (
 
   const { data: serverData, isLoading } = useExpenseAccountingDetail(workspaceId, nmId);
 
+  const occupiedDates = useMemo(
+    () => serverData?.occupiedDates.map((d) => new Date(d)) || [],
+    [serverData],
+  );
+
   useEffect(() => {
-    if (serverData) {
-      setServerRecords(serverData.map((record) => ({ ...record, isSaved: true })));
+    if (serverData && serverData.items) {
+      setServerRecords(serverData.items.map((record) => ({ ...record, isSaved: true })));
     }
   }, [serverData]);
 
@@ -40,10 +45,6 @@ export const useExpenseAccounting = (
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const createMutation = useCreateExpenseAccounting(workspaceId);
   const deleteExpenseMutation = useDeleteExpenseAccounting(workspaceId);
-
-  const warnDates = useMemo(() => {
-    return draftRecords.map((s) => s.dateFrom);
-  }, [draftRecords]);
 
   const handleAddRecord = useCallback(
     (date: Date) => {
@@ -183,7 +184,7 @@ export const useExpenseAccounting = (
     data: tableData,
     isLoading,
     errors,
-    warnDates,
+    occupiedDates,
     hasDraftChanges,
     handleAddRecord,
     handleCancelAddingRecord,

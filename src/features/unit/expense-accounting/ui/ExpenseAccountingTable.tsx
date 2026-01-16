@@ -7,7 +7,7 @@ import ProductOptionsTable from './ProductOptionsTable';
 
 interface Props {
   data: ExpenseAccountingData;
-  warnDates?: Date[];
+  occupiedDates?: Date[];
   onClose?: () => void;
   onAddRecord?: (date: Date) => void;
   onCancelAddingRecord?: (date: Date) => void;
@@ -19,7 +19,7 @@ interface Props {
 
 export default function ExpenseAccountingTable({
   data,
-  warnDates = [],
+  occupiedDates = [],
   onClose,
   onAddRecord,
   onCancelAddingRecord,
@@ -63,7 +63,7 @@ export default function ExpenseAccountingTable({
 
       {/* Right column: Expense Accounting */}
       <div className="flex overflow-auto gap-3.5 py-3.5">
-        <PlusButton warnDates={warnDates} onDate={handleAddRecord} />
+        <PlusButton occupiedDates={occupiedDates} onDate={handleAddRecord} />
         <div className="flex gap-3.5">
           {records.map((record) => (
             <ExpenseRecordForm

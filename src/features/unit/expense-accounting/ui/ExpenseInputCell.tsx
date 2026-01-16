@@ -15,6 +15,7 @@ const InnerInput = ({ className, ...props }: InputHTMLAttributes<HTMLInputElemen
       'w-24 h-8 text-right px-2 bg-white border rounded border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed',
       className,
     )}
+    data-testid="expense-input-cell"
     inputMode="decimal"
   />
 );

@@ -23,7 +23,7 @@ export default function ExpenseAccounting({
     data,
     isLoading,
     errors,
-    warnDates,
+    occupiedDates,
     hasDraftChanges,
     handleAddRecord,
     handleCancelAddingRecord,
@@ -43,7 +43,7 @@ export default function ExpenseAccounting({
   return (
     <ExpenseAccountingTable
       data={data}
-      warnDates={warnDates}
+      occupiedDates={occupiedDates}
       onClose={onClose}
       onAddRecord={handleAddRecord}
       onCancelAddingRecord={handleCancelAddingRecord}

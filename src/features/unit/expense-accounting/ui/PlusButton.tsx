@@ -5,19 +5,23 @@ import { PlusCircleIcon } from '@/icons';
 
 type Props = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   onDate: (date: Date) => void;
-  warnDates: Date[];
+  occupiedDates: Date[];
 };
 
 function Button(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  const { className, ...rest } = props;
+  const { className, disabled, ...rest } = props;
 
   return (
     <button
+      {...rest}
       className={clsx(
-        'min-w-11 w-11 h-full flex items-center justify-center bg-[#762ADA0F] border-2 border-dashed rounded-md border-[#0E84E326] cursor-pointer',
+        'min-w-11 w-11 h-full flex items-center justify-center bg-[#762ADA0F] border-2 border-dashed rounded-md border-[#0E84E326]',
+        disabled && 'cursor-pointer',
         className,
       )}
-      {...rest}
+      disabled={disabled}
+      type="button"
+      data-testid="plus-button"
     >
       <PlusCircleIcon color="#762ADA33" width={20} height={20} />
     </button>
@@ -25,19 +29,19 @@ function Button(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
 }
 
 export default function PlusButton(props: Props) {
-  const { onDate, warnDates, ...rest } = props;
+  const { onDate, occupiedDates, disabled, ...rest } = props;
 
-  const isWarnDate = (date: Date): boolean => {
-    return warnDates.some((restrictDate) => isSameDay(restrictDate, date));
+  const isOccupiedDate = (date: Date): boolean => {
+    return occupiedDates.some((restrictDate) => isSameDay(restrictDate, date));
   };
 
   const getDayClassName = (date: Date): string => {
-    return isWarnDate(date) ? 'react-datepicker__day--warn' : '';
+    return isOccupiedDate(date) ? 'react-datepicker__day--warn' : '';
   };
 
   function handleDate(date: Date | null) {
     if (date) {
-      if (isWarnDate(date)) {
+      if (isOccupiedDate(date)) {
         if (confirm('Эта дата уже есть. Перезаписать?')) {
           onDate(date);
         } else {
@@ -50,7 +54,7 @@ export default function PlusButton(props: Props) {
   }
 
   return (
-    <div>
+    <div data-testid="plus-button-container">
       <DatePicker
         onChange={handleDate}
         wrapperClassName="react-datepicker--input-h-full"
@@ -58,6 +62,8 @@ export default function PlusButton(props: Props) {
         popperPlacement="right-start"
         showPopperArrow={false}
         dayClassName={getDayClassName}
+        data-testid="plus-button-datepicker"
+        disabled={disabled}
       />
     </div>
   );
