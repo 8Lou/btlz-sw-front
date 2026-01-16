@@ -15,6 +15,7 @@
   @include rnp-width(column, metric-header);
   height: 59px;
   padding: 10px 12px;
+  padding-right: 3px;
   border-right: 1px solid #DBDFE9;
   display: flex;
   align-items: center;
@@ -22,6 +23,13 @@
 
 .titleText {
   @include typography(headings, h3);
+}
+
+.filterText {
+  @include typography(headings, h3);
+  font-size: 90%;
+  word-break: keep-all;
+  white-space: nowrap;
 }
 
 .dropdownContent {

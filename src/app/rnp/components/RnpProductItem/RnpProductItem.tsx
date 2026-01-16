@@ -1,5 +1,5 @@
 import React from 'react';
-import { ProductMetricsTable } from '@/app/rnp/components';
+import { ProductMetricsTable, RnpFiltersData } from '@/app/rnp/components';
 import { CheckboxStates } from '@/app/rnp/types';
 import { buildProductData } from '../PeriodMetricsTable/transform';
 import { ProductApiData } from '@/app/rnp/types';
@@ -51,6 +51,7 @@ interface RnpProductItemProps {
   onScrollRef: (el: HTMLDivElement | null) => void;
   onScroll: (e: React.UIEvent<HTMLDivElement>) => void;
   onProductRef: (el: HTMLDivElement | null) => void;
+  currentFiltersData?: RnpFiltersData | null;
 }
 
 export const RnpProductItem: React.FC<RnpProductItemProps> = ({
@@ -64,6 +65,7 @@ export const RnpProductItem: React.FC<RnpProductItemProps> = ({
   onScrollRef,
   onScroll,
   onProductRef,
+  currentFiltersData,
 }) => {
   if (!productWithMetrics) return null;
 
@@ -95,6 +97,7 @@ export const RnpProductItem: React.FC<RnpProductItemProps> = ({
         warnings={productApiData?.warnings}
         tasks={productApiData?.actionPlan}
         actionLog={actionLog}
+        currentFiltersData={currentFiltersData}
       />
     </div>
   );

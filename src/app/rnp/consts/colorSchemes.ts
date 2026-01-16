@@ -1,17 +1,17 @@
 export const ColorSchemes = {
   dynamics: {
-    up: '#17C653',
+    up: '#327F20',
     down: '#F8285A',
   },
   advForecast: {
-    lessThen100: '#17C653',
+    lessThen100: '#327F20',
     above100: '#F8285A',
   },
   forecastRatios: {
     lessThen70: '#F8285A',
     from70To85: '#F6B100',
-    from85To100: '#17C653',
-    above100: '#17C653',
+    from85To100: '#327F20',
+    above100: '#327F20',
   },
   daily: {
     up: '#EAFFF1',

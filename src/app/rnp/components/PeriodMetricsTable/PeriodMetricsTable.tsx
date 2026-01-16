@@ -17,7 +17,6 @@ import {
   PeriodMetricsTableProps, MonthData,
   BuyoutType,
   DrrType,
-  CheckType,
 } from '../../types';
 import { mockChartFor30days, mockClicksData, mockMetricsData, mockMonthlyForecastData, mockMonthPlanData } from "@/app/rnp/mocks/mocks";
 import { buildPeriodData } from './transform';
@@ -58,7 +57,7 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
   const chartDimensions = useChartAdaptiveResize();
 
   const { containerRef } = useTableCellSelection({
-    cellSelector: '[data-cell-value]',
+    cellSelector: 'div:has(> [data-cell-value])',
     selectedClass: styles.selectedCell,
   });
 
@@ -73,9 +72,9 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
         filters: prev?.filters || [],
         month: prev?.month ?? new Date().getMonth() + 1,
         sort: prev?.sort || 'ordersSumRub',
-        buyoutType: prev?.buyoutType ?? BuyoutType.FACT,
-        drrType: prev?.drrType ?? DrrType.ORDERS,
-        checkType: prev?.checkType ?? CheckType.WITHOUT_SPP,
+        buyoutType: prev?.buyoutType,
+        drrType: prev?.drrType,
+        checkType: prev?.checkType,
         ...filter,
       };
       onFiltersDataChange?.(next);

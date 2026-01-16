@@ -14,7 +14,7 @@ import { useParams } from 'next/navigation';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import CustomScrollbar, { CustomScrollbarHandle } from '@/shared/ui/scrollbar/CustomScrollbar';
 import { PeriodMetricsTable, PeriodTableHeader, RnpProductItem } from '@/app/rnp/components';
-import { CheckboxStates, DateData, Filter, Ordering, ProductApiData, BuyoutType, DrrType } from '@/app/rnp/types';
+import { CheckboxStates, DateData, Filter, Ordering, ProductApiData } from '@/app/rnp/types';
 import { getWbRnpOptions, getWbRnpCards } from '@/api/api';
 import { RnpFiltersData } from '@/app/rnp/components';
 import { buildProductData } from '@/app/rnp/components/PeriodMetricsTable/transform';
@@ -159,8 +159,8 @@ export default function RnpPage() {
         id: workspaceId,
         page: 1,
         limit: currentLimit,
-        buyoutType: currentFiltersData.buyoutType ?? BuyoutType.FACT,
-        drrType: currentFiltersData.drrType ?? DrrType.ORDERS,
+        buyoutType: currentFiltersData.buyoutType,
+        drrType: currentFiltersData.drrType,
         month: currentFiltersData.month,
         sort: currentFiltersData.sort,
         filters: currentFiltersData.filters,
@@ -669,6 +669,7 @@ export default function RnpPage() {
                 warningsOpen={warningsOpenState[product.id] ?? false}
                 onWarningsToggle={() => toggleWarning(product.id)}
                 scrollRefIndex={scrollRefIndex}
+                currentFiltersData={currentFiltersData}
                 onScrollRef={(el) => {
                   scrollRefs.current[scrollRefIndex] = el;
                 }}

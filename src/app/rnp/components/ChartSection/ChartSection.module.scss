@@ -71,14 +71,15 @@
 .labelCell {
   width: 100%;
   padding: 4px 12px;
-  padding-right: 2px;
+  padding-right: 1px;
   border-right: 1px solid #DBDFE9;
   display: flex;
   align-items: center;
   word-break: break-word;
 
   @media (max-width: 1919px) {
-    padding: 4px 8px;
+    padding: 5px 6px;
+    padding-right: 1px;
   }
 }
 

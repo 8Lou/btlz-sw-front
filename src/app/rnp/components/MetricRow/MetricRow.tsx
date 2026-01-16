@@ -15,6 +15,7 @@ interface MetricRowProps {
   filterKey?: 'buyoutType' | 'drrType';
   filterValues?: [BuyoutType | DrrType, BuyoutType | DrrType];
   onFilterChange?: (filter: Partial<WbRnpFilterType>) => void;
+  activeFilterValue?: string;
 }
 
 export const MetricRow: React.FC<MetricRowProps> = ({
@@ -26,6 +27,7 @@ export const MetricRow: React.FC<MetricRowProps> = ({
   filterKey,
   filterValues,
   onFilterChange,
+  activeFilterValue,
 }) => {
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const [showInstruction, setShowInstruction] = useState(false);
@@ -76,12 +78,14 @@ export const MetricRow: React.FC<MetricRowProps> = ({
     }
   };
 
+  const showAsText = linkButtonTitle && !onFilterChange;
+
   return (
     <div className={`${styles.row} ${hasBorder ? styles.rowBorderBottom : ''}`}>
       <div className={styles.titleCell}>
         <div className={styles.titleText}>
           {title}
-          {linkButtonTitle && (
+          {linkButtonTitle && onFilterChange && (
             <Popover
               isOpen={isPopoverOpen}
               onClose={() => setIsPopoverOpen(false)}
@@ -117,6 +121,11 @@ export const MetricRow: React.FC<MetricRowProps> = ({
                 {selectedValue}
               </LinkButton>
             </Popover>
+          )}
+          {showAsText && activeFilterValue && (
+            <div className={styles.filterText}>
+              {activeFilterValue}
+            </div>
           )}
         </div>
       </div>

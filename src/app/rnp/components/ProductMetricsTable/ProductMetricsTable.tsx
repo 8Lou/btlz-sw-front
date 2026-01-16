@@ -12,6 +12,66 @@ import {CheckboxStates, MetricData, ChartData, DualChartData, DynamicsData, Mont
 import { useTableCellSelection } from '@/hooks/useTableCellSelection';
 import clsx from 'clsx';
 import useChartAdaptiveResize from '@/hooks/useChartAdaptiveResize';
+import { RnpFiltersData } from '@/app/rnp/components';
+import { BuyoutType, DrrType, CheckType } from '@/app/rnp/types';
+
+const DEFAULT_FILTERS = {
+  buyoutType: BuyoutType.FACT,
+  drrType: DrrType.BUYOUTS,
+  checkType: CheckType.WITHOUT_SPP,
+} as const;
+
+const TITLE_KEYWORDS = {
+  PRICE: 'цена',
+  BUYOUT: 'выкуп',
+  ADVERTISING: 'реклама',
+} as const;
+
+const FILTER_VALUES = {
+  PRICE: {
+    WITHOUT_SPP: 'до СПП',
+    WITH_SPP: 'с СПП',
+  },
+  BUYOUT: {
+    FACT: 'Факт',
+    EXPECTED: 'Прогноз',
+  },
+  ADVERTISING: {
+    ORDERS: 'от заказов',
+    BUYOUTS: 'от выкупов',
+  },
+} as const;
+
+const getActiveFilterValue = (
+  title: string,
+  linkButtonTitle: [string, string],
+  filters: { buyoutType?: BuyoutType; drrType?: DrrType; checkType?: CheckType }
+): string => {
+  const titleLower = title.toLowerCase();
+  const buyoutType = filters.buyoutType ?? DEFAULT_FILTERS.buyoutType;
+  const drrType = filters.drrType ?? DEFAULT_FILTERS.drrType;
+  const checkType = filters.checkType ?? DEFAULT_FILTERS.checkType;
+
+  if (titleLower.includes(TITLE_KEYWORDS.PRICE)) {
+    return checkType === CheckType.WITHOUT_SPP
+      ? FILTER_VALUES.PRICE.WITHOUT_SPP
+      : FILTER_VALUES.PRICE.WITH_SPP;
+  }
+
+  if (titleLower.includes(TITLE_KEYWORDS.BUYOUT)) {
+    return buyoutType === BuyoutType.FACT
+      ? FILTER_VALUES.BUYOUT.FACT
+      : FILTER_VALUES.BUYOUT.EXPECTED;
+  }
+
+  if (titleLower.includes(TITLE_KEYWORDS.ADVERTISING)) {
+    return drrType === DrrType.ORDERS
+      ? FILTER_VALUES.ADVERTISING.ORDERS
+      : FILTER_VALUES.ADVERTISING.BUYOUTS;
+  }
+
+  return linkButtonTitle[0];
+};
 
 interface ForecastData {
   values: [string, string];
@@ -56,6 +116,7 @@ interface ProductMetricsTableProps {
   warnings?: Array<{ problem: string; indicator: string }>;
   tasks?: ApiTaskItem[];
   actionLog?: { date: string | Date; actionLog: string[] }[];
+  currentFiltersData?: RnpFiltersData | null;
 }
 
 const LazyCharts: React.FC<{ charts: DualChartData[]; dates?: string[] }> = ({ charts, dates }) => {
@@ -149,9 +210,10 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
   warnings,
   tasks,
   actionLog,
+  currentFiltersData,
 }) => {
   const { containerRef } = useTableCellSelection({
-    cellSelector: '[data-cell-value]',
+    cellSelector: 'div:has(> [data-cell-value])',
     selectedClass: styles.selectedCell,
   });
 
@@ -179,15 +241,23 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                 <ChartSection chartsData={clicksData} checkboxStates={checkboxStates} />
 
                 <div className={styles.metricsSection}>
-                  {dayPlanData.map((item, index) => (
-                    <MetricRow
-                      key={index}
-                      title={item.title}
-                      labels={item.labels}
-                      values={item.values}
-                      hasBorder={index !== dayPlanData.length - 1}
-                    />
-                  ))}
+                  {dayPlanData.map((item, index) => {
+                    const activeFilterValue = item.linkButtonTitle
+                      ? getActiveFilterValue(item.title, item.linkButtonTitle, currentFiltersData ?? {})
+                      : undefined;
+                    
+                    return (
+                      <MetricRow
+                        key={item.title}
+                        title={item.title}
+                        labels={item.labels}
+                        values={item.values}
+                        hasBorder={index !== dayPlanData.length - 1}
+                        linkButtonTitle={item.linkButtonTitle}
+                        activeFilterValue={activeFilterValue}
+                      />
+                    );
+                  })}
                 </div>
               </div>
               {warningsOpen && (

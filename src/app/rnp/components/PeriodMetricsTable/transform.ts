@@ -139,6 +139,33 @@ function formatPercentOrEmpty(value: number | string | null | undefined, fractio
   return formatPercent(num, fractionDigits);
 }
 
+function toFiniteNumberOrNull(value: number | string): number | null {
+  const num = typeof value === 'string' ? Number(value) : value;
+  return Number.isFinite(num) ? num : null;
+}
+
+function formatWithSign(
+  value: number | string | null | undefined,
+  format: (value: number) => string,
+): string {
+  if (value === null || value === undefined) return format(0);
+  const num = toFiniteNumberOrNull(value) ?? 0;
+  const formatted = format(num);
+  return num > 0 ? `+${formatted}` : formatted;
+}
+
+function formatCurrencyRubWithSign(value: number | string | null | undefined): string {
+  return formatWithSign(value, formatCurrencyRub);
+}
+
+function formatNumberWithSign(value: number | string | null | undefined): string {
+  return formatWithSign(value, formatNumber);
+}
+
+function formatPercentWithSign(value: number | string | null | undefined, fractionDigits: number = 2): string {
+  return formatWithSign(value, (v) => formatPercent(v, fractionDigits));
+}
+
 
 export function buildPeriodData(
   response: ChartApiResponse | undefined,
@@ -463,23 +490,23 @@ export function buildPeriodData(
 
     dynamicsData.push(
       {
-        values: [formatCurrencyRub(monthData?.dynamics?.price?.avgCheck || 0), formatPercent(monthData?.dynamics?.price?.sppPercent || 0)],
+        values: [formatCurrencyRubWithSign(monthData?.dynamics?.price?.avgCheck || 0), formatPercentWithSign(monthData?.dynamics?.price?.sppPercent || 0)],
         colors: [dynamics?.price?.avgCheck?.textColor || '', dynamics?.price?.sppPercent?.textColor || ''],
       },
       {
-        values: [formatNumber(monthData?.dynamics?.orders?.sum || 0), formatNumber(monthData?.dynamics?.orders?.quantity || 0)],
+        values: [formatNumberWithSign(monthData?.dynamics?.orders?.sum || 0), formatNumberWithSign(monthData?.dynamics?.orders?.quantity || 0)],
         colors: [dynamics?.orders?.sum?.textColor || '', dynamics?.orders?.quantity?.textColor || ''],
       },
       {
-        values: [formatNumber(monthData?.dynamics?.buyouts?.sum || 0), formatNumber(monthData?.dynamics?.buyouts?.quantity || 0)],
+        values: [formatNumberWithSign(monthData?.dynamics?.buyouts?.sum || 0), formatNumberWithSign(monthData?.dynamics?.buyouts?.quantity || 0)],
         colors: [dynamics?.buyouts?.sum?.textColor || '', dynamics?.buyouts?.quantity?.textColor || ''],
       },
       {
-        values: [formatNumber(monthData?.dynamics?.advBudget?.sum || 0), formatPercent(monthData?.dynamics?.advBudget?.advPercent || 0)],
+        values: [formatNumberWithSign(monthData?.dynamics?.advBudget?.sum || 0), formatPercentWithSign(monthData?.dynamics?.advBudget?.advPercent || 0)],
         colors: [dynamics?.advBudget?.sum?.textColor || '', dynamics?.advBudget?.advPercent?.textColor || ''],
       },
       {
-        values: [formatNumber(monthData?.dynamics?.profit?.sum || 0), formatPercent(monthData?.dynamics?.profit?.margWithAdvPercent || 0)],
+        values: [formatNumberWithSign(monthData?.dynamics?.profit?.sum || 0), formatPercentWithSign(monthData?.dynamics?.profit?.margWithAdvPercent || 0)],
         colors: [dynamics?.profit?.sum?.textColor || '', dynamics?.profit?.margWithAdvPercent?.textColor || ''],
       },
     );
@@ -885,24 +912,24 @@ export function buildProductData(
 
     dynamicsData.push(
       {
-        values: [formatCurrencyRub(monthData?.dynamics?.price?.avgCheck || 0), formatPercent(monthData?.dynamics?.price?.sppPercent || 0)],
+        values: [formatCurrencyRubWithSign(monthData?.dynamics?.price?.avgCheck || 0), formatPercentWithSign(monthData?.dynamics?.price?.sppPercent || 0)],
         colors: [dynamics?.price?.avgCheck?.textColor || '', dynamics?.price?.sppPercent?.textColor || ''],
       },
       {
-        values: [formatNumber(monthData?.dynamics?.orders?.sum || 0), `${monthData?.dynamics?.orders?.quantity || 0}`],
+        values: [formatNumberWithSign(monthData?.dynamics?.orders?.sum || 0), formatNumberWithSign(monthData?.dynamics?.orders?.quantity || 0)],
         colors: [dynamics?.orders?.sum?.textColor || '', dynamics?.orders?.quantity?.textColor || ''],
       },
       {
-        values: [formatNumber(monthData?.dynamics?.buyouts?.sum || 0), `${monthData?.dynamics?.buyouts?.quantity || 0}`],
+        values: [formatNumberWithSign(monthData?.dynamics?.buyouts?.sum || 0), formatNumberWithSign(monthData?.dynamics?.buyouts?.quantity || 0)],
         colors: [dynamics?.buyouts?.sum?.textColor || '', dynamics?.buyouts?.quantity?.textColor || ''],
       },
       {
-        values: [formatNumber(monthData?.dynamics?.advBudget?.sum || 0), formatPercent(monthData?.dynamics?.advBudget?.advPercent || 0)],
+        values: [formatNumberWithSign(monthData?.dynamics?.advBudget?.sum || 0), formatPercentWithSign(monthData?.dynamics?.advBudget?.advPercent || 0)],
         colors: [dynamics?.advBudget?.sum?.textColor || '', dynamics?.advBudget?.advPercent?.textColor || ''],
       },
       {
         values: isInUnit
-          ? [formatNumber(monthData?.dynamics?.profit?.sum || 0), formatPercent(monthData?.dynamics?.profit?.margWithAdvPercent || 0)]
+          ? [formatNumberWithSign(monthData?.dynamics?.profit?.sum || 0), formatPercentWithSign(monthData?.dynamics?.profit?.margWithAdvPercent || 0)]
           : ['Нет в Юнит', 'Нет в Юнит'],
         colors: [dynamics?.profit?.sum?.textColor || '', dynamics?.profit?.margWithAdvPercent?.textColor || ''],
       },
