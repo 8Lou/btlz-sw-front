@@ -1,6 +1,6 @@
 import React from 'react';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
-import InformationCircleContainedIcon from '@/public/images/icons/InformationCircleContainedIcon';
+import InformationCircleContainedIcon from '@/icons/InformationCircleContainedIcon';
 
 interface DateColumnProps {
   date: string;

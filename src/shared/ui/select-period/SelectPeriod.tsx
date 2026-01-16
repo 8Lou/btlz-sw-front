@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { LucideChevronDown } from '@/icons';
 import clsx from 'clsx';
 
 interface DateRange {
@@ -51,7 +51,7 @@ export function SelectPeriod({ value, onChange, variant = 'default' }: SelectPer
         )}
       >
         <span>{value.from && value.to ? `${value.from} — ${value.to}` : 'Выбрать период'}</span>
-        <ChevronDown
+        <LucideChevronDown
           className={clsx('w-4 h-4 ml-2 transition-transform duration-200', isOpen && 'rotate-180')}
         />
       </button>

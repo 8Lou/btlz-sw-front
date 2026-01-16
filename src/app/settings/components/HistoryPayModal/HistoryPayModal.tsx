@@ -3,7 +3,7 @@ import Modal from '@/shared/ui/modal/Modal';
 import SimpleTable, { SimpleTableColumn, SortDirection } from '@/shared/ui/simple-table/SimpleTable';
 import { sortTableData } from '@/utils/sortTableData';
 import styles from './HistoryPayModal.module.scss';
-import RefreshIcon from '@/public/images/icons/RefreshIcon';
+import RefreshIcon from '@/icons/RefreshIcon';
 
 const modalStyles = {
   position: 'absolute',

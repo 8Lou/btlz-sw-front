@@ -4,7 +4,7 @@ import React, { useState, useRef, useMemo, useCallback } from 'react';
 import Image from 'next/image';
 import Input from '@/shared/ui/input/Input';
 import styles from './PersonalData.module.scss';
-import DownloadIcon from '@/public/images/icons/DownloadIcon';
+import DownloadIcon from '@/icons/DownloadIcon';
 import Button from '@/shared/ui/button/Button';
 import { useAuth } from '@/contexts/AuthContext';
 import SimpleTable, { SimpleTableColumn } from '@/shared/ui/simple-table/SimpleTable';

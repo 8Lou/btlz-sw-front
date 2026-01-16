@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { MoreVertical, CircleArrowRight } from 'lucide-react';
+import { LucideMoreVertical, LucideCircleArrowRight } from '@/icons';
 import Modal from '@/shared/ui/modal/Modal';
 import Button from '@/shared/ui/button/Button';
 import Link from 'next/link';
@@ -50,7 +50,7 @@ const SpaceCardView = ({ id, name, photoUrl, onDelete }: SpaceCardViewProps) => 
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="cursor-pointer p-1 bg-white/80 rounded-full hover:bg-white transition-colors"
             >
-              <MoreVertical size={20} />
+              <LucideMoreVertical size={20} />
             </div>
             <SpaceCardMenu
               id={id}
@@ -69,7 +69,7 @@ const SpaceCardView = ({ id, name, photoUrl, onDelete }: SpaceCardViewProps) => 
           </div>
           <div>
             <Link href={routes.SETTINGS(id)}>
-              <CircleArrowRight color="oklch(62.3% .214 259.815)" size={40} />
+              <LucideCircleArrowRight color="oklch(62.3% .214 259.815)" size={40} />
             </Link>
           </div>
         </div>

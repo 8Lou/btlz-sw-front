@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import DownIcon from '../../../../public/images/icons/DownIcon';
+import DownIcon from '@/icons/DownIcon';
 import styles from './Select.module.scss';
 import { Property } from 'csstype';
 import TextAlign = Property.TextAlign;

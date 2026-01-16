@@ -3,7 +3,7 @@ import Modal from '@/shared/ui/modal/Modal';
 import Button from '@/shared/ui/button/Button';
 import { LinkButton } from '@/shared/ui/link-button';
 import styles from './PaymentMethodModal.module.scss';
-import UMoneyIcon from '@/public/images/icons/UMoneyIcon';
+import UMoneyIcon from '@/icons/UMoneyIcon';
 import { ToastType } from '@/contexts/ToastContext/types';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 

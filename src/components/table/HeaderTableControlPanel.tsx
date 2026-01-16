@@ -4,7 +4,7 @@ import { useCabinets } from '@/hooks/useCabinets';
 import Modal from '@/shared/ui/modal/Modal';
 import { Select } from '@/shared/ui/select/Select';
 import Spinner from '@/shared/ui/spinner/Spinner';
-import { Settings } from 'lucide-react';
+import { LucideSettings } from '@/icons';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { Row } from '../baseTable/types';
@@ -127,7 +127,7 @@ export const HeaderTableControlPanel = <TRow extends Row>({
               className="flex text-center gap-2 items-center cursor-pointer m-4 text-blue-500 absolute top-14 right-6"
               onClick={handleFilterButtonClick}
             >
-              <Settings size={16} />
+              <LucideSettings size={16} />
               Настроить колонки
             </div>
           )}

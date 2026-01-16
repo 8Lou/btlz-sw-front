@@ -1,5 +1,5 @@
 import { CSSProperties, useEffect, useRef, useState } from 'react';
-import DownIcon from '../../../../public/images/icons/DownIcon';
+import DownIcon from '@/icons/DownIcon';
 import selectStyles from '../select/Select.module.scss';
 import multiSelectStyles from './MultiSelect.module.scss';
 import Checkbox from '@/shared/ui/checkbox/Checkbox';

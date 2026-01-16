@@ -9,7 +9,7 @@ import {
 import { useMeasure } from '@/shared/lib/use-measure';
 import { FloatingFocusManager, FloatingPortal, useTransitionStyles } from '@floating-ui/react';
 import clsx from 'clsx';
-import { ChevronDownIcon } from 'lucide-react';
+import { ChevronDownIcon } from '@/icons';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 type Props = {
@@ -104,7 +104,7 @@ function SkuCell({ nmId, index, productOptions }: Props) {
     <>
       <TableCell ref={cellRef} {...getReferenceProps()} className="cursor-pointer">
         <div className="flex h-full items-center justify-center">
-          {nmId} <ChevronDownIcon className="ml-2 text-gray-500" size={14} />
+          {nmId} <ChevronDownIcon className="ml-2" color="#99a1b7" />
         </div>
       </TableCell>
 

@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Input from '../input/Input';
 import Button from '../button/Button';
-import { Upload } from 'lucide-react';
+import { LucideUpload } from '@/icons';
 import { createWorkspace } from '@/api/api';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import Image from 'next/image';
@@ -154,7 +154,7 @@ const SpaceCard = ({ initialData, onSuccess }: SpaceCardProps) => {
                 </div>
               ) : (
                 <div className="flex flex-col items-center">
-                  <Upload className="w-8 h-8 text-gray-400 mb-2" />
+                  <LucideUpload className="w-8 h-8 text-gray-400 mb-2" />
                   <span className="text-sm text-gray-500 text-center">
                     Нажмите для загрузки фото,
                     <p>поддерживаются форматы только:</p>

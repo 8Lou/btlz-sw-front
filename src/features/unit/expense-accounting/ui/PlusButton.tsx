@@ -1,7 +1,7 @@
 import DatePicker from '@/shared/ui/date-picker';
 import clsx from 'clsx';
 import { isSameDay } from 'date-fns';
-import { PlusCircleIcon } from 'lucide-react';
+import { PlusCircleIcon } from '@/icons';
 
 type Props = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   onDate: (date: Date) => void;
@@ -19,7 +19,7 @@ function Button(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
       )}
       {...rest}
     >
-      <PlusCircleIcon color="#762ADA33" size={20} />
+      <PlusCircleIcon color="#762ADA33" width={20} height={20} />
     </button>
   );
 }

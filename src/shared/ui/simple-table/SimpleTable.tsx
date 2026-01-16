@@ -1,7 +1,7 @@
 import React from 'react';
 import clsx from 'clsx';
 import styles from './SimpleTable.module.scss';
-import FilterIcon from '@/public/images/icons/FilterIcon';
+import FilterIcon from '@/icons/FilterIcon';
 
 export enum SortDirection {
   Asc = 'asc',

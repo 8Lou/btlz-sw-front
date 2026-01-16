@@ -3,10 +3,10 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import clsx from 'clsx';
-import DownIcon from '@/public/images/icons/DownIcon';
+import DownIcon from '@/icons/DownIcon';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { routes } from '@/routes/routes';
-import LogoutIcon from '@/public/images/icons/LogoutIcon';
+import LogoutIcon from '@/icons/LogoutIcon';
 import CreateGroupButton from './CreateGroupButton';
 import { leaveWorkspace } from '@/api/api';
 import { useToast } from '@/contexts/ToastContext/ToastContext';

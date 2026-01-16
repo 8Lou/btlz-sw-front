@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { ChevronUp } from 'lucide-react';
+import { LucideChevronUp } from '@/icons';
 
 type Props = React.ButtonHTMLAttributes<HTMLButtonElement>;
 
@@ -13,7 +13,7 @@ export default function CloseButton(props: Props) {
       )}
       {...rest}
     >
-      <ChevronUp size={24} />
+      <LucideChevronUp width={14} height={14} />
     </button>
   );
 }

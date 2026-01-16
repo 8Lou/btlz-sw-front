@@ -2,8 +2,8 @@
 
 import React, { useState, useMemo, useId, forwardRef } from 'react';
 import clsx from 'clsx';
-import EyeIcon from '../../../../public/images/icons/EyeIcon';
-import EyeSlashIcon from '../../../../public/images/icons/EyeSlashIcon';
+import EyeIcon from '@/icons/EyeIcon';
+import EyeSlashIcon from '@/icons/EyeSlashIcon';
 import styles from './Input.module.scss';
 import { Sizes } from '@/shared/types/enums';
 

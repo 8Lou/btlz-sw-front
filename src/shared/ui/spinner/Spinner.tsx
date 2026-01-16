@@ -1,4 +1,4 @@
-import SpinnerGap from '@/public/images/icons/SpinnerGap';
+import SpinnerGap from '@/icons/SpinnerGap';
 import styles from './Spinner.module.scss'
 
 interface SpinnerProps {

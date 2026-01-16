@@ -6,7 +6,7 @@ import styles from './FilterPanel.module.scss';
 import Button from '@/shared/ui/button/Button';
 import { ALL_OPTION } from '@/app/rnp/consts/consts';
 import { months } from '@/shared/consts/months';
-import CrossLit from '@/public/images/icons/CrossLit';
+import CrossLit from '@/icons/CrossLit';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import clsx from 'clsx';
 import { WbRnpFilterType } from '@/api/api';

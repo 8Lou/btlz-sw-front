@@ -1,7 +1,7 @@
 import styles from './TariffsData.module.scss';
 import Button from '@/shared/ui/button/Button';
-import RetangleIcon from '@/public/images/icons/RetangleIcon';
-import CheckIcon from '@/public/images/icons/CheckIcon';
+import RetangleIcon from '@/icons/RetangleIcon';
+import CheckIcon from '@/icons/CheckIcon';
 import HistoryPayModal from '@/app/settings/components/HistoryPayModal/HistoryPayModal';
 import PaymentMethodModal from '@/app/settings/components/PaymentMethodModal/PaymentMethodModal';
 import { useState } from 'react';

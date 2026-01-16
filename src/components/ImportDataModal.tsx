@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Modal from '@/shared/ui/modal/Modal';
 import { Select } from '@/shared/ui/select/Select';
 import Button from '@/shared/ui/button/Button';
-import { Download } from 'lucide-react';
+import { LucideDownload } from '@/icons';
 import Input from '@/shared/ui/input/Input';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import * as XLSX from 'xlsx';
@@ -210,7 +210,7 @@ export function ImportDataModal<T = Record<string, string | number | null>>({
               onClick={() => document.getElementById('excel-file-input')?.click()}
               disabled={currentIsImporting}
             >
-              <Download size={16} className="mr-2" />
+              <LucideDownload size={16} className="mr-2" />
               Выбрать файл
             </Button>
             {selectedFileName && (

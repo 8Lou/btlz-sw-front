@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Input from '@/shared/ui/input/Input';
 import Checkbox from '@/shared/ui/checkbox/Checkbox';
-import SearchIcon from '@/public/images/icons/SearchIcon';
+import SearchIcon from '@/icons/SearchIcon';
 import styles from './DropdownMenu.module.scss';
 import { Select } from '@/shared/ui/select/Select';
 import Button from '@/shared/ui/button/Button';

@@ -10,12 +10,12 @@ import React, {
   useState,
 } from 'react';
 import styles from './dropDownStyles.module.scss';
-import UploadIcon from '../../../../public/images/icons/UploadIcon';
+import UploadIcon from '@/icons/UploadIcon';
 import * as XLSX from 'xlsx';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
 import Spinner from '@/shared/ui/spinner/Spinner';
-import TrashIcon from '../../../../public/images/icons/TrashIcon';
+import TrashIcon from '@/icons/TrashIcon';
 import Input from '@/shared/ui/input/Input';
 
 export type ImportType = 'excel' | 'google';

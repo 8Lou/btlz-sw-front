@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import styles from './toastStyles.module.scss';
-import AlertCircle from '../../../../public/images/icons/AlertCircle';
-import AcceptIcon from '../../../../public/images/icons/AcceptIcon';
+import AlertCircle from '@/icons/AlertCircle';
+import AcceptIcon from '@/icons/AcceptIcon';
 import { ToastType } from '@/contexts/ToastContext/types';
 
 interface Toast {

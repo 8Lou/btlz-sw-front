@@ -10,7 +10,7 @@ import Button from '@/shared/ui/button/Button';
 import Link from 'next/link';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import Input from '@/shared/ui/input/Input';
-import Logo10X from '../../../public/images/icons/Logo10X';
+import Logo10X from '@/icons/Logo10X';
 import ToastAnchor from '@/hooks/ToastAnchor';
 import { ToastType } from '@/contexts/ToastContext/types';
 import styles from './ForgotPassword.module.scss';

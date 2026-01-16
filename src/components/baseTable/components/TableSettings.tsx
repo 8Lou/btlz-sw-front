@@ -1,19 +1,19 @@
 import React, { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import styles from './baseTable.styles.module.scss';
-import GearSixIcon from '../../../../public/images/icons/Gear.SixIcon';
+import GearSixIcon from '@/icons/Gear.SixIcon';
 import Modal from '@/shared/ui/modal/Modal';
 import { Column, ColumnName, Row } from '@/components/baseTable/types';
 import Checkbox from '@/shared/ui/checkbox/Checkbox';
 import Popover from '@/shared/ui/popover/PopoverWithTrigger';
 import FiltersPopover from '@/components/baseTable/components/FiltersPopover';
 import ColumnsSettingsContent from '@/components/baseTable/components/ColumnsSettingsContent';
-import PlusIcon from '../../../../public/images/icons/PlusIcon';
+import PlusIcon from '@/icons/PlusIcon';
 import ImportFIleModal from '@/components/baseTable/components/ImportFIleModal';
 import { Select } from '@/shared/ui/select/Select';
 import { useBaseTableContext } from '@/components/baseTable/BaseTableContext';
 import Button from '@/shared/ui/button/Button';
 import { filterFields, frontFilters } from '@/app/unit/types';
-import SecondFilterIcon from '@/public/images/icons/SecondFilterIcon';
+import SecondFilterIcon from '@/icons/SecondFilterIcon';
 import { useCabinets } from '@/hooks/useCabinets';
 
 export type TableSettingsPropTypes<TRow extends Row> = {

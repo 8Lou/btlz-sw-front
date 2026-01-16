@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import styles from './MetricRow.module.scss';
 import { LinkButton } from '@/shared/ui/link-button';
 import Popover from '@/shared/ui/popover';
-import ChevronDownIcon from '../../../../../public/images/icons/ChevronDownIcon';
+import ChevronDownIcon from '@/icons/ChevronDownIcon';
 import { WbRnpFilterType } from '@/api/api';
 import { BuyoutType, DrrType, CheckType } from '@/app/rnp/types';
 

@@ -2,7 +2,7 @@ import React from 'react';
 import styles from './item.styles.module.scss';
 import { ImageCell } from '@/components/table/TableBody';
 import { UnitRow } from '@/app/unit/types/UnitRow';
-import ImageXIcon from '@/public/images/icons/ImageXIcon';
+import ImageXIcon from '@/icons/ImageXIcon';
 
 const ItemColumn = ({ row }: { row: UnitRow }) => {
   const imageUrl = typeof row.imageUrl === 'string' ? row.imageUrl : typeof row.basket === 'string' ? row.basket : '';

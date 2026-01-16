@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react';
-import { Settings, Trash2 } from 'lucide-react';
+import { LucideSettings, LucideTrash2 } from '@/icons';
 import Button from '@/shared/ui/button/Button';
 import Link from 'next/link';
 import { routes } from '@/routes/routes';
@@ -36,12 +36,12 @@ const SpaceCardMenu = ({ id, isOpen, onClose, onDelete }: SpaceCardMenuProps) =>
     >
       <Link href={routes.SETTINGS(id)}>
         <Button variant="ghost" className="text-gray-600 flex items-center gap-2">
-          <Settings size={16} />
+          <LucideSettings size={16} />
           Настройки
         </Button>
       </Link>
       <Button variant="ghost" onClick={onDelete} className="text-red-600 flex items-center gap-2">
-        <Trash2 size={16} />
+        <LucideTrash2 size={16} />
         Удалить
       </Button>
     </div>

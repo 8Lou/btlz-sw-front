@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { verifyEmail } from '@/api/api';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { routes } from '@/routes/routes';
-import Logo10X from '../../../public/images/icons/Logo10X';
+import Logo10X from '@/icons/Logo10X';
 import {ToastType} from "@/contexts/ToastContext/types";
 import styles from './VerifyEmail.module.scss';
 

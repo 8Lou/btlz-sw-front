@@ -2,8 +2,8 @@ import React from 'react';
 import { Column, Row } from '@/components/baseTable/types';
 import styles from './baseTable.styles.module.scss';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
-import FilterIcon from '@/public/images/icons/FilterIcon';
-import QuestionIcon from '@/public/images/icons/QuestionIcon';
+import FilterIcon from '@/icons/FilterIcon';
+import QuestionIcon from '@/icons/QuestionIcon';
 
 const HeaderCell = <TRow extends Row>({
   col,

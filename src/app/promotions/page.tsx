@@ -19,7 +19,7 @@ import { AddPromotionsFormData, PromotionData } from '@/shared/types/types';
 import Button from '@/shared/ui/button/Button';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import Spinner from '@/shared/ui/spinner/Spinner';
-import { Edit2, Plus, Trash2 } from 'lucide-react';
+import { LucideEdit2, LucidePlus, LucideTrash2 } from '@/icons';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { columnColors } from './table-configs/columnColors';
@@ -436,7 +436,7 @@ export default function PromotionsPage() {
               onClick={openAddPromotionsModal}
               className="flex items-center gap-2"
             >
-              <Plus size={16} />
+              <LucidePlus size={16} />
               Добавить записи
             </Button>
             <Button
@@ -444,7 +444,7 @@ export default function PromotionsPage() {
               onClick={() => setEditMode((e) => !e)}
               className="flex items-center gap-2"
             >
-              <Edit2 size={16} />
+              <LucideEdit2 size={16} />
               <span className="ml-2">
                 {editMode ? 'Выйти из режима редактирования' : 'Режим редактирования'}
               </span>
@@ -457,7 +457,7 @@ export default function PromotionsPage() {
                   disabled={selectedItems.length === 0}
                   className="cursor-pointer max-w-36 flex items-center gap-2"
                 >
-                  <Trash2 size={16} />
+                  <LucideTrash2 size={16} />
                   Удалить {selectedItems.length}
                 </Button>
                 <Button variant="primary" onClick={handleSave} className="flex items-center gap-2">

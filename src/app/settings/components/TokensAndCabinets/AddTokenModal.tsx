@@ -9,7 +9,7 @@ import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { addWbCabinetToken } from '@/api/api';
 import { ToastType } from '@/contexts/ToastContext/types';
 import ToastContainer from '@/shared/ui/toast/ToastContainer';
-import SpinnerGap from '@/public/images/icons/SpinnerGap';
+import SpinnerGap from '@/icons/SpinnerGap';
 
 interface AddTokenModalProps {
   isOpen: boolean;

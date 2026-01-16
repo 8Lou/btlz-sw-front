@@ -1,7 +1,7 @@
 'use client';
 
 import React, { CSSProperties, useEffect } from 'react';
-import { X } from 'lucide-react';
+import { LucideX } from '@/icons';
 import styles from './Modal.module.scss';
 
 interface ModalProps {
@@ -98,7 +98,7 @@ const Modal = ({
             {title && <h2 className={styles.title}>{title}</h2>}
             {xVisible && (
               <button onClick={onClose} className={styles.closeButton} aria-label="Закрыть">
-                <X size={24} />
+                <LucideX size={24} />
               </button>
             )}
             {additionalButtonsTop && additionalButtonsTop}

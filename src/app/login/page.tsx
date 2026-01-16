@@ -12,7 +12,7 @@ import Input from '@/shared/ui/input/Input';
 import Button from '@/shared/ui/button/Button';
 import { LoginResponse } from '@/shared/types/types';
 import Link from 'next/link';
-import Logo10X from '../../../public/images/icons/Logo10X';
+import Logo10X from '@/icons/Logo10X';
 import ToastAnchor from '@/hooks/ToastAnchor';
 import { ToastType } from '@/contexts/ToastContext/types';
 import styles from './LoginPage.module.scss';

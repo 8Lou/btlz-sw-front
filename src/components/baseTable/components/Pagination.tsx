@@ -1,6 +1,6 @@
 import React from 'react';
 import styles from './pagination.styles.module.scss';
-import ArrowLeft from '../../../../public/images/icons/ArrowLeft';
+import ArrowLeft from '@/icons/ArrowLeft';
 import { Select } from '@/shared/ui/select-progressive/SelectProgressive';
 
 type PropTypes = {

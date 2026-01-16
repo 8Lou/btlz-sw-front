@@ -1,7 +1,7 @@
 import baseTableStyles from '@/components/baseTable/components/baseTable.styles.module.scss';
 import { TableSettingsPropTypes } from '@/components/baseTable/components/TableSettings';
 import { ColumnName, Row } from '@/components/baseTable/types';
-import SearchIcon from '@/public/images/icons/SearchIcon';
+import SearchIcon from '@/icons/SearchIcon';
 import Button from '@/shared/ui/button/Button';
 import Checkbox from '@/shared/ui/checkbox/Checkbox';
 import Input from '@/shared/ui/input/Input';

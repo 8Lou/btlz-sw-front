@@ -1,7 +1,7 @@
 import React, { Dispatch, SetStateAction } from 'react';
 import Modal from '@/shared/ui/modal/Modal';
 import Button from '@/shared/ui/button/Button';
-import WarningIcon from '@/public/images/icons/WarningIcon';
+import WarningIcon from '@/icons/WarningIcon';
 import styles from './ConfirmAddNewUserModal.module.scss';
 
 interface PropTypes {

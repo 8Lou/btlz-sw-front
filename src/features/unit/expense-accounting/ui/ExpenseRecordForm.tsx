@@ -1,7 +1,7 @@
 import { ExpenseRecord } from '@/features/unit/expense-accounting/model/types';
 import clsx from 'clsx';
 import { format } from 'date-fns';
-import { CheckIcon, TrashIcon, XIcon } from 'lucide-react';
+import { CheckIcon2, TrashIcon, CrossIcon } from '@/icons';
 import { useCallback } from 'react';
 import Confirmation from './Confirmation';
 import ExpenseInputCell from './ExpenseInputCell';
@@ -66,7 +66,7 @@ export default function ExpenseRecordForm({
                 className="p-1 hover:bg-success-light rounded cursor-pointer"
                 disabled={errors.length > 0}
               >
-                <CheckIcon className="text-success" size={18} />
+                <CheckIcon2 className="text-success" width={16} height={16} />
               </button>
               <Confirmation
                 title="Отменить изменения?"
@@ -78,7 +78,7 @@ export default function ExpenseRecordForm({
                   aria-label="Отменить изменения"
                   className="p-1 hover:bg-danger-light rounded cursor-pointer"
                 >
-                  <XIcon className="text-danger" size={18} />
+                  <CrossIcon className="text-danger" width={16} height={16} />
                 </button>
               </Confirmation>
             </>
@@ -93,7 +93,7 @@ export default function ExpenseRecordForm({
                 aria-label="Удалить запись"
                 className="p-1 hover:bg-gray-200 rounded cursor-pointer"
               >
-                <TrashIcon size={18} />
+                <TrashIcon />
               </button>
             </Confirmation>
           )}

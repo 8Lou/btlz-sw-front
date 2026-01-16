@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import styles from './educationModal.module.scss';
-import VideoFilePlayIcon from '../../../public/images/icons/VideoFilePlayIcon';
+import VideoFilePlayIcon from '@/icons/VideoFilePlayIcon';
 import Button from '@/shared/ui/button/Button';
 import {
   educationModalWpStyles,

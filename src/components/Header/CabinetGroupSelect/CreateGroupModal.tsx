@@ -7,7 +7,7 @@ import Textarea from '@/shared/ui/textarea/Textarea';
 import Radio from '@/shared/ui/radio/Radio';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
-import SpinnerGap from '@/public/images/icons/SpinnerGap';
+import SpinnerGap from '@/icons/SpinnerGap';
 import { initializeWbCabinetToken } from '@/api/api';
 
 const MAX_GROUP_NAME_LENGTH = 100;

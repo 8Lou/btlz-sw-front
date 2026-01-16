@@ -1,13 +1,13 @@
 import React from 'react';
 import Image from 'next/image';
 import { TagList } from '@/shared/ui/tag';
-import PlusIcon from '../../../../../public/images/icons/PlusIcon';
+import PlusIcon from '@/icons/PlusIcon';
 import styles from './ProductCard.module.scss';
 import Link from 'next/link';
 import { routes } from '@/routes/routes';
 import { useParams } from 'next/navigation';
 import { formatPercent } from '@/utils/format';
-import MinusIcon from '../../../../../public/images/icons/MinusIcon';
+import MinusIcon from '@/icons/MinusIcon';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 
 interface ProductCardProps {

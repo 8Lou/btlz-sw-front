@@ -6,7 +6,7 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { ru } from 'date-fns/locale';
 import { format } from 'date-fns';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { LucideChevronDown, LucideChevronRight } from '@/icons';
 import {
   formatAsPercentage,
   formatAsReadyPercentage,
@@ -86,12 +86,12 @@ function TagsCell({ tags }: TagsCellProps) {
         >
           {isExpanded ? (
             <>
-              <ChevronDown size={12} className="mr-1" />
+              <LucideChevronDown size={12} className="mr-1" />
               Скрыть
             </>
           ) : (
             <>
-              <ChevronRight size={12} className="mr-1" />+{tags.length - 2}
+              <LucideChevronRight size={12} className="mr-1" />+{tags.length - 2}
             </>
           )}
         </button>

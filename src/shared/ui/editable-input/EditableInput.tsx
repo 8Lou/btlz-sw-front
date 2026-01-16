@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import CrossIcon from '@/public/images/icons/CrossIcon';
-import PencilIcon from '@/public/images/icons/PencilIcon';
-import AcceptIcon from '@/public/images/icons/AcceptIcon';
+import CrossIcon from '@/icons/CrossIcon';
+import PencilIcon from '@/icons/PencilIcon';
+import AcceptIcon from '@/icons/AcceptIcon';
 
 export interface EditableInputProps {
   value: string;

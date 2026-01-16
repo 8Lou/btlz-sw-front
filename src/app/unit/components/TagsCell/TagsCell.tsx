@@ -13,7 +13,7 @@ import SelectableItemsModal, {
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
-import CrossLit from '@/public/images/icons/CrossLit';
+import CrossLit from '@/icons/CrossLit';
 import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
 import { PopoverRef } from '@/shared/ui/popover/types';
 import React, { useEffect, useMemo, useRef, useState } from 'react';

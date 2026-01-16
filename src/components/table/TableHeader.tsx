@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronDown, ChevronsUpDown, ChevronUp, X } from 'lucide-react';
+import { LucideChevronDown, LucideChevronsUpDown, LucideChevronUp, LucideX } from '@/icons';
 import { TableHeaderProps } from '@/components/table/types/types';
 import { Tooltip } from '@/shared/ui/tooltip/Tooltip';
 import { isGroupedColumn } from '@/app/unit/table-configs/columnGroups';
@@ -40,13 +40,13 @@ export function TableHeader<TRow extends Row>({
   isBlockBoundary,
 }: TableHeaderProps<TRow>) {
   const getSortIcon = (column: string) => {
-    if (sortConfig.key !== column) return <ChevronsUpDown size={15} />;
+    if (sortConfig.key !== column) return <LucideChevronsUpDown size={15} />;
     return sortConfig.direction === 'asc' ? (
-      <ChevronUp size={15} />
+      <LucideChevronUp size={15} />
     ) : sortConfig.direction === 'desc' ? (
-      <ChevronDown size={15} />
+      <LucideChevronDown size={15} />
     ) : (
-      <ChevronsUpDown size={15} />
+      <LucideChevronsUpDown size={15} />
     );
   };
 
@@ -267,7 +267,7 @@ export function TableHeader<TRow extends Row>({
                   className="cursor-pointer ml-3 text-gray-400 hover:text-red-500 text-sm"
                   title="Отменить добавление строки"
                 >
-                  <X size={16} />
+                  <LucideX size={16} />
                 </button>
               )}
             </div>

@@ -3,7 +3,7 @@ import Modal from '@/shared/ui/modal/Modal';
 import Input from '@/shared/ui/input/Input';
 import { Select } from '@/shared/ui/select/Select';
 import Button from '@/shared/ui/button/Button';
-import { Plus, Trash2 } from 'lucide-react';
+import { LucidePlus, LucideTrash2 } from '@/icons';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import { AddPromotionsFormData } from '@/shared/types/types';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -543,7 +543,7 @@ export const AddPromotionsModal = ({ isOpen, onClose, onAdd }: AddPromotionsModa
           <div className="flex items-center gap-4">
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <Button variant="outline" onClick={addNewRow}>
-                <Plus size={16} className="mr-2" />
+                <LucidePlus size={16} className="mr-2" />
                 Добавить еще одну раздачу
               </Button>
             </motion.div>
@@ -560,7 +560,7 @@ export const AddPromotionsModal = ({ isOpen, onClose, onAdd }: AddPromotionsModa
                       : 'text-red-600 border-red-200 hover:bg-red-50'
                   }`}
                 >
-                  <Trash2 size={16} className="mr-2" />
+                  <LucideTrash2 size={16} className="mr-2" />
                   {isDeleteMode
                     ? selectedRows.length > 0
                       ? `Выбрано к удалению ${selectedRows.length} записей`

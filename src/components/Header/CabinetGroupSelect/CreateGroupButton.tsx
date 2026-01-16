@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import PlusIcon from '@/public/images/icons/PlusIcon';
+import PlusIcon from '@/icons/PlusIcon';
 
 interface CreateGroupButtonProps {
   onClick: (e: React.MouseEvent) => void;
