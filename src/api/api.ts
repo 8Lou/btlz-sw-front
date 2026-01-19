@@ -1,5 +1,5 @@
 import { BuyoutType, CheckType, DrrType } from '@/app/rnp/types';
-import { frontFilters, frontSort, UnitRow } from '@/app/unit/types';
+import { frontFilters, frontSort, UnitRow } from '@/app/unit/[id]/model';
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -38,15 +38,15 @@ export async function handleResponse<T>(res: Response): Promise<T> {
 export function getAuthHeaders(includeContentType = true): HeadersInit {
   const token = localStorage.getItem('token');
   const headers: HeadersInit = {};
-  
+
   if (includeContentType) {
     headers['Content-Type'] = 'application/json';
   }
-  
+
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
-  
+
   return headers;
 }
 
@@ -191,7 +191,7 @@ export async function initializeWbCabinetToken<T>(
     token,
     marketplace: options?.marketplace || 'Wildberries',
   };
-  
+
   if (options?.workspaceName) {
     body.workspaceName = options.workspaceName;
   }
@@ -245,25 +245,30 @@ export async function getFilterFields(workspaceId: number): Promise<{ filters: f
   return apiRequest(`${API_URL}/wb-filters/wb-unit?workspaceId=${workspaceId}`, 'GET');
 }
 
-export async function getUnitData<T>(
+interface UnitDataResponse {
+  data: UnitRow[];
+  pagination: { total: number };
+}
+
+export async function getUnitData(
   workspaceId: number,
   sid?: string[],
   page?: number,
   nmIdCount?: number,
   filters?: frontFilters,
   sort?: frontSort,
-): Promise<T> {
+): Promise<UnitDataResponse> {
   const url = new URL(`${API_URL}/wb-unit`);
   url.searchParams.append('workspaceId', workspaceId.toString());
-  
+
   if (sid) {
     sid.forEach((id) => url.searchParams.append('sid', id));
   }
-  
+
   if (page && page > 0) {
     url.searchParams.append('page', page.toString());
   }
-  
+
   if (nmIdCount && nmIdCount > 0) {
     url.searchParams.append('limit', nmIdCount.toString());
   }
@@ -287,7 +292,7 @@ export async function getUnitData<T>(
   if (filters?.gluing) {
     filtersArray.push({ type: 'splice', values: [filters.gluing] });
   }
-  
+
   const res = await fetch(url.toString(), {
     method: 'POST',
     headers: getAuthHeaders(),
@@ -296,13 +301,13 @@ export async function getUnitData<T>(
       sort: sort || null,
     }),
   });
-  return handleResponse<T>(res);
+  return handleResponse(res);
 }
 
 export async function getExternalCostsData<T>(workspaceId: number): Promise<T> {
   const url = new URL(`${API_URL}/wb-external-costs`);
   url.searchParams.append('workspaceId', workspaceId.toString());
-  
+
   const res = await fetch(url.toString(), {
     method: 'GET',
     headers: getAuthHeaders(),
@@ -313,7 +318,7 @@ export async function getExternalCostsData<T>(workspaceId: number): Promise<T> {
 export async function getPromotionData<T>(workspaceId: number): Promise<T> {
   const url = new URL(`${API_URL}/wb-promotion`);
   url.searchParams.append('workspaceId', workspaceId.toString());
-  
+
   const res = await fetch(url.toString(), {
     method: 'GET',
     headers: getAuthHeaders(),
@@ -646,7 +651,13 @@ export async function getWbRnpCommon<T>(
     url.searchParams.append('noCache', noCache.toString());
   }
 
-  const body: { month: number; filters?: WbRnpFilter[]; buyoutType?: BuyoutType; drrType?: DrrType; checkType?: CheckType } = {
+  const body: {
+    month: number;
+    filters?: WbRnpFilter[];
+    buyoutType?: BuyoutType;
+    drrType?: DrrType;
+    checkType?: CheckType;
+  } = {
     month,
   };
 
@@ -683,7 +694,10 @@ export async function addNewTag<T>(workspaceId: number, tag: { name: string }): 
   return handleResponse<T>(res);
 }
 
-export async function updateTag<T>(workspaceId: number, tag: { name: string; id: number }): Promise<T> {
+export async function updateTag<T>(
+  workspaceId: number,
+  tag: { name: string; id: number },
+): Promise<T> {
   const url = new URL(`${API_URL}/wb-tags`);
   url.searchParams.append('tagId', tag.id.toString());
   url.searchParams.append('workspaceId', workspaceId.toString());
@@ -822,7 +836,11 @@ export interface SearchKeyDto {
   isActive?: boolean;
 }
 
-export async function addSearchKey<T>(workspaceId: number, data: SearchKeyType[], sid?: string): Promise<T> {
+export async function addSearchKey<T>(
+  workspaceId: number,
+  data: SearchKeyType[],
+  sid?: string,
+): Promise<T> {
   const url = new URL(`${API_URL}/wb-search-keys`);
   url.searchParams.append('workspaceId', workspaceId.toString());
   if (sid) url.searchParams.append('sid', sid);
@@ -832,7 +850,11 @@ export async function addSearchKey<T>(workspaceId: number, data: SearchKeyType[]
   });
 }
 
-export async function deleteSearchKey<T>(workspaceId: number, value: SearchKeyType[], sid?: string): Promise<T> {
+export async function deleteSearchKey<T>(
+  workspaceId: number,
+  value: SearchKeyType[],
+  sid?: string,
+): Promise<T> {
   const url = new URL(`${API_URL}/wb-search-keys`);
   url.searchParams.append('workspaceId', workspaceId.toString());
   if (sid) url.searchParams.append('sid', sid);
@@ -847,7 +869,10 @@ interface SearchKeysParams {
   sid: string;
 }
 
-export async function enableSearchKey<T>(params: SearchKeysParams, items: SearchKeyType[]): Promise<T> {
+export async function enableSearchKey<T>(
+  params: SearchKeysParams,
+  items: SearchKeyType[],
+): Promise<T> {
   const url = new URL(`${API_URL}/wb-search-keys/enable`);
   url.searchParams.append('workspaceId', params.workspaceId.toString());
   url.searchParams.append('sid', params.sid);
@@ -855,7 +880,10 @@ export async function enableSearchKey<T>(params: SearchKeysParams, items: Search
   return apiRequest<T>(url.toString(), 'POST', { items: items });
 }
 
-export async function disableSearchKey<T>(params: SearchKeysParams, items: SearchKeyType[]): Promise<T> {
+export async function disableSearchKey<T>(
+  params: SearchKeysParams,
+  items: SearchKeyType[],
+): Promise<T> {
   const url = new URL(`${API_URL}/wb-search-keys/disable`);
   url.searchParams.append('workspaceId', params.workspaceId.toString());
   url.searchParams.append('sid', params.sid);

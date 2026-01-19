@@ -1,0 +1,73 @@
+import { UnitRow } from '@/app/unit/[id]/model';
+import { createColumnHelper } from '@tanstack/react-table';
+
+export const columnHelper = createColumnHelper<UnitRow>();
+
+export const separator = (name: string) => {
+  return columnHelper.display({
+    id: name,
+    header: () => <></>,
+    cell: () => <></>,
+    size: 16,
+    minSize: 16,
+    maxSize: 16,
+    enableSorting: false,
+    enableResizing: false,
+    enableHiding: false,
+    meta: {
+      isSeparator: true,
+    },
+  });
+};
+
+export const WIDTHS = {
+  /** Базовая ширина колонки 106 */
+  SM: 106,
+  /** Базовая ширина колонки 120 */
+  MD: 120,
+  /** Базовая ширина колонки 136 */
+  LG: 136,
+  /** Базовая ширина колонки 150 */
+  XL: 150,
+  /** Базовая ширина колонки 166 */
+  XL2: 166,
+  /** Базовая ширина колонки 250 */
+  XL4: 250,
+};
+
+export const formattingColors = [
+  '#F4CCCC',
+  '#FF88A5',
+  '#FFB4C6',
+  '#FFB4C6',
+  '#FFF2CC',
+  '#FFBFA7',
+  '#FF956E',
+  '#B1E6C2',
+  '#B1E6C2',
+  '#45ce8a',
+  '#D9EAD3',
+];
+
+const calcColors = {
+  good: '#d9ead3',
+  bad: '#f4cccc',
+  warning: '#fff2cc',
+};
+
+export function getCalcBg(color: 'good' | 'bad' | 'warning') {
+  return { background: calcColors[color] };
+}
+
+export function getCalcColor(value: number, a: number, b: number, c: number) {
+  if (value < a) {
+    return getCalcBg('bad');
+  }
+  if (value < b) {
+    return getCalcBg('warning');
+  }
+  if (value < c) {
+    return getCalcBg('good');
+  }
+  return {};
+}

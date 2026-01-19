@@ -1,5 +1,4 @@
-import { WbTag } from '@/api/api';
-import { UnitRow } from '@/app/unit/types';
+import { UnitRow } from '@/app/unit/[id]/model';
 import React, { createContext, ReactNode, useContext } from 'react';
 
 /**
@@ -30,13 +29,9 @@ function createGenericContext<T>() {
 }
 
 const [BaseTableProvider, useBaseTableContext] = createGenericContext<{
-  allTags: WbTag[];
-  revalidateTags: () => void;
-  revalidateTable: () => void;
   importUnitData: (headers: string[], rows: UnitRow[]) => Promise<void>;
-  selectedCabinetSid: string
-  setSelectedCabinetSid: (selectedCabinetSid: string) => void
+  selectedCabinetSid: string;
+  setSelectedCabinetSid: (selectedCabinetSid: string) => void;
 }>();
 
 export { BaseTableProvider, useBaseTableContext };
-

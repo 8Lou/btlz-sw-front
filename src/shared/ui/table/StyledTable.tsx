@@ -1,0 +1,94 @@
+import clsx from 'clsx';
+import { ThHTMLAttributes } from 'react';
+
+export const TableWrapper = ({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) => (
+  <div
+    className={clsx(
+      'relative mt-[5px] border border-[#78829D] rounded-[9px] h-[calc(100%-40px)] overflow-hidden',
+      className,
+    )}
+  >
+    {children}
+  </div>
+);
+
+type HeaderCellProps = {
+  isGroup?: boolean;
+  isSeparator?: boolean;
+  width: number;
+} & ThHTMLAttributes<unknown>;
+
+export const HeaderCell = ({
+  children,
+  isGroup = false,
+  width,
+  onClick,
+  style,
+  className,
+  isSeparator,
+  ...rest
+}: HeaderCellProps) => (
+  <th
+    {...rest}
+    className={clsx(
+      'flex w-full h-full',
+      isSeparator && 'border-l border-r border-l-gray-600 border-r-gray-600',
+      !isSeparator && 'text-gray-900 text-[14px] font-medium',
+      !isSeparator && 'border-l-gray-300',
+      !isSeparator && 'bg-[rgb(241_241_244)]',
+      !isSeparator && 'p-[8px_17px] overflow-hidden text-ellipsis',
+      !isSeparator && 'cursor-pointer text-[12px] leading-[12px] h-[60px] flex items-center',
+      !isSeparator && 'text-sm font-normal text-[#4b5675]',
+      isGroup && '[&_.inner]:mt-6',
+      className,
+    )}
+    style={{ ...style, width }}
+    onClick={onClick}
+  >
+    {children}
+  </th>
+);
+
+type TableCellProps = {
+  isGroup?: boolean;
+  editable?: boolean;
+  isActive?: boolean;
+  isSeparator?: boolean;
+  width: number;
+} & ThHTMLAttributes<unknown>;
+
+export const TableCell = ({
+  children,
+  editable = false,
+  isActive = false,
+  width,
+  style,
+  className,
+  isSeparator,
+}: TableCellProps) => (
+  <td
+    className={clsx(
+      'flex-[0_0_auto] h-[59px]',
+      'border-l-gray-300',
+      'border-b-gray-200',
+      isSeparator && 'border-l border-r border-l-gray-600 border-r-gray-600',
+      !isSeparator && 'bg-gray-100',
+      !isSeparator && 'border-b',
+      !isSeparator && 'px-2 text-[14px]',
+      'items-center justify-center flex relative',
+      className,
+      editable && 'cursor-pointer',
+      isActive &&
+        'shadow-[inset_1px_0_0_0_#762ADA,inset_-2px_0_0_0_#762ADA,inset_0_1px_0_0_#762ADA,inset_0_-1px_0_0_#762ADA]',
+    )}
+    style={{ ...style, width }}
+  >
+    {children}
+  </td>
+);

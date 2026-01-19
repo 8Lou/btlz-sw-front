@@ -1,0 +1,116 @@
+import { formatCurrencyRub, formatPercent } from '@/utils/format';
+import { columnHelper, getCalcColor, WIDTHS } from './utils';
+
+const BACKGROUND_COLOR = '#DEF0FF';
+const commonThStyles = () => ({
+  backgroundColor: BACKGROUND_COLOR,
+});
+
+const advertisingExpensesCalculation = [
+  columnHelper.group({
+    id: 'advertising-expenses-calculation',
+    header: 'Расчет расходов на РК',
+    meta: { thStyles: commonThStyles },
+    columns: [
+      columnHelper.accessor('drr', {
+        header: 'ДРР, %',
+        id: 'drr',
+        size: WIDTHS.SM,
+
+        meta: {
+          thStyles: commonThStyles,
+          tooltipText: 'Расчетный ДРР, при котором вы получите желаемую маржу товара',
+        },
+        cell: ({ row }) => formatPercent(row.original.drr),
+      }),
+      columnHelper.accessor('orderPromoPrice', {
+        header: 'Цена заказа',
+        id: 'orderPromoPrice',
+        size: WIDTHS.LG,
+
+        meta: {
+          thStyles: commonThStyles,
+          tooltipText: 'Расчетная стоимость 1 заказа с учетом заданного размера ДРР, %',
+        },
+        cell: ({ row }) => formatCurrencyRub(row.original.orderPromoPrice),
+      }),
+      columnHelper.accessor('costPerBuyout', {
+        header: 'Цена выкупа',
+        id: 'costPerBuyout',
+        size: WIDTHS.LG,
+
+        meta: {
+          thStyles: commonThStyles,
+          tooltipText: 'Расчетная стоимость 1 выкупа с учетом заданного размера ДРР, %',
+        },
+        cell: ({ row }) => formatCurrencyRub(row.original.costPerBuyout),
+      }),
+    ],
+  }),
+  columnHelper.group({
+    id: 'crr-total-calculation',
+    header: 'Расчет итоговых финансов c ДРР',
+    meta: { thStyles: commonThStyles },
+    columns: [
+      columnHelper.accessor('expensesWithAdv', {
+        header: 'Расходы',
+        id: 'expensesWithAdv',
+        size: WIDTHS.LG,
+
+        meta: { thStyles: commonThStyles, tooltipText: 'Стоимость всех расходов на 1 ед. товара' },
+        cell: ({ row }) => formatCurrencyRub(row.original.expensesWithAdv),
+      }),
+      columnHelper.accessor('profitWithAdv', {
+        header: 'Прибыль',
+        id: 'profitWithAdv',
+        size: WIDTHS.LG,
+
+        meta: { thStyles: commonThStyles, tooltipText: 'Расчетная прибыль на 1 ед. товара' },
+        cell: ({ row }) => formatCurrencyRub(row.original.profitWithAdv),
+      }),
+      columnHelper.accessor('margWithAdv', {
+        header: 'Маржа',
+        id: 'margWithAdv',
+        size: WIDTHS.SM,
+
+        meta: {
+          thStyles: commonThStyles,
+          tooltipText:
+            'Расчетная маржинальность с учетом всех расходов на ВБ по UNIT экономике, по средней цене до СПП',
+          tdStyles: (row) => {
+            return getCalcColor(Number(row.margWithoutAdv), 0.1, 0.15, 0.25);
+          },
+        },
+        cell: ({ row }) => formatPercent(row.original.margWithAdv),
+      }),
+      columnHelper.accessor('roiWithAdv', {
+        header: 'ROI',
+        id: 'roiWithAdv',
+        size: WIDTHS.SM,
+        meta: {
+          thStyles: commonThStyles,
+          tooltipText:
+            'ROI («Return On Investment», возврат инвестиций) — коэффициент рентабельности инвестиций, который помогает рассчитать окупаемость вложений в проект. \n',
+          tdStyles: (row) => {
+            return getCalcColor(Number(row.margWithoutAdv), 0.36, 0.7, 1);
+          },
+        },
+        cell: ({ row }) => formatPercent(row.original.roiWithAdv),
+      }),
+      columnHelper.accessor('forPayWithAdv', {
+        header: 'На Р/С',
+        id: 'forPayWithAdv',
+        size: WIDTHS.LG,
+
+        meta: {
+          thStyles: commonThStyles,
+          tooltipText:
+            'Расчет ожидаемой суммы поступления на расчетный счет с продажи 1 ед. товара',
+        },
+        cell: ({ row }) => formatCurrencyRub(row.original.forPayWithAdv),
+      }),
+    ],
+  }),
+];
+
+export default advertisingExpensesCalculation;

@@ -1,0 +1,123 @@
+import styles from '@/components/baseTable/components/baseTable.styles.module.scss';
+import { MultiSelect } from '@/shared/ui/MultiSelect/MultiSelect';
+import Button from '@/shared/ui/button/Button';
+import { Select } from '@/shared/ui/select-progressive/SelectProgressive';
+import type { filterFields, frontFilters } from '../../model';
+
+export const UnitFiltersPopover = ({
+  filters,
+  filterFields,
+  allDataLength,
+  curDataLength,
+  onUpdateFilter,
+  onResetFilters,
+}: {
+  filters: frontFilters;
+  filterFields: filterFields;
+  allDataLength?: number;
+  curDataLength?: number;
+  onUpdateFilter: (key: keyof typeof filters, value: string | string[]) => void;
+  onResetFilters: () => void;
+}) => {
+  return (
+    <div className={styles.columnSettingsFilter}>
+      <div className={styles.row}>
+        <div className={styles.title}>SKU</div>
+        <div className={styles.chosenCount}>
+          Выбрано из {curDataLength} из {allDataLength}
+        </div>
+        <MultiSelect
+          size="sm"
+          variant="default"
+          options={filterFields.nmId.map((el) => el.value)}
+          placeholder="Все"
+          onSave={(tagNames) => onUpdateFilter('nmId', tagNames)}
+          value={filters.nmId}
+        />
+      </div>
+      <div className={styles.row}>
+        <div className={styles.title}>Артикулы</div>
+        <Select
+          noPortal={true}
+          size="sm"
+          variant="default"
+          textAlign="left"
+          value={filters.vendorCode}
+          isObject
+          onChange={(value: string) => onUpdateFilter('vendorCode', value)}
+          options={[{ title: 'Все', value: '' }, ...filterFields.vendorCode]}
+          placeholder="Все"
+        />
+      </div>
+      <div className={styles.row}>
+        <div className={styles.title}>Бренды</div>
+        <Select
+          noPortal={true}
+          size="sm"
+          variant="default"
+          textAlign="left"
+          value={filters.brand}
+          onChange={(value: string) => onUpdateFilter('brand', value)}
+          isObject
+          options={[{ title: 'Все', value: '' }, ...filterFields.brand]}
+          placeholder="Все"
+        />
+      </div>
+      <div className={styles.row}>
+        <div className={styles.title}>Категории</div>
+        <Select
+          noPortal={true}
+          size="sm"
+          variant="default"
+          textAlign="left"
+          value={filters.subjectName}
+          isObject
+          onChange={(value: string) => onUpdateFilter('subjectName', value)}
+          options={[{ title: 'Все', value: '' }, ...filterFields.subjectName]}
+          placeholder="Все"
+        />
+      </div>
+      <div className={styles.row}>
+        <div className={styles.title}>Теги</div>
+        <Select
+          noPortal={true}
+          size="sm"
+          variant="default"
+          textAlign="left"
+          value={filters.tags}
+          isObject
+          onChange={(value: string) => onUpdateFilter('tags', value)}
+          options={[{ title: 'Все', value: '' }, ...filterFields.tags]}
+          placeholder="Все"
+        />
+      </div>
+      <div className={styles.row}>
+        <div className={styles.title}>Склейка</div>
+        <Select
+          noPortal={true}
+          size="sm"
+          variant="default"
+          textAlign="left"
+          value={filterFields?.gluing?.find((el) => el.value === filters.gluing)?.title || 'Все'}
+          onChange={(value: string) => {
+            if (value === 'Все') {
+              onUpdateFilter('gluing', '');
+              return;
+            }
+            onUpdateFilter('gluing', filterFields?.gluing?.find((el) => el.title === value)!.value);
+          }}
+          options={['Все', ...filterFields.gluing.map((el) => el.title)]}
+          placeholder="Все"
+        />
+      </div>
+      <div className={styles.delim} />
+      <div className={styles.resetButton}>
+        <Button size="xxs" onClick={onResetFilters} variant="outline">
+          Сбросить
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+export default UnitFiltersPopover;
