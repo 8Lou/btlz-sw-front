@@ -3,6 +3,7 @@
 
 .row {
   width: 100%;
+  @include rnp-height(row, default);
   display: flex;
   border-color: #78829D;
 }
@@ -13,7 +14,7 @@
 
 .titleCell {
   @include rnp-width(column, metric-header);
-  height: 59px;
+  height: 100%;
   padding: 10px 12px;
   padding-right: 3px;
   border-right: 1px solid #DBDFE9;
@@ -47,7 +48,10 @@
 }
 
 .labelTop,
-.labelBottom,
+.labelBottom {
+  padding-left: 4px;
+}
+
 .titleCell {
   padding-left: 12px;
   padding-top: 4px;
@@ -70,14 +74,14 @@ div:has(> .labelTop) {
 
 .labelTop {
   background-color: var(--white-active);
-  height: 29.5px;
+  height: 50%;
   border-bottom: 1px solid #DBDFE9;
   display: flex;
   align-items: center;
 }
 
 .labelBottom {
-  height: 29.5px;
+  height: 50%;
   display: flex;
   align-items: center;
 }
@@ -95,7 +99,7 @@ div:has(> .labelTop) {
 .valueBottom {
   width: 100%;
   padding-top: 1px;
-  height: 29.5px;
+  height: 50%;
 }
 
 .valueTop {

@@ -8,7 +8,7 @@
   background-color: white;
   width: 100%;
   max-width: 100vw;
-  @include typography(headings, h3)
+  @include typography(headings, h3);
 }
 
 .scrollContainer {
@@ -36,9 +36,11 @@
   min-width: max-content;
   box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.25);
   border-bottom: 1px solid #DBDFE9;
+  @include rnp-height(row, header);
 }
 
 .stickyColumn {
+  height: 100%;
   position: sticky;
   left: 0;
   z-index: 20;
@@ -68,7 +70,7 @@
       (column, metric-subheader),
       (column, plan-day),
       (column, extra-chart-title),
-      (column, extra-chart),
+      (column, chart),
       3px,
     );
   }
@@ -76,11 +78,13 @@
 
 .stickyColumnContent {
   width: 100%;
+  height: 100%;
   background-color: white;
 }
 
 .headerRow {
   width: 100%;
+  height: 100%;
   display: flex;
   justify-content: space-between;
   color: var(--text-black);
@@ -89,12 +93,14 @@
 
 .headerTitle {
   width: 100%;
+  height: 100%;
   text-align: center;
   padding: 11px 16px;
   border-right: 1px solid #DBDFE9;
 }
 
 .planDayHeader {
+  height: 100%;
   flex-shrink: 0;
   padding: 0 12px;
   display: flex;
@@ -103,7 +109,6 @@
   gap: 4px;
   align-items: center;
   @include rnp-width-sum((column, plan-day), 1px);
-  height: 40px;
 }
 
 .scrollableColumns {
@@ -163,7 +168,7 @@
 
 .daysSpacer {
   @include rnp-width(special, spacer, width);
-  height: 40px;
+  height: 100%;
   background-color: #F1F1F4;
   border-right: 1px solid #78829D;
 }

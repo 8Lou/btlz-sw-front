@@ -3,13 +3,46 @@
 @use 'sass:meta';
 @use 'sass:list';
 
+$rnp-row-heights: (
+  full: (
+    row: (
+      header: 40px,
+      default: 60px,
+    ),
+    special: (
+      table: 300px,
+      spacer: 30px,
+    )
+  ),
+  md: (
+    row: (
+      header: 35px,
+      default: 50px,
+    ),
+    special: (
+      table: 250px,
+      spacer: 20px,
+    )
+  ),
+  sm: (
+    row: (
+      header: 35px,
+      default: 50px,
+    ),
+    special: (
+      table: 250px,
+      spacer: 20px,
+    )
+  )
+);
+
 $rnp-column-widths: (
   full: (
     column: (
       chart-section-header: 118px,
       chart-section-value: 80px,
       metric-header: 90px,
-      metric-subheader: 108px,
+      metric-subheader: 100px,
       plan-day: 80px,
       plan-month: 100px,
       metric: 100px,
@@ -17,7 +50,6 @@ $rnp-column-widths: (
       chart: 150px,
       dynamic-week: 100px,
       extra-chart-title: 100px,
-      extra-chart: 150px,
     ),
     special: (
       left-panel: 301px,
@@ -30,7 +62,7 @@ $rnp-column-widths: (
       chart-section-header: 86px,
       chart-section-value: 74px,
       metric-header: 80px,
-      metric-subheader: 90px,
+      metric-subheader: 85px,
       plan-day: 70px,
       plan-month: 70px,
       metric: 76px,
@@ -38,7 +70,6 @@ $rnp-column-widths: (
       chart: 138px,
       dynamic-week: 70px,
       extra-chart-title: 100px,
-      extra-chart: 150px,
     ),
     special: (
       left-panel: 244px,
@@ -51,7 +82,7 @@ $rnp-column-widths: (
       chart-section-header: 86px,
       chart-section-value: 74px,
       metric-header: 80px,
-      metric-subheader: 90px,
+      metric-subheader: 85px,
       plan-day: 70px,
       plan-month: 70px,
       metric: 76px,
@@ -59,7 +90,6 @@ $rnp-column-widths: (
       chart: 138px,
       dynamic-week: 70px,
       extra-chart-title: 100px,
-      extra-chart: 150px,
     ),
     special: (
       left-panel: 244px,
@@ -69,10 +99,10 @@ $rnp-column-widths: (
   ),
 );
 
-@function get-rnp-width($breakpoint, $type, $name) {
-  $breakpoint-map: map.get($rnp-column-widths, $breakpoint);
+@function get-rnp-size($rnp-map, $breakpoint, $type, $name) {
+  $breakpoint-map: map.get($rnp-map, $breakpoint);
   @if not $breakpoint-map {
-    @error "Breakpoint '#{$breakpoint}' not found in $rnp-column-widths. Available: #{map.keys($rnp-column-widths)}";
+    @error "Breakpoint '#{$breakpoint}' not found in $rnp-column-widths. Available: #{map.keys($rnp-map)}";
   }
 
   $type-map: map.get($breakpoint-map, $type);
@@ -88,15 +118,27 @@ $rnp-column-widths: (
   @return $value;
 }
 
-@mixin rnp-width($type, $name, $property: width) {
-  #{$property}: get-rnp-width(full, $type, $name);
+@mixin rnp-height($type, $name, $property: height) {
+  #{$property}: get-rnp-size($rnp-row-heights, full, $type, $name);
 
   @media (max-width: 1919px) {
-    #{$property}: get-rnp-width(md, $type, $name);
+    #{$property}: get-rnp-size($rnp-row-heights, md, $type, $name);
   }
 
   @media (max-width: 1279px) {
-    #{$property}: get-rnp-width(sm, $type, $name);
+    #{$property}: get-rnp-size($rnp-row-heights, sm, $type, $name);
+  }
+}
+
+@mixin rnp-width($type, $name, $property: width) {
+  #{$property}: get-rnp-size($rnp-column-widths, full, $type, $name);
+
+  @media (max-width: 1919px) {
+    #{$property}: get-rnp-size($rnp-column-widths, md, $type, $name);
+  }
+
+  @media (max-width: 1279px) {
+    #{$property}: get-rnp-size($rnp-column-widths, sm, $type, $name);
   }
 }
 
@@ -112,7 +154,7 @@ $rnp-column-widths: (
       @if list.length($item) > 2 {
         $multiplier: list.nth($item, 3);
       }
-      $value: get-rnp-width($breakpoint, $type, $name);
+      $value: get-rnp-size($rnp-column-widths, $breakpoint, $type, $name);
       $multiplied-value: $value * $multiplier;
       $sum: $sum + $multiplied-value;
     } @else if meta.type-of($item) == number {
@@ -141,9 +183,9 @@ $rnp-column-widths: (
 }
 
 @mixin rnp-width-calc($type, $name, $property: width, $calc-expression: '') {
-  $full-value: get-rnp-width(full, $type, $name);
-  $md-value: get-rnp-width(md, $type, $name);
-  $sm-value: get-rnp-width(sm, $type, $name);
+  $full-value: get-rnp-size($rnp-column-widths, full, $type, $name);
+  $md-value: get-rnp-size($rnp-column-widths, md, $type, $name);
+  $sm-value: get-rnp-size($rnp-column-widths, sm, $type, $name);
   
   #{$property}: calc(#{$full-value} #{$calc-expression});
 

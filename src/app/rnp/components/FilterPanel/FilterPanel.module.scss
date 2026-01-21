@@ -4,15 +4,17 @@
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
+  gap: 14px;
   @include rnp-width(special, spacer, margin-right);
   @include rnp-width(special, left-panel);
-  height: 300px;
+  @include rnp-height(special, table);
   padding: 16px;
   background-color: var(--white-normal);
   border-right: 1px solid #78829D;
 
-  @media (max-width: 1920px) {
-    padding: 16px 8px 16px 10px;
+  @media (max-width: 1919px) {
+    gap: 8px;
+    padding: 12px;
   }
 }
 
@@ -32,15 +34,10 @@
   height: 12px;
 }
 
-.monthTitle {
-  padding-bottom: 6px;
-}
-
 .section {
-  margin-top: 12px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
 }
 
 .sectionTitle {
@@ -58,6 +55,9 @@
   min-width: 0;
   & button {
     font-size: inherit;
+    @media (max-width: 1919px) {
+      height: 28px;
+    }
   }
 }
 

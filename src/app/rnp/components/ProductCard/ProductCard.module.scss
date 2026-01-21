@@ -8,6 +8,7 @@
   height: 300px;
   background-color: #F9F9F9;
   border-right: 1px solid #78829D;
+  @include rnp-height(special, table);
 }
 
 .content {
@@ -42,6 +43,10 @@
     color: #5911B7;
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+  
+  @media (max-width: 1919px) {
+    height: 30px;
   }
 }
 
@@ -92,6 +97,10 @@
   height: 30px;
   padding: 5px 16px;
   border-bottom: 1px solid #C4CADA;
+  
+  @media (max-width: 1919px) {
+    height: 25px;
+  }
 }
 
 .metricTitle {
@@ -102,7 +111,7 @@
 }
 
 .titleRow {
-  height: 60px;
+  @include rnp-height(row, default);
   padding: 4px 16px;
   border-bottom: 1px solid #C4CADA;
   text-align: center;
@@ -140,6 +149,6 @@
 .tagsRow {
   display: flex;
   justify-content: space-between;
-  height: 60px;
+  @include rnp-height(row, default);
   padding: 8px 16px;
 }

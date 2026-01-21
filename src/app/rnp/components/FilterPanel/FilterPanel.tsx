@@ -8,7 +8,6 @@ import { ALL_OPTION } from '@/app/rnp/consts/consts';
 import { months } from '@/shared/consts/months';
 import CrossLit from '@/icons/CrossLit';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
-import clsx from 'clsx';
 import { WbRnpFilterType } from '@/api/api';
 
 export type FilterType = 'category' | 'brand' | 'tag' | 'splice'
@@ -206,19 +205,21 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
 
   return (
     <div className={styles.container}>
-      <div className={clsx(styles.sectionTitle, styles.monthTitle)}>Выберите месяц</div>
-      <div className={styles.selectsRow}>
-        <Select
-          className={styles.selectBox}
-          size="sm"
-          value={selectedMonthLabel}
-          onChange={(value) => {
-            const selectedMonth = months.find((m) => m.label === value);
-            setMonthValue(selectedMonth?.value || '');
-          }}
-          options={monthOptions}
-          placeholder="Месяц"
-        />
+      <div className={styles.section}>
+        <div className={styles.sectionTitle}>Выберите месяц</div>
+        <div className={styles.selectsRow}>
+          <Select
+            className={styles.selectBox}
+            size="sm"
+            value={selectedMonthLabel}
+            onChange={(value) => {
+              const selectedMonth = months.find((m) => m.label === value);
+              setMonthValue(selectedMonth?.value || '');
+            }}
+            options={monthOptions}
+            placeholder="Месяц"
+          />
+        </div>
       </div>
       <div className={styles.section}>
         <div className={styles.sectionTitle}>Сортировать по</div>

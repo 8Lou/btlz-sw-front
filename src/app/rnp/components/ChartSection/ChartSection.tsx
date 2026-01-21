@@ -3,6 +3,7 @@ import { MiniChart } from '@/shared/ui/chart';
 import { CheckboxStates, ChartData } from '../../types';
 import styles from './ChartSection.module.scss';
 import clsx from 'clsx';
+import useChartAdaptiveResize from '@/hooks/useChartAdaptiveResize';
 
 interface ChartSectionProps {
   chartsData: ChartData[];
@@ -11,6 +12,25 @@ interface ChartSectionProps {
 
 export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkboxStates }) => {
   const displayCharts = checkboxStates.showActualDataCharts
+  const chartDimensions = useChartAdaptiveResize();
+
+  const formatLabel = (label: string): React.ReactNode => {
+    const normalizedLabel = label.trim()
+    if (/маржа/i.test(normalizedLabel)) {
+      const [first, ...rest] = normalizedLabel.split(/\s+/)
+      const restText = rest.join(' ')
+      return restText ? (
+        <>
+          {first} <span className={styles.labelSubtext}>{restText}</span>
+        </>
+      ) : (
+        first
+      )
+    }
+
+    return normalizedLabel
+  }
+
   return (
     <div className={clsx(styles.container, displayCharts && styles.withCharts)}>
       {chartsData.map((item, index) => {
@@ -18,6 +38,7 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
         const valueHasSecond = Boolean(item.values[1]);
         const labelCellStyles = clsx(
           styles.labelCell,
+          rowHasSecond && styles.halfCell,
           rowHasSecond && styles.borderBottomLight,
           (index === 0) && styles.firstLabelCell
         )
@@ -41,8 +62,8 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
                     color={item.color}
                     type={item.chartType}
                     valueType={item.valueType}
-                    width={148}
-                    height={58}
+                    width={chartDimensions.width}
+                    height={chartDimensions.height}
                   />
                 </div>
               </>
@@ -50,25 +71,23 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
             <div className={styles.labelsColumn}>
               <div
                 className={labelCellStyles}
-                style={{ height: rowHasSecond ? 29.5 : 59 }}
               >
                 <div className={styles.labelText}>
-                  {item.labels[0]}
+                  {formatLabel(item.labels[0])}
                 </div>
               </div>
               {rowHasSecond && (
-                <div className={styles.labelCell} style={{ height: 29.5 }}>
+                <div className={clsx(styles.labelCell, styles.halfCell)}>
                   <div className={styles.labelText}>
-                    {item.labels[1]}
+                    {formatLabel(item.labels[1])}
                   </div>
                 </div>
               )}
             </div>
             <div className={styles.valueColumn}>
               <div
-                className={`${styles.valueCell} ${rowHasSecond ? styles.borderBottomLight : ''}`}
+                className={clsx(styles.valueCell, valueHasSecond && styles.halfCell, rowHasSecond && styles.borderBottomLight)}
                 style={{
-                  height: valueHasSecond ? 29.5 : 59,
                   backgroundColor: item.valueColors?.[0] || '',
                 }}
               >
@@ -76,8 +95,8 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
               </div>
               {valueHasSecond && (
                 <div
-                  className={styles.valueCell}
-                  style={{ height: 29.5, backgroundColor: item.valueColors?.[1] || '' }}
+                  className={clsx(styles.valueCell, styles.halfCell)}
+                  style={{ backgroundColor: item.valueColors?.[1] || '' }}
                 >
                   <div className={styles.valueText} data-cell-value>{item.values[1]}</div>
                 </div>

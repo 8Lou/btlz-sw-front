@@ -36,7 +36,7 @@
   border-right: 1px solid #78829D;
   flex-shrink: 0;
   box-shadow: 4px 0 6px -1px rgba(0, 0, 0, 0.1);
-  
+
   @include rnp-width-sum(
     (special, spacer, 2),
     (special, left-panel),
@@ -58,7 +58,7 @@
       (column, metric-subheader),
       (column, plan-day),
       (column, extra-chart-title),
-      (column, extra-chart),
+      (column, chart),
       3px,
     );
   }
@@ -99,6 +99,8 @@
     (column, plan-day),
     2px,
   );
+  overflow: hidden;
+  color: var(--text-black);
   border-left: 1px solid #78829D;
 }
 
@@ -134,6 +136,12 @@
   border-bottom: 1px solid #78829D;
 }
 
+.metricRow,
+.chartRow,
+.dateRow {
+  @include rnp-height(row, default);
+}
+
 .metricRowLast {
   border-bottom: none;
 }
@@ -145,29 +153,35 @@
 }
 
 .metricCellTop {
+  width: 100%;
   padding-top: 1px;
   background-color: var(--white-active);
+  height: 50%;
+  border-bottom: 1px solid #DBDFE9;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  height: 29.5px;
-  border-bottom: 1px solid #DBDFE9;
 }
 
 .metricCellBottom {
+  width: 100%;
   padding-top: 1px;
+  height: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  height: 29.5px;
 }
 
 .metricValue {
   width: 100%;
   text-align: center;
   padding: 4px 2px;
+}
+
+.selectedCell {
+  outline: 1px solid #762ADA;
+  outline-offset: -1px;
+  background-color: #F9F9F9;
 }
 
 .chartsColumn {
@@ -186,12 +200,12 @@
 }
 
 .chartCell {
+  width: 100%;
+  height: 100%;
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  height: 59px;
-  padding: 0;
 }
 
 .lastColumn {
@@ -215,7 +229,7 @@
 .daysSpacer {
   @include rnp-width(special, spacer);
   border-right: 1px solid #78829D;
-  height: 300px;
+  height: auto;
 }
 
 .dateColumn {
@@ -239,27 +253,27 @@
 
 .dateCell {
   width: 100%;
-  display: flex;
-  flex-direction: column;
+  height: 100%;
+  text-align: center;
 }
 
 .dateCellTop {
+  width: 100%;
+  height: 50%;
+  background-color: #fff;
+  border-bottom: 1px solid #DBDFE9;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  height: 29.5px;
-  border-bottom: 1px solid #DBDFE9;
-  background-color: #fff;
 }
 
 .dateCellBottom {
+  width: 100%;
+  height: 50%;
+  background-color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  height: 29.5px;
-  background-color: #fff;
 }
 
 .dateValue {
@@ -272,10 +286,4 @@
   align-items: center;
   display: flex;
   box-sizing: border-box;
-}
-
-.selectedCell {
-  outline: 1px solid #762ADA;
-  outline-offset: -1px;
-  background-color: #F9F9F9;
 }

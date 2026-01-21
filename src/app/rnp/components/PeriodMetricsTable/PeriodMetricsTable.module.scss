@@ -60,7 +60,7 @@
       (column, metric-subheader),
       (column, plan-day),
       (column, extra-chart-title),
-      (column, extra-chart),
+      (column, chart),
       3px,
     );
   }
@@ -97,7 +97,6 @@
 .metricsColumn {
   @include rnp-width(column, metric);
   height: 100%;
-  color: var(--text-black);
   border-right: 1px solid #DBDFE9;
 }
 
@@ -109,6 +108,12 @@
   width: 100%;
   display: flex;
   border-bottom: 1px solid #78829D;
+}
+
+.metricRow,
+.chartRow,
+.dateRow {
+  @include rnp-height(row, default);
 }
 
 .metricRowLast {
@@ -124,7 +129,7 @@
   width: 100%;
   padding-top: 1px;
   background-color: var(--white-active);
-  height: 29.5px;
+  height: 50%;
   border-bottom: 1px solid #DBDFE9;
   display: flex;
   align-items: center;
@@ -134,7 +139,7 @@
 .metricCellBottom {
   width: 100%;
   padding-top: 1px;
-  height: 29.5px;
+  height: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -174,7 +179,7 @@
 
 .chartCell {
   width: 100%;
-  height: 59px;
+  height: 100%;
   padding: 0;
   display: flex;
   align-items: center;
@@ -197,13 +202,12 @@
 
 .daysSection {
   display: flex;
-  white-space: nowrap;
 }
 
 .daysSpacer {
   @include rnp-width(special, spacer);
   border-right: 1px solid #78829D;
-  height: 300px;
+  height: auto;
 }
 
 .dateColumn {
@@ -228,12 +232,13 @@
 
 .dateCell {
   width: 100%;
+  height: 100%;
   text-align: center;
 }
 
 .dateCellTop {
   width: 100%;
-  height: 29.5px;
+  height: 50%;
   background-color: #fff;
   border-bottom: 1px solid #DBDFE9;
   display: flex;
@@ -243,7 +248,7 @@
 
 .dateCellBottom {
   width: 100%;
-  height: 29.5px;
+  height: 50%;
   background-color: #fff;
   display: flex;
   align-items: center;

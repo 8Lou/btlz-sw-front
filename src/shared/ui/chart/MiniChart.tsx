@@ -58,7 +58,7 @@ const MiniChart = React.memo(function MiniChart({
   secondaryColor = '#ff6b6b',
   valueType = ChartValueType.DEFAULT
 }: MiniChartProps) {
-  const chartHeight = 58;
+  const chartHeight = height;
   const effectiveColor = color || '#8884d8';
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [tooltipActive, setTooltipActive] = useState(false);
