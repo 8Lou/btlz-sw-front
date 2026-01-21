@@ -6,7 +6,14 @@ import Header from './Header/Header';
 import Sidebar from './Sidebar';
 import EducationModal from '@/components/Education/EducationModal';
 
-const authRoutes = ['/login', '/register', '/forgot-password', '/verify-email', '/welcome'];
+const authRoutes = [
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/verify-email',
+  '/confirm-email-change',
+  '/welcome',
+];
 
 interface ConditionalLayoutProps {
   children: ReactNode;

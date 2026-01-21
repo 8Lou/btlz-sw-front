@@ -52,6 +52,8 @@ describe('WbWelcome - Token Initialization', () => {
       user: mockUser,
       setLogin: jest.fn(),
       setLogout: jest.fn(),
+      refreshUser: jest.fn(),
+      updateUser: jest.fn(),
     });
 
     render(<WbWelcome />);
@@ -79,6 +81,8 @@ describe('WbWelcome - Token Initialization', () => {
       user: mockUser,
       setLogin: jest.fn(),
       setLogout: jest.fn(),
+      refreshUser: jest.fn(),
+      updateUser: jest.fn(),
     });
 
     render(<WbWelcome />);

@@ -34,6 +34,8 @@ describe('PersonalData - Role Display', () => {
       user: mockUser,
       setLogin: jest.fn(),
       setLogout: jest.fn(),
+      refreshUser: jest.fn(),
+      updateUser: jest.fn(),
     });
 
     render(<PersonalData users={mockUsersData} setUsers={mockSetUsers} />);
@@ -51,6 +53,8 @@ describe('PersonalData - Role Display', () => {
       user: mockUser,
       setLogin: jest.fn(),
       setLogout: jest.fn(),
+      refreshUser: jest.fn(),
+      updateUser: jest.fn(),
     });
 
     render(<PersonalData users={mockUsersData} setUsers={mockSetUsers} />);
@@ -70,6 +74,8 @@ describe('PersonalData - Role Display', () => {
       user: mockUser,
       setLogin: jest.fn(),
       setLogout: jest.fn(),
+      refreshUser: jest.fn(),
+      updateUser: jest.fn(),
     });
 
     render(<PersonalData users={mockUsersData} setUsers={mockSetUsers} />);

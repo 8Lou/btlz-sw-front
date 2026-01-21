@@ -49,6 +49,8 @@ describe('CreateGroupModal - Role-based Access Control', () => {
       user: mockUser,
       setLogin: jest.fn(),
       setLogout: jest.fn(),
+      refreshUser: jest.fn(),
+      updateUser: jest.fn(),
     });
 
     mockUseWorkspace.mockReturnValue({
@@ -92,6 +94,8 @@ describe('CreateGroupModal - Role-based Access Control', () => {
       user: mockUser,
       setLogin: jest.fn(),
       setLogout: jest.fn(),
+      refreshUser: jest.fn(),
+      updateUser: jest.fn(),
     });
 
     mockUseWorkspace.mockReturnValue({

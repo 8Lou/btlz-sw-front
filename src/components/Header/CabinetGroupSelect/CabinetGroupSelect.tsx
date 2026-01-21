@@ -44,7 +44,7 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
 }) => {
   const router = useRouter();
   const params = useParams();
-  const { allWorkspaces, refresh } = useWorkspace();
+  const { allWorkspaces, workspace, refresh } = useWorkspace();
   const { showToast } = useToast();
   const { isLoading: isAuthLoading, user } = useAuth();
   const currentRole = useCurrentRole();
@@ -60,7 +60,15 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
     }));
   }, [allWorkspaces]);
 
-  const groups = externalGroups || workspaceGroups;
+  const internalGroups = useMemo<CabinetGroup[]>(() => {
+    if (workspaceGroups.length > 0) return workspaceGroups;
+    if (workspace) {
+      return [{ id: String(workspace.id), name: workspace.name, isDisabled: false }];
+    }
+    return [];
+  }, [workspace, workspaceGroups]);
+
+  const groups = externalGroups || internalGroups;
 
   const currentWorkspaceId = typeof params?.id === 'string' ? params.id : undefined;
   const selectedWorkspaceId = externalSelectedWorkspaceId || currentWorkspaceId || null;

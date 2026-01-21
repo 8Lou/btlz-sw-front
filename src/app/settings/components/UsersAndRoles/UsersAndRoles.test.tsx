@@ -43,6 +43,8 @@ describe('UsersAndRoles - Role-based Access Control', () => {
         user: mockUser,
         setLogin: jest.fn(),
         setLogout: jest.fn(),
+        refreshUser: jest.fn(),
+        updateUser: jest.fn(),
       });
 
       mockUseWorkspace.mockReturnValue({
@@ -72,6 +74,8 @@ describe('UsersAndRoles - Role-based Access Control', () => {
         user: mockUser,
         setLogin: jest.fn(),
         setLogout: jest.fn(),
+        refreshUser: jest.fn(),
+        updateUser: jest.fn(),
       });
 
       mockUseWorkspace.mockReturnValue({
@@ -108,6 +112,8 @@ describe('UsersAndRoles - Role-based Access Control', () => {
         user: mockUser,
         setLogin: jest.fn(),
         setLogout: jest.fn(),
+        refreshUser: jest.fn(),
+        updateUser: jest.fn(),
       });
 
       mockUseWorkspace.mockReturnValue({
@@ -135,6 +141,8 @@ describe('UsersAndRoles - Role-based Access Control', () => {
         user: mockUser,
         setLogin: jest.fn(),
         setLogout: jest.fn(),
+        refreshUser: jest.fn(),
+        updateUser: jest.fn(),
       });
 
       mockUseWorkspace.mockReturnValue({
@@ -161,6 +169,8 @@ describe('UsersAndRoles - Role-based Access Control', () => {
         user: mockUser,
         setLogin: jest.fn(),
         setLogout: jest.fn(),
+        refreshUser: jest.fn(),
+        updateUser: jest.fn(),
       });
 
       mockUseWorkspace.mockReturnValue({
@@ -189,6 +199,8 @@ describe('UsersAndRoles - Role-based Access Control', () => {
         user: mockUser,
         setLogin: jest.fn(),
         setLogout: jest.fn(),
+        refreshUser: jest.fn(),
+        updateUser: jest.fn(),
       });
 
       mockUseWorkspace.mockReturnValue({
@@ -218,6 +230,8 @@ describe('UsersAndRoles - Role-based Access Control', () => {
         user: mockUser,
         setLogin: jest.fn(),
         setLogout: jest.fn(),
+        refreshUser: jest.fn(),
+        updateUser: jest.fn(),
       });
 
       mockUseWorkspace.mockReturnValue({
@@ -244,6 +258,8 @@ describe('UsersAndRoles - Role-based Access Control', () => {
         user: mockUser,
         setLogin: jest.fn(),
         setLogout: jest.fn(),
+        refreshUser: jest.fn(),
+        updateUser: jest.fn(),
       });
 
       mockUseWorkspace.mockReturnValue({
@@ -271,6 +287,8 @@ describe('UsersAndRoles - Role-based Access Control', () => {
         user: mockUser,
         setLogin: jest.fn(),
         setLogout: jest.fn(),
+        refreshUser: jest.fn(),
+        updateUser: jest.fn(),
       });
 
       mockUseWorkspace.mockReturnValue({

@@ -1,5 +1,6 @@
 import { BuyoutType, CheckType, DrrType } from '@/app/rnp/types';
 import { frontFilters, frontSort, UnitRow } from '@/app/unit/[id]/model';
+import { User } from '@/shared/types/types';
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -85,6 +86,46 @@ export async function logout<T>(): Promise<T> {
   return handleResponse<T>(res);
 }
 
+export type MeResponse = {
+  data: User;
+  message?: string;
+  success?: boolean;
+};
+
+export async function getMe<T = MeResponse>(): Promise<T> {
+  const res = await fetch(`${API_URL}/users/me`, {
+    method: 'GET',
+    headers: getAuthHeaders(false),
+  });
+  return handleResponse<T>(res);
+}
+
+export type PatchMePayload = {
+  name?: string;
+};
+
+export async function patchMe<T>(payload: PatchMePayload): Promise<T> {
+  const res = await fetch(`${API_URL}/users/me`, {
+    method: 'PATCH',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<T>(res);
+}
+
+export type EmailChangePayload = {
+  email: string;
+};
+
+export async function requestEmailChange<T>(payload: EmailChangePayload): Promise<T> {
+  const res = await fetch(`${API_URL}/users/me/email-change`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(payload),
+  });
+  return handleResponse<T>(res);
+}
+
 export async function createWorkspace<T>(data: {
   name: string;
   description?: string;
@@ -136,6 +177,17 @@ export async function updateWorkspace<T>(
 
 export async function verifyEmail<T>(token: string): Promise<T> {
   const res = await fetch(`${API_URL}/auth/verify-email`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ token }),
+  });
+  return handleResponse<T>(res);
+}
+
+export async function confirmEmailChange<T>(token: string): Promise<T> {
+  const res = await fetch(`${API_URL}/users/email-change/confirm`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
