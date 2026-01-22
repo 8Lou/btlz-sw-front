@@ -288,10 +288,10 @@ export async function importUnitData<T>(
   return handleResponse<T>(res);
 }
 
-export interface filterItem {
+interface filterItem {
   label: string;
   type: string;
-  values: Array<{ title: string; value: string }>;
+  values: { title: string; value: string }[];
 }
 export async function getFilterFields(workspaceId: number): Promise<{ filters: filterItem[] }> {
   return apiRequest(`${API_URL}/wb-filters/wb-unit?workspaceId=${workspaceId}`, 'GET');
