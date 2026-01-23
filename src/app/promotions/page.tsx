@@ -18,6 +18,7 @@ import { ToastType } from '@/contexts/ToastContext/types';
 import { AddPromotionsFormData, PromotionData } from '@/shared/types/types';
 import Button from '@/shared/ui/button/Button';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
+import { INVALID_WORKSPACE_ID_MESSAGE } from '@/shared/ui/layouts/InvalidWorkspaceId';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import { LucideEdit2, LucidePlus, LucideTrash2 } from '@/icons';
 import { useParams } from 'next/navigation';
@@ -57,7 +58,7 @@ export default function PromotionsPage() {
 
   const fetchData = useCallback(async () => {
     if (!workspaceId || isNaN(workspaceId)) {
-      setError('Неверный ID рабочего пространства');
+      setError(INVALID_WORKSPACE_ID_MESSAGE);
       setIsLoading(false);
       return;
     }

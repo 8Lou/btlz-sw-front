@@ -8,61 +8,109 @@ interface InfoTooltipProps {
   text: string;
   children: ReactNode;
   position?: 'top' | 'bottom' | 'left' | 'right';
+  height?: number;
+  backgroundColor?: string;
+  persistentlyVisible?: boolean;
+  textWrap?: boolean;
   className?: string;
 }
 
-const InfoTooltip = ({ text, children, position = 'bottom', className = '' }: InfoTooltipProps) => {
-  const [showTooltip, setShowTooltip] = useState(false);
+const InfoTooltip = ({
+                       text,
+                       children,
+                       position = 'bottom',
+                       className = '',
+                       persistentlyVisible = false,
+                       height,
+                       backgroundColor,
+                       textWrap = false,
+                     }: InfoTooltipProps) => {
+  const [showTooltip, setShowTooltip] = useState(persistentlyVisible ?? false);
   const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 });
   const triggerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (showTooltip && triggerRef.current) {
-      const rect = triggerRef.current.getBoundingClientRect();
-      let top = 0;
-      let left = rect.left + rect.width / 2;
+  const updateTooltipPosition = React.useCallback(() => {
+    if (!showTooltip || !triggerRef.current) return;
 
-      switch (position) {
-        case 'top':
-          top = rect.top - 8;
-          break;
-        case 'bottom':
-          top = rect.bottom + 8;
-          break;
-        case 'left':
-          top = rect.top + rect.height / 2;
-          left = rect.left - 8;
-          break;
-        case 'right':
-          top = rect.top + rect.height / 2;
-          left = rect.right + 8;
-          break;
-      }
+    const rect = triggerRef.current.getBoundingClientRect();
+    let top = 0;
+    let left = rect.left + rect.width / 2;
 
-      setTooltipPosition({ top, left });
+    switch (position) {
+      case 'top':
+        top = rect.top - 8;
+        break;
+      case 'bottom':
+        top = rect.bottom + 8;
+        break;
+      case 'left':
+        top = rect.top + rect.height / 2;
+        left = rect.left - 8;
+        break;
+      case 'right':
+        top = rect.top + rect.height / 2;
+        left = rect.right + 8;
+        break;
     }
+
+    setTooltipPosition({ top, left });
   }, [showTooltip, position]);
 
+  useEffect(() => {
+    updateTooltipPosition();
+  }, [updateTooltipPosition]);
+
+  // tracking changes only for persistentlyVisible:
+  useEffect(() => {
+    if (!persistentlyVisible || !showTooltip) return;
+
+    const handleUpdate = () => updateTooltipPosition();
+
+    window.addEventListener('sidebarToggle', handleUpdate);
+    window.addEventListener('resize', handleUpdate);
+
+    const resizeObserver = new ResizeObserver(handleUpdate);
+    if (triggerRef.current) {
+      resizeObserver.observe(triggerRef.current);
+      if (triggerRef.current.parentElement) {
+        resizeObserver.observe(triggerRef.current.parentElement);
+      }
+    }
+
+    return () => {
+      window.removeEventListener('sidebarToggle', handleUpdate);
+      window.removeEventListener('resize', handleUpdate);
+      resizeObserver.disconnect();
+    };
+  }, [persistentlyVisible, showTooltip, updateTooltipPosition]);
+
   const positionClass = styles[position] || styles.bottom;
+
+  const arrowStyle = backgroundColor ? { '--arrow-color': backgroundColor } as React.CSSProperties : {};
 
   return (
     <div
       ref={triggerRef}
       className={styles.container}
       onMouseEnter={() => setShowTooltip(true)}
-      onMouseLeave={() => setShowTooltip(false)}
+      onMouseLeave={() => !persistentlyVisible && setShowTooltip(false)}
     >
       {children}
       {showTooltip && typeof window !== 'undefined' && createPortal(
         <div
           className={`${styles.tooltip} ${positionClass} ${className}`}
-          style={{ top: `${tooltipPosition.top}px`, left: `${tooltipPosition.left}px` }}
+          style={{
+            top: `${tooltipPosition.top}px`,
+            left: `${tooltipPosition.left}px`,
+            backgroundColor: backgroundColor || undefined,
+            height: height ? `${height}px` : undefined
+          }}
         >
-          {position === 'top' && <div className={styles.arrowTop}></div>}
-          {position === 'bottom' && <div className={styles.arrowBottom}></div>}
-          {position === 'left' && <div className={styles.arrowLeft}></div>}
-          {position === 'right' && <div className={styles.arrowRight}></div>}
-          <div>{text}</div>
+          {position === 'top' && <div className={styles.arrowTop} style={arrowStyle}></div>}
+          {position === 'bottom' && <div className={styles.arrowBottom} style={arrowStyle}></div>}
+          {position === 'left' && <div className={styles.arrowLeft} style={arrowStyle}></div>}
+          {position === 'right' && <div className={styles.arrowRight} style={arrowStyle}></div>}
+          <div className={!textWrap ? 'whitespace-nowrap' : ''} >{text}</div>
         </div>,
         document.body
       )}

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import clsx from 'clsx';
+import { handleKeyboardActivation } from '@/shared/utils/keyboardUtils';
 
 type SidebarButtonProps = {
   handleClick: (e: React.MouseEvent) => void;
@@ -43,12 +44,7 @@ export const SidebarButton: React.FC<SidebarButtonProps> = ({
         )}
         role="link"
         tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            handleClick(e as unknown as React.MouseEvent);
-          }
-        }}
+        onKeyDown={(e) => handleKeyboardActivation(e, () => handleClick(e as unknown as React.MouseEvent))}
       >
         <div className="flex-shrink-0">
           <Icon color={isActive ? '#5911B7' : '#99A1B7'} />

@@ -1,0 +1,161 @@
+'use client';
+
+import React from 'react';
+import { usePathname } from 'next/navigation';
+import { routes } from '@/routes/routes';
+import { usePlanningDropdown } from '@/hooks/usePlanningDropdown';
+import { useWorkspaceNavigation } from '@/hooks/useWorkspaceNavigation';
+import PlanningIcon from '@/icons/PlanningIcon';
+import MinusIcon from '@/icons/MinusIcon';
+import PlusIcon from '@/icons/PlusIcon';
+import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
+import { handleKeyboardActivation } from '@/shared/utils/keyboardUtils';
+import styles from './Sidebar.module.scss';
+import clsx from 'clsx';
+
+type PlanningSection = Parameters<typeof routes.PLANNING>[0];
+
+const PLANNING_SUB_ITEMS: { section: PlanningSection; label: string }[] = [
+  { section: 'month', label: 'Месяц' },
+  { section: 'season', label: 'Сезон' },
+  { section: 'summary', label: 'Сводный' },
+  { section: 'actions', label: 'Действия' },
+  { section: 'giveaways', label: 'Раздачи' },
+];
+
+interface PlanningGroupProps {
+  workspaceId?: string;
+  isCollapsed: boolean;
+  setIsCollapsed: (value: boolean) => void;
+}
+
+export const PlanningGroup: React.FC<PlanningGroupProps> = ({
+  workspaceId,
+  isCollapsed,
+  setIsCollapsed,
+}) => {
+  const pathname = usePathname();
+  const { navigateToWorkspaceRoute } = useWorkspaceNavigation();
+  const { isPlanningOpen, setIsPlanningOpen, togglePlanning, isAnyPlanningRouteActive } = usePlanningDropdown(
+    workspaceId,
+    isCollapsed
+  );
+
+  const getPlanningRoute = (section: PlanningSection) => {
+    if (!workspaceId) return '';
+    return routes.PLANNING(section, workspaceId);
+  };
+
+  const isActiveRoute = (href: string) => {
+    if (!href) return false;
+    return pathname === href;
+  };
+
+  const handleSubItemClick = (section: PlanningSection) => {
+    if (workspaceId) {
+      const subHref = getPlanningRoute(section);
+      navigateToWorkspaceRoute(subHref, true);
+      setIsCollapsed(true);
+    }
+  };
+
+  const handleCollapsedClick = () => {
+    setIsCollapsed(false);
+    setIsPlanningOpen(true);
+  };
+
+  if (isCollapsed) {
+    return (
+      <InfoTooltip text="Планирование" position="right">
+        <div
+          className={clsx('flex justify-center cursor-pointer')}
+          onClick={handleCollapsedClick}
+        >
+        <div
+          className={clsx(
+            'flex items-center p-3 text-text-primary transition-all duration-200 rounded-lg',
+            {
+              'font-medium bg-bg-hover': isAnyPlanningRouteActive(),
+              'font-normal': !isAnyPlanningRouteActive(),
+            }
+          )}
+        >
+          <PlanningIcon color={isAnyPlanningRouteActive() ? '#5911B7' : '#99A1B7'} />
+        </div>
+        </div>
+      </InfoTooltip>
+    );
+  }
+
+  return (
+    <div className={styles.planningGroup}>
+      <div
+        className={clsx(
+          'flex items-center p-3 text-text-primary transition-all duration-200 rounded-lg cursor-pointer',
+          {
+            'font-medium bg-bg-hover': isAnyPlanningRouteActive(),
+            'font-normal': !isAnyPlanningRouteActive(),
+          }
+        )}
+        onClick={togglePlanning}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => handleKeyboardActivation(e, togglePlanning)}
+      >
+        <div className="flex-shrink-0">
+          <PlanningIcon color={isAnyPlanningRouteActive() ? '#5911B7' : '#99A1B7'} />
+        </div>
+        <span className={clsx(
+                'ml-3 text-base overflow-hidden whitespace-nowrap inline-block flex-1',
+          {
+            'font-medium bg-bg-hover text-[#5911B7]': isAnyPlanningRouteActive(),
+            'text-[#99A1B7]': !isAnyPlanningRouteActive(),
+          }
+              )}
+        >
+          Планирование
+        </span>
+        <div className="flex-shrink-0 ml-2">
+          {isPlanningOpen ? (
+            <MinusIcon width={16} height={16} color="#99A1B7" />
+          ) : (
+            <PlusIcon width={16} height={16} color="#99A1B7" />
+          )}
+        </div>
+      </div>
+
+      {isPlanningOpen && (
+        <div className={styles.planningSubmenu}>
+          <div className={styles.planningSubmenuLine} />
+          {PLANNING_SUB_ITEMS.map(({ section, label }) => {
+            const subHref = getPlanningRoute(section);
+            const isSubActive = isActiveRoute(subHref);
+
+            return (
+              <div
+                key={section}
+                className={clsx(styles.planningSubItem, {
+                  [styles.planningSubItemActive]: isSubActive,
+                })}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleSubItemClick(section);
+                }}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => handleKeyboardActivation(e, () => handleSubItemClick(section))}
+              >
+                <div
+                  className={clsx(styles.planningSubItemBullet, {
+                    [styles.planningSubItemBulletActive]: isSubActive,
+                  })}
+                />
+                <span className="text-sm">{label}</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};

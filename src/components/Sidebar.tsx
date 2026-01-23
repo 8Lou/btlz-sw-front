@@ -17,7 +17,6 @@ import FinReportSKUIcon from '@/icons/FinReportSKUIcon';
 import JamIcon from '@/icons/JamIcon';
 import StockIcon from '@/icons/StockIcon';
 import TelegramReportIcon from '@/icons/TelegramReportIcon';
-import PlanningIcon from '@/icons/PlanningIcon';
 import ExternalCostsIcon from '@/icons/ExternalCostsIcon';
 import TgIcon from '@/icons/TgIcon';
 import ChatIcon from '@/icons/ChatIcon';
@@ -25,6 +24,7 @@ import styles from './Sidebar/Sidebar.module.scss';
 import clsx from 'clsx';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import { SidebarButton } from './Sidebar/SidebarButton';
+import { PlanningGroup } from './Sidebar/PlanningGroup';
 
 export default function Sidebar() {
   const params = useParams();
@@ -53,6 +53,7 @@ export default function Sidebar() {
     return routeFn(workspaceId);
   };
 
+
   const items = [
     { href: getRoute(routes.RNP), label: 'РНП', icon: RNPIcon, requiresWorkspace: true },
     { href: '', label: 'Чек-лист', icon: ChecklistIcon, requiresWorkspace: false },
@@ -64,7 +65,6 @@ export default function Sidebar() {
     { href: '', label: 'Джем', icon: JamIcon, requiresWorkspace: false },
     { href: '', label: 'Акции', icon: StockIcon, requiresWorkspace: false },
     { href: '', label: 'Отчет Telegram', icon: TelegramReportIcon, requiresWorkspace: false },
-    { href: '', label: 'Планирование', icon: PlanningIcon, requiresWorkspace: false },
     { href: '', label: 'Внешние расходы', icon: ExternalCostsIcon, requiresWorkspace: false },
   ];
 
@@ -147,6 +147,12 @@ export default function Sidebar() {
               </InfoTooltip>
             ) : button;
           })}
+
+          <PlanningGroup
+            workspaceId={workspaceId}
+            isCollapsed={isCollapsed}
+            setIsCollapsed={setIsCollapsed}
+          />
         </div>
       </nav>
       <div className={styles.footer} style={{ overflow: 'hidden' }}>

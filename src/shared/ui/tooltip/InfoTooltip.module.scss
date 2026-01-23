@@ -22,7 +22,6 @@
   z-index: 9999;
   white-space: normal;
   word-break: break-word;
-  max-width: 222px;
   font-size: 12px;
   font-weight: 400;
   color: #252F4A;
@@ -54,7 +53,7 @@
   height: 0;
   border-left: 6px solid transparent;
   border-right: 6px solid transparent;
-  border-top: 6px solid white;
+  border-top: 6px solid var(--arrow-color, white);
 }
 
 .arrowBottom {
@@ -66,7 +65,7 @@
   height: 0;
   border-left: 6px solid transparent;
   border-right: 6px solid transparent;
-  border-bottom: 6px solid white;
+  border-bottom: 6px solid var(--arrow-color, white);
 }
 
 .arrowLeft {
@@ -78,7 +77,7 @@
   height: 0;
   border-top: 6px solid transparent;
   border-bottom: 6px solid transparent;
-  border-left: 6px solid white;
+  border-left: 6px solid var(--arrow-color, white);
 }
 
 .arrowRight {
@@ -90,5 +89,5 @@
   height: 0;
   border-top: 6px solid transparent;
   border-bottom: 6px solid transparent;
-  border-right: 6px solid white;
+  border-right: 6px solid var(--arrow-color, white);
 }

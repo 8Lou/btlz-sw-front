@@ -64,6 +64,64 @@
   }
 }
 
+.planningGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.planningSubmenu {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 18px;
+  margin-left: 10px;
+  margin-bottom: 20px;
+}
+
+.planningSubmenuLine {
+  position: absolute;
+  left: 10px;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  background: #E6EAF2;
+  border-radius: 999px;
+}
+
+.planningSubItem {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #252F4A;
+  transition: background-color 0.2s ease;
+  overflow: hidden;
+  white-space: nowrap;
+
+  &:hover {
+    background: #F9F9F9;
+  }
+}
+
+.planningSubItemActive {
+  font-weight: 500;
+  background: #F9F9F9;
+  color: #5911B7;
+}
+
+.planningSubItemBullet {
+  background: #99A1B7;
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+
+.planningSubItemBulletActive {
+  background: #5911B7;
+}
+
 .collapseButton {
   cursor: pointer;
   display: flex;

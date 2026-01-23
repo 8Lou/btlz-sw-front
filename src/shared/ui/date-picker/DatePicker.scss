@@ -180,4 +180,12 @@
     background: rgba(118, 42, 218, 0.2);
     color: #000000;
   }
+
+  .monthly-planning-datepicker-popper {
+    width: 150px;
+
+    .react-datepicker {
+      width: 150px;
+    }
+  }
 }

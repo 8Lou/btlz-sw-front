@@ -8,6 +8,21 @@ module.exports = {
   ],
   theme: {
     extend: {
+      spacing: {
+        'page-padding-y': '23px',
+        'table-margin-top': '5px',
+        'table-border-radius': '9px',
+        '70': '70px',
+      },
+      colors: {
+        'text-primary': '#252F4A',
+        'bg-hover': '#F9F9F9',
+        'border-input': '#C4CADA',
+        'gray-60': '#78829D',
+      },
+      borderRadius: {
+        'table': '9px',
+      },
       keyframes: {
         blink: {
           '0%': { opacity: '1' },
