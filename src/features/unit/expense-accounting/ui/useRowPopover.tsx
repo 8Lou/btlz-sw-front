@@ -10,10 +10,10 @@ import {
   useInteractions,
   useRole,
 } from '@floating-ui/react';
-import { useEffect, useMemo, useRef } from 'react';
+import { RefObject, useEffect, useMemo, useRef } from 'react';
 
 type Props = {
-  reference: HTMLElement | null;
+  reference: RefObject<HTMLElement | null>;
   isOpen: boolean;
   setIsOpen: (value: boolean) => void;
   tableWidth: number | string | null;
@@ -39,7 +39,7 @@ export function useRowPopover({
     widthRef.current = tableWidthStr;
   }, [tableWidthStr]);
 
-  const { refs, floatingStyles, context, middlewareData, update, placement } = useFloating({
+  const { x, y, refs, floatingStyles, context, middlewareData, update, placement } = useFloating({
     open: shouldBeOpen,
     placement: 'bottom-start',
     strategy: 'fixed',
@@ -65,7 +65,7 @@ export function useRowPopover({
       }),
     ],
     elements: {
-      reference: reference,
+      reference: reference.current,
     },
     whileElementsMounted: autoUpdate,
   });
@@ -100,5 +100,7 @@ export function useRowPopover({
     context,
     middlewareData,
     placement,
+    x,
+    y,
   };
 }

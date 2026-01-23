@@ -1,13 +1,19 @@
 import { RowData, Table } from '@tanstack/react-table';
 import { Virtualizer } from '@tanstack/react-virtual';
 import { TableConfig } from './config';
-import TableBodyRow from './TableBodyRow';
+import { TableCellProps } from './StyledTable';
+import TableBodyRow, { TableBodyRowProps, TableBodyRowWrapperProps } from './TableBodyRow';
 
-interface VirtualTableBodyProps<TRowData extends RowData> {
+export interface VirtualTableBodyProps<TRowData extends RowData> {
   table: Table<TRowData>;
   rowVirtualizer: Virtualizer<HTMLDivElement, HTMLTableRowElement>;
   tbodyHeight: string;
   config: TableConfig;
+  slots?: {
+    RowWrapper?: React.ComponentType<TableBodyRowWrapperProps<TRowData>>;
+    TableBodyRow?: React.ComponentType<TableBodyRowProps<TRowData>>;
+    TableCell?: React.ComponentType<TableCellProps>;
+  };
 }
 
 const VirtualTableBody = <TRowData extends RowData>({
@@ -15,16 +21,23 @@ const VirtualTableBody = <TRowData extends RowData>({
   rowVirtualizer,
   tbodyHeight,
   config,
+  slots,
 }: VirtualTableBodyProps<TRowData>) => {
+  const TableBodyRowComp = slots?.TableBodyRow ?? TableBodyRow;
+
   const { rows } = table.getRowModel();
 
   if (!config.enableVirtualization) {
     return (
       <tbody className="grid relative" style={{ height: 'auto' }}>
         {rows.map((row) => (
-          <div key={row.id}>
-            <TableBodyRow<TRowData> isSelected={row.getIsSelected()} row={row} table={table} />
-          </div>
+          <TableBodyRow<TRowData>
+            key={row.id}
+            isSelected={row.getIsSelected()}
+            row={row}
+            table={table}
+            slots={slots}
+          />
         ))}
       </tbody>
     );
@@ -37,13 +50,14 @@ const VirtualTableBody = <TRowData extends RowData>({
       {virtualRows.map((virtualRow) => {
         const row = rows[virtualRow.index];
         return (
-          <TableBodyRow
+          <TableBodyRowComp
             key={row.id}
             isSelected={row.getIsSelected()}
             row={row}
             table={table}
             virtualRow={virtualRow}
             rowVirtualizer={rowVirtualizer}
+            slots={slots}
           />
         );
       })}
@@ -52,3 +66,6 @@ const VirtualTableBody = <TRowData extends RowData>({
 };
 
 export default VirtualTableBody as typeof VirtualTableBody;
+
+// </div>
+//           <div key={row.id}>
