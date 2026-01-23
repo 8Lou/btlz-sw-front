@@ -3,26 +3,18 @@
 .container {
   width: 100%;
   max-width: 100vw;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .scrollContainer {
-  border: 2px solid #78829D;
-  border-top: 0;
-  border-bottom-left-radius: 8px;
-  border-bottom-right-radius: 8px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  width: 100%;
-  max-width: fit-content;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  border-bottom: 2px solid #78829D;
+  width: max-content;
+  min-width: max-content;
+  max-width: none;
   overscroll-behavior-x: none;
   touch-action: pan-y pinch-zoom;
 
-  &::-webkit-scrollbar {
-    display: none;
-  }
+  overflow: visible;
 }
 
 .flexContainer {

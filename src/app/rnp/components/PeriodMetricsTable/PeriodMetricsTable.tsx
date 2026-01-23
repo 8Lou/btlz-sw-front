@@ -29,8 +29,6 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
   setSid,
   checkboxStates,
   onCheckboxChange,
-  scrollRef,
-  onScroll,
   filters = [],
   orderings = [],
   isLoadingFilters = false,
@@ -115,7 +113,7 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
 
   return (
     <div ref={containerRef} className={styles.container}>
-      <div ref={scrollRef} onScroll={onScroll} className={styles.scrollContainer}>
+      <div className={styles.scrollContainer}>
         <div className={styles.flexContainer}>
           <div className={clsx(styles.stickyColumn, checkboxStates.showActualDataCharts && styles.withCharts)}>
             <div className={styles.stickyColumnContent}>

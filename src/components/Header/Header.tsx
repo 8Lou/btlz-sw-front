@@ -78,6 +78,7 @@ export default function Header() {
     <>
       <motion.header
         className={styles.header}
+        data-app-header
         initial={false}
         transition={{ type: 'spring', stiffness: 200, damping: 30 }}
       >

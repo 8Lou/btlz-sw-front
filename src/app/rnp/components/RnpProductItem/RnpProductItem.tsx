@@ -47,9 +47,6 @@ interface RnpProductItemProps {
   checkboxStates: CheckboxStates;
   warningsOpen: boolean;
   onWarningsToggle: () => void;
-  scrollRefIndex: number;
-  onScrollRef: (el: HTMLDivElement | null) => void;
-  onScroll: (e: React.UIEvent<HTMLDivElement>) => void;
   onProductRef: (el: HTMLDivElement | null) => void;
   currentFiltersData?: RnpFiltersData | null;
 }
@@ -62,8 +59,6 @@ export const RnpProductItem: React.FC<RnpProductItemProps> = ({
   checkboxStates,
   warningsOpen,
   onWarningsToggle,
-  onScrollRef,
-  onScroll,
   onProductRef,
   currentFiltersData,
 }) => {
@@ -79,8 +74,6 @@ export const RnpProductItem: React.FC<RnpProductItemProps> = ({
         checkboxStates={checkboxStates}
         warningsOpen={warningsOpen}
         onWarningsToggle={onWarningsToggle}
-        scrollRef={onScrollRef}
-        onScroll={onScroll}
         clicksData={productWithMetrics.productMetrics.chartsData}
         dayPlanData={productWithMetrics.productMetrics.dayPlanData}
         monthPlanData={productWithMetrics.productMetrics.monthPlanData}

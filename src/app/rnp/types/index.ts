@@ -402,8 +402,6 @@ export interface PeriodMetricsTableProps {
   setSid: (sid: string) => void;
   checkboxStates: CheckboxStates;
   onCheckboxChange: (key: keyof CheckboxStates) => (checked: boolean) => void;
-  scrollRef: (el: HTMLDivElement | null) => void;
-  onScroll: (e: React.UIEvent<HTMLDivElement>) => void;
   filters?: Filter[];
   orderings?: Ordering[];
   isLoadingFilters?: boolean;

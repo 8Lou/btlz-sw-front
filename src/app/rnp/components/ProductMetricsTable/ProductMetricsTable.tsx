@@ -1,4 +1,4 @@
-import React, { UIEvent, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ProductCard } from '@/app/rnp/components';
 import { ChartSection } from '@/app/rnp/components';
 import { MetricRow } from '@/app/rnp/components';
@@ -98,8 +98,6 @@ interface ProductMetricsTableProps {
   checkboxStates: CheckboxStates;
   warningsOpen: boolean;
   onWarningsToggle: () => void;
-  scrollRef: (el: HTMLDivElement | null) => void;
-  onScroll: (e: UIEvent<HTMLDivElement>) => void;
   clicksData: ChartData[];
   dayPlanData: MetricData[];
   monthPlanData: MonthData[];
@@ -192,8 +190,6 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
   checkboxStates,
   warningsOpen,
   onWarningsToggle,
-  scrollRef,
-  onScroll,
   clicksData,
   dayPlanData,
   monthPlanData,
@@ -219,7 +215,7 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
 
   return (
     <div ref={containerRef} className={styles.container}>
-      <div ref={scrollRef} onScroll={onScroll} className={styles.scrollContainer}>
+      <div className={styles.scrollContainer}>
         <div className={styles.flexContainer}>
           <div className={clsx(styles.stickyColumn, checkboxStates.showActualDataCharts && styles.withCharts)}>
             <div className={styles.stickyColumnContent}>

@@ -1,15 +1,7 @@
 //TODO need decomposite
 'use client';
 
-import React, {
-  UIEvent,
-  useRef,
-  useState,
-  useEffect,
-  useMemo,
-  useCallback,
-  startTransition,
-} from 'react';
+import React, { UIEvent, useRef, useState, useEffect, useMemo, useCallback, startTransition } from 'react';
 import { useParams } from 'next/navigation';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import CustomScrollbar, { CustomScrollbarHandle } from '@/shared/ui/scrollbar/CustomScrollbar';
@@ -65,10 +57,11 @@ export default function RnpPage() {
   const [currentFiltersData, setCurrentFiltersData] = useState<RnpFiltersData | null>(null);
   const [sid, setSid] = useState('');
 
-  const scrollRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const horizontalScrollRef = useRef<HTMLDivElement | null>(null);
   const scrollbarRef = useRef<CustomScrollbarHandle>(null);
-  const datesDataRef = useRef<HTMLDivElement>(null);
-  const isSyncing = useRef(false);
+  const maxHorizontalScrollRef = useRef(0);
+  const pendingScrollLeftRef = useRef<number | null>(null);
+  const rafSyncIdRef = useRef<number | null>(null);
   const [visibleProductIndices, setVisibleProductIndices] = useState<Set<number>>(new Set());
   const visibleProductIndicesRef = useRef<Set<number>>(new Set());
   const productRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -106,6 +99,33 @@ export default function RnpPage() {
         if (delta !== 0) window.scrollBy(0, delta);
       });
     }
+  }, []);
+
+
+  const flushScrollbarSync = useCallback(() => {
+    const left = pendingScrollLeftRef.current;
+    pendingScrollLeftRef.current = null;
+    rafSyncIdRef.current = null;
+    if (left === null) return;
+    const max = maxHorizontalScrollRef.current;
+    scrollbarRef.current?.updatePosition(left, max);
+  }, []);
+
+  const scheduleScrollbarSync = useCallback(
+    (left: number) => {
+      pendingScrollLeftRef.current = left;
+      if (rafSyncIdRef.current !== null) return;
+      rafSyncIdRef.current = window.requestAnimationFrame(flushScrollbarSync);
+    },
+    [flushScrollbarSync],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (rafSyncIdRef.current !== null) {
+        window.cancelAnimationFrame(rafSyncIdRef.current);
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -263,49 +283,29 @@ export default function RnpPage() {
     }));
   };
 
-  const syncScroll = useCallback(
-    (sourceIndex: number) => (e: UIEvent<HTMLDivElement>) => {
-      if (isSyncing.current) return;
-      isSyncing.current = true;
+  const handleHorizontalScroll = useCallback((e: UIEvent<HTMLDivElement>) => {
+    const element = e.currentTarget as HTMLDivElement;
+    const left = element.scrollLeft;
+    scheduleScrollbarSync(left);
+  }, [scheduleScrollbarSync]);
 
-      const element = e.currentTarget as HTMLDivElement;
-      const left = element.scrollLeft;
-      const max = element.scrollWidth - element.clientWidth;
 
-      scrollRefs.current.forEach((ref, index) => {
-        if (ref && index !== sourceIndex) {
-          ref.scrollLeft = left;
-        }
-      });
-
-      scrollbarRef.current?.updatePosition(left, max);
-
-      isSyncing.current = false;
-    },
-    [],
-  );
-
-  const handleCustomScrollbarChange = (position: number) => {
-    if (isSyncing.current) return;
-    isSyncing.current = true;
-
-    scrollRefs.current.forEach((ref) => {
-      if (ref) {
-        ref.scrollLeft = position;
-      }
-    });
-
-    isSyncing.current = false;
-  };
+  const handleCustomScrollbarChange = useCallback((position: number) => {
+    const element = horizontalScrollRef.current;
+    if (!element) return;
+    element.scrollLeft = position;
+    scheduleScrollbarSync(position);
+  }, [scheduleScrollbarSync]);
 
   useEffect(() => {
     const initializeScrollbar = () => {
-      const firstScrollableElement = scrollRefs.current[0];
-      if (firstScrollableElement && scrollbarRef.current) {
-        const max = firstScrollableElement.scrollWidth - firstScrollableElement.clientWidth;
+      const element = horizontalScrollRef.current;
+      if (element && scrollbarRef.current) {
+        const max = element.scrollWidth - element.clientWidth;
+        maxHorizontalScrollRef.current = max;
         if (max > 0) {
-          const currentPosition = firstScrollableElement.scrollLeft || 0;
-          scrollbarRef.current.updatePosition(currentPosition, max);
+          const currentPosition = element.scrollLeft || 0;
+          scheduleScrollbarSync(currentPosition);
         }
       }
     };
@@ -324,7 +324,7 @@ export default function RnpPage() {
       clearTimeout(timeoutId);
       window.removeEventListener('resize', handleResize);
     };
-  }, [products.length, datesData.length]);
+  }, [products.length, datesData.length, scheduleScrollbarSync]);
 
   const [computedMetrics, setComputedMetrics] = useState<
     Map<number, ReturnType<typeof buildProductData>>
@@ -399,8 +399,6 @@ export default function RnpPage() {
     computeChunk();
   }, [products, productsApiData]);
 
-  const PRODUCT_SCROLL_REF_OFFSET = 2;
-
   const productsWithMetrics = useMemo(() => {
     return products
       .map((product, index) => {
@@ -464,7 +462,6 @@ export default function RnpPage() {
       [id]: !prev[id],
     }));
   }, []);
-
 
   useEffect(() => {
     if (products.length > 0) {
@@ -605,6 +602,9 @@ export default function RnpPage() {
     if (!isBrowser || !supportsIntersectionObserver) return;
 
     if (!initialLoadDone) return;
+    const scrollContainer = horizontalScrollRef.current;
+    if (!scrollContainer) return;
+
     const obs = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -617,7 +617,11 @@ export default function RnpPage() {
           }
         });
       },
-      { rootMargin: '400px', threshold: 0.01 },
+      { 
+        root: scrollContainer,
+        rootMargin: '400px', 
+        threshold: 0.01 
+      },
     );
     if (sentinelRef.current) obs.observe(sentinelRef.current);
     return () => obs.disconnect();
@@ -627,64 +631,54 @@ export default function RnpPage() {
     <LayoutTablePage>
       <h1 className={styles.title}>РНП</h1>
       <div className={styles.container}>
-        <PeriodTableHeader
-          ref={datesDataRef}
-          checkboxStates={checkboxStates}
-          datesData={datesData}
-          scrollRef={(el) => {
-            scrollRefs.current[0] = el;
-          }}
-          onScroll={syncScroll(0)}
-          onCheckboxChange={handleCheckboxChange}
-        />
-        <div className={styles.content}>
-          <PeriodMetricsTable
-            sid={sid}
-            setSid={setSid}
-            checkboxStates={checkboxStates}
-            onCheckboxChange={handleCheckboxChange}
-            scrollRef={(el) => {
-              scrollRefs.current[1] = el;
-            }}
-            onScroll={syncScroll(1)}
-            filters={filters}
-            orderings={orderings}
-            isLoadingFilters={isLoadingFilters}
-            hasErrorFilters={hasErrorFilters}
-            workspaceId={parseRouteParam(params?.id)}
-            onDatesDataChange={setDatesData}
-            onFiltersDataChange={setCurrentFiltersData}
-          />
-          {products.map((product, index) => {
-            const scrollRefIndex = index + PRODUCT_SCROLL_REF_OFFSET;
-            return (
-              <RnpProductItem
-                key={product.id}
-                product={product}
-                index={index}
-                productWithMetrics={productsWithMetrics[index]}
-                productApiData={productsApiData[index]}
-                actionLog={productsActionLogs[index]}
-                checkboxStates={checkboxStates}
-                warningsOpen={warningsOpenState[product.id] ?? false}
-                onWarningsToggle={() => toggleWarning(product.id)}
-                scrollRefIndex={scrollRefIndex}
-                currentFiltersData={currentFiltersData}
-                onScrollRef={(el) => {
-                  scrollRefs.current[scrollRefIndex] = el;
-                }}
-                onScroll={syncScroll(scrollRefIndex)}
-                onProductRef={(el) => {
-                  productRefs.current[index] = el;
-                }}
-              />
-            );
-          })}
+        <div
+          ref={horizontalScrollRef}
+          onScroll={handleHorizontalScroll}
+          className={styles.horizontalScroll}
+        >
+          <div className={styles.content}>
+            <PeriodTableHeader
+              checkboxStates={checkboxStates}
+              datesData={datesData}
+            />
+            <PeriodMetricsTable
+              sid={sid}
+              setSid={setSid}
+              checkboxStates={checkboxStates}
+              onCheckboxChange={handleCheckboxChange}
+              filters={filters}
+              orderings={orderings}
+              isLoadingFilters={isLoadingFilters}
+              hasErrorFilters={hasErrorFilters}
+              workspaceId={parseRouteParam(params?.id)}
+              onDatesDataChange={setDatesData}
+              onFiltersDataChange={setCurrentFiltersData}
+            />
+            {products.map((product, index) => {
+              return (
+                <RnpProductItem
+                  key={product.id}
+                  product={product}
+                  index={index}
+                  productWithMetrics={productsWithMetrics[index]}
+                  productApiData={productsApiData[index]}
+                  actionLog={productsActionLogs[index]}
+                  checkboxStates={checkboxStates}
+                  warningsOpen={warningsOpenState[product.id] ?? false}
+                  onWarningsToggle={() => toggleWarning(product.id)}
+                  currentFiltersData={currentFiltersData}
+                  onProductRef={(el) => {
+                    productRefs.current[index] = el;
+                  }}
+                />
+              );
+            })}
+            <div ref={sentinelRef} style={{ padding: '12px 0', textAlign: 'center' }}>
+              {isLoadingMore && 'Загрузка данных…'}
+              {!hasMore && !isLoadingMore && products.length > 0 && 'Нет данных'}
+            </div>
+          </div>
         </div>
-      </div>
-      <div ref={sentinelRef} style={{ padding: '12px 0', textAlign: 'center' }}>
-        {isLoadingMore && 'Загрузка данных…'}
-        {!hasMore && !isLoadingMore && products.length > 0 && 'Нет данных'}
       </div>
       <CustomScrollbar ref={scrollbarRef} onScroll={handleCustomScrollbarChange} />
     </LayoutTablePage>
