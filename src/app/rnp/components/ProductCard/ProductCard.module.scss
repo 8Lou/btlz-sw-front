@@ -68,6 +68,9 @@
   text-align: center;
   border: 1px dashed #ddd;
   border-radius: 4px;
+  @media (max-width: 1919px) {
+    width: 136px;
+  }
 }
 
 .warningsButton {
