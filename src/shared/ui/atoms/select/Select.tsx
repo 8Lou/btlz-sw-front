@@ -45,8 +45,6 @@ const Option = <TOption, IsMulti extends boolean>({
   children,
   ...props
 }: OptionProps<TOption, IsMulti>) => {
-  // const { emoji, onEmojiClick } = props.selectProps;
-
   if (!props.isMulti) {
     return <components.Option {...props}>{children}</components.Option>;
   }
@@ -57,10 +55,7 @@ const Option = <TOption, IsMulti extends boolean>({
         <Checkbox
           checked={props.isSelected}
           className="mr-2.5"
-          // className={multiSelectStyles.checkBox}
-          // onChange={selectAll}
         />
-        {props.isSelected ? 'checked' : 'not'}
         {children}
       </div>
     </components.Option>
