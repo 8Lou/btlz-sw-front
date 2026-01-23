@@ -4,31 +4,96 @@ import { CheckboxStates, ChartData } from '../../types';
 import styles from './ChartSection.module.scss';
 import clsx from 'clsx';
 import useChartAdaptiveResize from '@/hooks/useChartAdaptiveResize';
+import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 
 interface ChartSectionProps {
   chartsData: ChartData[];
   checkboxStates: CheckboxStates;
 }
 
+const LABEL_LIST = [
+  {
+    title: 'abc топ',
+    tooltip: `Все товары, которые приносят прибыль:\n
+    - ТОП развитие\n
+    - Удерживать\n
+    - Развитие\n
+    Рассчитывается за крайние 30 дней
+  `
+  },
+  {
+    title: 'abc слив',
+    tooltip: `Все товары, которые не имеет смысл развивать и надо вытаскивать из них капитал\n
+      Рассчитывается за крайние 30 дней
+    `
+  },
+  {
+    title: 'опасностей',
+    tooltip: 'Количество опасностей по карточке товара'
+  },
+  {
+    title: 'abc анализ',
+    tooltip: 'Статус карточки по АВС анализу, за крайние 30Д'
+  },
+  {
+    title: 'локал',
+    tooltip: `Средний % локальных заказов (заказ с того же региона, что и склад) за крайние 14 дней.\n
+      Чем выше показатель - тем лучше загружены склады и тем легче вам подниматься по ключевым запросам в ТОП
+    `
+  },
+  {
+    title: 'остатки',
+    tooltip: 'Фактические остатки, доступные к заказу'
+  },
+  {
+    title: 'хватит на',
+    tooltip: `Это оборачиваемость - на сколько дней вам хватит товара. По умолчанию считается с учётом % выкупа по каждому товару`
+  },
+  {
+    title: 'кррр',
+    tooltip: `КРРР - Коэффициент рентабельности рекламных расходов.\n
+      Показывает, какая доля прибыли остаётся после вычета рекламных расходов относительно общей прибыли.\n
+      Прибыль с ДРР / Прибыль до ДРР
+    `
+  },
+  {
+    title: 'маржа до дрр',
+    tooltip: `Расчетная маржинальность с учетом всех расходов по UNIT экономике, по средней цене до СПП`
+  },
+  {
+    title: 'маржа с дрр',
+    tooltip: `Маржа по UNIT экономике с учетом расходов на рекламу`
+  },
+]
+
 export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkboxStates }) => {
   const displayCharts = checkboxStates.showActualDataCharts
   const chartDimensions = useChartAdaptiveResize();
 
   const formatLabel = (label: string): React.ReactNode => {
-    const normalizedLabel = label.trim()
+    const normalizedLabel = label.trim().toLowerCase()
+    const labelData = LABEL_LIST.find((data) => normalizedLabel.includes(data.title))
+    let content: React.ReactNode = label
+    
     if (/маржа/i.test(normalizedLabel)) {
-      const [first, ...rest] = normalizedLabel.split(/\s+/)
+      const [first, ...rest] = label.trim().split(/\s+/)
       const restText = rest.join(' ')
-      return restText ? (
+      content = (
         <>
           {first} <span className={styles.labelSubtext}>{restText}</span>
         </>
-      ) : (
-        first
       )
     }
 
-    return normalizedLabel
+    if (!labelData?.tooltip) {
+      return content
+    }
+
+    return (
+      <InfoTooltip text={labelData.tooltip} position='right' delay={1000} textWrap>
+        {content}
+      </InfoTooltip>
+    )
   }
 
   return (

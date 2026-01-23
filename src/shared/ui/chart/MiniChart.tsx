@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { useState, useCallback, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { BarChart, Bar, LineChart, Line, Tooltip, Cell, YAxis } from 'recharts';
 import { ChartValueType } from '@/app/rnp/types';
@@ -29,6 +29,10 @@ interface CustomTooltipProps {
   active?: boolean;
   payload?: TooltipPayload[];
   label?: string;
+  coordinate?: {
+    x?: number;
+    y?: number;
+  };
 }
 
 interface MiniChartProps {
@@ -61,6 +65,7 @@ const MiniChart = React.memo(function MiniChart({
   const chartHeight = height;
   const effectiveColor = color || '#8884d8';
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [barHoveredIndex, setBarHoveredIndex] = useState<number | null>(null);
   const [tooltipActive, setTooltipActive] = useState(false);
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
   const [tooltipData, setTooltipData] = useState<{ 
@@ -73,26 +78,54 @@ const MiniChart = React.memo(function MiniChart({
   const lastIdxRef = useRef<number | null>(null);
   const lastPositionRef = useRef<{ x: number; y: number } | null>(null);
   const tooltipTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const isMouseOverChartRef = useRef(false);
+  const chartContainerRef = useRef<HTMLDivElement | null>(null);
 
   const hasSecondaryData = Boolean(secondaryData && secondaryData.length > 0);
 
   const MIN_BAR_VALUE_RATIO = 0.02;
-  const DOMAIN_PADDING_RATIO = 1.1;
+  const MIN_BAR_HEIGHT_PX = 2;
   const DOMAIN_PADDING_FOR_SAME_VALUES = 0.1;
   const MIN_DOMAIN_PADDING = 1;
 
-  const getMinBarValue = useCallback((values: number[]): number => {
+  const getMinBarValue = useCallback((
+    values: number[], 
+    maxValue: number, 
+    maxOriginalValue: number, 
+    minOriginalValue: number
+  ): number => {
     const nonZeroValues = values.filter(v => v > 0);
     if (nonZeroValues.length === 0) {
       return 1;
     }
-    const maxValue = Math.max(...nonZeroValues);
     if (maxValue === 0 || !isFinite(maxValue)) {
       return 1;
     }
-    return Math.max(maxValue * MIN_BAR_VALUE_RATIO, 1);
-  }, []);
+
+    const percentageBased = maxValue * MIN_BAR_VALUE_RATIO;
+    
+    const hasNegativeValues = minOriginalValue < 0;
+    const hasPositiveValues = maxOriginalValue > 0;
+    let expectedDomainMax: number;
+    
+    if (hasNegativeValues || hasPositiveValues) {
+      const range = maxOriginalValue - minOriginalValue;
+      const padding = range * 0.1 || 1;
+      expectedDomainMax = hasPositiveValues ? maxOriginalValue + padding : 0;
+    } else {
+      const padding = maxOriginalValue > 0 ? maxOriginalValue * 0.1 : 1;
+      expectedDomainMax = maxOriginalValue + padding;
+    }
+    
+    const pixelBased = (MIN_BAR_HEIGHT_PX / chartHeight) * expectedDomainMax;
+    
+    const minValue = Math.min(percentageBased, pixelBased);
+    
+    if (maxValue < 10) {
+      return Math.max(maxValue * 0.005, minValue);
+    }
+    
+    return Math.max(minValue, maxValue * 0.001);
+  }, [chartHeight]);
 
   const getLineChartDomain = useCallback((values: number[]): [number, number] | undefined => {
     if (values.length === 0) {
@@ -121,7 +154,7 @@ const MiniChart = React.memo(function MiniChart({
     }
     
     const range = maxValue - minValue;
-    const padding = range * 0.05; // 5% padding сверху и снизу
+    const padding = range * 0.05;
     return [minValue - padding, maxValue + padding];
   }, []);
 
@@ -129,18 +162,34 @@ const MiniChart = React.memo(function MiniChart({
     allOriginalValuesAreZero: boolean,
     hasZeroValues: boolean,
     maxValue: number,
-    minBarValue: number
+    minBarValue: number,
+    maxOriginalValue: number,
+    minOriginalValue: number
   ): [number, number] | undefined => {
-    const shouldSetDomain = (allOriginalValuesAreZero && minBarValue > 0) || 
-                           (hasZeroValues && maxValue === minBarValue && minBarValue > 0);
-    
-    if (!shouldSetDomain) {
-      return undefined;
+    if (allOriginalValuesAreZero) {
+      const maxDomainValue = minBarValue * 50;
+      return [0, maxDomainValue];
     }
     
-    const minDomainValue = 0;
-    const maxDomainValue = Math.max(minBarValue * (chartHeight / 2), maxValue * DOMAIN_PADDING_RATIO);
-    return [minDomainValue, maxDomainValue];
+    const hasNegativeValues = minOriginalValue < 0;
+    const hasPositiveValues = maxOriginalValue > 0;
+    
+    if (hasNegativeValues || hasPositiveValues) {
+      const range = maxOriginalValue - minOriginalValue;
+      const padding = range * 0.1 || 1;
+      const minDomainValue = hasNegativeValues ? minOriginalValue : 0;
+      let maxDomainValue = hasPositiveValues ? maxOriginalValue + padding : 0;
+      
+      if (!hasPositiveValues && hasZeroValues && maxDomainValue < minBarValue) {
+        maxDomainValue = minBarValue + (minBarValue * 0.1);
+      }
+      
+      return [minDomainValue, maxDomainValue];
+    }
+    
+    const padding = maxOriginalValue > 0 ? maxOriginalValue * 0.1 : 1;
+    const maxDomainValue = maxOriginalValue + padding;
+    return [0, maxDomainValue];
   }, []);
 
   const createBarChartDataWithSecondary = useCallback((
@@ -184,11 +233,11 @@ const MiniChart = React.memo(function MiniChart({
     metricName: string,
     minBarValue: number
   ): ChartDataPoint[] => {
-    return data.map((value, index) => {
-      const safeValue = Math.max(value, 0);
+    return data.map((value, index) => {   
+      const chartValue = value === 0 ? minBarValue : value;
       return {
         index,
-        [metricName]: safeValue === 0 ? minBarValue : safeValue,
+        [metricName]: chartValue,
         date: dates?.[index] ?? '',
         originalValue: value
       };
@@ -259,7 +308,13 @@ const MiniChart = React.memo(function MiniChart({
       }
       
       const allValues = [...data, ...(secondaryData || [])];
-      const minBarValue = getMinBarValue(allValues);
+      const validValues = allValues.filter(v => typeof v === 'number' && isFinite(v));
+      const maxOriginalValue = validValues.length > 0 ? Math.max(...validValues) : 0;
+      const minOriginalValue = validValues.length > 0 ? Math.min(...validValues) : 0;
+      const maxPositiveValue = validValues.filter(v => v > 0).length > 0 
+        ? Math.max(...validValues.filter(v => v > 0)) 
+        : 0;
+      const minBarValue = getMinBarValue(allValues, maxPositiveValue, maxOriginalValue, minOriginalValue);
       const allOriginalValuesAreZero = data.every(v => v === 0) && 
                                        (!secondaryData || secondaryData.every(v => v === 0));
       
@@ -284,7 +339,7 @@ const MiniChart = React.memo(function MiniChart({
         hasZeroValues = data.some(v => v === 0);
       }
       
-      const domain = getBarChartDomain(allOriginalValuesAreZero, hasZeroValues, maxValue, minBarValue);
+      const domain = getBarChartDomain(allOriginalValuesAreZero, hasZeroValues, maxValue, minBarValue, maxOriginalValue, minOriginalValue);
       return { chartData, yAxisDomain: domain };
     }
     
@@ -311,7 +366,7 @@ const MiniChart = React.memo(function MiniChart({
     metricName, 
     secondaryMetricName, 
     hasSecondaryData, 
-    type, 
+    type,
     getMinBarValue, 
     getLineChartDomain,
     getBarChartDomain,
@@ -328,87 +383,6 @@ const MiniChart = React.memo(function MiniChart({
   const chartDataForLine = type === ChartType.LINE && 'chartData' in chartDataResult
     ? (chartDataResult as { chartData: ChartDataPoint[]; yAxisDomain?: [number, number] | undefined })
     : null;
-
-  const handleGlobalClick = useCallback(() => {
-    setTooltipActive(false);
-    setHoveredIndex(null);
-    setTooltipData(null);
-    setIsMouseOverChart(false);
-  }, []);
-
-  const handleGlobalScroll = useCallback(() => {
-    setTooltipActive(false);
-    setHoveredIndex(null);
-    setTooltipData(null);
-    setIsMouseOverChart(false);
-  }, []);
-
-  const handleMouseMove = useCallback((event: MouseEvent) => {
-    if (type === ChartType.BAR) {
-      const target = event.target as Node;
-      const chartElement = document.querySelector(`[data-chart-container="${metricName}"]`);
-      const isOverChart = chartElement && chartElement.contains(target);
-      
-      if (!isOverChart || !isMouseOverChartRef.current) {
-        if (tooltipActive) {
-          setTooltipActive(false);
-          setHoveredIndex(null);
-          setTooltipData(null);
-          isMouseOverChartRef.current = false;
-          setIsMouseOverChart(false);
-        }
-        return;
-      }
-      
-      if (tooltipActive && isMouseOverChartRef.current && isOverChart) {
-        if (rafRef.current !== null) {
-          cancelAnimationFrame(rafRef.current);
-        }
-        rafRef.current = requestAnimationFrame(() => {
-          if (isMouseOverChartRef.current && tooltipActive) {
-            setTooltipPosition({ x: event.clientX, y: event.clientY });
-          } else {
-            setTooltipActive(false);
-            setHoveredIndex(null);
-            setTooltipData(null);
-          }
-          rafRef.current = null;
-        });
-      }
-    }
-  }, [type, tooltipActive, metricName]);
-
-  const handleMouseLeave = useCallback(() => {
-    setTooltipActive(false);
-    setHoveredIndex(null);
-    setTooltipData(null);
-    setIsMouseOverChart(false);
-  }, []);
-
-  useEffect(() => {
-    if (type === ChartType.BAR) {
-      document.addEventListener('mousemove', handleMouseMove);
-    }
-
-    document.addEventListener('click', handleGlobalClick);
-    document.addEventListener('scroll', handleGlobalScroll, true);
-    document.addEventListener('mouseleave', handleMouseLeave);
-
-    return () => {
-      document.removeEventListener('click', handleGlobalClick);
-      document.removeEventListener('scroll', handleGlobalScroll, true);
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseleave', handleMouseLeave);
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
-      if (tooltipTimeoutRef.current) {
-        clearTimeout(tooltipTimeoutRef.current);
-        tooltipTimeoutRef.current = null;
-      }
-    };
-  }, [type, handleGlobalClick, handleGlobalScroll, handleMouseMove, handleMouseLeave]);
 
   const tooltipContainerStyle = useMemo(() => ({
     position: 'fixed' as const,
@@ -451,7 +425,69 @@ const MiniChart = React.memo(function MiniChart({
     return formatNumber(value, 0);
   }, [valueType]);
 
-  const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload }) => {
+  const BarChartTooltip: React.FC<CustomTooltipProps> = ({ active, payload, coordinate }) => {
+    if (!active || !payload || payload.length === 0) {
+      if (barHoveredIndex !== null) {
+        setBarHoveredIndex(null);
+      }
+      return null;
+    }
+
+    const firstPayload = payload[0];
+    const dataPoint = firstPayload.payload as ChartDataPoint;
+    const date = dataPoint?.date || '';
+    
+    const hoveredDataIndex = dataPoint?.index !== undefined 
+      ? (hasSecondaryData ? Math.floor(dataPoint.index / 2) : dataPoint.index)
+      : null;
+    
+    if (hoveredDataIndex !== null && barHoveredIndex !== hoveredDataIndex) {
+      setBarHoveredIndex(hoveredDataIndex);
+    }
+    
+    let primaryValue: number | undefined;
+    let secondaryValue: number | undefined;
+    
+    for (const p of payload) {
+      const point = p.payload as ChartDataPoint;
+      if (p.name === metricName) {
+        primaryValue = point?.originalValue;
+      } else if (hasSecondaryData && p.name === secondaryMetricName) {
+        secondaryValue = point?.originalValue;
+      }
+    }
+
+    const tooltipStyle: React.CSSProperties = coordinate?.x !== undefined && coordinate?.y !== undefined && chartContainerRef.current
+      ? {
+          ...tooltipContainerStyle,
+          left: `${chartContainerRef.current.getBoundingClientRect().left + coordinate.x + 10}px`,
+          top: `${chartContainerRef.current.getBoundingClientRect().top + coordinate.y + 50}px`,
+        }
+      : tooltipContainerStyle;
+
+    return (
+      <div 
+        style={tooltipStyle}
+        data-testid="custom-tooltip"
+      >
+        <div style={tooltipDateStyle}>
+          {date}
+        </div>
+        {primaryValue !== undefined && (
+          <div style={tooltipValueStyle}>
+            {metricName} {formatTooltipValue(primaryValue)}
+          </div>
+        )}
+        {hasSecondaryData && secondaryValue !== undefined && (
+          <div style={tooltipValueStyle}>
+            {secondaryMetricName} {formatTooltipValue(secondaryValue)}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const LineChartTooltip: React.FC<CustomTooltipProps> = ({ active, payload }) => {
     if (!isMouseOverChart || !tooltipActive) {
       return null;
     }
@@ -479,7 +515,7 @@ const MiniChart = React.memo(function MiniChart({
   };
 
   const commonTooltipProps = {
-    content: <CustomTooltip />,
+    content: <LineChartTooltip />,
     cursor: { fill: 'transparent' },
     allowEscapeViewBox: { x: true, y: true },
     isAnimationActive: false,
@@ -493,12 +529,12 @@ const MiniChart = React.memo(function MiniChart({
     if (finalChartData.length === 0) {
       return null;
     }
-    
+
     return (
       <div 
-        style={{ width, height: chartHeight, outline: 'none' }} 
+        ref={chartContainerRef}
+        style={{ width, height: chartHeight, outline: 'none', position: 'relative' }} 
         onMouseDown={(e) => e.preventDefault()}
-        data-chart-container={metricName}
       >
         <BarChart
           width={width}
@@ -508,34 +544,13 @@ const MiniChart = React.memo(function MiniChart({
           margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
           barCategoryGap="10%"
           barGap={hasSecondaryData ? "-50%" : "0%"}
-          onMouseEnter={() => {
-            if (tooltipTimeoutRef.current) {
-              clearTimeout(tooltipTimeoutRef.current);
-              tooltipTimeoutRef.current = null;
-            }
-            isMouseOverChartRef.current = true;
-            setIsMouseOverChart(true);
-            setTooltipActive(true);
-          }}
-          onMouseLeave={() => {
-            isMouseOverChartRef.current = false;
-            setIsMouseOverChart(false);
-            setTooltipActive(false);
-            setHoveredIndex(null);
-            setTooltipData(null);
-            if (tooltipTimeoutRef.current) {
-              clearTimeout(tooltipTimeoutRef.current);
-              tooltipTimeoutRef.current = null;
-            }
-            if (rafRef.current !== null) {
-              cancelAnimationFrame(rafRef.current);
-              rafRef.current = null;
-            }
-          }}
+          onMouseLeave={() => setBarHoveredIndex(null)}
         >
           <Tooltip 
-            {...commonTooltipProps}
-            active={tooltipActive && hoveredIndex !== null}
+            content={<BarChartTooltip />}
+            cursor={{ stroke: '#ccc', strokeWidth: 1 }}
+            allowEscapeViewBox={{ x: true, y: true }}
+            isAnimationActive={false}
           />
           {finalYAxisDomain && <YAxis domain={finalYAxisDomain} hide allowDecimals={false} />}
           <Bar 
@@ -543,56 +558,25 @@ const MiniChart = React.memo(function MiniChart({
             radius={[0, 0, 0, 0]}
             maxBarSize={hasSecondaryData ? 20 : 30}
             isAnimationActive={false}
-            onMouseEnter={(_data: unknown, index: number, event: React.MouseEvent) => {
-              if (!isMouseOverChart) {
-                setIsMouseOverChart(true);
-                setTooltipActive(true);
-              }
-              setHoveredIndex(index);
-              setTooltipPosition({ x: event.clientX, y: event.clientY });
-                
-                if (hasSecondaryData) {
-                  const dataIndex = Math.floor(index / 2);
-                  const isSecondary = index % 2 === 1;
-                  const entry = finalChartData[index];
-                  const primaryValue = entry?.originalValue !== undefined ? entry.originalValue : (isSecondary ? secondaryData![dataIndex] : data[dataIndex]);
-                  const secondaryEntry = finalChartData[isSecondary ? index - 1 : index + 1];
-                  const secondaryValue = secondaryEntry?.originalValue !== undefined ? secondaryEntry.originalValue : (isSecondary ? data[dataIndex] : secondaryData![dataIndex]);
-                  
-                  const tooltipDataValue: { 
-                    value: number; 
-                    date: string; 
-                    secondaryValue?: number;
-                  } = { 
-                    value: primaryValue !== undefined ? primaryValue : 0, 
-                    date: dates?.[dataIndex] ?? ''
-                  };
-                  
-                  if (hasSecondaryData && secondaryValue !== undefined) {
-                    tooltipDataValue.secondaryValue = secondaryValue;
-                  }
-                    
-                    setTooltipData(tooltipDataValue);
-                } else {
-                  const entry = finalChartData[index];
-                  const originalValue = entry?.originalValue !== undefined ? entry.originalValue : data[index];
-                  setTooltipData({ 
-                    value: originalValue !== undefined ? originalValue : 0, 
-                    date: dates?.[index] ?? ''
-                  });
-                }
-            }}
-            onMouseLeave={() => {
-              setHoveredIndex(null);
-              setTooltipData(null);
-            }}
           >
-            {finalChartData.map((entry, index) => (
-              <Cell 
-                key={`cell-${index}`} 
-                fill={hoveredIndex === index ? '#000000' : effectiveColor}
-              />
-            ))}
+            {finalChartData.map((entry, index) => {
+              const originalValue = entry.originalValue ?? 0;
+              const isNegative = originalValue < 0;
+              
+              const dataIndex = hasSecondaryData ? Math.floor(index / 2) : index;
+              const isHovered = barHoveredIndex !== null && dataIndex === barHoveredIndex;
+              
+              const fillColor = isHovered 
+                ? '#000000' 
+                : (isNegative ? '#ff0000' : effectiveColor);
+              
+              return (
+                <Cell 
+                  key={`cell-${index}`} 
+                  fill={fillColor}
+                />
+              );
+            })}
           </Bar>
           {hasSecondaryData && (
             <Bar 
@@ -600,38 +584,25 @@ const MiniChart = React.memo(function MiniChart({
               radius={[0, 0, 0, 0]}
               maxBarSize={20}
               isAnimationActive={false}
-              onMouseEnter={(_data: unknown, index: number, event: React.MouseEvent) => {
-                if (isMouseOverChart) {
-                  setHoveredIndex(index);
-                  setTooltipPosition({ x: event.clientX, y: event.clientY });
-                  const dataIndex = Math.floor(index / 2);
-                  const primaryEntryIndex = index % 2 === 0 ? index : index - 1;
-                  const secondaryEntryIndex = index % 2 === 1 ? index : index + 1;
-                  const primaryEntry = finalChartData[primaryEntryIndex];
-                  const secondaryEntry = finalChartData[secondaryEntryIndex];
-                  const tooltipDataValue: { 
-                    value: number; 
-                    date: string; 
-                    secondaryValue?: number;
-                  } = { 
-                    value: primaryEntry?.originalValue !== undefined ? primaryEntry.originalValue : (data[dataIndex] !== undefined ? data[dataIndex] : 0), 
-                    date: dates?.[dataIndex] ?? '',
-                    secondaryValue: secondaryEntry?.originalValue !== undefined ? secondaryEntry.originalValue : (secondaryData![dataIndex] !== undefined ? secondaryData![dataIndex] : 0)
-                  };
-                  setTooltipData(tooltipDataValue);
-                }
-              }}
-              onMouseLeave={() => {
-                setHoveredIndex(null);
-                setTooltipData(null);
-              }}
             >
-              {finalChartData.map((entry, index) => (
-                <Cell 
-                  key={`secondary-cell-${index}`} 
-                  fill={hoveredIndex === index ? '#000000' : secondaryColor}
-                />
-              ))}
+              {finalChartData.map((entry, index) => {
+                const originalValue = entry.originalValue ?? 0;
+                const isNegative = originalValue < 0;
+                
+                const dataIndex = Math.floor(index / 2);
+                const isHovered = barHoveredIndex !== null && dataIndex === barHoveredIndex;
+                
+                const fillColor = isHovered 
+                  ? '#000000' 
+                  : (isNegative ? '#ff0000' : secondaryColor);
+                
+                return (
+                  <Cell 
+                    key={`secondary-cell-${index}`} 
+                    fill={fillColor}
+                  />
+                );
+              })}
             </Bar>
           )}
         </BarChart>

@@ -21,10 +21,11 @@ const DEFAULT_FILTERS = {
   checkType: CheckType.WITHOUT_SPP,
 } as const;
 
-const TITLE_KEYWORDS = {
+export const TITLE_KEYWORDS = {
   PRICE: 'цена',
   BUYOUT: 'выкуп',
   ADVERTISING: 'реклама',
+  PROFIT: 'прибыль'
 } as const;
 
 const FILTER_VALUES = {

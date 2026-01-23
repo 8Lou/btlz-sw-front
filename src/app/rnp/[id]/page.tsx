@@ -6,7 +6,7 @@ import { useParams } from 'next/navigation';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import CustomScrollbar, { CustomScrollbarHandle } from '@/shared/ui/scrollbar/CustomScrollbar';
 import { PeriodMetricsTable, PeriodTableHeader, RnpProductItem } from '@/app/rnp/components';
-import { CheckboxStates, DateData, Filter, Ordering, ProductApiData } from '@/app/rnp/types';
+import { AvailableMonth, CheckboxStates, DateData, Filter, Ordering, ProductApiData } from '@/app/rnp/types';
 import { getWbRnpOptions, getWbRnpCards } from '@/api/api';
 import { RnpFiltersData } from '@/app/rnp/components';
 import { buildProductData } from '@/app/rnp/components/PeriodMetricsTable/transform';
@@ -16,6 +16,7 @@ import styles from './styles.module.scss';
 interface RnpOptions {
   filters: Filter[];
   orderings: Ordering[];
+  availableMonths: AvailableMonth[];
 }
 
 interface ProductsResponse {
@@ -46,6 +47,7 @@ export default function RnpPage() {
   });
   const [filters, setFilters] = useState<Filter[]>([]);
   const [orderings, setOrderings] = useState<Ordering[]>([]);
+  const [availableMonths, setAvailableMonths] = useState<AvailableMonth[]>([]);
   const [isLoadingFilters, setIsLoadingFilters] = useState(false);
   const [hasErrorFilters, setHasErrorFilters] = useState(false);
   const [datesData, setDatesData] = useState<DateData[]>([]);
@@ -141,6 +143,7 @@ export default function RnpPage() {
         if (data && data.filters && data.orderings) {
           setFilters(data.filters || []);
           setOrderings(data.orderings || []);
+          setAvailableMonths(data.availableMonths || []);
         }
       } catch (error) {
         if (optionsRequestIdRef.current === requestId) {
@@ -200,14 +203,7 @@ export default function RnpPage() {
             page: 1,
             limit: currentLimit,
           },
-          {
-            filters: currentFiltersData.filters,
-            month: currentFiltersData.month,
-            sort: currentFiltersData.sort,
-            buyoutType: currentFiltersData.buyoutType,
-            drrType: currentFiltersData.drrType,
-            checkType: currentFiltersData.checkType
-          },
+          currentFiltersData,
         );
         if (productsRequestIdRef.current !== requestId) return;
         const productsData = response?.data || [];
@@ -648,6 +644,7 @@ export default function RnpPage() {
               onCheckboxChange={handleCheckboxChange}
               filters={filters}
               orderings={orderings}
+              availableMonths={availableMonths}
               isLoadingFilters={isLoadingFilters}
               hasErrorFilters={hasErrorFilters}
               workspaceId={parseRouteParam(params?.id)}

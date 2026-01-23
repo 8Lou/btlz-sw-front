@@ -5,6 +5,9 @@ import Popover from '@/shared/ui/popover';
 import ChevronDownIcon from '@/icons/ChevronDownIcon';
 import { WbRnpFilterType } from '@/api/api';
 import { BuyoutType, DrrType, CheckType } from '@/app/rnp/types';
+import { TITLE_KEYWORDS } from '../ProductMetricsTable/ProductMetricsTable';
+import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
+import clsx from 'clsx';
 
 interface MetricRowProps {
   title: string;
@@ -17,6 +20,24 @@ interface MetricRowProps {
   onFilterChange?: (filter: Partial<WbRnpFilterType>) => void;
   activeFilterValue?: string;
 }
+
+const map = [
+  {
+    title: TITLE_KEYWORDS.ADVERTISING,
+    tooltip: `Заказы - % ДРР будет считаться от заказов\n Выкупы - % ДРР будет считаться от прогнозируемых выкупов`,
+  },
+  {
+    title: TITLE_KEYWORDS.BUYOUT,
+    tooltip: `Факт - фактические выкупа на основе отчета по продажам\n Прогноз - прогнозируемые выкупы, на основе заказов и % выкупа по каждому дню`
+  },
+  {
+    title: TITLE_KEYWORDS.PROFIT,
+    tooltip: `Расчетная прибыль, на основе заказов, актуального % выкупа и unit экономики за выбранный месяц.\n
+      Это та прибыль, которую вы получите в будущем, после выкупов этих заказов клиентами.\n
+      Никакого отношения к реальной прибыли за выбранный период не имеет.
+    `
+  },
+] as const
 
 export const MetricRow: React.FC<MetricRowProps> = ({
   title,
@@ -79,56 +100,70 @@ export const MetricRow: React.FC<MetricRowProps> = ({
   };
 
   const showAsText = linkButtonTitle && !onFilterChange;
-
-  return (
-    <div className={`${styles.row} ${hasBorder ? styles.rowBorderBottom : ''}`}>
-      <div className={styles.titleCell}>
-        <div className={styles.titleText}>
-          {title}
-          {linkButtonTitle && onFilterChange && (
-            <Popover
-              isOpen={isPopoverOpen}
-              onClose={() => setIsPopoverOpen(false)}
-              content={
-                <div className={styles.dropdownContent}>
-                  <div
-                    className={styles.dropdownItem}
-                    onClick={() => handleSelectValue(linkButtonTitle[0])}
-                  >
-                    {linkButtonTitle[0]}
-                  </div>
-                  <div
-                    className={styles.dropdownItem}
-                    onClick={() => handleSelectValue(linkButtonTitle[1])}
-                  >
-                    {linkButtonTitle[1]}
-                  </div>
+  let titleElement = (
+    <div className={styles.titleCell}>
+      <div className={styles.titleText}>
+        {title}
+        {linkButtonTitle && onFilterChange && (
+          <Popover
+            isOpen={isPopoverOpen}
+            onClose={() => setIsPopoverOpen(false)}
+            content={
+              <div className={styles.dropdownContent}>
+                <div
+                  className={styles.dropdownItem}
+                  onClick={() => handleSelectValue(linkButtonTitle[0])}
+                >
+                  {linkButtonTitle[0]}
                 </div>
+                <div
+                  className={styles.dropdownItem}
+                  onClick={() => handleSelectValue(linkButtonTitle[1])}
+                >
+                  {linkButtonTitle[1]}
+                </div>
+              </div>
+            }
+          >
+            <LinkButton
+              size="small"
+              onClick={toggleInstruction}
+              icon={
+                <ChevronDownIcon
+                  width={16}
+                  height={16}
+                  color="#5911B7"
+                  className={`${styles.chevronIcon} ${showInstruction ? styles.rotated : ''}`}
+                />
               }
             >
-              <LinkButton
-                size="small"
-                onClick={toggleInstruction}
-                icon={
-                  <ChevronDownIcon
-                    width={16}
-                    height={16}
-                    color="#5911B7"
-                    className={`${styles.chevronIcon} ${showInstruction ? styles.rotated : ''}`}
-                  />
-                }
-              >
-                {selectedValue}
-              </LinkButton>
-            </Popover>
-          )}
-          {showAsText && activeFilterValue && (
-            <div className={styles.filterText}>
-              {activeFilterValue}
-            </div>
-          )}
-        </div>
+              {selectedValue}
+            </LinkButton>
+          </Popover>
+        )}
+        {showAsText && activeFilterValue && (
+          <div className={styles.filterText}>
+            {activeFilterValue}
+          </div>
+        )}
       </div>
+    </div>
+  )
+  
+  const normalizedTitle = title.trim().toLowerCase()
+  const titleData = map.find((data) => normalizedTitle.includes(data.title))
+
+  if (titleData?.tooltip) {
+    titleElement = (
+      <InfoTooltip text={titleData.tooltip} position='right' delay={1000} textWrap>
+        {titleElement}
+      </InfoTooltip>
+    )
+  }
+
+  return (
+    <div className={clsx(styles.row, hasBorder && styles.rowBorderBottom)}>
+      {titleElement}
       <div className={styles.labelsColumn}>
         <div className={styles.labelTop}>
           <div className={styles.labelText}>{labels[0]}</div>

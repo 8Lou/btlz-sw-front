@@ -15,7 +15,7 @@ export const mockClicksData: ChartData[] = [
     title: 'Остатки',
     metricName: 'Остатков',
     chartData: Array(31).fill(0),
-    labels: ['Локализация'],
+    labels: ['Общий % локальных заказов'],
     values: ['0%'],
     valueColors: [''],
     color: '',

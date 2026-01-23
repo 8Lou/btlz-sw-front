@@ -132,6 +132,11 @@ export interface Ordering {
   label: string;
 }
 
+export interface AvailableMonth {
+  month: number;
+  year: number;
+}
+
 export interface MonthlyForecastData {
   values: [string, string];
   percent: [string, string];
@@ -404,6 +409,7 @@ export interface PeriodMetricsTableProps {
   onCheckboxChange: (key: keyof CheckboxStates) => (checked: boolean) => void;
   filters?: Filter[];
   orderings?: Ordering[];
+  availableMonths?: AvailableMonth[];
   isLoadingFilters?: boolean;
   hasErrorFilters?: boolean;
   workspaceId?: number;

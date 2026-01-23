@@ -15,11 +15,34 @@ export default function TagList({ tags, maxWidth = 152, className = '' }: TagLis
   const [visibleCount, setVisibleCount] = useState(0);
   const [showDropdown, setShowDropdown] = useState(false);
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
+  const [containerWidth, setContainerWidth] = useState(maxWidth);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const hiddenSizerRef = useRef<HTMLDivElement>(null);
   const moreButtonRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+
+    const resizeObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const newWidth = entry.contentRect.width;
+        setContainerWidth((prevWidth) => {
+          if (prevWidth !== newWidth) {
+            return newWidth;
+          }
+          return prevWidth;
+        });
+      }
+    });
+
+    resizeObserver.observe(containerRef.current);
+
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, []);
 
   useLayoutEffect(() => {
     if (!hiddenSizerRef.current || tags.length === 0) {
@@ -29,23 +52,55 @@ export default function TagList({ tags, maxWidth = 152, className = '' }: TagLis
 
     const sizer = hiddenSizerRef.current;
     const tagElements = Array.from(sizer.children) as HTMLElement[];
-    const moreButtonWidth = 48;
-    let totalWidth = 0;
+    if (tagElements.length === 0) {
+      setVisibleCount(tags.length);
+      return;
+    }
+
+    const moreButtonWidth = 32;
+    const tagHeight = tagElements[0].offsetHeight;
+    const gap = parseFloat(getComputedStyle(sizer).gap || '0');
+    const maxHeight = tagHeight * 2 + gap;
+    
+    const actualWidth = containerWidth || maxWidth;
+    sizer.style.width = `${actualWidth}px`;
+    
+    const availableWidth = actualWidth - moreButtonWidth;
+    
     let count = 0;
-
+    let currentRowTop = -1;
+    
     for (let i = 0; i < tagElements.length; i++) {
-      const tagWidth = tagElements[i].offsetWidth + 8;
-
-      if (totalWidth + tagWidth + (count > 0 ? moreButtonWidth : 0) > maxWidth) {
+      const tag = tagElements[i];
+      const tagTop = tag.offsetTop;
+      const tagBottom = tagTop + tag.offsetHeight;
+      const tagRight = tag.offsetLeft + tag.offsetWidth;
+      
+      if (tagBottom > maxHeight) {
         break;
       }
-
-      totalWidth += tagWidth;
+      
+      const isNewRow = count > 0 && tagTop !== currentRowTop;
+      const exceedsWidth = tagRight > availableWidth;
+      
+      if (isNewRow) {
+        currentRowTop = tagTop;
+      } else if (count === 0) {
+        currentRowTop = tagTop;
+      }
+      
+      if (exceedsWidth) {
+        const nextRowBottom = tagBottom + gap + tagHeight;
+        if (nextRowBottom > maxHeight) {
+          break;
+        }
+      }
+      
       count++;
     }
 
     setVisibleCount(count);
-  }, [tags, maxWidth]);
+  }, [tags, maxWidth, containerWidth]);
 
   useLayoutEffect(() => {
     if (!showDropdown || !moreButtonRef.current) return;
@@ -121,10 +176,10 @@ export default function TagList({ tags, maxWidth = 152, className = '' }: TagLis
           left: -9999,
           top: -9999,
           display: 'flex',
-          gap: '8px',
+          flexWrap: 'wrap',
+          gap: '4px',
           visibility: 'hidden',
           pointerEvents: 'none',
-          whiteSpace: 'nowrap',
         }}
       >
         {tags.map((tag, index) => (

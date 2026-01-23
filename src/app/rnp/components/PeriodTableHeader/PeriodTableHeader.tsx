@@ -2,11 +2,55 @@ import React from 'react';
 import styles from './PeriodTableHeader.module.scss';
 import { CheckboxStates, DateData } from '../../types';
 import clsx from 'clsx';
+import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 
 interface PeriodTableHeaderProps {
   checkboxStates: CheckboxStates;
   datesData: DateData[];
 }
+
+const HEADER_LIST = [
+  {
+    title: 'План месяц',
+    tooltip: 'Рассчитывается в инструменте "План месяц"',
+    style: styles.planMonthColumn,
+  },
+  {
+    title: 'Прогноз мес.',
+    tooltip: 'Прогнозные значения выполнения поставленного плана к концу выбранного месяца на основе отработанных дней за выбранный месяц',
+    style: styles.forecastColumn,
+  },
+  {
+    title: 'Факт месяц',
+    tooltip: 'Фактические данные за выбранный месяц по заказам, выкупам и расходам на рекламу',
+    style: styles.factMonthColumn,
+  },
+  {
+    title: 'График 30 дней',
+    tooltip: 'Данные в графическом виде за предыдущие 30 дней от крайнего дня выбранного месяца',
+    style: styles.chartColumn,
+  },
+  {
+    title: '3 Недели',
+    tooltip: 'Сумма показателей за период 7 дней, который начался 3 недели назад от вчера',
+    style: styles.weekColumn,
+  },
+  {
+    title: '2 Недели',
+    tooltip: 'Сумма показателей за период 7 дней, который начался 2 недели назад от вчера',
+    style: styles.weekColumn,
+  },
+  {
+    title: '1 Неделя',
+    tooltip: 'Сумма показателей за период 7 дней, который начался 1 неделю назад от вчера',
+    style: styles.weekColumn,
+  },
+  {
+    title: 'Динамика Недели',
+    tooltip: 'Динамика показателей от предыдущей недели к пред предыдущей неделе',
+    style: styles.dynamicWeekColumn,
+  },
+]
 
 export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
   checkboxStates,
@@ -22,37 +66,22 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
                 className={styles.headerRow}
               >
                 <div className={styles.headerTitle}>Показатели актуальные</div>
-                <div className={styles.planDayHeader}>
-                  План день
-                </div>
+                <InfoTooltip text='План на месяц, деленный на количество дней в месяце' position='right' delay={1000} textWrap>
+                  <div className={styles.planDayHeader}>
+                    План день
+                  </div>
+                </InfoTooltip>
               </div>
             </div>
           </div>
           <div className={styles.scrollableColumns}>
-            <div className={`${styles.columnHeader} ${styles.planMonthColumn}`}>
-              План месяц
-            </div>
-            <div className={`${styles.columnHeader} ${styles.forecastColumn}`}>
-              Прогноз мес.
-            </div>
-            <div className={`${styles.columnHeader} ${styles.factMonthColumn}`}>
-              Факт месяц
-            </div>
-            <div className={`${styles.columnHeader} ${styles.chartColumn}`}>
-              График 30 дней
-            </div>
-            <div className={`${styles.columnHeader} ${styles.weekColumn}`}>
-              3 Недели
-            </div>
-            <div className={`${styles.columnHeader} ${styles.weekColumn}`}>
-              2 Недели
-            </div>
-            <div className={`${styles.columnHeader} ${styles.weekColumn}`}>
-              1 Неделя
-            </div>
-            <div className={`${styles.columnHeader} ${styles.dynamicWeekColumn}`}>
-              Динамика Недели
-            </div>
+            {HEADER_LIST.map(({title, tooltip, style}) => (
+              <InfoTooltip key={title} text={tooltip} position='right' delay={1000} textWrap>
+                <div className={clsx(styles.columnHeader, style)}>
+                  {title}
+                </div>
+              </InfoTooltip>
+            ))}
             <>
               <div className={styles.daysSpacer} />
               {datesData.map((dateItem, dateIndex) => {

@@ -32,6 +32,7 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
   filters = [],
   orderings = [],
   isLoadingFilters = false,
+  availableMonths = [],
   hasErrorFilters = false,
   workspaceId,
   onDatesDataChange,
@@ -126,6 +127,7 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                   filters={filters}
                   orderings={orderings}
                   isLoadingFilters={isLoadingFilters}
+                  availableMonths={availableMonths}
                   hasErrorFilters={hasErrorFilters}
                   onFiltersChange={handleFiltersChange}
                 />

@@ -18,12 +18,12 @@
 .leftSection {
   display: flex;
   flex-direction: column;
-  width: 157px;
+  width: 160px;
   flex-shrink: 0;
   border-right: 1px solid #C4CADA;
 
   @media (max-width:1919px) {
-    width: 137px;
+    width: 140px;
   }
 }
 
@@ -38,7 +38,7 @@
   border-bottom: 1px solid #C4CADA;
   color: #762ADA;
 
-  &:hover {
+  a:hover {
     cursor: pointer;
     color: #5911B7;
     text-decoration: underline;
@@ -53,12 +53,13 @@
 .image {
   display: block;
   height: 100%;
+  width: 100%;
   object-fit: cover;
 }
 
 .noImage {
   display: flex;
-  width: 157px;
+  width: 100%;
   height: 100%;
   align-items: center;
   justify-content: center;
@@ -150,5 +151,5 @@
   display: flex;
   justify-content: space-between;
   @include rnp-height(row, default);
-  padding: 8px 16px;
+  padding: 4px 16px;
 }

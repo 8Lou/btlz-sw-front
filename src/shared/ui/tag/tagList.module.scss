@@ -6,8 +6,10 @@
 
 .tagWrapper {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 4px;
+  overflow: hidden;
 }
 
 .dropdownContainer {

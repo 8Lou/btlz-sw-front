@@ -132,7 +132,7 @@ function formatNumberOrEmpty(value: number | string | null | undefined): string 
   return formatNumber(num);
 }
 
-function formatPercentOrEmpty(value: number | string | null | undefined, fractionDigits: number = 2): string {
+function formatPercentOrEmpty(value: number | string | null | undefined, fractionDigits: number = 1): string {
   if (value === null || value === undefined) return '';
   const num = typeof value === 'string' ? Number(value) : value;
   if (!isFinite(num as number) || num === 0) return '';
@@ -241,7 +241,7 @@ export function buildPeriodData(
         title: 'Остатки',
         metricName: 'Остатков',
         chartData: chartData.stocks?.map((item: ChartDataItem) => item.value || 0) || [],
-        labels: ['Локализация'],
+        labels: ['Общий % локальных заказов'],
         values: [formatPercent(actualData?.localizationPercent || 0)],
         valueColors: [
           calculateLocalizationPercentColor(

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Select } from '@/shared/ui/select/Select';
 import Checkbox from '@/shared/ui/checkbox/Checkbox';
-import { CheckboxStates, Filter, FilterValues, Ordering } from '../../types';
+import { AvailableMonth, CheckboxStates, Filter, FilterValues, Ordering } from '../../types';
 import styles from './FilterPanel.module.scss';
 import Button from '@/shared/ui/button/Button';
 import { ALL_OPTION } from '@/app/rnp/consts/consts';
@@ -12,12 +12,16 @@ import { WbRnpFilterType } from '@/api/api';
 
 export type FilterType = 'category' | 'brand' | 'tag' | 'splice'
 
-export interface RnpFiltersData extends WbRnpFilterType {
+interface DateFilter {
+  month: number;
+  year?: number;
+}
+
+export interface RnpFiltersData extends WbRnpFilterType, DateFilter {
   filters: Array<{
     type: FilterType;
     values: string[];
   }>;
-  month: number;
   sort: string;
 }
 
@@ -28,6 +32,7 @@ interface FilterPanelProps {
   onCheckboxChange: (key: keyof CheckboxStates) => (checked: boolean) => void;
   filters?: Filter[];
   orderings?: Ordering[];
+  availableMonths?: AvailableMonth[];
   isLoadingFilters?: boolean;
   hasErrorFilters?: boolean;
   onFiltersChange?: (data: RnpFiltersData) => void;
@@ -47,6 +52,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   onCheckboxChange,
   filters = [],
   orderings = [],
+  availableMonths = [],
   isLoadingFilters = false,
   hasErrorFilters = false,
   onFiltersChange,
@@ -54,10 +60,14 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   const getCurrentMonth = () => {
     const now = new Date();
     const month = now.getMonth() + 1;
-    return month.toString().padStart(2, '0');
+    const year = now.getFullYear();
+    return {
+      month,
+      year,
+    }
   };
 
-  const [monthValue, setMonthValue] = useState(getCurrentMonth());
+  const [dateValue, setDateValue] = useState<DateFilter>(getCurrentMonth());
   const getDefaultSortValue = () => {
     const ordersSumRubOrdering = orderings.find((o) => o.type === 'ordersSumRub');
     return ordersSumRubOrdering?.label || ALL_OPTION;
@@ -94,9 +104,43 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
       ? []
       : [ALL_OPTION, ...(selectedExtraFilter?.values?.map((v) => v.title) ?? [])];
 
-  const monthOptions = months.map((m) => m.label);
+  const formatDateValueToLabel = ({ month, year }: DateFilter) => {
+    let result = months[month - 1]?.label || ''
+    if (year) {
+      result += ` ${year}`
+    }
+    
+    return result
+  }
 
-  const selectedMonthLabel = months.find((m) => m.value === monthValue)?.label || '';
+  const parseLabelToDateValue = (label: string) => {
+    const [monthName, yearStr] = label.trim().split(/\s+/);
+
+    const month = months.find((m) => m.label === monthName);
+    if (!month) {
+      console.error(`Month not found: ${monthName}`);
+      return getCurrentMonth();
+    }
+
+    const result: DateFilter = {
+      month: parseInt(month.value, 10)
+    };
+
+    if (yearStr) {
+      const year = parseInt(yearStr, 10);
+      if (!isNaN(year)) {
+        result.year = year;
+      }
+    }
+
+    return result;
+  }
+
+  const dateOptions = availableMonths.length > 0
+    ? availableMonths.map(formatDateValueToLabel)
+    : months.map((m) => formatDateValueToLabel({ month: parseInt(m.value) }))
+
+  const selectedMonthLabel = dateOptions.find((m) => m === formatDateValueToLabel(dateValue)) ?? '';
 
   const handleCabinetFilter = (value: string) => {
     const sid = titleToValueMap.get(value);
@@ -150,7 +194,8 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
 
     return {
       filters: activeFilters,
-      month: monthValue ? parseInt(monthValue) : 10,
+      month: dateValue.month,
+      year: dateValue.year,
       sort: sortType,
     };
   };
@@ -171,7 +216,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
     }
   }, [
     sid,
-    monthValue,
+    dateValue,
     sortValue,
     filterCategory,
     filterValue,
@@ -213,10 +258,9 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             size="sm"
             value={selectedMonthLabel}
             onChange={(value) => {
-              const selectedMonth = months.find((m) => m.label === value);
-              setMonthValue(selectedMonth?.value || '');
+              setDateValue(parseLabelToDateValue(value));
             }}
-            options={monthOptions}
+            options={dateOptions}
             placeholder="Месяц"
           />
         </div>
@@ -249,6 +293,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
           />
           <Select
             className={styles.selectBox}
+            theme={{ dropdown: styles.dropdown }}
             size="sm"
             value={filterValue}
             onChange={setFilterValue}
@@ -272,6 +317,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
           />
           <Select
             className={styles.selectBox}
+            theme={{ dropdown: styles.dropdown }}
             size="sm"
             value={extraValue}
             onChange={setExtraValue}

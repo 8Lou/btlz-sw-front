@@ -681,6 +681,7 @@ export interface WbRnpFilterType {
 export interface GetWbRnpCommonPayload extends WbRnpFilterType {
   filters?: WbRnpFilter[];
   month: number;
+  year?: number;
 }
 
 export interface GetWbRnpCommonQuery {
@@ -694,7 +695,7 @@ export async function getWbRnpCommon<T>(
   payload: GetWbRnpCommonPayload,
 ): Promise<T> {
   const { workspaceId, sid = 'all', noCache } = query;
-  const { filters, month, buyoutType, drrType, checkType } = payload;
+  const { filters, month, year, buyoutType, drrType, checkType } = payload;
 
   const url = new URL(`${API_URL}/wb-rnp/common`);
   url.searchParams.append('workspaceId', workspaceId.toString());
@@ -705,6 +706,7 @@ export async function getWbRnpCommon<T>(
 
   const body: {
     month: number;
+    year?: number;
     filters?: WbRnpFilter[];
     buyoutType?: BuyoutType;
     drrType?: DrrType;
@@ -713,6 +715,9 @@ export async function getWbRnpCommon<T>(
     month,
   };
 
+  if (year !== undefined) {
+    body.year = year
+  }
   if (filters !== undefined) {
     body.filters = filters;
   }
@@ -784,6 +789,7 @@ export interface GetWbRnpCardsQuery {
 export interface GetWbRnpCardsPayload {
   filters?: WbRnpFilter[];
   month: number;
+  year?: number;
   sort: string;
   buyoutType?: string;
   drrType?: string;
@@ -795,7 +801,7 @@ export async function getWbRnpCards<T>(
   payload: GetWbRnpCardsPayload,
 ): Promise<T> {
   const { workspaceId, sid, page, limit } = query;
-  const { filters, month, sort, buyoutType, drrType, checkType } = payload;
+  const { filters, month, year, sort, buyoutType, drrType, checkType } = payload;
 
   const url = new URL(`${API_URL}/wb-rnp/cards`);
   url.searchParams.append('workspaceId', workspaceId.toString());
@@ -811,6 +817,7 @@ export async function getWbRnpCards<T>(
 
   const body: {
     month: number;
+    year?: number;
     sort: string;
     filters?: WbRnpFilter[];
     buyoutType?: string;
@@ -821,6 +828,9 @@ export async function getWbRnpCards<T>(
     sort,
   };
 
+  if (year !== undefined) {
+    body.year = year
+  }
   if (filters !== undefined) {
     body.filters = filters;
   }

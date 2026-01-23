@@ -24,6 +24,11 @@ interface ProductCardProps {
   tags: string[];
 }
 
+const TOOLTIP_TITLES = {
+  PRICE_WITH_SPP: 'Цена c СПП',
+  PRICE_WITHOUT_SPP: 'Цена до СПП'
+} as const
+
 export const ProductCard: React.FC<ProductCardProps> = ({
   productId,
   avgPrice,
@@ -44,7 +49,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       <div className={styles.content}>
         <div className={styles.leftSection}>
           <div className={styles.productId}>
-            <Link href={routes.CHECKLIST(id)} target={'_blank'}>
+            <Link href={routes.CHECKLIST(id)} target={'_blank'} data-cell-value>
               {productId}
             </Link>
           </div>
@@ -77,16 +82,18 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             </div>
           </div>
           <div className={styles.metricRow}>
-            <InfoTooltip text='Цена до СПП' position='left'>
+            <InfoTooltip text={TOOLTIP_TITLES.PRICE_WITHOUT_SPP} position='left' delay={1000}>
               <div className={styles.metricTitle}>
                 {avgPrice} р.
               </div>
             </InfoTooltip>
           </div>
           <div className={styles.metricRow}>
-            <div className={styles.metricTitle}>
-              {avgPriceWithSpp} р.
-            </div>
+            <InfoTooltip text={TOOLTIP_TITLES.PRICE_WITH_SPP} position='left' delay={1000}>
+              <div className={styles.metricTitle}>
+                {avgPriceWithSpp} р.
+              </div>
+            </InfoTooltip>
           </div>
           <div className={styles.titleRow}><span>{title}</span></div>
           <div className={styles.titleRow}><span>{article}</span></div>

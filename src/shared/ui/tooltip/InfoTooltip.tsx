@@ -13,6 +13,7 @@ interface InfoTooltipProps {
   persistentlyVisible?: boolean;
   textWrap?: boolean;
   className?: string;
+  delay?: number;
 }
 
 const InfoTooltip = ({
@@ -24,10 +25,38 @@ const InfoTooltip = ({
                        height,
                        backgroundColor,
                        textWrap = false,
+                       delay = 0,
                      }: InfoTooltipProps) => {
   const [showTooltip, setShowTooltip] = useState(persistentlyVisible ?? false);
   const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 });
   const triggerRef = useRef<HTMLDivElement>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
+
+  const handleMouseEnter = () => {
+    timeoutRef.current = setTimeout(() => {
+      setShowTooltip(true);
+    }, delay);
+  };
+
+  const handleMouseLeave = () => {
+    if (persistentlyVisible) {
+      return
+    }
+
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    setShowTooltip(false);
+  };
 
   const updateTooltipPosition = React.useCallback(() => {
     if (!showTooltip || !triggerRef.current) return;
@@ -92,8 +121,8 @@ const InfoTooltip = ({
     <div
       ref={triggerRef}
       className={styles.container}
-      onMouseEnter={() => setShowTooltip(true)}
-      onMouseLeave={() => !persistentlyVisible && setShowTooltip(false)}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
     >
       {children}
       {showTooltip && typeof window !== 'undefined' && createPortal(
@@ -110,7 +139,7 @@ const InfoTooltip = ({
           {position === 'bottom' && <div className={styles.arrowBottom} style={arrowStyle}></div>}
           {position === 'left' && <div className={styles.arrowLeft} style={arrowStyle}></div>}
           {position === 'right' && <div className={styles.arrowRight} style={arrowStyle}></div>}
-          <div className={!textWrap ? 'whitespace-nowrap' : ''} >{text}</div>
+          <div className={!textWrap ? 'whitespace-nowrap' : ''} style={{ whiteSpace: 'pre-line' }}>{text}</div>
         </div>,
         document.body
       )}
