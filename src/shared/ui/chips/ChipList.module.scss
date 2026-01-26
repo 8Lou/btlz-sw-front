@@ -16,7 +16,7 @@
   flex-wrap: wrap;
   max-width: 240px;
   overflow: hidden;
-  
+
   &:not(:has(.chipItem)) {
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -28,26 +28,15 @@
     max-width: 100%;
   }
 
-  .searchText {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: normal;
-    word-break: break-word;
-    line-height: 120%;
-  }
-
   .chipItem {
     min-width: 22px;
     max-width: 125px;
     border-radius: 4px;
     padding: 2px;
-    border: 1px solid #DBDFE9;
-    background-color: #F9F9F9;
+    border: 1px solid #dbdfe9;
+    background-color: #f9f9f9;
     font-size: 10px;
-    color: #78829D;
+    color: #78829d;
     display: flex;
     position: relative;
     cursor: pointer;
@@ -66,7 +55,7 @@
       flex: 1 1 auto;
     }
 
-    &.infoChip{
+    &.infoChip {
       &:hover {
         padding: 1px 2px;
         .icon {
@@ -75,8 +64,9 @@
       }
     }
 
-    &:hover,&.active {
-      border: 1px solid #78829D;
+    &:hover,
+    &.active {
+      border-color: #78829d;
       padding: 2px 14px 2px 2px;
 
       .icon {
@@ -91,6 +81,37 @@
       z-index: 3;
       top: 50%;
       margin-top: -3px;
+    }
+  }
+}
+
+.chipsCell--big {
+  .chipItem {
+    max-width: 180px;
+    border-radius: 6px;
+    padding: 4px 6px;
+    margin-right: 4px;
+    margin-bottom: 4px;
+    height: 25px;
+    line-height: 120%;
+    font-size: 14px;
+
+    &:hover,
+    &.active {
+      padding: 4px 6px;
+      padding-right: 14px;
+    }
+
+    &.infoChip {
+      &:hover {
+        .icon {
+          display: none;
+        }
+      }
+    }
+
+    .icon {
+      right: 5px;
     }
   }
 }

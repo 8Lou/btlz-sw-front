@@ -1,8 +1,7 @@
 import { CrossLit } from '@/public/images/icons';
 import { Key, ReactNode, useMemo, useState } from 'react';
 import chipsStyles from './ChipList.module.scss';
-
-// type Chip = any;
+import clsx from 'clsx';
 
 interface Props<T> {
   chips: T[];
@@ -10,6 +9,7 @@ interface Props<T> {
   getKey: (chip: T) => Key;
   removeChip?: (chip: T) => void;
   content: (chip: T) => string | ReactNode;
+  variant?: 'bg' | 'sm';
 }
 
 function ChipList<T>({
@@ -18,6 +18,7 @@ function ChipList<T>({
   getKey,
   removeChip,
   content: getContent,
+  variant = 'small',
 }: Props<T>) {
   const [selectedChip, setSelectedChip] = useState<T | null>(null);
 
@@ -32,7 +33,9 @@ function ChipList<T>({
 
   return (
     <div className={chipsStyles.cellWrapper}>
-      <div className={chipsStyles.chipsCell}>
+      <div
+        className={clsx(chipsStyles.chipsCell, variant === 'bg' && chipsStyles['chipsCell--big'])}
+      >
         {filteredChips?.map((chip) => {
           return (
             <div
@@ -40,7 +43,6 @@ function ChipList<T>({
               key={getKey(chip)}
               className={`${selectedChip === chip ? chipsStyles.active : ''} ${chipsStyles.chipItem}`}
             >
-              {/* ${chip.includes('+') ? chipsStyles.infoChip : ''} */}
               <div>{getContent(chip)}</div>
               {removeChip && (
                 <div onClick={(e) => handleRemoveChip(e, chip)} className={chipsStyles.icon}>
@@ -49,7 +51,6 @@ function ChipList<T>({
               )}
             </div>
           );
-          // onClick={() => setSelectedChip(`+${hiddenCount}`)}
         })}
         {hiddenCount ? (
           <div

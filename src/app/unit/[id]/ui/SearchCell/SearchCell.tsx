@@ -258,6 +258,7 @@ const SearchCell = ({ row }: { row: UnitRow }) => {
         getKey={getSearchKeyKey}
         content={getSearchKeyContent}
         removeChip={handleRemoveSearchKey}
+        variant="bg"
       />
     </Popover>
   );
