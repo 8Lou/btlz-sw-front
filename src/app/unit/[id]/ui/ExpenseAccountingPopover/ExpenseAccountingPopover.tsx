@@ -70,7 +70,6 @@ function ExpenseAccountingPopover({ reference, nmId, productOptions, onReference
   });
 
   useEffect(() => {
-    debugger;
     onReferenceProps(getReferenceProps);
   }, [onReferenceProps, getReferenceProps]);
 
