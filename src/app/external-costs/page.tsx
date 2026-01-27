@@ -5,7 +5,7 @@ import Button from '@/shared/ui/button/Button';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { LucideDownload, LucideEdit2, LucidePlus, LucideTrash2 } from '@/icons';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
-import { ImportDataModal } from '@/components/ImportDataModal';
+import { FileImportModal } from '@/widgets/file-import';
 import {
   addExternalCost,
   deleteExternalCost,
@@ -336,7 +336,7 @@ export default function ExternalCostsPage() {
         hiddenColumns={hiddenColumns}
         handleColumnToggle={handleColumnToggle}
       />
-      <ImportDataModal
+      <FileImportModal
         isOpen={isImportModalOpen}
         onClose={() => setIsImportModalOpen(false)}
         onImport={handleImportExternalCostsData}
@@ -344,7 +344,6 @@ export default function ExternalCostsPage() {
         title="Импорт данных"
         excelTemplateUrl="/external_costs_example.xlsx"
         googleTemplateUrl="https://docs.google.com/spreadsheets/d/1fToVtTM2eMCMh_tY-DJLrX-_GoQj9V0WtR_M_S8ID9c/edit?gid=0#gid=0"
-        acceptedFileTypes=".xlsx, .xls"
       />
       <Modal
         size="full"

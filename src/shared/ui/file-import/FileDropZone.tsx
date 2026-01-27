@@ -1,0 +1,259 @@
+'use client';
+
+import React, {
+  ChangeEvent,
+  DragEvent,
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
+import clsx from 'clsx';
+import UploadIcon from '@/icons/UploadIcon';
+import Spinner from '@/shared/ui/spinner/Spinner';
+import TrashIcon from '@/icons/TrashIcon';
+import Input from '@/shared/ui/input/Input';
+import { ImportType, ParsedData, extractSheetId, fetchGoogleSheetData, parseGoogleSheetData, validateFileType } from '@/features/file-import';
+import { readExcelFile } from '@/features/file-import/lib/readExcelFile';
+
+export interface FileDropZoneProps<T = Record<string, string | number | null>> {
+  onImport: (headers: string[], rows: T[]) => Promise<void>;
+  isImporting?: boolean;
+  importType: ImportType;
+  onReadyChange?: (isReady: boolean) => void;
+}
+
+export interface FileDropZoneRef {
+  submitImport: () => Promise<void>;
+  isReady: () => boolean;
+}
+
+function FileDropZoneInner<T>(
+  { onImport, isImporting = false, importType, onReadyChange }: FileDropZoneProps<T>,
+  ref: React.Ref<FileDropZoneRef>,
+) {
+  const [sheetUrl, setSheetUrl] = useState('');
+  const [parsedData, setParsedData] = useState<ParsedData<T> | null>(null);
+  const [localIsImporting, setLocalIsImporting] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
+  const [error, setError] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(false);
+
+  const currentIsImporting = isImporting || localIsImporting;
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+
+    const files = e.dataTransfer.files;
+    if (files && files.length > 0) {
+      const event = {
+        target: {
+          files,
+        },
+      } as ChangeEvent<HTMLInputElement>;
+      handleFileChange(event);
+    }
+  };
+
+  const openFileDialog = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      const selectedFile = e.target.files[0];
+      if (!validateFileType(selectedFile.name)) {
+        setError('Не верный формат файла. Повторите попытку');
+        return;
+      }
+      setLoading(true);
+      setError('');
+      setFiles([selectedFile]);
+      parseFile(selectedFile);
+    }
+  };
+
+  const parseFile = (file: File) => {
+    readExcelFile<T>(file)
+      .then((parsed) => {
+        setParsedData(parsed);
+      })
+      .catch((error) => {
+        setError(error instanceof Error ? error.message : 'Неожиданная ошибка при обработке файла');
+        console.error('Parse file error:', error);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
+
+  useEffect(() => {
+    if (parsedData) {
+      setLoading(false);
+    }
+  }, [parsedData]);
+
+  useEffect(() => {
+    if (onReadyChange) {
+      const isReady = importType === 'excel' ? !!parsedData : !!sheetUrl.trim();
+      onReadyChange(isReady);
+    }
+  }, [parsedData, sheetUrl, importType, onReadyChange]);
+
+  const handleFileImport = async () => {
+    if (!parsedData) return;
+
+    setLocalIsImporting(true);
+    try {
+      await onImport(parsedData.headers, parsedData.rows);
+      removeFile();
+    } catch (error) {
+      console.error('Import error:', error);
+      throw error;
+    } finally {
+      setLocalIsImporting(false);
+    }
+  };
+
+  const handleImportFromGoogleSheet = async () => {
+    if (!sheetUrl.trim()) return;
+
+    setLocalIsImporting(true);
+    try {
+      const sheetId = extractSheetId(sheetUrl);
+      const csvText = await fetchGoogleSheetData(sheetId);
+      const parsed = parseGoogleSheetData<T>(csvText);
+      await onImport(parsed.headers, parsed.rows);
+    } catch (error) {
+      throw error;
+    } finally {
+      setLocalIsImporting(false);
+    }
+  };
+
+  const submitImport = async () => {
+    if (importType === 'excel') {
+      await handleFileImport();
+      return;
+    }
+
+    if (importType === 'google') {
+      await handleImportFromGoogleSheet();
+    }
+  };
+
+  const removeFile = () => {
+    setFiles([]);
+    setParsedData(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  useImperativeHandle(ref, () => ({
+    submitImport,
+    isReady: () => {
+      if (importType === 'excel') {
+        return !!parsedData;
+      }
+      if (importType === 'google') {
+        return !!sheetUrl.trim();
+      }
+      return false;
+    },
+  }));
+
+  const fileName = files[0]?.name || '';
+
+  return (
+    <div className="relative">
+      {loading && (
+        <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10">
+          <Spinner />
+        </div>
+      )}
+      {importType === 'excel' && (
+        <div
+          className={clsx(
+            'border border-dashed border-gray-400 bg-gray-200 cursor-pointer select-none transition-colors w-full h-[300px] flex items-center justify-center text-sm text-gray-700',
+            isDragging && 'bg-dropzone-hover',
+            parsedData && 'hidden',
+          )}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          onClick={openFileDialog}
+        >
+          <div className="flex flex-col items-center">
+            <div className="mr-7">
+              <UploadIcon />
+            </div>
+            <p>
+              Перетащите файл в данную область или{' '}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openFileDialog();
+                }}
+                className="bg-transparent border-0 text-[#762ADA] cursor-pointer p-0 text-base hover:text-[#5a6f91]"
+              >
+                загрузите
+              </button>
+            </p>
+          </div>
+          <input
+            type="file"
+            multiple={false}
+            ref={fileInputRef}
+            className="hidden"
+            onChange={handleFileChange}
+          />
+        </div>
+      )}
+      {importType === 'google' && (
+        <div className="w-full">
+          <Input
+            type="text"
+            placeholder="Вставьте ссылку на Google Таблицу"
+            value={sheetUrl}
+            onChange={(e) => setSheetUrl(e.target.value)}
+            disabled={currentIsImporting}
+          />
+        </div>
+      )}
+      {error && <div className="mt-2 text-xs text-[#F8285A]">{error}</div>}
+      {importType === 'excel' && parsedData && files[0] && (
+        <div className="flex items-center px-4 h-[52px] w-full border border-[#F1F1F4] shadow-sm mb-2 justify-between">
+          <div className="text-[#090E1C] font-bold text-sm">{fileName.substring(0, fileName.lastIndexOf('.'))}</div>
+          <div className="text-[#78829D] text-xs flex items-center">
+            <span>.{fileName.substring(fileName.lastIndexOf('.') + 1)}</span>
+            <span className="mx-1">/</span>
+            <span>{(files[0].size / 1000000).toFixed(1)}Mb</span>
+            <div className="ml-2.5 cursor-pointer" onClick={removeFile}>
+              <TrashIcon />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export const FileDropZone = forwardRef(FileDropZoneInner) as <T>(
+  props: FileDropZoneProps<T> & { ref?: React.Ref<FileDropZoneRef> },
+) => React.ReactElement;

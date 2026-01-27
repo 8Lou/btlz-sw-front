@@ -22,9 +22,7 @@ const VirtualTableBody = <TRowData extends RowData>({
     return (
       <tbody className="grid relative" style={{ height: 'auto' }}>
         {rows.map((row) => (
-          <div key={row.id}>
-            <TableBodyRow<TRowData> isSelected={row.getIsSelected()} row={row} table={table} />
-          </div>
+          <TableBodyRow<TRowData> key={row.id} isSelected={row.getIsSelected()} row={row} table={table} />
         ))}
       </tbody>
     );

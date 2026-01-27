@@ -18,6 +18,7 @@ interface ModalProps {
   customWidth?: string | number;
 }
 
+//TODO need refactor this component or chose library for modal
 const Modal = ({
   isOpen,
   onClose,
