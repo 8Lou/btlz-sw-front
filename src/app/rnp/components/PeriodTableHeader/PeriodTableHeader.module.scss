@@ -61,7 +61,7 @@
       (column, plan-day),
       (column, extra-chart-title),
       (column, chart),
-      1px,
+      3px,
     );
   }
 }
@@ -127,7 +127,7 @@
 .planMonthColumn {
   @include rnp-width(column, plan-month);
   padding: 0 12px;
-  border-right: 1px solid #DBDFE9;
+  border-right: 1px solid #78829D;
 }
 
 .forecastColumn {

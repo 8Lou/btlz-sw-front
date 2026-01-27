@@ -141,7 +141,7 @@ export function getWarningsCountColor(value: number): string {
 export function getAbcAnalysisColor(value: string): string {
   const category = (value || '').toLowerCase();
 
-  if (category.includes('удерживать')) return ColorSchemes.abcAnalysis.hold;
+  if (category.includes('удерж')) return ColorSchemes.abcAnalysis.hold;
   if (category.includes('развивать')) return ColorSchemes.abcAnalysis.develop;
   if (category.includes('сливать')) return ColorSchemes.abcAnalysis.merge;
   if (category.includes('топ')) return ColorSchemes.abcAnalysis.top;

@@ -66,7 +66,13 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
                 className={styles.headerRow}
               >
                 <div className={styles.headerTitle}>Показатели актуальные</div>
-                <InfoTooltip text='План на месяц, деленный на количество дней в месяце' position='right' delay={1000} textWrap>
+                <InfoTooltip
+                  text='План на месяц, деленный на количество дней в месяце'
+                  position='bottom'
+                  delay={1000}
+                  textWrap
+                  className="max-w-[155px] text-center"
+                >
                   <div className={styles.planDayHeader}>
                     План день
                   </div>
@@ -76,7 +82,14 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
           </div>
           <div className={styles.scrollableColumns}>
             {HEADER_LIST.map(({title, tooltip, style}) => (
-              <InfoTooltip key={title} text={tooltip} position='right' delay={1000} textWrap>
+              <InfoTooltip
+                key={title}
+                text={tooltip}
+                position='bottom'
+                delay={1000}
+                textWrap
+                className="max-w-[155px] text-center"
+              >
                 <div className={clsx(styles.columnHeader, style)}>
                   {title}
                 </div>

@@ -123,6 +123,7 @@
 
 .planMonthColumn {
   @include rnp-width(column, plan-month);
+  border-color: #78829D;
 }
 
 .metricRow {

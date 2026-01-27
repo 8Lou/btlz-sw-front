@@ -139,6 +139,19 @@ export default function RnpPage() {
       }
     };
   }, []);
+  
+  useEffect(() => {
+    if (!currentFiltersData) return;
+
+    const resetScroll = () => {
+      const horizontalElement = horizontalScrollRef.current;
+      if (horizontalElement) {
+        horizontalElement.scrollLeft = 0;
+      }
+    };
+
+    resetScroll();
+  }, [currentFiltersData]);
 
   useEffect(() => {
     const fetchOptions = async () => {

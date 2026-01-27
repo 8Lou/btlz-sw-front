@@ -254,6 +254,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
         <div className={styles.sectionTitle}>Выберите месяц</div>
         <div className={styles.selectsRow}>
           <Select
+            variant='default'
             className={styles.selectBox}
             size="sm"
             value={selectedMonthLabel}
@@ -268,6 +269,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
       <div className={styles.section}>
         <div className={styles.sectionTitle}>Сортировать по</div>
         <Select
+          variant='default'
           className={styles.selectBox}
           size="sm"
           value={sortValue}
@@ -282,6 +284,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
         <div className={styles.sectionTitle}>Фильтровать по</div>
         <div className={styles.filterRow}>
           <Select
+            variant='default'
             className={styles.selectBox}
             size="sm"
             value={filterCategory}
@@ -292,6 +295,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             hasError={hasErrorFilters}
           />
           <Select
+            variant='default'
             className={styles.selectBox}
             theme={{ dropdown: styles.dropdown }}
             size="sm"
@@ -306,6 +310,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
         </div>
         <div className={styles.filterRow}>
           <Select
+            variant='default'
             className={styles.selectBox}
             size="sm"
             value={extraCategory}
@@ -316,6 +321,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
             hasError={hasErrorFilters}
           />
           <Select
+            variant='default'
             className={styles.selectBox}
             theme={{ dropdown: styles.dropdown }}
             size="sm"

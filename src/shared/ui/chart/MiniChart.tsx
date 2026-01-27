@@ -65,7 +65,6 @@ const MiniChart = React.memo(function MiniChart({
   const chartHeight = height;
   const effectiveColor = color || '#8884d8';
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const [barHoveredIndex, setBarHoveredIndex] = useState<number | null>(null);
   const [tooltipActive, setTooltipActive] = useState(false);
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
   const [tooltipData, setTooltipData] = useState<{ 
@@ -427,23 +426,12 @@ const MiniChart = React.memo(function MiniChart({
 
   const BarChartTooltip: React.FC<CustomTooltipProps> = ({ active, payload, coordinate }) => {
     if (!active || !payload || payload.length === 0) {
-      if (barHoveredIndex !== null) {
-        setBarHoveredIndex(null);
-      }
       return null;
     }
 
     const firstPayload = payload[0];
     const dataPoint = firstPayload.payload as ChartDataPoint;
     const date = dataPoint?.date || '';
-    
-    const hoveredDataIndex = dataPoint?.index !== undefined 
-      ? (hasSecondaryData ? Math.floor(dataPoint.index / 2) : dataPoint.index)
-      : null;
-    
-    if (hoveredDataIndex !== null && barHoveredIndex !== hoveredDataIndex) {
-      setBarHoveredIndex(hoveredDataIndex);
-    }
     
     let primaryValue: number | undefined;
     let secondaryValue: number | undefined;
@@ -461,7 +449,7 @@ const MiniChart = React.memo(function MiniChart({
       ? {
           ...tooltipContainerStyle,
           left: `${chartContainerRef.current.getBoundingClientRect().left + coordinate.x + 10}px`,
-          top: `${chartContainerRef.current.getBoundingClientRect().top + coordinate.y + 50}px`,
+          top: `${chartContainerRef.current.getBoundingClientRect().top + coordinate.y + 48}px`,
         }
       : tooltipContainerStyle;
 
@@ -544,7 +532,6 @@ const MiniChart = React.memo(function MiniChart({
           margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
           barCategoryGap="10%"
           barGap={hasSecondaryData ? "-50%" : "0%"}
-          onMouseLeave={() => setBarHoveredIndex(null)}
         >
           <Tooltip 
             content={<BarChartTooltip />}
@@ -563,12 +550,7 @@ const MiniChart = React.memo(function MiniChart({
               const originalValue = entry.originalValue ?? 0;
               const isNegative = originalValue < 0;
               
-              const dataIndex = hasSecondaryData ? Math.floor(index / 2) : index;
-              const isHovered = barHoveredIndex !== null && dataIndex === barHoveredIndex;
-              
-              const fillColor = isHovered 
-                ? '#000000' 
-                : (isNegative ? '#ff0000' : effectiveColor);
+              const fillColor = isNegative ? '#ff0000' : effectiveColor;
               
               return (
                 <Cell 
@@ -589,12 +571,7 @@ const MiniChart = React.memo(function MiniChart({
                 const originalValue = entry.originalValue ?? 0;
                 const isNegative = originalValue < 0;
                 
-                const dataIndex = Math.floor(index / 2);
-                const isHovered = barHoveredIndex !== null && dataIndex === barHoveredIndex;
-                
-                const fillColor = isHovered 
-                  ? '#000000' 
-                  : (isNegative ? '#ff0000' : secondaryColor);
+                const fillColor = (isNegative ? '#ff0000' : secondaryColor);
                 
                 return (
                   <Cell 
