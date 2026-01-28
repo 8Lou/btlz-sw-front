@@ -68,6 +68,9 @@ const InfoTooltip = ({
     switch (position) {
       case 'top':
         top = rect.top - 8;
+        if (top < 10) {
+          top = rect.bottom + 8;
+        }
         break;
       case 'bottom':
         top = rect.bottom + 8;
@@ -132,7 +135,10 @@ const InfoTooltip = ({
             top: `${tooltipPosition.top}px`,
             left: `${tooltipPosition.left}px`,
             backgroundColor: backgroundColor || undefined,
-            height: height ? `${height}px` : undefined
+            height: height ? `${height}px` : undefined,
+            opacity: 1,
+            visibility: 'visible',
+            display: 'block',
           }}
         >
           {position === 'top' && <div className={styles.arrowTop} style={arrowStyle}></div>}

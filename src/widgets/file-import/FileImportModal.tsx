@@ -7,6 +7,7 @@ import Modal from '@/shared/ui/modal/Modal';
 import Button from '@/shared/ui/button/Button';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
+import Radio from '@/shared/ui/radio/Radio';
 
 export interface FileImportModalProps<T = Record<string, string | number | null>> {
   isOpen: boolean;
@@ -37,6 +38,7 @@ export function FileImportModal<T = Record<string, string | number | null>>({
   const [curType, setCurType] = useState<ImportType>(initialImportType);
   const [isReady, setIsReady] = useState<boolean>(false);
   const [isImporting, setIsImporting] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const childRef = useRef<FileDropZoneRef>(null);
 
   const currentIsImporting = externalIsImporting || isImporting;
@@ -79,80 +81,90 @@ export function FileImportModal<T = Record<string, string | number | null>>({
   };
 
   const modalheader = (
-    <div className="absolute top-6 -left-[60px] w-[calc(100%+100px)] flex items-center justify-end pb-[15px] border-b border-[#F1F1F4]">
-      <div className="mr-[50px] flex items-center">
-        <Button size={'xxs'} onClick={onClose} variant="outline" disabled={currentIsImporting} className="mr-2 w-20">
-          Отмена
-        </Button>
-        <Button size={'xxs'} onClick={handleClick} variant="primary" disabled={!isReady || currentIsImporting} className="w-20">
-          Сохранить
-        </Button>
-      </div>
+    <div className="flex gap-2 justify-end">
+      <Button
+        size="md"
+        onClick={onClose}
+        variant="outline"
+        disabled={currentIsImporting}
+        className="!w-21.25"
+      >
+        Отмена
+      </Button>
+      <Button
+        size="md"
+        onClick={handleClick}
+        variant="primary"
+        disabled={!isReady || currentIsImporting}
+        className="!w-26.5"
+      >
+        Сохранить
+      </Button>
     </div>
   );
 
   return (
     <Modal
-      size={'sm'}
+      size='sm'
       forceStyles={forceStyles}
       title={title}
       isOpen={isOpen}
       onClose={onClose}
       additionalButtonsTop={modalheader}
     >
-      <div className="relative p-5 h-full overflow-y-auto">
+      <div className="relative p-6 h-full overflow-y-auto">
         <div>
           {(excelTemplateUrl || googleTemplateUrl) && (
-            <div className="text-[#4B5675] text-xs mb-4">
+            <div className="text-[#4B5675] text-sm mb-4 w-101.5 mx-auto">
               <p>
-                Для успешного импорта данных из Excel или Google Таблиц, используйте наш{' '}
+                Для успешного импорта данных из Excel или Google Таблиц, используйте наш
                 {googleTemplateUrl && (
                   <>
-                    <a href={googleTemplateUrl} target="_blank" rel="noopener noreferrer" className="underline text-[#762ADA]">
+                    <a
+                      href={googleTemplateUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline text-[#762ADA] mx-1"
+                    >
                       шаблон Google Таблиц
                     </a>
-                    &nbsp; или &nbsp;
+                    или
                   </>
                 )}
                 {excelTemplateUrl && (
-                  <a href={excelTemplateUrl} download className="underline text-[#762ADA]">
+                  <a href={excelTemplateUrl} download className="ml-1 underline text-[#762ADA]">
                     скачайте шаблон Excel
                   </a>
                 )}
                 .
               </p>
+              <p>Максимальный размер: 5Mb</p>
             </div>
           )}
 
-          <div className="mb-4">
+          <div className="mb-8" style={{ opacity: isLoading ? 0.7 : 1 }}>
             <div>
-              <div className="text-xs text-[#78829D] mb-2.5">Выберите тип файла</div>
+              <div className="text-sm text-[#78829D] mb-4">Выберите тип файла</div>
               <div className="flex items-center">
-                <div
-                  onClick={() => handleTypeChange('excel')}
-                  className="flex items-center text-[#252F4A] text-xs mr-[15px] cursor-pointer"
-                >
-                  <div
-                    className={`w-[22px] h-[22px] rounded-full mr-1 ${
-                      curType === 'excel'
-                        ? 'shadow-[inset_0_0_0_4px_#762ADA]'
-                        : 'shadow-[inset_0_0_0_1px_#DBDFE9] hover:shadow-[inset_0_0_0_2px_#ae71fd]'
-                    }`}
-                  ></div>
-                  Excel
+                <div className="mr-3.75 text-xs text-[#252F4A]">
+                  <Radio
+                    id="file-import-excel"
+                    name="file-import-type"
+                    label="Excel"
+                    checked={curType === 'excel'}
+                    onChange={() => handleTypeChange('excel')}
+                    disabled={isLoading}
+                  />
                 </div>
-                <div
-                  onClick={() => handleTypeChange('google')}
-                  className="flex items-center text-[#252F4A] text-xs mr-[15px] cursor-pointer"
-                >
-                  <div
-                    className={`w-[22px] h-[22px] rounded-full mr-1 ${
-                      curType === 'google'
-                        ? 'shadow-[inset_0_0_0_4px_#762ADA]'
-                        : 'shadow-[inset_0_0_0_1px_#DBDFE9] hover:shadow-[inset_0_0_0_2px_#ae71fd]'
-                    }`}
-                  ></div>
-                  Google Sheets
+                <div className="mr-3.75 text-xs text-[#252F4A]">
+                  <Radio
+                    id="file-import-google"
+                    name="file-import-type"
+                    label="Google Sheets"
+                    checked={curType === 'google'}
+                    onChange={() => handleTypeChange('google')}
+                    disabled={isLoading}
+                  />
                 </div>
               </div>
             </div>
@@ -164,6 +176,7 @@ export function FileImportModal<T = Record<string, string | number | null>>({
               onImport={onImport}
               importType={curType}
               onReadyChange={handleReadyChange}
+              onLoadingChange={setIsLoading}
             />
           </div>
         </div>

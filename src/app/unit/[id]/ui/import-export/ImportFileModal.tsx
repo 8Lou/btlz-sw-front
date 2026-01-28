@@ -12,7 +12,7 @@ const modalStyles = {
   top: '12px',
   right: '12px',
   bottom: '12px',
-  width: '500px',
+  width: '454px',
   height: 'calc(100vh - 24px)',
   maxHeight: 'calc(100vh - 24px)',
   zIndex: 1000,

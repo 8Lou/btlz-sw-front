@@ -2,8 +2,6 @@
 
 import React, { useState, useMemo, useId, forwardRef } from 'react';
 import clsx from 'clsx';
-import EyeIcon from '@/icons/EyeIcon';
-import EyeSlashIcon from '@/icons/EyeSlashIcon';
 import styles from './Input.module.scss';
 import { Sizes } from '@/shared/types/enums';
 
@@ -11,15 +9,23 @@ interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, '
   label?: string;
   error?: boolean;
   prefixIcon?: React.ReactNode;
-  postfixIcon?: boolean;
+  postfixIcon?: React.ReactNode;
+  onPostfixIconClick?: () => void;
   size?: Sizes;
   errorMessage?: string;
 }
+
+type PasswordToggleProps = {
+  isVisible?: boolean;
+  onToggle?: () => void;
+  disabled?: boolean;
+};
 
 const Input = forwardRef<HTMLInputElement, InputProps>(({
   label,
   error,
   postfixIcon,
+  onPostfixIconClick,
   type,
   prefixIcon,
   size = Sizes.Md,
@@ -46,7 +52,54 @@ const Input = forwardRef<HTMLInputElement, InputProps>(({
     return styles.sizeMd;
   }, [size, prefixIcon]);
 
-  const inputType = postfixIcon ? (showPassword ? 'text' : 'password') : type;
+  const inputType = type === 'password' && postfixIcon ? (showPassword ? 'text' : 'password') : type;
+
+  const renderedPostfixIcon = useMemo(() => {
+    if (!postfixIcon) return null;
+
+    const isPasswordInput = type === 'password';
+    const isValidElement = React.isValidElement(postfixIcon);
+    const hasCustomClickHandler = Boolean(onPostfixIconClick);
+
+    if (isPasswordInput && isValidElement && !hasCustomClickHandler) {
+      return React.cloneElement(
+        postfixIcon as React.ReactElement<PasswordToggleProps>,
+        {
+          isVisible: showPassword,
+          onToggle: () => setShowPassword(!showPassword),
+          disabled,
+        },
+      );
+    }
+
+    if (hasCustomClickHandler) {
+      if (isValidElement) {
+        const element = postfixIcon as React.ReactElement<{ onClick?: () => void; disabled?: boolean }>;
+        const isButton = element.type === 'button' || (element.props as { type?: string })?.type === 'button';
+        
+        if (isButton) {
+          return React.cloneElement(element, {
+            onClick: onPostfixIconClick,
+            disabled,
+          } as Partial<{ onClick: () => void; disabled: boolean }>);
+        }
+      }
+
+      return (
+        <button
+          type="button"
+          onClick={onPostfixIconClick}
+          disabled={disabled}
+          className={styles.postfixIconButton}
+          tabIndex={-1}
+        >
+          {postfixIcon}
+        </button>
+      );
+    }
+
+    return postfixIcon;
+  }, [postfixIcon, type, showPassword, disabled, onPostfixIconClick]);
 
   return (
     <div className={styles.inputWrapper}>
@@ -78,26 +131,10 @@ const Input = forwardRef<HTMLInputElement, InputProps>(({
           aria-describedby={errorMessageId}
           {...props}
         />
-        {postfixIcon && (
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            disabled={disabled}
-            aria-label={showPassword ? 'Скрыть пароль' : 'Показать пароль'}
-            className={clsx(
-              styles.postfixIcon,
-              size === Sizes.Sm && styles.postfixIconSizeSm,
-              size === Sizes.Md && styles.postfixIconSizeMd,
-              size === Sizes.Lg && styles.postfixIconSizeLg,
-            )}
-            tabIndex={-1}
-          >
-            {showPassword ? (
-              <EyeIcon color="#99A1B7" width={17} height={15} />
-            ) : (
-              <EyeSlashIcon color="#99A1B7" width={17} height={15} />
-            )}
-          </button>
+        {renderedPostfixIcon && (
+          <div className={styles.postfixIcon}>
+            {renderedPostfixIcon}
+          </div>
         )}
       </div>
       {errorMessage && (

@@ -10,6 +10,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import Input from '@/shared/ui/input/Input';
 import Button from '@/shared/ui/button/Button';
+import { PasswordVisibilityToggle } from '@/features/toggle-password-visibility';
 import { LoginResponse } from '@/shared/types/types';
 import Link from 'next/link';
 import Logo10X from '@/icons/Logo10X';
@@ -114,7 +115,7 @@ export default function LoginPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                postfixIcon={true}
+                postfixIcon={<PasswordVisibilityToggle />}
               />
               <Link
                 href={routes.FORGOT_PASSWORD}

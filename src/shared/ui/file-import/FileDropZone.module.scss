@@ -1,0 +1,12 @@
+.progressBar {
+  animation: loading 1.5s ease-in-out infinite;
+}
+
+@keyframes loading {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(351px);
+  }
+}

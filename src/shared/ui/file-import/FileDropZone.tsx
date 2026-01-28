@@ -11,17 +11,27 @@ import React, {
 } from 'react';
 import clsx from 'clsx';
 import UploadIcon from '@/icons/UploadIcon';
-import Spinner from '@/shared/ui/spinner/Spinner';
 import TrashIcon from '@/icons/TrashIcon';
 import Input from '@/shared/ui/input/Input';
-import { ImportType, ParsedData, extractSheetId, fetchGoogleSheetData, parseGoogleSheetData, validateFileType } from '@/features/file-import';
+import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
+import styles from './FileDropZone.module.scss';
+import {
+  extractSheetId,
+  fetchGoogleSheetData,
+  ImportType,
+  ParsedData,
+  parseGoogleSheetData,
+  validateFileType,
+} from '@/features/file-import';
 import { readExcelFile } from '@/features/file-import/lib/readExcelFile';
+import { Sizes } from '@/shared/types/enums';
 
 export interface FileDropZoneProps<T = Record<string, string | number | null>> {
   onImport: (headers: string[], rows: T[]) => Promise<void>;
   isImporting?: boolean;
   importType: ImportType;
   onReadyChange?: (isReady: boolean) => void;
+  onLoadingChange?: (isLoading: boolean) => void;
 }
 
 export interface FileDropZoneRef {
@@ -30,7 +40,7 @@ export interface FileDropZoneRef {
 }
 
 function FileDropZoneInner<T>(
-  { onImport, isImporting = false, importType, onReadyChange }: FileDropZoneProps<T>,
+  { onImport, isImporting = false, importType, onReadyChange, onLoadingChange }: FileDropZoneProps<T>,
   ref: React.Ref<FileDropZoneRef>,
 ) {
   const [sheetUrl, setSheetUrl] = useState('');
@@ -77,12 +87,13 @@ function FileDropZoneInner<T>(
     if (e.target.files && e.target.files.length > 0) {
       const selectedFile = e.target.files[0];
       if (!validateFileType(selectedFile.name)) {
-        setError('Не верный формат файла. Повторите попытку');
+        setError('Не верный формат файла. Допустимый формат:');
         return;
       }
       setLoading(true);
       setError('');
       setFiles([selectedFile]);
+      onLoadingChange?.(true);
       parseFile(selectedFile);
     }
   };
@@ -98,6 +109,7 @@ function FileDropZoneInner<T>(
       })
       .finally(() => {
         setLoading(false);
+        onLoadingChange?.(false);
       });
   };
 
@@ -181,41 +193,48 @@ function FileDropZoneInner<T>(
 
   return (
     <div className="relative">
-      {loading && (
-        <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10">
-          <Spinner />
-        </div>
-      )}
       {importType === 'excel' && (
         <div
           className={clsx(
-            'border border-dashed border-gray-400 bg-gray-200 cursor-pointer select-none transition-colors w-full h-[300px] flex items-center justify-center text-sm text-gray-700',
-            isDragging && 'bg-dropzone-hover',
+            'border border-dashed rounded-xl border-gray-400 bg-gray-200 select-none transition-colors w-full h-[300px] flex items-center justify-center text-sm text-gray-700',
+            !loading && 'cursor-pointer',
+            isDragging && !loading && 'bg-dropzone-hover',
             parsedData && 'hidden',
           )}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-          onClick={openFileDialog}
+          onDragOver={loading ? undefined : handleDragOver}
+          onDragLeave={loading ? undefined : handleDragLeave}
+          onDrop={loading ? undefined : handleDrop}
+          onClick={loading ? undefined : openFileDialog}
         >
-          <div className="flex flex-col items-center">
-            <div className="mr-7">
-              <UploadIcon />
+          {loading ? (
+            <div className="flex flex-col items-center gap-4">
+              <div className="w-[351px]">
+                <div className="w-full h-[4px] bg-[#DBDFE9] rounded-[4px] overflow-hidden">
+                  <div className={clsx('h-full w-[30%] bg-[#762ADA] rounded-[4px]', styles.progressBar)} />
+                </div>
+              </div>
+              <p className="text-sm text-[#252F4A]">Загрузка файла ...</p>
             </div>
-            <p>
-              Перетащите файл в данную область или{' '}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  openFileDialog();
-                }}
-                className="bg-transparent border-0 text-[#762ADA] cursor-pointer p-0 text-base hover:text-[#5a6f91]"
-              >
-                загрузите
-              </button>
-            </p>
-          </div>
+          ) : (
+            <div className="flex flex-col items-center text-sm gap-6">
+              <div className="mr-7">
+                <UploadIcon />
+              </div>
+              <p>
+                Перетащите файл в данную область или
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openFileDialog();
+                  }}
+                  className="ml-1 bg-transparent border-0 text-[#762ADA] cursor-pointer p-0 hover:text-[#5a6f91]"
+                >
+                  загрузите
+                </button>
+              </p>
+            </div>
+          )}
           <input
             type="file"
             multiple={false}
@@ -226,23 +245,34 @@ function FileDropZoneInner<T>(
         </div>
       )}
       {importType === 'google' && (
-        <div className="w-full">
-          <Input
-            type="text"
-            placeholder="Вставьте ссылку на Google Таблицу"
-            value={sheetUrl}
-            onChange={(e) => setSheetUrl(e.target.value)}
-            disabled={currentIsImporting}
-          />
-        </div>
+        <InfoTooltip
+          text="Убедитесь, что доступ по ссылке открыт для чтения"
+          position="bottom"
+          textWrap
+        >
+          <div className="w-full">
+            <Input
+              size={Sizes.Lg}
+              type="text"
+              placeholder="Вставьте ссылку на таблицу"
+              value={sheetUrl}
+              onChange={(e) => setSheetUrl(e.target.value)}
+              disabled={currentIsImporting}
+              postfixIcon={<TrashIcon />}
+              onPostfixIconClick={() => setSheetUrl('')}
+            />
+          </div>
+        </InfoTooltip>
       )}
       {error && <div className="mt-2 text-xs text-[#F8285A]">{error}</div>}
       {importType === 'excel' && parsedData && files[0] && (
-        <div className="flex items-center px-4 h-[52px] w-full border border-[#F1F1F4] shadow-sm mb-2 justify-between">
-          <div className="text-[#090E1C] font-bold text-sm">{fileName.substring(0, fileName.lastIndexOf('.'))}</div>
-          <div className="text-[#78829D] text-xs flex items-center">
+        <div className="flex rounded-lg items-center px-4 h-13 w-full border border-[#F1F1F4] shadow-xs mb-2 justify-between">
+          <div className="max-w-[200px] truncate text-[#090E1C] font-medium text-base">
+            {fileName.substring(0, fileName.lastIndexOf('.'))}
+          </div>
+          <div className="text-[#78829D] text-base flex items-center">
             <span>.{fileName.substring(fileName.lastIndexOf('.') + 1)}</span>
-            <span className="mx-1">/</span>
+            <span className="mx-0.5 text-[#C4CADA]">/</span>
             <span>{(files[0].size / 1000000).toFixed(1)}Mb</span>
             <div className="ml-2.5 cursor-pointer" onClick={removeFile}>
               <TrashIcon />

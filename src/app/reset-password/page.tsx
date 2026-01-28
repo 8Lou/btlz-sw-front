@@ -10,6 +10,7 @@ import Button from '@/shared/ui/button/Button';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import Input from '@/shared/ui/input/Input';
 import Logo10X from '@/icons/Logo10X';
+import { PasswordVisibilityToggle } from '@/features/toggle-password-visibility';
 import { ToastType } from '@/contexts/ToastContext/types';
 import styles from './ResetPassword.module.scss';
 
@@ -113,7 +114,7 @@ function ResetPasswordContent() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Введите новый пароль"
-                postfixIcon={true}
+                postfixIcon={<PasswordVisibilityToggle />}
                 required
               />
 
@@ -124,7 +125,7 @@ function ResetPasswordContent() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Повторите новый пароль"
-                postfixIcon={true}
+                postfixIcon={<PasswordVisibilityToggle />}
                 required
               />
 

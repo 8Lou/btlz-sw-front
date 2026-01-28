@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import clsx from 'clsx';
 
 interface RadioProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -8,27 +9,27 @@ interface RadioProps extends React.InputHTMLAttributes<HTMLInputElement> {
 }
 
 const Radio = ({ label, disabled = false, className = '', checked, ...props }: RadioProps) => {
+  const cursorClass = disabled ? 'cursor-not-allowed' : 'cursor-pointer';
+
   return (
-    <div className="flex items-center gap-2">
+    <label className={clsx('flex items-center gap-1.5', cursorClass)}>
       <div className="relative">
         <input {...props} type="radio" disabled={disabled} checked={checked} className="sr-only" />
         <div
-          className={`w-[22px] h-[22px] rounded-full border-1 flex items-center justify-center transition-colors ${
-            checked ? 'border-[#762ADA] bg-[#762ADA]' : 'border-[#DBDFE9] bg-[#F1F1F4]'
-          } ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'} ${className}`}
+          className={clsx(
+            'w-5.5 h-5.5 rounded-full border-1 flex items-center justify-center transition-colors',
+            checked ? 'border-[#762ADA] bg-[#762ADA]' : 'border-[#762ADA] bg-white',
+            cursorClass,
+            className,
+          )}
         >
-          {checked && <div className="w-[12px] h-[12px] rounded-full bg-white"></div>}
+          {checked && <div className="w-3 h-3 rounded-full bg-white" />}
         </div>
       </div>
       {label && (
-        <label
-          className={`text-sm text-gray-700 ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-          htmlFor={props.id}
-        >
-          {label}
-        </label>
+        <span className={clsx('text-sm text-gray-700', disabled && 'opacity-50')}>{label}</span>
       )}
-    </div>
+    </label>
   );
 };
 

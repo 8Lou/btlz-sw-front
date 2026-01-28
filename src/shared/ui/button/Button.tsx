@@ -20,6 +20,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   textAlign?: string;
 }
 
+//TODO need refactor this component
 const Button = ({
   variant = 'primary',
   size = 'md',

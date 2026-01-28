@@ -114,6 +114,25 @@ export const formatDateToDDMM = (dateStr: string): string => {
   return `${day}.${month}`;
 };
 
+export const formatDateToDDMMYYYY = (dateStr: string): string => {
+  if (!dateStr) return '';
+  const date = new Date(dateStr);
+  if (isNaN(date.getTime())) {
+    const parts = dateStr.split('-');
+    if (parts.length >= 3) {
+      const day = parts[2].padStart(2, '0');
+      const month = parts[1].padStart(2, '0');
+      const year = parts[0];
+      return `${day}.${month}.${year}`;
+    }
+    return dateStr;
+  }
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const year = String(date.getFullYear());
+  return `${day}.${month}.${year}`;
+};
+
 export function formatDisplayValue(values: Cabinet[] | string[], maxVisible: number = 2): string {
   if (values.length === 0) return '';
   

@@ -97,12 +97,12 @@ const Modal = ({
         {title && (
           <div className={styles.header}>
             {title && <h2 className={styles.title}>{title}</h2>}
+            {additionalButtonsTop && additionalButtonsTop}
             {xVisible && (
               <button onClick={onClose} className={styles.closeButton} aria-label="Закрыть">
                 <LucideX size={24} />
               </button>
             )}
-            {additionalButtonsTop && additionalButtonsTop}
           </div>
         )}
         <div className={contentClassName}>{children}</div>
