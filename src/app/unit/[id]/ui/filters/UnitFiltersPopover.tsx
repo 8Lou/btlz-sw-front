@@ -54,7 +54,6 @@ export const UnitFiltersPopover = ({
           value={nmIdOptions.filter((option) => filters.nmId.includes(option.value))}
           isMulti={true}
           onChange={(value) => {
-            debugger;
             onUpdateFilter(
               'nmId',
               value.map((v) => v.value),
