@@ -3,6 +3,7 @@ import styles from './TasksSection.module.scss';
 import { formatDateToDDMM } from '@/utils/format';
 import { ApiTaskItem } from '@/app/rnp/types';
 import clsx from 'clsx';
+import { TruncatedTextWithTooltip } from '@/shared/ui/tooltip';
 
 interface TasksSectionProps {
   tasks?: ApiTaskItem[];
@@ -25,13 +26,13 @@ export const TasksSection: React.FC<TasksSectionProps> = ({ tasks }) => {
         {items.map((task, rowIndex) => (
           <div key={rowIndex} className={styles.taskRow}>
             <div className={styles.taskTitle}>
-              {task.hypothesis}
+              <TruncatedTextWithTooltip text={task.hypothesis} position='bottom' />
             </div>
             <div className={styles.taskInfo}>
               {formatDateToDDMM(task.date_from)}
             </div>
-            <div>
-              {task.staff || 'Имя сотрудника'}
+            <div className={styles.taskStaff}>
+              <TruncatedTextWithTooltip text={task.staff || 'Имя сотрудника'} position='bottom' />
             </div>
           </div>
         ))}

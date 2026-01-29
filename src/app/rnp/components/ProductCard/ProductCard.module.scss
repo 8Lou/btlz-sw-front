@@ -124,7 +124,14 @@
   justify-content: center;
   overflow: hidden;
   
-  > span {
+  > div {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  span {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;

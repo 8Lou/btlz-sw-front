@@ -1,6 +1,7 @@
 import React from 'react';
 import styles from './WarningsSection.module.scss';
 import clsx from 'clsx';
+import { TruncatedTextWithTooltip } from '@/shared/ui/tooltip';
 
 interface WarningItem {
     problem: string;
@@ -34,7 +35,7 @@ export const WarningsSection: React.FC<WarningSectionProps> = ({ warnings }) => 
                             {item.indicator}
                         </div>
                         <div className={styles.warningCell}>
-                            {item.problem}
+                            <TruncatedTextWithTooltip text={item.problem} position='bottom' />
                         </div>
                     </div>
                 ))}

@@ -4,14 +4,14 @@ export const ColorSchemes = {
     down: '#F8285A',
   },
   advForecast: {
-    lessThen100: '#327F20',
-    above100: '#F8285A',
+    lessThen100: '#2EA66B',
+    above100: '#E06666',
   },
   forecastRatios: {
     lessThen70: '#F8285A',
-    from70To85: '#F6B100',
-    from85To100: '#327F20',
-    above100: '#327F20',
+    from70To85: '#F1AA38',
+    from85To100: '#6AA84F',
+    above100: '#2EA66B',
   },
   daily: {
     up: '#EAFFF1',

@@ -4,8 +4,8 @@ import React, { useEffect, useRef, useState, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import styles from './InfoTooltip.module.scss';
 
-interface InfoTooltipProps {
-  text: string;
+export interface InfoTooltipProps {
+  text: string | ReactNode;
   children: ReactNode;
   position?: 'top' | 'bottom' | 'left' | 'right';
   height?: number;

@@ -51,10 +51,13 @@ const LABEL_LIST = [
   },
   {
     title: 'кррр',
-    tooltip: `КРРР - Коэффициент рентабельности рекламных расходов.\n
-      Показывает, какая доля прибыли остаётся после вычета рекламных расходов относительно общей прибыли.\n
-      Прибыль с ДРР / Прибыль до ДРР
-    `
+    tooltip: (
+      <span>
+        <b>КРРР</b> - Коэффициент рентабельности рекламных расходов<br />
+        Показывает, какая доля прибыли остаётся после вычета рекламных расходов относительно общей прибыли<br />
+        Прибыль с ДРР / Прибыль до ДРР
+      </span>
+    )
   },
   {
     title: 'маржа до дрр',
@@ -151,19 +154,35 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
             </div>
             <div className={styles.valueColumn}>
               <div
-                className={clsx(styles.valueCell, valueHasSecond && styles.halfCell, rowHasSecond && styles.borderBottomLight)}
+                className={clsx(
+                  styles.valueCell,
+                  valueHasSecond && styles.halfCell,
+                  rowHasSecond && styles.borderBottomLight,
+                )}
                 style={{
                   backgroundColor: item.valueColors?.[0] || '',
                 }}
               >
-                <div className={styles.valueText} data-cell-value>{item.values[0]}</div>
+                <div
+                  className={styles.valueText}
+                  style={item.valueTextColors?.[0] ? { color: item.valueTextColors[0] } : undefined}
+                  data-cell-value
+                >
+                  {item.values[0]}
+                </div>
               </div>
               {valueHasSecond && (
                 <div
                   className={clsx(styles.valueCell, styles.halfCell)}
                   style={{ backgroundColor: item.valueColors?.[1] || '' }}
                 >
-                  <div className={styles.valueText} data-cell-value>{item.values[1]}</div>
+                  <div
+                    className={styles.valueText}
+                    style={item.valueTextColors?.[1] ? { color: item.valueTextColors[1] } : undefined}
+                    data-cell-value
+                  >
+                    {item.values[1]}
+                  </div>
                 </div>
               )}
             </div>

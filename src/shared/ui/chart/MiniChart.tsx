@@ -4,7 +4,7 @@ import React, { useState, useCallback, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { BarChart, Bar, LineChart, Line, Tooltip, Cell, YAxis } from 'recharts';
 import { ChartValueType } from '@/app/rnp/types';
-import { formatNumber, formatPercent } from '@/utils/format';
+import { formatCurrencyRub, formatNumber, formatPercent } from '@/utils/format';
 
 export enum ChartType {
   BAR = 'bar',
@@ -419,6 +419,8 @@ const MiniChart = React.memo(function MiniChart({
     
     if (valueType === ChartValueType.PERCENTAGE) {
       return formatPercent(value / 100, 2);
+    } else if (valueType === ChartValueType.CURRENCY) {
+      return formatCurrencyRub(value);
     }
     
     return formatNumber(value, 0);

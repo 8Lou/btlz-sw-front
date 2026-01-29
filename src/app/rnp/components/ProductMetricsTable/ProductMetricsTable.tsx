@@ -187,6 +187,13 @@ const LazyCharts: React.FC<{ charts: DualChartData[]; dates?: string[] }> = ({ c
   );
 };
 
+const formatActionLog = (
+  actionLog: { date: string | Date; actionLog: string[] }[] = [],
+  datesData: DateData[],
+) => {
+  return actionLog.concat(Array(Math.max(0, datesData.length - (actionLog?.length || 0))).fill({ date: '', actionLog: [] }))
+};
+
 const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
   checkboxStates,
   warningsOpen,
@@ -445,14 +452,9 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
               {warningsOpen &&
                 <div className={styles.sectionsContainer}>
                   <TasksSection tasks={tasks} />
+                  <div className={styles.daysSpacer}></div>
                   <ActionsSection
-                    actionLog={actionLog?.map((item) => ({
-                      date:
-                        typeof item.date === 'string'
-                          ? item.date
-                          : item.date.toISOString().slice(0, 10),
-                      actionLog: item.actionLog,
-                    }))}
+                    actionLog={formatActionLog(actionLog, datesData)}
                   />
                 </div>
               }
