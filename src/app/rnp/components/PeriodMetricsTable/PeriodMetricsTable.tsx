@@ -23,7 +23,7 @@ import { buildPeriodData } from './transform';
 import { useTableCellSelection } from '@/hooks/useTableCellSelection';
 import useChartAdaptiveResize from '@/hooks/useChartAdaptiveResize';
 import clsx from 'clsx';
-import { DEFAULT_FILTERS } from '../../[id]/page';
+import { DEFAULT_FILTERS } from '@/app/rnp/consts/consts';
 
 export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
   sid,

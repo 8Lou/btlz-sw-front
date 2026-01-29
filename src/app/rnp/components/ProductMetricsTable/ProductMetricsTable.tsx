@@ -14,7 +14,7 @@ import clsx from 'clsx';
 import useChartAdaptiveResize from '@/hooks/useChartAdaptiveResize';
 import { RnpFiltersData } from '@/app/rnp/components';
 import { BuyoutType, DrrType, CheckType } from '@/app/rnp/types';
-import { DEFAULT_FILTERS } from '../../[id]/page';
+import { DEFAULT_FILTERS } from '@/app/rnp/consts/consts';
 
 export const TITLE_KEYWORDS = {
   PRICE: 'цена',
