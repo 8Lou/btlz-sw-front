@@ -1,7 +1,7 @@
 'use client';
 import { useQueryClient } from '@tanstack/react-query';
 import { MonthlyPlanningFilters } from './types';
-import { useMonthlyPlanningQuery, monthlyPlanningQueryKeys } from './useMonthlyPlanningQuery';
+import { monthlyPlanningQueryKeys } from './useMonthlyPlanningQuery';
 import { useEffect } from 'react';
 import { mockPlanningMonthTableData } from '@/app/planning/month/mocks/mockPlanningMonthTableData';
 import type { MonthlyPlanningRow } from './MonthlyPlanningRow';
@@ -12,7 +12,7 @@ export const useMonthlyPlanningData = (
   workspaceId?: number,
 ) => {
   const queryClient = useQueryClient();
-  const { data, isLoading, error } = useMonthlyPlanningQuery(workspaceId, filters);
+  //const { data, isLoading, error } = useMonthlyPlanningQuery(workspaceId, filters);
 
   useEffect(() => {
     if (revalidationFlag && workspaceId) {
@@ -28,8 +28,12 @@ export const useMonthlyPlanningData = (
 
   return {
     monthlyPlanningData,
-    isLoading,
-    totalData: data?.pagination?.total || data?.data?.length || 0,
-    error,
+    // TODO: вернуть после привязки бека
+    // isLoading: false,
+    // totalData: data?.pagination?.total || data?.data?.length || 0,
+    // error,
+    isLoading: false,
+    totalData: [],
+    error: null,
   };
 };

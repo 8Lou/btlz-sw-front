@@ -43,7 +43,7 @@ const Checkbox = ({
   return (
     <div
       onClick={handleClick}
-      className={`${sizeClasses[size]} rounded border flex items-center justify-center transition-colors ${
+      className={`${sizeClasses[size]} rounded-[6px] border flex items-center justify-center transition-colors opacity-100 ${
         disabled
           ? 'border-[#DBDFE9] bg-[#F1F1F4] cursor-not-allowed'
           : checked || indeterminate

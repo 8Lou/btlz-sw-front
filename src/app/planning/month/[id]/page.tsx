@@ -1,7 +1,12 @@
 'use client';
-import { useMemo, useState, useCallback } from 'react';
+import { useMemo, useState, useCallback, useEffect } from 'react';
 import { useParams } from 'next/navigation';
-import { getCoreRowModel, useReactTable, type VisibilityState } from '@tanstack/react-table';
+import {
+  getCoreRowModel,
+  getSortedRowModel,
+  useReactTable,
+  type VisibilityState,
+} from '@tanstack/react-table';
 import { useAuthRedirect } from '@/hooks/useAuthRedirect';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import Spinner from '@/shared/ui/spinner/Spinner';
@@ -12,8 +17,10 @@ import MonthlyPlanningTable from './ui/MonthlyPlanningTable';
 import MonthlyPlanningHeader from './ui/MonthlyPlanningHeader';
 import type { MonthlyPlanningRow } from './model/MonthlyPlanningRow';
 import InvalidWorkspaceId from '@/shared/ui/layouts/InvalidWorkspaceId';
+import { useSingleSorting } from '@/widgets/table/sorting';
+import { TableDataProvider } from './context/TableDataContext';
 
-const PINNED_COLUMNS = ['nm_id', 'abc_category', 'strategy', 'from_season_plan'] as const;
+const PINNED_COLUMNS = ['product', 'nm_id'] as const;
 
 const getInitialFilters = (): MonthlyPlanningFilters => ({
   month: new Date().getMonth() + 1,
@@ -58,6 +65,7 @@ export default function MonthlyPlanningPage() {
   const [revalidationFlag, setRevalidationFlag] = useState(false);
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   const [filters, setFilters] = useState<MonthlyPlanningFilters>(getInitialFilters);
+  const [sorting, handleSortingChange] = useSingleSorting({ id: 'nm_id', desc: false });
 
   const workspaceId = useMemo(() => {
     if (typeof id !== 'string' || id.trim() === '') return undefined;
@@ -71,17 +79,32 @@ export default function MonthlyPlanningPage() {
     workspaceId,
   );
 
+  const [localData, setLocalData] = useState<MonthlyPlanningRow[]>([]);
+
+  // sync of local data with data from API
+  useEffect(() => {
+    setLocalData(monthlyPlanningData);
+  }, [monthlyPlanningData]);
+
+  const updateRowData = useCallback((nmId: number, updates: Partial<MonthlyPlanningRow>) => {
+    setLocalData((prev) =>
+      prev.map((row) => (row.nm_id === nmId ? { ...row, ...updates } : row))
+    );
+  }, []);
+
   const filteredData = useMemo(
-    () => monthlyPlanningData.filter((row) => filterRow(row, filters)),
-    [monthlyPlanningData, filters],
+    () => localData.filter((row) => filterRow(row, filters)),
+    [localData, filters],
   );
 
   const table = useReactTable({
     data: filteredData,
     columns: monthlyPlanningColumns,
     getCoreRowModel: getCoreRowModel(),
-    state: { columnVisibility },
+    getSortedRowModel: getSortedRowModel(),
+    state: { columnVisibility, sorting },
     onColumnVisibilityChange: setColumnVisibility,
+    onSortingChange: handleSortingChange,
     initialState: {
       columnPinning: { left: [...PINNED_COLUMNS] },
     },
@@ -110,7 +133,7 @@ export default function MonthlyPlanningPage() {
   return (
     <LayoutTablePage>
       <div className="py-page-padding-y px-4 h-full flex flex-col">
-        <h1 className="pageHeader m-5">Планирование месяц</h1>
+        <h1 className="pageHeader mt-5">Планирование месяц</h1>
 
         <div className="flex-1 h-full flex flex-col">
           {isLoadingData ? (
@@ -122,19 +145,22 @@ export default function MonthlyPlanningPage() {
               <p className="text-gray-500">Нет данных для отображения</p>
             </div>
           ) : (
-            <div className="relative mt-table-margin-top border border-gray-60 rounded-table overflow-hidden flex flex-col flex-1">
-              <MonthlyPlanningHeader
-                table={table}
-                filters={filters}
-                setFilters={setFilters}
-                allDataLength={monthlyPlanningData.length}
-                curDataLength={filteredData.length}
-                onEditClick={handleRevalidate}
-              />
-              <div className="overflow-hidden flex-1 flex flex-col">
-                <MonthlyPlanningTable table={table} className="flex-1" />
+            <TableDataProvider updateRowData={updateRowData}>
+              <div className="relative mt-table-margin-top border border-gray-60 overflow-hidden
+              flex flex-col flex-1 rounded-xl">
+                <MonthlyPlanningHeader
+                  table={table}
+                  filters={filters}
+                  setFilters={setFilters}
+                  allDataLength={monthlyPlanningData.length}
+                  curDataLength={filteredData.length}
+                  onEditClick={handleRevalidate}
+                />
+                <div className="overflow-hidden flex-1 flex flex-col">
+                  <MonthlyPlanningTable table={table} className="flex-1" />
+                </div>
               </div>
-            </div>
+            </TableDataProvider>
           )}
         </div>
       </div>

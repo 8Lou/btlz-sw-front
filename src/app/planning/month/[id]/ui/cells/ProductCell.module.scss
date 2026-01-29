@@ -1,0 +1,47 @@
+.item {
+  display: flex;
+  overflow: hidden;
+  align-items: center;
+
+  .left {
+    width: 32px;
+    height: 32px;
+    margin: 0px 10px 0 0;
+
+    img {
+      width: auto;
+    }
+
+    .noImage {
+      color: #999;
+      text-align: center;
+      background-color: #f5f5f5;
+      border: 1px dashed #ddd;
+      border-radius: 4px;
+      justify-content: center;
+      align-items: center;
+      font-size: 12px;
+      display: flex;
+      height: 100%;
+    }
+  }
+  .right {
+    max-width: 174px;
+
+    .title {
+      font-size: 14px;
+      color: black;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      width: 180px;
+    }
+    .text {
+      font-size: 12px;
+      color: #4B5675;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  }
+}

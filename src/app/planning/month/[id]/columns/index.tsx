@@ -1,43 +1,86 @@
-import { createColumnHelper, type ColumnDef } from '@tanstack/react-table';
+import ProductCell from '../ui/cells/ProductCell';
+import AbcAnalysisCell from '../ui/cells/AbcAnalysisCell';
+import StrategyCell from '../ui/cells/StrategyCell';
+import SeasonPlanCheckboxCell from '../ui/cells/SeasonPlanCheckboxCell';
+import ClusterCell from '../ui/cells/ClusterCell';
+import { columnHelper, WIDTHS } from './utils';
+import { getAbcColor } from '../model/AbcCategory';
 import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 
-const columnHelper = createColumnHelper<MonthlyPlanningRow>();
+// common styles for table headers
+const commonThClassName = '!bg-[#EFEDF6] font-medium border-b border-[#78829D] leading-[120%]';
+const commonThClassNameWithRightBorder = '!bg-[#EFEDF6] font-medium border-b border-r border-[#78829D] leading-[120%]';
+const abcAnalysisThClassName = '!bg-[#EFEDF6] font-medium border-b border-[#78829D] leading-[120%] font-[500] text-[14px] text-center tracking-[0%] [&_.flex-1]:max-w-[69px]';
 
-export const monthlyPlanningColumns: ColumnDef<MonthlyPlanningRow, unknown>[] = [
-  columnHelper.accessor('nm_id', {
-    header: 'SKU',
-    size: 110,
-    cell: (ctx) => String(ctx.getValue()),
-  }),
+export const monthlyPlanningColumns = [
+  columnHelper.accessor(
+    (row) => `${row.product_title || ''} ${row.product_description || ''}`,
+    {
+      id: 'product',
+      header: 'Товар',
+      size: WIDTHS.XL5,
+      cell: ({ row }) => <ProductCell row={row} />,
+      meta: {
+        thClassName: commonThClassName,
+        tdClassName: 'bg-white',
+      },
+    },
+  ),
   columnHelper.accessor('abc_category', {
+    id: 'abc_category',
     header: 'ABC анализ 30Д',
-    size: 160,
-    cell: (ctx) => ctx.getValue(),
+    size:  WIDTHS.XL,
+    cell: (ctx) => <AbcAnalysisCell row={ctx.row} />,
+    meta: {
+      thClassName: abcAnalysisThClassName,
+      tdClassName: (row: MonthlyPlanningRow) => getAbcColor(row.abc_category),
+    },
   }),
   columnHelper.accessor('strategy', {
+    id: 'strategy',
     header: 'Стратегия',
-    size: 140,
-    cell: (ctx) => ctx.getValue(),
+    size: WIDTHS.XL,
+    cell: (ctx) => <StrategyCell row={ctx.row} />,
+    enableSorting: false,
+    meta: {
+      thClassName: commonThClassName,
+      tdClassName: 'bg-white',
+    },
   }),
   columnHelper.accessor('from_season_plan', {
+    id: 'from_season_plan',
     header: 'Взять из Плана сезона',
-    size: 190,
-    cell: (ctx) => (ctx.getValue() ? 'Да' : 'Нет'),
+    size: WIDTHS.XXSM,
+    cell: (ctx) => <SeasonPlanCheckboxCell row={ctx.row} />,
+    meta: {
+      thClassName: commonThClassNameWithRightBorder,
+      tdClassName: 'bg-white border-r border-[#78829D]',
+    },
   }),
   columnHelper.accessor('main_cluster', {
+    id: 'main_cluster',
     header: 'Главный кластер',
-    size: 220,
-    cell: (ctx) => ctx.getValue() ?? '',
+    size: WIDTHS.XL5,
+    enableSorting: false,
+    meta: {
+      thClassName: commonThClassName,
+      tdClassName: 'bg-white',
+    },
+    cell: (ctx) => <ClusterCell row={ctx.row} table={ctx.table} />,
   }),
-  columnHelper.accessor('plan_month', {
-    header: 'План месяц',
-    size: 140,
-    cell: (ctx) => ctx.getValue()?.toLocaleString('ru-RU'),
-  }),
-  columnHelper.accessor('plan_completion_percent', {
-    header: 'Выполнение плана, %',
-    size: 170,
-    cell: (ctx) => ctx.getValue()?.toLocaleString('ru-RU', { maximumFractionDigits: 2 }),
+  // TODO: заменить контракт правильный
+  columnHelper.accessor('drr_fact', {
+    id: 'drr_fact',
+    header: 'Позиция по запросу',
+    size: WIDTHS.XSM,
+    meta: {
+      thClassName: commonThClassNameWithRightBorder,
+      tdClassName: 'bg-[#F9F9F9] border-r border-[#78829D]',
+    },
+    cell: (ctx) => (
+      <div className="px-2 py-1 text-sm">
+        {ctx.getValue()?.toLocaleString('ru-RU')}
+      </div>
+    ),
   }),
 ];
-

@@ -1,0 +1,81 @@
+'use client';
+
+import React, { useState, useMemo } from 'react';
+import { Row } from '@tanstack/react-table';
+import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
+import { DropdownCell } from '@/shared/ui/dropdown-cell/DropdownCell';
+import DownIcon from '@/icons/DownIcon';
+import clsx from 'clsx';
+import { useTableData } from '../../context/TableDataContext';
+import { Strategy, STRATEGY_OPTIONS, getStrategyTextColor } from '../../model/Strategy';
+
+export default function StrategyCell({ row }: { row: Row<MonthlyPlanningRow> }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const value = (row.original.strategy as Strategy) || '';
+  const { updateRowData } = useTableData();
+
+  const handleSelect = (newValue: Strategy) => {
+    if (!STRATEGY_OPTIONS.includes(newValue)) {
+      console.error('Invalid strategy:', newValue);
+      return;
+    }
+
+    try {
+      updateRowData(row.original.nm_id, { strategy: newValue });
+      // TODO: Добавить сохранение через API
+      setIsOpen(false);
+    } catch (error) {
+      console.error('Failed to update strategy:', error);
+    }
+  };
+
+  const memoizedOptions = useMemo(() => STRATEGY_OPTIONS, []);
+
+  const content = (
+    <div
+      className="bg-white border border-gray-200 rounded-md shadow-lg p-2 min-w-[150px]"
+      role="listbox"
+      aria-label="Стратегия"
+    >
+      {memoizedOptions.map((option) => (
+        <button
+          key={option}
+          role="option"
+          aria-selected={value === option}
+          onClick={() => handleSelect(option)}
+          className={clsx(
+            'w-full text-left px-3 py-2 rounded text-sm hover:bg-gray-50 transition-colors',
+            value === option && 'bg-purple-50 text-purple-700',
+          )}
+        >
+          {option}
+        </button>
+      ))}
+    </div>
+  );
+
+  return (
+    <DropdownCell
+      isOpen={isOpen}
+      onToggle={() => setIsOpen(!isOpen)}
+      onClose={() => setIsOpen(false)}
+      content={content}
+      position="bottom"
+      offset={8}
+      triggerClassName="w-full h-full min-w-0"
+    >
+      <div
+        role="combobox"
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
+        aria-label={`Текущая стратегия: ${value || 'Не выбрано'}`}
+        className="flex items-center justify-between w-full h-full px-2 py-1 cursor-pointer"
+      >
+        <span className={clsx('text-sm font-medium text-nowrap font-normal shrink-0', getStrategyTextColor(value))}>
+          {value || 'Не выбрано'}
+        </span>
+        <DownIcon className="w-3 h-3 shrink-0 text-gray-400" aria-hidden="true" />
+      </div>
+    </DropdownCell>
+  );
+}

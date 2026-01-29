@@ -30,7 +30,7 @@ export default function TanstackTable<TRowData extends RowData>({
     .headers.map((h) => `${h.getSize()}px`)
     .join(' ');
 
-  const headerGridRows = `repeat(${table.getHeaderGroups().length + 1}, auto)`;
+  const headerGridRows = config.headerGridRows || `repeat(${table.getHeaderGroups().length + 1}, auto)`;
 
   const tbodyHeight = `${rowVirtualizer.getTotalSize()}px`;
 
@@ -52,7 +52,7 @@ export default function TanstackTable<TRowData extends RowData>({
         role="grid"
         aria-label="Unit table"
       >
-        <table className="grid" role="presentation">
+        <table className={clsx('grid', config.tableClassName)} role="presentation">
           <thead
             className="grid sticky top-0 z-5"
             style={{

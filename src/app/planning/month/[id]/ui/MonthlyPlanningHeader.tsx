@@ -44,7 +44,7 @@ export default function MonthlyPlanningHeader({
   const currentMonth = Number(filters.month) || getCurrentMonth();
 
   return (
-    <div className="py-3 px-4 flex items-center justify-between border-b border-b-gray-600 row">
+    <div className="py-2 px-4 flex items-center justify-between border-b border-b-gray-600 row">
       <div className="flex items-center gap-4 flex-row">
         <FilterPopover
           placement="bottomLeft"
