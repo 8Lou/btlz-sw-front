@@ -14,12 +14,7 @@ import clsx from 'clsx';
 import useChartAdaptiveResize from '@/hooks/useChartAdaptiveResize';
 import { RnpFiltersData } from '@/app/rnp/components';
 import { BuyoutType, DrrType, CheckType } from '@/app/rnp/types';
-
-const DEFAULT_FILTERS = {
-  buyoutType: BuyoutType.FACT,
-  drrType: DrrType.BUYOUTS,
-  checkType: CheckType.WITHOUT_SPP,
-} as const;
+import { DEFAULT_FILTERS } from '../../[id]/page';
 
 export const TITLE_KEYWORDS = {
   PRICE: 'цена',
@@ -49,7 +44,7 @@ const getActiveFilterValue = (
   filters: { buyoutType?: BuyoutType; drrType?: DrrType; checkType?: CheckType }
 ): string => {
   const titleLower = title.toLowerCase();
-  const buyoutType = filters.buyoutType ?? DEFAULT_FILTERS.buyoutType;
+  const buyoutType = filters.buyoutType ?? DEFAULT_FILTERS.buyoutType
   const drrType = filters.drrType ?? DEFAULT_FILTERS.drrType;
   const checkType = filters.checkType ?? DEFAULT_FILTERS.checkType;
 

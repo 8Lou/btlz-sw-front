@@ -80,7 +80,7 @@ export const mockMetricsData: MetricData[] = [
     title: 'Реклама',
     labels: ['Сумма, ₽', 'ДРР'],
     values: ['0 ₽', '0%'],
-    linkButtonTitle: ['Выкупы', 'Заказы'],
+    linkButtonTitle: ['Заказы', 'Выкупы'],
   },
   {
     title: 'Прибыль расчет',

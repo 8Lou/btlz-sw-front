@@ -328,7 +328,7 @@ export function buildPeriodData(
         title: 'Реклама',
         labels: ['Сумма, ₽', 'ДРР'],
         values: [formatNumberOrEmpty(monthData?.dayPlan?.advBudget?.sum), formatPercentOrEmpty(monthData?.dayPlan?.advBudget?.advPercent)],
-        linkButtonTitle: ['Выкупы', 'Заказы'],
+        linkButtonTitle: ['Заказы', 'Выкупы'],
       },
       {
         title: 'Прибыль расчет',

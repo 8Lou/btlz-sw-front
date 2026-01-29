@@ -1,10 +1,26 @@
 'use client';
 
-import React, { useState, useCallback, useMemo, useRef } from 'react';
-import { createPortal } from 'react-dom';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { BarChart, Bar, LineChart, Line, Tooltip, Cell, YAxis } from 'recharts';
 import { ChartValueType } from '@/app/rnp/types';
 import { formatCurrencyRub, formatNumber, formatPercent } from '@/utils/format';
+
+const activeChartClearRef = { current: null as (() => void) | null };
+
+let scrollThrottleLast = 0;
+const SCROLL_THROTTLE_MS = 120;
+function onScrollOrWheel() {
+  const now = Date.now();
+  if (now - scrollThrottleLast < SCROLL_THROTTLE_MS) return;
+  scrollThrottleLast = now;
+  const clear = activeChartClearRef.current;
+  activeChartClearRef.current = null;
+  clear?.();
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('scroll', onScrollOrWheel, true);
+  window.addEventListener('wheel', onScrollOrWheel, true);
+}
 
 export enum ChartType {
   BAR = 'bar',
@@ -64,20 +80,21 @@ const MiniChart = React.memo(function MiniChart({
 }: MiniChartProps) {
   const chartHeight = height;
   const effectiveColor = color || '#8884d8';
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const [tooltipActive, setTooltipActive] = useState(false);
-  const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
-  const [tooltipData, setTooltipData] = useState<{ 
-    value: number; 
-    date: string; 
-    secondaryValue?: number;
-  } | null>(null);
-  const [isMouseOverChart, setIsMouseOverChart] = useState(false);
-  const rafRef = useRef<number | null>(null);
-  const lastIdxRef = useRef<number | null>(null);
-  const lastPositionRef = useRef<{ x: number; y: number } | null>(null);
-  const tooltipTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const chartContainerRef = useRef<HTMLDivElement | null>(null);
+  const [chartKey, setChartKey] = useState(0);
+
+  const clearHighlight = useCallback(() => setChartKey((k) => k + 1), []);
+
+  const registerActive = useCallback(() => {
+    activeChartClearRef.current = clearHighlight;
+  }, [clearHighlight]);
+
+  const unregisterActive = useCallback(() => {
+    if (activeChartClearRef.current === clearHighlight) {
+      activeChartClearRef.current = null;
+    }
+    clearHighlight();
+  }, [clearHighlight]);
 
   const hasSecondaryData = Boolean(secondaryData && secondaryData.length > 0);
 
@@ -426,7 +443,7 @@ const MiniChart = React.memo(function MiniChart({
     return formatNumber(value, 0);
   }, [valueType]);
 
-  const BarChartTooltip: React.FC<CustomTooltipProps> = ({ active, payload, coordinate }) => {
+  const ChartTooltip: React.FC<CustomTooltipProps> = ({ active, payload, coordinate }) => {
     if (!active || !payload || payload.length === 0) {
       return null;
     }
@@ -434,16 +451,16 @@ const MiniChart = React.memo(function MiniChart({
     const firstPayload = payload[0];
     const dataPoint = firstPayload.payload as ChartDataPoint;
     const date = dataPoint?.date || '';
-    
+
     let primaryValue: number | undefined;
     let secondaryValue: number | undefined;
-    
+
     for (const p of payload) {
       const point = p.payload as ChartDataPoint;
       if (p.name === metricName) {
-        primaryValue = point?.originalValue;
+        primaryValue = point?.originalValue ?? (typeof p.value === 'number' ? p.value : (point?.[metricName] as number | undefined));
       } else if (hasSecondaryData && p.name === secondaryMetricName) {
-        secondaryValue = point?.originalValue;
+        secondaryValue = point?.originalValue ?? (typeof p.value === 'number' ? p.value : (point?.[secondaryMetricName] as number | undefined));
       }
     }
 
@@ -451,18 +468,13 @@ const MiniChart = React.memo(function MiniChart({
       ? {
           ...tooltipContainerStyle,
           left: `${chartContainerRef.current.getBoundingClientRect().left + coordinate.x + 10}px`,
-          top: `${chartContainerRef.current.getBoundingClientRect().top + coordinate.y + 48}px`,
+          top: `${chartContainerRef.current.getBoundingClientRect().top + coordinate.y + 50}px`,
         }
       : tooltipContainerStyle;
 
     return (
-      <div 
-        style={tooltipStyle}
-        data-testid="custom-tooltip"
-      >
-        <div style={tooltipDateStyle}>
-          {date}
-        </div>
+      <div style={tooltipStyle} data-testid="custom-tooltip">
+        <div style={tooltipDateStyle}>{date}</div>
         {primaryValue !== undefined && (
           <div style={tooltipValueStyle}>
             {metricName} {formatTooltipValue(primaryValue)}
@@ -477,39 +489,13 @@ const MiniChart = React.memo(function MiniChart({
     );
   };
 
-  const LineChartTooltip: React.FC<CustomTooltipProps> = ({ active, payload }) => {
-    if (!isMouseOverChart || !tooltipActive) {
-      return null;
-    }
-    if (active && payload && payload.length && tooltipData && tooltipData.value !== undefined) {
-      return createPortal(
-        <div 
-          style={{
-            ...tooltipContainerStyle,
-            left: `${tooltipPosition.x + 10}px`,
-            top: `${tooltipPosition.y + 50}px`,
-          }}
-          data-testid="custom-tooltip"
-        >
-          <div style={tooltipDateStyle}>
-            {tooltipData.date}
-          </div>
-          <div style={tooltipValueStyle}>
-            {metricName} {formatTooltipValue(tooltipData.value)}
-          </div>
-        </div>,
-        document.body
-      );
-    }
-    return null;
-  };
-
-  const commonTooltipProps = {
-    content: <LineChartTooltip />,
+  const chartTooltipProps = {
+    content: <ChartTooltip />,
     cursor: { fill: 'transparent' },
     allowEscapeViewBox: { x: true, y: true },
     isAnimationActive: false,
-    active: false,
+    portal: typeof document !== 'undefined' ? document.body : undefined,
+    wrapperStyle: { zIndex: 9999 },
   };
 
   if (type === ChartType.BAR && chartDataForBar) {
@@ -523,10 +509,13 @@ const MiniChart = React.memo(function MiniChart({
     return (
       <div 
         ref={chartContainerRef}
-        style={{ width, height: chartHeight, outline: 'none', position: 'relative' }} 
+        style={{ width, height: chartHeight, outline: 'none', position: 'relative' }}
         onMouseDown={(e) => e.preventDefault()}
+        onMouseEnter={registerActive}
+        onMouseLeave={unregisterActive}
       >
         <BarChart
+          key={chartKey}
           width={width}
           height={chartHeight}
           data={finalChartData}
@@ -535,11 +524,13 @@ const MiniChart = React.memo(function MiniChart({
           barCategoryGap="10%"
           barGap={hasSecondaryData ? "-50%" : "0%"}
         >
-          <Tooltip 
-            content={<BarChartTooltip />}
+          <Tooltip
+            content={<ChartTooltip />}
             cursor={{ stroke: '#ccc', strokeWidth: 1 }}
             allowEscapeViewBox={{ x: true, y: true }}
             isAnimationActive={false}
+            portal={typeof document !== 'undefined' ? document.body : undefined}
+            wrapperStyle={{ zIndex: 9999 }}
           />
           {finalYAxisDomain && <YAxis domain={finalYAxisDomain} hide allowDecimals={false} />}
           <Bar 
@@ -592,166 +583,55 @@ const MiniChart = React.memo(function MiniChart({
   if (type === ChartType.LINE && chartDataForLine) {
     const finalChartData: ChartDataPoint[] = chartDataForLine.chartData;
     const finalYAxisDomain: [number, number] | undefined = chartDataForLine.yAxisDomain;
-    
+
     return (
-      <div style={{ width, height, outline: 'none' }} onMouseDown={(e) => e.preventDefault()}>
-        <LineChart 
+      <div
+        ref={chartContainerRef}
+        style={{ width, height: chartHeight, outline: 'none', position: 'relative' }}
+        onMouseDown={(e) => e.preventDefault()}
+        onMouseEnter={registerActive}
+        onMouseLeave={unregisterActive}
+      >
+        <LineChart
+          key={chartKey}
           width={width}
           height={chartHeight}
           data={finalChartData}
           style={{ outline: 'none' }}
           margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
-        onMouseMove={(state: unknown, e?: React.SyntheticEvent) => {
-          if (!isMouseOverChart) return;
-          const stateObj = state as { activeTooltipIndex?: number | string } | null;
-          const activeIdx = stateObj?.activeTooltipIndex;
-          const idx = activeIdx != null ? (typeof activeIdx === 'number' ? activeIdx : parseInt(String(activeIdx), 10)) : null;
-          if (idx === null || isNaN(idx) || idx < 0) return;
-          
-          const mouseEvent = e?.nativeEvent as MouseEvent | undefined;
-          const newPosition = mouseEvent && typeof mouseEvent.clientX === 'number' && typeof mouseEvent.clientY === 'number'
-            ? { x: mouseEvent.clientX, y: mouseEvent.clientY } 
-            : null;
-          
-          const idxChanged = lastIdxRef.current !== idx;
-          const positionChanged = newPosition && (
-            !lastPositionRef.current || 
-            lastPositionRef.current.x !== newPosition.x || 
-            lastPositionRef.current.y !== newPosition.y
-          );
-          
-          if (!idxChanged && !positionChanged) return;
-          
-          if (rafRef.current !== null) {
-            cancelAnimationFrame(rafRef.current);
-          }
-          
-          rafRef.current = requestAnimationFrame(() => {
-            if (idxChanged) {
-              lastIdxRef.current = idx;
-              setHoveredIndex(idx);
-              const tooltipDataValue: { 
-                value: number; 
-                date: string; 
-                secondaryValue?: number;
-              } = { 
-                value: data[idx] !== undefined ? data[idx] : 0, 
-                date: dates?.[idx] ?? ''
-              };
-              if (hasSecondaryData && secondaryData![idx] !== undefined) {
-                tooltipDataValue.secondaryValue = secondaryData![idx];
-              }
-              setTooltipData(tooltipDataValue);
-            }
-            
-            if (newPosition && positionChanged) {
-              lastPositionRef.current = newPosition;
-              setTooltipPosition(newPosition);
-            }
-            
-            rafRef.current = null;
-          });
-        }}
-        onMouseEnter={() => {
-          if (tooltipTimeoutRef.current) {
-            clearTimeout(tooltipTimeoutRef.current);
-            tooltipTimeoutRef.current = null;
-          }
-          setIsMouseOverChart(true);
-          setTooltipActive(true);
-          lastIdxRef.current = null;
-          lastPositionRef.current = null;
-        }}
-        onMouseLeave={() => {
-          setIsMouseOverChart(false);
-          setTooltipActive(false);
-          setHoveredIndex(null);
-          setTooltipData(null);
-          lastIdxRef.current = null;
-          lastPositionRef.current = null;
-          if (rafRef.current !== null) {
-            cancelAnimationFrame(rafRef.current);
-            rafRef.current = null;
-          }
-        }}
-      >
-        <Tooltip 
-          {...commonTooltipProps}
-          active={tooltipActive && hoveredIndex !== null}
-        />
-        {finalYAxisDomain && <YAxis domain={finalYAxisDomain} hide allowDecimals={false} />}
-        <Line 
-          type="linear" 
-          dataKey={metricName}
-          stroke={color} 
-          strokeWidth={1}
-          dot={false}
-          isAnimationActive={false}
-          activeDot={{ 
-            fill: '#000000',
-            strokeWidth: 2,
-            r: 4
-          }}
-          onMouseEnter={() => {
-            if (isMouseOverChart) {
-              setHoveredIndex(0);
-              const tooltipDataValue: { 
-                value: number; 
-                date: string; 
-                secondaryValue?: number;
-              } = { 
-                value: data[0], 
-                date: dates?.[0] ?? ''
-              };
-              
-              if (hasSecondaryData && secondaryData![0] !== undefined) {
-                tooltipDataValue.secondaryValue = secondaryData![0];
-              }
-              
-              setTooltipData(tooltipDataValue);
-            }
-          }}
-          onMouseLeave={() => {
-            setHoveredIndex(null);
-            setTooltipData(null);
-          }}
-        />
-        {hasSecondaryData && (
-          <Line 
-            type="linear" 
-            dataKey={secondaryMetricName}
-            stroke={secondaryColor} 
+        >
+          <Tooltip {...chartTooltipProps} />
+          {finalYAxisDomain && <YAxis domain={finalYAxisDomain} hide allowDecimals={false} />}
+          <Line
+            type="linear"
+            dataKey={metricName}
+            stroke={color}
             strokeWidth={1}
             dot={false}
             isAnimationActive={false}
-            activeDot={{ 
+            activeDot={{
               fill: '#000000',
               strokeWidth: 2,
-              r: 4
-            }}
-            onMouseEnter={() => {
-              if (isMouseOverChart) {
-                setHoveredIndex(0);
-                const tooltipDataValue: { 
-                  value: number; 
-                  date: string; 
-                  secondaryValue?: number;
-                } = { 
-                  value: data[0], 
-                  date: dates?.[0] ?? '',
-                  secondaryValue: secondaryData![0]
-                };
-                setTooltipData(tooltipDataValue);
-              }
-            }}
-            onMouseLeave={() => {
-              setHoveredIndex(null);
-              setTooltipData(null);
+              r: 4,
             }}
           />
-        )}
-      </LineChart>
-    </div>
+          {hasSecondaryData && (
+            <Line
+              type="linear"
+              dataKey={secondaryMetricName}
+              stroke={secondaryColor}
+              strokeWidth={1}
+              dot={false}
+              isAnimationActive={false}
+              activeDot={{
+                fill: '#000000',
+                strokeWidth: 2,
+                r: 4,
+              }}
+            />
+          )}
+        </LineChart>
+      </div>
     );
   }
 

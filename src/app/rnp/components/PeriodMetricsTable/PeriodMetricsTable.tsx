@@ -23,6 +23,7 @@ import { buildPeriodData } from './transform';
 import { useTableCellSelection } from '@/hooks/useTableCellSelection';
 import useChartAdaptiveResize from '@/hooks/useChartAdaptiveResize';
 import clsx from 'clsx';
+import { DEFAULT_FILTERS } from '../../[id]/page';
 
 export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
   sid,
@@ -88,7 +89,10 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
       try {
         const response = await getWbRnpCommon<ChartApiResponse>(
           { workspaceId, sid },
-          currentFiltersData,
+          {
+            ...DEFAULT_FILTERS,
+            ...currentFiltersData
+          },
         );
         const built = buildPeriodData(response);
         setChartsData(built.chartsData);

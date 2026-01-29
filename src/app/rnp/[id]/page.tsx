@@ -7,7 +7,7 @@ import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import { CustomScrollbarHandle } from '@/shared/ui/scrollbar/CustomScrollbar';
 import { PeriodMetricsTable, PeriodTableHeader, RnpProductItem } from '@/app/rnp/components';
 import Spinner from '@/shared/ui/spinner/Spinner';
-import { AvailableMonth, CheckboxStates, DateData, Filter, Ordering, ProductApiData } from '@/app/rnp/types';
+import { AvailableMonth, BuyoutType, CheckboxStates, CheckType, DateData, DrrType, Filter, Ordering, ProductApiData } from '@/app/rnp/types';
 import { getWbRnpOptions, getWbRnpCards } from '@/api/api';
 import { RnpFiltersData } from '@/app/rnp/components';
 import { buildProductData } from '@/app/rnp/components/PeriodMetricsTable/transform';
@@ -39,6 +39,12 @@ interface ProductData {
   article: string;
   tags: string[];
 }
+
+export const DEFAULT_FILTERS = {
+  buyoutType: BuyoutType.FACT,
+  drrType: DrrType.ORDERS,
+  checkType: CheckType.WITHOUT_SPP,
+} as const;
 
 export default function RnpPage() {
   const params = useParams();
@@ -236,7 +242,10 @@ export default function RnpPage() {
             page: 1,
             limit: currentLimit,
           },
-          currentFiltersData,
+          {
+            ...DEFAULT_FILTERS,
+            ...currentFiltersData,
+          }
         );
         if (productsRequestIdRef.current !== requestId) return;
         const productsData = response?.data || [];
