@@ -19,10 +19,12 @@ import { LinkButton } from '@/shared/ui/link-button';
 import { InstructionButton } from '@/shared/ui/instruction-button/InstructionButton';
 import { useRouter } from 'next/navigation';
 import { getSettingsRoute } from '@/shared/utils/getSettingsRoute';
+import { useWorkspace } from '@/contexts/WorkspaceContext';
 
 export default function WbWelcome() {
   const { isAuth, isLoading } = useAuthRedirect();
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
+  const { loadAllWorkspaces } = useWorkspace();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [token, setToken] = useState('');
@@ -31,21 +33,34 @@ export default function WbWelcome() {
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const [showInstruction, setShowInstruction] = useState(false);
   const [error, setError] = useState(false);
+  const [initializedWorkspaceId, setInitializedWorkspaceId] = useState<number | null>(null);
   const { showToast } = useToast();
   const workspaceId = user?.workspaceIds?.[0];
   const settingsRoute = getSettingsRoute(workspaceId);
 
   const startProcess = async () => {
     setShowInstruction(false);
-    if (!token || !workspaceId) {
-      showToast('Введите токен и убедитесь, что рабочее пространство выбрано', ToastType.Error);
+    if (!token) {
+      showToast('Введите токен', ToastType.Error);
       setError(true);
       return;
     }
 
     setLoading(true);
     try {
-      await initializeWbCabinetToken(token, { marketplace: 'Wildberries' });
+      const response = await initializeWbCabinetToken<{
+        wbCabinet: {
+          workspaceId: number;
+        };
+      }>(token, { marketplace: 'Wildberries' });
+      
+      if (response?.wbCabinet?.workspaceId) {
+        setInitializedWorkspaceId(response.wbCabinet.workspaceId);
+      }
+      
+      await refreshUser();
+      await loadAllWorkspaces();
+      
       showToast('Токен успешно добавлен!', ToastType.Access);
       setIsSuccessModalOpen(true);
     } catch (e: unknown) {
@@ -69,7 +84,9 @@ export default function WbWelcome() {
   const handleSkipToSettings = () => {
     setIsSuccessModalOpen(false);
     setIsVideoModalOpen(false);
-    router.push(settingsRoute);
+    const targetWorkspaceId = initializedWorkspaceId ?? workspaceId;
+    const targetRoute = getSettingsRoute(targetWorkspaceId);
+    router.push(targetRoute);
   };
 
   const handleToggleInstruction = () => {

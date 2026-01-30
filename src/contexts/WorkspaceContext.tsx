@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import React, { createContext, ReactNode, useContext, useEffect, useState, useRef } from 'react';
 import { getWorkspaceByID, logout, ApiError } from '@/api/api';
 import { useParams, useRouter } from 'next/navigation';
 import { ResponseMessage } from '@/shared/types/types';
@@ -47,6 +47,7 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
   const [allWorkspaces, setAllWorkspaces] = useState<Workspace[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const userRef = useRef(user);
 
   const fetchWorkspace = async () => {
     if (!id) return;
@@ -79,14 +80,21 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
+
   const loadAllWorkspaces = async () => {
-    if (!user?.workspaceIds || user.workspaceIds.length === 0) {
+    const currentUser = userRef.current;
+    const workspaceIds = currentUser?.workspaceIds;
+    
+    if (!workspaceIds || workspaceIds.length === 0) {
       setAllWorkspaces([]);
       return;
     }
 
     try {
-      const workspacePromises = user.workspaceIds.map((workspaceId) =>
+      const workspacePromises = workspaceIds.map((workspaceId) =>
         getWorkspaceByID<WorkspaceResponse>(String(workspaceId))
       );
       const results = await Promise.all(workspacePromises);
