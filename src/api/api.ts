@@ -668,7 +668,7 @@ export async function getTags(workspaceId: number): Promise<WbTag[]> {
 }
 
 export interface WbRnpFilter {
-  type: 'category' | 'brand' | 'tag' | 'splice';
+  type: 'category' | 'brand' | 'tag' | 'splice' | 'abc';
   values: string[];
 }
 
