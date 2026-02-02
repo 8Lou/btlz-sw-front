@@ -38,7 +38,7 @@ function RowWrapper({ row, children, rowProps }: TableBodyRowWrapperProps<UnitRo
         index={row.index}
         reference={ref}
         nmId={row.original.nmId}
-        productOptions={[]}
+        productOptions={row.original.barcodes || []}
         onReferenceProps={handleReferenceProps}
       />
     </tr>
