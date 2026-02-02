@@ -7,6 +7,7 @@ import {
   useReactTable,
   type VisibilityState,
 } from '@tanstack/react-table';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAuthRedirect } from '@/hooks/useAuthRedirect';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import Spinner from '@/shared/ui/spinner/Spinner';
@@ -19,6 +20,10 @@ import type { MonthlyPlanningRow } from './model/MonthlyPlanningRow';
 import InvalidWorkspaceId from '@/shared/ui/layouts/InvalidWorkspaceId';
 import { useSingleSorting } from '@/widgets/table/sorting';
 import { TableDataProvider } from './context/TableDataContext';
+import { upsertMonthlyPlanning } from './api/monthlyPlanning.api';
+import { monthlyPlanningQueryKeys } from './model/useMonthlyPlanningQuery';
+
+import './styles.module.scss';
 
 const PINNED_COLUMNS = ['product', 'nm_id'] as const;
 
@@ -62,6 +67,7 @@ const filterRow = (
 export default function MonthlyPlanningPage() {
   const { isAuth, isLoading } = useAuthRedirect();
   const { id } = useParams();
+  const queryClient = useQueryClient();
   const [revalidationFlag, setRevalidationFlag] = useState(false);
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   const [filters, setFilters] = useState<MonthlyPlanningFilters>(getInitialFilters);
@@ -77,6 +83,7 @@ export default function MonthlyPlanningPage() {
     revalidationFlag,
     filters,
     workspaceId,
+    sorting,
   );
 
   const [localData, setLocalData] = useState<MonthlyPlanningRow[]>([]);
@@ -91,6 +98,18 @@ export default function MonthlyPlanningPage() {
       prev.map((row) => (row.nm_id === nmId ? { ...row, ...updates } : row))
     );
   }, []);
+
+  const handleUpsertAndRefetch = useCallback(
+    async (items: { nmId: number; [key: string]: unknown }[]) => {
+      if (!workspaceId || items.length === 0) return;
+      const monthNum = filters.month ?? new Date().getMonth() + 1;
+      await upsertMonthlyPlanning(workspaceId, monthNum, items);
+      queryClient.invalidateQueries({
+        queryKey: monthlyPlanningQueryKeys.list(workspaceId, filters, sorting),
+      });
+    },
+    [workspaceId, filters, sorting, queryClient],
+  );
 
   const filteredData = useMemo(
     () => localData.filter((row) => filterRow(row, filters)),
@@ -140,14 +159,15 @@ export default function MonthlyPlanningPage() {
             <div className="flex items-center justify-center h-full">
               <Spinner />
             </div>
-          ) : monthlyPlanningData.length === 0 ? (
-            <div className="flex items-center justify-center h-full">
-              <p className="text-gray-500">Нет данных для отображения</p>
-            </div>
           ) : (
-            <TableDataProvider updateRowData={updateRowData}>
-              <div className="relative mt-table-margin-top border border-gray-60 overflow-hidden
-              flex flex-col flex-1 rounded-xl">
+            <TableDataProvider
+              updateRowData={updateRowData}
+              onUpsertAndRefetch={handleUpsertAndRefetch}
+              allProducts={monthlyPlanningData}
+              setFilters={setFilters}
+              filters={filters}
+            >
+              <div className="relative mt-table-margin-top border border-gray-60 overflow-hidden flex flex-col flex-1 rounded-xl">
                 <MonthlyPlanningHeader
                   table={table}
                   filters={filters}
@@ -156,9 +176,15 @@ export default function MonthlyPlanningPage() {
                   curDataLength={filteredData.length}
                   onEditClick={handleRevalidate}
                 />
-                <div className="overflow-hidden flex-1 flex flex-col">
-                  <MonthlyPlanningTable table={table} className="flex-1" />
-                </div>
+                {monthlyPlanningData.length === 0 ? (
+                  <div className="flex flex-1 items-center justify-center py-12">
+                    <p className="text-gray-500">Нет данных для отображения</p>
+                  </div>
+                ) : (
+                  <div className="overflow-hidden flex-1 flex flex-col">
+                    <MonthlyPlanningTable table={table} className="flex-1" />
+                  </div>
+                )}
               </div>
             </TableDataProvider>
           )}

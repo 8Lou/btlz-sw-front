@@ -16,9 +16,36 @@ export interface MonthlyPlanningSort {
   desc: boolean;
 }
 
+export interface MonthlyPlanningFilterItem {
+  type: string;
+  values: string[];
+}
+
+export interface MonthlyPlanningSortPayload {
+  field: string;
+  direction: 'ASC' | 'DESC';
+}
+
 export interface MonthlyPlanningResponse {
   data: MonthlyPlanningRow[];
   pagination?: {
     total: number;
   };
+  clusters?: string[];
+}
+
+export interface MonthlyPlanningUpsertItem {
+  nmId: number;
+  date: string;
+  planMonth?: number;
+  planMonthW1?: number;
+  planMonthW2?: number;
+  planMonthW3?: number;
+  planMonthW4?: number;
+  planMonthW5?: number;
+  abcCategory?: string;
+  strategy?: string | null;
+  fromSeasonPlan?: boolean;
+  mainCluster?: string | null;
+  isDetailedByWeeks?: boolean;
 }

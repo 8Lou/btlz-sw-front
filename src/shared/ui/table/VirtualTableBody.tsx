@@ -1,4 +1,4 @@
-import { RowData, Table } from '@tanstack/react-table';
+import { RowData, Row, Table } from '@tanstack/react-table';
 import { Virtualizer } from '@tanstack/react-virtual';
 import { TableConfig } from './config';
 import TableBodyRow from './TableBodyRow';
@@ -8,6 +8,7 @@ interface VirtualTableBodyProps<TRowData extends RowData> {
   rowVirtualizer: Virtualizer<HTMLDivElement, HTMLTableRowElement>;
   tbodyHeight: string;
   config: TableConfig;
+  getIsHighlighted?: (row: Row<TRowData>) => boolean;
 }
 
 const VirtualTableBody = <TRowData extends RowData>({
@@ -15,6 +16,7 @@ const VirtualTableBody = <TRowData extends RowData>({
   rowVirtualizer,
   tbodyHeight,
   config,
+  getIsHighlighted,
 }: VirtualTableBodyProps<TRowData>) => {
   const { rows } = table.getRowModel();
 
@@ -22,7 +24,14 @@ const VirtualTableBody = <TRowData extends RowData>({
     return (
       <tbody className="grid relative" style={{ height: 'auto' }}>
         {rows.map((row) => (
-          <TableBodyRow<TRowData> key={row.id} isSelected={row.getIsSelected()} row={row} table={table} />
+          <TableBodyRow<TRowData>
+            key={row.id}
+            isSelected={row.getIsSelected()}
+            row={row}
+            table={table}
+            config={config}
+            isHighlighted={getIsHighlighted?.(row) ?? false}
+          />
         ))}
       </tbody>
     );
@@ -42,6 +51,8 @@ const VirtualTableBody = <TRowData extends RowData>({
             table={table}
             virtualRow={virtualRow}
             rowVirtualizer={rowVirtualizer}
+            config={config}
+            isHighlighted={getIsHighlighted?.(row) ?? false}
           />
         );
       })}

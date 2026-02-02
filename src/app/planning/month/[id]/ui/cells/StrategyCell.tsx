@@ -12,9 +12,9 @@ import { Strategy, STRATEGY_OPTIONS, getStrategyTextColor } from '../../model/St
 export default function StrategyCell({ row }: { row: Row<MonthlyPlanningRow> }) {
   const [isOpen, setIsOpen] = useState(false);
   const value = (row.original.strategy as Strategy) || '';
-  const { updateRowData } = useTableData();
+  const { updateRowData, onUpsertAndRefetch } = useTableData();
 
-  const handleSelect = (newValue: Strategy) => {
+  const handleSelect = async (newValue: Strategy) => {
     if (!STRATEGY_OPTIONS.includes(newValue)) {
       console.error('Invalid strategy:', newValue);
       return;
@@ -22,7 +22,7 @@ export default function StrategyCell({ row }: { row: Row<MonthlyPlanningRow> }) 
 
     try {
       updateRowData(row.original.nm_id, { strategy: newValue });
-      // TODO: Добавить сохранение через API
+      await onUpsertAndRefetch?.([{ nmId: row.original.nm_id, strategy: newValue }]);
       setIsOpen(false);
     } catch (error) {
       console.error('Failed to update strategy:', error);

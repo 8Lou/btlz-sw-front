@@ -6,6 +6,7 @@ import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { DropdownCell } from '@/shared/ui/dropdown-cell/DropdownCell';
 import DownIcon from '@/icons/DownIcon';
 import clsx from 'clsx';
+import { useTableData } from '../../context/TableDataContext';
 
 export default function ClusterCell({
   row,
@@ -16,29 +17,33 @@ export default function ClusterCell({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const value = row.original.main_cluster;
+  const { updateRowData, onUpsertAndRefetch } = useTableData();
 
-  // Getting unique clusters from all table rows
+  // Options from row.clusters (from API) or fallback: unique values from table rows
   const clusterOptions = useMemo(() => {
-    const clusters = new Set<string>();
+    const fromRow = row.original.clusters;
+    if (fromRow?.length) return [...fromRow].sort();
+    const set = new Set<string>();
     table.getCoreRowModel().rows.forEach((r) => {
-      if (r.original.main_cluster) {
-        clusters.add(r.original.main_cluster);
-      }
+      if (r.original.main_cluster) set.add(r.original.main_cluster);
     });
-    return Array.from(clusters).sort();
-  }, [table]);
+    return Array.from(set).sort();
+  }, [table, row.original.clusters]);
 
-  // TODO: вернуть const handleSelect = (newValue: string | null) => {
-  const handleSelect = () => {
-    // TODO: Добавить сохранение через API
+  const handleSelect = async (newValue: string | null) => {
     setIsOpen(false);
+    try {
+      updateRowData(row.original.nm_id, { main_cluster: newValue });
+      await onUpsertAndRefetch?.([{ nmId: row.original.nm_id, mainCluster: newValue }]);
+    } catch (error) {
+      console.error('Failed to update main cluster:', error);
+    }
   };
 
   const content = (
     <div className="bg-white border border-gray-200 rounded-md shadow-lg p-2 min-w-50 max-h-75 overflow-y-auto">
       <button
-        // TODO: вернуть onClick={() => handleSelect(null)}
-        onClick={() => handleSelect()}
+        onClick={() => handleSelect(null)}
         className={clsx(
           'w-full text-left px-3 py-2 rounded text-sm hover:bg-gray-50 transition-colors',
           !value && 'bg-purple-50 text-purple-700',
@@ -49,8 +54,7 @@ export default function ClusterCell({
       {clusterOptions.map((option) => (
         <button
           key={option}
-          // TODO: вернуть onClick={() => handleSelect(option)}
-          onClick={() => handleSelect()}
+          onClick={() => handleSelect(option)}
           className={clsx(
             'w-full text-left px-3 py-2 rounded text-sm hover:bg-gray-50 transition-colors',
             value === option && 'bg-purple-50 text-purple-700',

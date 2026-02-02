@@ -2,6 +2,7 @@ import { Row, RowData, Table, flexRender } from '@tanstack/react-table';
 import { VirtualItem, Virtualizer } from '@tanstack/react-virtual';
 import clsx from 'clsx';
 import { CSSProperties } from 'react';
+import { TableConfig } from './config';
 import { getPinningClassesAndStyles } from './pinning';
 import { RowSelectionOverlay } from './rowSelectionOverlay';
 import { TableCell } from './StyledTable';
@@ -12,6 +13,8 @@ interface TableBodyRowProps<TRowData extends RowData> {
   virtualRow?: VirtualItem;
   rowVirtualizer?: Virtualizer<HTMLDivElement, HTMLTableRowElement>;
   isSelected: boolean;
+  isHighlighted?: boolean;
+  config?: TableConfig;
 }
 
 const TableBodyRow = <TRowData extends RowData>({
@@ -19,8 +22,15 @@ const TableBodyRow = <TRowData extends RowData>({
   virtualRow,
   rowVirtualizer,
   isSelected,
+  isHighlighted = false,
+  config,
 }: TableBodyRowProps<TRowData>) => {
-  const rowClasses = clsx('flex absolute w-full relative', isSelected && 'selected-row');
+  let isFirstUnpinnedSeen = false;
+  const rowClasses = clsx(
+    'flex absolute w-full relative',
+    isSelected && 'selected-row',
+    isHighlighted && 'highlighted-row',
+  );
 
   const rowStyle: CSSProperties = virtualRow
     ? { transform: `translateY(${virtualRow.start}px)` }
@@ -39,6 +49,7 @@ const TableBodyRow = <TRowData extends RowData>({
       role="row"
       aria-selected={isSelected}
       aria-rowindex={row.index + 1}
+      data-highlighted={isHighlighted}
     >
       {isSelected && <RowSelectionOverlay rowIndex={row.index} />}
       {row.getVisibleCells().map((cell, index) => {
@@ -53,12 +64,25 @@ const TableBodyRow = <TRowData extends RowData>({
           cell.column,
         );
 
+        const isUnpinned = cell.column.getIsPinned() !== 'left';
+        const isFirstUnpinned =
+          config?.enableLeftShadow && isUnpinned && !isFirstUnpinnedSeen;
+        if (isUnpinned) {
+          isFirstUnpinnedSeen = true;
+        }
+
         return (
           <TableCell
             key={cell.id}
             width={cell.column.getSize()}
             isSeparator={cell.column.columnDef.meta?.isSeparator}
-            className={clsx('flex', cellClassName, pinningClass, index > 0 && 'border-l')}
+            className={clsx(
+              'flex',
+              cellClassName,
+              pinningClass,
+              index > 0 && 'border-l',
+              isFirstUnpinned && 'first-unpinned-cell-shadow',
+            )}
             style={{
               ...tdStyles?.(cell.row.original),
               ...pinningStyle,

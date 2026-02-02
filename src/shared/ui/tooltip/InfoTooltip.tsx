@@ -136,16 +136,13 @@ const InfoTooltip = ({
             left: `${tooltipPosition.left}px`,
             backgroundColor: backgroundColor || undefined,
             height: height ? `${height}px` : undefined,
-            opacity: 1,
-            visibility: 'visible',
-            display: 'block',
           }}
         >
           {position === 'top' && <div className={styles.arrowTop} style={arrowStyle}></div>}
           {position === 'bottom' && <div className={styles.arrowBottom} style={arrowStyle}></div>}
           {position === 'left' && <div className={styles.arrowLeft} style={arrowStyle}></div>}
           {position === 'right' && <div className={styles.arrowRight} style={arrowStyle}></div>}
-          <div className={!textWrap ? 'whitespace-nowrap' : ''} style={{ whiteSpace: 'pre-line' }}>{text}</div>
+          <div className={!textWrap ? 'whitespace-nowrap' : ''}>{text}</div>
         </div>,
         document.body
       )}

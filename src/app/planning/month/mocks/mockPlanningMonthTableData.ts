@@ -2,7 +2,7 @@ export const mockPlanningMonthTableData = [
     {
       "nm_id": 1,
       "product_image_url": "https://basket-01.wb.ru/vol172/part172251/172251761/",
-      "product_title": "Костюмы купальные",
+      "product_title": "Костюм 1",
       "product_description": "купальник белый текстура",
       "avg_price": 2072,
       "days_in_stock": 15,
