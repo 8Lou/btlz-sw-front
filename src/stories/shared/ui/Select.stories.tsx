@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { Select } from '../../../shared/ui/atoms/select';
 
-const options = [
+const options: { value: string; label: string }[] = [
   { value: 'Все', label: 'Все' },
   { value: '14764_1003_поло_графит', label: '14764_1003_поло_графит' },
   { value: '14764_9500_поло_черный', label: '14764_9500_поло_черный' },

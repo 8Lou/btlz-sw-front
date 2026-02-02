@@ -10,12 +10,11 @@ import Checkbox from '../../checkbox/Checkbox';
 
 export interface SelectOption {
   value: string;
-  title: string;
 }
 
-export type CustomSelectProps<IsMulti extends boolean> = Props<SelectOption, IsMulti> & {
-  options: SelectOption[];
-  value?: SelectOption | SelectOption[] | null;
+export type CustomSelectProps<TSelectOption extends SelectOption, IsMulti extends boolean> = Props<TSelectOption, IsMulti> & {
+  options: TSelectOption[];
+  value?: TSelectOption | TSelectOption[] | null;
   placeholder?: string;
   isMulti?: IsMulti;
   isSearchable?: boolean;
@@ -57,7 +56,7 @@ const Option = <TOption, IsMulti extends boolean>({
   );
 };
 
-const CustomSelect = <IsMulti extends boolean>({
+const CustomSelect = <TSelectOption extends SelectOption, IsMulti extends boolean>({
   options,
   value,
   onChange,
@@ -70,15 +69,15 @@ const CustomSelect = <IsMulti extends boolean>({
   label,
   emptyStateMessage = 'Ничего не найдено',
   ...restProps
-}: CustomSelectProps<IsMulti>) => {
+}: CustomSelectProps<TSelectOption, IsMulti>) => {
   const widthClass =
     width === 'full'
       ? 'w-full'
       : `w-[${width}px]`;
 
   function handleChange(
-    newValue: OnChangeValue<SelectOption, IsMulti>,
-    actionMeta: ActionMeta<SelectOption>,
+    newValue: OnChangeValue<TSelectOption, IsMulti>,
+    actionMeta: ActionMeta<TSelectOption>,
   ): void {
     onChange?.(newValue, actionMeta);
   }
@@ -91,7 +90,7 @@ const CustomSelect = <IsMulti extends boolean>({
         </label>
       )}
 
-      <Select<SelectOption, IsMulti, GroupBase<SelectOption>>
+      <Select<TSelectOption, IsMulti, GroupBase<TSelectOption>>
         options={options}
         value={value}
         onChange={handleChange}
@@ -167,7 +166,7 @@ const CustomSelect = <IsMulti extends boolean>({
         noOptionsMessage={() => emptyStateMessage}
         components={{
           IndicatorSeparator: null,
-          Option: Option<SelectOption, IsMulti>,
+          Option: Option<TSelectOption, IsMulti>,
         }}
         closeMenuOnSelect={!isMulti}
         {...restProps}
