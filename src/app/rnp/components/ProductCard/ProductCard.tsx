@@ -80,7 +80,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </div>
         <div className={styles.rightSection}>
           <div className={styles.titleRow}>
-            <InfoTooltip text={TOOLTIP_TITLES.ORGANIC} position='right' delay={1000}>
+            <InfoTooltip text={TOOLTIP_TITLES.ORGANIC} position='right' delay={1000} textWrap>
               <div className={styles.titleContainer}>
                 <div className={styles.metricTitle}>{formatPercent(organicPercent)}</div>
                 <div>
