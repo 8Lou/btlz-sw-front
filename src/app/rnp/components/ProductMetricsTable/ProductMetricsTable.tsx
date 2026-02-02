@@ -237,7 +237,11 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                   tags={productData?.tags || ['Тег']}
                 />
 
-                <ChartSection chartsData={clicksData} checkboxStates={checkboxStates} />
+                <ChartSection
+                  chartsData={clicksData}
+                  checkboxStates={checkboxStates}
+                  isProduct
+                />
 
                 <div className={styles.metricsSection}>
                   {dayPlanData.map((item, index) => {
@@ -254,6 +258,7 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                         hasBorder={index !== dayPlanData.length - 1}
                         linkButtonTitle={item.linkButtonTitle}
                         activeFilterValue={activeFilterValue}
+                        isProduct
                       />
                     );
                   })}
