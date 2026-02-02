@@ -88,9 +88,9 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
       user.workspaceIds.length > 0 &&
       allWorkspaces.length === 0
     ) {
-      loadAllWorkspaces();
+      loadAllWorkspaces(user);
     }
-  }, [selectedWorkspaceId, selectedGroup, user?.workspaceIds, allWorkspaces.length, externalGroups, loadAllWorkspaces]);
+  }, [selectedWorkspaceId, selectedGroup, user, user?.workspaceIds, allWorkspaces.length, externalGroups, loadAllWorkspaces]);
 
   const selectedWorkspaceIdNumber = selectedWorkspaceId ? Number(selectedWorkspaceId) : null;
   const allWorkspacesLoaded = user?.workspaceIds && allWorkspaces.length === user.workspaceIds.length;

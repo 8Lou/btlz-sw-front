@@ -113,7 +113,17 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     if (user?.workspaceIds && user.workspaceIds.length > 0) {
-      loadAllWorkspaces();
+      const currentWorkspaceIds = allWorkspaces.map((ws) => ws.id).sort();
+      const userWorkspaceIds = [...user.workspaceIds].sort();
+      const areWorkspacesUpToDate = 
+        currentWorkspaceIds.length === userWorkspaceIds.length &&
+        currentWorkspaceIds.every((id, index) => id === userWorkspaceIds[index]);
+      
+      if (!areWorkspacesUpToDate) {
+        loadAllWorkspaces(user);
+      }
+    } else if (!user?.workspaceIds || user.workspaceIds.length === 0) {
+      setAllWorkspaces([]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.workspaceIds]);
