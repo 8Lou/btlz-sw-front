@@ -18,7 +18,7 @@ function ChipList<T>({
   getKey,
   removeChip,
   content: getContent,
-  variant = 'small',
+  variant = 'sm',
 }: Props<T>) {
   const [selectedChip, setSelectedChip] = useState<T | null>(null);
 
@@ -41,7 +41,7 @@ function ChipList<T>({
             <div
               onClick={() => setSelectedChip(chip)}
               key={getKey(chip)}
-              className={`${selectedChip === chip ? chipsStyles.active : ''} ${chipsStyles.chipItem}`}
+              className={`${selectedChip && getKey(selectedChip) === getKey(chip) ? chipsStyles.active : ''} ${chipsStyles.chipItem}`}
             >
               <div>{getContent(chip)}</div>
               {removeChip && (
@@ -54,7 +54,7 @@ function ChipList<T>({
         })}
         {hiddenCount ? (
           <div
-            className={`${selectedChip === `+${hiddenCount}` ? chipsStyles.active : ''} ${chipsStyles.chipItem} ${chipsStyles.infoChip}`}
+            className={`${chipsStyles.chipItem} ${chipsStyles.infoChip}`}
           >
             <div>+{hiddenCount}</div>
           </div>
