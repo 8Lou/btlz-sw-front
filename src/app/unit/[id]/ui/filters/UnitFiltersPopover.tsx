@@ -1,7 +1,7 @@
 import styles from '@/components/baseTable/components/baseTable.styles.module.scss';
-import { MultiSelect } from '@/shared/ui/MultiSelect/MultiSelect';
+import { Select } from '@/shared/ui/atoms/select';
 import Button from '@/shared/ui/button/Button';
-import { Select } from '@/shared/ui/select-progressive/SelectProgressive';
+import { useMemo } from 'react';
 import type { filterFields, frontFilters } from '../../model';
 
 export const UnitFiltersPopover = ({
@@ -19,6 +19,28 @@ export const UnitFiltersPopover = ({
   onUpdateFilter: (key: keyof typeof filters, value: string | string[]) => void;
   onResetFilters: () => void;
 }) => {
+  const nmIdOptions = filterFields.nmId;
+  const vendorCodeOptions = useMemo(
+    () => [{ title: 'Все', value: '' }, ...filterFields.vendorCode],
+    [filterFields],
+  );
+  const brandOptions = useMemo(
+    () => [{ title: 'Все', value: '' }, ...filterFields.brand],
+    [filterFields],
+  );
+  const subjectNameOptions = useMemo(
+    () => [{ title: 'Все', value: '' }, ...filterFields.subjectName],
+    [filterFields],
+  );
+  const tagsOptions = useMemo(
+    () => [{ title: 'Все', value: '' }, ...filterFields.tags],
+    [filterFields],
+  );
+  const gluingOptions = useMemo(
+    () => [{ title: 'Все', value: '' }, ...filterFields.gluing],
+    [filterFields],
+  );
+
   return (
     <div className={styles.columnSettingsFilter}>
       <div className={styles.row}>
@@ -26,87 +48,88 @@ export const UnitFiltersPopover = ({
         <div className={styles.chosenCount}>
           Выбрано из {curDataLength} из {allDataLength}
         </div>
-        <MultiSelect
+
+        <Select
           size="sm"
-          variant="default"
-          options={filterFields.nmId.map((el) => el.value)}
+          getOptionLabel={(o) => o.title}
+          value={nmIdOptions.filter((option) => filters.nmId.includes(option.value))}
+          isMulti={true}
+          onChange={(value) => {
+            onUpdateFilter(
+              'nmId',
+              value.map((v) => v.value),
+            );
+          }}
+          options={nmIdOptions}
           placeholder="Все"
-          onSave={(tagNames) => onUpdateFilter('nmId', tagNames)}
-          value={filters.nmId}
         />
       </div>
       <div className={styles.row}>
         <div className={styles.title}>Артикулы</div>
         <Select
-          noPortal={true}
           size="sm"
-          variant="default"
-          textAlign="left"
-          value={filters.vendorCode}
-          isObject
-          onChange={(value: string) => onUpdateFilter('vendorCode', value)}
-          options={[{ title: 'Все', value: '' }, ...filterFields.vendorCode]}
+          getOptionLabel={(o) => o.title}
+          value={vendorCodeOptions.find((option) => option.value === filters.vendorCode)}
+          isMulti={false}
+          onChange={(value) => onUpdateFilter('vendorCode', value!.value)}
+          options={vendorCodeOptions}
           placeholder="Все"
         />
       </div>
       <div className={styles.row}>
         <div className={styles.title}>Бренды</div>
         <Select
-          noPortal={true}
           size="sm"
-          variant="default"
-          textAlign="left"
-          value={filters.brand}
-          onChange={(value: string) => onUpdateFilter('brand', value)}
-          isObject
-          options={[{ title: 'Все', value: '' }, ...filterFields.brand]}
+          getOptionLabel={(o) => o.title}
+          value={brandOptions.find((option) => option.value === filters.brand)}
+          onChange={(value) => onUpdateFilter('brand', value!.value)}
+          isMulti={false}
+          options={brandOptions}
           placeholder="Все"
         />
       </div>
       <div className={styles.row}>
         <div className={styles.title}>Категории</div>
         <Select
-          noPortal={true}
           size="sm"
-          variant="default"
-          textAlign="left"
-          value={filters.subjectName}
-          isObject
-          onChange={(value: string) => onUpdateFilter('subjectName', value)}
-          options={[{ title: 'Все', value: '' }, ...filterFields.subjectName]}
+          getOptionLabel={(o) => o.title}
+          value={subjectNameOptions.find((option) => option.value === filters.subjectName)}
+          isMulti={false}
+          onChange={(value) => onUpdateFilter('subjectName', value!.value)}
+          options={subjectNameOptions}
           placeholder="Все"
         />
       </div>
       <div className={styles.row}>
         <div className={styles.title}>Теги</div>
         <Select
-          noPortal={true}
           size="sm"
-          variant="default"
-          textAlign="left"
-          value={filters.tags}
-          isObject
-          onChange={(value: string) => onUpdateFilter('tags', value)}
-          options={[{ title: 'Все', value: '' }, ...filterFields.tags]}
+          getOptionLabel={(o) => o.title}
+          value={tagsOptions.find((option) => option.value === filters.tags)}
+          isMulti={false}
+          onChange={(value) => onUpdateFilter('tags', value!.value)}
+          options={tagsOptions}
           placeholder="Все"
         />
       </div>
       <div className={styles.row}>
         <div className={styles.title}>Склейка</div>
         <Select
-          noPortal={true}
           size="sm"
-          variant="default"
-          textAlign="left"
-          value={filterFields?.gluing?.find((el) => el.value === filters.gluing)?.title || 'Все'}
-          onChange={(value: string) => {
-            if (value === 'Все') {
+          getOptionLabel={(o) => o.title}
+          value={gluingOptions.find((option) => option.value === filters.gluing)}
+          onChange={(value) => {
+            if (value?.value === '') {
               onUpdateFilter('gluing', '');
               return;
             }
-            onUpdateFilter('gluing', filterFields?.gluing?.find((el) => el.title === value)!.value);
+            onUpdateFilter(
+              'gluing',
+              filterFields?.gluing?.find((el) => el.value === value?.value)!.value,
+            );
           }}
-          options={['Все', ...filterFields.gluing.map((el) => el.title)]}
+          isMulti={false}
+          options={gluingOptions}
           placeholder="Все"
         />
       </div>
