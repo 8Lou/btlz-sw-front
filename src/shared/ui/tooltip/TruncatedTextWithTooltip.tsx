@@ -62,7 +62,7 @@ const TruncatedTextWithTooltip: React.FC<TruncatedTextWithTooltipProps> = ({
 
   if (isTruncated) {
     return (
-      <InfoTooltip text={text} delay={1000} {...tooltipProps}>
+      <InfoTooltip text={text} delay={1000} className={className} textWrap {...tooltipProps}>
         {content}
       </InfoTooltip>
     );
