@@ -71,7 +71,7 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
                   position='bottom'
                   delay={1000}
                   textWrap
-                  className="max-w-[155px] text-center"
+                  className={styles.tooltip}
                 >
                   <div className={styles.planDayHeader}>
                     План день
@@ -88,7 +88,7 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
                 position='bottom'
                 delay={1000}
                 textWrap
-                className="max-w-[155px] text-center"
+                className={styles.tooltip}
               >
                 <div className={clsx(styles.columnHeader, style)}>
                   {title}
