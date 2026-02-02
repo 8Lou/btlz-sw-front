@@ -39,7 +39,7 @@ export function useRowPopover({
     widthRef.current = tableWidthStr;
   }, [tableWidthStr]);
 
-  const { x, y, refs, floatingStyles, context, middlewareData, update, placement } = useFloating({
+  const { x: positionX, y: positionY, refs, floatingStyles, context, middlewareData, update, placement } = useFloating({
     open: shouldBeOpen,
     placement: 'bottom-start',
     strategy: 'fixed',
@@ -100,7 +100,7 @@ export function useRowPopover({
     context,
     middlewareData,
     placement,
-    x,
-    y,
+    positionX,
+    positionY,
   };
 }

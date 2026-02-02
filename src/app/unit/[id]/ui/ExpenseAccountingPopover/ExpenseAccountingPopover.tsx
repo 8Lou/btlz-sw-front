@@ -53,7 +53,7 @@ function ExpenseAccountingPopover({ reference, nmId, productOptions, onReference
   }, [tableRef, measureRef, isOpen]);
 
   const {
-    y,
+    positionY,
     getReferenceProps,
     context,
     getFloatingProps,
@@ -98,7 +98,7 @@ function ExpenseAccountingPopover({ reference, nmId, productOptions, onReference
               {...getFloatingProps()}
               style={{
                 ...floatingStyles,
-                transform: `translateX(77px) translateY(${y ?? 0}px)`,
+                transform: `translateX(77px) translateY(${positionY ?? 0}px)`,
               }}
             >
               <div
