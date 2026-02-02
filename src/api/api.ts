@@ -753,7 +753,7 @@ export async function addNewTag<T>(workspaceId: number, tag: { name: string }): 
 
 export async function updateTag<T>(
   workspaceId: number,
-  tag: { name: string; id: number },
+  tag: { name: string; id: number | string },
 ): Promise<T> {
   const url = new URL(`${API_URL}/wb-tags`);
   url.searchParams.append('tagId', tag.id.toString());
@@ -767,7 +767,7 @@ export async function updateTag<T>(
   return handleResponse<T>(res);
 }
 
-export async function deleteTag<T>(workspaceId: number, tag: { id: number }): Promise<T> {
+export async function deleteTag<T>(workspaceId: number, tag: { id: number | string }): Promise<T> {
   const url = new URL(`${API_URL}/wb-tags`);
   url.searchParams.append('tagId', tag.id.toString());
   url.searchParams.append('workspaceId', workspaceId.toString());
@@ -854,7 +854,7 @@ export async function getWbRnpCards<T>(
 
 export async function addTagsToCart<T>(
   workspaceId: number,
-  data: { sid: string; nmId: number; tagIds: Array<number | undefined> },
+  data: { sid: string; nmId: number; tagIds: Array<number | string | undefined> },
 ): Promise<T> {
   const { sid, nmId, tagIds } = data;
   const url = new URL(`${API_URL}/wb-tags/cards/${sid}/${nmId}/add`);
@@ -870,7 +870,7 @@ export async function addTagsToCart<T>(
 
 export async function deleteTagFromCard<T>(
   workspaceId: number,
-  data: { sid: string; nmId: number; tagId: number },
+  data: { sid: string; nmId: number; tagId: number | string },
 ): Promise<T> {
   const { sid, nmId, tagId } = data;
   const url = new URL(`${API_URL}/wb-tags/cards/${sid}/${nmId}/tags/${tagId}`);

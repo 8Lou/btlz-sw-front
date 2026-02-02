@@ -1,4 +1,4 @@
-import { addNewTag, addTagsToCart, deleteTag, deleteTagFromCard, updateTag } from '@/api/api';
+import { addNewTag, addTagsToCart, deleteTag, deleteTagFromCard, updateTag, WbTag } from '@/api/api';
 import SelectableItemsModal, {
   SelectableItem,
 } from '@/components/baseTable/components/SelectableItemsModal';
@@ -103,7 +103,7 @@ const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) =>
     fetchTags();
   }, [fetchTags]);
 
-  const initialSelectedTagIds = useMemo(() => {
+  const initialSelectedTagIds: (number | string)[] = useMemo(() => {
     return (rowTags || [])
       .map((tag) => {
         const foundTag = tags.find((t) => t.name === tag.name);
@@ -112,7 +112,7 @@ const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) =>
       .filter((id): id is number => id !== undefined);
   }, [rowTags, tags]);
 
-  const [selectedTagIds, setSelectedTagIds] = useState<number[]>(initialSelectedTagIds);
+  const [selectedTagIds, setSelectedTagIds] = useState<(number | string)[]>(initialSelectedTagIds);
 
   useEffect(() => {
     setSelectedTagIds(initialSelectedTagIds);
@@ -202,7 +202,7 @@ const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) =>
 
       const updatedTags = updatedSelectedTagIds
         .map((id) => tags.find((t) => t.id === id))
-        .filter((t): t is Tag => Boolean(t))
+        .filter((t): t is WbTag => Boolean(t))
         .map((t) => ({ id: t.id, name: t.name }));
       onTagsUpdate(updatedTags);
       fetchTags();
