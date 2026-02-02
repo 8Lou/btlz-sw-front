@@ -8,9 +8,9 @@ import { ALL_OPTION } from '@/app/rnp/consts/consts';
 import { months } from '@/shared/consts/months';
 import CrossLit from '@/icons/CrossLit';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
-import { WbRnpFilterType } from '@/api/api';
+import { WbRnpFilter, WbRnpFilterType } from '@/api/api';
 
-export type FilterType = 'category' | 'brand' | 'tag' | 'splice'
+type FilterType = WbRnpFilter['type']
 
 interface DateFilter {
   month: number;
