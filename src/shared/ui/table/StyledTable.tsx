@@ -18,7 +18,7 @@ export const TableWrapper = ({
   </div>
 );
 
-type HeaderCellProps = {
+export type HeaderCellProps = {
   isGroup?: boolean;
   isSeparator?: boolean;
   width: number;
@@ -55,7 +55,7 @@ export const HeaderCell = ({
   </th>
 );
 
-type TableCellProps = {
+export type TableCellProps = {
   isGroup?: boolean;
   editable?: boolean;
   isActive?: boolean;

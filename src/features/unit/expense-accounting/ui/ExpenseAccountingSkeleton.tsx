@@ -11,7 +11,7 @@ export default function ExpenseAccountingSkeleton({ elements }: Props) {
 
   return (
     <div data-testid="expense-accounting-skeleton" className="flex" style={{ height: `${height}px` }}>
-      <div className="bg-gray-100 w-100 min-w-100 p-3.5"></div>
+      <div className="bg-gray-100 w-100.25 min-w-100.25 p-3.5"></div>
       <div className="bg-white flex-1 flex gap-3.5 p-3.5 overflow-hidden">
         <Skeleton className="h-full min-w-11 bg-gray-100 rounded-2xl" />
         <Skeleton className="h-full min-w-94.5 bg-gray-100 rounded-2xl" />

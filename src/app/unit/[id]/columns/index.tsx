@@ -29,12 +29,10 @@ const defaultColumns = [
   columnHelper.accessor('nmId', {
     header: 'SKU',
     size: WIDTHS.XL,
-    cell: ({ row, getValue }) => {
+    cell: ({ getValue }) => {
       return (
         <SkuCell
           nmId={getValue()}
-          productOptions={row.original.barcodes || []}
-          index={row.index}
         />
       );
     },

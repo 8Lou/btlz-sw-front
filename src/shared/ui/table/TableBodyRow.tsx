@@ -5,16 +5,29 @@ import { CSSProperties } from 'react';
 import { TableConfig } from './config';
 import { getPinningClassesAndStyles } from './pinning';
 import { RowSelectionOverlay } from './rowSelectionOverlay';
-import { TableCell } from './StyledTable';
+import { TableCell, TableCellProps } from './StyledTable';
 
-interface TableBodyRowProps<TRowData extends RowData> {
+export interface TableBodyRowProps<TRowData extends RowData> {
   row: Row<TRowData>;
   table: Table<TRowData>;
   virtualRow?: VirtualItem;
   rowVirtualizer?: Virtualizer<HTMLDivElement, HTMLTableRowElement>;
   isSelected: boolean;
+  slots?: {
+    TableCell?: React.ComponentType<TableCellProps>;
+    RowWrapper?: React.ComponentType<TableBodyRowWrapperProps<TRowData>>;
+  };
   isHighlighted?: boolean;
   config?: TableConfig;
+}
+
+export interface TableBodyRowWrapperProps<TRowData extends RowData> {
+  row: Row<TRowData>;
+  isSelected?: boolean;
+  virtualRow?: VirtualItem;
+  rowVirtualizer?: Virtualizer<HTMLDivElement, HTMLTableRowElement>;
+  children: React.ReactNode;
+  rowProps: React.HTMLProps<HTMLTableRowElement>;
 }
 
 const TableBodyRow = <TRowData extends RowData>({
@@ -65,8 +78,7 @@ const TableBodyRow = <TRowData extends RowData>({
         );
 
         const isUnpinned = cell.column.getIsPinned() !== 'left';
-        const isFirstUnpinned =
-          config?.enableLeftShadow && isUnpinned && !isFirstUnpinnedSeen;
+        const isFirstUnpinned = config?.enableLeftShadow && isUnpinned && !isFirstUnpinnedSeen;
         if (isUnpinned) {
           isFirstUnpinnedSeen = true;
         }

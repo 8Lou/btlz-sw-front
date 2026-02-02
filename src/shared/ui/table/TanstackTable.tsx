@@ -4,9 +4,26 @@ import React from 'react';
 import { TableConfig } from './config';
 import { getPinningClassesAndStyles } from './pinning';
 import SortIcon from './SortIcon';
-import { HeaderCell } from './StyledTable';
+import { HeaderCell, HeaderCellProps, TableCellProps } from './StyledTable';
+import { TableBodyRowProps, TableBodyRowWrapperProps } from './TableBodyRow';
 import { useTableVirtualizer } from './virtualization';
-import VirtualTableBody from './VirtualTableBody';
+import VirtualTableBody, { VirtualTableBodyProps } from './VirtualTableBody';
+
+type TableSlots<TRowData extends RowData> = {
+  HeaderCell?: React.ComponentType<HeaderCellProps>;
+  VirtualTableBody?: React.ComponentType<VirtualTableBodyProps<TRowData>>;
+  TableBodyRow?: React.ComponentType<TableBodyRowProps<TRowData>>;
+  TableCell?: React.ComponentType<TableCellProps>;
+  RowWrapper?: React.ComponentType<TableBodyRowWrapperProps<TRowData>>;
+};
+
+interface TanstackTableProps<TRowData extends RowData> {
+  table: Table<TRowData>;
+  className?: string;
+  config?: TableConfig;
+  slots?: TableSlots<TRowData>;
+  getIsHighlighted?: (row: Row<TRowData>) => boolean;
+}
 
 export default function TanstackTable<TRowData extends RowData>({
   table,
@@ -15,13 +32,12 @@ export default function TanstackTable<TRowData extends RowData>({
     enableLeftShadow: true,
     headerHeight: 60,
   },
+  slots,
   getIsHighlighted,
-}: {
-  table: Table<TRowData>;
-  className?: string;
-  config?: TableConfig;
-  getIsHighlighted?: (row: Row<TRowData>) => boolean;
-}) {
+}: TanstackTableProps<TRowData>) {
+  const HeaderCellComp = slots?.HeaderCell ?? HeaderCell;
+  const VirtualTableBodyComp = slots?.VirtualTableBody ?? VirtualTableBody;
+
   const tableContainerRef = React.useRef<HTMLDivElement>(null);
   const rowVirtualizer = useTableVirtualizer(table, tableContainerRef, config);
 
@@ -41,7 +57,6 @@ export default function TanstackTable<TRowData extends RowData>({
         ref={tableContainerRef}
         className="overflow-auto absolute top-0 left-0 right-0 bottom-0 contain-[paint] will-change-transform"
         role="grid"
-        aria-label="Unit table"
       >
         <table className={clsx('grid', config.tableClassName)} role="presentation">
           <thead
@@ -71,7 +86,7 @@ export default function TanstackTable<TRowData extends RowData>({
                     getPinningClassesAndStyles(header.column);
 
                   return (
-                    <HeaderCell
+                    <HeaderCellComp
                       key={header.id}
                       width={header.getSize()}
                       className={clsx(
@@ -119,18 +134,19 @@ export default function TanstackTable<TRowData extends RowData>({
                           )}
                         </div>
                       )}
-                    </HeaderCell>
+                    </HeaderCellComp>
                   );
                 })}
               </tr>
             );
             })}
           </thead>
-          <VirtualTableBody
+          <VirtualTableBodyComp
             table={table}
             rowVirtualizer={rowVirtualizer}
             tbodyHeight={tbodyHeight}
             config={config}
+            slots={slots}
             getIsHighlighted={getIsHighlighted}
           />
         </table>
