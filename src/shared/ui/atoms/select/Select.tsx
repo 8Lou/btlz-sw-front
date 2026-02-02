@@ -11,7 +11,7 @@ import Checkbox from '../../checkbox/Checkbox';
 
 export interface SelectOption {
   value: string;
-  label: string;
+  title: string;
 }
 
 export type CustomSelectProps<IsMulti extends boolean> = Props<SelectOption, IsMulti> & {
@@ -73,6 +73,7 @@ const CustomSelect = <IsMulti extends boolean>({
   width = 'full',
   label,
   emptyStateMessage = 'Ничего не найдено',
+  ...rest
 }: CustomSelectProps<IsMulti>) => {
   const sizeStyles = {
     sm: {
@@ -286,6 +287,7 @@ const CustomSelect = <IsMulti extends boolean>({
           Option: Option<SelectOption, IsMulti>,
         }}
         closeMenuOnSelect={!isMulti}
+        {...rest}
       />
     </div>
   );

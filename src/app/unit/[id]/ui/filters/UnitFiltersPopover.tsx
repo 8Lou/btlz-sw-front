@@ -21,23 +21,23 @@ export const UnitFiltersPopover = ({
 }) => {
   const nmIdOptions = filterFields.nmId;
   const vendorCodeOptions = useMemo(
-    () => [{ label: 'Все', value: '' }, ...filterFields.vendorCode],
+    () => [{ title: 'Все', value: '' }, ...filterFields.vendorCode],
     [filterFields],
   );
   const brandOptions = useMemo(
-    () => [{ label: 'Все', value: '' }, ...filterFields.brand],
+    () => [{ title: 'Все', value: '' }, ...filterFields.brand],
     [filterFields],
   );
   const subjectNameOptions = useMemo(
-    () => [{ label: 'Все', value: '' }, ...filterFields.subjectName],
+    () => [{ title: 'Все', value: '' }, ...filterFields.subjectName],
     [filterFields],
   );
   const tagsOptions = useMemo(
-    () => [{ label: 'Все', value: '' }, ...filterFields.tags],
+    () => [{ title: 'Все', value: '' }, ...filterFields.tags],
     [filterFields],
   );
   const gluingOptions = useMemo(
-    () => [{ label: 'Все', value: '' }, ...filterFields.gluing],
+    () => [{ title: 'Все', value: '' }, ...filterFields.gluing],
     [filterFields],
   );
 
@@ -51,6 +51,7 @@ export const UnitFiltersPopover = ({
 
         <Select
           size="sm"
+          getOptionLabel={(o) => o.title}
           value={nmIdOptions.filter((option) => filters.nmId.includes(option.value))}
           isMulti={true}
           onChange={(value) => {
@@ -67,6 +68,7 @@ export const UnitFiltersPopover = ({
         <div className={styles.title}>Артикулы</div>
         <Select
           size="sm"
+          getOptionLabel={(o) => o.title}
           value={vendorCodeOptions.find((option) => option.value === filters.vendorCode)}
           isMulti={false}
           onChange={(value) => onUpdateFilter('vendorCode', value!.value)}
@@ -78,6 +80,7 @@ export const UnitFiltersPopover = ({
         <div className={styles.title}>Бренды</div>
         <Select
           size="sm"
+          getOptionLabel={(o) => o.title}
           value={brandOptions.find((option) => option.value === filters.brand)}
           onChange={(value) => onUpdateFilter('brand', value!.value)}
           isMulti={false}
@@ -89,6 +92,7 @@ export const UnitFiltersPopover = ({
         <div className={styles.title}>Категории</div>
         <Select
           size="sm"
+          getOptionLabel={(o) => o.title}
           value={subjectNameOptions.find((option) => option.value === filters.subjectName)}
           isMulti={false}
           onChange={(value) => onUpdateFilter('subjectName', value!.value)}
@@ -100,6 +104,7 @@ export const UnitFiltersPopover = ({
         <div className={styles.title}>Теги</div>
         <Select
           size="sm"
+          getOptionLabel={(o) => o.title}
           value={tagsOptions.find((option) => option.value === filters.tags)}
           isMulti={false}
           onChange={(value) => onUpdateFilter('tags', value!.value)}
@@ -111,6 +116,7 @@ export const UnitFiltersPopover = ({
         <div className={styles.title}>Склейка</div>
         <Select
           size="sm"
+          getOptionLabel={(o) => o.title}
           value={gluingOptions.find((option) => option.value === filters.gluing)}
           onChange={(value) => {
             if (value?.value === '') {
