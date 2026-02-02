@@ -29,7 +29,7 @@ const VirtualTableBody = <TRowData extends RowData>({
 
   if (!config.enableVirtualization) {
     return (
-      <tbody className="grid relative" style={{ height: 'auto' }}>
+      <tbody className="grid relative h-auto">
         {rows.map((row) => (
           <TableBodyRow<TRowData>
             key={row.id}
@@ -66,6 +66,3 @@ const VirtualTableBody = <TRowData extends RowData>({
 };
 
 export default VirtualTableBody as typeof VirtualTableBody;
-
-// </div>
-//           <div key={row.id}>

@@ -14,7 +14,7 @@ export interface TableBodyRowProps<TRowData extends RowData> {
   isSelected: boolean;
   slots?: {
     TableCell?: React.ComponentType<TableCellProps>;
-    RowWrapper?: React.ComponentType<TableBodyRowWrapperProps<TRowData>>; // новый слот
+    RowWrapper?: React.ComponentType<TableBodyRowWrapperProps<TRowData>>;
   };
 }
 
