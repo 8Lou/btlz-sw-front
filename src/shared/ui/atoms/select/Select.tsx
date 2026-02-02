@@ -5,7 +5,6 @@ import Select, {
   OnChangeValue,
   OptionProps,
   Props,
-  StylesConfig,
 } from 'react-select';
 import Checkbox from '../../checkbox/Checkbox';
 
@@ -51,10 +50,7 @@ const Option = <TOption, IsMulti extends boolean>({
   return (
     <components.Option {...props}>
       <div className="flex items-center">
-        <Checkbox
-          checked={props.isSelected}
-          className="mr-2.5"
-        />
+        <Checkbox checked={props.isSelected} className="mr-2.5" />
         {children}
       </div>
     </components.Option>
@@ -73,182 +69,12 @@ const CustomSelect = <IsMulti extends boolean>({
   width = 'full',
   label,
   emptyStateMessage = 'Ничего не найдено',
-  ...rest
+  ...restProps
 }: CustomSelectProps<IsMulti>) => {
-  const sizeStyles = {
-    sm: {
-      controlHeight: '32px',
-      fontSize: '11px',
-      padding: '6px 10px',
-      optionPadding: '8px 10px',
-      dropdownFontSize: '12px',
-    },
-    md: {
-      controlHeight: '40px',
-      fontSize: '14px',
-      padding: '11.5px 12px',
-      optionPadding: '9px 12px',
-      dropdownFontSize: '14px',
-    },
-    lg: {
-      controlHeight: '48px',
-      fontSize: '16px',
-      padding: '14.5px 14px',
-      optionPadding: '10px 14px',
-      dropdownFontSize: '16px',
-    },
-  };
-
-  const widthClass = width === 'full' ? '100%' : `${width}px`;
-
-  const customStyles: StylesConfig<SelectOption, boolean, GroupBase<SelectOption>> = {
-    control: (base, state) => ({
-      ...base,
-      cursor: 'pointer',
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      background: '#F9F9F9',
-      borderRadius: '6px',
-      border: '1px solid #DBDFE9',
-      transition: 'all 0.2s ease',
-      width: widthClass,
-      color: '#252F4A',
-      minHeight: sizeStyles[size].controlHeight,
-      fontSize: sizeStyles[size].fontSize,
-      padding: sizeStyles[size].padding,
-      boxShadow: 'none',
-      '&:hover': {
-        color: '#78829D',
-        background: '#F9F9F9',
-        borderColor: '#DBDFE9',
-      },
-      '&:focus-within': {
-        outline: 'none',
-        borderColor: '#762ADA',
-        color: '#252F4A',
-        background: '#F9F9F9',
-      },
-      borderColor: state.isFocused ? '#762ADA' : '#DBDFE9',
-    }),
-    valueContainer: (base) => ({
-      ...base,
-      padding: 0,
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-    }),
-    singleValue: (base) => ({
-      ...base,
-      color: 'inherit',
-      margin: 0,
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-    }),
-    placeholder: (base) => ({
-      ...base,
-      color: '#78829D',
-      margin: 0,
-    }),
-    input: (base) => ({
-      ...base,
-      color: '#252F4A',
-      margin: 0,
-      padding: 0,
-    }),
-    indicatorsContainer: (base) => ({
-      ...base,
-      padding: 0,
-      marginLeft: '8px',
-    }),
-    dropdownIndicator: (base, state) => ({
-      ...base,
-      padding: 0,
-      color: '#252F4A',
-      transition: 'transform 0.2s ease',
-      transform: state.selectProps.menuIsOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-      '&:hover': {
-        color: '#78829D',
-      },
-      svg: {
-        width: '16px',
-        height: '16px',
-      },
-    }),
-    indicatorSeparator: () => ({
-      display: 'none',
-    }),
-    menu: (base) => ({
-      ...base,
-      borderRadius: '8px',
-      background: 'white',
-      border: '1px solid #e5e7eb',
-      //   maxHeight: '240px',
-      overflow: 'auto',
-      boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-      zIndex: 9999,
-    }),
-    menuList: (base) => ({
-      ...base,
-      padding: '4px 0',
-    }),
-    option: (base, state) => ({
-      ...base,
-      cursor: 'pointer',
-      display: 'block',
-      width: '100%',
-      textAlign: 'left',
-      transition: 'all 0.2s ease',
-      padding: sizeStyles[size].optionPadding,
-      fontSize: sizeStyles[size].dropdownFontSize,
-      backgroundColor: state.isSelected ? '#F9F9F9' : state.isFocused ? '#F9F9F9' : 'white',
-      color: state.isSelected ? '#252F4A' : '#252F4A',
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      '&:hover': {
-        color: '#78829D',
-        background: '#F9F9F9',
-      },
-      '&:active': {
-        background: '#F9F9F9',
-      },
-    }),
-    multiValue: (base) => ({
-      ...base,
-      background: '#F9F9F9',
-      borderRadius: '4px',
-      border: '1px solid #DBDFE9',
-    }),
-    multiValueLabel: (base) => ({
-      ...base,
-      color: '#252F4A',
-      fontSize: sizeStyles[size].fontSize,
-    }),
-    multiValueRemove: (base) => ({
-      ...base,
-      color: '#78829D',
-      '&:hover': {
-        background: '#DBDFE9',
-        color: '#252F4A',
-      },
-    }),
-    noOptionsMessage: (base) => ({
-      ...base,
-      padding: '12px',
-      textAlign: 'center',
-      color: '#78829D',
-      fontSize: '12px',
-    }),
-    loadingMessage: (base) => ({
-      ...base,
-      padding: '12px',
-      textAlign: 'center',
-      color: '#78829D',
-      fontSize: '12px',
-    }),
-  };
+  const widthClass =
+    width === 'full'
+      ? 'w-full'
+      : `w-[${width}px]`;
 
   function handleChange(
     newValue: OnChangeValue<SelectOption, IsMulti>,
@@ -258,21 +84,14 @@ const CustomSelect = <IsMulti extends boolean>({
   }
 
   return (
-    <div className="select" style={{ width: widthClass }}>
+    <div className={widthClass}>
       {label && (
-        <label
-          className="label"
-          style={{
-            display: 'block',
-            fontSize: '14px',
-            color: '#6B7280',
-            marginBottom: '4px',
-          }}
-        >
+        <label className="mb-1 block text-sm text-gray-500">
           {label}
         </label>
       )}
-      <Select
+
+      <Select<SelectOption, IsMulti, GroupBase<SelectOption>>
         options={options}
         value={value}
         onChange={handleChange}
@@ -280,14 +99,78 @@ const CustomSelect = <IsMulti extends boolean>({
         isMulti={isMulti}
         isSearchable={isSearchable}
         isDisabled={isDisabled}
-        styles={customStyles}
+        unstyled
+        className="react-select"
+        classNames={{
+          control: (state) => [
+            'flex items-center justify-between cursor-pointer border rounded-md bg-[#F9F9F9] text-[#252F4A] transition-all shadow-none',
+            'border-[#DBDFE9]',
+            state.isFocused && 'border-[#762ADA]',
+
+            size === 'sm' && 'min-h-[32px]! text-[11px] px-[10px] py-[6px]',
+            size === 'md' && 'min-h-[40px]! text-[14px] px-[12px] py-[11.5px]',
+            size === 'lg' && 'min-h-[48px]! text-[16px] px-[14px] py-[14.5px]',
+
+            'hover:text-[#78829D]',
+          ].join(' '),
+          valueContainer: () =>
+            'p-0 overflow-hidden text-ellipsis whitespace-nowrap',
+          singleValue: () =>
+            'm-0 overflow-hidden text-ellipsis whitespace-nowrap text-inherit',
+          placeholder: () =>
+            'm-0 text-[#78829D]',
+          input: () =>
+            'm-0 p-0 text-[#252F4A]',
+          indicatorsContainer: () =>
+            'ml-2 flex items-center p-0',
+          dropdownIndicator: (state) =>
+            [
+              'p-0 text-[#252F4A] transition-transform',
+              state.selectProps.menuIsOpen ? 'rotate-180' : 'rotate-0',
+              'hover:text-[#78829D]',
+              '[&>svg]:w-4 [&>svg]:h-4',
+            ].join(' '),
+          indicatorSeparator: () => 'hidden',
+          menu: () =>
+            'mt-1 rounded-lg border border-gray-200 bg-white shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-1px_rgba(0,0,0,0.06)] z-[9999]',
+          menuList: () =>
+            'py-1',
+          option: (state) =>
+            [
+              'cursor-pointer block w-full text-left transition-all truncate',
+              size === 'sm' && 'px-[10px] py-2 text-[12px]',
+              size === 'md' && 'px-3 py-[9px] text-[14px]',
+              size === 'lg' && 'px-[14px] py-[10px] text-[16px]',
+              state.isSelected
+                ? 'bg-[#F9F9F9] text-[#252F4A]'
+                : state.isFocused
+                ? 'bg-[#F9F9F9] text-[#252F4A]'
+                : 'bg-white text-[#252F4A]',
+              'hover:text-[#78829D] hover:bg-[#F9F9F9] active:bg-[#F9F9F9]',
+            ].join(' '),
+          multiValue: () =>
+            'flex items-center rounded border border-[#DBDFE9] bg-[#F9F9F9]',
+          multiValueLabel: () =>
+            [
+              'px-1 text-[#252F4A]',
+              size === 'sm' && 'text-[11px]',
+              size === 'md' && 'text-[14px]',
+              size === 'lg' && 'text-[16px]',
+            ].join(' '),
+          multiValueRemove: () =>
+            'px-1 text-[#78829D] hover:bg-[#DBDFE9] hover:text-[#252F4A]',
+          noOptionsMessage: () =>
+            'px-3 py-3 text-center text-xs text-[#78829D]',
+          loadingMessage: () =>
+            'px-3 py-3 text-center text-xs text-[#78829D]',
+        }}
         noOptionsMessage={() => emptyStateMessage}
         components={{
           IndicatorSeparator: null,
           Option: Option<SelectOption, IsMulti>,
         }}
         closeMenuOnSelect={!isMulti}
-        {...rest}
+        {...restProps}
       />
     </div>
   );
