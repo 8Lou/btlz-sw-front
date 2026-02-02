@@ -38,6 +38,7 @@ export interface MonthlyPlanningRow {
   strategy: string;
   from_season_plan: boolean;
   main_cluster: string | null;
+  clusters?: string[];
   plan_type: string;
   market_period_1: number | null;
   market_period_2: number | null;

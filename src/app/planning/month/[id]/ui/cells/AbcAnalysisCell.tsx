@@ -14,18 +14,17 @@ import { useTableData } from '../../context/TableDataContext';
 export default function AbcAnalysisCell({ row }: { row: Row<MonthlyPlanningRow> }) {
   const [isOpen, setIsOpen] = useState(false);
   const value = row.original.abc_category as AbcCategory;
-  const { updateRowData } = useTableData();
+  const { updateRowData, onUpsertAndRefetch } = useTableData();
 
-  const handleSelect = (newValue: AbcCategory) => {
+  const handleSelect = async (newValue: AbcCategory) => {
     if (!ABC_OPTIONS.includes(newValue)) {
       console.error('Invalid ABC category:', newValue);
       return;
     }
-
+    setIsOpen(false);
     try {
       updateRowData(row.original.nm_id, { abc_category: newValue });
-      // TODO: Добавить сохранение через API
-      setIsOpen(false);
+      await onUpsertAndRefetch?.([{ nmId: row.original.nm_id, abcCategory: newValue }]);
     } catch (error) {
       console.error('Failed to update ABC category:', error);
     }

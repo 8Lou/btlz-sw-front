@@ -1,5 +1,6 @@
 'use client';
 
+import { useCallback } from 'react';
 import type { Table } from '@tanstack/react-table';
 import FilterIcon from '@/public/images/icons/FilterIcon';
 import { ColumnVisibilitySettings } from '@/widgets/table/column-visibility';
@@ -12,6 +13,7 @@ import WeeklyCalculationToggle from './WeeklyCalculationToggle';
 import { useMonthlyPlanningFilters } from '../hooks/useMonthlyPlanningFilters';
 import { useFilterFields } from '../hooks/useFilterFields';
 import { getCurrentMonth } from '@/shared/utils/dateUtils';
+import { useTableData } from '../context/TableDataContext';
 
 const FILTER_ICON_SIZE = 14;
 const FILTER_ICON_COLOR = '#4B5675';
@@ -33,6 +35,7 @@ export default function MonthlyPlanningHeader({
   curDataLength,
 }: MonthlyPlanningHeaderProps) {
   const filterFields = useFilterFields(table);
+  const { allProducts = [], onUpsertAndRefetch } = useTableData();
   const {
     handleUpdateFilter,
     handleResetFilters,
@@ -40,6 +43,18 @@ export default function MonthlyPlanningHeader({
     handleWeeklyCalculationToggle,
     handleWeeklyCalculationClick,
   } = useMonthlyPlanningFilters({ setFilters });
+
+  const handleWeeklyToggle = useCallback(
+    async (checked: boolean) => {
+      handleWeeklyCalculationToggle(checked);
+      if (allProducts.length > 0 && onUpsertAndRefetch) {
+        await onUpsertAndRefetch(
+          allProducts.map((row) => ({ nmId: row.nm_id, isDetailedByWeeks: checked })),
+        );
+      }
+    },
+    [allProducts, onUpsertAndRefetch, handleWeeklyCalculationToggle],
+  );
 
   const currentMonth = Number(filters.month) || getCurrentMonth();
 
@@ -69,7 +84,7 @@ export default function MonthlyPlanningHeader({
 
         <WeeklyCalculationToggle
           checked={!!filters.isWeeklyCalculation}
-          onToggle={handleWeeklyCalculationToggle}
+          onToggle={handleWeeklyToggle}
           onClick={handleWeeklyCalculationClick}
         />
       </div>

@@ -1,8 +1,8 @@
-import { flexRender, RowData, Table } from '@tanstack/react-table';
+import { flexRender, Row, RowData, Table } from '@tanstack/react-table';
 import clsx from 'clsx';
 import React from 'react';
 import { TableConfig } from './config';
-import { getPinningClassesAndStyles, useLeftStickyOffset } from './pinning';
+import { getPinningClassesAndStyles } from './pinning';
 import SortIcon from './SortIcon';
 import { HeaderCell } from './StyledTable';
 import { useTableVirtualizer } from './virtualization';
@@ -15,13 +15,14 @@ export default function TanstackTable<TRowData extends RowData>({
     enableLeftShadow: true,
     headerHeight: 60,
   },
+  getIsHighlighted,
 }: {
   table: Table<TRowData>;
   className?: string;
   config?: TableConfig;
+  getIsHighlighted?: (row: Row<TRowData>) => boolean;
 }) {
   const tableContainerRef = React.useRef<HTMLDivElement>(null);
-  const leftSticky = useLeftStickyOffset(table);
   const rowVirtualizer = useTableVirtualizer(table, tableContainerRef, config);
 
   const headerGridColumns = table
@@ -35,17 +36,7 @@ export default function TanstackTable<TRowData extends RowData>({
   const tbodyHeight = `${rowVirtualizer.getTotalSize()}px`;
 
   return (
-    <div className={clsx('relative flex flex-col', className)}>
-      {config.enableLeftShadow && leftSticky && (
-        <div
-          className="absolute top-0 bg-transparent h-full pointer-events-none shadow-[7px_0_15px_rgba(0,0,0,0.1)] z-10 pinned-left-shadow"
-          style={{
-            left: `${leftSticky}px`,
-            width: '750px',
-            marginLeft: '-750px',
-          }}
-        />
-      )}
+    <div className={clsx('relative flex flex-col overflow-hidden', className)}>
       <div
         ref={tableContainerRef}
         className="overflow-auto absolute top-0 left-0 right-0 bottom-0 contain-[paint] will-change-transform"
@@ -61,10 +52,18 @@ export default function TanstackTable<TRowData extends RowData>({
               gridTemplateRows: headerGridRows,
             }}
           >
-            {table.getHeaderGroups().map((headerGroup) => (
+            {table.getHeaderGroups().map((headerGroup) => {
+              let isFirstUnpinnedSeen = false;
+              return (
               <tr key={headerGroup.id} className="contents" role="rowgroup">
                 {headerGroup.headers.map((header, headerIndex) => {
                   if (header.isPlaceholder) return null;
+                  const isUnpinned = header.column.getIsPinned() !== 'left';
+                  const isFirstUnpinned =
+                    config.enableLeftShadow && isUnpinned && !isFirstUnpinnedSeen;
+                  if (isUnpinned) {
+                    isFirstUnpinnedSeen = true;
+                  }
                   const actualIndex = header.subHeaders.length
                     ? header.subHeaders[0].index
                     : headerIndex;
@@ -79,6 +78,7 @@ export default function TanstackTable<TRowData extends RowData>({
                         header.column.columnDef.meta?.thClassName,
                         pinningClass,
                         headerIndex > 0 && 'border-l',
+                        isFirstUnpinned && 'first-unpinned-cell-shadow',
                       )}
                       style={{
                         ...pinningStyle,
@@ -123,13 +123,15 @@ export default function TanstackTable<TRowData extends RowData>({
                   );
                 })}
               </tr>
-            ))}
+            );
+            })}
           </thead>
           <VirtualTableBody
             table={table}
             rowVirtualizer={rowVirtualizer}
             tbodyHeight={tbodyHeight}
             config={config}
+            getIsHighlighted={getIsHighlighted}
           />
         </table>
       </div>
