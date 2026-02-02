@@ -21,12 +21,12 @@ const TagsCell = ({ row }: { row: UnitRow }) => {
   const { showToast } = useToast();
   const popoverRef = useRef<PopoverRef>(null);
   const [localTags, setLocalTags] = useState(
-    row.tags.sort((a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1)) || [],
+    row.tags.slice().sort((a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1)) || [],
   );
 
   useEffect(() => {
     setLocalTags(
-      row.tags.sort((a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1)) || [],
+      row.tags.slice().sort((a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1)) || [],
     );
   }, [row.tags]);
 
