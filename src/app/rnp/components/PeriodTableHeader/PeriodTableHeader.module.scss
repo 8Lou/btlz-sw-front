@@ -189,16 +189,6 @@
   align-items: center;
   justify-content: center;
   transition: all 0.2s ease;
-
-  svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  .chartsToggleContent:hover & svg rect,
-  .chartsToggleContent:hover & svg path {
-    stroke: #5a1fa3;
-  }
 }
 
 .chartsToggleLabel {

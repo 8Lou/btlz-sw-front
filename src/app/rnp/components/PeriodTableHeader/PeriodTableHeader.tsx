@@ -3,26 +3,13 @@ import styles from './PeriodTableHeader.module.scss';
 import { CheckboxStates, DateData } from '../../types';
 import clsx from 'clsx';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
+import { SquarePlusIcon, SquareMinusIcon } from '@/icons';
 
 interface PeriodTableHeaderProps {
   checkboxStates: CheckboxStates;
   datesData: DateData[];
   onCheckboxChange?: (key: keyof CheckboxStates) => (checked: boolean) => void;
 }
-
-const SquarePlusIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect x="1" y="1" width="16" height="16" rx="2" fill="none" stroke="#762ADA" strokeWidth="2"/>
-    <path d="M9 5V13M5 9H13" stroke="#762ADA" strokeWidth="2" strokeLinecap="round"/>
-  </svg>
-);
-
-const SquareMinusIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect x="1" y="1" width="16" height="16" rx="2" fill="none" stroke="#762ADA" strokeWidth="2"/>
-    <path d="M5 9H13" stroke="#762ADA" strokeWidth="2" strokeLinecap="round"/>
-  </svg>
-);
 
 const HEADER_LIST = [
   {
@@ -72,6 +59,8 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
   datesData,
   onCheckboxChange,
 }) => {
+  const [isHovered, setIsHovered] = React.useState(false);
+
   return (
     <div className={styles.container}>
       <div className={styles.scrollContainer}>
@@ -83,6 +72,8 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
                   <div className={styles.chartsToggleCell}>
                     <div
                       className={styles.chartsToggleContent}
+                      onMouseEnter={() => setIsHovered(true)}
+                      onMouseLeave={() => setIsHovered(false)}
                       onClick={() => {
                         const currentChecked = checkboxStates.showActualDataCharts;
                         onCheckboxChange('showActualDataCharts')(!currentChecked);
@@ -90,9 +81,9 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
                     >
                       <div className={styles.toggleIcon}>
                         {checkboxStates.showActualDataCharts ? (
-                          <SquareMinusIcon />
+                          <SquareMinusIcon color={isHovered ? '#5a1fa3' : '#762ADA'} />
                         ) : (
-                          <SquarePlusIcon />
+                          <SquarePlusIcon color={isHovered ? '#5a1fa3' : '#762ADA'} />
                         )}
                       </div>
                       <span className={styles.chartsToggleLabel}>Показать доп. графики</span>
