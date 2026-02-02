@@ -3,10 +3,12 @@ import styles from './PeriodTableHeader.module.scss';
 import { CheckboxStates, DateData } from '../../types';
 import clsx from 'clsx';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
+import { SquarePlusIcon, SquareMinusIcon } from '@/icons';
 
 interface PeriodTableHeaderProps {
   checkboxStates: CheckboxStates;
   datesData: DateData[];
+  onCheckboxChange?: (key: keyof CheckboxStates) => (checked: boolean) => void;
 }
 
 const HEADER_LIST = [
@@ -55,16 +57,39 @@ const HEADER_LIST = [
 export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
   checkboxStates,
   datesData,
+  onCheckboxChange,
 }) => {
+  const [isHovered, setIsHovered] = React.useState(false);
+
   return (
     <div className={styles.container}>
       <div className={styles.scrollContainer}>
         <div className={styles.flexContainer}>
           <div className={clsx(styles.stickyColumn, checkboxStates.showActualDataCharts && styles.withCharts)}>
             <div className={styles.stickyColumnContent}>
-              <div
-                className={styles.headerRow}
-              >
+              <div className={styles.headerRow}>
+                {onCheckboxChange && (
+                  <div className={styles.chartsToggleCell}>
+                    <div
+                      className={styles.chartsToggleContent}
+                      onMouseEnter={() => setIsHovered(true)}
+                      onMouseLeave={() => setIsHovered(false)}
+                      onClick={() => {
+                        const currentChecked = checkboxStates.showActualDataCharts;
+                        onCheckboxChange('showActualDataCharts')(!currentChecked);
+                      }}
+                    >
+                      <div className={styles.toggleIcon}>
+                        {checkboxStates.showActualDataCharts ? (
+                          <SquareMinusIcon color={isHovered ? '#5a1fa3' : '#762ADA'} />
+                        ) : (
+                          <SquarePlusIcon color={isHovered ? '#5a1fa3' : '#762ADA'} />
+                        )}
+                      </div>
+                      <span className={styles.chartsToggleLabel}>Показать доп. графики</span>
+                    </div>
+                  </div>
+                )}
                 <div className={styles.headerTitle}>Показатели актуальные</div>
                 <InfoTooltip
                   text='План на месяц, деленный на количество дней в месяце'
@@ -81,7 +106,7 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
             </div>
           </div>
           <div className={styles.scrollableColumns}>
-            {HEADER_LIST.map(({title, tooltip, style}) => (
+            {HEADER_LIST.map(({ title, tooltip, style }) => (
               <InfoTooltip
                 key={title}
                 text={tooltip}
@@ -107,7 +132,8 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
                   >
                     {dateItem.date}
                   </div>
-              )})}
+                )
+              })}
             </>
           </div>
         </div>
