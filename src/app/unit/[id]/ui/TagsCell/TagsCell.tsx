@@ -35,8 +35,8 @@ const TagsCell = ({ row }: { row: UnitRow }) => {
   }
 
   function handleRemoveTag(tag: Tag) {
-    const tagId = tag.id;
-    if (!workspace || !tagId) {
+    const tagId = Number(tag.id);
+    if (!workspace || !tagId || isNaN(tagId)) {
       return;
     }
 
@@ -92,7 +92,7 @@ type TagPopoverProps = {
   onClose: () => void;
 };
 
-type TagItem = Tag & SelectableItem;
+type TagItem = WbTag & SelectableItem;
 
 const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) => {
   const { workspace } = useWorkspace();
@@ -103,7 +103,7 @@ const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) =>
     fetchTags();
   }, [fetchTags]);
 
-  const initialSelectedTagIds: (number | string)[] = useMemo(() => {
+  const initialSelectedTagIds = useMemo(() => {
     return (rowTags || [])
       .map((tag) => {
         const foundTag = tags.find((t) => t.name === tag.name);
@@ -112,7 +112,7 @@ const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) =>
       .filter((id): id is number => id !== undefined);
   }, [rowTags, tags]);
 
-  const [selectedTagIds, setSelectedTagIds] = useState<(number | string)[]>(initialSelectedTagIds);
+  const [selectedTagIds, setSelectedTagIds] = useState<number[]>(initialSelectedTagIds);
 
   useEffect(() => {
     setSelectedTagIds(initialSelectedTagIds);
@@ -178,10 +178,12 @@ const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) =>
 
       if (tagsToRemove.length > 0) {
         for (const tagId of tagsToRemove) {
+          const numericTagId = typeof tagId === 'string' ? Number(tagId) : tagId;
+          if (isNaN(numericTagId)) continue;
           await deleteTagFromCard(workspace.id, {
             sid: row.sid,
             nmId: row.nmId,
-            tagId,
+            tagId: numericTagId,
           });
         }
         updatedSelectedTagIds = selectedTagIds.filter((id) => !tagsToRemove.includes(id));
@@ -203,7 +205,7 @@ const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) =>
       const updatedTags = updatedSelectedTagIds
         .map((id) => tags.find((t) => t.id === id))
         .filter((t): t is WbTag => Boolean(t))
-        .map((t) => ({ id: t.id, name: t.name }));
+        .map((t) => ({ id: String(t.id), name: t.name }));
       onTagsUpdate(updatedTags);
       fetchTags();
       onClose();

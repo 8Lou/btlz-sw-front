@@ -1,11 +1,13 @@
 'use client';
 import { useQueryClient } from '@tanstack/react-query';
 import type { SortingState } from '@tanstack/react-table';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { MonthlyPlanningFilters } from './types';
 import { monthlyPlanningQueryKeys } from './useMonthlyPlanningQuery';
 import { useMonthlyPlanningQuery } from './useMonthlyPlanningQuery';
 import { mockPlanningMonthTableData } from '@/app/planning/month/mocks/mockPlanningMonthTableData';
+import type { MonthlyPlanningRow } from './MonthlyPlanningRow';
+import { AbcCategory } from './AbcCategory';
 
 // TODO: вернуть когда будет готов бэк
 // const EMPTY_DATA: never[] = [];
@@ -37,7 +39,12 @@ export const useMonthlyPlanningData = (
     () => data?.data ?? EMPTY_DATA,
     [data?.data],
   );*/
-  const monthlyPlanningData = mockPlanningMonthTableData;
+  const monthlyPlanningData = useMemo(() => {
+    return mockPlanningMonthTableData.map((row) => ({
+      ...row,
+      abc_category: row.abc_category as AbcCategory,
+    })) as MonthlyPlanningRow[];
+  }, []);
 
   return {
     monthlyPlanningData,

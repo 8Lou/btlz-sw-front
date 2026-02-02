@@ -135,7 +135,7 @@ export default function UnitMain() {
       const response = await apiImportUnitData({
         workspaceId: id,
         headers,
-        rows: normalizedRows,
+        rows: normalizedRows as unknown as Record<string, string | number | null>[],
       });
       showToast(response.message || 'Данные успешно импортированы', ToastType.Access);
       setIsImportModalOpen(false);
