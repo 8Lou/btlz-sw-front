@@ -20,7 +20,7 @@ import type { UnitRow } from '../../model';
 
 function getSortedSearchKeys(searchKeys: UnitRow['searchKeys']) {
   return (
-    searchKeys.sort((a, b) => (a.searchKey.toLowerCase() < b.searchKey.toLowerCase() ? -1 : 1)) ||
+    searchKeys.slice().sort((a, b) => (a.searchKey.toLowerCase() < b.searchKey.toLowerCase() ? -1 : 1)) ||
     []
   );
 }
