@@ -210,7 +210,7 @@ const SearchCell = ({ row }: { row: UnitRow }) => {
           nmId: Number(searchKey.nmId),
         },
       ],
-      false,
+      true,
     )
       .then(() => {
         setLocalSearchKeys((prev) =>
