@@ -8,11 +8,11 @@ import { useTableData } from '../../context/TableDataContext';
 
 export default function SeasonPlanCheckboxCell({ row }: { row: Row<MonthlyPlanningRow> }) {
   const checked = row.original.from_season_plan;
-  const { updateRowData } = useTableData();
+  const { updateRowData, onUpsertAndRefetch } = useTableData();
 
-  const handleChange = (newChecked: boolean) => {
+  const handleChange = async (newChecked: boolean) => {
     updateRowData(row.original.nm_id, { from_season_plan: newChecked });
-    // TODO: Добавить сохранение через API
+    await onUpsertAndRefetch?.([{ nmId: row.original.nm_id, fromSeasonPlan: newChecked }]);
   };
 
   return (

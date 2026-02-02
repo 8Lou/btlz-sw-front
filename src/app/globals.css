@@ -76,6 +76,28 @@ body {
   box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.1);
 }
 
+/* Тень на левом крае первой незакреплённой колонки — только по высоте ячеек */
+.first-unpinned-cell-shadow {
+  position: relative;
+}
+
+.first-unpinned-cell-shadow::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.08) 0%,
+    rgba(0, 0, 0, 0.02) 40%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
 @keyframes blink {
   0%,
   100% {

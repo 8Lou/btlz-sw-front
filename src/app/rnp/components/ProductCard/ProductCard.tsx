@@ -9,6 +9,7 @@ import { useParams } from 'next/navigation';
 import { formatPercent } from '@/utils/format';
 import MinusIcon from '@/icons/MinusIcon';
 import { InfoTooltip, TruncatedTextWithTooltip } from '@/shared/ui/tooltip';
+import { PRODUCT_IMAGE_URL_SUFFIX } from '@/shared/consts/productImage';
 
 interface ProductCardProps {
   productId: string;
@@ -56,7 +57,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
           {imageSrc ? (
             <Image
-              src={`${imageSrc}images/c246x328/1.webp`}
+              src={`${imageSrc}${PRODUCT_IMAGE_URL_SUFFIX}`}
               alt="Image product"
               width={157}
               height={210}

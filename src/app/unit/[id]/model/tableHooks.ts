@@ -123,16 +123,17 @@ export function UseUnitTableData(
         return;
       }
       const res = await getFilterFields(workspace.id);
+      const filters = res.filters;
       if (!res || !res.filters.length) {
         return;
       }
       setFilterFields({
-        nmId: res.filters.find((filter) => filter?.type === 'nmId')!.values,
-        vendorCode: res.filters.find((filter) => filter?.type === 'vendorCode')!.values,
-        brand: res.filters.find((filter) => filter?.type === 'tradeMark')!.values,
-        subjectName: res.filters.find((filter) => filter?.type === 'category')!.values,
-        tags: res.filters.find((filter) => filter?.type === 'tag')!.values,
-        gluing: res.filters.find((filter) => filter?.type === 'splice')!.values,
+        nmId: filters.find((filter) => filter.type === 'nmId')!.values,
+        vendorCode: filters.find((filter) => filter.type === 'vendorCode')!.values,
+        brand: filters.find((filter) => filter.type === 'tradeMark')!.values,
+        subjectName: filters.find((filter) => filter.type === 'category')!.values,
+        tags: filters.find((filter) => filter.type === 'tag')!.values,
+        gluing: filters.find((filter) => filter.type === 'splice')!.values,
       });
     };
     getFilters();

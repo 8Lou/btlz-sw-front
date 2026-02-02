@@ -31,7 +31,7 @@ import { useWorkspace } from '@/contexts/WorkspaceContext';
 export default function Header() {
   const router = useRouter();
   const pathname = usePathname();
-  const { isAuth, setLogout, user } = useAuth();
+  const { isAuth, setLogout, user, refreshUser } = useAuth();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { showToast } = useToast();
@@ -67,6 +67,12 @@ export default function Header() {
   useEffect(() => {
     setIsDropdownOpen(false);
   }, [pathname]);
+
+  const handleCreateGroupSuccess = async () => {
+    const updatedUser = await refreshUser();
+    await loadAllWorkspaces(updatedUser || undefined);
+    setIsCreateGroupModalOpen(false);
+  };
 
   const dropdownTabs = [
     { name: 'Мои токены', href: '', icon: MyTokensIcon, dateEnd: '20.09.2025' },
@@ -165,10 +171,7 @@ export default function Header() {
       <CreateGroupModal
         isOpen={isCreateGroupModalOpen}
         onClose={() => setIsCreateGroupModalOpen(false)}
-        onSuccess={() => {
-          loadAllWorkspaces();
-          setIsCreateGroupModalOpen(false);
-        }}
+        onSuccess={handleCreateGroupSuccess}
       />
     </>
   );
