@@ -25,8 +25,13 @@ interface ProductCardProps {
 }
 
 const TOOLTIP_TITLES = {
+  ORGANIC: `% Органического трафика на товар.\n
+    Если более 90% - то либо товар раскручен до максимума, либо реклама используется мало и товар недозарабатывает прибыль.\n
+    Проверьте % охвата кластеров по Джем`,
   PRICE_WITH_SPP: 'Цена c СПП',
-  PRICE_WITHOUT_SPP: 'Цена до СПП'
+  PRICE_WITHOUT_SPP: 'Цена до СПП',
+  ARTICLE: 'Артикул продавца',
+  TAGS: 'Присвоенные теги товару, выставляются в UNIT',
 } as const
 
 export const ProductCard: React.FC<ProductCardProps> = ({
@@ -74,12 +79,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </div>
         <div className={styles.rightSection}>
           <div className={styles.titleRow}>
-            <div className={styles.titleContainer}>
-              <div className={styles.metricTitle}>{formatPercent(organicPercent)}</div>
-              <div>
-                Органика
+            <InfoTooltip text={TOOLTIP_TITLES.ORGANIC} position='right' delay={1000}>
+              <div className={styles.titleContainer}>
+                <div className={styles.metricTitle}>{formatPercent(organicPercent)}</div>
+                <div>
+                  Органика
+                </div>
               </div>
-            </div>
+            </InfoTooltip>
           </div>
           <div className={styles.metricRow}>
             <InfoTooltip text={TOOLTIP_TITLES.PRICE_WITHOUT_SPP} position='left' delay={1000}>
@@ -99,11 +106,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <TruncatedTextWithTooltip text={title} position='right' />
           </div>
           <div className={styles.titleRow}>
-            <TruncatedTextWithTooltip text={article} position='right' />
+            <InfoTooltip text={TOOLTIP_TITLES.ARTICLE} position='left' delay={1000}>
+              <TruncatedTextWithTooltip text={article} position='right' className='break-all'/>
+            </InfoTooltip>
           </div>
-          <div className={styles.tagsRow}>
-            <TagList tags={tags} maxWidth={100} />
-          </div>
+          <InfoTooltip text={TOOLTIP_TITLES.TAGS} position='right' delay={1000}>
+            <div className={styles.tagsRow}>
+              <TagList tags={tags} maxWidth={100} />
+            </div>
+          </InfoTooltip>
         </div>
       </div>
     </div>
