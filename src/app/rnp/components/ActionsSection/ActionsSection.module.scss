@@ -1,9 +1,9 @@
+@use '@/shared/styles/rnp-table-variables.scss' as *;
 @use '@/shared/styles/typography-variables.scss' as *;
 
 .container {
   max-height: 190px;
   height: 100%;
-  border-left: 1px solid #78829D;
   border-color: #78829D;
   display: flex;
   flex-direction: column;
@@ -50,13 +50,13 @@
 
 .column {
   text-align: left;
-  width: 120px;
-  min-width: 120px;
+  @include rnp-width(column, metric);
   padding: 8px 2px 8px 12px;
   border-color: #DBDFE9;
   color: var(--text-black);
   display: flex;
   flex-direction: column;
+  word-break: break-word;
 }
 
 .columnBorderLeft {

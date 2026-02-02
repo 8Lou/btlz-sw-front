@@ -11,6 +11,7 @@ import { ResponseMessage } from '@/shared/types/types';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import Input from '@/shared/ui/input/Input';
 import Link from 'next/link';
+import { PasswordVisibilityToggle } from '@/features/toggle-password-visibility';
 import Logo10X from '@/icons/Logo10X';
 import ToastAnchor from '@/hooks/ToastAnchor';
 import { ToastType } from '@/contexts/ToastContext/types';
@@ -92,7 +93,7 @@ function RegistrationForm() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              postfixIcon={true}
+              postfixIcon={<PasswordVisibilityToggle />}
               required
             />
             <Input
@@ -100,7 +101,7 @@ function RegistrationForm() {
               type="password"
               value={passwordConfirm}
               onChange={(e) => setPasswordConfirm(e.target.value)}
-              postfixIcon={true}
+              postfixIcon={<PasswordVisibilityToggle />}
               required
             />
 

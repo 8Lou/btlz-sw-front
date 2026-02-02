@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import DatePicker from '../shared/ui/date-picker';
+import DatePicker from '../../../shared/ui/date-picker';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 const DatePickerStory = () => {

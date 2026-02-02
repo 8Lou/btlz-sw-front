@@ -1,4 +1,4 @@
-import { RowData, Table } from '@tanstack/react-table';
+import { RowData, Row, Table } from '@tanstack/react-table';
 import { Virtualizer } from '@tanstack/react-virtual';
 import { TableConfig } from './config';
 import { TableCellProps } from './StyledTable';
@@ -14,6 +14,7 @@ export interface VirtualTableBodyProps<TRowData extends RowData> {
     TableBodyRow?: React.ComponentType<TableBodyRowProps<TRowData>>;
     TableCell?: React.ComponentType<TableCellProps>;
   };
+  getIsHighlighted?: (row: Row<TRowData>) => boolean;
 }
 
 const VirtualTableBody = <TRowData extends RowData>({
@@ -22,6 +23,7 @@ const VirtualTableBody = <TRowData extends RowData>({
   tbodyHeight,
   config,
   slots,
+  getIsHighlighted,
 }: VirtualTableBodyProps<TRowData>) => {
   const TableBodyRowComp = slots?.TableBodyRow ?? TableBodyRow;
 
@@ -37,6 +39,8 @@ const VirtualTableBody = <TRowData extends RowData>({
             row={row}
             table={table}
             slots={slots}
+            config={config}
+            isHighlighted={getIsHighlighted?.(row) ?? false}
           />
         ))}
       </tbody>
@@ -58,6 +62,8 @@ const VirtualTableBody = <TRowData extends RowData>({
             virtualRow={virtualRow}
             rowVirtualizer={rowVirtualizer}
             slots={slots}
+            config={config}
+            isHighlighted={getIsHighlighted?.(row) ?? false}
           />
         );
       })}

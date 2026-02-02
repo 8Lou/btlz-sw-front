@@ -1,35 +1,48 @@
 'use client';
 import { useQueryClient } from '@tanstack/react-query';
-import { MonthlyPlanningFilters } from './types';
-import { useMonthlyPlanningQuery, monthlyPlanningQueryKeys } from './useMonthlyPlanningQuery';
+import type { SortingState } from '@tanstack/react-table';
 import { useEffect } from 'react';
+import { MonthlyPlanningFilters } from './types';
+import { monthlyPlanningQueryKeys } from './useMonthlyPlanningQuery';
+import { useMonthlyPlanningQuery } from './useMonthlyPlanningQuery';
 import { mockPlanningMonthTableData } from '@/app/planning/month/mocks/mockPlanningMonthTableData';
-import type { MonthlyPlanningRow } from './MonthlyPlanningRow';
+
+// TODO: вернуть когда будет готов бэк
+// const EMPTY_DATA: never[] = [];
 
 export const useMonthlyPlanningData = (
   revalidationFlag: boolean,
   filters: MonthlyPlanningFilters,
-  workspaceId?: number,
+  workspaceId: number | undefined,
+  sorting: SortingState,
 ) => {
   const queryClient = useQueryClient();
-  const { data, isLoading, error } = useMonthlyPlanningQuery(workspaceId, filters);
+  const { data, isLoading, error } = useMonthlyPlanningQuery(
+    workspaceId,
+    filters,
+    sorting,
+  );
 
   useEffect(() => {
     if (revalidationFlag && workspaceId) {
       queryClient.invalidateQueries({
-        queryKey: monthlyPlanningQueryKeys.list(workspaceId, filters),
+        queryKey: monthlyPlanningQueryKeys.list(workspaceId, filters, sorting),
       });
     }
-  }, [revalidationFlag, workspaceId, filters, queryClient]);
+  }, [revalidationFlag, workspaceId, filters, sorting, queryClient]);
 
-  // TODO: restore when backend is ready
-  // const monthlyPlanningData = data?.data || [];
-  const monthlyPlanningData: MonthlyPlanningRow[] = mockPlanningMonthTableData as MonthlyPlanningRow[];
+  // TODO: вернуть когда будет готов бэк
+
+  /*  const monthlyPlanningData = useMemo(
+    () => data?.data ?? EMPTY_DATA,
+    [data?.data],
+  );*/
+  const monthlyPlanningData = mockPlanningMonthTableData;
 
   return {
     monthlyPlanningData,
     isLoading,
-    totalData: data?.pagination?.total || data?.data?.length || 0,
-    error,
+    totalData: data?.pagination?.total ?? data?.data?.length ?? 0,
+    error: error ?? null,
   };
 };

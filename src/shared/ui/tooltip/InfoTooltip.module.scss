@@ -1,6 +1,7 @@
 .container {
   position: relative;
   align-items: center;
+  display: block;
 }
 
 .children {
@@ -18,13 +19,16 @@
   background-color: white;
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  z-index: 9999;
+  z-index: 99999;
   white-space: normal;
   word-break: break-word;
   font-size: 12px;
   font-weight: 400;
   color: #252F4A;
   width: fit-content;
+  max-width: 250px;
+  opacity: 1;
+  visibility: visible;
 }
 
 .top {

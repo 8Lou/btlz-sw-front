@@ -12,6 +12,7 @@ import { getWbRnpOptions, getWbRnpCards } from '@/api/api';
 import { RnpFiltersData } from '@/app/rnp/components';
 import { buildProductData } from '@/app/rnp/components/PeriodMetricsTable/transform';
 import { parseRouteParam } from '@/utils/webUtils';
+import { DEFAULT_FILTERS } from '@/app/rnp/consts/consts';
 import styles from './styles.module.scss';
 
 interface RnpOptions {
@@ -139,6 +140,19 @@ export default function RnpPage() {
       }
     };
   }, []);
+  
+  useEffect(() => {
+    if (!currentFiltersData) return;
+
+    const resetScroll = () => {
+      const horizontalElement = horizontalScrollRef.current;
+      if (horizontalElement) {
+        horizontalElement.scrollLeft = 0;
+      }
+    };
+
+    resetScroll();
+  }, [currentFiltersData]);
 
   useEffect(() => {
     const fetchOptions = async () => {
@@ -223,7 +237,10 @@ export default function RnpPage() {
             page: 1,
             limit: currentLimit,
           },
-          currentFiltersData,
+          {
+            ...DEFAULT_FILTERS,
+            ...currentFiltersData,
+          }
         );
         if (productsRequestIdRef.current !== requestId) return;
         const productsData = response?.data || [];
@@ -739,7 +756,9 @@ export default function RnpPage() {
             <PeriodTableHeader
               checkboxStates={checkboxStates}
               datesData={datesData}
+              onCheckboxChange={handleCheckboxChange}
             />
+
             <PeriodMetricsTable
               sid={sid}
               setSid={setSid}
@@ -754,6 +773,7 @@ export default function RnpPage() {
               onDatesDataChange={setDatesData}
               onFiltersDataChange={setCurrentFiltersData}
             />
+
             {products.map((product, index) => {
               return (
                 <RnpProductItem
@@ -771,17 +791,20 @@ export default function RnpPage() {
                 />
               );
             })}
+
             {(isLoadingMore || isPrefetching) && (
               <div style={{ padding: '24px 0', textAlign: 'center', width: '100%' }}>
                 <Spinner />
               </div>
             )}
             <div ref={sentinelRef} />
+
             {!hasMore && !isLoadingMore && !isPrefetching && products.length > 0 && (
               <div className="w-full text-center mb-8">
                 Нет данных
               </div>
             )}
+
           </div>
         </div>
       </div>

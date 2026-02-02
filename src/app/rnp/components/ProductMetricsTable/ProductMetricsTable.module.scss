@@ -63,7 +63,6 @@
   display: flex;
   width: 100%;
   flex: 1;
-  @include rnp-width-calc(special, spacer, gap, '- 1px')
 }
 
 .stickyColumnContent {
@@ -123,6 +122,7 @@
 
 .planMonthColumn {
   @include rnp-width(column, plan-month);
+  border-color: #78829D;
 }
 
 .metricRow {

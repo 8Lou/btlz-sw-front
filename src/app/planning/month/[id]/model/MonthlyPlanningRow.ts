@@ -1,5 +1,10 @@
+import { AbcCategory } from '@/app/planning/month/[id]/model/AbcCategory';
+
 export interface MonthlyPlanningRow {
   nm_id: number;
+  product_image_url?: string;
+  product_title?: string;
+  product_description?: string;
   avg_price: number;
   days_in_stock: number;
   checklist_orders_sum: number;
@@ -29,10 +34,11 @@ export interface MonthlyPlanningRow {
   orders_without_promos_fact: number;
   profit_with_adv_fact: number;
 
-  abc_category: 'ТОП Развивать' | 'Развивать' | 'Удерживать';
+  abc_category: AbcCategory;
   strategy: string;
   from_season_plan: boolean;
   main_cluster: string | null;
+  clusters?: string[];
   plan_type: string;
   market_period_1: number | null;
   market_period_2: number | null;

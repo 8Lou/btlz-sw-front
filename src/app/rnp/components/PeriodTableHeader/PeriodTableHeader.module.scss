@@ -24,7 +24,7 @@
 .flexContainer {
   display: flex;
   min-width: max-content;
-  box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.25);
+  box-shadow: 0 1px 10px 0 rgba(0, 0, 0, 0.25);
   border-bottom: 1px solid #DBDFE9;
   @include rnp-height(row, header);
 }
@@ -38,9 +38,7 @@
   border-right: 1px solid #78829D;
   flex-shrink: 0;
   box-shadow: 4px 0 6px -1px rgba(0, 0, 0, 0.1);
-  
-  @include rnp-width-sum(
-    (special, spacer, 2),
+  @include rnp-width-sum((special, spacer, 2),
     (special, left-panel),
     (column, chart-section-header),
     (column, chart-section-value),
@@ -51,8 +49,7 @@
   );
 
   &.withCharts {
-    @include rnp-width-sum(
-      (special, spacer, 2),
+    @include rnp-width-sum((special, spacer, 2),
       (special, left-panel),
       (column, chart-section-header),
       (column, chart-section-value),
@@ -61,7 +58,7 @@
       (column, plan-day),
       (column, extra-chart-title),
       (column, chart),
-      1px,
+      3px,
     );
   }
 }
@@ -127,14 +124,12 @@
 .planMonthColumn {
   @include rnp-width(column, plan-month);
   padding: 0 12px;
-  border-right: 1px solid #DBDFE9;
+  border-right: 1px solid #78829D;
 }
 
 .forecastColumn {
-  @include rnp-width-sum(
-    (column, metric),
-    (column, forecast-percent)
-  );
+  @include rnp-width-sum((column, metric),
+    (column, forecast-percent));
   border-right: 1px solid #78829D;
 }
 
@@ -162,6 +157,45 @@
   height: 100%;
   background-color: #F1F1F4;
   border-right: 1px solid #78829D;
+}
+
+.chartsToggleCell {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  flex-shrink: 0;
+  min-width: 250px;
+}
+
+.chartsToggleContent {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+
+  &:hover {
+    border-color: #762ADA;
+  }
+}
+
+.toggleIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.chartsToggleLabel {
+  font-size: 12px;
+  color: #3E4954;
+  font-weight: 500;
+  user-select: none;
 }
 
 .dateColumn {

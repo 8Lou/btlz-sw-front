@@ -8,7 +8,8 @@ import { routes } from '@/routes/routes';
 import { useParams } from 'next/navigation';
 import { formatPercent } from '@/utils/format';
 import MinusIcon from '@/icons/MinusIcon';
-import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
+import { InfoTooltip, TruncatedTextWithTooltip } from '@/shared/ui/tooltip';
+import { PRODUCT_IMAGE_URL_SUFFIX } from '@/shared/consts/productImage';
 
 interface ProductCardProps {
   productId: string;
@@ -56,7 +57,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
           {imageSrc ? (
             <Image
-              src={`${imageSrc}images/c246x328/1.webp`}
+              src={`${imageSrc}${PRODUCT_IMAGE_URL_SUFFIX}`}
               alt="Image product"
               width={157}
               height={210}
@@ -95,8 +96,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               </div>
             </InfoTooltip>
           </div>
-          <div className={styles.titleRow}><span>{title}</span></div>
-          <div className={styles.titleRow}><span>{article}</span></div>
+          <div className={styles.titleRow}>
+            <TruncatedTextWithTooltip text={title} position='right' />
+          </div>
+          <div className={styles.titleRow}>
+            <TruncatedTextWithTooltip text={article} position='right' />
+          </div>
           <div className={styles.tagsRow}>
             <TagList tags={tags} maxWidth={100} />
           </div>

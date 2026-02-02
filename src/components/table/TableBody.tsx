@@ -22,12 +22,15 @@ import {
 import { formatAsRubles, isRubleField } from '@/components/table/shared/configs/rubleFields';
 import { dateLittleEndianFormat } from '@/components/table/shared/configs/dateLittleEndianFormat';
 import { Row } from '../baseTable/types';
+import { PRODUCT_IMAGE_URL_SUFFIX } from '@/shared/consts/productImage';
 
 interface ImageCellProps {
   imageUrl: string;
+  width?: number;
+  height?: number;
 }
 
-export function ImageCell({ imageUrl }: ImageCellProps) {
+export function ImageCell({ imageUrl, width, height }: ImageCellProps) {
   const [imageError, ] = useState(false);
 
   if (!imageUrl || imageUrl === '') {
@@ -41,11 +44,11 @@ export function ImageCell({ imageUrl }: ImageCellProps) {
   return (
     <div className="flex items-center justify-center">
       <Image
-        src={imageUrl + 'images/c246x328/1.webp'}
+        src={imageUrl + PRODUCT_IMAGE_URL_SUFFIX}
         alt="Товар"
         className="w-10 h-10 object-cover rounded border border-gray-200"
-        width={40}
-        height={40}
+        width={width ?? 40}
+        height={height ?? 40}
         unoptimized
       />
     </div>
@@ -308,7 +311,7 @@ export function TableBody<TRow extends Row>({
                 ) : col === 'tags' && Array.isArray(row[col]) ? (
                   <TagsCell tags={row[col] as string[]} />
                 ) : col === 'basket' && typeof row[col] === 'string' && row[col] ? (
-                  <ImageCell imageUrl={row[col] as string} />
+                  <ImageCell imageUrl={row[col] as string} width={40} height={40} />
                 ) : (() => {
                   const value = row[col];
                   if (value === null || value === undefined) return '-';

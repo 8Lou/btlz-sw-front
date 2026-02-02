@@ -85,6 +85,27 @@
   border-bottom: 1px solid #DBDFE9;
 }
 
-.taskTitle {
+.taskTitle,
+.taskStaff {
   text-align: left;
+  min-width: 0;
+
+  > div {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  span {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+.taskStaff {
+  text-align: center;
 }

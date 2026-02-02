@@ -1,9 +1,6 @@
-import React, { CSSProperties, Dispatch, SetStateAction, useRef, useState } from 'react';
-import Modal from '@/shared/ui/modal/Modal';
-import styles from './importModal.module.scss';
-import FileDropDropdown, { ChildRef } from '@/components/baseTable/components/DropDown';
+import React, { CSSProperties, Dispatch, SetStateAction } from 'react';
+import { FileImportModal } from '@/widgets/file-import';
 import { useBaseTableContext } from '@/components/baseTable/BaseTableContext';
-import Button from '@/shared/ui/button/Button';
 
 interface PropTypes {
   isOpen: boolean;
@@ -11,108 +8,32 @@ interface PropTypes {
 }
 
 const modalStyles = {
-  position: 'absolute',
-  top: 10,
-  right: 10,
-  width: '500px',
-  height: '100%',
+  position: 'fixed',
+  top: '12px',
+  right: '12px',
+  bottom: '12px',
+  width: '454px',
+  height: 'calc(100vh - 24px)',
+  maxHeight: 'calc(100vh - 24px)',
+  zIndex: 1000,
 } as CSSProperties;
 
-const excelTemplateUrl = '/unit_add_new_items_example.xlsx';
-const googleTemplateUrl =
-  'https://docs.google.com/spreadsheets/d/1kyd3hz5z3x8UtmVyFA8exWsOg9nELGcxkvzrge7Eyns/edit?gid=0#gid=0';
+const excelTemplateUrl = process.env.NEXT_PUBLIC_EXAMPLE_UNIT_IMPORT_EXPORT_FILE;
+const googleTemplateUrl = process.env.NEXT_PUBLIC_EXAMPLE_UNIT_IMPORT_EXPORT_URL;
 
 const ImportFileModal = ({ isOpen, onClose }: PropTypes) => {
-  const closeModal = () => {
-    onClose(false);
-  };
-  const [curType, setCurType] = useState<string>('excel');
   const { importUnitData } = useBaseTableContext();
 
-  const childRef = useRef<ChildRef>(null);
-
-  const handleClick = () => {
-    if (childRef.current) {
-      if (curType === 'excel') {
-        childRef.current.handleFileImport();
-      }
-      if (curType === 'google') {
-        childRef.current.handleImportFromGoogleSheet();
-      }
-    }
-  };
-
-  const modalheader = (
-    <div className={styles.modalImportHeader}>
-      <div className={styles.buttons}>
-        <Button size={'xxs'} onClick={closeModal} variant="outline">
-          Отмена
-        </Button>
-        <Button size={'xxs'} onClick={handleClick} variant="primary">
-          Сохранить
-        </Button>
-      </div>
-    </div>
-  );
-
   return (
-    <Modal
-      size={'sm'}
-      forceStyles={modalStyles}
-      title={'Добавление товара'}
+    <FileImportModal
       isOpen={isOpen}
-      onClose={closeModal}
-      additionalButtonsTop={modalheader}
-    >
-      <div className={styles.importModal}>
-        <div className={styles.content}>
-          <div className={styles.text}>
-            <p>
-              Для успешного импорта данных из Excel или Google Таблиц, используйте наш{' '}
-              <a href={googleTemplateUrl} target="_blank" rel="noopener noreferrer">
-                шаблон Google Таблиц
-              </a>
-              &nbsp; или &nbsp;
-              <a href={excelTemplateUrl} download>
-                скачайте шаблон Excel
-              </a>
-              .
-            </p>
-          </div>
-          {/**/}
-          <div className={styles.choiceType}>
-            <div className={styles.radioButtons}>
-              <div className={styles.title}>Выберите тип файла</div>
-              <div className={styles.buttons}>
-                <div
-                  onClick={() => setCurType('excel')}
-                  className={`${styles.radio} ${curType === 'excel' ? styles.active : ''}`}
-                >
-                  <div className={styles.icon}></div>
-                  Excel
-                </div>
-                <div
-                  onClick={() => setCurType('google')}
-                  className={`${styles.radio} ${curType === 'google' ? styles.active : ''}`}
-                >
-                  <div className={styles.icon}></div>
-                  Google Sheets
-                </div>
-              </div>
-            </div>
-          </div>
-          {/**/}
-          <div className={styles.dropDown}>
-            <FileDropDropdown
-              ref={childRef}
-              onClose={() => null}
-              onImport={importUnitData}
-              importType={curType}
-            />
-          </div>
-        </div>
-      </div>
-    </Modal>
+      onClose={() => onClose(false)}
+      onImport={importUnitData}
+      title="Добавление товара"
+      excelTemplateUrl={excelTemplateUrl}
+      googleTemplateUrl={googleTemplateUrl}
+      forceStyles={modalStyles}
+    />
   );
 };
 

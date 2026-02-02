@@ -2,7 +2,7 @@
 
 import { importUnitData as apiImportUnitData, deleteUnitData } from '@/api/api';
 import { BaseTableProvider } from '@/components/baseTable/BaseTableContext';
-import { ImportDataModal } from '@/components/ImportDataModal';
+import { FileImportModal } from '@/widgets/file-import';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
 import { TableContext } from '@/features/unit/expense-accounting';
@@ -128,10 +128,6 @@ export default function UnitMain() {
   });
 
   const importUnitData = async (headers: string[], rows: UnitRow[]) => {
-    if (!selectedCabinetSid || !id || isNaN(id)) {
-      showToast('Выберите кабинет', ToastType.Error);
-      return;
-    }
     const date = new Date().toISOString().slice(0, 10);
     setIsImporting(true);
     try {
@@ -147,9 +143,8 @@ export default function UnitMain() {
       setIsImportModalOpen(false);
       fetchAllData();
     } catch (e: unknown) {
-      showToast(e instanceof Error ? e.message : 'Ошибка импорта', ToastType.Error);
-    } finally {
       setIsImporting(false);
+      throw e;
     }
   };
 
@@ -204,7 +199,7 @@ export default function UnitMain() {
     <LayoutTablePage>
       <div className="py-[23px] px-4 h-full flex flex-col">
         <h1 className={'pageHeader'}>Unit экономика</h1>
-        <ImportDataModal<UnitRow>
+        <FileImportModal<UnitRow>
           isOpen={isImportModalOpen}
           onClose={() => setIsImportModalOpen(false)}
           onImport={(headers, rows) => importUnitData(headers, rows)}
@@ -212,7 +207,6 @@ export default function UnitMain() {
           title="Импорт товаров"
           excelTemplateUrl="/unit_add_new_items_example.xlsx"
           googleTemplateUrl="https://docs.google.com/spreadsheets/d/1kyd3hz5z3x8UtmVyFA8exWsOg9nELGcxkvzrge7Eyns/edit?gid=0#gid=0"
-          acceptedFileTypes=".xlsx, .xls"
           revalidateTable={revalidateTable}
         />
         <ConfirmDeleteModal
@@ -249,7 +243,7 @@ export default function UnitMain() {
                   </div>
                   <div className="flex gap-4">
                     <UnitImportButton />
-                    <UnitExportButton />
+                    <UnitExportButton data={unitData} />
                   </div>
                 </div>
                 <div className="overflow-hidden flex-1 flex flex-col">

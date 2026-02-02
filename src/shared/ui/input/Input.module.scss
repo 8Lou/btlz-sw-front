@@ -97,27 +97,21 @@
 }
 
 .postfixIcon {
+  display: flex;
+  align-items: center;
+  margin-right: 14px;
+}
+
+.postfixIconButton {
   cursor: pointer;
-  color: #99A1B7;
   background: none;
   border: none;
   display: flex;
   align-items: center;
-
-  &.postfixIconSizeSm{
-    margin-right: 11px;
-  }
-
-  &.postfixIconSizeMd{
-    margin-right: 12.5px;
-  }
-
-  &.postfixIconSizeLg{
-    margin-right: 14px;
-  }
+  padding: 0;
 
   &:hover:not(:disabled) {
-    color: #6B7280;
+    opacity: 0.7;
   }
 
   &:disabled {

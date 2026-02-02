@@ -1,26 +1,31 @@
+import ExportIcon from '@/icons/ExportIcon';
 import Button from '@/shared/ui/button/Button';
-import { LucideArrowRightFromLine } from 'lucide-react';
-import { useState } from 'react';
+import { exportToExcel } from '@/shared/lib/file-export/exportToExcel';
+import { unitExportColumns } from '@/app/unit/table-configs/exportConfig';
+import type { UnitRow } from '../../model';
 
-export const UnitExportButton = () => {
-  const [, setIsOpen] = useState<boolean>(false);
+type Props = {
+  data: UnitRow[];
+};
+
+export const UnitExportButton = ({ data }: Props) => {
+  const handleExport = () => {
+    exportToExcel(data, {
+      columns: unitExportColumns,
+      fileName: 'unit-data.xlsx',
+      sheetName: 'Unit',
+    });
+  };
 
   return (
-    <>
-      <div className="flex">
-        <Button
-          className="px-4! py-2!"
-          size="xxs"
-          onClick={() => setIsOpen(true)}
-          variant="outline"
-        >
-          <div className="mr-1">
-            <LucideArrowRightFromLine size={14} className="text-gray-700" />
-          </div>
-          Экспорт
-        </Button>
-      </div>
-    </>
+    <div className="flex">
+      <Button className="!w-27.25" size="xxs" onClick={handleExport} variant="outline">
+        <div className="mr-1">
+          <ExportIcon className="text-gray-700" />
+        </div>
+        Экспорт
+      </Button>
+    </div>
   );
 };
 

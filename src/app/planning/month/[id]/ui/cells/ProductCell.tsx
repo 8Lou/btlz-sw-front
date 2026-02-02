@@ -1,0 +1,88 @@
+'use client';
+
+import React, { useState, useMemo, useRef, useCallback } from 'react';
+import { ImageCell } from '@/components/table/TableBody';
+import ImageXIcon from '@/icons/ImageXIcon';
+import { Row } from '@tanstack/react-table';
+import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
+import styles from './ProductCell.module.scss';
+import ProductSelectModal from '../ProductSelectModal';
+import { useTableData } from '../../context/TableDataContext';
+import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
+import { PopoverRef } from '@/shared/ui/popover/types';
+
+export default function ProductCell({ row }: { row: Row<MonthlyPlanningRow> }) {
+  const data = row.original;
+  const imageUrl = data.product_image_url || '';
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const popoverRef = useRef<PopoverRef>(null);
+  const { allProducts = [], setFilters, filters } = useTableData();
+
+  const handleClose = useCallback(() => {
+    setIsModalOpen(false);
+    popoverRef.current?.hide();
+  }, []);
+
+  const handleApply = useCallback((selectedIds: number[]) => {
+    if (setFilters) {
+      setFilters((prev) => ({
+        ...prev,
+        nmId: selectedIds.length > 0 ? selectedIds.map(String) : [],
+      }));
+    }
+    handleClose();
+  }, [setFilters, handleClose]);
+
+  const availableProducts = useMemo(() => {
+    return allProducts;
+  }, [allProducts]);
+
+  const handleVisibleChange = useCallback((visible: boolean) => {
+    setIsModalOpen(visible);
+  }, []);
+
+  const currentSelectedIds = useMemo(() => {
+    if (!filters?.nmId || filters.nmId.length === 0) {
+      return [];
+    }
+    return filters.nmId.map(Number).filter((id) => !isNaN(id));
+  }, [filters]);
+
+  return (
+    <Popover
+      ref={popoverRef}
+      trigger="click"
+      placement="bottomLeft"
+      offset={8}
+      visible={isModalOpen}
+      onVisibleChange={handleVisibleChange}
+      className={styles.popoverWrapper}
+      clickOutSideClb={handleClose}
+      content={
+        <ProductSelectModal
+          isOpen={isModalOpen}
+          onClose={handleClose}
+          products={availableProducts}
+          selectedProductIds={currentSelectedIds}
+          onApply={handleApply}
+        />
+      }
+    >
+      <div className={`${styles.item} ${isModalOpen ? styles.highlighted : ''}`}>
+        <div className={styles.left}>
+          {imageUrl ? (
+            <ImageCell imageUrl={imageUrl} width={32} height={32} />
+          ) : (
+            <div className={styles.noImage}>
+              <ImageXIcon />
+            </div>
+          )}
+        </div>
+        <div className={styles.right}>
+          <div className={styles.title}>{data.product_title || ''}</div>
+          <div className={styles.text}>{data.nm_id || ''}</div>
+        </div>
+      </div>
+    </Popover>
+  );
+}

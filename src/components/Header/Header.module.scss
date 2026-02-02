@@ -3,17 +3,16 @@
   z-index: 70;
   top: 0;
   right: 0;
+  min-height: 60px;
 }
 
 .container {
-  position: relative;
-  margin: 0 auto;
-  padding-right: 19px;
-  padding-top: 21px;
-  padding-bottom: 21px;
+  position: absolute;
+  top: 55%;
+  right: 19px;
+  transform: translateY(-50%);
   display: flex;
   gap: 20px;
-  justify-content: flex-end;
   align-items: center;
 }
 

@@ -38,6 +38,7 @@ export enum CheckType {
 
 export enum ChartValueType {
   PERCENTAGE = 'percentage',
+  CURRENCY = 'currency',
   DEFAULT = 'default',
 }
 
@@ -51,6 +52,7 @@ export interface ChartData {
   labels: string[];
   values: string[];
   valueColors?: string[];
+  valueTextColors?: string[];
   color: string;
   valueType?: ChartValueType;
 }

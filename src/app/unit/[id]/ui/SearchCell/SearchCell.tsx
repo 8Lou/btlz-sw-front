@@ -12,28 +12,37 @@ import SelectableItemsModal, {
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
+import { ChipList } from '@/shared/ui/chips';
 import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
 import { PopoverRef } from '@/shared/ui/popover/types';
-import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { UnitRow } from '../../model';
-import useTags from '../../model/useTags';
-import tagsStyles from '../TagsCell/tagsCell.module.scss';
+
+function getSortedSearchKeys(searchKeys: UnitRow['searchKeys']) {
+  return (
+    searchKeys.slice().sort((a, b) => (a.searchKey.toLowerCase() < b.searchKey.toLowerCase() ? -1 : 1)) ||
+    []
+  );
+}
 
 type SelectableSearchKey = SearchKeyType & SelectableItem;
 
 const SearchCell = ({ row }: { row: UnitRow }) => {
   const { workspace } = useWorkspace();
-  const { fetchTags: revalidateTags } = useTags();
   const { showToast } = useToast();
-  const allSearchKeyValues = row.searchKeys;
   const popoverRef = useRef<PopoverRef>(null);
 
-  const [localSearchKeys, setLocalSearchKeys] = useState<SearchKeyDto[]>(allSearchKeyValues);
+  const [localSearchKeys, setLocalSearchKeys] = useState<SearchKeyDto[]>(
+    getSortedSearchKeys(row.searchKeys),
+  );
+  const activeSearchKeys = useMemo(
+    () => localSearchKeys.filter((el) => el.isActive),
+    [localSearchKeys],
+  );
 
   useEffect(() => {
-    setLocalSearchKeys(allSearchKeyValues);
-  }, [allSearchKeyValues]);
+    setLocalSearchKeys(getSortedSearchKeys(row.searchKeys));
+  }, [row.searchKeys]);
 
   const items: SelectableSearchKey[] = useMemo(
     () =>
@@ -87,7 +96,7 @@ const SearchCell = ({ row }: { row: UnitRow }) => {
     if (!workspace) {
       return;
     }
-    const originalValue = allSearchKeyValues.find((val) => val.searchKey === item.id);
+    const originalValue = row.searchKeys.find((val) => val.searchKey === item.id);
     if (!originalValue) {
       return;
     }
@@ -98,7 +107,6 @@ const SearchCell = ({ row }: { row: UnitRow }) => {
     );
     setLocalSearchKeys((prev) => prev.filter((val) => val.searchKey !== originalValue.searchKey));
     setSelectedItemIds((prev) => prev.filter((id) => id !== item.id));
-    revalidateTags();
   };
 
   const addItemToCart = async (items: SearchKeyType[], isActive: boolean) => {
@@ -169,7 +177,6 @@ const SearchCell = ({ row }: { row: UnitRow }) => {
         }),
       );
 
-      revalidateTags();
       popoverRef.current?.hide();
     } catch (error) {
       if (error instanceof Error) {
@@ -187,7 +194,37 @@ const SearchCell = ({ row }: { row: UnitRow }) => {
     return selectedItemIds.includes(item.id);
   };
 
-  const currentSearchKeys = localSearchKeys.filter((el) => el.isActive);
+  function getSearchKeyKey(searchKey: SearchKeyDto) {
+    return searchKey.searchKey;
+  }
+
+  function handleRemoveSearchKey(searchKey: SearchKeyDto) {
+    if (!workspace) {
+      return;
+    }
+
+    addItemToCart(
+      [
+        {
+          searchKey: searchKey.searchKey,
+          nmId: Number(searchKey.nmId),
+        },
+      ],
+      true,
+    )
+      .then(() => {
+        setLocalSearchKeys((prev) =>
+          prev?.map((t) => (t.sid !== searchKey.sid ? t : { ...t, isActive: false })),
+        );
+      })
+      .catch((error: Error) => {
+        showToast(error.message, ToastType.Error);
+      });
+  }
+
+  function getSearchKeyContent(searchKey: SearchKeyDto) {
+    return searchKey.searchKey;
+  }
 
   return (
     <Popover
@@ -215,13 +252,14 @@ const SearchCell = ({ row }: { row: UnitRow }) => {
         />
       }
     >
-      <InfoTooltip text={currentSearchKeys.map((el) => el.searchKey).join(', ')} position="right">
-        <div className={tagsStyles.tagsCell}>
-          <div className={tagsStyles.searchText}>
-            {currentSearchKeys.map((el) => el.searchKey).join(', ')}
-          </div>
-        </div>
-      </InfoTooltip>
+      <ChipList
+        chips={activeSearchKeys}
+        maxLength={3}
+        getKey={getSearchKeyKey}
+        content={getSearchKeyContent}
+        removeChip={handleRemoveSearchKey}
+        variant="bg"
+      />
     </Popover>
   );
 };
