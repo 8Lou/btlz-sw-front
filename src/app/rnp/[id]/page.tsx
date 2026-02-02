@@ -756,6 +756,7 @@ export default function RnpPage() {
             <PeriodTableHeader
               checkboxStates={checkboxStates}
               datesData={datesData}
+              onCheckboxChange={handleCheckboxChange}
             />
 
             <PeriodMetricsTable
