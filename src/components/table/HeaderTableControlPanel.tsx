@@ -8,6 +8,7 @@ import { LucideSettings } from '@/icons';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { Row } from '../baseTable/types';
+import { PRODUCT_IMAGE_URL_SUFFIX } from '@/shared/consts/productImage';
 
 export const HeaderTableControlPanel = <TRow extends Row>({
   pageName,
@@ -80,7 +81,7 @@ export const HeaderTableControlPanel = <TRow extends Row>({
             {productImage && productName && (
               <div className="flex items-center gap-3">
                 <Image
-                  src={productImage + 'images/c246x328/1.webp'}
+                  src={productImage + PRODUCT_IMAGE_URL_SUFFIX}
                   alt="Товар"
                   className="w-12 h-12 object-cover rounded border border-gray-200"
                   width={48}

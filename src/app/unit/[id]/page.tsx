@@ -1,6 +1,7 @@
 'use client';
 
-import { importUnitData as apiImportUnitData, deleteUnitData } from '@/api/api';
+import { deleteUnitData } from '@/api/api';
+import { importUnitData as apiImportUnitData } from '@/features/unit/import';
 import { BaseTableProvider } from '@/components/baseTable/BaseTableContext';
 import { FileImportModal } from '@/widgets/file-import';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
@@ -128,18 +129,15 @@ export default function UnitMain() {
   });
 
   const importUnitData = async (headers: string[], rows: UnitRow[]) => {
-    const date = new Date().toISOString().slice(0, 10);
     setIsImporting(true);
     try {
       const normalizedRows = normalizeRows(rows);
-      const response = await apiImportUnitData<{ message: string }>(
-        id,
-        selectedCabinetSid,
-        date,
+      const response = await apiImportUnitData({
+        workspaceId: id,
         headers,
-        normalizedRows,
-      );
-      showToast(response.message, ToastType.Access);
+        rows: normalizedRows as unknown as Record<string, string | number | null>[],
+      });
+      showToast(response.message || 'Данные успешно импортированы', ToastType.Access);
       setIsImportModalOpen(false);
       fetchAllData();
     } catch (e: unknown) {

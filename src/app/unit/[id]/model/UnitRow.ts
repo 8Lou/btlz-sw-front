@@ -10,7 +10,7 @@ export interface UnitRow {
   title: string;
   nmId: number;
   nm_id?: number; // TODO: Этого поля не должно быть
-  tags: { id: string; name: string }[];
+  tags: { id: number | string; name: string }[];
   searchPercent: number;
   searchKeys: SearchKeyDto[];
   sebesRub: number;

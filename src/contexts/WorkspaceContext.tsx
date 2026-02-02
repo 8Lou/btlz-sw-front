@@ -1,9 +1,9 @@
 'use client';
 
-import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import React, { createContext, ReactNode, useContext, useEffect, useState, useRef } from 'react';
 import { getWorkspaceByID, logout, ApiError } from '@/api/api';
 import { useParams, useRouter } from 'next/navigation';
-import { ResponseMessage } from '@/shared/types/types';
+import { ResponseMessage, User } from '@/shared/types/types';
 import { routes } from '@/routes/routes';
 import { useAuth } from '@/contexts/AuthContext';
 import { ToastType } from '@/contexts/ToastContext/types';
@@ -32,7 +32,7 @@ interface WorkspaceContextType {
   loading: boolean;
   error: string | null;
   refresh: () => void;
-  loadAllWorkspaces: () => Promise<void>;
+  loadAllWorkspaces: (user?: User | null) => Promise<void>;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextType | undefined>(undefined);
@@ -47,6 +47,7 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
   const [allWorkspaces, setAllWorkspaces] = useState<Workspace[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const userRef = useRef(user);
 
   const fetchWorkspace = async () => {
     if (!id) return;
@@ -79,14 +80,21 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const loadAllWorkspaces = async () => {
-    if (!user?.workspaceIds || user.workspaceIds.length === 0) {
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
+
+  const loadAllWorkspaces = async (providedUser?: User | null) => {
+    const currentUser = providedUser || userRef.current;
+    const workspaceIds = currentUser?.workspaceIds;
+    
+    if (!workspaceIds || workspaceIds.length === 0) {
       setAllWorkspaces([]);
       return;
     }
 
     try {
-      const workspacePromises = user.workspaceIds.map((workspaceId) =>
+      const workspacePromises = workspaceIds.map((workspaceId) =>
         getWorkspaceByID<WorkspaceResponse>(String(workspaceId))
       );
       const results = await Promise.all(workspacePromises);
@@ -105,7 +113,17 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     if (user?.workspaceIds && user.workspaceIds.length > 0) {
-      loadAllWorkspaces();
+      const currentWorkspaceIds = allWorkspaces.map((ws) => ws.id).sort();
+      const userWorkspaceIds = [...user.workspaceIds].sort();
+      const areWorkspacesUpToDate = 
+        currentWorkspaceIds.length === userWorkspaceIds.length &&
+        currentWorkspaceIds.every((id, index) => id === userWorkspaceIds[index]);
+      
+      if (!areWorkspacesUpToDate) {
+        loadAllWorkspaces(user);
+      }
+    } else if (!user?.workspaceIds || user.workspaceIds.length === 0) {
+      setAllWorkspaces([]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.workspaceIds]);

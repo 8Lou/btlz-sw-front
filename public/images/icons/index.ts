@@ -43,6 +43,8 @@ export { default as SecondFilterIcon } from './SecondFilterIcon';
 export { default as SettingsIcon } from './SettingsIcon';
 export { default as SortIcon } from './SortIcon';
 export { default as SpinnerGap } from './SpinnerGap';
+export { default as SquareMinusIcon } from './SquareMinusIcon';
+export { default as SquarePlusIcon } from './SquarePlusIcon';
 export { default as StockIcon } from './StockIcon';
 export { default as SupportIcon } from './SupportIcon';
 export { default as TariffIcon } from './TariffIcon';

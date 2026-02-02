@@ -1,13 +1,20 @@
-import { RowData, Table } from '@tanstack/react-table';
+import { RowData, Row, Table } from '@tanstack/react-table';
 import { Virtualizer } from '@tanstack/react-virtual';
 import { TableConfig } from './config';
-import TableBodyRow from './TableBodyRow';
+import { TableCellProps } from './StyledTable';
+import TableBodyRow, { TableBodyRowProps, TableBodyRowWrapperProps } from './TableBodyRow';
 
-interface VirtualTableBodyProps<TRowData extends RowData> {
+export interface VirtualTableBodyProps<TRowData extends RowData> {
   table: Table<TRowData>;
   rowVirtualizer: Virtualizer<HTMLDivElement, HTMLTableRowElement>;
   tbodyHeight: string;
   config: TableConfig;
+  slots?: {
+    RowWrapper?: React.ComponentType<TableBodyRowWrapperProps<TRowData>>;
+    TableBodyRow?: React.ComponentType<TableBodyRowProps<TRowData>>;
+    TableCell?: React.ComponentType<TableCellProps>;
+  };
+  getIsHighlighted?: (row: Row<TRowData>) => boolean;
 }
 
 const VirtualTableBody = <TRowData extends RowData>({
@@ -15,14 +22,26 @@ const VirtualTableBody = <TRowData extends RowData>({
   rowVirtualizer,
   tbodyHeight,
   config,
+  slots,
+  getIsHighlighted,
 }: VirtualTableBodyProps<TRowData>) => {
+  const TableBodyRowComp = slots?.TableBodyRow ?? TableBodyRow;
+
   const { rows } = table.getRowModel();
 
   if (!config.enableVirtualization) {
     return (
-      <tbody className="grid relative" style={{ height: 'auto' }}>
+      <tbody className="grid relative h-auto">
         {rows.map((row) => (
-          <TableBodyRow<TRowData> key={row.id} isSelected={row.getIsSelected()} row={row} table={table} />
+          <TableBodyRow<TRowData>
+            key={row.id}
+            isSelected={row.getIsSelected()}
+            row={row}
+            table={table}
+            slots={slots}
+            config={config}
+            isHighlighted={getIsHighlighted?.(row) ?? false}
+          />
         ))}
       </tbody>
     );
@@ -35,13 +54,16 @@ const VirtualTableBody = <TRowData extends RowData>({
       {virtualRows.map((virtualRow) => {
         const row = rows[virtualRow.index];
         return (
-          <TableBodyRow
+          <TableBodyRowComp
             key={row.id}
             isSelected={row.getIsSelected()}
             row={row}
             table={table}
             virtualRow={virtualRow}
             rowVirtualizer={rowVirtualizer}
+            slots={slots}
+            config={config}
+            isHighlighted={getIsHighlighted?.(row) ?? false}
           />
         );
       })}
