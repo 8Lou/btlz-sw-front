@@ -17,7 +17,6 @@ export interface SelectOption {
 export type CustomSelectProps<IsMulti extends boolean> = Props<SelectOption, IsMulti> & {
   options: SelectOption[];
   value?: SelectOption | SelectOption[] | null;
-  // onChange?: (value: OnChangeValue<SelectOption, IsMulti>) => void;
   placeholder?: string;
   isMulti?: IsMulti;
   isSearchable?: boolean;
@@ -255,7 +254,6 @@ const CustomSelect = <IsMulti extends boolean>({
     actionMeta: ActionMeta<SelectOption>,
   ): void {
     onChange?.(newValue, actionMeta);
-    console.log(actionMeta);
   }
 
   return (

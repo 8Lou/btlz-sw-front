@@ -19,7 +19,7 @@ export const UnitFiltersPopover = ({
   onUpdateFilter: (key: keyof typeof filters, value: string | string[]) => void;
   onResetFilters: () => void;
 }) => {
-  const nmIdOptions = useMemo(() => filterFields.nmId, [filterFields]);
+  const nmIdOptions = filterFields.nmId;
   const vendorCodeOptions = useMemo(
     () => [{ label: 'Все', value: '' }, ...filterFields.vendorCode],
     [filterFields],
@@ -67,7 +67,7 @@ export const UnitFiltersPopover = ({
         <div className={styles.title}>Артикулы</div>
         <Select
           size="sm"
-          value={vendorCodeOptions.filter((option) => option.value === filters.vendorCode)}
+          value={vendorCodeOptions.find((option) => option.value === filters.vendorCode)}
           isMulti={false}
           onChange={(value) => onUpdateFilter('vendorCode', value!.value)}
           options={vendorCodeOptions}
@@ -78,7 +78,7 @@ export const UnitFiltersPopover = ({
         <div className={styles.title}>Бренды</div>
         <Select
           size="sm"
-          value={brandOptions.filter((option) => option.value === filters.brand)}
+          value={brandOptions.find((option) => option.value === filters.brand)}
           onChange={(value) => onUpdateFilter('brand', value!.value)}
           isMulti={false}
           options={brandOptions}
@@ -89,7 +89,7 @@ export const UnitFiltersPopover = ({
         <div className={styles.title}>Категории</div>
         <Select
           size="sm"
-          value={subjectNameOptions.filter((option) => option.value === filters.subjectName)}
+          value={subjectNameOptions.find((option) => option.value === filters.subjectName)}
           isMulti={false}
           onChange={(value) => onUpdateFilter('subjectName', value!.value)}
           options={subjectNameOptions}
@@ -100,7 +100,7 @@ export const UnitFiltersPopover = ({
         <div className={styles.title}>Теги</div>
         <Select
           size="sm"
-          value={tagsOptions.filter((option) => option.value === filters.tags)}
+          value={tagsOptions.find((option) => option.value === filters.tags)}
           isMulti={false}
           onChange={(value) => onUpdateFilter('tags', value!.value)}
           options={tagsOptions}
@@ -111,7 +111,7 @@ export const UnitFiltersPopover = ({
         <div className={styles.title}>Склейка</div>
         <Select
           size="sm"
-          value={gluingOptions.filter((option) => option.value === filters.gluing)}
+          value={gluingOptions.find((option) => option.value === filters.gluing)}
           onChange={(value) => {
             if (value?.value === '') {
               onUpdateFilter('gluing', '');
