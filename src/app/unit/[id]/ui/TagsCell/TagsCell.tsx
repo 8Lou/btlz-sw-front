@@ -1,81 +1,62 @@
-import {
-  addNewTag,
-  addTagsToCart,
-  deleteTag,
-  deleteTagFromCard,
-  updateTag,
-  WbTag,
-} from '@/api/api';
+import { addNewTag, addTagsToCart, deleteTag, deleteTagFromCard, updateTag } from '@/api/api';
 import SelectableItemsModal, {
   SelectableItem,
 } from '@/components/baseTable/components/SelectableItemsModal';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
-import CrossLit from '@/icons/CrossLit';
+import { ChipList } from '@/shared/ui/chips';
 import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
 import { PopoverRef } from '@/shared/ui/popover/types';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { UnitRow } from '../../model';
 import useTags from '../../model/useTags';
-import tagsStyles from './tagsCell.module.scss';
+
+type Tag = UnitRow['tags'][number];
 
 const TagsCell = ({ row }: { row: UnitRow }) => {
-  const typedRow = row;
-
-  const { tags, fetchTags } = useTags();
+  const { fetchTags } = useTags();
 
   const { workspace } = useWorkspace();
   const { showToast } = useToast();
-  const [selectedTag, setSelectedTag] = useState('');
   const popoverRef = useRef<PopoverRef>(null);
-  const [localTags, setLocalTags] = useState(typedRow.tags || []);
+  const [localTags, setLocalTags] = useState(
+    row.tags.slice().sort((a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1)) || [],
+  );
 
   useEffect(() => {
-    setLocalTags(typedRow.tags || []);
-  }, [typedRow.tags]);
+    setLocalTags(
+      row.tags.slice().sort((a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1)) || [],
+    );
+  }, [row.tags]);
 
-  const { filteredTags, hiddenCnt } = useMemo(() => {
-    const tags = localTags?.map((el) => el.name) || [];
-    const rowTagsLength = tags.reduce((acc, el) => {
-      return acc + el.length + 20;
-    }, 0);
+  function getTagKey(tag: Tag) {
+    return tag.id;
+  }
 
-    if (rowTagsLength > 90) {
-      const newArr = [...tags];
-      const removedElements = newArr.sort((a, b) => b.length - a.length).splice(2);
-      return {
-        filteredTags: newArr,
-        hiddenCnt: removedElements.length,
-      };
-    } else {
-      return {
-        filteredTags: tags,
-        hiddenCnt: 0,
-      };
-    }
-  }, [localTags]);
-
-  const removeTagFromCart = async (e: React.SyntheticEvent, row: UnitRow, tagName: string) => {
-    const tagId = tags.find((el) => el.name === tagName)?.id;
-    e.stopPropagation();
+  function handleRemoveTag(tag: Tag) {
+    const tagId = tag.id;
     if (!workspace || !tagId) {
       return;
     }
-    try {
-      await deleteTagFromCard(workspace?.id, {
-        sid: row.sid,
-        nmId: row.nmId,
-        tagId,
-      });
-      setLocalTags((prev) => prev?.filter((t) => t.name !== tagName));
-      fetchTags();
-    } catch (error) {
-      if (error instanceof Error) {
+
+    deleteTagFromCard(workspace?.id, {
+      sid: row.sid,
+      nmId: row.nmId,
+      tagId,
+    })
+      .then(() => {
+        setLocalTags((prev) => prev?.filter((t) => t.id !== tag.id));
+        fetchTags();
+      })
+      .catch((error: Error) => {
         showToast(error.message, ToastType.Error);
-      }
-    }
-  };
+      });
+  }
+
+  function getTagContent(tag: Tag) {
+    return tag.name;
+  }
 
   return (
     <Popover
@@ -86,55 +67,32 @@ const TagsCell = ({ row }: { row: UnitRow }) => {
       className="fullWidth"
       content={
         <TagContent
-          row={typedRow}
-          rowTags={localTags || []}
+          row={row}
+          rowTags={localTags}
           onTagsUpdate={setLocalTags}
           onClose={() => popoverRef.current?.hide()}
         />
       }
-      clickOutSideClb={() => setSelectedTag('')}
     >
-      <div className={tagsStyles.cellWrapper}>
-        <div className={tagsStyles.tagsCell}>
-          {filteredTags?.map((tag) => {
-            return (
-              <div
-                onClick={() => setSelectedTag(tag)}
-                key={tag}
-                className={`${selectedTag === tag ? tagsStyles.active : ''} ${tagsStyles.tagItem} ${tag.includes('+') ? tagsStyles.infoTag : ''}`}
-              >
-                <div>{tag}</div>
-                <div
-                  onClick={(e) => removeTagFromCart(e, typedRow, tag)}
-                  className={tagsStyles.icon}
-                >
-                  <CrossLit color={'#4B5675'} width={6} height={6} />
-                </div>
-              </div>
-            );
-          })}
-          {hiddenCnt ? (
-            <div
-              onClick={() => setSelectedTag(`+${hiddenCnt}`)}
-              className={`${selectedTag === `+${hiddenCnt}` ? tagsStyles.active : ''} ${tagsStyles.tagItem} ${tagsStyles.infoTag}`}
-            >
-              <div>+{hiddenCnt}</div>
-            </div>
-          ) : null}
-        </div>
-      </div>
+      <ChipList
+        chips={localTags}
+        maxLength={3}
+        getKey={getTagKey}
+        removeChip={handleRemoveTag}
+        content={getTagContent}
+      />
     </Popover>
   );
 };
 
 type TagPopoverProps = {
   row: UnitRow;
-  rowTags: UnitRow['tags'];
-  onTagsUpdate: (tags: UnitRow['tags']) => void;
+  rowTags: Tag[];
+  onTagsUpdate: (tags: Tag[]) => void;
   onClose: () => void;
 };
 
-type TagItem = WbTag & SelectableItem;
+type TagItem = Tag & SelectableItem;
 
 const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) => {
   const { workspace } = useWorkspace();
@@ -244,8 +202,8 @@ const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) =>
 
       const updatedTags = updatedSelectedTagIds
         .map((id) => tags.find((t) => t.id === id))
-        .filter((t): t is WbTag => Boolean(t))
-        .map((t) => ({ id: String(t.id), name: t.name }));
+        .filter((t): t is Tag => Boolean(t))
+        .map((t) => ({ id: t.id, name: t.name }));
       onTagsUpdate(updatedTags);
       fetchTags();
       onClose();

@@ -1,0 +1,117 @@
+.cellWrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.chipsCell {
+  display: flex;
+  word-break: break-word;
+  flex-wrap: wrap;
+  max-width: 240px;
+  overflow: hidden;
+
+  &:not(:has(.chipItem)) {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    display: block;
+  }
+  > *:not(.chipItem) {
+    display: block;
+    max-width: 100%;
+  }
+
+  .chipItem {
+    min-width: 22px;
+    max-width: 125px;
+    border-radius: 4px;
+    padding: 2px;
+    border: 1px solid #dbdfe9;
+    background-color: #f9f9f9;
+    font-size: 10px;
+    color: #78829d;
+    display: flex;
+    position: relative;
+    cursor: pointer;
+    margin-right: 3px;
+    margin-bottom: 3px;
+    justify-content: start;
+    align-items: center;
+    line-height: 12px;
+    overflow: hidden;
+
+    > div:first-child {
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    &.infoChip {
+      &:hover {
+        padding: 1px 2px;
+        .icon {
+          display: none;
+        }
+      }
+    }
+
+    &:hover,
+    &.active {
+      border-color: #78829d;
+      padding: 2px 14px 2px 2px;
+
+      .icon {
+        display: block;
+      }
+    }
+
+    .icon {
+      display: none;
+      position: absolute;
+      right: 3px;
+      z-index: 3;
+      top: 50%;
+      margin-top: -3px;
+    }
+  }
+}
+
+.chipsCell--big {
+  .chipItem {
+    max-width: 180px;
+    border-radius: 6px;
+    padding: 4px 6px;
+    margin-right: 4px;
+    margin-bottom: 4px;
+    height: 25px;
+    line-height: 120%;
+    font-size: 14px;
+
+    &:hover,
+    &.active {
+      padding: 4px 6px;
+      padding-right: 14px;
+    }
+
+    &.infoChip {
+      &:hover {
+        .icon {
+          display: none;
+        }
+      }
+    }
+
+    .icon {
+      right: 5px;
+    }
+  }
+}
