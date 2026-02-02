@@ -8,7 +8,7 @@ import {
 import { useMeasure } from '@/shared/lib/use-measure';
 import { FloatingFocusManager, FloatingPortal, useTransitionStyles } from '@floating-ui/react';
 import clsx from 'clsx';
-import { RefObject, useEffect, useMemo, useState } from 'react';
+import { RefObject, useEffect, useState, useCallback } from 'react';
 import useExpenseAccountingStore from '../../model/useExpenseAccounting';
 
 type Props = {
@@ -17,7 +17,7 @@ type Props = {
   index: number;
   reference: RefObject<HTMLElement | null>;
   onReferenceProps: (
-    getReferenceProps: (userProps?: React.HTMLProps<Element>) => Record<string, unknown>,
+    getReferenceProps: (userProps?: React.HTMLProps<Element>) => React.HTMLProps<Element>,
   ) => void;
 };
 
@@ -26,21 +26,22 @@ type Props = {
  */
 function ExpenseAccountingPopover({ reference, nmId, productOptions, onReferenceProps }: Props) {
   const { activeNmId, close } = useExpenseAccountingStore();
-
   const workspaceId = useWorkspaceId();
 
-  const isOpen = useMemo(() => {
-    return activeNmId === nmId;
-  }, [activeNmId, nmId]);
+  const isOpen = activeNmId === nmId;
 
   const { tableRef } = useTableContext();
   const [measureRef, tableRect] = useMeasure({ enabled: isOpen, debounce: 100 });
 
-  const tableWidth = tableRect?.width ? tableRect?.width - 2 : null;
+  const tableWidth = tableRect?.width ? tableRect.width - 2 : null;
 
   const [hasDraftChanges, setHasDraftChanges] = useState(false);
 
   useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
     if (tableRef?.current && measureRef) {
       measureRef(tableRef.current);
     }
@@ -51,6 +52,15 @@ function ExpenseAccountingPopover({ reference, nmId, productOptions, onReference
       }
     };
   }, [tableRef, measureRef, isOpen]);
+
+  const handleSetIsOpen = useCallback(
+    (nextIsOpen: boolean) => {
+      if (!nextIsOpen) {
+        close();
+      }
+    },
+    [close],
+  );
 
   const {
     positionY,
@@ -64,7 +74,7 @@ function ExpenseAccountingPopover({ reference, nmId, productOptions, onReference
   } = useRowPopover({
     isOpen,
     setIsOpen: handleSetIsOpen,
-    reference: reference,
+    reference,
     tableWidth,
     hasDraftChanges,
   });
@@ -77,58 +87,52 @@ function ExpenseAccountingPopover({ reference, nmId, productOptions, onReference
     duration: 50,
   });
 
-  function handleSetIsOpen() {}
-
-  function handleClose() {
+  const handleClose = useCallback(() => {
     close();
-  }
+  }, [close]);
 
-  function handelHasDraftChanges(hasDraftChanges: boolean) {
-    setHasDraftChanges(hasDraftChanges);
-  }
+  const handleHasDraftChanges = useCallback((value: boolean) => {
+    setHasDraftChanges(value);
+  }, []);
 
   return (
-    <>
-      <FloatingPortal>
-        {isMounted && (
-          <FloatingFocusManager context={context} modal={true}>
+    <FloatingPortal>
+      {isMounted && (
+        <FloatingFocusManager context={context} modal={true}>
+          <div
+            ref={refs.setFloating}
+            className="z-9999"
+            {...getFloatingProps()}
+            style={{
+              ...floatingStyles,
+              transform: `translateX(77px) translateY(${positionY ?? 0}px)`,
+            }}
+          >
             <div
-              ref={refs.setFloating}
-              className="z-9999"
-              {...getFloatingProps()}
-              style={{
-                ...floatingStyles,
-                transform: `translateX(77px) translateY(${positionY ?? 0}px)`,
-              }}
+              className={clsx(
+                'transition-opacity duration-50 border-t border-b border-gray-300',
+                'before:content-[""] before:absolute before:inset-0 before:pointer-events-none',
+                middlewareData.hide?.referenceHidden ? 'opacity-0' : 'opacity-100',
+                placement === 'top-start'
+                  ? 'before:shadow-popover-md-top'
+                  : 'before:shadow-popover-md',
+              )}
+              style={styles}
             >
-              <div
-                className={clsx(
-                  'transition-opacity duration-50 border-t border-b border-gray-300',
-                  'before:content-[""] before:absolute before:inset-0 before:pointer-events-none',
-                  middlewareData.hide?.referenceHidden ? 'opacity-0' : 'opacity-100',
-                  placement === 'top-start'
-                    ? 'before:shadow-popover-md-top'
-                    : 'before:shadow-popover-md',
-                )}
-                style={{
-                  ...styles,
-                }}
-              >
-                {workspaceId && (
-                  <ExpenseAccounting
-                    nmId={nmId}
-                    workspaceId={workspaceId}
-                    productOptions={productOptions}
-                    onClose={handleClose}
-                    onHasDraftChanges={handelHasDraftChanges}
-                  />
-                )}
-              </div>
+              {workspaceId && (
+                <ExpenseAccounting
+                  nmId={nmId}
+                  workspaceId={workspaceId}
+                  productOptions={productOptions}
+                  onClose={handleClose}
+                  onHasDraftChanges={handleHasDraftChanges}
+                />
+              )}
             </div>
-          </FloatingFocusManager>
-        )}
-      </FloatingPortal>
-    </>
+          </div>
+        </FloatingFocusManager>
+      )}
+    </FloatingPortal>
   );
 }
 
