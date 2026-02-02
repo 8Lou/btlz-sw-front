@@ -69,8 +69,8 @@ export default function Header() {
   }, [pathname]);
 
   const handleCreateGroupSuccess = async () => {
-    await refreshUser();
-    await loadAllWorkspaces();
+    const updatedUser = await refreshUser();
+    await loadAllWorkspaces(updatedUser || undefined);
     setIsCreateGroupModalOpen(false);
   };
 

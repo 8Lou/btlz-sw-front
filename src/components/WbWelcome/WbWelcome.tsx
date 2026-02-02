@@ -24,7 +24,7 @@ import { useWorkspace } from '@/contexts/WorkspaceContext';
 export default function WbWelcome() {
   const { isAuth, isLoading } = useAuthRedirect();
   const { user, refreshUser } = useAuth();
-  const { loadAllWorkspaces } = useWorkspace();
+  const { loadAllWorkspaces, allWorkspaces } = useWorkspace();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [token, setToken] = useState('');
@@ -58,8 +58,8 @@ export default function WbWelcome() {
         setInitializedWorkspaceId(response.wbCabinet.workspaceId);
       }
       
-      await refreshUser();
-      await loadAllWorkspaces();
+      const updatedUser = await refreshUser();
+      await loadAllWorkspaces(updatedUser || undefined);
       
       showToast('Токен успешно добавлен!', ToastType.Access);
       setIsSuccessModalOpen(true);
@@ -81,10 +81,15 @@ export default function WbWelcome() {
     setIsVideoModalOpen(true);
   };
 
-  const handleSkipToSettings = () => {
+  const handleSkipToSettings = async () => {
     setIsSuccessModalOpen(false);
     setIsVideoModalOpen(false);
     const targetWorkspaceId = initializedWorkspaceId ?? workspaceId;
+    
+    if (initializedWorkspaceId && allWorkspaces.length === 0) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    
     const targetRoute = getSettingsRoute(targetWorkspaceId);
     router.push(targetRoute);
   };

@@ -44,7 +44,7 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
 }) => {
   const router = useRouter();
   const params = useParams();
-  const { allWorkspaces, workspace, refresh } = useWorkspace();
+  const { allWorkspaces, workspace, refresh, loadAllWorkspaces } = useWorkspace();
   const { showToast } = useToast();
   const { isLoading: isAuthLoading, user } = useAuth();
   const currentRole = useCurrentRole();
@@ -61,11 +61,16 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
   }, [allWorkspaces]);
 
   const internalGroups = useMemo<CabinetGroup[]>(() => {
-    if (workspaceGroups.length > 0) return workspaceGroups;
+    const groups = [...workspaceGroups];
+    
     if (workspace) {
-      return [{ id: String(workspace.id), name: workspace.name, isDisabled: false }];
+      const workspaceInGroups = groups.find((g) => g.id === String(workspace.id));
+      if (!workspaceInGroups) {
+        groups.push({ id: String(workspace.id), name: workspace.name, isDisabled: false });
+      }
     }
-    return [];
+    
+    return groups;
   }, [workspace, workspaceGroups]);
 
   const groups = externalGroups || internalGroups;
@@ -74,10 +79,36 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
   const selectedWorkspaceId = externalSelectedWorkspaceId || currentWorkspaceId || null;
   const selectedGroup = groups.find((group) => group.id === selectedWorkspaceId);
 
+  useEffect(() => {
+    if (
+      !externalGroups &&
+      selectedWorkspaceId &&
+      !selectedGroup &&
+      user?.workspaceIds &&
+      user.workspaceIds.length > 0 &&
+      allWorkspaces.length === 0
+    ) {
+      loadAllWorkspaces();
+    }
+  }, [selectedWorkspaceId, selectedGroup, user?.workspaceIds, allWorkspaces.length, externalGroups, loadAllWorkspaces]);
+
+  const selectedWorkspaceIdNumber = selectedWorkspaceId ? Number(selectedWorkspaceId) : null;
+  const allWorkspacesLoaded = user?.workspaceIds && allWorkspaces.length === user.workspaceIds.length;
+  const isWaitingForWorkspace = 
+    !externalGroups && 
+    selectedWorkspaceId && 
+    !selectedGroup && 
+    user?.workspaceIds && 
+    user.workspaceIds.length > 0 &&
+    selectedWorkspaceIdNumber !== null &&
+    user.workspaceIds.includes(selectedWorkspaceIdNumber) &&
+    !allWorkspacesLoaded;
+
   const isLoading = externalGroups
     ? false
     : isAuthLoading ||
-      (user?.workspaceIds && user.workspaceIds.length > 0 && allWorkspaces.length === 0);
+      (user?.workspaceIds && user.workspaceIds.length > 0 && allWorkspaces.length === 0) ||
+      isWaitingForWorkspace;
 
   const handleGroupSelect = (groupId: string) => {
     if (externalOnGroupSelect) {
@@ -175,7 +206,7 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
   };
 
   return (
-    <div className={`relative ${className}`}>
+    <div className={clsx('relative', className)}>
       {isLoading ? (
         <div className="rounded-md border border-[#dbdfe9] px-2.5 py-2 flex justify-center items-center relative w-[198px] h-8 bg-[#f9f9f9]">
           <Spinner size="16" />
@@ -219,21 +250,24 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
                 return (
                   <div
                     key={group.id}
-                    className={`rounded-lg px-4 py-3 flex gap-4 items-center self-stretch relative w-full h-10 cursor-pointer transition-colors ${
+                    className={clsx(
+                      'rounded-lg px-4 py-3 flex gap-4 items-center self-stretch relative w-full h-10 cursor-pointer transition-colors',
                       isDisabled ? 'bg-[#ececf0]/[54%]' : 'hover:bg-[#ECECF08A]'
-                    }`}
+                    )}
                     onClick={() => !isDisabled && handleGroupClick(group.id)}
                   >
                     <div className="flex gap-4 items-center flex-1 relative w-full min-w-0">
                       <small
-                        className={`text-sm leading-[17px] truncate flex-1 min-w-0 ${
+                        className={clsx(
+                          'text-sm leading-[17px] truncate flex-1 min-w-0',
                           isActive ? 'text-[#5911b7]' : 'text-black'
-                        }`}
+                        )}
                       >
                         <span
-                          className={`text-sm font-normal ${
+                          className={clsx(
+                            'text-sm font-normal',
                             isActive ? 'text-[#5911b7]' : 'text-black'
-                          }`}
+                          )}
                         >
                           {group.name}
                         </span>
