@@ -17,8 +17,6 @@ export function toSortField(columnId: string): string {
   return columnId.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
 }
 
-// TODO: вернуть после появления бека
-/*
 function buildFiltersArray(filters?: MonthlyPlanningFilters): { type: string; values: string[] }[] {
   if (!filters) return [];
   const out: { type: string; values: string[] }[] = [];
@@ -39,7 +37,6 @@ function buildFiltersArray(filters?: MonthlyPlanningFilters): { type: string; va
   }
   return out;
 }
-*/
 
 export async function getMonthlyPlanningData(
   workspaceId: number,
@@ -50,14 +47,11 @@ export async function getMonthlyPlanningData(
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   const monthNum = filters?.month ?? new Date().getMonth() + 1;
-  // TODO: вернуть когда добавим параметры на бэк
-  console.log(sort);
-  // const filtersArray = buildFiltersArray(filters);
+  const filtersArray = buildFiltersArray(filters);
   const body = {
     month: toMonthIsoString(monthNum),
-    // TODO: вернуть когда добавим параметры на бэк
-    // filters: filtersArray,
-    // sort: sort ?? null,
+    filters: filtersArray,
+    sort: sort ?? null,
   };
 
   const res = await fetch(url.toString(), {

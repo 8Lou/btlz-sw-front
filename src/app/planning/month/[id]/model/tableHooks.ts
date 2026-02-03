@@ -6,7 +6,6 @@ import { MonthlyPlanningFilters } from './types';
 import { monthlyPlanningQueryKeys } from './useMonthlyPlanningQuery';
 import { useMonthlyPlanningQuery } from './useMonthlyPlanningQuery';
 
-// TODO: вернуть когда будет готов бэк
 const EMPTY_DATA: never[] = [];
 
 export const useMonthlyPlanningData = (
@@ -30,16 +29,10 @@ export const useMonthlyPlanningData = (
     }
   }, [revalidationFlag, workspaceId, filters, sorting, queryClient]);
 
-  // TODO: вернуть когда будет готов бэк
-
    const monthlyPlanningData = useMemo(
     () => data?.data ?? EMPTY_DATA,
     [data?.data],
   );
-  /* const monthlyPlanningData = useMemo(
-    () => mockPlanningMonthTableData as MonthlyPlanningRow[],
-    [],
-  );*/
 
   return {
     monthlyPlanningData,

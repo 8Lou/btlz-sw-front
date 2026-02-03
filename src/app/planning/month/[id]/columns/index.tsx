@@ -68,8 +68,7 @@ export const monthlyPlanningColumns = [
     },
     cell: (ctx) => <ClusterCell row={ctx.row} table={ctx.table} />,
   }),
-  // TODO: заменить контракт правильный
-  columnHelper.accessor('drr_fact', {
+  columnHelper.accessor('search_position', {
     id: 'drr_fact',
     header: 'Позиция по запросу',
     size: WIDTHS.XSM,
