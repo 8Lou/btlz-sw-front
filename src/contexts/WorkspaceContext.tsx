@@ -40,7 +40,7 @@ const WorkspaceContext = createContext<WorkspaceContextType | undefined>(undefin
 export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
   const params = useParams();
   const { showToast } = useToast();
-  const { setLogout, user } = useAuth();
+  const { setLogout, user, refreshUser, updateUser } = useAuth();
   const router = useRouter();
   const id = params?.id as string;
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
@@ -55,7 +55,35 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
     setError(null);
     try {
       const res = await getWorkspaceByID<WorkspaceResponse>(id);
-      setWorkspace(res.data);
+      const loadedWorkspace = res.data;
+      setWorkspace(loadedWorkspace);
+      
+      const workspaceId = loadedWorkspace.id;
+      const currentUser = user || userRef.current;
+      if (currentUser && (!currentUser.workspaceIds || !currentUser.workspaceIds.includes(workspaceId))) {
+        try {
+          const updatedUser = await refreshUser();
+          if (updatedUser) {
+            if (!updatedUser.workspaceIds.includes(workspaceId)) {
+              const newWorkspaceIds = [...updatedUser.workspaceIds, workspaceId];
+              updateUser({
+                workspaceIds: newWorkspaceIds,
+              });
+              
+              await loadAllWorkspaces({
+                ...updatedUser,
+                workspaceIds: newWorkspaceIds,
+              });
+            } else {
+              await loadAllWorkspaces(updatedUser);
+            }
+          } else {
+            console.warn('[WorkspaceContext] refreshUser returned null, skipping workspace reload');
+          }
+        } catch (error) {
+          console.error('[WorkspaceContext] Error refreshing user data:', error);
+        }
+      }
     } catch (e) {
       if (e instanceof Error) {
         setError(e.message);
@@ -101,8 +129,7 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
       const workspaces = results.map((res) => res.data);
       setAllWorkspaces(workspaces);
     } catch (e) {
-      console.error('Error loading all workspaces:', e);
-      setAllWorkspaces([]);
+      console.error('[WorkspaceContext] Error loading all workspaces:', e);
     }
   };
 

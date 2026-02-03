@@ -46,7 +46,7 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
   const params = useParams();
   const { allWorkspaces, workspace, refresh, loadAllWorkspaces } = useWorkspace();
   const { showToast } = useToast();
-  const { isLoading: isAuthLoading, user } = useAuth();
+  const { isLoading: isAuthLoading, user, refreshUser } = useAuth();
   const currentRole = useCurrentRole();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -60,6 +60,18 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
     }));
   }, [allWorkspaces]);
 
+  const currentWorkspaceId = typeof params?.id === 'string' ? params.id : undefined;
+  const [lastSelectedWorkspaceId, setLastSelectedWorkspaceId] = useState<string | null>(null);
+  
+  useEffect(() => {
+    const newSelectedWorkspaceId = externalSelectedWorkspaceId || currentWorkspaceId || null;
+    if (newSelectedWorkspaceId) {
+      setLastSelectedWorkspaceId(newSelectedWorkspaceId);
+    }
+  }, [externalSelectedWorkspaceId, currentWorkspaceId]);
+  
+  const selectedWorkspaceId = externalSelectedWorkspaceId || currentWorkspaceId || lastSelectedWorkspaceId || null;
+
   const internalGroups = useMemo<CabinetGroup[]>(() => {
     const groups = [...workspaceGroups];
     
@@ -71,13 +83,16 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
     }
     
     return groups;
-  }, [workspace, workspaceGroups]);
+  }, [workspace, workspaceGroups, user?.workspaceIds, selectedWorkspaceId]);
 
   const groups = externalGroups || internalGroups;
-
-  const currentWorkspaceId = typeof params?.id === 'string' ? params.id : undefined;
-  const selectedWorkspaceId = externalSelectedWorkspaceId || currentWorkspaceId || null;
   const selectedGroup = groups.find((group) => group.id === selectedWorkspaceId);
+
+  const loadedWorkspaceIds = useMemo(() => allWorkspaces.map(ws => ws.id), [allWorkspaces]);
+  const missingWorkspaceIds = useMemo(() => {
+    if (!user?.workspaceIds || user.workspaceIds.length === 0) return [];
+    return user.workspaceIds.filter(id => !loadedWorkspaceIds.includes(id));
+  }, [user?.workspaceIds, loadedWorkspaceIds]);
 
   useEffect(() => {
     if (
@@ -89,8 +104,32 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
       allWorkspaces.length === 0
     ) {
       loadAllWorkspaces(user);
+    } else if (
+      !externalGroups &&
+      selectedWorkspaceId &&
+      !selectedGroup &&
+      missingWorkspaceIds.length > 0
+    ) {
+      if (user) {
+        loadAllWorkspaces(user);
+      }
     }
-  }, [selectedWorkspaceId, selectedGroup, user, user?.workspaceIds, allWorkspaces.length, externalGroups, loadAllWorkspaces]);
+  }, [selectedWorkspaceId, selectedGroup, user, user?.workspaceIds, allWorkspaces.length, externalGroups, loadAllWorkspaces, missingWorkspaceIds.length, loadedWorkspaceIds]);
+
+  useEffect(() => {
+    if (!externalGroups && user?.workspaceIds && allWorkspaces.length > 0) {
+      const allWorkspacesCount = allWorkspaces.length;
+      const userWorkspaceIdsCount = user.workspaceIds.length;
+      
+      if (allWorkspacesCount !== userWorkspaceIdsCount) {
+        refreshUser().catch((error) => {
+          console.error('[CabinetGroupSelect] Error refreshing user:', error);
+        });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allWorkspaces.length, user?.workspaceIds?.length, externalGroups]);
+
 
   const selectedWorkspaceIdNumber = selectedWorkspaceId ? Number(selectedWorkspaceId) : null;
   const allWorkspacesLoaded = user?.workspaceIds && allWorkspaces.length === user.workspaceIds.length;
@@ -159,6 +198,7 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
 
   const handleGroupClick = (groupId: string) => {
     handleGroupSelect(groupId);
+    setLastSelectedWorkspaceId(groupId);
     closeDropdown();
   };
 
