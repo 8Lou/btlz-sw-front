@@ -152,7 +152,7 @@ describe('monthlyPlanning.api', () => {
     const monthNum = 6;
     const items = [
       { nmId: 1, planMonth: 100, mainCluster: 'A' as const },
-      { nmId: 2, abcCategory: 'Развивать', strategy: 'В ТОП' },
+      { nmId: 2, strategy: 'В ТОП' },
     ];
 
     it('calls fetch with correct URL and POST body', async () => {
@@ -176,7 +176,6 @@ describe('monthlyPlanning.api', () => {
       });
       expect(body.data[1]).toMatchObject({
         nmId: 2,
-        abc_category: 'Развивать',
         strategy: 'В ТОП',
       });
     });
