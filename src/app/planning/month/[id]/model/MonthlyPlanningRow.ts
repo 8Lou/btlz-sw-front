@@ -1,3 +1,5 @@
+import { AbcCategory } from '@/app/planning/month/[id]/model/AbcCategory';
+
 export interface MonthlyPlanningRow {
   nm_id: number;
   product_image_url?: string;
@@ -32,7 +34,7 @@ export interface MonthlyPlanningRow {
   orders_without_promos_fact: number;
   profit_with_adv_fact: number;
 
-  abc_category: string;
+  abc_category: AbcCategory;
   strategy: string;
   from_season_plan: boolean;
   main_cluster: string | null;
@@ -92,7 +94,7 @@ export interface MonthlyPlanningRow {
   drr_from_orders_percent: number;
   drr_from_buyouts_percent: number;
 
-  search_position: number;
+  plan_completion_percent: number;
   is_agreed: boolean;
   is_plan_completed: boolean;
   is_detailed_by_weeks: boolean;

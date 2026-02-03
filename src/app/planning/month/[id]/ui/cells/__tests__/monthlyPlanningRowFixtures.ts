@@ -1,5 +1,6 @@
 import { Row } from '@tanstack/react-table';
 import type { MonthlyPlanningRow } from '../../../model/MonthlyPlanningRow';
+import { AbcCategory } from '../../../model/AbcCategory';
 
 export const defaultRowData: MonthlyPlanningRow = {
   nm_id: 12345,
@@ -34,7 +35,7 @@ export const defaultRowData: MonthlyPlanningRow = {
   orders_ext_perс_fact: 0,
   orders_without_promos_fact: 0,
   profit_with_adv_fact: 0,
-  abc_category: 'ТОП Развивать',
+  abc_category: AbcCategory.TOP,
   strategy: 'В ТОП',
   from_season_plan: false,
   main_cluster: null,
