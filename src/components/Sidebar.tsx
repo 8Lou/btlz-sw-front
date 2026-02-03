@@ -58,7 +58,7 @@ export default function Sidebar() {
     { href: getRoute(routes.RNP), label: 'РНП', icon: RNPIcon, requiresWorkspace: true },
     { href: '', label: 'Чек-лист', icon: ChecklistIcon, requiresWorkspace: false },
     { href: '', label: 'Сводный чек-лист', icon: ChecklistIcon, requiresWorkspace: false },
-    { href: getRoute(routes.UNIT), label: 'Unit', icon: UnitIcon, requiresWorkspace: true },
+    { href: '', label: 'Unit', icon: UnitIcon, requiresWorkspace: false },
     { href: '', label: 'Раздачи', icon: PromotionsIcon, requiresWorkspace: false },
     { href: '', label: 'ОпиУ', icon: OPIUIcon, requiresWorkspace: false },
     { href: '', label: 'Фин отчет SKU', icon: FinReportSKUIcon, requiresWorkspace: false },
@@ -152,6 +152,7 @@ export default function Sidebar() {
             workspaceId={workspaceId}
             isCollapsed={isCollapsed}
             setIsCollapsed={setIsCollapsed}
+            disabled={true}
           />
         </div>
       </nav>

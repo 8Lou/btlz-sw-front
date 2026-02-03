@@ -27,12 +27,14 @@ interface PlanningGroupProps {
   workspaceId?: string;
   isCollapsed: boolean;
   setIsCollapsed: (value: boolean) => void;
+  disabled?: boolean;
 }
 
 export const PlanningGroup: React.FC<PlanningGroupProps> = ({
   workspaceId,
   isCollapsed,
   setIsCollapsed,
+  disabled = false,
 }) => {
   const pathname = usePathname();
   const { navigateToWorkspaceRoute } = useWorkspaceNavigation();
@@ -60,6 +62,7 @@ export const PlanningGroup: React.FC<PlanningGroupProps> = ({
   };
 
   const handleCollapsedClick = () => {
+    if (disabled) return;
     setIsCollapsed(false);
     setIsPlanningOpen(true);
   };
@@ -68,19 +71,22 @@ export const PlanningGroup: React.FC<PlanningGroupProps> = ({
     return (
       <InfoTooltip text="Планирование" position="right">
         <div
-          className={clsx('flex justify-center cursor-pointer')}
+          className={clsx('flex justify-center', {
+            'cursor-pointer': !disabled,
+            'cursor-not-allowed opacity-50': disabled,
+          })}
           onClick={handleCollapsedClick}
         >
         <div
           className={clsx(
             'flex items-center p-3 text-text-primary transition-all duration-200 rounded-lg',
             {
-              'font-medium bg-bg-hover': isAnyPlanningRouteActive(),
-              'font-normal': !isAnyPlanningRouteActive(),
+              'font-medium bg-bg-hover': isAnyPlanningRouteActive() && !disabled,
+              'font-normal': !isAnyPlanningRouteActive() || disabled,
             }
           )}
         >
-          <PlanningIcon color={isAnyPlanningRouteActive() ? '#5911B7' : '#99A1B7'} />
+          <PlanningIcon color={isAnyPlanningRouteActive() && !disabled ? '#5911B7' : '#99A1B7'} />
         </div>
         </div>
       </InfoTooltip>
@@ -91,25 +97,27 @@ export const PlanningGroup: React.FC<PlanningGroupProps> = ({
     <div className={styles.planningGroup}>
       <div
         className={clsx(
-          'flex items-center p-3 text-text-primary transition-all duration-200 rounded-lg cursor-pointer',
+          'flex items-center p-3 text-text-primary transition-all duration-200 rounded-lg',
           {
-            'font-medium bg-bg-hover': isAnyPlanningRouteActive(),
-            'font-normal': !isAnyPlanningRouteActive(),
+            'cursor-pointer': !disabled,
+            'cursor-not-allowed opacity-50': disabled,
+            'font-medium bg-bg-hover': isAnyPlanningRouteActive() && !disabled,
+            'font-normal': !isAnyPlanningRouteActive() || disabled,
           }
         )}
-        onClick={togglePlanning}
+        onClick={disabled ? undefined : togglePlanning}
         role="button"
-        tabIndex={0}
-        onKeyDown={(e) => handleKeyboardActivation(e, togglePlanning)}
+        tabIndex={disabled ? -1 : 0}
+        onKeyDown={disabled ? undefined : (e) => handleKeyboardActivation(e, togglePlanning)}
       >
         <div className="flex-shrink-0">
-          <PlanningIcon color={isAnyPlanningRouteActive() ? '#5911B7' : '#99A1B7'} />
+          <PlanningIcon color={isAnyPlanningRouteActive() && !disabled ? '#5911B7' : '#99A1B7'} />
         </div>
         <span className={clsx(
                 'ml-3 text-base overflow-hidden whitespace-nowrap inline-block flex-1',
           {
-            'font-medium bg-bg-hover text-[#5911B7]': isAnyPlanningRouteActive(),
-            'text-[#99A1B7]': !isAnyPlanningRouteActive(),
+            'font-medium bg-bg-hover text-[#5911B7]': isAnyPlanningRouteActive() && !disabled,
+            'text-[#99A1B7]': !isAnyPlanningRouteActive() || disabled,
           }
               )}
         >
@@ -124,7 +132,7 @@ export const PlanningGroup: React.FC<PlanningGroupProps> = ({
         </div>
       </div>
 
-      {isPlanningOpen && (
+      {isPlanningOpen && !disabled && (
         <div className={styles.planningSubmenu}>
           <div className={styles.planningSubmenuLine} />
           {PLANNING_SUB_ITEMS.map(({ section, label }) => {
