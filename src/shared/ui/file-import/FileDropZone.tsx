@@ -32,6 +32,7 @@ export interface FileDropZoneProps<T = Record<string, string | number | null>> {
   importType: ImportType;
   onReadyChange?: (isReady: boolean) => void;
   onLoadingChange?: (isLoading: boolean) => void;
+  errorMessage?: string;
 }
 
 export interface FileDropZoneRef {
@@ -40,7 +41,7 @@ export interface FileDropZoneRef {
 }
 
 function FileDropZoneInner<T>(
-  { onImport, isImporting = false, importType, onReadyChange, onLoadingChange }: FileDropZoneProps<T>,
+  { onImport, isImporting = false, importType, onReadyChange, onLoadingChange, errorMessage }: FileDropZoneProps<T>,
   ref: React.Ref<FileDropZoneRef>,
 ) {
   const [sheetUrl, setSheetUrl] = useState('');
@@ -48,7 +49,7 @@ function FileDropZoneInner<T>(
   const [localIsImporting, setLocalIsImporting] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
-  const [error, setError] = useState<string>('');
+  const [error, setError] = useState<string>(errorMessage || '');
   const [loading, setLoading] = useState<boolean>(false);
 
   const currentIsImporting = isImporting || localIsImporting;
@@ -125,6 +126,12 @@ function FileDropZoneInner<T>(
       onReadyChange(isReady);
     }
   }, [parsedData, sheetUrl, importType, onReadyChange]);
+
+  useEffect(() => {
+    if (errorMessage !== undefined) {
+      setError(errorMessage);
+    }
+  }, [errorMessage]);
 
   const handleFileImport = async () => {
     if (!parsedData) return;
@@ -264,7 +271,6 @@ function FileDropZoneInner<T>(
           </div>
         </InfoTooltip>
       )}
-      {error && <div className="mt-2 text-xs text-[#F8285A]">{error}</div>}
       {importType === 'excel' && parsedData && files[0] && (
         <div className="flex rounded-lg items-center px-4 h-13 w-full border border-[#F1F1F4] shadow-xs mb-2 justify-between">
           <div className="max-w-[200px] truncate text-[#090E1C] font-medium text-base">
@@ -278,6 +284,13 @@ function FileDropZoneInner<T>(
               <TrashIcon />
             </div>
           </div>
+        </div>
+      )}
+      {error && (
+        <div className="mt-6 text-xs text-[#F8285A] max-h-72 overflow-y-auto">
+          {error.split('\n').map((errorLine, index) => (
+            <div key={index}>{errorLine}</div>
+          ))}
         </div>
       )}
     </div>

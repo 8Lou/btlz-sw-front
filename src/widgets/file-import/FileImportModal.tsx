@@ -39,6 +39,7 @@ export function FileImportModal<T = Record<string, string | number | null>>({
   const [isReady, setIsReady] = useState<boolean>(false);
   const [isImporting, setIsImporting] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string>('');
   const childRef = useRef<FileDropZoneRef>(null);
 
   const currentIsImporting = externalIsImporting || isImporting;
@@ -50,6 +51,7 @@ export function FileImportModal<T = Record<string, string | number | null>>({
   const handleTypeChange = (type: ImportType) => {
     setCurType(type);
     setIsReady(false);
+    setError('');
   };
 
   const handleClick = async () => {
@@ -74,7 +76,7 @@ export function FileImportModal<T = Record<string, string | number | null>>({
           : error instanceof Error
             ? error.message
             : 'Ошибка при импорте данных. Пожалуйста, проверьте формат файла или ссылку на Google Таблицу';
-      showToast(errorMessage, ToastType.Error);
+      setError(errorMessage);
     } finally {
       setIsImporting(false);
     }
@@ -177,6 +179,7 @@ export function FileImportModal<T = Record<string, string | number | null>>({
               importType={curType}
               onReadyChange={handleReadyChange}
               onLoadingChange={setIsLoading}
+              errorMessage={error}
             />
           </div>
         </div>
