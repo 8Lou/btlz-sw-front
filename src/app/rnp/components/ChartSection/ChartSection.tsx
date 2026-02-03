@@ -9,6 +9,7 @@ import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 interface ChartSectionProps {
   chartsData: ChartData[];
   checkboxStates: CheckboxStates;
+  isProduct?: boolean;
 }
 
 const LABEL_LIST = [
@@ -69,7 +70,11 @@ const LABEL_LIST = [
   },
 ]
 
-export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkboxStates }) => {
+export const ChartSection: React.FC<ChartSectionProps> = ({
+  chartsData,
+  checkboxStates,
+  isProduct,
+}) => {
   const displayCharts = checkboxStates.showActualDataCharts
   const chartDimensions = useChartAdaptiveResize();
 
@@ -108,7 +113,8 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
           styles.labelCell,
           rowHasSecond && styles.halfCell,
           rowHasSecond && styles.borderBottomLight,
-          (index === 0) && styles.firstLabelCell
+          (index === 0) && styles.firstLabelCell,
+          !isProduct && 'has-tooltip-indicator',
         )
         return (
           <div
@@ -145,7 +151,7 @@ export const ChartSection: React.FC<ChartSectionProps> = ({ chartsData, checkbox
                 </div>
               </div>
               {rowHasSecond && (
-                <div className={clsx(styles.labelCell, styles.halfCell)}>
+                <div className={clsx(styles.labelCell, styles.halfCell, !isProduct && 'has-tooltip-indicator')}>
                   <div className={styles.labelText}>
                     {formatLabel(item.labels[1])}
                   </div>

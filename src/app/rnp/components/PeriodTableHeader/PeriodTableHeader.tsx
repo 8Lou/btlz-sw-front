@@ -98,7 +98,7 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
                   textWrap
                   className={styles.tooltip}
                 >
-                  <div className={styles.planDayHeader}>
+                  <div className={clsx(styles.planDayHeader, 'has-tooltip-indicator')}>
                     План день
                   </div>
                 </InfoTooltip>
@@ -115,7 +115,7 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
                 textWrap
                 className={styles.tooltip}
               >
-                <div className={clsx(styles.columnHeader, style)}>
+                <div className={clsx(styles.columnHeader, style, 'has-tooltip-indicator')}>
                   {title}
                 </div>
               </InfoTooltip>

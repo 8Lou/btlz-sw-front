@@ -19,9 +19,10 @@ interface MetricRowProps {
   filterValues?: [BuyoutType | DrrType, BuyoutType | DrrType];
   onFilterChange?: (filter: Partial<WbRnpFilterType>) => void;
   activeFilterValue?: string;
+  isProduct?: boolean;
 }
 
-const map = [
+const TOOLTIPS = [
   {
     title: TITLE_KEYWORDS.ADVERTISING,
     tooltip: (
@@ -59,6 +60,7 @@ export const MetricRow: React.FC<MetricRowProps> = ({
   filterValues,
   onFilterChange,
   activeFilterValue,
+  isProduct,
 }) => {
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const [showInstruction, setShowInstruction] = useState(false);
@@ -109,9 +111,11 @@ export const MetricRow: React.FC<MetricRowProps> = ({
     }
   };
 
+  const normalizedTitle = title.trim().toLowerCase();
+  const titleData = TOOLTIPS.find((data) => normalizedTitle.includes(data.title));
   const showAsText = linkButtonTitle && !onFilterChange;
   let titleElement = (
-    <div className={styles.titleCell}>
+    <div className={clsx(styles.titleCell, titleData?.tooltip && !isProduct && 'has-tooltip-indicator')}>
       <div className={styles.titleText}>
         {title}
         {linkButtonTitle && onFilterChange && (
@@ -158,10 +162,7 @@ export const MetricRow: React.FC<MetricRowProps> = ({
         )}
       </div>
     </div>
-  )
-  
-  const normalizedTitle = title.trim().toLowerCase()
-  const titleData = map.find((data) => normalizedTitle.includes(data.title))
+  );
 
   if (titleData?.tooltip) {
     titleElement = (

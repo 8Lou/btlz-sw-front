@@ -228,3 +228,18 @@ body {
 .cursorPointer {
   cursor: pointer;
 }
+
+.has-tooltip-indicator {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 7px;
+    height: 7px;
+    background: linear-gradient(to bottom left, #000 50%, transparent 50%);
+    pointer-events: none;
+  }
+}
