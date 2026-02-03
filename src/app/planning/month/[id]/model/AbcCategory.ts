@@ -18,7 +18,6 @@ export const ABC_COLORS: AbcCategoryColors = {
   [AbcCategory.SELL]: '!bg-[#f4cccc] !text-gray-800',
 };
 
-export const getAbcColor = (value: string): string => {
-  const key = value as AbcCategory;
-  return (key && ABC_COLORS[key]) ? ABC_COLORS[key] : '!bg-white !text-gray-800';
+export const getAbcColor = (value: AbcCategory): string => {
+  return ABC_COLORS[value] || '!bg-gray-100 !text-gray-800';
 };
