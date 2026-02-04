@@ -23,7 +23,7 @@ import { getRoleLabel } from '@/utils/getRoleLabel';
 import clsx from 'clsx';
 import { useCurrentRole } from '@/utils/useCurrentRole';
 import { Role } from '@/app/settings/types/types';
-import { getSettingsRoute } from '@/shared/utils/getSettingsRoute';
+import { getRoute } from '@/shared/utils/getRoute';
 import CabinetGroupSelect from '@/components/Header/CabinetGroupSelect';
 import CreateGroupModal from '@/components/Header/CabinetGroupSelect/CreateGroupModal';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
@@ -42,7 +42,7 @@ export default function Header() {
   const urlWorkspaceId = typeof params?.id === 'string' ? params.id : undefined;
   const userWorkspaceId = user?.workspaceIds?.[0];
   const effectiveWorkspaceId = urlWorkspaceId ?? workspace?.id ?? userWorkspaceId ?? null;
-  const settingsRoute = getSettingsRoute(effectiveWorkspaceId);
+  const settingsRoute = getRoute(effectiveWorkspaceId);
   const [isCreateGroupModalOpen, setIsCreateGroupModalOpen] = useState(false);
 
   const handleLogout = () => {

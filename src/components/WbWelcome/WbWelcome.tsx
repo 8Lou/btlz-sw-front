@@ -18,7 +18,7 @@ import { Textarea } from '@/shared/ui/textarea/Textarea';
 import { LinkButton } from '@/shared/ui/link-button';
 import { InstructionButton } from '@/shared/ui/instruction-button/InstructionButton';
 import { useRouter } from 'next/navigation';
-import { getSettingsRoute } from '@/shared/utils/getSettingsRoute';
+import { getRoute } from '@/shared/utils/getRoute';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 
 export default function WbWelcome() {
@@ -36,7 +36,7 @@ export default function WbWelcome() {
   const [initializedWorkspaceId, setInitializedWorkspaceId] = useState<number | null>(null);
   const { showToast } = useToast();
   const workspaceId = user?.workspaceIds?.[0];
-  const settingsRoute = getSettingsRoute(workspaceId);
+  const settingsRoute = getRoute(workspaceId);
 
   const startProcess = async () => {
     setShowInstruction(false);
@@ -110,7 +110,7 @@ export default function WbWelcome() {
       await new Promise(resolve => setTimeout(resolve, 100));
     }
     
-    const targetRoute = getSettingsRoute(targetWorkspaceId);
+    const targetRoute = getRoute(targetWorkspaceId);
     router.push(targetRoute);
   };
 
