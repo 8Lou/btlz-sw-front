@@ -107,7 +107,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               <TruncatedTextWithTooltip text={article} position='right' className='break-all'/>
             </InfoTooltip>
           </div>
-          <InfoTooltip text={TOOLTIP_TITLES.TAGS} position='right' delay={1000}>
+          <InfoTooltip text={TOOLTIP_TITLES.TAGS} position='right' delay={1000} textWrap>
             <div className={styles.tagsRow}>
               <TagList tags={tags} maxWidth={100} />
             </div>
