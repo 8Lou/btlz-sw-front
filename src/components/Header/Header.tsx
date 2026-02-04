@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { useParams, usePathname, useRouter } from 'next/navigation';
 import { routes } from '@/routes/routes';
 import { useAuth } from '@/contexts/AuthContext';
 import { useEffect, useRef, useState } from 'react';
@@ -23,7 +23,7 @@ import { getRoleLabel } from '@/utils/getRoleLabel';
 import clsx from 'clsx';
 import { useCurrentRole } from '@/utils/useCurrentRole';
 import { Role } from '@/app/settings/types/types';
-import { getSettingsRoute } from '@/shared/utils/getSettingsRoute';
+import { getRoute } from '@/shared/utils/getRoute';
 import CabinetGroupSelect from '@/components/Header/CabinetGroupSelect';
 import CreateGroupModal from '@/components/Header/CabinetGroupSelect/CreateGroupModal';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
@@ -31,15 +31,18 @@ import { useWorkspace } from '@/contexts/WorkspaceContext';
 export default function Header() {
   const router = useRouter();
   const pathname = usePathname();
-  const { isAuth, setLogout, user, refreshUser } = useAuth();
+  const params = useParams();
+  const { isAuth, setLogout, user, refreshUser, updateUser } = useAuth();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { showToast } = useToast();
   const currentRole = useCurrentRole();
   const roleStyle = currentRole ? (currentRole === Role.Owner ? styles.ownerBadge : styles.adminBadge) : '';
-  const workspaceId = user?.workspaceIds?.[0];
-  const settingsRoute = getSettingsRoute(workspaceId);
-  const { loadAllWorkspaces } = useWorkspace();
+  const { workspace, loadAllWorkspaces } = useWorkspace();
+  const urlWorkspaceId = typeof params?.id === 'string' ? params.id : undefined;
+  const userWorkspaceId = user?.workspaceIds?.[0];
+  const effectiveWorkspaceId = urlWorkspaceId ?? workspace?.id ?? userWorkspaceId ?? null;
+  const settingsRoute = getRoute(effectiveWorkspaceId);
   const [isCreateGroupModalOpen, setIsCreateGroupModalOpen] = useState(false);
 
   const handleLogout = () => {
@@ -68,7 +71,24 @@ export default function Header() {
     setIsDropdownOpen(false);
   }, [pathname]);
 
-  const handleCreateGroupSuccess = async () => {
+  const handleCreateGroupSuccess = async (newWorkspaceId?: number | null) => {
+    if (newWorkspaceId && user) {
+      const hasWorkspace = Array.isArray(user.workspaceIds)
+        ? user.workspaceIds.includes(newWorkspaceId)
+        : false;
+
+      if (!hasWorkspace) {
+        const patchedUser = {
+          ...user,
+          hasCabinets: true,
+          workspaceIds: [...(user.workspaceIds || []), newWorkspaceId],
+        };
+
+        updateUser(patchedUser);
+        await loadAllWorkspaces(patchedUser);
+      }
+    }
+
     const updatedUser = await refreshUser();
     await loadAllWorkspaces(updatedUser || undefined);
     setIsCreateGroupModalOpen(false);

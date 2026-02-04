@@ -18,12 +18,12 @@ import { Textarea } from '@/shared/ui/textarea/Textarea';
 import { LinkButton } from '@/shared/ui/link-button';
 import { InstructionButton } from '@/shared/ui/instruction-button/InstructionButton';
 import { useRouter } from 'next/navigation';
-import { getSettingsRoute } from '@/shared/utils/getSettingsRoute';
+import { getRoute } from '@/shared/utils/getRoute';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 
 export default function WbWelcome() {
   const { isAuth, isLoading } = useAuthRedirect();
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, updateUser } = useAuth();
   const { loadAllWorkspaces, allWorkspaces } = useWorkspace();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -36,7 +36,7 @@ export default function WbWelcome() {
   const [initializedWorkspaceId, setInitializedWorkspaceId] = useState<number | null>(null);
   const { showToast } = useToast();
   const workspaceId = user?.workspaceIds?.[0];
-  const settingsRoute = getSettingsRoute(workspaceId);
+  const settingsRoute = getRoute(workspaceId);
 
   const startProcess = async () => {
     setShowInstruction(false);
@@ -54,8 +54,28 @@ export default function WbWelcome() {
         };
       }>(token, { marketplace: 'Wildberries' });
       
-      if (response?.wbCabinet?.workspaceId) {
-        setInitializedWorkspaceId(response.wbCabinet.workspaceId);
+      const newWorkspaceId = response?.wbCabinet?.workspaceId;
+      
+      if (newWorkspaceId) {
+        setInitializedWorkspaceId(newWorkspaceId);
+
+        if (user) {
+          const hasWorkspace = Array.isArray(user.workspaceIds)
+            ? user.workspaceIds.includes(newWorkspaceId)
+            : false;
+
+          if (!hasWorkspace) {
+            const patchedUser = {
+              ...user,
+              hasCabinets: true,
+              workspaceIds: [...(user.workspaceIds || []), newWorkspaceId],
+            };
+
+            updateUser(patchedUser);
+            await loadAllWorkspaces(patchedUser);
+
+          }
+        }
       }
       
       const updatedUser = await refreshUser();
@@ -90,7 +110,7 @@ export default function WbWelcome() {
       await new Promise(resolve => setTimeout(resolve, 100));
     }
     
-    const targetRoute = getSettingsRoute(targetWorkspaceId);
+    const targetRoute = getRoute(targetWorkspaceId);
     router.push(targetRoute);
   };
 

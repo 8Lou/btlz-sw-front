@@ -32,7 +32,7 @@ export default function LoginPage() {
     if (!isLoading && isAuth && user) {
       const workspaceId = String(user.workspaceIds?.[0]);
       if (user.hasCabinets) {
-        router.push(routes.SETTINGS(workspaceId));
+        router.push(routes.RNP(workspaceId));
       } else {
         router.push(routes.WELCOME);
       }
@@ -64,9 +64,8 @@ export default function LoginPage() {
 
         const workspaceId = String(response?.data?.user?.workspaceIds?.[0]);
 
-        // Сохраняем путь для редиректа, редирект произойдет в useEffect после обновления isAuth
         if (response?.data?.user?.hasCabinets) {
-          setRedirectPath(routes.SETTINGS(workspaceId));
+          setRedirectPath(routes.RNP(workspaceId));
         } else {
           setRedirectPath(routes.WELCOME);
         }

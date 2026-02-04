@@ -41,9 +41,10 @@ export interface WbToken extends Record<string, unknown> {
 interface TokensAndCabinetsProps {
   workspaceId: string;
   users: UserRow[];
+  onTokensUpdated?: () => void;
 }
 
-export default function TokensAndCabinets({ workspaceId, users }: TokensAndCabinetsProps) {
+export default function TokensAndCabinets({ workspaceId, users, onTokensUpdated }: TokensAndCabinetsProps) {
   const { showToast } = useToast({ isShortVariant: false });
   const { workspace, loading: workspaceLoading, refresh, loadAllWorkspaces } = useWorkspace();
   const { user: currentUser } = useAuth();
@@ -322,7 +323,12 @@ export default function TokensAndCabinets({ workspaceId, users }: TokensAndCabin
         onTokenChange={handleTokenValueChange}
         workspaceId={workspaceId}
         canManageTokens={canManageTokens}
-        onSuccess={refresh}
+        onSuccess={async () => {
+          await refresh();
+          if (onTokensUpdated) {
+            onTokensUpdated();
+          }
+        }}
         onClose={closeTokenModal}
       />
       <DeleteTokenModal isOpen={isDeleteTokenModalOpen} onClose={handleCloseDeleteModal} onConfirm={handleConfirmDelete} />

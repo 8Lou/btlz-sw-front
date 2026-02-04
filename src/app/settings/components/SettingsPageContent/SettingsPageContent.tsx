@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import Spinner from '@/shared/ui/spinner/Spinner';
@@ -50,10 +50,8 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
 
   const hasWorkspace = Boolean(workspaceId);
 
-  useEffect(() => {
-    if (!hasWorkspace) return;
-    if (hasFetchedUsers.current) return;
-    hasFetchedUsers.current = true;
+  const fetchUsers = useCallback(() => {
+    if (!workspaceId) return;
 
     type ApiUser = {
       id: number | string;
@@ -82,7 +80,15 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
         showToast(message, ToastType.Error);
         console.error(error);
       });
-  }, [workspaceId, hasWorkspace, showToast]);
+  }, [workspaceId, showToast]);
+
+  useEffect(() => {
+    if (!hasWorkspace) return;
+    if (hasFetchedUsers.current) return;
+    hasFetchedUsers.current = true;
+
+    fetchUsers();
+  }, [hasWorkspace, fetchUsers]);
 
   useEffect(() => {
     if (justUpdated) {
@@ -149,7 +155,7 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
           )}
           {activeTab === SettingsTab.Tokens && hasWorkspace && workspaceId && (
             <div className={styles.tabPanel}>
-              <TokensAndCabinets workspaceId={workspaceId} users={users} />
+              <TokensAndCabinets workspaceId={workspaceId} users={users} onTokensUpdated={fetchUsers} />
             </div>
           )}
           {activeTab === SettingsTab.Tariff && (
