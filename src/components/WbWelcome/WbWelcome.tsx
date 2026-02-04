@@ -20,6 +20,7 @@ import { InstructionButton } from '@/shared/ui/instruction-button/InstructionBut
 import { useRouter } from 'next/navigation';
 import { getRoute } from '@/shared/utils/getRoute';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
+import { routes } from '@/routes/routes';
 
 export default function WbWelcome() {
   const { isAuth, isLoading } = useAuthRedirect();
@@ -36,7 +37,7 @@ export default function WbWelcome() {
   const [initializedWorkspaceId, setInitializedWorkspaceId] = useState<number | null>(null);
   const { showToast } = useToast();
   const workspaceId = user?.workspaceIds?.[0];
-  const settingsRoute = getRoute(workspaceId);
+  const settingsRoute = getRoute(routes.SETTINGS, workspaceId);
 
   const startProcess = async () => {
     setShowInstruction(false);
@@ -110,7 +111,7 @@ export default function WbWelcome() {
       await new Promise(resolve => setTimeout(resolve, 100));
     }
     
-    const targetRoute = getRoute(targetWorkspaceId);
+    const targetRoute = getRoute(routes.SETTINGS, targetWorkspaceId);
     router.push(targetRoute);
   };
 
