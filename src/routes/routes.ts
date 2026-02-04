@@ -6,7 +6,7 @@ export const routes = {
   WELCOME: '/welcome',
   SETTINGS_BASE: '/settings',
   SETTINGS: (id: string) => `/settings/${id}`,
-  SETTINGS_TAB: (id: string, tab: 'profile' | 'tokens' | 'roles') => `/settings/${id}/${tab}`,
+  SETTINGS_TAB: (id: string, tab: 'profile' | 'tokens' | 'roles') => `/settings/${id}?tab=${tab}`,
   CHECKLIST: (id: string) => `/checklist/${id}`,
   UNIT: (id: string) => `/unit/${id}`,
   // PROMOTIONS: (id: string) => `/promotions/${id}`,
