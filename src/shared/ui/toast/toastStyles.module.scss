@@ -1,4 +1,5 @@
 .fixedNote {
+  z-index: 9999999;
   position: fixed;
   top: 54px;
   left: 50%;
@@ -46,6 +47,26 @@
   }
 }
 
+.toast {
+  background-color: #fff;
+  display: flex;
+  align-items: center;
+  border-radius: 100px;
+  border-width: 1px;
+  border-style: solid;
+  padding: 12px 24px 12px 12px;
+
+  .icon {
+    margin-right: 10px;
+  }
+
+  .message {
+    font-size: 14px;
+    line-height: 14px;
+    font-weight: 500;
+  }
+}
+
 .access {
   background-color: #eafff1;
   border-color: #22c55e;
@@ -67,24 +88,5 @@
   border-color: #ef4444;
   path {
     stroke: #ef4444;
-  }
-}
-
-.toast {
-  display: flex;
-  align-items: center;
-  border-radius: 100px;
-  border-width: 1px;
-  border-style: solid;
-  padding: 12px 24px 12px 12px;
-
-  .icon {
-    margin-right: 10px;
-  }
-
-  .message {
-    font-size: 14px;
-    line-height: 14px;
-    font-weight: 500;
   }
 }

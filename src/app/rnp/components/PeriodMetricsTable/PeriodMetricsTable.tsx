@@ -19,7 +19,7 @@ import {
   DrrType,
 } from '../../types';
 import { mockChartFor30days, mockClicksData, mockMetricsData, mockMonthlyForecastData, mockMonthPlanData } from "@/app/rnp/mocks/mocks";
-import { buildPeriodData } from './transform';
+import { buildPeriodData, fillDatesDataToEndOfMonth } from './transform';
 import { useTableCellSelection } from '@/hooks/useTableCellSelection';
 import useChartAdaptiveResize from '@/hooks/useChartAdaptiveResize';
 import clsx from 'clsx';
@@ -53,7 +53,7 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
   const [dynamicsData, setDynamicsData] = useState<DynamicsData[]>(
     mockMonthlyForecastData.map((f) => ({ values: f.values, colors: f.colors }))
   );
-  const [datesData, setDatesData] = useState<DateData[]>([]);
+  const [datesData, setDatesData] = useState<DateData[]>(fillDatesDataToEndOfMonth());
   const chartDimensions = useChartAdaptiveResize();
 
   const { containerRef } = useTableCellSelection({
