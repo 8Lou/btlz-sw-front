@@ -142,7 +142,7 @@ const InfoTooltip = ({
           {position === 'bottom' && <div className={styles.arrowBottom} style={arrowStyle}></div>}
           {position === 'left' && <div className={styles.arrowLeft} style={arrowStyle}></div>}
           {position === 'right' && <div className={styles.arrowRight} style={arrowStyle}></div>}
-          <div className={!textWrap ? 'whitespace-nowrap' : ''}>{text}</div>
+          <div className={!textWrap ? 'whitespace-nowrap' : 'whitespace-pre-line'}>{text}</div>
         </div>,
         document.body
       )}

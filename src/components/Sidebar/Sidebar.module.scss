@@ -136,7 +136,7 @@
 
 .footer {
   flex-shrink: 0;
-  padding: 0 12px 12px 12px;
+  padding: 0 6px 12px 6px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -147,6 +147,7 @@
 }
 
 .footerLink {
+  width: 100%;
   display: flex;
   padding: 12px;
   gap: 12px;

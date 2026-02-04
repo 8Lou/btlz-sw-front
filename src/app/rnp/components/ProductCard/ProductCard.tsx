@@ -4,8 +4,6 @@ import { TagList } from '@/shared/ui/tag';
 import PlusIcon from '@/icons/PlusIcon';
 import styles from './ProductCard.module.scss';
 import Link from 'next/link';
-import { routes } from '@/routes/routes';
-import { useParams } from 'next/navigation';
 import { formatPercent } from '@/utils/format';
 import MinusIcon from '@/icons/MinusIcon';
 import { InfoTooltip, TruncatedTextWithTooltip } from '@/shared/ui/tooltip';
@@ -48,14 +46,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   article,
   tags,
 }) => {
-  const params = useParams();
-  const id = params?.id as string;
   return (
     <div className={styles.container}>
       <div className={styles.content}>
         <div className={styles.leftSection}>
           <div className={styles.productId}>
-            <Link href={routes.CHECKLIST(id)} target={'_blank'} data-cell-value>
+            <Link href='' data-cell-value>
               {productId}
             </Link>
           </div>
@@ -111,7 +107,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               <TruncatedTextWithTooltip text={article} position='right' className='break-all'/>
             </InfoTooltip>
           </div>
-          <InfoTooltip text={TOOLTIP_TITLES.TAGS} position='right' delay={1000}>
+          <InfoTooltip text={TOOLTIP_TITLES.TAGS} position='right' delay={1000} textWrap>
             <div className={styles.tagsRow}>
               <TagList tags={tags} maxWidth={100} />
             </div>
