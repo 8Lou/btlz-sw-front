@@ -1,20 +1,17 @@
 'use client';
 
-import { useParams, useRouter } from 'next/navigation';
-import { useEffect } from 'react';
-import { routes } from '@/routes/routes';
+import { Suspense } from 'react';
+import { useParams } from 'next/navigation';
 import SettingsPageContent from '@/app/settings/components/SettingsPageContent/SettingsPageContent';
+import Spinner from '@/shared/ui/spinner/Spinner';
 
 export default function SettingsPage() {
   const params = useParams();
-  const router = useRouter();
   const workspaceId = params?.id as string | undefined;
 
-  useEffect(() => {
-    if (workspaceId) {
-      router.replace(routes.SETTINGS_TAB(workspaceId, 'profile'));
-    }
-  }, [workspaceId, router]);
-
-  return <SettingsPageContent workspaceId={workspaceId} initialTab="profile" />;
+  return (
+    <Suspense fallback={<Spinner />}>
+      <SettingsPageContent workspaceId={workspaceId} />
+    </Suspense>
+  );
 }

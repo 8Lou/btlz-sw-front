@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import { routes } from '@/routes/routes';
@@ -20,7 +20,6 @@ import { getUsers } from '@/api/api';
 
 interface SettingsPageContentProps {
   workspaceId?: string;
-  initialTab?: string;
 }
 
 const tabs: {
@@ -30,13 +29,23 @@ const tabs: {
   requiresWorkspace: boolean;
 }[] = [
   { key: SettingsTab.Profile, label: 'Профиль', hasSaveButtons: true, requiresWorkspace: false },
-  { key: SettingsTab.Tokens, label: 'Токены и кабинеты', hasSaveButtons: true, requiresWorkspace: true },
+  {
+    key: SettingsTab.Tokens,
+    label: 'Токены и кабинеты',
+    hasSaveButtons: true,
+    requiresWorkspace: true,
+  },
   //TODO wait adding tariffs
   // { key: SettingsTab.Tariff, label: 'Тариф', hasSaveButtons: false, requiresWorkspace: false },
-  { key: SettingsTab.Roles, label: 'Пользователи и роли', hasSaveButtons: true, requiresWorkspace: true },
+  {
+    key: SettingsTab.Roles,
+    label: 'Пользователи и роли',
+    hasSaveButtons: true,
+    requiresWorkspace: true,
+  },
 ];
 
-const getTabFromString = (tabString?: string): SettingsTab => {
+const getTabFromString = (tabString?: string | null): SettingsTab => {
   if (tabString === 'tokens') return SettingsTab.Tokens;
   if (tabString === 'roles') return SettingsTab.Roles;
   return SettingsTab.Profile;
@@ -48,8 +57,10 @@ const getTabString = (tab: SettingsTab): 'profile' | 'tokens' | 'roles' => {
   return 'profile';
 };
 
-export default function SettingsPageContent({ workspaceId, initialTab }: SettingsPageContentProps) {
+export default function SettingsPageContent({ workspaceId }: SettingsPageContentProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams?.get('tab');
   const { isLoading } = useAuthRedirect();
   const { showToast } = useToast();
   const { user } = useAuth();
@@ -57,7 +68,7 @@ export default function SettingsPageContent({ workspaceId, initialTab }: Setting
   const { loading: workspaceLoading, error: workspaceError } = useWorkspace();
   const [justUpdated, setJustUpdated] = useState(false);
   const [notFound, setNotFound] = useState(false);
-  const [activeTab, setActiveTab] = useState<SettingsTab>(getTabFromString(initialTab));
+  const [activeTab, setActiveTab] = useState<SettingsTab>(getTabFromString(tabParam));
   const hasHandledError = useRef(false);
   const [users, setUsers] = useState<UserRow[]>([]);
   const hasFetchedUsers = useRef(false);
@@ -65,10 +76,8 @@ export default function SettingsPageContent({ workspaceId, initialTab }: Setting
   const hasWorkspace = Boolean(workspaceId);
 
   useEffect(() => {
-    if (initialTab) {
-      setActiveTab(getTabFromString(initialTab));
-    }
-  }, [initialTab]);
+    setActiveTab(getTabFromString(tabParam));
+  }, [tabParam]);
 
   const fetchUsers = useCallback(() => {
     if (!workspaceId) return;
@@ -96,7 +105,8 @@ export default function SettingsPageContent({ workspaceId, initialTab }: Setting
         setUsers(normalizedUsers);
       })
       .catch((error: unknown) => {
-        const message = error instanceof Error ? error.message : 'Не удалось загрузить пользователей';
+        const message =
+          error instanceof Error ? error.message : 'Не удалось загрузить пользователей';
         showToast(message, ToastType.Error);
         console.error(error);
       });
@@ -132,15 +142,14 @@ export default function SettingsPageContent({ workspaceId, initialTab }: Setting
     if (requiresWorkspace && !hasWorkspace) {
       const userWorkspaceId = String(user?.workspaceIds?.[0]);
       if (userWorkspaceId && userWorkspaceId !== 'undefined') {
-        navigateToWorkspaceRoute(routes.SETTINGS(userWorkspaceId), true);
+        const tabRoute = routes.SETTINGS_TAB(userWorkspaceId, getTabString(tab));
+        navigateToWorkspaceRoute(tabRoute, true);
       } else {
         navigateToWorkspaceRoute('', true);
       }
       return;
     }
-    
-    setActiveTab(tab);
-    
+
     if (workspaceId) {
       const tabRoute = routes.SETTINGS_TAB(workspaceId, getTabString(tab));
       router.push(tabRoute);
@@ -183,7 +192,11 @@ export default function SettingsPageContent({ workspaceId, initialTab }: Setting
           )}
           {activeTab === SettingsTab.Tokens && hasWorkspace && workspaceId && (
             <div className={styles.tabPanel}>
-              <TokensAndCabinets workspaceId={workspaceId} users={users} onTokensUpdated={fetchUsers} />
+              <TokensAndCabinets
+                workspaceId={workspaceId}
+                users={users}
+                onTokensUpdated={fetchUsers}
+              />
             </div>
           )}
           {/*TODO wait adding tariffs*/}
@@ -202,4 +215,3 @@ export default function SettingsPageContent({ workspaceId, initialTab }: Setting
     </>
   );
 }
-
