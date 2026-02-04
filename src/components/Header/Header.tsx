@@ -94,10 +94,13 @@ export default function Header() {
     setIsCreateGroupModalOpen(false);
   };
 
+  const tokensRoute = effectiveWorkspaceId ? routes.SETTINGS_TAB(String(effectiveWorkspaceId), 'tokens') : routes.SETTINGS_BASE;
+  const rolesRoute = effectiveWorkspaceId ? routes.SETTINGS_TAB(String(effectiveWorkspaceId), 'roles') : routes.SETTINGS_BASE;
+
   const dropdownTabs = [
-    { name: 'Мои токены', href: '', icon: MyTokensIcon, dateEnd: '20.09.2025' },
+    { name: 'Мои токены', href: tokensRoute, icon: MyTokensIcon, dateEnd: '' },
     { name: 'Мой профиль', href: settingsRoute, icon: MyProfileIcon },
-    { name: 'Пользователи и роли', href: '', icon: UsersIcon },
+    { name: 'Пользователи и роли', href: rolesRoute, icon: UsersIcon },
   ];
 
   return (

@@ -20,6 +20,7 @@ import { getUsers } from '@/api/api';
 
 interface SettingsPageContentProps {
   workspaceId?: string;
+  initialTab?: string;
 }
 
 const tabs: {
@@ -35,7 +36,19 @@ const tabs: {
   { key: SettingsTab.Roles, label: 'Пользователи и роли', hasSaveButtons: true, requiresWorkspace: true },
 ];
 
-export default function SettingsPageContent({ workspaceId }: SettingsPageContentProps) {
+const getTabFromString = (tabString?: string): SettingsTab => {
+  if (tabString === 'tokens') return SettingsTab.Tokens;
+  if (tabString === 'roles') return SettingsTab.Roles;
+  return SettingsTab.Profile;
+};
+
+const getTabString = (tab: SettingsTab): 'profile' | 'tokens' | 'roles' => {
+  if (tab === SettingsTab.Tokens) return 'tokens';
+  if (tab === SettingsTab.Roles) return 'roles';
+  return 'profile';
+};
+
+export default function SettingsPageContent({ workspaceId, initialTab }: SettingsPageContentProps) {
   const router = useRouter();
   const { isLoading } = useAuthRedirect();
   const { showToast } = useToast();
@@ -44,12 +57,18 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
   const { loading: workspaceLoading, error: workspaceError } = useWorkspace();
   const [justUpdated, setJustUpdated] = useState(false);
   const [notFound, setNotFound] = useState(false);
-  const [activeTab, setActiveTab] = useState<SettingsTab>(SettingsTab.Profile);
+  const [activeTab, setActiveTab] = useState<SettingsTab>(getTabFromString(initialTab));
   const hasHandledError = useRef(false);
   const [users, setUsers] = useState<UserRow[]>([]);
   const hasFetchedUsers = useRef(false);
 
   const hasWorkspace = Boolean(workspaceId);
+
+  useEffect(() => {
+    if (initialTab) {
+      setActiveTab(getTabFromString(initialTab));
+    }
+  }, [initialTab]);
 
   const fetchUsers = useCallback(() => {
     if (!workspaceId) return;
@@ -119,7 +138,15 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
       }
       return;
     }
+    
     setActiveTab(tab);
+    
+    if (workspaceId) {
+      const tabRoute = routes.SETTINGS_TAB(workspaceId, getTabString(tab));
+      router.push(tabRoute);
+    } else {
+      router.push(routes.SETTINGS_BASE);
+    }
   };
 
   if (isLoading || (hasWorkspace && (workspaceLoading || notFound))) {
