@@ -111,7 +111,7 @@ export default function WbWelcome() {
       await new Promise(resolve => setTimeout(resolve, 100));
     }
     
-    const targetRoute = getRoute(routes.SETTINGS, targetWorkspaceId);
+    const targetRoute = getRoute(routes.RNP, targetWorkspaceId);
     router.push(targetRoute);
   };
 
