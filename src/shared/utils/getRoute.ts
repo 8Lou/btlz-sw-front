@@ -1,6 +1,9 @@
 import { routes } from '@/routes/routes';
 
-export const getRoute = (workspaceId?: string | number | null): string => {
-  return workspaceId ? routes.RNP(String(workspaceId)) : routes.SETTINGS_BASE;
+export const getRoute = (
+  route: (id: string) => string,
+  workspaceId?: string | number | null,
+): string => {
+  return workspaceId ? route(String(workspaceId)) : routes.SETTINGS_BASE;
 };
 

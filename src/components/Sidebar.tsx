@@ -25,6 +25,7 @@ import clsx from 'clsx';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import { SidebarButton } from './Sidebar/SidebarButton';
 import { PlanningGroup } from './Sidebar/PlanningGroup';
+import { getRoute } from '@/shared/utils/getRoute';
 
 const LINKS = {
   FOUNDER_CH: 'https://t.me/kozir_mp',
@@ -53,14 +54,8 @@ export default function Sidebar() {
     return pathname === href;
   };
 
-  const getRoute = (routeFn: (id: string) => string) => {
-    if (!workspaceId) return '';
-    return routeFn(workspaceId);
-  };
-
-
   const items = [
-    { href: getRoute(routes.RNP), label: 'РНП', icon: RNPIcon, requiresWorkspace: true },
+    { href: getRoute(routes.RNP, workspaceId), label: 'РНП', icon: RNPIcon, requiresWorkspace: true },
     { href: '', label: 'Чек-лист', icon: ChecklistIcon, requiresWorkspace: false },
     { href: '', label: 'Сводный чек-лист', icon: ChecklistIcon, requiresWorkspace: false },
     { href: '', label: 'Unit', icon: UnitIcon, requiresWorkspace: false },

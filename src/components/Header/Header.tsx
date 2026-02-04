@@ -42,7 +42,7 @@ export default function Header() {
   const urlWorkspaceId = typeof params?.id === 'string' ? params.id : undefined;
   const userWorkspaceId = user?.workspaceIds?.[0];
   const effectiveWorkspaceId = urlWorkspaceId ?? workspace?.id ?? userWorkspaceId ?? null;
-  const settingsRoute = getRoute(effectiveWorkspaceId);
+  const settingsRoute = getRoute(routes.SETTINGS, effectiveWorkspaceId);
   const [isCreateGroupModalOpen, setIsCreateGroupModalOpen] = useState(false);
 
   const handleLogout = () => {
