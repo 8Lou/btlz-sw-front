@@ -33,10 +33,13 @@ export interface MonthlyPlanningRow {
   profit_with_adv_fact: number;
 
   abc_category: string;
+  vendor_code?: string;
   strategy: string;
   from_season_plan: boolean;
   main_cluster: string | null;
+  /** Cluster options: from API as top-level or per-row (clusters or cluster_options) */
   clusters?: string[];
+  cluster_options?: string[];
   plan_type: string;
   market_period_1: number | null;
   market_period_2: number | null;

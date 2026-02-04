@@ -32,6 +32,7 @@ export interface MonthlyPlanningResponse {
     total: number;
   };
   clusters?: string[];
+  cluster_options?: string[];
 }
 
 export interface MonthlyPlanningUpsertItem {

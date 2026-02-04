@@ -68,10 +68,14 @@ export async function getMonthlyPlanningData(
   if (Array.isArray(raw)) {
     return { data: raw } as MonthlyPlanningResponse;
   }
-  if (raw.clusters?.length && raw.data) {
+  const clusterOptions = raw.clusters ?? raw.cluster_options;
+  if (clusterOptions?.length && raw.data) {
     return {
       ...raw,
-      data: raw.data.map((row) => ({ ...row, clusters: raw.clusters })),
+      data: raw.data.map((row) => ({
+        ...row,
+        clusters: clusterOptions,
+      })),
     };
   }
   return raw;

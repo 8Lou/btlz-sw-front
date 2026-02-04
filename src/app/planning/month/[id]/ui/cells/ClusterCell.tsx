@@ -42,15 +42,17 @@ export default function ClusterCell({
 
   const content = (
     <div className="bg-white border border-gray-200 rounded-md shadow-lg p-2 min-w-50 max-h-75 overflow-y-auto">
-      <button
-        onClick={() => handleSelect(null)}
+      {!clusterOptions.length &&
+        <button
+        onClick={() => setIsOpen(false)}
         className={clsx(
           'w-full text-left px-3 py-2 rounded text-sm hover:bg-gray-50 transition-colors',
           !value && 'bg-purple-50 text-purple-700',
         )}
       >
-        Не выбрано
+          Нет кластеров
       </button>
+      }
       {clusterOptions.map((option) => (
         <button
           key={option}
