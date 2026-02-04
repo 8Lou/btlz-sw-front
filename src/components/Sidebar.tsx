@@ -156,12 +156,9 @@ export default function Sidebar() {
           />
         </div>
       </nav>
-      <div className={styles.footer} style={{ overflow: 'hidden' }}>
+      <div className={clsx('overflow-hidden', styles.footer)}>
         <div
-          className={styles.footerItemWrapper}
-          style={{
-            justifyContent: isCollapsed ? 'center' : 'flex-start',
-          }}
+          className={clsx(styles.footerItemWrapper, isCollapsed ? 'justify-center' : 'justify-start')}
         >
           <Link href={LINKS.FOUNDER_CH} target='_blank' className={clsx(styles.footerLink, styles.tgLink)}>
             <TgIcon />

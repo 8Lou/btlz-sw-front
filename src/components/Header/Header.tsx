@@ -11,7 +11,7 @@ import { ResponseMessage } from '@/shared/types/types';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { motion } from 'framer-motion';
 import SupportIcon from '@/icons/SupportIcon';
-import TariffIcon from '@/icons/TariffIcon';
+// import TariffIcon from '@/icons/TariffIcon';
 import MyTokensIcon from '@/icons/MyTokensIcon';
 import MyProfileIcon from '@/icons/MyProfileIcon';
 import { ToastType } from '@/contexts/ToastContext/types';
@@ -138,20 +138,20 @@ export default function Header() {
                           <p className={styles.userEmail}>{user?.email}</p>
                         </div>
                       </div>
-
-                      <div className={styles.tariffSection}>
-                        <TariffIcon />
-                        <div className={styles.tariffInfo}>
-                          <div className={styles.tariffName}>
-                            <div>Тариф</div>
-                            <div>Профессиональный</div>
-                          </div>
-                          <div className={styles.tariffDate}>
-                            до 20.09.2025
-                            <span className={styles.tariffDateWarning}>(5 дней)</span>
-                          </div>
-                        </div>
-                      </div>
+                      {/*TODO wait adding tariffs*/}
+                      {/*<div className={styles.tariffSection}>*/}
+                      {/*  <TariffIcon />*/}
+                      {/*  <div className={styles.tariffInfo}>*/}
+                          {/*<div className={styles.tariffName}>*/}
+                          {/*  <div>Тариф</div>*/}
+                          {/*  <div>Профессиональный</div>*/}
+                          {/*</div>*/}
+                          {/*<div className={styles.tariffDate}>*/}
+                          {/*  до 20.09.2025*/}
+                          {/*  <span className={styles.tariffDateWarning}>(5 дней)</span>*/}
+                          {/*</div>*/}
+                      {/*  </div>*/}
+                      {/*</div>*/}
 
                       <div className={styles.dropdownTabs}>
                         {dropdownTabs.map((tab) => (
