@@ -97,10 +97,10 @@ export default function WbWelcome() {
     }
   };
 
-  const handleOpenVideo = () => {
-    setIsSuccessModalOpen(false);
-    setIsVideoModalOpen(true);
-  };
+  // const handleOpenVideo = () => {
+  //   setIsSuccessModalOpen(false);
+  //   setIsVideoModalOpen(true);
+  // };
 
   const handleSkipToSettings = async () => {
     setIsSuccessModalOpen(false);
@@ -246,12 +246,15 @@ export default function WbWelcome() {
             понять принцип работы с системой.
           </p>
           <div className={styles.successButtons}>
-            <Button onClick={handleOpenVideo} className={styles.successButton} size="lg">
-              Посмотреть ролик
+            {/*<Button onClick={handleOpenVideo} className={styles.successButton} size="lg">*/}
+            {/*  Посмотреть ролик*/}
+            {/*</Button>*/}
+            <Button onClick={handleSkipToSettings} className={styles.successButton} size="lg">
+              Далее
             </Button>
-            <div onClick={handleSkipToSettings} className={styles.skipButton}>
-              Пропустить
-            </div>
+            {/*<div onClick={handleSkipToSettings} className={styles.skipButton}>*/}
+            {/*  Пропустить*/}
+            {/*</div>*/}
           </div>
         </div>
       </Modal>
