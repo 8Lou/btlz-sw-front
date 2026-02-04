@@ -156,7 +156,7 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
       externalOnGroupSelect(groupId);
     } else {
       try {
-        router.push(routes.SETTINGS(groupId));
+        router.push(routes.RNP(groupId));
       } catch (error) {
         console.error('Failed to navigate to settings:', error);
       }
