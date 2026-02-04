@@ -37,7 +37,7 @@ export default function WbWelcome() {
   const [initializedWorkspaceId, setInitializedWorkspaceId] = useState<number | null>(null);
   const { showToast } = useToast();
   const workspaceId = user?.workspaceIds?.[0];
-  const settingsRoute = getRoute(routes.SETTINGS, workspaceId);
+  const settingsRoute = getRoute(routes.RNP, workspaceId);
 
   const startProcess = async () => {
     setShowInstruction(false);
