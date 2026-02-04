@@ -26,6 +26,11 @@ import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import { SidebarButton } from './Sidebar/SidebarButton';
 import { PlanningGroup } from './Sidebar/PlanningGroup';
 
+const LINKS = {
+  FOUNDER_CH: 'https://t.me/kozir_mp',
+  TECH_SUPPORT_CH: 'https://t.me/tenXsupport_bot'
+} as const
+
 export default function Sidebar() {
   const params = useParams();
   const pathname = usePathname();
@@ -163,7 +168,7 @@ export default function Sidebar() {
             justifyContent: isCollapsed ? 'center' : 'flex-start',
           }}
         >
-          <Link href="" className={`${styles.footerLink} ${styles.tgLink}`}>
+          <Link href={LINKS.FOUNDER_CH} target='_blank' className={clsx(styles.footerLink, styles.tgLink)}>
             <TgIcon />
             {!isCollapsed && (
               <div>
@@ -181,14 +186,11 @@ export default function Sidebar() {
             justifyContent: isCollapsed ? 'center' : 'flex-start',
           }}
         >
-          <Link href="" className={`${styles.footerLink} ${styles.chatLink}`}>
+          <Link href={LINKS.TECH_SUPPORT_CH} target='_blank' className={clsx(styles.footerLink, styles.chatLink)}>
             <ChatIcon />
             {!isCollapsed && (
               <div>
-                <div className={styles.footerTitle}>Канал основателя</div>
-                <div className={styles.footerDescription}>
-                  Все меняется 1 днём на ВБ. То СПП 10%, следующий день резко 35%...
-                </div>
+                <div className={styles.footerTitle}>Тех. Поддержка</div>
               </div>
             )}
           </Link>
