@@ -16,7 +16,7 @@ const MIN_GROUP_NAME_LENGTH = 1;
 interface CreateGroupModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess?: () => void;
+  onSuccess?: (workspaceId?: number | null) => void;
 }
 
 const CreateGroupModal = ({ isOpen, onClose, onSuccess }: CreateGroupModalProps) => {
@@ -106,15 +106,22 @@ const CreateGroupModal = ({ isOpen, onClose, onSuccess }: CreateGroupModalProps)
 
     try {
       setLoading(true);
-      
+
       const marketplace = selectedMarketplace === 'option1' ? 'Wildberries' : 'Ozon';
       const workspaceName = groupName.trim() || undefined;
-      await initializeWbCabinetToken(token.trim(), { workspaceName, marketplace });
-      
+
+      const response = await initializeWbCabinetToken<{
+        wbCabinet?: {
+          workspaceId?: number;
+        };
+      }>(token.trim(), { workspaceName, marketplace });
+
+      const newWorkspaceId = response?.wbCabinet?.workspaceId ?? null;
+
       showToast('Группа успешно создана', ToastType.Access);
       onClose();
       if (onSuccess) {
-        onSuccess();
+        onSuccess(newWorkspaceId ?? null);
       }
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : 'Ошибка создания группы';

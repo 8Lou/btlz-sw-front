@@ -53,11 +53,13 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   const workspaceGroups = useMemo<CabinetGroup[]>(() => {
-    return allWorkspaces.map((ws) => ({
+    const groups = allWorkspaces.map((ws) => ({
       id: String(ws.id),
       name: ws.name,
       isDisabled: false,
     }));
+
+    return groups;
   }, [allWorkspaces]);
 
   const internalGroups = useMemo<CabinetGroup[]>(() => {
@@ -69,7 +71,7 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
         groups.push({ id: String(workspace.id), name: workspace.name, isDisabled: false });
       }
     }
-    
+
     return groups;
   }, [workspace, workspaceGroups]);
 

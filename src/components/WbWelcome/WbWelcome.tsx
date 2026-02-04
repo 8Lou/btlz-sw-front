@@ -23,7 +23,7 @@ import { useWorkspace } from '@/contexts/WorkspaceContext';
 
 export default function WbWelcome() {
   const { isAuth, isLoading } = useAuthRedirect();
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, updateUser } = useAuth();
   const { loadAllWorkspaces, allWorkspaces } = useWorkspace();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -54,8 +54,28 @@ export default function WbWelcome() {
         };
       }>(token, { marketplace: 'Wildberries' });
       
-      if (response?.wbCabinet?.workspaceId) {
-        setInitializedWorkspaceId(response.wbCabinet.workspaceId);
+      const newWorkspaceId = response?.wbCabinet?.workspaceId;
+      
+      if (newWorkspaceId) {
+        setInitializedWorkspaceId(newWorkspaceId);
+
+        if (user) {
+          const hasWorkspace = Array.isArray(user.workspaceIds)
+            ? user.workspaceIds.includes(newWorkspaceId)
+            : false;
+
+          if (!hasWorkspace) {
+            const patchedUser = {
+              ...user,
+              hasCabinets: true,
+              workspaceIds: [...(user.workspaceIds || []), newWorkspaceId],
+            };
+
+            updateUser(patchedUser);
+            await loadAllWorkspaces(patchedUser);
+
+          }
+        }
       }
       
       const updatedUser = await refreshUser();
