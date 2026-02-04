@@ -13,7 +13,7 @@ import { useWorkspaceNavigation } from '@/hooks/useWorkspaceNavigation';
 import styles from '@/app/settings/[id]/SettingsPage.module.scss';
 import PersonalData from '@/app/settings/components/PersonalData/PersonalData';
 import TokensAndCabinets from '@/app/settings/components/TokensAndCabinets/TokensAndCabinets';
-import TariffsData from '@/app/settings/components/TariffsData/TariffsData';
+// import TariffsData from '@/app/settings/components/TariffsData/TariffsData';
 import UsersAndRoles from '@/app/settings/components/UsersAndRoles/UsersAndRoles';
 import { SettingsTab, UserRow, Cabinet, Role } from '@/app/settings/types/types';
 import { getUsers } from '@/api/api';
@@ -30,7 +30,8 @@ const tabs: {
 }[] = [
   { key: SettingsTab.Profile, label: 'Профиль', hasSaveButtons: true, requiresWorkspace: false },
   { key: SettingsTab.Tokens, label: 'Токены и кабинеты', hasSaveButtons: true, requiresWorkspace: true },
-  { key: SettingsTab.Tariff, label: 'Тариф', hasSaveButtons: false, requiresWorkspace: false },
+  //TODO wait adding tariffs
+  // { key: SettingsTab.Tariff, label: 'Тариф', hasSaveButtons: false, requiresWorkspace: false },
   { key: SettingsTab.Roles, label: 'Пользователи и роли', hasSaveButtons: true, requiresWorkspace: true },
 ];
 
@@ -158,11 +159,12 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
               <TokensAndCabinets workspaceId={workspaceId} users={users} onTokensUpdated={fetchUsers} />
             </div>
           )}
-          {activeTab === SettingsTab.Tariff && (
-            <div className={styles.tabPanel}>
-              <TariffsData />
-            </div>
-          )}
+          {/*TODO wait adding tariffs*/}
+          {/*{activeTab === SettingsTab.Tariff && (*/}
+          {/*  <div className={styles.tabPanel}>*/}
+          {/*    <TariffsData />*/}
+          {/*  </div>*/}
+          {/*)}*/}
           {activeTab === SettingsTab.Roles && hasWorkspace && workspaceId && (
             <div className={styles.tabPanel}>
               <UsersAndRoles users={users} setUsers={setUsers} workspaceId={workspaceId} />
