@@ -80,7 +80,7 @@ export default function ProductCell({ row }: { row: Row<MonthlyPlanningRow> }) {
         </div>
         <div className={styles.right}>
           <div className={styles.title}>{data.product_title || ''}</div>
-          <div className={styles.text}>{data.nm_id || ''}</div>
+          <div className={styles.text}>{`${data.nm_id || ''} / ${data.vendor_code}`}</div>
         </div>
       </div>
     </Popover>

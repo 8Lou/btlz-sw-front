@@ -5,7 +5,7 @@ export interface MonthlyPlanningFilters {
   isWeeklyCalculation?: boolean;
 
   nmId?: string[];
-  abcCategory?: null | MonthlyPlanningRow['abc_category'];
+  abcCategory?: null | string;
   strategy?: string;
   fromSeasonPlan?: null | boolean;
   mainCluster?: string;
@@ -32,6 +32,7 @@ export interface MonthlyPlanningResponse {
     total: number;
   };
   clusters?: string[];
+  cluster_options?: string[];
 }
 
 export interface MonthlyPlanningUpsertItem {
@@ -43,7 +44,6 @@ export interface MonthlyPlanningUpsertItem {
   planMonthW3?: number;
   planMonthW4?: number;
   planMonthW5?: number;
-  abcCategory?: string;
   strategy?: string | null;
   fromSeasonPlan?: boolean;
   mainCluster?: string | null;
