@@ -3,6 +3,7 @@ import AbcAnalysisCell from '../ui/cells/AbcAnalysisCell';
 import StrategyCell from '../ui/cells/StrategyCell';
 import SeasonPlanCheckboxCell from '../ui/cells/SeasonPlanCheckboxCell';
 import ClusterCell from '../ui/cells/ClusterCell';
+import RequestedPositionCell from '../ui/cells/RequestedPositionCell';
 import { columnHelper, WIDTHS } from './utils';
 import { getAbcColor } from '../model/AbcCategory';
 import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
@@ -68,18 +69,23 @@ export const monthlyPlanningColumns = [
     },
     cell: (ctx) => <ClusterCell row={ctx.row} table={ctx.table} />,
   }),
-  columnHelper.accessor('search_position', {
-    id: 'drr_fact',
+  columnHelper.accessor((row) => {
+    const { search_positions, main_cluster } = row;
+    const clusters = row.clusters ?? row.cluster_options;
+
+    if (!search_positions?.length || !clusters?.length || main_cluster == null) return null;
+    const index = clusters.indexOf(main_cluster);
+
+    if (index < 0 || index >= search_positions.length) return null;
+    return search_positions[index];
+  }, {
+    id: 'search_positions',
     header: 'Позиция по запросу',
     size: WIDTHS.XSM,
     meta: {
       thClassName: commonThClassNameWithRightBorder,
       tdClassName: 'bg-[#F9F9F9] border-r border-[#78829D]',
     },
-    cell: (ctx) => (
-      <div className="px-2 py-1 text-sm">
-        {ctx.getValue()?.toLocaleString('ru-RU')}
-      </div>
-    ),
+    cell: (ctx) => <RequestedPositionCell row={ctx.row} />,
   }),
 ];

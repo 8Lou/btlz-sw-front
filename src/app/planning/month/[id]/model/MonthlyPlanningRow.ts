@@ -95,7 +95,7 @@ export interface MonthlyPlanningRow {
   drr_from_orders_percent: number;
   drr_from_buyouts_percent: number;
 
-  search_position: number;
+  search_positions?: number[];
   is_agreed: boolean;
   is_plan_completed: boolean;
   is_detailed_by_weeks: boolean;
