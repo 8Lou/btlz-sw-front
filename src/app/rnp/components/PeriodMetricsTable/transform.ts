@@ -417,15 +417,8 @@ export function buildPeriodData(
         mcd.ordersCount || mcd.avgCheck || mcd.buyoutsCount || mcd.advPercent || mcd.profitWithAdv || [];
       dates30 = baseSeries.map((p) => formatDate(p.date));
       
-      const averageCheckData = dailyData && Array.isArray(dailyData)
-        ? dailyData.map((dayItem: DailyDataItem) => ({
-            date: dayItem.date,
-            value: dayItem.price?.avgCheck || 0,
-          }))
-        : mcd.avgCheck;
-      
       charts30 = [
-        { metricName: 'Цена', chartData: getFacts(averageCheckData), color: '#3100f6', chartType: ChartType.LINE, valueType: ChartValueType.CURRENCY },
+        { metricName: 'Цена', chartData: getFacts(mcd.avgCheck), color: '#3100f6', chartType: ChartType.LINE, valueType: ChartValueType.CURRENCY },
         {
           metricName: 'Заказов',
           chartData: getFacts(mcd.ordersCount),
@@ -839,15 +832,8 @@ export function buildProductData(
         mcd.ordersCount || mcd.sppPercent || mcd.buyoutsCount || mcd.advPercent || mcd.profitWithAdv || [];
       dates30 = baseSeries.map((p) => formatDate(p.date));
       
-      const averageCheckData = dailyData && Array.isArray(dailyData)
-        ? dailyData.map((dayItem: DailyDataItem) => ({
-            date: dayItem.date,
-            value: dayItem.price?.avgCheck || 0,
-          }))
-        : mcd.avgCheck;
-      
       charts30 = [
-        { metricName: 'Цена', chartData: getFacts(averageCheckData), color: '#3100f6', chartType: ChartType.LINE, valueType: ChartValueType.CURRENCY },
+        { metricName: 'Цена', chartData: getFacts(mcd.avgCheck), color: '#3100f6', chartType: ChartType.LINE, valueType: ChartValueType.CURRENCY },
         {
           metricName: 'Заказов',
           chartData: getFacts(mcd.ordersCount),
