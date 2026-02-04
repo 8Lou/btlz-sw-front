@@ -44,40 +44,44 @@ function formatDateToISO(year: number, month: number, day: number): string {
 const EMPTY_METRIC_VALUES: [string, string] = ['', ''];
 const NOT_IN_UNIT_VALUES: [string, string] = ['', ''];
 
-function fillDatesDataToEndOfMonth(
-  dailyData: DailyDataItem[],
+export function fillDatesDataToEndOfMonth(
+  dailyData: DailyDataItem[] = [],
   isInUnit: boolean = true,
 ): DateData[] {
+  let year: number;
+  let month: number;
+  const existingDates = new Set((dailyData || []).map(item => item.date));
+
   if (!dailyData || dailyData.length === 0) {
-    return [];
+    const now = new Date();
+    year = now.getFullYear();
+    month = now.getMonth() + 1;
+  } else {
+    const firstDate = dailyData[0].date;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(firstDate)) {
+      console.warn('Invalid date format:', firstDate);
+      return [];
+    }
+
+    const date = new Date(firstDate + 'T00:00:00');
+    if (isNaN(date.getTime())) {
+      console.warn('Invalid date:', firstDate);
+      return [];
+    }
+    year = date.getFullYear();
+    month = date.getMonth() + 1;
   }
 
-  const firstDate = dailyData[0].date;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(firstDate)) {
-    console.warn('Invalid date format:', firstDate);
-    return [];
-  }
-  
-  const date = new Date(firstDate + 'T00:00:00');
-  if (isNaN(date.getTime())) {
-    console.warn('Invalid date:', firstDate);
-    return [];
-  }
-
-  const year = date.getFullYear();
-  const month = date.getMonth() + 1;
   const lastDayOfMonth = new Date(year, month, 0).getDate();
-
-  const existingDates = new Set(dailyData.map(item => item.date));
   const newDatesData: DateData[] = [];
-  
+
   for (let day = 1; day <= lastDayOfMonth; day++) {
     const dateStr = formatDateToISO(year, month, day);
-    
+
     if (existingDates.has(dateStr)) {
       continue;
     }
-    
+
     const emptyValues: [string, string][] = [
       EMPTY_METRIC_VALUES,
       EMPTY_METRIC_VALUES,
@@ -85,15 +89,15 @@ function fillDatesDataToEndOfMonth(
       EMPTY_METRIC_VALUES,
       isInUnit ? EMPTY_METRIC_VALUES : NOT_IN_UNIT_VALUES,
     ];
-    
+
     newDatesData.push({
       date: formatDateFull(dateStr),
-      headerBg: '',
+      headerBg: (day - 1) % 2 === 0 ? '#DBDFE9' : '#F1F1F4',
       values: emptyValues,
       colors: undefined,
     });
   }
-  
+
   return newDatesData;
 }
 
@@ -545,11 +549,10 @@ export function buildPeriodData(
           colors,
         });
       });
-      
-      const missingDates = fillDatesDataToEndOfMonth(dailyData, true);
-      datesData.push(...missingDates);
-      datesData = sortDatesDataAndRecalculateHeaderBg(datesData);
     }
+    const missingDates = fillDatesDataToEndOfMonth(dailyData ?? [], true);
+    datesData.push(...missingDates);
+    datesData = sortDatesDataAndRecalculateHeaderBg(datesData);
   }
 
   return {
@@ -968,11 +971,10 @@ export function buildProductData(
           colors,
         });
       });
-      
-      const missingDates = fillDatesDataToEndOfMonth(dailyData, isInUnit);
-      datesData.push(...missingDates);
-      datesData = sortDatesDataAndRecalculateHeaderBg(datesData);
     }
+    const missingDates = fillDatesDataToEndOfMonth(dailyData ?? [], isInUnit);
+    datesData.push(...missingDates);
+    datesData = sortDatesDataAndRecalculateHeaderBg(datesData);
   }
 
   return {

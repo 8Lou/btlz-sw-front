@@ -10,7 +10,7 @@ import Spinner from '@/shared/ui/spinner/Spinner';
 import { AvailableMonth, CheckboxStates, DateData, Filter, Ordering, ProductApiData } from '@/app/rnp/types';
 import { getWbRnpOptions, getWbRnpCards } from '@/api/api';
 import { RnpFiltersData } from '@/app/rnp/components';
-import { buildProductData } from '@/app/rnp/components/PeriodMetricsTable/transform';
+import { buildProductData, fillDatesDataToEndOfMonth } from '@/app/rnp/components/PeriodMetricsTable/transform';
 import { parseRouteParam } from '@/utils/webUtils';
 import { DEFAULT_FILTERS } from '@/app/rnp/consts/consts';
 import styles from './styles.module.scss';
@@ -52,7 +52,7 @@ export default function RnpPage() {
   const [availableMonths, setAvailableMonths] = useState<AvailableMonth[]>([]);
   const [isLoadingFilters, setIsLoadingFilters] = useState(false);
   const [hasErrorFilters, setHasErrorFilters] = useState(false);
-  const [datesData, setDatesData] = useState<DateData[]>([]);
+  const [datesData, setDatesData] = useState<DateData[]>(fillDatesDataToEndOfMonth());
   const [products, setProducts] = useState<ProductData[]>([]);
   const [productsApiData, setProductsApiData] = useState<ProductApiData[]>([]);
   const prevLimitRef = useRef(10);
