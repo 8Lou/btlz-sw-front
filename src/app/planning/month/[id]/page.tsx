@@ -10,7 +10,6 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuthRedirect } from '@/hooks/useAuthRedirect';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
-import Spinner from '@/shared/ui/spinner/Spinner';
 import { MonthlyPlanningFilters } from './model/types';
 import { useMonthlyPlanningData } from './model/tableHooks';
 import { monthlyPlanningColumns } from './columns';
@@ -65,7 +64,7 @@ const filterRow = (
 };
 
 export default function MonthlyPlanningPage() {
-  const { isAuth, isLoading } = useAuthRedirect();
+  const { isAuth } = useAuthRedirect();
   const { id } = useParams();
   const queryClient = useQueryClient();
   const [revalidationFlag, setRevalidationFlag] = useState(false);
@@ -79,7 +78,7 @@ export default function MonthlyPlanningPage() {
     return isNaN(parsedId) ? undefined : parsedId;
   }, [id]);
 
-  const { monthlyPlanningData, isLoading: isLoadingData } = useMonthlyPlanningData(
+  const { monthlyPlanningData } = useMonthlyPlanningData(
     revalidationFlag,
     filters,
     workspaceId,
@@ -133,14 +132,6 @@ export default function MonthlyPlanningPage() {
     setRevalidationFlag((prev) => !prev);
   }, []);
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Spinner />
-      </div>
-    );
-  }
-
   if (!isAuth) {
     return null;
   }
@@ -155,11 +146,6 @@ export default function MonthlyPlanningPage() {
         <h1 className="pageHeader mt-5">Планирование месяц</h1>
 
         <div className="flex-1 h-full flex flex-col">
-          {isLoadingData ? (
-            <div className="flex items-center justify-center h-full">
-              <Spinner />
-            </div>
-          ) : (
             <TableDataProvider
               updateRowData={updateRowData}
               onUpsertAndRefetch={handleUpsertAndRefetch}
@@ -187,7 +173,6 @@ export default function MonthlyPlanningPage() {
                 )}
               </div>
             </TableDataProvider>
-          )}
         </div>
       </div>
     </LayoutTablePage>
