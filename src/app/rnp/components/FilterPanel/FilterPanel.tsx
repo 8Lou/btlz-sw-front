@@ -143,6 +143,12 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   const selectedMonthLabel = dateOptions.find((m) => m === formatDateValueToLabel(dateValue)) ?? '';
 
   const handleCabinetFilter = (value: string) => {
+    if (value === ALL_OPTION) {
+      setSid('')
+
+      return
+    }
+
     const sid = titleToValueMap.get(value);
 
     if (sid) {
@@ -156,11 +162,7 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
     filter: Filter | undefined,
     list: RnpFiltersData['filters'],
   ) => {
-    if (
-      value === ALL_OPTION ||
-      category === ALL_OPTION ||
-      !filter
-    ) {
+    if (!filter) {
       return;
     }
 
