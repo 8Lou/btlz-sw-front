@@ -9,7 +9,7 @@ interface TagProps {
 export default function Tag({ label, className = '' }: TagProps) {
   return (
     <div className={`${styles.tag} ${className}`}>
-      {label}
+      <span>{label}</span>
     </div>
   );
 }
