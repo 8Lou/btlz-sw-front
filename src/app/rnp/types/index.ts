@@ -487,6 +487,7 @@ export interface ApiTaskItem {
   date_from: string;
   date_to: string;
   staff: string;
+  indicator: string;
 }
 
 

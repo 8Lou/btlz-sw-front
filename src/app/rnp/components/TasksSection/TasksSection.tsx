@@ -15,6 +15,7 @@ export const TasksSection: React.FC<TasksSectionProps> = ({ tasks }) => {
   return (
     <div className={styles.container}>
       <div className={styles.header}>
+        <div className={clsx(styles.headerCell, styles.indicatorHeader)}>Показатель</div>
         <div className={clsx(styles.headerCell, styles.taskPlanHeader)}>
           План задач ({headerCount})
           <span className={styles.taskAdd}>Добавить задачу</span>
@@ -25,11 +26,14 @@ export const TasksSection: React.FC<TasksSectionProps> = ({ tasks }) => {
       <div className={styles.taskList}>
         {items.map((task, rowIndex) => (
           <div key={rowIndex} className={styles.taskRow}>
+            <div className={styles.taskIndicator}>
+              <TruncatedTextWithTooltip text={task.indicator} position='bottom' />
+            </div>
             <div className={styles.taskTitle}>
               <TruncatedTextWithTooltip text={task.hypothesis} position='bottom' />
             </div>
             <div className={styles.taskInfo}>
-              {formatDateToDDMM(task.date_from)}
+              <span>{formatDateToDDMM(task.date_from)}</span>
             </div>
             <div className={styles.taskStaff}>
               <TruncatedTextWithTooltip text={task.staff || 'Имя сотрудника'} position='bottom' />
