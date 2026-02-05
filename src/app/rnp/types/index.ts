@@ -474,12 +474,7 @@ export interface ProductApiData {
   };
   daily: DailyDataItem[];
   warnings: Array<{ problem: string; indicator: string }>;
-  actionPlan: Array<{
-    hypothesis: string;
-    date_from: string;
-    date_to: string;
-    staff: string;
-  }>;
+  actionPlan: ApiTaskItem[];
 }
 
 export interface ApiTaskItem {
