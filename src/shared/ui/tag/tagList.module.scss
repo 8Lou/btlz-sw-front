@@ -3,6 +3,7 @@
   align-items: center;
   gap: 4px;
   font-size: 12px;
+  overflow: hidden;
 
   @media (max-width: 1919px) {
     font-size: 10px;
@@ -56,5 +57,10 @@
   width: 200px;
   max-height: 200px;
   overflow-y: auto;
+  font-size: 12px;
+
+  @media (max-width: 1919px) {
+    font-size: 10px;
+  }
 }
 
