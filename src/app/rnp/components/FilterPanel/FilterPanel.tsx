@@ -203,11 +203,23 @@ export const FilterPanel: React.FC<FilterPanelProps> = ({
   };
 
   const handleCategoryChange = (value: string) => {
+    if (filterCategory !== value) {
+      const prevFilter = filters.find((f) => f.label === filterCategory);
+      if (prevFilter?.type === 'cabinet') {
+        setSid('');
+      }
+    }
     setFilterCategory(value);
     setFilterValue(ALL_OPTION)
   }
 
   const handleExtraCategoryChange = (value: string) => {
+    if (extraCategory !== value) {
+      const prevFilter = filters.find((f) => f.label === extraCategory);
+      if (prevFilter?.type === 'cabinet') {
+        setSid('');
+      }
+    }
     setExtraCategory(value);
     setExtraValue(ALL_OPTION)
   }
