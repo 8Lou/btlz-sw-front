@@ -1,20 +1,18 @@
 //TODO need decomposite
 'use client';
 
-import React, { UIEvent, useRef, useState, useEffect, useMemo, useCallback, startTransition } from 'react';
-import { useParams } from 'next/navigation';
+import { getWbRnpCards, getWbRnpOptions } from '@/api/api';
+import { PeriodMetricsTable, PeriodTableHeader, RnpFiltersData, RnpProductItem } from '@/app/rnp/components';
+import { buildProductData, fillDatesDataToEndOfMonth } from '@/app/rnp/components/PeriodMetricsTable/transform';
+import { DEFAULT_FILTERS } from '@/app/rnp/consts/consts';
+import { AvailableMonth, CheckboxStates, DateData, Filter, Ordering, ProductApiData } from '@/app/rnp/types';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import { CustomScrollbarHandle } from '@/shared/ui/scrollbar/CustomScrollbar';
-import { PeriodMetricsTable, PeriodTableHeader, RnpProductItem } from '@/app/rnp/components';
 import Spinner from '@/shared/ui/spinner/Spinner';
-import { AvailableMonth, CheckboxStates, DateData, Filter, Ordering, ProductApiData } from '@/app/rnp/types';
-import { getWbRnpOptions, getWbRnpCards } from '@/api/api';
-import { RnpFiltersData } from '@/app/rnp/components';
-import { buildProductData, fillDatesDataToEndOfMonth } from '@/app/rnp/components/PeriodMetricsTable/transform';
 import { parseRouteParam } from '@/utils/webUtils';
-import { DEFAULT_FILTERS } from '@/app/rnp/consts/consts';
+import { useParams } from 'next/navigation';
+import { startTransition, UIEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import styles from './styles.module.scss';
-import { useEnvGuard } from '@/shared/guards/useEnvGuard';
 
 interface RnpOptions {
   filters: Filter[];
@@ -43,8 +41,6 @@ interface ProductData {
 }
 
 export default function RnpPage() {
-  useEnvGuard('RNP');
-
   const params = useParams();
   const [warningsOpenState, setWarningsOpenState] = useState<Record<string, boolean>>({});
   const [checkboxStates, setCheckboxStates] = useState<CheckboxStates>({

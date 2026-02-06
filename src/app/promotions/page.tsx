@@ -15,17 +15,16 @@ import { ReusableTable } from '@/components/table/ReusableTable';
 import { LocalChange } from '@/components/table/types/types';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
+import { LucideEdit2, LucidePlus, LucideTrash2 } from '@/icons';
 import { AddPromotionsFormData, PromotionData } from '@/shared/types/types';
 import Button from '@/shared/ui/button/Button';
-import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import { INVALID_WORKSPACE_ID_MESSAGE } from '@/shared/ui/layouts/InvalidWorkspaceId';
+import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import Spinner from '@/shared/ui/spinner/Spinner';
-import { LucideEdit2, LucidePlus, LucideTrash2 } from '@/icons';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { columnColors } from './table-configs/columnColors';
 import { russianColumnsNames } from './table-configs/russianColumnsNames';
-import { useEnvGuard } from '@/shared/guards/useEnvGuard';
 
 // TODO: Зачем была использовано эта функция?
 // const processApiData = (apiData: PromotionData[]) => {
@@ -39,7 +38,6 @@ interface resultAddPromotions {
 }
 
 export default function PromotionsPage() {
-  useEnvGuard('Promotions');
   const params = useParams();
   const { showToast } = useToast();
   const workspaceId = Number(params?.id);

@@ -1,29 +1,28 @@
 'use client';
-import { useMemo, useState, useCallback, useEffect } from 'react';
-import { useParams } from 'next/navigation';
+import { useAuthRedirect } from '@/hooks/useAuthRedirect';
+import InvalidWorkspaceId from '@/shared/ui/layouts/InvalidWorkspaceId';
+import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
+import { useSingleSorting } from '@/widgets/table/sorting';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   getCoreRowModel,
   getSortedRowModel,
   useReactTable,
   type VisibilityState,
 } from '@tanstack/react-table';
-import { useQueryClient } from '@tanstack/react-query';
-import { useAuthRedirect } from '@/hooks/useAuthRedirect';
-import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
-import { MonthlyPlanningFilters } from './model/types';
-import { useMonthlyPlanningData } from './model/tableHooks';
-import { monthlyPlanningColumns } from './columns';
-import MonthlyPlanningTable from './ui/MonthlyPlanningTable';
-import MonthlyPlanningHeader from './ui/MonthlyPlanningHeader';
-import type { MonthlyPlanningRow } from './model/MonthlyPlanningRow';
-import InvalidWorkspaceId from '@/shared/ui/layouts/InvalidWorkspaceId';
-import { useSingleSorting } from '@/widgets/table/sorting';
-import { TableDataProvider } from './context/TableDataContext';
+import { useParams } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { upsertMonthlyPlanning } from './api/monthlyPlanning.api';
+import { monthlyPlanningColumns } from './columns';
+import { TableDataProvider } from './context/TableDataContext';
+import type { MonthlyPlanningRow } from './model/MonthlyPlanningRow';
+import { useMonthlyPlanningData } from './model/tableHooks';
+import { MonthlyPlanningFilters } from './model/types';
 import { monthlyPlanningQueryKeys } from './model/useMonthlyPlanningQuery';
+import MonthlyPlanningHeader from './ui/MonthlyPlanningHeader';
+import MonthlyPlanningTable from './ui/MonthlyPlanningTable';
 
 import './styles.module.scss';
-import { useEnvGuard } from '@/shared/guards/useEnvGuard';
 
 const PINNED_COLUMNS = ['product', 'nm_id'] as const;
 
@@ -65,8 +64,6 @@ const filterRow = (
 };
 
 export default function MonthlyPlanningPage() {
-  useEnvGuard('Planning');
-  
   const { isAuth } = useAuthRedirect();
   const { id } = useParams();
   const queryClient = useQueryClient();
