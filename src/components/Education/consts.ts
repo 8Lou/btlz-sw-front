@@ -13,7 +13,7 @@ export const educationVideos = {
   external: 'https://vk.com/video_ext.php?oid=-22822305&id=456241864&hd=2',
   forgot: 'https://vk.com/video_ext.php?oid=-22822305&id=456241864&hd=2',
   promotions: 'https://vk.com/video_ext.php?oid=-22822305&id=456241864&hd=2',
-  rnp: 'https://vk.com/video_ext.php?oid=-22822305&id=456241864&hd=2',
+  rnp: 'https://rutube.ru/play/embed/acd6db93d39ad09a1f795cddc2318805/?p=QQ6RZeTipeq1X6O2LPt-pw',
   unit: 'https://vk.com/video_ext.php?oid=-22822305&id=456241864&hd=2',
 };
 
