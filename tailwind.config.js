@@ -42,4 +42,46 @@ module.exports = {
     },
   },
   plugins: [],
+  safelist: [
+    // Safelist dynamic color classes for themes
+    {
+      pattern: /bg-\[#[0-9a-fA-F]{6}\]/,
+    },
+    {
+      pattern: /text-\[#[0-9a-fA-F]{6}\]/,
+    },
+    {
+      pattern: /border-\[#[0-9a-fA-F]{6}\]/,
+    },
+    {
+      pattern: /ring-\[#[0-9a-fA-F]{6}\]/,
+    },
+    {
+      pattern: /hover:bg-\[#[0-9a-fA-F]{6}\]/,
+    },
+    {
+      pattern: /hover:text-\[#[0-9a-fA-F]{6}\]/,
+    },
+    {
+      pattern: /hover:border-\[#[0-9a-fA-F]{6}\]/,
+    },
+    {
+      pattern: /active:bg-\[#[0-9a-fA-F]{6}\]/,
+    },
+    {
+      pattern: /active:text-\[#[0-9a-fA-F]{6}\]/,
+    },
+    {
+      pattern: /disabled:bg-\[#[0-9a-fA-F]{6}\]/,
+    },
+    {
+      pattern: /disabled:text-\[#[0-9a-fA-F]{6}\]/,
+    },
+    {
+      pattern: /disabled:border-\[#[0-9a-fA-F]{6}\]/,
+    },
+    {
+      pattern: /focus:ring-\[#[0-9a-fA-F]{6}\]/,
+    },
+  ],
 };

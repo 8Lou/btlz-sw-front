@@ -277,23 +277,21 @@ export default function TokensAndCabinets({ workspaceId, users, onTokensUpdated 
           disabled={!canManageTokens}
         />
         <Select value="Wildberries" onChange={() => {}} options={['Wildberries']} width={200} />
-        <div className={styles.addTokenBtn}>
-          <Button
-            variant="primary"
-            size="md"
-            disabled={!canManageTokens}
-            onClick={() => {
-              if (!canManageTokens) {
-                showToast('Недостаточно прав', ToastType.Error);
-                return;
-              }
-              setIsAddTokenModalOpen(true);
-            }}
-          >
-            <PlusIcon width={14} height={14} color="white" />
-            Добавить токен
+        <Button
+          variant="primary"
+          size="md"
+          disabled={!canManageTokens}
+          onClick={() => {
+            if (!canManageTokens) {
+              showToast('Недостаточно прав', ToastType.Error);
+              return;
+            }
+            setIsAddTokenModalOpen(true);
+          }}
+        >
+          <PlusIcon width={14} height={14} color="white" className="mr-2"/>
+          Добавить токен
           </Button>
-        </div>
       </div>
       <div>
         <div>
