@@ -33,8 +33,9 @@ export default function RootLayoutClient({
   const showHeader = true;
   const showSidebar = true;
   return (
-    <html lang="en" suppressHydrationWarning={true}>
+    <html lang="ru" suppressHydrationWarning={true}>
       <head>
+        <meta name="google" content="notranslate" />
         <meta name="robots" content="noindex, nofollow" />
         <title>10X</title>
       </head>
