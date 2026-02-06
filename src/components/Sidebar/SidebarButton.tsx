@@ -11,6 +11,7 @@ type SidebarButtonProps = {
   label: string;
   href: string;
   isActive: boolean;
+  isDisabled: boolean;
   isCollapsed: boolean;
 };
 
@@ -21,9 +22,10 @@ export const SidebarButton: React.FC<SidebarButtonProps> = ({
   href,
   label,
   isActive,
+  isDisabled,
   isCollapsed,
 }) => {
-  const isAble = href || requiresWorkspace
+  const isAble = !isDisabled && (href || requiresWorkspace)
   return (
     <div
       className={clsx('flex cursor-pointer', {
