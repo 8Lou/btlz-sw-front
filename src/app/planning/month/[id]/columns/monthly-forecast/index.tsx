@@ -1,34 +1,18 @@
-import { useState } from 'react';
 import { columnHelper, WIDTHS } from '../utils';
+import { OrdersSelect } from '@/shared/ui/orders-select';
 
 function OrdersHeaderSelect() {
-  const [selectedValue, setSelectedValue] = useState('Заказы');
-  const options = ['Заказы, руб.', 'Заказы, шт.', 'Выкупы, руб.', 'Выкупы, шт.',];
+  const options = ['Заказы, руб.', 'Заказы, шт.', 'Выкупы, руб.', 'Выкупы, шт.'];
 
-  return (
-    <div className="w-full flex items-center justify-center">
-      <select
-        value={selectedValue}
-        onChange={(e) => setSelectedValue(e.target.value)}
-        className="w-full h-7.25 text-sm font-medium bg-white outline-none cursor-pointer transition-colors text-center"
-        onClick={(e) => e.stopPropagation()}
-        style={{ minWidth: '100px' }}
-      >
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
+  return <OrdersSelect options={options} defaultValue="Заказы, руб." />;
 }
 
 export const monthlyForecastGroup = columnHelper.group({
   id: 'forecast_group',
   header: 'Прогноз плана месяц',
   meta: {
-    thClassName: '[&::before]:hidden !bg-[#FFEDFF] !font-medium !border-b !border-[#DBDFE9] !leading-[120%]',
+    thClassName:
+      '[&::before]:hidden !bg-[#FFEDFF] !font-medium !border-b !border-[#DBDFE9] !leading-[120%]',
   },
   columns: [
     columnHelper.accessor(
@@ -46,13 +30,9 @@ export const monthlyForecastGroup = columnHelper.group({
         },
         cell: (ctx) => {
           const value = ctx.getValue();
-          return (
-            <div className="px-2 py-1 text-sm font-normal text-nowrap">
-              {value}
-            </div>
-          );
+          return <div className="px-2 py-1 text-sm font-normal text-nowrap">{value}</div>;
         },
-      }
+      },
     ),
     columnHelper.accessor(
       (row) => {
@@ -69,13 +49,9 @@ export const monthlyForecastGroup = columnHelper.group({
         },
         cell: (ctx) => {
           const value = ctx.getValue();
-          return (
-            <div className="px-2 py-1 text-sm font-normal text-nowrap">
-              {value}
-            </div>
-          );
+          return <div className="px-2 py-1 text-sm font-normal text-nowrap">{value}</div>;
         },
-      }
+      },
     ),
     columnHelper.accessor(
       (row) => {
@@ -92,13 +68,9 @@ export const monthlyForecastGroup = columnHelper.group({
         },
         cell: (ctx) => {
           const value = ctx.getValue();
-          return (
-            <div className="px-2 py-1 text-sm font-normal text-nowrap">
-              {value}
-            </div>
-          );
+          return <div className="px-2 py-1 text-sm font-normal text-nowrap">{value}</div>;
         },
-      }
+      },
     ),
     columnHelper.accessor(
       (row) => {
@@ -115,13 +87,9 @@ export const monthlyForecastGroup = columnHelper.group({
         },
         cell: (ctx) => {
           const value = ctx.getValue();
-          return (
-            <div className="px-2 py-1 text-sm font-normal text-nowrap">
-              {value}
-            </div>
-          );
+          return <div className="px-2 py-1 text-sm font-normal text-nowrap">{value}</div>;
         },
-      }
+      },
     ),
     columnHelper.group({
       id: 'orders',
@@ -145,13 +113,9 @@ export const monthlyForecastGroup = columnHelper.group({
             },
             cell: (ctx) => {
               const value = ctx.getValue();
-              return (
-                <div className="px-2 py-1 text-sm font-normal text-nowrap">
-                  {value}
-                </div>
-              );
+              return <div className="px-2 py-1 text-sm font-normal text-nowrap">{value}</div>;
             },
-          }
+          },
         ),
         columnHelper.accessor(
           (row) => {
@@ -168,13 +132,9 @@ export const monthlyForecastGroup = columnHelper.group({
             },
             cell: (ctx) => {
               const value = ctx.getValue();
-              return (
-                <div className="px-2 py-1 text-sm font-normal text-nowrap">
-                  {value}
-                </div>
-              );
+              return <div className="px-2 py-1 text-sm font-normal text-nowrap">{value}</div>;
             },
-          }
+          },
         ),
       ],
     }),
