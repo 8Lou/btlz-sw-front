@@ -1,31 +1,31 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
-import Button from '@/shared/ui/button/Button';
-import { useToast } from '@/contexts/ToastContext/ToastContext';
-import { LucideDownload, LucideEdit2, LucidePlus, LucideTrash2 } from '@/icons';
-import { useWorkspace } from '@/contexts/WorkspaceContext';
-import { FileImportModal } from '@/widgets/file-import';
 import {
   addExternalCost,
+  ApiError,
   deleteExternalCost,
   getExternalCostsData,
   importExternalCostsData,
-  ApiError,
 } from '@/api/api';
-import { useParams } from 'next/navigation';
-import Spinner from '@/shared/ui/spinner/Spinner';
+import { columnColors } from '@/app/external-costs/table-configs/columnColors';
+import { ColumnName } from '@/components/baseTable/types';
+import { HeaderTableControlPanel } from '@/components/table/HeaderTableControlPanel';
 import { ReusableTable } from '@/components/table/ReusableTable';
-import ConfirmDeleteModal from '@/shared/ui/modal/ConfirmDeleteModal';
-import Modal from '@/shared/ui/modal/Modal';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
+import { ToastType } from '@/contexts/ToastContext/types';
+import { useWorkspace } from '@/contexts/WorkspaceContext';
+import { LucideDownload, LucideEdit2, LucidePlus, LucideTrash2 } from '@/icons';
+import Button from '@/shared/ui/button/Button';
 import Input from '@/shared/ui/input/Input';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
-import { HeaderTableControlPanel } from '@/components/table/HeaderTableControlPanel';
+import ConfirmDeleteModal from '@/shared/ui/modal/ConfirmDeleteModal';
+import Modal from '@/shared/ui/modal/Modal';
+import Spinner from '@/shared/ui/spinner/Spinner';
+import { FileImportModal } from '@/widgets/file-import';
+import { useParams } from 'next/navigation';
+import React, { useEffect, useRef, useState } from 'react';
 import { hiddenColumns as hiddenColumnsConfig } from './table-configs/hiddenColumns';
 import { russianColumnsNames } from './table-configs/russianColumnsNames';
-import { columnColors } from '@/app/external-costs/table-configs/columnColors';
-import { ToastType } from '@/contexts/ToastContext/types';
-import { ColumnName } from '@/components/baseTable/types';
 
 /** TODO: Этот тип нигде не был определен в проект, его нужно закончить. */
 interface ExternalCost {
@@ -41,7 +41,7 @@ interface ExternalCost {
 
 export default function ExternalCostsPage() {
   const [data, setData] = useState<ExternalCost[]>([]);
-  const [columns, setColumns] = useState<(ColumnName<ExternalCost>)[]>([]);
+  const [columns, setColumns] = useState<ColumnName<ExternalCost>[]>([]);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [addForm, setAddForm] = useState({
@@ -64,7 +64,9 @@ export default function ExternalCostsPage() {
   const [hasRateLimitError, setHasRateLimitError] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [hiddenColumns, setHiddenColumns] = useState(new Set(hiddenColumnsConfig as (ColumnName<ExternalCost>)[]));
+  const [hiddenColumns, setHiddenColumns] = useState(
+    new Set(hiddenColumnsConfig as ColumnName<ExternalCost>[]),
+  );
   const fetchTableDataRef = useRef<(() => void) | null>(null);
   const { workspace } = useWorkspace();
   const { showToast } = useToast();
@@ -138,7 +140,7 @@ export default function ExternalCostsPage() {
       setData(rows);
       setOriginalData(rows);
       if (rows.length > 0) {
-        setColumns(Object.keys(rows[0]) as (ColumnName<ExternalCost>)[]);
+        setColumns(Object.keys(rows[0]) as ColumnName<ExternalCost>[]);
       } else {
         setColumns([]);
       }

@@ -1,36 +1,37 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { routes } from '@/routes/routes';
-import { useParams, usePathname } from 'next/navigation';
-import { useWorkspaceNavigation } from '@/hooks/useWorkspaceNavigation';
 import { useAuth } from '@/contexts/AuthContext';
-import PrevIcon from '@/icons/PrevIcon';
-import Logo10X from '@/icons/Logo10X';
+import { useWorkspaceNavigation } from '@/hooks/useWorkspaceNavigation';
+import ChatIcon from '@/icons/ChatIcon';
 import ChecklistIcon from '@/icons/ChecklistIcon';
-import RNPIcon from '@/icons/RNPIcon';
-import UnitIcon from '@/icons/UnitIcon';
-import PromotionsIcon from '@/icons/PromotionsIcon';
-import OPIUIcon from '@/icons/OPIUIcon';
+import ExternalCostsIcon from '@/icons/ExternalCostsIcon';
 import FinReportSKUIcon from '@/icons/FinReportSKUIcon';
 import JamIcon from '@/icons/JamIcon';
+import Logo10X from '@/icons/Logo10X';
+import OPIUIcon from '@/icons/OPIUIcon';
+import PrevIcon from '@/icons/PrevIcon';
+import PromotionsIcon from '@/icons/PromotionsIcon';
+import RNPIcon from '@/icons/RNPIcon';
 import StockIcon from '@/icons/StockIcon';
 import TelegramReportIcon from '@/icons/TelegramReportIcon';
-import ExternalCostsIcon from '@/icons/ExternalCostsIcon';
 import TgIcon from '@/icons/TgIcon';
-import ChatIcon from '@/icons/ChatIcon';
-import styles from './Sidebar/Sidebar.module.scss';
-import clsx from 'clsx';
+import UnitIcon from '@/icons/UnitIcon';
+import { routes } from '@/routes/routes';
+import { ENABLED_PAGES } from '@/shared/guards/enabledPages';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
-import { SidebarButton } from './Sidebar/SidebarButton';
-import { PlanningGroup } from './Sidebar/PlanningGroup';
 import { getRoute } from '@/shared/utils/getRoute';
+import clsx from 'clsx';
+import Link from 'next/link';
+import { useParams, usePathname } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+import { PlanningGroup } from './Sidebar/PlanningGroup';
+import styles from './Sidebar/Sidebar.module.scss';
+import { SidebarButton } from './Sidebar/SidebarButton';
 
 const LINKS = {
   FOUNDER_CH: 'https://t.me/kozir_mp',
-  TECH_SUPPORT_CH: 'https://t.me/tenXsupport_bot'
-} as const
+  TECH_SUPPORT_CH: 'https://t.me/tenXsupport_bot',
+} as const;
 
 export default function Sidebar() {
   const params = useParams();
@@ -55,24 +56,87 @@ export default function Sidebar() {
   };
 
   const items = [
-    { href: getRoute(routes.RNP, workspaceId), label: 'РНП', icon: RNPIcon, requiresWorkspace: true },
-    { href: '', label: 'Чек-лист', icon: ChecklistIcon, requiresWorkspace: false },
-    { href: '', label: 'Сводный чек-лист', icon: ChecklistIcon, requiresWorkspace: false },
-    { href: '', label: 'Unit', icon: UnitIcon, requiresWorkspace: false },
-    { href: '', label: 'Раздачи', icon: PromotionsIcon, requiresWorkspace: false },
-    { href: '', label: 'ОпиУ', icon: OPIUIcon, requiresWorkspace: false },
-    { href: '', label: 'Фин отчет SKU', icon: FinReportSKUIcon, requiresWorkspace: false },
-    { href: '', label: 'Джем', icon: JamIcon, requiresWorkspace: false },
-    { href: '', label: 'Акции', icon: StockIcon, requiresWorkspace: false },
-    { href: '', label: 'Отчет Telegram', icon: TelegramReportIcon, requiresWorkspace: false },
-    { href: '', label: 'Внешние расходы', icon: ExternalCostsIcon, requiresWorkspace: false },
+    {
+      href: getRoute(routes.RNP, workspaceId),
+      label: 'РНП',
+      icon: RNPIcon,
+      requiresWorkspace: true,
+      enabled: ENABLED_PAGES.RNP,
+    },
+    {
+      href: '',
+      label: 'Чек-лист',
+      icon: ChecklistIcon,
+      requiresWorkspace: false,
+      enabled: ENABLED_PAGES.Checklist,
+    },
+    {
+      href: '',
+      label: 'Сводный чек-лист',
+      icon: ChecklistIcon,
+      requiresWorkspace: false,
+      enabled: ENABLED_PAGES.ConsolidatedChecklist,
+    },
+    {
+      href: getRoute(routes.UNIT, workspaceId),
+      label: 'Unit',
+      icon: UnitIcon,
+      requiresWorkspace: false,
+      enabled: ENABLED_PAGES.Unit,
+    },
+    {
+      href: '',
+      label: 'Раздачи',
+      icon: PromotionsIcon,
+      requiresWorkspace: false,
+      enabled: ENABLED_PAGES.Promotions,
+    },
+    {
+      href: '',
+      label: 'ОпиУ',
+      icon: OPIUIcon,
+      requiresWorkspace: false,
+      enabled: ENABLED_PAGES.OPIU,
+    },
+    {
+      href: '',
+      label: 'Фин отчет SKU',
+      icon: FinReportSKUIcon,
+      requiresWorkspace: false,
+      enabled: ENABLED_PAGES.FinReportSKU,
+    },
+    {
+      href: '',
+      label: 'Джем',
+      icon: JamIcon,
+      requiresWorkspace: false,
+      enabled: ENABLED_PAGES.Jam,
+    },
+    {
+      href: '',
+      label: 'Акции',
+      icon: StockIcon,
+      requiresWorkspace: false,
+      enabled: ENABLED_PAGES.Stock,
+    },
+    {
+      href: '',
+      label: 'Отчет Telegram',
+      icon: TelegramReportIcon,
+      requiresWorkspace: false,
+      enabled: ENABLED_PAGES.TelegramReport,
+    },
+    {
+      href: '',
+      label: 'Внешние расходы',
+      icon: ExternalCostsIcon,
+      requiresWorkspace: false,
+      enabled: ENABLED_PAGES.ExternalCosts,
+    },
   ];
 
   return (
-    <aside
-      className={styles.sidebar}
-      style={{ width: isCollapsed ? 60 : 280 }}
-    >
+    <aside className={styles.sidebar} style={{ width: isCollapsed ? 60 : 280 }}>
       <div
         className={styles.logoContainer}
         style={{
@@ -85,9 +149,7 @@ export default function Sidebar() {
           <Logo10X width={isCollapsed ? 44 : 59} height={isCollapsed ? 18 : 24} />
         </div>
         {!isCollapsed && (
-          <div className={styles.logoText}>
-            Автоматизированная система аналитики
-          </div>
+          <div className={styles.logoText}>Автоматизированная система аналитики</div>
         )}
       </div>
 
@@ -102,17 +164,13 @@ export default function Sidebar() {
           <div style={{ transform: !isCollapsed ? 'rotate(180deg)' : 'rotate(0deg)' }}>
             <PrevIcon />
           </div>
-          {!isCollapsed && (
-            <span>
-              Свернуть меню
-            </span>
-          )}
+          {!isCollapsed && <span>Свернуть меню</span>}
         </div>
         <div className={styles.navList}>
-          {items.map(({ href, label, icon: Icon, requiresWorkspace }, index) => {
+          {items.map(({ href, label, icon: Icon, requiresWorkspace, enabled }, index) => {
             const isActive = href ? isActiveRoute(href) : false;
             const key = href ? `${href}-${label}` : `item-${index}-${label}`;
-            
+
             const handleClick = (e: React.MouseEvent) => {
               e.preventDefault();
               if (requiresWorkspace) {
@@ -127,7 +185,7 @@ export default function Sidebar() {
                 setIsCollapsed(true);
               }
             };
-            
+
             const button = (
               <SidebarButton
                 key={key}
@@ -138,29 +196,39 @@ export default function Sidebar() {
                 Icon={Icon}
                 isCollapsed={isCollapsed}
                 isActive={isActive}
+                isDisabled={!enabled}
               />
             );
 
             return isCollapsed ? (
-              <InfoTooltip key={key} text={label} position='right'>
+              <InfoTooltip key={key} text={label} position="right">
                 {button}
               </InfoTooltip>
-            ) : button;
+            ) : (
+              button
+            );
           })}
 
           <PlanningGroup
             workspaceId={workspaceId}
             isCollapsed={isCollapsed}
             setIsCollapsed={setIsCollapsed}
-            disabled={true}
+            disabled={!ENABLED_PAGES.Planning}
           />
         </div>
       </nav>
       <div className={clsx('overflow-hidden', styles.footer)}>
         <div
-          className={clsx(styles.footerItemWrapper, isCollapsed ? 'justify-center' : 'justify-start')}
+          className={clsx(
+            styles.footerItemWrapper,
+            isCollapsed ? 'justify-center' : 'justify-start',
+          )}
         >
-          <Link href={LINKS.FOUNDER_CH} target='_blank' className={clsx(styles.footerLink, styles.tgLink)}>
+          <Link
+            href={LINKS.FOUNDER_CH}
+            target="_blank"
+            className={clsx(styles.footerLink, styles.tgLink)}
+          >
             <TgIcon />
             {!isCollapsed && (
               <div>
@@ -178,7 +246,11 @@ export default function Sidebar() {
             justifyContent: isCollapsed ? 'center' : 'flex-start',
           }}
         >
-          <Link href={LINKS.TECH_SUPPORT_CH} target='_blank' className={clsx(styles.footerLink, styles.chatLink)}>
+          <Link
+            href={LINKS.TECH_SUPPORT_CH}
+            target="_blank"
+            className={clsx(styles.footerLink, styles.chatLink)}
+          >
             <ChatIcon />
             {!isCollapsed && (
               <div>
