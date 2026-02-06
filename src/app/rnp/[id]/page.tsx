@@ -14,6 +14,7 @@ import { buildProductData, fillDatesDataToEndOfMonth } from '@/app/rnp/component
 import { parseRouteParam } from '@/utils/webUtils';
 import { DEFAULT_FILTERS } from '@/app/rnp/consts/consts';
 import styles from './styles.module.scss';
+import { useEnvGuard } from '@/shared/guards/useEnvGuard';
 
 interface RnpOptions {
   filters: Filter[];
@@ -42,6 +43,8 @@ interface ProductData {
 }
 
 export default function RnpPage() {
+  useEnvGuard('RNP');
+
   const params = useParams();
   const [warningsOpenState, setWarningsOpenState] = useState<Record<string, boolean>>({});
   const [checkboxStates, setCheckboxStates] = useState<CheckboxStates>({

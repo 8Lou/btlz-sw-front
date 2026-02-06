@@ -25,6 +25,7 @@ import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { columnColors } from './table-configs/columnColors';
 import { russianColumnsNames } from './table-configs/russianColumnsNames';
+import { useEnvGuard } from '@/shared/guards/useEnvGuard';
 
 // TODO: Зачем была использовано эта функция?
 // const processApiData = (apiData: PromotionData[]) => {
@@ -38,6 +39,7 @@ interface resultAddPromotions {
 }
 
 export default function PromotionsPage() {
+  useEnvGuard('Promotions');
   const params = useParams();
   const { showToast } = useToast();
   const workspaceId = Number(params?.id);

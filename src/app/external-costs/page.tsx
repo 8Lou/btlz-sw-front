@@ -26,6 +26,7 @@ import { russianColumnsNames } from './table-configs/russianColumnsNames';
 import { columnColors } from '@/app/external-costs/table-configs/columnColors';
 import { ToastType } from '@/contexts/ToastContext/types';
 import { ColumnName } from '@/components/baseTable/types';
+import { useEnvGuard } from '@/shared/guards/useEnvGuard';
 
 /** TODO: Этот тип нигде не был определен в проект, его нужно закончить. */
 interface ExternalCost {
@@ -40,6 +41,8 @@ interface ExternalCost {
 }
 
 export default function ExternalCostsPage() {
+  useEnvGuard('ExternalCosts');
+
   const [data, setData] = useState<ExternalCost[]>([]);
   const [columns, setColumns] = useState<(ColumnName<ExternalCost>)[]>([]);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);

@@ -33,8 +33,11 @@ import { UnitFilterSettings } from './ui/filters/UnitFilterSettings';
 import UnitExportButton from './ui/import-export/UnitExportButton';
 import { UnitImportButton } from './ui/import-export/UnitImportButton';
 import UnitTable from './ui/UnitTable';
+import { useEnvGuard } from '@/shared/guards/useEnvGuard';
 
 export default function UnitMain() {
+  useEnvGuard('Unit');
+
   const params = useParams();
   const { showToast } = useToast();
   const id = Number(params?.id);

@@ -23,6 +23,7 @@ import { upsertMonthlyPlanning } from './api/monthlyPlanning.api';
 import { monthlyPlanningQueryKeys } from './model/useMonthlyPlanningQuery';
 
 import './styles.module.scss';
+import { useEnvGuard } from '@/shared/guards/useEnvGuard';
 
 const PINNED_COLUMNS = ['product', 'nm_id'] as const;
 
@@ -64,6 +65,8 @@ const filterRow = (
 };
 
 export default function MonthlyPlanningPage() {
+  useEnvGuard('Planning');
+  
   const { isAuth } = useAuthRedirect();
   const { id } = useParams();
   const queryClient = useQueryClient();
