@@ -1,5 +1,6 @@
 import { columnHelper, WIDTHS } from '../utils';
 import { OrdersSelect } from '@/shared/ui/orders-select';
+import EditableCell from '../../ui/cells/EditableCell';
 
 function OrdersHeaderSelect() {
   const options = ['Заказы, руб.', 'Заказы, шт.', 'Выкупы, руб.', 'Выкупы, шт.'];
@@ -8,6 +9,7 @@ function OrdersHeaderSelect() {
 }
 
 const monthlyForecastSharedStyles = "!max-h-15 !min-h-7.5 !bg-[#FFEDFF] !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0"
+const periodSharedStyles = '!bg-white !p-0 !text-center !font-sans !font-medium !text-sm !leading-[120%] flex items-center justify-center'
 
 export const monthlyForecastGroup = columnHelper.group({
   id: 'forecast_group',
@@ -18,8 +20,8 @@ export const monthlyForecastGroup = columnHelper.group({
   },
   columns: [
     columnHelper.accessor(
-      () => {
-        return 0;
+      (row) => {
+        return row.market_period_1 ?? null;
       },
       {
         id: 'period_1',
@@ -28,17 +30,22 @@ export const monthlyForecastGroup = columnHelper.group({
         enableSorting: false,
         meta: {
           thClassName: monthlyForecastSharedStyles,
-          tdClassName: 'bg-white',
+          tdClassName: periodSharedStyles,
         },
         cell: (ctx) => {
-          const value = ctx.getValue();
-          return <div>{value}</div>;
+          return (
+            <EditableCell
+              value={ctx.getValue()}
+              nmId={ctx.row.original.nm_id}
+              fieldName="market_period_1"
+            />
+          );
         },
       },
     ),
     columnHelper.accessor(
-      () => {
-        return 0;
+      (row) => {
+        return row.market_period_2 ?? null;
       },
       {
         id: 'period_2',
@@ -47,17 +54,22 @@ export const monthlyForecastGroup = columnHelper.group({
         enableSorting: false,
         meta: {
           thClassName: monthlyForecastSharedStyles,
-          tdClassName: 'bg-white',
+          tdClassName: periodSharedStyles,
         },
         cell: (ctx) => {
-          const value = ctx.getValue();
-          return <div>{value}</div>;
+          return (
+            <EditableCell
+              value={ctx.getValue()}
+              nmId={ctx.row.original.nm_id}
+              fieldName="market_period_2"
+            />
+          );
         },
       },
     ),
     columnHelper.accessor(
       () => {
-        return 2;
+        return 2; // TODO need connect data
       },
       {
         id: 'market_forecast',
@@ -67,7 +79,7 @@ export const monthlyForecastGroup = columnHelper.group({
         meta: {
           thClassName: monthlyForecastSharedStyles,
           tdClassName: () => {
-            const value = 2;
+            const value = 2; // TODO need connect data
             const bgClass = value > 0 ? '!bg-[#EAFFF1]' : '!bg-[#F9F9F9]';
             return bgClass;
           },

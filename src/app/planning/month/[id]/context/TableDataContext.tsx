@@ -1,8 +1,13 @@
 'use client';
 
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 import type { MonthlyPlanningFilters, MonthlyPlanningUpsertItem } from '../model/types';
+
+interface EditingCell {
+  nmId: number;
+  fieldName: keyof MonthlyPlanningRow;
+}
 
 interface TableDataContextType {
   updateRowData: (nmId: number, updates: Partial<MonthlyPlanningRow>) => void;
@@ -10,6 +15,9 @@ interface TableDataContextType {
   allProducts?: MonthlyPlanningRow[];
   setFilters?: React.Dispatch<React.SetStateAction<MonthlyPlanningFilters>>;
   filters?: MonthlyPlanningFilters;
+  editingCell: EditingCell | null;
+  startEditing: (nmId: number, fieldName: keyof MonthlyPlanningRow) => void;
+  stopEditing: () => void;
 }
 
 const TableDataContext = createContext<TableDataContextType | null>(null);
@@ -29,8 +37,29 @@ export function TableDataProvider({
   setFilters?: React.Dispatch<React.SetStateAction<MonthlyPlanningFilters>>;
   filters?: MonthlyPlanningFilters;
 }) {
+  const [editingCell, setEditingCell] = useState<EditingCell | null>(null);
+
+  const startEditing = (nmId: number, fieldName: keyof MonthlyPlanningRow) => {
+    setEditingCell({ nmId, fieldName });
+  };
+
+  const stopEditing = () => {
+    setEditingCell(null);
+  };
+
   return (
-    <TableDataContext.Provider value={{ updateRowData, onUpsertAndRefetch, allProducts, setFilters, filters }}>
+    <TableDataContext.Provider
+      value={{
+        updateRowData,
+        onUpsertAndRefetch,
+        allProducts,
+        setFilters,
+        filters,
+        editingCell,
+        startEditing,
+        stopEditing,
+      }}
+    >
       {children}
     </TableDataContext.Provider>
   );
