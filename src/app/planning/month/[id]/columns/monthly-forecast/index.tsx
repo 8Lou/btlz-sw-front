@@ -18,8 +18,8 @@ export const monthlyForecastGroup = columnHelper.group({
   },
   columns: [
     columnHelper.accessor(
-      (row) => {
-        return row.forecast_plan_month || 0;
+      () => {
+        return 0;
       },
       {
         id: 'period_1',
@@ -37,8 +37,8 @@ export const monthlyForecastGroup = columnHelper.group({
       },
     ),
     columnHelper.accessor(
-      (row) => {
-        return row.plan_month || 0;
+      () => {
+        return 0;
       },
       {
         id: 'period_2',
@@ -56,8 +56,8 @@ export const monthlyForecastGroup = columnHelper.group({
       },
     ),
     columnHelper.accessor(
-      (row) => {
-        return row.orders_sum || 0;
+      () => {
+        return 2;
       },
       {
         id: 'market_forecast',
@@ -66,17 +66,26 @@ export const monthlyForecastGroup = columnHelper.group({
         enableSorting: false,
         meta: {
           thClassName: monthlyForecastSharedStyles,
-          tdClassName: 'bg-[#F9F9F9]',
+          tdClassName: () => {
+            const value = 2;
+            const bgClass = value > 0 ? '!bg-[#EAFFF1]' : '!bg-[#F9F9F9]';
+            return bgClass;
+          },
         },
         cell: (ctx) => {
           const value = ctx.getValue();
-          return <div>{value}</div>;
+          const formatValue = (val: number) => {
+            if (val === 0) return '0,00%';
+            if (val > 0) return `+ ${val}%`;
+            return `${val}%`;
+          };
+          return <div>{formatValue(value)}</div>;
         },
       },
     ),
     columnHelper.accessor(
-      (row) => {
-        return row.orders_sum || 0;
+      () => {
+        return 0;
       },
       {
         id: 'forecast_days_available',
@@ -101,8 +110,8 @@ export const monthlyForecastGroup = columnHelper.group({
       },
       columns: [
         columnHelper.accessor(
-          (row) => {
-            return row.forecast_plan_month || 0;
+          () => {
+            return 0;
           },
           {
             id: 'value_1',
@@ -120,8 +129,8 @@ export const monthlyForecastGroup = columnHelper.group({
           },
         ),
         columnHelper.accessor(
-          (row) => {
-            return row.plan_month || 0;
+          () => {
+            return 0;
           },
           {
             id: 'value_2',
