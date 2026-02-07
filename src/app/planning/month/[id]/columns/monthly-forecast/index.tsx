@@ -7,12 +7,14 @@ function OrdersHeaderSelect() {
   return <OrdersSelect options={options} defaultValue="Заказы, руб." />;
 }
 
+const monthlyForecastSharedStyles = "!max-h-15 !min-h-7.5 !bg-[#FFEDFF] !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0"
+
 export const monthlyForecastGroup = columnHelper.group({
   id: 'forecast_group',
   header: 'Прогноз плана месяц',
   meta: {
     thClassName:
-      '[&::before]:hidden !bg-[#FFEDFF] !font-medium !border-b !border-[#DBDFE9] !leading-[120%]',
+      `[&::before]:hidden !border-b !border-[#DBDFE9] ${monthlyForecastSharedStyles}`,
   },
   columns: [
     columnHelper.accessor(
@@ -25,12 +27,12 @@ export const monthlyForecastGroup = columnHelper.group({
         size: WIDTHS.XSM,
         enableSorting: false,
         meta: {
-          thClassName: '!bg-[#FFEDFF] !font-medium leading-[120%]',
+          thClassName: monthlyForecastSharedStyles,
           tdClassName: 'bg-white',
         },
         cell: (ctx) => {
           const value = ctx.getValue();
-          return <div className="px-2 py-1 text-sm font-normal text-nowrap">{value}</div>;
+          return <div>{value}</div>;
         },
       },
     ),
@@ -44,12 +46,12 @@ export const monthlyForecastGroup = columnHelper.group({
         size: WIDTHS.XSM,
         enableSorting: false,
         meta: {
-          thClassName: '!bg-[#FFEDFF] !font-medium leading-[120%]',
+          thClassName: monthlyForecastSharedStyles,
           tdClassName: 'bg-white',
         },
         cell: (ctx) => {
           const value = ctx.getValue();
-          return <div className="px-2 py-1 text-sm font-normal text-nowrap">{value}</div>;
+          return <div>{value}</div>;
         },
       },
     ),
@@ -63,12 +65,12 @@ export const monthlyForecastGroup = columnHelper.group({
         size: WIDTHS.XSM,
         enableSorting: false,
         meta: {
-          thClassName: '!bg-[#FFEDFF] !font-medium leading-[120%]',
-          tdClassName: 'bg-white',
+          thClassName: monthlyForecastSharedStyles,
+          tdClassName: 'bg-[#F9F9F9]',
         },
         cell: (ctx) => {
           const value = ctx.getValue();
-          return <div className="px-2 py-1 text-sm font-normal text-nowrap">{value}</div>;
+          return <div>{value}</div>;
         },
       },
     ),
@@ -82,12 +84,12 @@ export const monthlyForecastGroup = columnHelper.group({
         size: WIDTHS.XSM,
         enableSorting: false,
         meta: {
-          thClassName: '!bg-[#FFEDFF] !font-medium leading-[120%]',
+          thClassName: monthlyForecastSharedStyles,
           tdClassName: 'bg-white',
         },
         cell: (ctx) => {
           const value = ctx.getValue();
-          return <div className="px-2 py-1 text-sm font-normal text-nowrap">{value}</div>;
+          return <div>{value}</div>;
         },
       },
     ),
@@ -95,7 +97,7 @@ export const monthlyForecastGroup = columnHelper.group({
       id: 'orders',
       header: () => <OrdersHeaderSelect />,
       meta: {
-        thClassName: '!p-0 !h-7.25 [&::before]:hidden !bg-[#FFEDFF] !font-medium leading-[120%]',
+        thClassName: `!h-7.25 [&::before]:hidden ${monthlyForecastSharedStyles}`,
       },
       columns: [
         columnHelper.accessor(
@@ -104,16 +106,16 @@ export const monthlyForecastGroup = columnHelper.group({
           },
           {
             id: 'value_1',
-            header: '1',
+            header: '0',
             size: WIDTHS.XSM,
             enableSorting: false,
             meta: {
-              thClassName: '!bg-[#FFEDFF] !font-medium leading-[120%] border-t border-[#DBDFE9]',
+              thClassName: `border-t border-[#DBDFE9] ${monthlyForecastSharedStyles}`,
               tdClassName: 'bg-white',
             },
             cell: (ctx) => {
               const value = ctx.getValue();
-              return <div className="px-2 py-1 text-sm font-normal text-nowrap">{value}</div>;
+              return <div>{value}</div>;
             },
           },
         ),
@@ -123,16 +125,16 @@ export const monthlyForecastGroup = columnHelper.group({
           },
           {
             id: 'value_2',
-            header: '2',
+            header: '0',
             size: WIDTHS.XSM,
             enableSorting: false,
             meta: {
-              thClassName: '!bg-[#FFEDFF] !font-medium border-t border-[#DBDFE9] leading-[120%]',
-              tdClassName: 'bg-white',
+              thClassName: `border-t border-[#DBDFE9] ${monthlyForecastSharedStyles}`,
+              tdClassName: 'bg-[#F9F9F9]',
             },
             cell: (ctx) => {
               const value = ctx.getValue();
-              return <div className="px-2 py-1 text-sm font-normal text-nowrap">{value}</div>;
+              return <div>{value}</div>;
             },
           },
         ),

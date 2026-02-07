@@ -25,7 +25,7 @@ export function OrdersSelect({
   useEffect(() => {
     if (isOpen && triggerRef.current) {
       const rect = triggerRef.current.getBoundingClientRect();
-      const dropdownWidth = 179;
+      const dropdownWidth = 160;
       setDropdownPosition({
         top: rect.bottom + 4,
         left: rect.left + rect.width / 2 - dropdownWidth / 2,
@@ -51,6 +51,20 @@ export function OrdersSelect({
     }
 
     return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isOpen]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (isOpen) {
+        setIsOpen(false);
+      }
+    };
+
+    if (isOpen) {
+      window.addEventListener('scroll', handleScroll, true);
+    }
+
+    return () => window.removeEventListener('scroll', handleScroll, true);
   }, [isOpen]);
 
   const handleSelect = (option: string) => {
@@ -86,7 +100,7 @@ export function OrdersSelect({
         createPortal(
           <div
             data-dropdown-menu
-            className="fixed bg-white p-2 shadow-lg overflow-hidden border border-gray-200 w-44.75 h-39 font-sans text-sm font-normal leading-[120%] z-[9999] rounded-lg"
+            className="fixed bg-white p-2 shadow-lg overflow-hidden border border-gray-200 w-40 h-39 font-sans text-sm font-normal leading-[120%] z-[9999] rounded-lg"
             style={{
               top: `${dropdownPosition.top}px`,
               left: `${dropdownPosition.left}px`,
