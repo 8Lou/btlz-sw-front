@@ -57,6 +57,10 @@ const mapLegacySize = (size: LegacyButtonProps['size']): NewButtonProps['size'] 
   }
 };
 
+/**
+ * @deprecated Use Button from @/shared/design-system instead
+ * This component will be removed in the future
+ */
 const ButtonLegacy = ({
   variant = 'primary',
   size = 'md',
@@ -66,7 +70,6 @@ const ButtonLegacy = ({
   disabled,
   ...props
 }: LegacyButtonProps) => {
-  console.warn('ButtonLegacy is deprecated. Please use the new Button component from @/shared/design-system');
 
   const newVariant = mapLegacyVariant(variant);
   const newSize = mapLegacySize(size);
