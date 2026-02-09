@@ -45,7 +45,7 @@ export default function ExpenseRecordForm({
 
   return (
     <div
-      className={clsx('bg-[#762ADA08] border px-5 py-3.5 rounded-lg', {
+      className={clsx('bg-[var(--color-primary-500)08] border px-5 py-3.5 rounded-lg', {
         'border-red-300': errors.length > 0,
         'border-[#0E84E31A]': errors.length === 0,
       })}

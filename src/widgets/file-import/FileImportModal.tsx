@@ -126,7 +126,7 @@ export function FileImportModal<T = Record<string, string | number | null>>({
                       href={googleTemplateUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="underline text-[#762ADA] mx-1"
+                      className="underline text-[var(--color-primary-500)] mx-1"
                     >
                       шаблон Google Таблиц
                     </a>
@@ -134,7 +134,7 @@ export function FileImportModal<T = Record<string, string | number | null>>({
                   </>
                 )}
                 {excelTemplateUrl && (
-                  <a href={excelTemplateUrl} download className="ml-1 underline text-[#762ADA]">
+                  <a href={excelTemplateUrl} download className="ml-1 underline text-[var(--color-primary-500)]">
                     скачайте шаблон Excel
                   </a>
                 )}

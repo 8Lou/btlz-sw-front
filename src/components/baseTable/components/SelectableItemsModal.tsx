@@ -246,7 +246,7 @@ function SelectableItemsModal<T extends SelectableItem>({
               disabled={!onAddNewItem}
             >
               <div className={showSaveCancelButtons ? styles.plusIcon : styles.buttonWp}>
-                <PlusIcon width={showSaveCancelButtons ? 13 : 12} height={showSaveCancelButtons ? 13 : 12} color="#762ADA" />
+                <PlusIcon width={showSaveCancelButtons ? 13 : 12} height={showSaveCancelButtons ? 13 : 12} color="var(--color-primary-500)" />
               </div>
               {addNewItemLabel}
             </Button>

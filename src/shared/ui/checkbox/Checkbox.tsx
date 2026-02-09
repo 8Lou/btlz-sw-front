@@ -4,9 +4,9 @@ import React from 'react';
 
 const CHECKBOX_STYLES = {
   disabled: 'border-[#DBDFE9] bg-[#F1F1F4] cursor-not-allowed',
-  light: 'border-[#762ADA] bg-white cursor-pointer hover:border-[#762ADA]',
-  checked: 'border-[#762ADA] bg-[#762ADA] cursor-pointer',
-  default: 'border-[#DBDFE9] bg-white cursor-pointer hover:border-[#762ADA]',
+  light: 'border-[var(--color-primary-500)] bg-white cursor-pointer hover:border-[var(--color-primary-500)]',
+  checked: 'border-[var(--color-primary-500)] bg-[var(--color-primary-500)] cursor-pointer',
+  default: 'border-[#DBDFE9] bg-white cursor-pointer hover:border-[var(--color-primary-500)]',
 } as const;
 
 interface CheckboxProps {
@@ -58,7 +58,7 @@ const Checkbox = ({
 
   const getCheckmarkColor = () => {
     if (disabled) return '#99A1B7';
-    if (isLightVariant) return '#762ADA';
+    if (isLightVariant) return 'var(--color-primary-500)';
     return 'white';
   };
 

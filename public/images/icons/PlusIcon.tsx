@@ -4,7 +4,7 @@ import {IconProps} from "@/shared/types/types";
 const PlusIcon = ({
                       width = 16,
                       height = 16,
-                      color = '#762ADA',
+                      color = 'var(--color-primary-500)',
                       className = '',
                   }: IconProps) => (
   <svg
