@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 @tailwind utilities;
 
-@import 'theme/theme';
+@import 'config/styles/theme';
 
 @theme {
   --color-gray-50: oklch(0.984 0.003 247.858);
