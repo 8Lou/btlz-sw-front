@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useId } from 'react';
 import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 import DownIcon from '@/icons/DownIcon';
@@ -19,8 +19,11 @@ export function OrdersSelect({
   const [selectedValue, setSelectedValue] = useState(defaultValue || options[0]);
   const [isOpen, setIsOpen] = useState(false);
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLDivElement>(null);
+  const listboxId = useId();
+  const triggerId = useId();
 
   useEffect(() => {
     if (isOpen && triggerRef.current) {
@@ -30,8 +33,11 @@ export function OrdersSelect({
         top: rect.bottom + 4,
         left: rect.left + rect.width / 2 - dropdownWidth / 2,
       });
+      setHighlightedIndex(options.indexOf(selectedValue));
+    } else {
+      setHighlightedIndex(-1);
     }
-  }, [isOpen]);
+  }, [isOpen, options, selectedValue]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -67,10 +73,58 @@ export function OrdersSelect({
     return () => window.removeEventListener('scroll', handleScroll, true);
   }, [isOpen]);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (!isOpen) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+          if (document.activeElement === triggerRef.current) {
+            e.preventDefault();
+            setIsOpen(true);
+          }
+        }
+        return;
+      }
+
+      switch (e.key) {
+        case 'ArrowDown':
+          e.preventDefault();
+          setHighlightedIndex((prev) => (prev < options.length - 1 ? prev + 1 : prev));
+          break;
+        case 'ArrowUp':
+          e.preventDefault();
+          setHighlightedIndex((prev) => (prev > 0 ? prev - 1 : prev));
+          break;
+        case 'Home':
+          e.preventDefault();
+          setHighlightedIndex(0);
+          break;
+        case 'End':
+          e.preventDefault();
+          setHighlightedIndex(options.length - 1);
+          break;
+        case 'Enter':
+          e.preventDefault();
+          if (highlightedIndex >= 0 && highlightedIndex < options.length) {
+            handleSelect(options[highlightedIndex]);
+          }
+          break;
+        case 'Escape':
+          e.preventDefault();
+          setIsOpen(false);
+          triggerRef.current?.focus();
+          break;
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, highlightedIndex, options]);
+
   const handleSelect = (option: string) => {
     setSelectedValue(option);
     setIsOpen(false);
     onChange?.(option);
+    triggerRef.current?.focus();
   };
 
   return (
@@ -79,7 +133,14 @@ export function OrdersSelect({
         <div className="relative w-full">
           <div
             ref={triggerRef}
-            className="w-full h-7.25 px-4 text-sm font-medium bg-white outline-none cursor-pointer transition-colors text-left flex items-center justify-between gap-1.5"
+            id={triggerId}
+            role="combobox"
+            aria-expanded={isOpen}
+            aria-haspopup="listbox"
+            aria-controls={listboxId}
+            aria-label="Выбор заказа"
+            tabIndex={0}
+            className="w-full h-7.25 px-4 text-sm font-medium bg-white outline-none cursor-pointer transition-colors text-left flex items-center justify-between gap-1.5 focus:ring-2 focus:ring-[#5911B7] focus:ring-opacity-50"
             onClick={(e) => {
               e.stopPropagation();
               setIsOpen(!isOpen);
@@ -107,17 +168,25 @@ export function OrdersSelect({
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div>
-              {options.map((option) => (
+            <div
+              id={listboxId}
+              role="listbox"
+              aria-labelledby={triggerId}
+              tabIndex={-1}
+            >
+              {options.map((option, index) => (
                 <div
                   key={option}
+                  role="option"
+                  aria-selected={selectedValue === option}
                   className={clsx(
                     'px-4 py-2 cursor-pointer transition-colors rounded-lg',
-                    selectedValue === option
-                      ? 'text-[#5911B7]'
-                      : 'text-black hover:bg-[#ECECF08A]',
+                    selectedValue === option && 'text-[#5911B7]',
+                    selectedValue !== option && 'text-black hover:bg-[#ECECF08A]',
+                    highlightedIndex === index && 'bg-[#ECECF08A]',
                   )}
                   onClick={() => handleSelect(option)}
+                  onMouseEnter={() => setHighlightedIndex(index)}
                 >
                   {option}
                 </div>
