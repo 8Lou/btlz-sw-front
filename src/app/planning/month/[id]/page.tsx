@@ -10,19 +10,26 @@ import {
   useReactTable,
   type VisibilityState,
 } from '@tanstack/react-table';
-import { useParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { upsertMonthlyPlanning } from './api/monthlyPlanning.api';
-import { monthlyPlanningColumns } from './columns';
-import { TableDataProvider } from './context/TableDataContext';
-import type { MonthlyPlanningRow } from './model/MonthlyPlanningRow';
-import { useMonthlyPlanningData } from './model/tableHooks';
 import { MonthlyPlanningFilters } from './model/types';
+import { useMonthlyPlanningData } from './model/tableHooks';
+import {
+  PLANNING_TABLE_BLOCKS,
+  PLANNING_ROW_BLOCKS,
+  composeColumnsWithSectionBars,
+  composeRowsByBlocks,
+  composeSections,
+} from './blocks';
+import { getColumnVisibilityFromExpandedSections } from '@/shared/ui/section-bar-table';
+import type { MonthlyPlanningRow } from './model/MonthlyPlanningRow';
+import { TableDataProvider } from './context/TableDataContext';
 import { monthlyPlanningQueryKeys } from './model/useMonthlyPlanningQuery';
-import MonthlyPlanningHeader from './ui/MonthlyPlanningHeader';
 import MonthlyPlanningTable from './ui/MonthlyPlanningTable';
+import MonthlyPlanningHeader from './ui/MonthlyPlanningHeader';
 
 import './styles.module.scss';
+import { useParams } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { upsertMonthlyPlanning } from '@/app/planning/month/[id]/api';
 
 const PINNED_COLUMNS = ['product', 'nm_id'] as const;
 
@@ -71,6 +78,13 @@ export default function MonthlyPlanningPage() {
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   const [filters, setFilters] = useState<MonthlyPlanningFilters>(getInitialFilters);
   const [sorting, handleSortingChange] = useSingleSorting({ id: 'nm_id', desc: false });
+  const sectionConfigs = useMemo(() => composeSections(PLANNING_TABLE_BLOCKS), []);
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>(
+    () =>
+      Object.fromEntries(
+        sectionConfigs.map((s) => [s.id, s.defaultExpanded ?? true]),
+      ),
+  );
 
   const workspaceId = useMemo(() => {
     if (typeof id !== 'string' || id.trim() === '') return undefined;
@@ -115,12 +129,36 @@ export default function MonthlyPlanningPage() {
     [localData, filters],
   );
 
+  const tableData = useMemo(
+    () => composeRowsByBlocks(PLANNING_ROW_BLOCKS, filteredData),
+    [filteredData],
+  );
+
+  const columnVisibilityWithSections = useMemo(
+    () =>
+      getColumnVisibilityFromExpandedSections(
+        sectionConfigs,
+        expandedSections,
+        columnVisibility,
+      ),
+    [sectionConfigs, expandedSections, columnVisibility],
+  );
+
+  const columns = useMemo(
+    () =>
+      composeColumnsWithSectionBars(PLANNING_TABLE_BLOCKS, {
+        expandedSections,
+        onExpandedSectionsChange: setExpandedSections,
+      }),
+    [expandedSections],
+  );
+
   const table = useReactTable({
-    data: filteredData,
-    columns: monthlyPlanningColumns,
+    data: tableData,
+    columns,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    state: { columnVisibility, sorting },
+    state: { columnVisibility: columnVisibilityWithSections, sorting },
     onColumnVisibilityChange: setColumnVisibility,
     onSortingChange: handleSortingChange,
     initialState: {
@@ -169,7 +207,7 @@ export default function MonthlyPlanningPage() {
                 ) : (
                   <div className="overflow-hidden flex-1 flex flex-col">
                     <MonthlyPlanningTable table={table} className="flex-1" />
-                  </div>
+                    </div>
                 )}
               </div>
             </TableDataProvider>
