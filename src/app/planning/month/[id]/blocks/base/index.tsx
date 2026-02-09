@@ -17,9 +17,9 @@ const commonThClassNameWithRightBorder =
 const abcAnalysisThClassName =
   '!bg-[#EFEDF6] font-medium border-b border-[#78829D] leading-[120%] font-[500] text-[14px] text-center tracking-[0%] [&_.flex-1]:max-w-[69px]';
 
-export const baseBlockColumns: ColumnDef<MonthlyPlanningRow>[] = [
+export const baseBlockColumns = [
   columnHelper.accessor(
-    (row) => `${row.product_title || ''} ${row.product_description || ''}`,
+    (row): string => `${row.product_title || ''} ${row.product_description || ''}`,
     {
       id: 'product',
       header: 'Товар',
@@ -73,7 +73,7 @@ export const baseBlockColumns: ColumnDef<MonthlyPlanningRow>[] = [
     },
     cell: (ctx) => <ClusterCell row={ctx.row} table={ctx.table} />,
   }),
-  columnHelper.accessor((row) => {
+  columnHelper.accessor((row): number | null => {
     const { search_positions, main_cluster } = row;
     const clusters = row.clusters ?? row.cluster_options;
     if (!search_positions?.length || !clusters?.length || main_cluster == null)
@@ -95,5 +95,5 @@ export const baseBlockColumns: ColumnDef<MonthlyPlanningRow>[] = [
 
 export const baseBlock: PlanningTableBlock<MonthlyPlanningRow> = {
   id: 'base',
-  columns: baseBlockColumns,
+  columns: baseBlockColumns as ColumnDef<MonthlyPlanningRow>[],
 };
