@@ -55,8 +55,6 @@ export default function EditableCell({
     try {
       setIsSaving(true);
       
-      updateRowData(nmId, { [fieldName]: parsedValue } as Partial<MonthlyPlanningRow>);
-      
       await onUpsertAndRefetch?.([
         {
           nmId,
@@ -64,11 +62,12 @@ export default function EditableCell({
         } as Record<string, unknown> & { nmId: number },
       ]);
       
+      updateRowData(nmId, { [fieldName]: parsedValue } as Partial<MonthlyPlanningRow>);
+      
       stopEditing();
       setEditValue('');
     } catch (error) {
       console.error('Failed to save cell value:', error);
-      updateRowData(nmId, { [fieldName]: value } as Partial<MonthlyPlanningRow>);
     } finally {
       setIsSaving(false);
     }
