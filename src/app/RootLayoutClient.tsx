@@ -1,16 +1,16 @@
 'use client';
 
-import { Inter, Roboto } from 'next/font/google';
-import './globals.scss';
-import 'react-loading-skeleton/dist/skeleton.css';
-import { ToastProvider } from '../contexts/ToastContext/ToastContext';
+import ConditionalLayout from '@/components/ConditionalLayout';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { WorkspaceProvider } from '@/contexts/WorkspaceContext';
-import ConditionalLayout from '@/components/ConditionalLayout';
-import clsx from 'clsx';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
 import { useThemeStore } from '@/shared/lib/themeStore';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import clsx from 'clsx';
+import { Inter, Roboto } from 'next/font/google';
+import { useState } from 'react';
+import 'react-loading-skeleton/dist/skeleton.css';
+import { ToastProvider } from '../contexts/ToastContext/ToastContext';
+import './globals.scss';
 
 const inter = Inter({
   variable: '--font-inter',
