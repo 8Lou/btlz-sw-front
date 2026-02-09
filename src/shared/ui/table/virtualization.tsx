@@ -7,7 +7,7 @@ export const useTableVirtualizer = <TRowData extends RowData>(
   containerRef: React.RefObject<HTMLDivElement | null>,
   config: TableConfig,
 ) => {
-  const { rows } = table.getRowModel();
+  const { rows } = table?.getRowModel();
 
   return useVirtualizer<HTMLDivElement, HTMLTableRowElement>({
     count: rows.length,
