@@ -111,20 +111,12 @@ export function OrdersSelect({
               {options.map((option) => (
                 <div
                   key={option}
-                  className={clsx('px-4 py-2 cursor-pointer transition-colors', {
-                    'text-[#5911B7]': selectedValue === option,
-                    'text-black': selectedValue !== option,
-                  })}
-                  onMouseEnter={(e) => {
-                    if (selectedValue !== option) {
-                      e.currentTarget.style.backgroundColor = '#ECECF08A';
-                      e.currentTarget.style.borderRadius = '8px';
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = 'transparent';
-                    e.currentTarget.style.borderRadius = '0px';
-                  }}
+                  className={clsx(
+                    'px-4 py-2 cursor-pointer transition-colors rounded-lg',
+                    selectedValue === option
+                      ? 'text-[#5911B7]'
+                      : 'text-black hover:bg-[#ECECF08A]',
+                  )}
                   onClick={() => handleSelect(option)}
                 >
                   {option}
