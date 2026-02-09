@@ -144,12 +144,12 @@
   }
 
   .react-datepicker__day--range-start {
-    background: #762ada;
+    background: var(--color-primary-500);
     color: #ffffff;
   }
 
   .react-datepicker__day--range-end {
-    background: #762ada;
+    background: var(--color-primary-500);
     color: #ffffff;
   }
 
@@ -166,7 +166,7 @@
   }
 
   .react-datepicker__day--selected {
-    background: #762ada;
+    background: var(--color-primary-500);
     color: #ffffff;
   }
 

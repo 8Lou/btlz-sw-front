@@ -36,7 +36,7 @@
   overflow: hidden;
 
   &:hover {
-    border-color: #762ADA;
+    border-color: var(--color-primary-500);
     background-color: #F8F3FF;
   }
 }

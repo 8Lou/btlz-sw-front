@@ -147,7 +147,7 @@
 }
 
 .selectedCell {
-  outline: 1px solid #762ADA;
+  outline: 1px solid var(--color-primary-500);
   outline-offset: -1px;
   background-color: #F9F9F9;
 }

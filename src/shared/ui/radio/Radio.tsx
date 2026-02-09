@@ -18,7 +18,7 @@ const Radio = ({ label, disabled = false, className = '', checked, ...props }: R
         <div
           className={clsx(
             'w-5.5 h-5.5 rounded-full border-1 flex items-center justify-center transition-colors',
-            checked ? 'border-[#762ADA] bg-[#762ADA]' : 'border-[#762ADA] bg-white',
+            checked ? 'border-[var(--color-primary-500)] bg-[var(--color-primary-500)]' : 'border-[var(--color-primary-500)] bg-white',
             cursorClass,
             className,
           )}

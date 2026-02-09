@@ -21,7 +21,7 @@ export default function SeasonPlanCheckboxCell({ row }: { row: Row<MonthlyPlanni
         size="md"
         checked={checked}
         onChange={handleChange}
-        className='border !border-[#762ADA]'
+        className='border !border-[var(--color-primary-500)]'
       />
     </div>
   );

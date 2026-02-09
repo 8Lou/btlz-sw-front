@@ -45,7 +45,7 @@
   }
 
   &.dropdownDefaultActive {
-    border-color: #762ADA;
+    border-color: var(--color-primary-500);
     background: #F9F9F9;
   }
 }

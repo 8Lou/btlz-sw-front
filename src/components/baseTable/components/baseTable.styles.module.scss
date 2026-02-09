@@ -113,10 +113,10 @@
 
   &.active {
     box-shadow:
-      inset 1px 0 0 0 #762ADA,
-      inset -2px 0 0 0 #762ADA,
-      inset 0 1px 0 0 #762ADA,
-      inset 0 -1px 0 0 #762ADA;
+      inset 1px 0 0 0 var(--color-primary-500),
+      inset -2px 0 0 0 var(--color-primary-500),
+      inset 0 1px 0 0 var(--color-primary-500),
+      inset 0 -1px 0 0 var(--color-primary-500);
   }
 
   .copyMessage {
@@ -166,7 +166,7 @@
       box-sizing: border-box;
       padding: 8px 47px 8px 21px;
       border-radius: 6px;
-      border: 1px solid #762ADA;
+      border: 1px solid var(--color-primary-500);
       background: #F9F9F9;
       width: 100%;
       outline: none;
@@ -176,7 +176,7 @@
       
       &:focus {
         outline: none;
-        border-color: #762ADA;
+        border-color: var(--color-primary-500);
         box-shadow: 0 0 0 2px rgba(118, 42, 218, 0.1);
       }
     }
@@ -546,7 +546,7 @@
     box-sizing: border-box;
     padding: 8px 47px 8px 21px;
     border-radius: 6px;
-    border: 1px solid #762ADA;
+    border: 1px solid var(--color-primary-500);
     background: #F9F9F9;
     width: 100%;
     outline: none;
@@ -555,7 +555,7 @@
 
     &:focus {
       outline: none;
-      border-color: #762ADA;
+      border-color: var(--color-primary-500);
       box-shadow: 0 0 0 2px rgba(118, 42, 218, 0.1);
     }
   }
