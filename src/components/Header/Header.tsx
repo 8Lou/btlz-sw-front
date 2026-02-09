@@ -27,6 +27,7 @@ import { getRoute } from '@/shared/utils/getRoute';
 import CabinetGroupSelect from '@/components/Header/CabinetGroupSelect';
 import CreateGroupModal from '@/components/Header/CabinetGroupSelect/CreateGroupModal';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
+import ToggleTheme from './ToggleTheme';
 
 export default function Header() {
   const router = useRouter();
@@ -119,6 +120,7 @@ export default function Header() {
           <Link href={settingsRoute}>
             <GearSixIcon />
           </Link>
+          <ToggleTheme />
           <div className={styles.authContainer}>
             {isAuth && (
               <>
