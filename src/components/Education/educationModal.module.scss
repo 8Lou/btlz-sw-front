@@ -46,3 +46,17 @@
   width: 100%;
   min-height: 320px;
 }
+
+.closeButton {
+  background-color: #fff;
+  position: absolute;
+  top: -15px;
+  right: -15px;
+  width: 40px;
+  height: 40px;
+}
+
+.closeIcon {
+  width: 12px;
+  height: 12px;
+}

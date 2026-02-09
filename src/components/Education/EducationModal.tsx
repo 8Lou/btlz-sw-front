@@ -13,6 +13,7 @@ import Modal from '@/shared/ui/modal/Modal';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import { usePathname } from 'next/navigation';
 import { readFromLocalStorage, saveToLocalStorage } from '@/utils/webUtils';
+import { CrossLit } from '@/public/images/icons';
 
 const EducationModal = () => {
   const [isShowEducation, setShowEducation] = useState(false);
@@ -89,7 +90,12 @@ const EducationModal = () => {
         </div>
       </div>
     </Modal>,
-    <Modal key={'2'} isOpen={showPlayerModal} onClose={() => setShowPlayerModal(false)}>
+    <Modal
+      key={'2'}
+      forceStyles={{ overflow: 'visible' }}
+      isOpen={showPlayerModal}
+      onClose={onSkip}
+    >
       <div className={styles.iframeWp}>
         {loading ? <Spinner /> : null}
         <iframe
@@ -104,6 +110,9 @@ const EducationModal = () => {
         />
         <div>{/*<ReactPlayer url="https://www.example.com/audio.mp3" controls />*/}</div>
       </div>
+      <Button variant="secondary" onClick={onSkip} size='sm' className={styles.closeButton}>
+        <CrossLit className={styles.closeIcon} color='#99A1B7' />
+      </Button>
     </Modal>,
   ];
 };
