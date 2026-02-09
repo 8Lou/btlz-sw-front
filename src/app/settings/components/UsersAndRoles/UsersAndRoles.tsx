@@ -357,7 +357,8 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
           {/*/>*/}
         </div>
         <Button
-          size="md"
+          size="xs"
+          className={styles.panelControlButton}
           disabled={!canInvite}
           onClick={() => {
             if (!canInvite) {
@@ -367,7 +368,7 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
             setOpenModalAddUser(!openModalAddUser);
           }}
         >
-          <PlusIcon color="white" className="mr-2"/>
+          <PlusIcon color="white" />
           Добавить пользователя
         </Button>
       </div>
