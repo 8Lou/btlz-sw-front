@@ -2,6 +2,8 @@
 // Новый блок: папка в blocks/, добавление в PLANNING_TABLE_BLOCKS
 // и при необходимости в PLANNING_ROW_BLOCKS.
 
+import { monthlyForecastBlock } from '@/app/planning/month/[id]/blocks/monthly-forecast';
+
 export {
   composeColumns,
   composeColumnsWithSectionBars,
@@ -10,20 +12,15 @@ export {
 } from './types';
 export type { PlanningTableBlock, PlanningRowBlock } from './types';
 
-export { baseBlock } from './base';
-export { revenuePlanBlock } from './revenue-plan';
-export { forecastBlock } from './forecast';
-
 import type { PlanningTableBlock, PlanningRowBlock } from './types';
 import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 import { baseBlock } from './base';
 import { revenuePlanBlock } from './revenue-plan';
-import { forecastBlock } from './forecast';
 
 export const PLANNING_TABLE_BLOCKS: PlanningTableBlock<MonthlyPlanningRow>[] = [
   baseBlock,
   revenuePlanBlock,
-  forecastBlock,
+  monthlyForecastBlock,
 ];
 
 export const PLANNING_ROW_BLOCKS: PlanningRowBlock<MonthlyPlanningRow>[] = [
