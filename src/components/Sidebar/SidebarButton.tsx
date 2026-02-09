@@ -49,7 +49,7 @@ export const SidebarButton: React.FC<SidebarButtonProps> = ({
         onKeyDown={(e) => handleKeyboardActivation(e, () => handleClick(e as unknown as React.MouseEvent))}
       >
         <div className="flex-shrink-0">
-          <Icon color={isActive ? '#5911B7' : '#99A1B7'} />
+          <Icon color={isActive ? 'var(--color-primary-600)' : '#99A1B7'} />
         </div>
         {!isCollapsed && (
           <span className="ml-3 text-base overflow-hidden whitespace-nowrap inline-block">

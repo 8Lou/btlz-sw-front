@@ -23,7 +23,7 @@
 
   &:focus {
     outline: none;
-    border-color: #762ADA;
+    border-color: var(--color-primary-500);
     color: #252F4A;
     background: #F9F9F9;
   }
@@ -63,7 +63,7 @@
 
   &:focus {
     outline: none;
-    border-color: #762ADA;
+    border-color: var(--color-primary-500);
     color: #252F4A;
     background: #F9F9F9;
   }
@@ -146,7 +146,7 @@
   }
 
   &.dropdownDefaultActive {
-    border-color: #762ADA;
+    border-color: var(--color-primary-500);
     background: #F9F9F9;
   }
 }

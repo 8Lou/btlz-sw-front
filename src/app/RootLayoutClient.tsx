@@ -1,15 +1,16 @@
 'use client';
 
-import { Inter, Roboto } from 'next/font/google';
-import './globals.css';
-import 'react-loading-skeleton/dist/skeleton.css'
-import { ToastProvider } from '../contexts/ToastContext/ToastContext';
+import ConditionalLayout from '@/components/ConditionalLayout';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { WorkspaceProvider } from '@/contexts/WorkspaceContext';
-import ConditionalLayout from '@/components/ConditionalLayout';
-import clsx from 'clsx';
+import { useThemeStore } from '@/shared/lib/themeStore';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import clsx from 'clsx';
+import { Inter, Roboto } from 'next/font/google';
 import { useState } from 'react';
+import 'react-loading-skeleton/dist/skeleton.css';
+import { ToastProvider } from '../contexts/ToastContext/ToastContext';
+import './globals.scss';
 
 const inter = Inter({
   variable: '--font-inter',
@@ -29,11 +30,12 @@ export default function RootLayoutClient({
   children: React.ReactNode;
 }>) {
   const [queryClient] = useState(() => new QueryClient());
+  const { variant } = useThemeStore();
 
   const showHeader = true;
   const showSidebar = true;
   return (
-    <html lang="ru" suppressHydrationWarning={true}>
+    <html data-theme={variant} lang="ru" suppressHydrationWarning={true}>
       <head>
         <meta name="google" content="notranslate" />
         <meta name="robots" content="noindex, nofollow" />

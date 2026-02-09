@@ -4,7 +4,7 @@ import { IconProps } from "@/shared/types/types";
 const SquarePlusIcon = ({
   width = 18,
   height = 18,
-  color = '#762ADA',
+  color = 'var(--color-primary-500)',
   className = '',
 }: IconProps) => (
   <svg

@@ -195,7 +195,7 @@ export default function WbWelcome() {
                   <ChevronDownIcon
                     width={16}
                     height={16}
-                    color="#5911B7"
+                    color="var(--color-primary-600)"
                   />
                 }
                 iconRotated={showInstruction}

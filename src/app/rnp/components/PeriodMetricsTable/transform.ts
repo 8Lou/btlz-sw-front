@@ -287,7 +287,7 @@ export function buildPeriodData(
             ? calculateKrrrPercentColor(actualData.krrrPercent)
             : '',
         ],
-        color: '#762ADA',
+        color: 'var(--color-primary-500)',
         chartType: ChartType.LINE,
         dates,
         valueType: ChartValueType.PERCENTAGE,
@@ -691,7 +691,7 @@ export function buildProductData(
             ? calculateKrrrPercentColor(actualData.krrrPercent)
             : '',
         ],
-        color: '#762ADA',
+        color: 'var(--color-primary-500)',
         chartType: ChartType.LINE,
         dates,
         valueType: ChartValueType.PERCENTAGE,

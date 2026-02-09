@@ -1,6 +1,6 @@
 .linkButton {
   text-wrap: nowrap;
-  color: #762ADA;
+  color: var(--color-primary-500);
   cursor: pointer;
   text-decoration: none;
   display: flex;
@@ -13,7 +13,7 @@
   transition: color 0.2s ease;
   
   &:hover {
-    color: #5911B7;
+    color: var(--color-primary-600);
   }
   
   &.underlined:hover {
@@ -22,7 +22,7 @@
   }
   
   &:active {
-    color: #5911B7;
+    color: var(--color-primary-600);
   }
   
   &:disabled {
@@ -38,26 +38,26 @@
 }
 
 .primary {
-  color: #762ADA;
+  color: var(--color-primary-500);
   
   &:hover {
-    color: #5911B7;
+    color: var(--color-primary-600);
   }
   
   &:active {
-    color: #5911B7;
+    color: var(--color-primary-600);
   }
 }
 
 .active {
-  color: #5911B7;
+  color: var(--color-primary-600);
   
   &:hover {
-    color: #5911B7;
+    color: var(--color-primary-600);
   }
   
   &:active {
-    color: #5911B7;
+    color: var(--color-primary-600);
   }
 }
 

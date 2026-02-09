@@ -85,7 +85,7 @@ export const TableCell = ({
       className,
       editable && 'cursor-pointer',
       isActive &&
-        'shadow-[inset_1px_0_0_0_#762ADA,inset_-2px_0_0_0_#762ADA,inset_0_1px_0_0_#762ADA,inset_0_-1px_0_0_#762ADA]',
+        'shadow-[inset_1px_0_0_0_var(--color-primary-500),inset_-2px_0_0_0_var(--color-primary-500),inset_0_1px_0_0_var(--color-primary-500),inset_0_-1px_0_0_var(--color-primary-500)]',
     )}
     style={{ ...style, width }}
   >

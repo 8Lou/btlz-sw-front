@@ -193,6 +193,6 @@
 }
 
 .cellActive {
-  border: 2px solid #762ADA !important;
+  border: 2px solid var(--color-primary-500) !important;
   transition: border-color 0.2s;
 }

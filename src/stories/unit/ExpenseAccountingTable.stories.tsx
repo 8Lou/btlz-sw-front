@@ -1,7 +1,7 @@
 import { ExpenseAccountingTable } from '../../features/unit/expense-accounting';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
-import '../../app/globals.css';
+import '../../app/globals.scss';
 import { createNewRecord, DATA } from './mockData';
 
 const ExpenseAccountingTableStory = () => {

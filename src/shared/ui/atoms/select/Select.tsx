@@ -104,7 +104,7 @@ const CustomSelect = <TSelectOption extends SelectOption, IsMulti extends boolea
           control: (state) => [
             'flex items-center justify-between cursor-pointer border rounded-md bg-[#F9F9F9] text-[#252F4A] transition-all shadow-none',
             'border-[#DBDFE9]',
-            state.isFocused && 'border-[#762ADA]',
+            state.isFocused && 'border-[var(--color-primary-500)]',
 
             size === 'sm' && 'min-h-[32px]! text-[11px] px-[10px] py-[6px]',
             size === 'md' && 'min-h-[40px]! text-[14px] px-[12px] py-[11.5px]',

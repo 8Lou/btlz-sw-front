@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 @tailwind utilities;
 
+@import 'config/styles/theme';
+
 @theme {
   --color-gray-50: oklch(0.984 0.003 247.858);
   --color-gray-100: #f9f9f9;
@@ -239,7 +241,7 @@ body {
     right: 0;
     width: 7px;
     height: 7px;
-    background: linear-gradient(to bottom left, #78829D 50%, transparent 50%);
+    background: linear-gradient(to bottom left, #78829d 50%, transparent 50%);
     pointer-events: none;
   }
 }

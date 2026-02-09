@@ -36,11 +36,11 @@
   padding: 4px;
   height: 60px;
   border-bottom: 1px solid #C4CADA;
-  color: #762ADA;
+  color: var(--color-primary-500);
 
   a:hover {
     cursor: pointer;
-    color: #5911B7;
+    color: var(--color-primary-600);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
@@ -79,14 +79,14 @@
   height: 30px;
   flex-shrink: 0;
   padding: 4px;
-  color: #762ADA;
+  color: var(--color-primary-500);
   display: flex;
   gap: 4px;
   align-items: center;
   justify-content: center;
 
   &.warningsButtonOpen {
-    color: #5911B7;
+    color: var(--color-primary-600);
   }
 }
 

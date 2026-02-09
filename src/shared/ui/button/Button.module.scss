@@ -18,17 +18,17 @@
     opacity: 0.6;
   }
 
-  // Variants
+  /** Variants */
   &.primary {
-    background-color: #762ADA;
+    background-color: var(--color-primary-500);
     color: white;
 
     &:hover:not(:disabled) {
-      background-color: #6b1fc7;
+      background-color: var(--color-primary-600);
     }
 
     &:active:not(:disabled) {
-      background-color: #5911B7;
+      background-color: var(--color-primary-active-700);
     }
 
     &:disabled {
@@ -104,16 +104,16 @@
 
   &.link {
     background-color: transparent;
-    color: #762ADA;
+    color: var(--color-primary-500);
     text-decoration: none;
 
     &:active {
-      color: #5911B7;
+      color: var(--color-primary-active-700);
     }
   }
 
-  // Sizes
-  //TODO remove xxs and xs
+  /** Sizes */
+  /** TODO remove xxs and xs */
   &.xxs {
     justify-content: center;
     gap: 2.5px;

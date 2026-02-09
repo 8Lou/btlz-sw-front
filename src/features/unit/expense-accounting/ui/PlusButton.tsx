@@ -15,7 +15,7 @@ function Button(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
     <button
       {...rest}
       className={clsx(
-        'min-w-11 w-11 h-full flex items-center justify-center bg-[#762ADA0F] border-2 border-dashed rounded-md border-[#0E84E326]',
+        'min-w-11 w-11 h-full flex items-center justify-center bg-[var(--color-primary-500)0F] border-2 border-dashed rounded-md border-[#0E84E326]',
         disabled && 'cursor-pointer',
         className,
       )}
@@ -23,7 +23,7 @@ function Button(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
       type="button"
       data-testid="plus-button"
     >
-      <PlusCircleIcon color="#762ADA33" width={20} height={20} />
+      <PlusCircleIcon color="var(--color-primary-500)33" width={20} height={20} />
     </button>
   );
 }

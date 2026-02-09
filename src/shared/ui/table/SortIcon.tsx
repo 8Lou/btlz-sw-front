@@ -16,7 +16,7 @@ const SortIcon = ({
   width = 14,
   height = 14,
   sortState = 'none',
-  primaryColor = '#762ada',
+  primaryColor = 'var(--color-primary-500)',
   className,
   onClick,
 }: SortIconProps & { className?: string }) => {

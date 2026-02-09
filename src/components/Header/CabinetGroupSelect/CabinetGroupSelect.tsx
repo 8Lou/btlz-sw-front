@@ -302,13 +302,13 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
                       <small
                         className={clsx(
                           'text-sm leading-[17px] truncate flex-1 min-w-0',
-                          isActive ? 'text-[#5911b7]' : 'text-black'
+                          isActive ? 'text-[var(--color-primary-600)]' : 'text-black'
                         )}
                       >
                         <span
                           className={clsx(
                             'text-sm font-normal',
-                            isActive ? 'text-[#5911b7]' : 'text-black'
+                            isActive ? 'text-[var(--color-primary-600)]' : 'text-black'
                           )}
                         >
                           {group.name}

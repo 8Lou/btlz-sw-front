@@ -86,7 +86,7 @@ export const PlanningGroup: React.FC<PlanningGroupProps> = ({
             }
           )}
         >
-          <PlanningIcon color={isAnyPlanningRouteActive() && !disabled ? '#5911B7' : '#99A1B7'} />
+          <PlanningIcon color={isAnyPlanningRouteActive() && !disabled ? 'var(--color-primary-600)' : '#99A1B7'} />
         </div>
         </div>
       </InfoTooltip>
@@ -111,12 +111,12 @@ export const PlanningGroup: React.FC<PlanningGroupProps> = ({
         onKeyDown={disabled ? undefined : (e) => handleKeyboardActivation(e, togglePlanning)}
       >
         <div className="flex-shrink-0">
-          <PlanningIcon color={isAnyPlanningRouteActive() && !disabled ? '#5911B7' : '#99A1B7'} />
+          <PlanningIcon color={isAnyPlanningRouteActive() && !disabled ? 'var(--color-primary-700)' : '#99A1B7'} />
         </div>
         <span className={clsx(
                 'ml-3 text-base overflow-hidden whitespace-nowrap inline-block flex-1',
           {
-            'font-medium bg-bg-hover text-[#5911B7]': isAnyPlanningRouteActive() && !disabled,
+            'font-medium bg-bg-hover text-[var(--color-primary-700)]': isAnyPlanningRouteActive() && !disabled,
             'text-[#99A1B7]': !isAnyPlanningRouteActive() || disabled,
           }
               )}
