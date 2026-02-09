@@ -1,3 +1,6 @@
+import type { ColumnDef } from '@tanstack/react-table';
+import type { PlanningTableBlock } from '../types';
+import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, WIDTHS } from '../utils';
 import { OrdersSelect } from '@/shared/ui/orders-select';
 import EditableCell from '../../ui/cells/EditableCell';
@@ -11,7 +14,8 @@ function OrdersHeaderSelect() {
 const monthlyForecastSharedStyles = "!max-h-15 !min-h-7.5 !bg-[#FFEDFF] !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0"
 const periodSharedStyles = '!bg-white !p-0 !text-center !font-sans !font-medium !text-sm !leading-[120%] flex items-center justify-center'
 
-export const monthlyForecastGroup = columnHelper.group({
+const monthlyForecastColumns = [
+  columnHelper.group({
   id: 'forecast_group',
   header: 'Прогноз плана месяц',
   meta: {
@@ -162,4 +166,10 @@ export const monthlyForecastGroup = columnHelper.group({
       ],
     }),
   ],
-});
+}),
+];
+
+export const monthlyForecastBlock: PlanningTableBlock<MonthlyPlanningRow> = {
+  id: 'monthly_forecast',
+  columns: monthlyForecastColumns as ColumnDef<MonthlyPlanningRow>[],
+};

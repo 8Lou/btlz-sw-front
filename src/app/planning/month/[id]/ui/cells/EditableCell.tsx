@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import CrossIcon from '@/icons/CrossIcon';
 import { useTableData } from '../../context/TableDataContext';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
@@ -28,26 +28,20 @@ export default function EditableCell({
   const [editValue, setEditValue] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const { updateRowData, onUpsertAndRefetch, editingCell, startEditing, stopEditing } = useTableData();
   
   const isEditing = editingCell?.nmId === nmId && editingCell?.fieldName === fieldName;
-
-  useEffect(() => {
-    if (isEditing && inputRef.current) {
-      inputRef.current.focus();
-      inputRef.current.select();
-    }
-  }, [isEditing]);
 
   const handleDoubleClick = () => {
     startEditing(nmId, fieldName);
     setEditValue(formatValue(value));
   };
 
-  const handleCancel = () => {
+  const handleCancel = useCallback(() => {
     stopEditing();
     setEditValue('');
-  };
+  }, [stopEditing]);
 
   const handleSave = async () => {
     const parsedValue = parseValue(editValue);
@@ -73,6 +67,28 @@ export default function EditableCell({
     }
   };
 
+  useEffect(() => {
+    if (isEditing && inputRef.current) {
+      inputRef.current.focus();
+      inputRef.current.select();
+    }
+  }, [isEditing]);
+
+  useEffect(() => {
+    if (!isEditing) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        handleCancel();
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isEditing, handleCancel]);
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -86,6 +102,7 @@ export default function EditableCell({
   if (isEditing) {
     return (
       <div
+        ref={containerRef}
         className={clsx(
           'flex items-center justify-center gap-1 px-2 py-1 w-full h-full',
           'border-2 border-[#762ADA] bg-[#ECECF08A]',
@@ -107,7 +124,7 @@ export default function EditableCell({
             className="hover:opacity-70 transition-opacity disabled:opacity-50"
             aria-label="Сохранить"
           >
-            <CheckIcon2 width={16} height={16} color="#17C653" />
+            <CheckIcon2 width={16} height={16} color="#17C653" className="cursor-pointer" />
           </button>
           <button
             onClick={handleCancel}
@@ -115,7 +132,7 @@ export default function EditableCell({
             className="hover:opacity-70 transition-opacity disabled:opacity-50"
             aria-label="Отменить"
           >
-            <CrossIcon width={16} height={16} color="#F8285A" />
+            <CrossIcon width={16} height={16} color="#F8285A" className="cursor-pointer" />
           </button>
         </div>
       </div>
