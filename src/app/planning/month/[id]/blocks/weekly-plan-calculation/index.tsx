@@ -11,7 +11,7 @@ const weekHeaderStyles = {
   width: 100, // Ширина колонки (можно менять)
 };
 
-const weekHeaderClassName = `!h-[60px] !bg-[#E8F5E9] !font-sans !font-semibold !text-[14px] !leading-[120%] !text-center !p-2 [&::before]:hidden`;
+const weekHeaderClassName = `!h-[90px] !bg-[#E8F5E9] !font-sans !p-0 [&::before]:hidden flex flex-col`;
 const cellClassName = 'bg-white !p-2 !text-center !font-sans !text-sm';
 
 // Функция для создания колонок для одной недели
@@ -20,7 +20,16 @@ const createWeekColumns = (weekNumber: number) => {
     () => Math.floor(Math.random() * 100), // Мок данных
     {
       id: `week_${weekNumber}_plan`,
-      header: `Неделя ${weekNumber}`,
+      header: () => (
+        <div className="flex flex-col h-full w-full">
+          <div className="h-[60px] flex items-center justify-center font-semibold text-[14px]">
+            Неделя {weekNumber}
+          </div>
+          <div className="h-[30px] flex items-center justify-center font-medium text-sm border-t border-[#DBDFE9]">
+            0
+          </div>
+        </div>
+      ),
       size: weekHeaderStyles.width,
       enableSorting: false,
       meta: {
