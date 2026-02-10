@@ -11,39 +11,28 @@ const weekHeaderStyles = {
   width: 100, // Ширина колонки (можно менять)
 };
 
-const weekHeaderClassName = `!h-[${weekHeaderStyles.height}] !bg-[${weekHeaderStyles.backgroundColor}] !font-sans !font-semibold !text-[${weekHeaderStyles.fontSize}] !leading-[120%] !text-center !p-2 [&::before]:hidden`;
-const subHeaderClassName = `!bg-[${weekHeaderStyles.backgroundColor}] !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-1 border-t border-[#DBDFE9]`;
+const weekHeaderClassName = `!h-[60px] !bg-[#E8F5E9] !font-sans !font-semibold !text-[14px] !leading-[120%] !text-center !p-2 [&::before]:hidden`;
 const cellClassName = 'bg-white !p-2 !text-center !font-sans !text-sm';
 
 // Функция для создания колонок для одной недели
 const createWeekColumns = (weekNumber: number) => {
-  return columnHelper.group({
-    id: `week_${weekNumber}`,
-    header: `Неделя ${weekNumber}`,
-    meta: {
-      thClassName: weekHeaderClassName,
+  return columnHelper.accessor(
+    () => Math.floor(Math.random() * 100), // Мок данных
+    {
+      id: `week_${weekNumber}_plan`,
+      header: `Неделя ${weekNumber}`,
+      size: weekHeaderStyles.width,
+      enableSorting: false,
+      meta: {
+        thClassName: weekHeaderClassName,
+        tdClassName: cellClassName,
+      },
+      cell: (ctx) => {
+        const value = ctx.getValue();
+        return <div>{value}</div>;
+      },
     },
-    columns: [
-      // Колонка План
-      columnHelper.accessor(
-        () => Math.floor(Math.random() * 100), // Мок данных
-        {
-          id: `week_${weekNumber}_plan`,
-          header: 'План',
-          size: weekHeaderStyles.width,
-          enableSorting: false,
-          meta: {
-            thClassName: subHeaderClassName,
-            tdClassName: cellClassName,
-          },
-          cell: (ctx) => {
-            const value = ctx.getValue();
-            return <div>{value}</div>;
-          },
-        },
-      ),
-    ],
-  });
+  );
 };
 
 // Создаём колонки для 5 недель
