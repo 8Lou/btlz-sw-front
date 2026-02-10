@@ -132,7 +132,7 @@ const monthlyForecastColumns = [
           {
             id: 'value_1',
             header: '0',
-            size: WIDTHS.XSM,
+            size: WIDTHS.SM,
             enableSorting: false,
             meta: {
               thClassName: `border-t border-[#DBDFE9] ${monthlyForecastSharedStyles}`,

@@ -28,7 +28,7 @@ export function OrdersSelect({
   useEffect(() => {
     if (isOpen && triggerRef.current) {
       const rect = triggerRef.current.getBoundingClientRect();
-      const dropdownWidth = 160;
+      const dropdownWidth = 179;
       setDropdownPosition({
         top: rect.bottom + 4,
         left: rect.left + rect.width / 2 - dropdownWidth / 2,
@@ -140,7 +140,7 @@ export function OrdersSelect({
             aria-controls={listboxId}
             aria-label="Выбор заказа"
             tabIndex={0}
-            className="w-full h-7.25 px-4 text-sm font-medium bg-white outline-none cursor-pointer transition-colors text-left flex items-center justify-between gap-1.5 focus:ring-2 focus:ring-[#5911B7] focus:ring-opacity-50"
+            className="w-full h-7.25 px-4 text-sm font-medium bg-white outline-none cursor-pointer transition-colors text-left flex items-center justify-between gap-1.5"
             onClick={(e) => {
               e.stopPropagation();
               setIsOpen(!isOpen);
@@ -161,7 +161,7 @@ export function OrdersSelect({
         createPortal(
           <div
             data-dropdown-menu
-            className="fixed bg-white p-2 shadow-lg overflow-hidden border border-gray-200 w-40 h-39 font-sans text-sm font-normal leading-[120%] z-[9999] rounded-lg"
+            className="fixed bg-white p-2 shadow-lg overflow-hidden border border-gray-200 w-44.75 h-39 font-sans text-sm font-normal leading-[120%] z-[9999] rounded-lg"
             style={{
               top: `${dropdownPosition.top}px`,
               left: `${dropdownPosition.left}px`,
