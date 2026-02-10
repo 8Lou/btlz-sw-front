@@ -6,7 +6,7 @@ export const columnHelper = createColumnHelper<MonthlyPlanningRow>();
 export const WIDTHS = {
   XXSM: 60,
   XSM: 80,
-  SM: 106,
+  SM: 100,
   MD: 120,
   LG: 136,
   XL: 150,
