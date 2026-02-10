@@ -2,14 +2,13 @@ import SpinnerGap from '@/icons/SpinnerGap';
 import styles from './Spinner.module.scss'
 
 interface SpinnerProps {
-  size?: number | string;
+  size?: string;
   color?: string;
-  className?: string;
 }
 
-export default function Spinner({ size = 24, color = 'currentColor', className = '' }: SpinnerProps) {
+export default function Spinner({ size, color }: SpinnerProps) {
   return (
-    <div className={`${styles.container} ${className}`}>
+    <div className={styles.container}>
       <SpinnerGap width={size} height={size} color={color} className={styles.spin} />
     </div>
   );

@@ -1,0 +1,152 @@
+.button {
+  width: 100%;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 120%;
+  font-weight: 400;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: none;
+  outline: none;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  /** Variants */
+  &.primary {
+    background-color: var(--color-primary-500);
+    color: white;
+
+    &:hover:not(:disabled) {
+      background-color: var(--color-primary-600);
+    }
+
+    &:active:not(:disabled) {
+      background-color: var(--color-primary-active-700);
+    }
+
+    &:disabled {
+      background-color: #E1E4EC;
+      color: #252F4A;
+    }
+  }
+
+  &.secondary {
+    background-color: #E1E4EC;
+    color: #4B5675;
+
+    &:hover:not(:disabled) {
+      background-color: #EBEDF2;
+      color: #252F4A;
+    }
+
+    &:disabled {
+      background-color: #EBEDF2;
+      color: #99A1B7;
+    }
+  }
+
+  &.primary-disabled {
+    background-color: #EBEDF2;
+    color: #99A1B7;
+    cursor: not-allowed;
+  }
+
+  &.outline {
+    border: 1px solid #DBDFE9;
+    color: #4B5675;
+    background-color: transparent;
+
+    &:hover:not(:disabled) {
+      background-color: #F9F9F9;
+    }
+
+    &:active:not(:disabled) {
+      background-color: #F9F9F9;
+    }
+
+    &:disabled {
+      border-color: #D1D5DB;
+      color: #9CA3AF;
+      background-color: #F9FAFB;
+    }
+  }
+
+  &.ghost {
+    width: 100%;
+    text-align: left;
+    font-size: 14px;
+    background-color: transparent;
+    color: inherit;
+
+    &:hover:not(:disabled) {
+      background-color: #F3F4F6;
+    }
+  }
+
+  &.ghostDanger {
+    width: 100%;
+    text-align: left;
+    font-size: 14px;
+    background-color: transparent;
+    color: #EF4444;
+
+    &:hover:not(:disabled) {
+      background-color: #FEF2F2;
+    }
+  }
+
+  &.link {
+    background-color: transparent;
+    color: var(--color-primary-500);
+    text-decoration: none;
+
+    &:active {
+      color: var(--color-primary-active-700);
+    }
+  }
+
+  /** Sizes */
+  /** TODO remove xxs and xs */
+  &.xxs {
+    justify-content: center;
+    gap: 2.5px;
+    padding: 7.5px 4px;
+    font-size: 12px;
+    line-height: 120%;
+  }
+
+  &.xs {
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 4px;
+    font-size: 12px;
+  }
+
+  &.sm {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+
+  &.md {
+    padding: 11px 0;
+    font-size: 14px;
+    line-height: 16px;
+  }
+
+  &.lg {
+    padding: 12px 24px;
+    font-size: 16px;
+    height: 48px;
+  }
+
+  &.alignLeft {
+    justify-content: start;
+  }
+}

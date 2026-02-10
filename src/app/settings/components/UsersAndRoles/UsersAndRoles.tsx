@@ -357,7 +357,8 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
           {/*/>*/}
         </div>
         <Button
-          size="md"
+          size="xs"
+          className={styles.panelControlButton}
           disabled={!canInvite}
           onClick={() => {
             if (!canInvite) {
