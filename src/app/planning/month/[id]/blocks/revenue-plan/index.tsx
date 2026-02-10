@@ -1,7 +1,7 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
-import { columnHelper, WIDTHS } from '../../columns/utils';
+import { columnHelper, WIDTHS } from '../utils';
 
 const commonThClassName = '!bg-[#EFEDF6] font-medium border-b border-[#78829D] leading-[120%]';
 
