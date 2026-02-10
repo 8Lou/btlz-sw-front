@@ -92,12 +92,20 @@ const EducationModal = () => {
     </Modal>,
     <Modal
       key={'2'}
-      forceStyles={{ overflow: 'visible' }}
       isOpen={showPlayerModal}
       onClose={onSkip}
     >
       <div className={styles.iframeWp}>
-        {loading ? <Spinner /> : null}
+        {loading
+          ? <Spinner className={styles.spinnerContainer} />
+          : <div className={styles.iframeHeader}>
+              <span>Обучающий ролик - РНП</span>
+              <Button variant="ghost" onClick={onSkip} size='sm' className={styles.closeButton}>
+                <CrossLit className={styles.closeIcon} color='#99A1B7' />
+              </Button>
+            </div>
+        }
+        
         <iframe
           src={educationVideos[curEducationPageName as keyof typeof educationVideos]}
           frameBorder="0"
@@ -110,9 +118,6 @@ const EducationModal = () => {
         />
         <div>{/*<ReactPlayer url="https://www.example.com/audio.mp3" controls />*/}</div>
       </div>
-      <Button variant="secondary" onClick={onSkip} size='sm' className={styles.closeButton}>
-        <CrossLit className={styles.closeIcon} color='#99A1B7' />
-      </Button>
     </Modal>,
   ];
 };
