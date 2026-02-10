@@ -10,7 +10,7 @@ export const getPinningClassesAndStyles = <TRowData extends RowData>(
     left: isPinned === 'left' ? `${column.getStart('left')}px` : undefined,
     right: isPinned === 'right' ? `${column.getAfter('right')}px` : undefined,
     width: column.getSize(),
-    zIndex: isPinned ? 1 : 0,
+    zIndex: isPinned ? 10 : 0,
   };
 
   const className = clsx({
