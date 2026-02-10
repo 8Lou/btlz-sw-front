@@ -5,7 +5,7 @@ import StrategyCell from '../../ui/cells/StrategyCell';
 import SeasonPlanCheckboxCell from '../../ui/cells/SeasonPlanCheckboxCell';
 import ClusterCell from '../../ui/cells/ClusterCell';
 import RequestedPositionCell from '../../ui/cells/RequestedPositionCell';
-import { columnHelper, WIDTHS } from '../../columns/utils';
+import { columnHelper, WIDTHS } from '../utils';
 import { getAbcColor } from '../../model/AbcCategory';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import type { PlanningTableBlock } from '../types';
