@@ -4,33 +4,54 @@ import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper } from '../utils';
 import EditableCell from '../../ui/cells/EditableCell';
 
+const WEEK_COLUMN_IDS = {
+  ALL_WEEKS: 6,
+  ORDERS_DYNAMICS: 7,
+} as const;
+
 const WEEK_CONFIG = {
   columnWidth: 100,
   headerHeight: 60,
   subHeaderHeight: 30,
-  bgColor: 'bg-[#FFEDFF]',
-};
+} as const;
 
-const WEEKS: {
+const STYLES = {
+  headerMain: 'h-[60px] flex items-center justify-center font-semibold text-[14px] !border-b whitespace-pre-line leading-[120%]',
+  headerSub: 'h-[30px] flex items-center justify-center !border-b font-medium text-sm',
+  cell: 'w-full h-full flex items-center justify-center',
+  thBase: '!h-[90px] !font-sans !p-0 [&::before]:hidden flex flex-col',
+  tdBase: '!p-0 !text-center !font-sans !text-sm',
+} as const;
+
+interface WeekColumnConfig {
   id: number;
   name: string;
   fieldName: keyof MonthlyPlanningRow;
   editable: boolean;
-}[] = [
-  { id: 1, name: 'Неделя 1', fieldName: 'plan_month_w1', editable: true },
-  { id: 2, name: 'Неделя 2', fieldName: 'plan_month_w2', editable: true },
-  { id: 3, name: 'Неделя 3', fieldName: 'plan_month_w3', editable: true },
-  { id: 4, name: 'Неделя 4', fieldName: 'plan_month_w4', editable: true },
-  { id: 5, name: 'Неделя 5 \n(4 дня)', fieldName: 'plan_month_w5', editable: true },
-  { id: 6, name: 'Все 5 \nНедель', fieldName: 'plan_month', editable: false },
-  { id: 7, name: 'Дин. заказов от пред. мес.', fieldName: 'orders_sum', editable: false },
-];
+  formatType?: 'rub' | 'percent';
+}
 
-const getCellBgColor = (weekId: number, value: number | null) => {
-  if (weekId === 7 && value !== null) {
-    return value > 0 ? 'bg-[#17C65333]' : value < 0 ? 'bg-[#F8285A33]' : 'bg-[#F1F1F4]';
+const WEEKS: WeekColumnConfig[] = [
+  { id: 1, name: 'Неделя 1', fieldName: 'plan_month_w1', editable: true, formatType: 'rub' },
+  { id: 2, name: 'Неделя 2', fieldName: 'plan_month_w2', editable: true, formatType: 'rub' },
+  { id: 3, name: 'Неделя 3', fieldName: 'plan_month_w3', editable: true, formatType: 'rub' },
+  { id: 4, name: 'Неделя 4', fieldName: 'plan_month_w4', editable: true, formatType: 'rub' },
+  { id: 5, name: 'Неделя 5 \n(4 дня)', fieldName: 'plan_month_w5', editable: true, formatType: 'rub' },
+  { id: WEEK_COLUMN_IDS.ALL_WEEKS, name: 'Все 5 \nНедель', fieldName: 'plan_month', editable: false, formatType: 'rub' },
+  { id: WEEK_COLUMN_IDS.ORDERS_DYNAMICS, name: 'Дин. заказов от пред. мес.', fieldName: 'orders_sum', editable: false, formatType: 'percent' },
+] as const;
+
+const getCellBgColor = (weekId: number, value: number | null): string => {
+  if (weekId === WEEK_COLUMN_IDS.ALL_WEEKS) {
+    return 'bg-[#F9F9F9]';
   }
-  return weekId === 6 || weekId === 7 ? 'bg-[#F1F1F4]' : 'bg-white';
+  if (weekId === WEEK_COLUMN_IDS.ORDERS_DYNAMICS) {
+    if (value === null) return 'bg-[#F9F9F9]';
+    if (value > 0) return 'bg-[#17C65333]';
+    if (value < 0) return 'bg-[#F8285A33]';
+    return 'bg-[#F9F9F9]';
+  }
+  return 'bg-white';
 };
 
 const formatRubValue = (val: number | null): string => {
@@ -53,16 +74,16 @@ const parseRubValue = (str: string): number | null => {
   return isNaN(num) ? null : num;
 };
 
-// TODO remove when will connect api
+//TODO remove when will connect api
 const getStableRandomValue = (nmId: number, fieldName: string, weekId?: number): number => {
   const seed = nmId * 1000 + fieldName.charCodeAt(0) * 100 + fieldName.length;
   const random = Math.sin(seed) * 10000;
   
-  if (weekId === 7) {
+  if (weekId === WEEK_COLUMN_IDS.ORDERS_DYNAMICS) {
     const min = -50;
     const max = 50;
     const value = (random - Math.floor(random)) * (max - min) + min;
-    return Math.round(value * 10) / 10; // Округляем до 1 знака после запятой
+    return Math.round(value * 10) / 10;
   }
   
   const min = 1000;
@@ -70,9 +91,18 @@ const getStableRandomValue = (nmId: number, fieldName: string, weekId?: number):
   return Math.floor((random - Math.floor(random)) * (max - min + 1)) + min;
 };
 
-const createWeekColumns = (week: (typeof WEEKS)[number]) => {
+const createWeekColumns = (week: WeekColumnConfig) => {
+  const headerBgClass = 'bg-[#FFEDFF]';
+  const headerMainClass = `${headerBgClass} ${STYLES.headerMain} !border-[#DBDFE9]`;
+  const headerSubClass = `${headerBgClass} ${STYLES.headerSub} !border-[#78829D]`;
+  const thClassName = `${STYLES.thBase} ${headerBgClass}`;
+
   return columnHelper.accessor(
     (row: MonthlyPlanningRow) => {
+      const realValue = row[week.fieldName] as number | null | undefined;
+      if (realValue !== null && realValue !== undefined) {
+        return realValue;
+      }
       // TODO remove when will connect api
       return getStableRandomValue(row.nm_id, week.fieldName, week.id);
     },
@@ -80,10 +110,10 @@ const createWeekColumns = (week: (typeof WEEKS)[number]) => {
       id: `week_${week.id}_plan`,
       header: () => (
         <div className="flex flex-col h-full w-full">
-          <div className={`bg-[#FFEDFF] h-[60px] flex items-center justify-center font-semibold text-[14px] !border-b !border-[#DBDFE9] whitespace-pre-line leading-[120%]`}>
+          <div className={headerMainClass}>
             {week.name}
           </div>
-          <div className={`bg-[#FFEDFF] h-[30px] flex items-center justify-center !border-b !border-[#78829D] font-medium text-sm`}>
+          <div className={headerSubClass}>
             План
           </div>
         </div>
@@ -91,10 +121,10 @@ const createWeekColumns = (week: (typeof WEEKS)[number]) => {
       size: WEEK_CONFIG.columnWidth,
       enableSorting: false,
       meta: {
-        thClassName: `!h-[90px] bg-[#FFEDFF] !font-sans !p-0 [&::before]:hidden flex flex-col`,
-        tdClassName: week.id === 7 
-          ? '!p-0 !text-center !font-sans !text-sm' 
-          : `${getCellBgColor(week.id, null)} !p-0 !text-center !font-sans !text-sm`,
+        thClassName,
+        tdClassName: week.id === WEEK_COLUMN_IDS.ORDERS_DYNAMICS
+          ? STYLES.tdBase
+          : `${getCellBgColor(week.id, null)} ${STYLES.tdBase}`,
       },
       cell: (ctx) => {
         const value = ctx.getValue() as number | null;
@@ -111,12 +141,16 @@ const createWeekColumns = (week: (typeof WEEKS)[number]) => {
           );
         }
 
-        if (week.id === 7) {
-          const cellBgClass = getCellBgColor(week.id, value);
-          return <div className={`${cellBgClass} w-full h-full flex items-center justify-center`}>{formatPercentValue(value)}</div>;
-        }
+        const cellBgClass = getCellBgColor(week.id, value);
+        const formattedValue = week.formatType === 'percent'
+          ? formatPercentValue(value)
+          : formatRubValue(value);
 
-        return <div className="w-full h-full flex items-center justify-center">{formatRubValue(value)}</div>;
+        return (
+          <div className={`${cellBgClass} ${STYLES.cell}`}>
+            {formattedValue}
+          </div>
+        );
       },
     },
   );
