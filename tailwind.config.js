@@ -20,10 +20,6 @@ module.exports = {
         'bg-hover': '#F9F9F9',
         'border-input': '#C4CADA',
         'gray-60': '#78829D',
-        'brand-violet': '#762ADA',
-        'gray-10': '#F1F1F4',
-        'gray-20': '#DBDFE9',
-        'black-10': '#090E1C',
       },
       borderRadius: {
         'table': '9px',

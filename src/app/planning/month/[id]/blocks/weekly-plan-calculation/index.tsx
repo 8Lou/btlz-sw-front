@@ -43,13 +43,13 @@ const WEEKS: WeekColumnConfig[] = [
 
 const getCellBgColor = (weekId: number, value: number | null): string => {
   if (weekId === WEEK_COLUMN_IDS.ALL_WEEKS) {
-    return 'bg-[#F9F9F9]';
+    return 'bg-gray-light';
   }
   if (weekId === WEEK_COLUMN_IDS.ORDERS_DYNAMICS) {
-    if (value === null) return 'bg-[#F9F9F9]';
-    if (value > 0) return 'bg-[#17C65333]';
-    if (value < 0) return 'bg-[#F8285A33]';
-    return 'bg-[#F9F9F9]';
+    if (value === null) return 'bg-gray-light';
+    if (value > 0) return 'bg-weekly-positive-alpha';
+    if (value < 0) return 'bg-weekly-negative-alpha';
+    return 'bg-gray-light';
   }
   return 'bg-white';
 };
@@ -93,9 +93,9 @@ const getStableRandomValue = (nmId: number, fieldName: string, weekId?: number):
 };
 
 const createWeekColumns = (week: WeekColumnConfig) => {
-  const headerBgClass = 'bg-[#FFEDFF]';
-  const headerMainClass = `${headerBgClass} ${STYLES.headerMain} !border-[#DBDFE9]`;
-  const headerSubClass = `${headerBgClass} ${STYLES.headerSub} !border-[#78829D]`;
+  const headerBgClass = '!bg-weekly-header';
+  const headerMainClass = `${headerBgClass} ${STYLES.headerMain} !border-gray-20`;
+  const headerSubClass = `${headerBgClass} ${STYLES.headerSub} !border-gray-60`;
   const thClassName = `${STYLES.thBase} ${headerBgClass}`;
 
   return columnHelper.accessor(
