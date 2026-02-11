@@ -1,3 +1,5 @@
+@use '@/shared/styles/typography-variables.scss' as *;
+
 .educationModal {
   height: 124px;
   padding: 16px;
@@ -44,5 +46,28 @@
 .iframeWp {
   aspect-ratio: 16 / 9;
   width: 100%;
-  min-height: 320px;
+}
+
+.spinnerContainer {
+  height: 63px;
+}
+
+.iframeHeader {
+  height: 63px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 16px;
+
+  @include typography(headings, h1);
+}
+
+.closeButton {
+  width: 35px;
+  height: 35px;
+}
+
+.closeIcon {
+  width: 12px;
+  height: 12px;
 }

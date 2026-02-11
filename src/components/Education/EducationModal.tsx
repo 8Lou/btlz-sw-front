@@ -13,6 +13,7 @@ import Modal from '@/shared/ui/modal/Modal';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import { usePathname } from 'next/navigation';
 import { readFromLocalStorage, saveToLocalStorage } from '@/utils/webUtils';
+import { CrossLit } from '@/public/images/icons';
 
 const EducationModal = () => {
   const [isShowEducation, setShowEducation] = useState(false);
@@ -89,9 +90,22 @@ const EducationModal = () => {
         </div>
       </div>
     </Modal>,
-    <Modal key={'2'} isOpen={showPlayerModal} onClose={() => setShowPlayerModal(false)}>
+    <Modal
+      key={'2'}
+      isOpen={showPlayerModal}
+      onClose={onSkip}
+    >
       <div className={styles.iframeWp}>
-        {loading ? <Spinner /> : null}
+        {loading
+          ? <Spinner className={styles.spinnerContainer} />
+          : <div className={styles.iframeHeader}>
+              <span>Обучающий ролик - РНП</span>
+              <Button variant="ghost" onClick={onSkip} size='sm' className={styles.closeButton}>
+                <CrossLit className={styles.closeIcon} color='#99A1B7' />
+              </Button>
+            </div>
+        }
+        
         <iframe
           src={educationVideos[curEducationPageName as keyof typeof educationVideos]}
           frameBorder="0"
