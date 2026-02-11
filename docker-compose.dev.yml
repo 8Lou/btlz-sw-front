@@ -6,8 +6,8 @@ services:
       target: dev
     container_name: nextjs-dev
     ports:
-      - "3009:3000"
-      - "9231:9229"
+      - '3000:3000'
+      - '9229:9229'
     volumes:
       - .:/app
       - /app/node_modules
