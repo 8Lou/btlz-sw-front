@@ -23,9 +23,7 @@ const monthlyForecastColumns = [
     },
     columns: [
       columnHelper.accessor(
-        (row) => {
-          return row.market_period_1 ?? null;
-        },
+        (row) => row.market_period_1 ?? null,
         {
           id: 'period_1',
           header: 'Период 1, шт',
@@ -47,9 +45,7 @@ const monthlyForecastColumns = [
         },
       ),
       columnHelper.accessor(
-        (row) => {
-          return row.market_period_2 ?? null;
-        },
+        (row) => row.market_period_2 ?? null,
         {
           id: 'period_2',
           header: 'Период 2, шт',
@@ -71,9 +67,7 @@ const monthlyForecastColumns = [
         },
       ),
       columnHelper.accessor(
-        () => {
-          return 2; // TODO need connect data
-        },
+        () => 2, // TODO need connect data
         {
           id: 'market_forecast',
           header: 'Прогноз рынка, %',
@@ -99,9 +93,7 @@ const monthlyForecastColumns = [
         },
       ),
       columnHelper.accessor(
-        () => {
-          return 0;
-        },
+        () => 0,
         {
           id: 'forecast_days_available',
           header: 'Прогноз дней в наличии',
@@ -125,9 +117,7 @@ const monthlyForecastColumns = [
         },
         columns: [
           columnHelper.accessor(
-            () => {
-              return 0;
-            },
+            () => 0,
             {
               id: 'value_1',
               header: '0',
@@ -144,9 +134,7 @@ const monthlyForecastColumns = [
             },
           ),
           columnHelper.accessor(
-            () => {
-              return 0;
-            },
+            () => 0,
             {
               id: 'value_2',
               header: '0',
