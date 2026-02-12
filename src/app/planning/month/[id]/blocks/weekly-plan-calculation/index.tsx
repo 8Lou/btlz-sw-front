@@ -16,10 +16,10 @@ const WEEK_CONFIG = {
 } as const;
 
 const STYLES = {
-  headerMain: 'h-[60px] flex items-center justify-center font-semibold text-[14px] !border-b whitespace-pre-line leading-[120%]',
-  headerSub: 'h-[30px] flex items-center justify-center !border-b font-medium text-sm',
+  headerMain: 'h-15 flex items-center justify-center font-semibold text-sm !border-b whitespace-pre-line leading-0.3',
+  headerSub: 'h-7.5 flex items-center justify-center !border-b font-medium text-sm',
   cell: 'w-full h-full flex items-center justify-center',
-  thBase: '!h-[90px] !font-sans !p-0 [&::before]:hidden flex flex-col',
+  thBase: '!h-22.5 !font-sans !p-0 [&::before]:hidden flex flex-col',
   tdBase: '!p-0 !text-center !font-sans !text-sm',
 } as const;
 
