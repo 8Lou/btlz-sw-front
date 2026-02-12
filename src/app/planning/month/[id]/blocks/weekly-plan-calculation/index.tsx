@@ -1,7 +1,7 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
-import { columnHelper } from '../utils';
+import { columnHelper, formatPercentValue, formatRubValue } from '../utils';
 import EditableCell from '../../ui/cells/EditableCell';
 
 const WEEK_COLUMN_IDS = {
@@ -52,19 +52,6 @@ const getCellBgColor = (weekId: number, value: number | null): string => {
     return 'bg-gray-light';
   }
   return 'bg-white';
-};
-
-const formatRubValue = (val: number | null): string => {
-  if (val === null) return '';
-  if (val === 0) return '0 ₽';
-  return `${val.toLocaleString('ru-RU')} ₽`;
-};
-
-const formatPercentValue = (val: number | null): string => {
-  if (val === null) return '';
-  if (val === 0) return '0%';
-  const sign = val > 0 ? '+' : '';
-  return `${sign}${val.toLocaleString('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 };
 
 const parseRubValue = (str: string): number | null => {
