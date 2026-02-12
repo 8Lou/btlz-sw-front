@@ -16,8 +16,8 @@ const FORECAST_DAYS_AVAILABLE = 0;
 const ORDERS_VALUE_1 = 0;
 const ORDERS_VALUE_2 = 0;
 
-const monthlyForecastSharedStyles = "!max-h-15 !min-h-7.5 !bg-weekly-header !font-sans !font-medium !text-sm !leading-[1.2] !text-center !p-0"
-const periodSharedStyles = '!bg-white !p-0 !text-center !font-sans !font-medium !text-sm !leading-[1.2] flex items-center justify-center'
+const monthlyForecastSharedStyles = "!max-h-15 !min-h-7.5 !bg-weekly-header !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0"
+const periodSharedStyles = '!bg-white !p-0 !text-center !font-sans !font-medium !text-sm !leading-[120%] flex items-center justify-center'
 
 const monthlyForecastColumns = [
   columnHelper.group({

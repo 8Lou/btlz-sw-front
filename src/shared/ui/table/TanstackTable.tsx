@@ -41,25 +41,15 @@ export default function TanstackTable<TRowData extends RowData>({
   const tableContainerRef = React.useRef<HTMLDivElement>(null);
   const rowVirtualizer = useTableVirtualizer(table, tableContainerRef, config);
 
-  const headerGroups = table.getHeaderGroups();
-  const leafHeaderRow = headerGroups.slice(-1)[0];
-  const headerGridColumns = leafHeaderRow.headers
-    .map((h) => `${h.getSize()}px`)
+  const headerGridColumns = table
+    .getHeaderGroups()
+    .slice(-1)[0]
+    .headers.map((h) => `${h.getSize()}px`)
     .join(' ');
 
-  const headerGridRows =
-    config.headerGridRows ||
-    `repeat(${headerGroups.length + 1}, auto)`;
+  const headerGridRows = config.headerGridRows || `repeat(${table.getHeaderGroups().length + 1}, auto)`;
 
   const tbodyHeight = `${rowVirtualizer.getTotalSize()}px`;
-
-  const getLeafStartAndSpan = (header: (typeof leafHeaderRow)['headers'][0]) => {
-    const leafHeaders = header.getLeafHeaders();
-    if (leafHeaders.length === 0) return { start: header.index, span: 1 };
-    const firstLeafId = leafHeaders[0].id;
-    const start = leafHeaderRow.headers.findIndex((h) => h.id === firstLeafId);
-    return { start: start >= 0 ? start : header.index, span: leafHeaders.length };
-  };
 
   return (
     <div className={clsx('relative flex flex-col overflow-hidden', className)}>
@@ -77,7 +67,7 @@ export default function TanstackTable<TRowData extends RowData>({
               gridTemplateRows: headerGridRows,
             }}
           >
-            {headerGroups.map((headerGroup) => {
+            {table.getHeaderGroups().map((headerGroup) => {
               let isFirstUnpinnedSeen = false;
               return (
               <tr key={headerGroup.id} className="contents" role="rowgroup">
@@ -89,8 +79,9 @@ export default function TanstackTable<TRowData extends RowData>({
                   if (isUnpinned) {
                     isFirstUnpinnedSeen = true;
                   }
-                  const { start: leafStart, span: leafSpan } =
-                    getLeafStartAndSpan(header);
+                  const actualIndex = header.subHeaders.length
+                    ? header.subHeaders[0].index
+                    : headerIndex;
                   const { className: pinningClass, style: pinningStyle } =
                     getPinningClassesAndStyles(header.column);
 
@@ -106,8 +97,8 @@ export default function TanstackTable<TRowData extends RowData>({
                       )}
                       style={{
                         ...pinningStyle,
-                        gridColumn: leafStart + 1,
-                        gridColumnEnd: leafStart + leafSpan + 1,
+                        gridColumn: actualIndex + 1,
+                        gridColumnEnd: actualIndex + header.subHeaders.length + 1,
                         gridRowStart: header.column.depth + 1,
                         gridRowEnd: header.depth + 1,
                         ...header.column.columnDef.meta?.thStyles?.(),
