@@ -33,15 +33,13 @@ const monthlyForecastColumns = [
             thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
             tdClassName: periodSharedStyles,
           },
-          cell: (ctx) => {
-            return (
-              <EditableCell
-                value={ctx.getValue()}
-                nmId={ctx.row.original.nm_id}
-                fieldName="market_period_1"
-              />
-            );
-          },
+          cell: (ctx) => (
+            <EditableCell
+              value={ctx.getValue()}
+              nmId={ctx.row.original.nm_id}
+              fieldName="market_period_1"
+            />
+          ),
         },
       ),
       columnHelper.accessor(
@@ -55,15 +53,13 @@ const monthlyForecastColumns = [
             thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
             tdClassName: periodSharedStyles,
           },
-          cell: (ctx) => {
-            return (
-              <EditableCell
-                value={ctx.getValue()}
-                nmId={ctx.row.original.nm_id}
-                fieldName="market_period_2"
-              />
-            );
-          },
+          cell: (ctx) => (
+            <EditableCell
+              value={ctx.getValue()}
+              nmId={ctx.row.original.nm_id}
+              fieldName="market_period_2"
+            />
+          ),
         },
       ),
       columnHelper.accessor(
@@ -77,8 +73,7 @@ const monthlyForecastColumns = [
             thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
             tdClassName: () => {
               const value = 2; // TODO need connect data
-              const bgClass = value > 0 ? '!bg-success-light' : '!bg-gray-light';
-              return bgClass;
+              return value > 0 ? '!bg-success-light' : '!bg-gray-light';
             },
           },
           cell: (ctx) => {
@@ -103,10 +98,7 @@ const monthlyForecastColumns = [
             thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
             tdClassName: 'bg-white',
           },
-          cell: (ctx) => {
-            const value = ctx.getValue();
-            return <div>{value}</div>;
-          },
+          cell: (ctx) => <div>{ctx.getValue()}</div>,
         },
       ),
       columnHelper.group({
