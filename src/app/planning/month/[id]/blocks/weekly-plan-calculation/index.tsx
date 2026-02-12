@@ -69,7 +69,7 @@ const formatPercentValue = (val: number | null): string => {
 
 const parseRubValue = (str: string): number | null => {
   const cleaned = str.replace(/[₽\s]/g, '').trim();
-  if (cleaned === '') return null;
+  if (!cleaned) return null;
   const normalized = cleaned.replace(',', '.');
   const num = Number(normalized);
   return isNaN(num) ? null : num;
