@@ -1,12 +1,8 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
-import { columnHelper, formatRubValue } from '../utils';
+import { columnHelper, formatRubValue, WIDTHS } from '../utils';
 import clsx from 'clsx';
-
-const DRR_CONFIG = {
-  columnWidth: 100,
-} as const;
 
 const STYLES = {
   headerMain:
@@ -49,7 +45,7 @@ const createDrrColumn = (config: DrrColumnConfig) => {
   const thClassName = `${STYLES.thBase} ${headerBgClass}`;
 
   return columnHelper.accessor(
-    (row: MonthlyPlanningRow) => (row as any)[config.fieldName] as number | null | undefined,
+    (row: MonthlyPlanningRow) => row[config.fieldName] as number | null | undefined,
     {
       id: config.id,
       header: () => (
@@ -62,7 +58,7 @@ const createDrrColumn = (config: DrrColumnConfig) => {
           </div>
         </div>
       ),
-      size: DRR_CONFIG.columnWidth,
+      size: WIDTHS.SM,
       enableSorting: false,
       meta: {
         thClassName,

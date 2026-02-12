@@ -95,6 +95,11 @@ export interface MonthlyPlanningRow {
   drr_from_orders_percent: number;
   drr_from_buyouts_percent: number;
 
+  // DRR mock
+  drr_rub: number | null;
+  drr_orders: number | null;
+  drr_buyouts: number | null;
+
   search_positions?: number[];
   is_agreed: boolean;
   is_plan_completed: boolean;
