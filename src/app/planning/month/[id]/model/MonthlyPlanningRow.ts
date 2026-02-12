@@ -9,7 +9,7 @@ export interface MonthlyPlanningRow {
   checklist_orders_count: number;
   checklist_buyouts_sum: number;
   checklist_buyouts_count: number;
-  orders_ext_perс: number;
+  orders_ext_perc: number;
   adv_sum_auto_search: number;
   stocks_fbo: number;
   stocks_fbs: number;
