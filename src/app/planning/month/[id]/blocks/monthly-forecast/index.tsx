@@ -11,6 +11,11 @@ function OrdersHeaderSelect() {
   return <OrdersSelect options={options} defaultValue="Заказы, руб." />;
 }
 
+const MARKET_FORECAST_PERCENT = 2;
+const FORECAST_DAYS_AVAILABLE = 0;
+const ORDERS_VALUE_1 = 0;
+const ORDERS_VALUE_2 = 0;
+
 const monthlyForecastSharedStyles = "!max-h-15 !min-h-7.5 !bg-weekly-header !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0"
 const periodSharedStyles = '!bg-white !p-0 !text-center !font-sans !font-medium !text-sm !leading-[120%] flex items-center justify-center'
 
@@ -63,7 +68,7 @@ const monthlyForecastColumns = [
         },
       ),
       columnHelper.accessor(
-        () => 2, // TODO need connect data
+        () => MARKET_FORECAST_PERCENT,
         {
           id: 'market_forecast',
           header: 'Прогноз рынка, %',
@@ -72,7 +77,7 @@ const monthlyForecastColumns = [
           meta: {
             thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
             tdClassName: () => {
-              const value = 2; // TODO need connect data
+              const value = MARKET_FORECAST_PERCENT;
               return value > 0 ? '!bg-success-light' : '!bg-gray-light';
             },
           },
@@ -88,7 +93,7 @@ const monthlyForecastColumns = [
         },
       ),
       columnHelper.accessor(
-        () => 0,
+        () => FORECAST_DAYS_AVAILABLE,
         {
           id: 'forecast_days_available',
           header: 'Прогноз дней в наличии',
@@ -109,7 +114,7 @@ const monthlyForecastColumns = [
         },
         columns: [
           columnHelper.accessor(
-            () => 0,
+            () => ORDERS_VALUE_1,
             {
               id: 'value_1',
               header: '0',
@@ -119,14 +124,11 @@ const monthlyForecastColumns = [
                 thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
                 tdClassName: 'bg-white',
               },
-              cell: (ctx) => {
-                const value = ctx.getValue();
-                return <div>{value}</div>;
-              },
+              cell: (ctx) => <div>{ctx.getValue()}</div>,
             },
           ),
           columnHelper.accessor(
-            () => 0,
+            () => ORDERS_VALUE_2,
             {
               id: 'value_2',
               header: '0',
@@ -136,10 +138,7 @@ const monthlyForecastColumns = [
                 thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
                 tdClassName: 'bg-gray-light',
               },
-              cell: (ctx) => {
-                const value = ctx.getValue();
-                return <div>{value}</div>;
-              },
+              cell: (ctx) => <div>{ctx.getValue()}</div>,
             },
           ),
         ],
