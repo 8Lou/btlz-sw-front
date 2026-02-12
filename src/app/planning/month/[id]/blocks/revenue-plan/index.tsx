@@ -2,151 +2,24 @@ import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, WIDTHS } from '../utils';
-import { formatCurrencyRub, formatPercent } from '@/utils/format';
 
-const commonThClassName =
-  '!bg-peach !font-medium !font-sans border-b border-gray-300 leading-[1.2] text-gray-900';
-const revenuePlanThClassName = `${commonThClassName} !text-center leading-[1.2]`;
-const revenuePlanTdClassName = 'flex items-center justify-center bg-gray-100';
+const commonThClassName = '!bg-[#EFEDF6] font-medium border-b border-[#78829D] leading-[120%]';
 
 const revenuePlanBlockColumns = [
-  columnHelper.group({
-    id: 'revenue_prev_30_days',
-    header: 'Предыдущие 30 дней',
+  columnHelper.accessor('plan_month', {
+    id: 'revenue_plan_sum',
+    header: 'Столбец выручки',
+    size: WIDTHS.MD,
+    cell: ({ getValue }) => (
+      <span className="text-right block w-full">
+        {getValue()?.toLocaleString('ru-RU') ?? '—'}
+      </span>
+    ),
     meta: {
-      thClassName: `${revenuePlanThClassName} !border-r-1 !border-r-gray-600 [&::before]:hidden`,
+      thClassName: commonThClassName,
+      tdClassName: 'bg-white text-right',
     },
-    columns: [
-      columnHelper.accessor('days_in_stock', {
-        id: 'revenue_days_in_stock',
-        header: 'Дней в наличии',
-        size: WIDTHS.XSM,
-        meta: {
-          thClassName:  `${revenuePlanThClassName} !border-b-1 !border-b-gray-600`,
-          tdClassName: revenuePlanTdClassName,
-        },
-        cell: (ctx) => (
-          <span className="text-center block w-full">{ctx.getValue() ?? '0'}</span>
-        ),
-      }),
-      columnHelper.group({
-        id: 'revenue_orders_group',
-        header: 'Заказы',
-        size: WIDTHS.XL3,
-        meta: {
-          thClassName: `${revenuePlanThClassName} [&::before]:hidden`,
-        },
-        columns: [
-          columnHelper.accessor('orders_sum', {
-            id: 'revenue_orders_sum',
-            header: '0 ₽',
-            size: 100,
-            enableSorting: false,
-            meta: {
-              thClassName: `${revenuePlanThClassName} !border-b-1 !border-b-gray-600`,
-              tdClassName: revenuePlanTdClassName,
-            },
-            cell: ({ getValue }) => (
-              <span className="text-center block w-full">
-                {formatCurrencyRub(getValue())}
-              </span>
-            ),
-          }),
-          columnHelper.accessor('orders_count', {
-            id: 'revenue_orders_count',
-            header: '0',
-            size: WIDTHS.XSM,
-            enableSorting: false,
-            meta: {
-              thClassName: `${revenuePlanThClassName} !border-b-1 !border-b-gray-600`,
-              tdClassName: revenuePlanTdClassName,
-            },
-            cell: (ctx) => (
-              <span className="text-center block w-full">{ctx.getValue() ?? '0'}</span>
-            ),
-          }),
-        ],
-      }),
-      columnHelper.group({
-        id: 'revenue_buyouts_group',
-        header: 'Выкупы',
-        meta: {
-          thClassName: revenuePlanThClassName,
-        },
-        size: WIDTHS.XL3,
-        columns: [
-          columnHelper.accessor('buyouts_sum', {
-            id: 'revenue_buyouts_sum',
-            header: '0 ₽',
-            enableSorting: false,
-            size: 100,
-            meta: {
-              thClassName: `${revenuePlanThClassName} !border-b-1 !border-b-gray-600`,
-              tdClassName: revenuePlanTdClassName,
-            },
-            cell: ({ getValue }) => (
-              <span className="text-center block w-full">
-                {formatCurrencyRub(getValue())}
-              </span>
-            ),
-          }),
-          columnHelper.accessor('buyouts_count', {
-            id: 'revenue_buyouts_count',
-            header: '0',
-            enableSorting: false,
-            size: WIDTHS.XSM,
-            meta: {
-              thClassName: `${revenuePlanThClassName} !border-b-1 !border-b-gray-600`,
-              tdClassName: revenuePlanTdClassName,
-            },
-            cell: (ctx) => (
-              <span className="text-center block w-full">{ctx.getValue() ?? '0'}</span>
-            ),
-          }),
-        ],
-      }),
-      columnHelper.accessor('orders_ext_perc', {
-        id: 'revenue_orders_ext_pct',
-        header: '% заказов с внешки',
-        size: 100,
-        meta: {
-          thClassName: `${revenuePlanThClassName} !border-b-1 !border-b-gray-600 [&_.flex-1]:min-w-21`,
-          tdClassName: revenuePlanTdClassName,
-        },
-        enableSorting: false,
-        cell: ({ getValue }) => (
-          <span className="text-center block w-full">
-            {formatPercent(getValue())}
-          </span>
-        ),
-      }),
-      columnHelper.accessor('orders_without_external', {
-        id: 'revenue_orders_without_external',
-        header: 'Заказов без внешки',
-        size: 100,
-        meta: {
-          thClassName: `${revenuePlanThClassName} !border-r-1 !border-r-gray-600 !border-b-1 !border-b-gray-600 [&_.flex-1]:[&_.flex-1]:min-w-20.5`,
-          tdClassName: `${revenuePlanTdClassName} !border-r-1 !border-r-gray-600`,
-        },
-        enableSorting: false,
-        cell: ({ getValue }) => (
-          <span className="text-center block w-full">
-            {formatCurrencyRub(getValue())}
-          </span>
-        ),
-      }),
-    ],
   }),
-];
-
-const revenuePlanColumnIds = [
-  'revenue_days_in_stock',
-  'revenue_orders_sum',
-  'revenue_orders_count',
-  'revenue_buyouts_sum',
-  'revenue_buyouts_count',
-  'revenue_orders_ext_pct',
-  'revenue_orders_without_external',
 ];
 
 export const revenuePlanBlock: PlanningTableBlock<MonthlyPlanningRow> = {
@@ -154,10 +27,16 @@ export const revenuePlanBlock: PlanningTableBlock<MonthlyPlanningRow> = {
   section: {
     id: 'revenue_plan',
     label: 'План выручки',
-    barColor: 'var(--color-peach)',
+    barColor: '#F5F0E8',
     defaultExpanded: true,
     barMarginLeft: 12,
-    columnIds: revenuePlanColumnIds,
+    columnIds: [
+      'revenue_plan_sum',
+      'revenue_orders_sum',
+      'revenue_orders_count',
+      'revenue_buyouts_sum',
+      'revenue_buyouts_count',
+    ],
   },
   columns: revenuePlanBlockColumns as ColumnDef<MonthlyPlanningRow>[],
 };

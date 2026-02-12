@@ -11,11 +11,11 @@ import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import type { PlanningTableBlock } from '../types';
 
 const commonThClassName =
-  '!bg-lavender !font-medium !font-sans border-b border-gray-600 leading-[1.2]';
+  '!bg-[#EFEDF6] font-medium border-b border-[#78829D] leading-[120%]';
 const commonThClassNameWithRightBorder =
-  '!bg-lavender !font-medium !font-sans border-b border-r border-gray-600 leading-[1.2]';
+  '!bg-[#EFEDF6] font-medium border-b border-r border-[#78829D] leading-[120%]';
 const abcAnalysisThClassName =
-  '!bg-lavender !font-medium !font-sans border-b border-gray-600 leading-[1.2] font-medium text-sm text-center tracking-normal [&_.flex-1]:max-w-17.25';
+  '!bg-[#EFEDF6] font-medium border-b border-[#78829D] leading-[120%] font-[500] text-[14px] text-center tracking-[0%] [&_.flex-1]:max-w-[69px]';
 
 export const baseBlockColumns = [
   columnHelper.accessor(
@@ -59,7 +59,7 @@ export const baseBlockColumns = [
     cell: (ctx) => <SeasonPlanCheckboxCell row={ctx.row} />,
     meta: {
       thClassName: commonThClassNameWithRightBorder,
-      tdClassName: 'bg-white border-r border-gray-600',
+      tdClassName: 'bg-white border-r border-[#78829D]',
     },
   }),
   columnHelper.accessor('main_cluster', {
@@ -87,7 +87,7 @@ export const baseBlockColumns = [
     size: WIDTHS.XSM,
     meta: {
       thClassName: commonThClassNameWithRightBorder,
-      tdClassName: 'bg-gray-light border-r border-gray-600',
+      tdClassName: 'bg-[#F9F9F9] border-r border-[#78829D]',
     },
     cell: (ctx) => <RequestedPositionCell row={ctx.row} />,
   }),
