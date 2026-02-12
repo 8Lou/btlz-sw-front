@@ -11,7 +11,7 @@ function OrdersHeaderSelect() {
   return <OrdersSelect options={options} defaultValue="Заказы, руб." />;
 }
 
-const monthlyForecastSharedStyles = "!max-h-15 !min-h-7.5 !bg-[#FFEDFF] !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0"
+const monthlyForecastSharedStyles = "!max-h-15 !min-h-7.5 !bg-weekly-header !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0"
 const periodSharedStyles = '!bg-white !p-0 !text-center !font-sans !font-medium !text-sm !leading-[120%] flex items-center justify-center'
 
 const monthlyForecastColumns = [
@@ -19,7 +19,7 @@ const monthlyForecastColumns = [
     id: 'forecast_group',
     header: 'Прогноз плана месяц',
     meta: {
-      thClassName: `[&::before]:hidden !border-b !border-[#DBDFE9] ${monthlyForecastSharedStyles}`,
+      thClassName: `[&::before]:hidden !border-b !border-gray-300 ${monthlyForecastSharedStyles}`,
     },
     columns: [
       columnHelper.accessor(
@@ -30,7 +30,7 @@ const monthlyForecastColumns = [
           size: WIDTHS.XSM,
           enableSorting: false,
           meta: {
-            thClassName: `border-b border-[#78829D] ${monthlyForecastSharedStyles}`,
+            thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
             tdClassName: periodSharedStyles,
           },
           cell: (ctx) => {
@@ -52,7 +52,7 @@ const monthlyForecastColumns = [
           size: WIDTHS.XSM,
           enableSorting: false,
           meta: {
-            thClassName: `border-b border-[#78829D] ${monthlyForecastSharedStyles}`,
+            thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
             tdClassName: periodSharedStyles,
           },
           cell: (ctx) => {
@@ -74,10 +74,10 @@ const monthlyForecastColumns = [
           size: WIDTHS.XSM,
           enableSorting: false,
           meta: {
-            thClassName: `border-b border-[#78829D] ${monthlyForecastSharedStyles}`,
+            thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
             tdClassName: () => {
               const value = 2; // TODO need connect data
-              const bgClass = value > 0 ? '!bg-[#EAFFF1]' : '!bg-[#F9F9F9]';
+              const bgClass = value > 0 ? '!bg-success-light' : '!bg-gray-light';
               return bgClass;
             },
           },
@@ -100,7 +100,7 @@ const monthlyForecastColumns = [
           size: WIDTHS.XSM,
           enableSorting: false,
           meta: {
-            thClassName: `border-b border-[#78829D] ${monthlyForecastSharedStyles}`,
+            thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
             tdClassName: 'bg-white',
           },
           cell: (ctx) => {
@@ -113,7 +113,7 @@ const monthlyForecastColumns = [
         id: 'orders',
         header: () => <OrdersHeaderSelect />,
         meta: {
-          thClassName: `!h-7.25 [&::before]:hidden !border-b !border-[#DBDFE9] ${monthlyForecastSharedStyles}`,
+          thClassName: `!h-7.25 [&::before]:hidden !border-b !border-gray-300 ${monthlyForecastSharedStyles}`,
         },
         columns: [
           columnHelper.accessor(
@@ -124,7 +124,7 @@ const monthlyForecastColumns = [
               size: WIDTHS.SM,
               enableSorting: false,
               meta: {
-                thClassName: `border-b border-[#78829D] ${monthlyForecastSharedStyles}`,
+                thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
                 tdClassName: 'bg-white',
               },
               cell: (ctx) => {
@@ -141,8 +141,8 @@ const monthlyForecastColumns = [
               size: WIDTHS.XSM,
               enableSorting: false,
               meta: {
-                thClassName: `border-b border-[#78829D] ${monthlyForecastSharedStyles}`,
-                tdClassName: 'bg-[#F9F9F9]',
+                thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
+                tdClassName: 'bg-gray-light',
               },
               cell: (ctx) => {
                 const value = ctx.getValue();
