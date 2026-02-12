@@ -164,7 +164,7 @@ export const weeklyPlanCalcBlock: PlanningTableBlock<MonthlyPlanningRow> = {
   section: {
     id: 'weekly_plan_calculation',
     label: 'Понедельный расчёт плана',
-    barColor: '#FFEDFF',
+    barColor: 'var(--color-weekly-header)',
     defaultExpanded: true,
     barMarginLeft: 0,
     columnIds: WEEKS.map((week) => `week_${week.id}_plan`),
