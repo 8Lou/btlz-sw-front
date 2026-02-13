@@ -1,8 +1,9 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
-import { columnHelper, formatRubValue, WIDTHS } from '../utils';
+import { columnHelper, WIDTHS } from '../utils';
 import clsx from 'clsx';
+import { formatCurrencyRub } from '@/utils/format';
 
 const STYLES = {
   headerMain:
@@ -66,7 +67,7 @@ const createDrrColumn = (config: DrrColumnConfig) => {
       },
       cell: (ctx) => {
         const value = (ctx.getValue() as number | null) ?? 0;
-        const formattedValue = formatRubValue(value);
+        const formattedValue = formatCurrencyRub(value);
 
         return (
           <div className={clsx('!bg-gray-light', STYLES.cell)}>

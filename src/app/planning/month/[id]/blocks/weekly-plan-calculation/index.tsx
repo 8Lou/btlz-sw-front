@@ -1,8 +1,9 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
-import { columnHelper, formatPercentValue, formatRubValue } from '../utils';
+import { columnHelper } from '../utils';
 import EditableCell from '../../ui/cells/EditableCell';
+import { formatCurrencyRub, formatPercent, formatPercentDynamic } from '@/utils/format';
 
 const WEEK_COLUMN_IDS = {
   ALL_WEEKS: 6,
@@ -123,7 +124,7 @@ const createWeekColumns = (week: WeekColumnConfig) => {
               value={value}
               nmId={ctx.row.original.nm_id}
               fieldName={week.fieldName}
-              formatValue={formatRubValue}
+              formatValue={formatCurrencyRub}
               parseValue={parseRubValue}
             />
           );
@@ -131,8 +132,8 @@ const createWeekColumns = (week: WeekColumnConfig) => {
 
         const cellBgClass = getCellBgColor(week.id, value);
         const formattedValue = week.formatType === 'percent'
-          ? formatPercentValue(value)
-          : formatRubValue(value);
+          ? formatPercentDynamic(value)
+          : formatCurrencyRub(value);
 
         return (
           <div className={`${cellBgClass} ${STYLES.cell}`}>

@@ -12,6 +12,17 @@ export function formatCurrencyRub(value: number | string | null | undefined): st
   }).format(num as number);
 }
 
+//TODO согласовать единый формат процентов
+export const formatPercentDynamic = (val: number | null): string => {
+  if (val === null) return '';
+  if (val === 0) return '0%';
+  const sign = val > 0 ? '+' : '';
+  return `${sign}${val.toLocaleString('ru-RU', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })}%`;
+};
+
 export function formatPercent(value: number | string | null | undefined, fractionDigits: number = 2): string {
   if (value === null || value === undefined) return '0,00%';
   const num = typeof value === 'string' ? Number(value) : value;
