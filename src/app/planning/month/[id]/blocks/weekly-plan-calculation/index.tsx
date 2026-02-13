@@ -3,6 +3,7 @@ import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper } from '../utils';
 import EditableCell from '../../ui/cells/EditableCell';
+import { formatCurrencyRub, formatPercentDynamic } from '@/utils/format';
 
 const WEEK_COLUMN_IDS = {
   ALL_WEEKS: 6,
@@ -38,7 +39,7 @@ const WEEKS: WeekColumnConfig[] = [
   { id: 4, name: 'Неделя 4', fieldName: 'plan_month_w4', editable: true, formatType: 'rub' },
   { id: 5, name: 'Неделя 5 \n(4 дня)', fieldName: 'plan_month_w5', editable: true, formatType: 'rub' },
   { id: WEEK_COLUMN_IDS.ALL_WEEKS, name: 'Все 5 \nНедель', fieldName: 'plan_month', editable: false, formatType: 'rub' },
-  { id: WEEK_COLUMN_IDS.ORDERS_DYNAMICS, name: 'Дин. заказов от пред. мес.', fieldName: 'orders_sum', editable: false, formatType: 'percent' },
+  { id: WEEK_COLUMN_IDS.ORDERS_DYNAMICS, name: 'Дин. заказов от пред. мес.', fieldName: 'orders_sum_dynamics_percent', editable: false, formatType: 'percent' },
 ] as const;
 
 const getCellBgColor = (weekId: number, value: number | null): string => {
@@ -54,19 +55,6 @@ const getCellBgColor = (weekId: number, value: number | null): string => {
   return 'bg-white';
 };
 
-const formatRubValue = (val: number | null): string => {
-  if (val === null) return '';
-  if (val === 0) return '0 ₽';
-  return `${val.toLocaleString('ru-RU')} ₽`;
-};
-
-const formatPercentValue = (val: number | null): string => {
-  if (val === null) return '';
-  if (val === 0) return '0%';
-  const sign = val > 0 ? '+' : '';
-  return `${sign}${val.toLocaleString('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
-};
-
 const parseRubValue = (str: string): number | null => {
   const cleaned = str.replace(/[₽\s]/g, '').trim();
   if (!cleaned) return null;
@@ -78,15 +66,15 @@ const parseRubValue = (str: string): number | null => {
 //TODO remove when will connect api
 const getStableRandomValue = (nmId: number, fieldName: string, weekId?: number): number => {
   const seed = nmId * 1000 + fieldName.charCodeAt(0) * 100 + fieldName.length;
-  const random = Math.sin(seed) * 10000;
+  const random = Math.sin(seed) * 100;
   
   if (weekId === WEEK_COLUMN_IDS.ORDERS_DYNAMICS) {
     const min = -50;
-    const max = 50;
+    const max = 99;
     const value = (random - Math.floor(random)) * (max - min) + min;
     return Math.round(value * 10) / 10;
   }
-  
+
   const min = 1000;
   const max = 100000;
   return Math.floor((random - Math.floor(random)) * (max - min + 1)) + min;
@@ -136,7 +124,7 @@ const createWeekColumns = (week: WeekColumnConfig) => {
               value={value}
               nmId={ctx.row.original.nm_id}
               fieldName={week.fieldName}
-              formatValue={formatRubValue}
+              formatValue={formatCurrencyRub}
               parseValue={parseRubValue}
             />
           );
@@ -144,8 +132,8 @@ const createWeekColumns = (week: WeekColumnConfig) => {
 
         const cellBgClass = getCellBgColor(week.id, value);
         const formattedValue = week.formatType === 'percent'
-          ? formatPercentValue(value)
-          : formatRubValue(value);
+          ? formatPercentDynamic(value, 1)
+          : formatCurrencyRub(value);
 
         return (
           <div className={`${cellBgClass} ${STYLES.cell}`}>

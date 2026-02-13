@@ -28,7 +28,7 @@ export interface MonthlyPlanningRow {
   adv_sum_fact: number;
   drr_fact: number;
   promo_total_cost_fact: number;
-  orders_ext_perс_fact: number;
+  orders_ext_perc_fact: number;
   orders_without_promos_fact: number;
   profit_with_adv_fact: number;
 
@@ -55,6 +55,7 @@ export interface MonthlyPlanningRow {
   plan_month_w5: number;
 
   orders_sum: number;
+  orders_sum_dynamics_percent: number | null;
   orders_count: number;
   buyouts_sum: number;
   buyouts_count: number;
@@ -94,6 +95,11 @@ export interface MonthlyPlanningRow {
   drr_prev_w5: number | null;
   drr_from_orders_percent: number;
   drr_from_buyouts_percent: number;
+
+  // DRR mock
+  drr_rub: number | null;
+  drr_orders: number | null;
+  drr_buyouts: number | null;
 
   search_positions?: number[];
   is_agreed: boolean;

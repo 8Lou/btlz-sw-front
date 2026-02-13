@@ -4,6 +4,7 @@ import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, WIDTHS } from '../utils';
 import { OrdersSelect } from '@/shared/ui/orders-select';
 import EditableCell from '../../ui/cells/EditableCell';
+import { formatPercentDynamic } from '@/utils/format';
 
 function OrdersHeaderSelect() {
   const options = ['Заказы, руб.', 'Заказы, шт.', 'Выкупы, руб.', 'Выкупы, шт.'];
@@ -83,12 +84,7 @@ const monthlyForecastColumns = [
           },
           cell: (ctx) => {
             const value = ctx.getValue();
-            const formatValue = (val: number) => {
-              if (val === 0) return '0,00%';
-              if (val > 0) return `+ ${val}%`;
-              return `${val}%`;
-            };
-            return <div>{formatValue(value)}</div>;
+            return <div>{formatPercentDynamic(value)}</div>;
           },
         },
       ),

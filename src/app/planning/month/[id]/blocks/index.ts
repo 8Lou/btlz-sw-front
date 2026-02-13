@@ -2,6 +2,8 @@
 // Новый блок: папка в blocks/, добавление в PLANNING_TABLE_BLOCKS
 // и при необходимости в PLANNING_ROW_BLOCKS.
 
+import { planDrrBlock } from '@/app/planning/month/[id]/blocks/plan-drr';
+
 export {
   composeColumns,
   composeColumnsWithSectionBars,
@@ -24,6 +26,7 @@ export const PLANNING_TABLE_BLOCKS: PlanningTableBlock<MonthlyPlanningRow>[] = [
   monthlyForecastBlock,
   weeklyPlanCalcBlock,
   ordersPlanBlock,
+  planDrrBlock
 ];
 
 export const PLANNING_ROW_BLOCKS: PlanningRowBlock<MonthlyPlanningRow>[] = [

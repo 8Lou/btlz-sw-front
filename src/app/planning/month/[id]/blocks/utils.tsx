@@ -1,5 +1,5 @@
-import { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 import { createColumnHelper } from '@tanstack/react-table';
+import { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 
 export const columnHelper = createColumnHelper<MonthlyPlanningRow>();
 
