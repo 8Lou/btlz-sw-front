@@ -23,7 +23,11 @@ function ChipList<T>({
   const [selectedChip, setSelectedChip] = useState<T | null>(null);
 
   const [filteredChips, hiddenCount] = useMemo(() => {
-    return [chips.slice(0, maxLength), chips.length > maxLength ? chips.length - maxLength : 0];
+    if (chips.length > maxLength) {
+      const visibleElements = maxLength - 1;
+      return [chips.slice(0, visibleElements), chips.length - visibleElements];
+    }
+    return [chips.slice(), 0];
   }, [chips, maxLength]);
 
   function handleRemoveChip(e: React.SyntheticEvent, chip: T) {
@@ -53,9 +57,7 @@ function ChipList<T>({
           );
         })}
         {hiddenCount ? (
-          <div
-            className={`${chipsStyles.chipItem} ${chipsStyles.infoChip}`}
-          >
+          <div className={`${chipsStyles.chipItem} ${chipsStyles.infoChip}`}>
             <div>+{hiddenCount}</div>
           </div>
         ) : null}

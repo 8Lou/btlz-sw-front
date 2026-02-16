@@ -1,8 +1,6 @@
 @import 'tailwindcss';
 @tailwind utilities;
 
-@import 'config/styles/theme';
-
 @theme {
   --color-gray-50: oklch(0.984 0.003 247.858);
   --color-gray-100: #f9f9f9;
@@ -16,16 +14,18 @@
   --color-gray-900: #090e1c;
   --color-gray-950: oklch(0.129 0.042 264.695);
   --color-dropzone-hover: #e6f7ff;
-
+  
   --color-primary: #762ada;
-  --color-primary-active: #5911b7;
-  --color-primary-clarity: #762ada33;
-  --color-primary-light: #f8f3ff;
-
-  --color-secondary: #2c36f6;
-  --color-secondary-active: #161fd0;
-  --color-secondary-clarity: #2c36f633;
-  --color-secondary-light: #eff0ff;
+  --color-primary-50: #f3e8ff;
+  --color-primary-100: #e9d5ff;
+  --color-primary-200: #d8b4fe;
+  --color-primary-300: #c084fc;
+  --color-primary-400: #a855f7;
+  --color-primary-500: #762ada;
+  --color-primary-600: #6b1fc7;
+  --color-primary-700: #5911b7;
+  --color-primary-800: #4c1d95;
+  --color-primary-900: #3b0764;
 
   --color-success: #17c653;
   --color-success-active: #04b440;
@@ -60,6 +60,9 @@
   --color-weekly-negative-alpha: #F8285A33;
 }
 
+@import 'config/styles/theme';
+
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -75,6 +78,10 @@ body {
   padding: 0;
   overscroll-behavior-x: none;
   overscroll-behavior-y: auto;
+}
+
+:focus-visible {
+  outline: none;
 }
 
 .text-logo {

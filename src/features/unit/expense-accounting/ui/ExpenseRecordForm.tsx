@@ -45,14 +45,14 @@ export default function ExpenseRecordForm({
 
   return (
     <div
-      className={clsx('bg-[var(--color-primary-500)08] border px-5 py-3.5 rounded-lg', {
+      className={clsx('bg-primary-500/5 border px-5 py-3.5 rounded-lg', {
         'border-red-300': errors.length > 0,
         'border-[#0E84E31A]': errors.length === 0,
       })}
       aria-labelledby={`record-${date}-title`}
     >
       <div className="flex items-center justify-center relative h-8">
-        <h3 id={`record-${date}-title`} className="text-sm font-semibold text-primary-active">
+        <h3 id={`record-${date}-title`} className="text-sm font-semibold text-primary-700">
           {date}
         </h3>
 

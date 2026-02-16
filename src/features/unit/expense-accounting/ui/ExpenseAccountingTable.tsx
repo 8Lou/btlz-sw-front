@@ -53,9 +53,9 @@ export default function ExpenseAccountingTable({
   return (
     <div className="flex gap-6 bg-white">
       {/* Left column: Options */}
-      <div className="min-w-100.25 w-100.25 py-4 px-11 flex flex-col items-center bg-gray-100 border border-gray-300">
-        <div className="h-11">
-          <div className="w-70">{onClose && <CloseButton onClick={onClose} />}</div>
+      <div className="min-w-59 w-59 py-3 px-3 flex flex-col items-center bg-gray-100 border border-gray-300">
+        <div className="w-full h-11">
+          <div>{onClose && <CloseButton onClick={onClose} />}</div>
         </div>
 
         <ProductOptionsTable options={options} />

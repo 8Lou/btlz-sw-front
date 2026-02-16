@@ -7,7 +7,7 @@ interface Props {
 export default function ProductOptionsTable({ options }: Props) {
   return (
     <div className="relative overflow-x-auto" data-testid="product-options-container">
-      <table className="w-68.75 text-sm text-center text-body" data-testid="product-options-table">
+      <table className="w-full text-sm text-center text-body" data-testid="product-options-table">
         <thead className="text-sm text-body bg-neutral-secondary-medium">
           <tr>
             <th scope="col" className="px-2 py-3 h-11 font-medium">

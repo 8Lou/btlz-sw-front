@@ -1,5 +1,27 @@
+import TableCell from '@/components/table/TableCell';
 import { formatCurrencyRub, formatDecimalValueRender, formatPercent } from '@/utils/format';
+import { ChevronDownIcon } from 'lucide-react';
+import useExpenseAccountingStore from '../model/useExpenseAccounting';
 import { columnHelper, getCalcBg, WIDTHS } from './utils';
+
+function CurrencyRubCellWithExpenseAccountingToggler({
+  nmId,
+  value,
+}: {
+  nmId: number;
+  value: number;
+}) {
+  const { toggle } = useExpenseAccountingStore();
+
+  return (
+    <TableCell className="cursor-pointer" onClick={() => toggle(nmId)}>
+      <div className="flex h-full items-center justify-center">
+        {formatCurrencyRub(value)}
+        <ChevronDownIcon className="ml-2" color="#99a1b7" />
+      </div>
+    </TableCell>
+  );
+}
 
 export const operationalCostsLogistics = [
   columnHelper.accessor('sebesRub', {
@@ -9,7 +31,12 @@ export const operationalCostsLogistics = [
     meta: {
       tooltipText: 'Себестоимость, стоимость закупки товара в руб на 1 шт',
     },
-    cell: ({ row }) => formatCurrencyRub(row.original.sebesRub),
+    cell: ({ row }) => (
+      <CurrencyRubCellWithExpenseAccountingToggler
+        nmId={row.original.nmId}
+        value={row.original.sebesRub}
+      />
+    ),
   }),
   columnHelper.accessor('markirovkaRub', {
     header: 'Маркировка',
@@ -18,7 +45,12 @@ export const operationalCostsLogistics = [
     meta: {
       tooltipText: 'Затраты на фуллфилмент или самостоятельную маркировку товара',
     },
-    cell: ({ row }) => formatCurrencyRub(row.original.markirovkaRub),
+    cell: ({ row }) => (
+      <CurrencyRubCellWithExpenseAccountingToggler
+        nmId={row.original.nmId}
+        value={row.original.markirovkaRub}
+      />
+    ),
   }),
   columnHelper.accessor('basePercMp', {
     header: 'Баз. % МП',
