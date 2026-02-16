@@ -28,7 +28,7 @@
     }
 
     &:active:not(:disabled) {
-      background-color: var(--color-primary-active-700);
+      background-color: var(--color-primary-700);
     }
 
     &:disabled {
@@ -107,7 +107,7 @@
     text-decoration: none;
 
     &:active {
-      color: var(--color-primary-active-700);
+      color: var(--color-primary-700);
     }
   }
 

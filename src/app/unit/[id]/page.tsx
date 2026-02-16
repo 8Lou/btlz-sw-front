@@ -225,7 +225,7 @@ export default function UnitMain() {
             <TableContext value={{ tableRef }}>
               <div
                 ref={tableRef}
-                className="relative mt-[5px] border border-gray-60 rounded-[9px] h-[calc(100%-40px)] overflow-hidden flex flex-col"
+                className="relative mt-1.25 border border-gray-600 rounded-[9px] h-[calc(100%-40px)] overflow-hidden flex flex-col"
               >
                 <div className="py-3 px-4 flex justify-between border-b border-b-gray-600">
                   <div className="flex gap-4">

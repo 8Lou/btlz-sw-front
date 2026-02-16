@@ -1,7 +1,7 @@
 import { TanstackTable } from '@/shared/ui/table';
 import { TableBodyRowWrapperProps } from '@/shared/ui/table/TableBodyRow';
 import { Table } from '@tanstack/react-table';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { mergeRefs } from 'react-merge-refs';
 import { UnitRow } from '../model';
 import ExpenseAccountingPopover from './ExpenseAccountingPopover/ExpenseAccountingPopover';
@@ -17,22 +17,17 @@ function RowWrapper({ row, children, rowProps }: TableBodyRowWrapperProps<UnitRo
   >(null);
   const ref = useRef<HTMLTableRowElement>(null);
 
-  const handleReferenceProps = useCallback((getReferenceProps: (userProps?: React.HTMLProps<Element>) => React.HTMLProps<Element>) => {
-    getReferencePropsRef.current = getReferenceProps;
-  }, []);
+  const handleReferenceProps = useCallback(
+    (getReferenceProps: (userProps?: React.HTMLProps<Element>) => React.HTMLProps<Element>) => {
+      getReferencePropsRef.current = getReferenceProps;
+    },
+    [],
+  );
 
-  useEffect(() => {
-    if (getReferencePropsRef.current) {
-      Object.assign(rowProps, getReferencePropsRef.current({}));
-    }
-  }, [rowProps]);
+  const referenceProps = getReferencePropsRef.current?.({}) ?? {};
 
   return (
-    <tr
-      {...rowProps}
-      {...(getReferencePropsRef.current ? getReferencePropsRef.current({}) : {})}
-      ref={mergeRefs([rowProps.ref, ref])}
-    >
+    <tr {...rowProps} {...referenceProps} ref={mergeRefs([rowProps.ref, ref])}>
       {children}
       <ExpenseAccountingPopover
         index={row.index}

@@ -191,7 +191,7 @@ export default function MonthlyPlanningPage() {
               setFilters={setFilters}
               filters={filters}
             >
-              <div className="relative mt-table-margin-top border border-gray-60 overflow-hidden flex flex-col flex-1 rounded-xl">
+              <div className="relative mt-table-margin-top border border-gray-600 overflow-hidden flex flex-col flex-1 rounded-xl">
                 <MonthlyPlanningHeader
                   table={table}
                   filters={filters}

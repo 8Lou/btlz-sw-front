@@ -227,6 +227,7 @@ const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) =>
   };
 
   return (
+    <>  
     <SelectableItemsModal<TagItem>
       title="Выберите или создайте новый"
       searchPlaceholder="Поиск тега"
@@ -245,7 +246,8 @@ const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) =>
       onCancel={handleCancel}
       showSaveCancelButtons={true}
       disabledDuringEdit={true}
-    />
+      />
+      </>
   );
 };
 

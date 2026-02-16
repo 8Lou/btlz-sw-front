@@ -6,7 +6,6 @@
   bottom: 0;
   display: flex;
   align-items: center;
-  padding: 8px;
   box-sizing: border-box;
 }
 
@@ -32,11 +31,12 @@
     min-width: 22px;
     max-width: 125px;
     border-radius: 4px;
-    padding: 2px;
-    border: 1px solid #dbdfe9;
-    background-color: #f9f9f9;
-    font-size: 10px;
-    color: #78829d;
+    padding: 3px 6px;
+    border: 1px solid var(--color-gray-300);
+    background-color: var(--color-gray-100);
+    font-size: 12px;
+    line-height: 120%;
+    color: var(--color-gray-800);
     display: flex;
     position: relative;
     cursor: pointer;
@@ -44,7 +44,6 @@
     margin-bottom: 3px;
     justify-content: start;
     align-items: center;
-    line-height: 12px;
     overflow: hidden;
 
     > div:first-child {
@@ -55,29 +54,23 @@
       flex: 1 1 auto;
     }
 
-    &.infoChip {
-      &:hover {
-        padding: 1px 2px;
-        .icon {
-          display: none;
-        }
-      }
-    }
-
     &:hover,
     &.active {
-      border-color: #78829d;
-      padding: 2px 14px 2px 2px;
+      border-color: var(--color-gray-800);
 
-      .icon {
-        display: block;
+      &:not(&.infoChip) {
+        padding: 3px 14px 3px 6px;
+
+        .icon {
+          display: block;
+        }
       }
     }
 
     .icon {
       display: none;
       position: absolute;
-      right: 3px;
+      right: 5px;
       z-index: 3;
       top: 50%;
       margin-top: -3px;
@@ -95,19 +88,12 @@
     height: 25px;
     line-height: 120%;
     font-size: 14px;
+    color: var(--color-gray-900);
 
-    &:hover,
-    &.active {
+    &:hover:not(&.infoChip),
+    &.active:not(&.infoChip) {
       padding: 4px 6px;
       padding-right: 14px;
-    }
-
-    &.infoChip {
-      &:hover {
-        .icon {
-          display: none;
-        }
-      }
     }
 
     .icon {

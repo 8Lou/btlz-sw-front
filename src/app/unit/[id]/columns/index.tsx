@@ -1,7 +1,6 @@
 import { formatPercent } from '@/utils/format';
 import ItemColumn from '../ui/ItemColumn/ItemColumn';
 import SearchCell from '../ui/SearchCell/SearchCell';
-import SkuCell from '../ui/SkuCell/SkuCell';
 import TagsCell from '../ui/TagsCell/TagsCell';
 import advertisingExpensesCalculation from './advertisingExpensesCalculation';
 import cardConversions14d from './cardConversions14d';
@@ -19,27 +18,18 @@ const defaultColumns = [
   columnHelper.accessor((row) => `${row.subjectName} ${row.title}`, {
     id: 'title',
     header: 'Товар',
-    size: WIDTHS.XL4,
+    size: 236,
     cell: ({ row }) => <ItemColumn row={row} />,
     meta: {
       thStyles: () => ({ background: 'rgb(241, 241, 244)' }),
       tdClassName: 'bg-[#f8f8f8]',
     },
   }),
-  columnHelper.accessor('nmId', {
-    header: 'SKU',
-    size: WIDTHS.XL,
-    cell: ({ getValue }) => {
-      return (
-        <SkuCell
-          nmId={getValue()}
-        />
-      );
-    },
-    meta: {
-      thStyles: () => ({ background: 'rgb(241, 241, 244)' }),
-      tdClassName: 'bg-[#f8f8f8]',
-    },
+  // TODO: Добавить значения
+  columnHelper.accessor(() => '', {
+    header: 'Ответственный',
+    size: WIDTHS.XL2,
+    cell: ({ getValue }) => getValue(),
   }),
   columnHelper.accessor('tags', {
     header: 'Теги',
