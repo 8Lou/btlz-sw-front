@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { FilterPanel, RnpFiltersData } from '@/app/rnp/components';
+import { FilterPanel } from '@/app/rnp/components';
 import { MetricRow } from '@/app/rnp/components';
 import { ChartSection } from '@/app/rnp/components';
 import { ForecastBlock } from '@/app/rnp/components';
 import { MiniChart } from '@/shared/ui/chart';
 import { getWbRnpCommon, WbRnpFilterType } from '@/api/api';
+import { useRnpFiltersStore } from '@/app/rnp/model/rnpFiltersStore';
 import styles from './PeriodMetricsTable.module.scss';
 import {
   MetricData,
@@ -14,10 +15,12 @@ import {
   DynamicsData,
   DateData,
   ChartApiResponse,
-  PeriodMetricsTableProps, MonthData,
+  PeriodMetricsTableProps,
+  MonthData,
   BuyoutType,
   DrrType,
 } from '../../types';
+import { getActiveFilterValue } from '../ProductMetricsTable/ProductMetricsTable';
 import { mockChartFor30days, mockClicksData, mockMetricsData, mockMonthlyForecastData, mockMonthPlanData } from "@/app/rnp/mocks/mocks";
 import { buildPeriodData, fillDatesDataToEndOfMonth } from './transform';
 import { useTableCellSelection } from '@/hooks/useTableCellSelection';
@@ -26,20 +29,14 @@ import clsx from 'clsx';
 import { DEFAULT_FILTERS } from '@/app/rnp/consts/consts';
 
 export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
-  sid,
-  setSid,
-  checkboxStates,
-  onCheckboxChange,
-  filters = [],
-  orderings = [],
-  isLoadingFilters = false,
-  availableMonths = [],
-  hasErrorFilters = false,
   workspaceId,
   onDatesDataChange,
-  onFiltersDataChange,
 }) => {
-  const [currentFiltersData, setCurrentFiltersData] = useState<RnpFiltersData | null>(null);
+  const currentFiltersData = useRnpFiltersStore((s) => s.currentFiltersData);
+  const sid = useRnpFiltersStore((s) => s.sid);
+  const checkboxStates = useRnpFiltersStore((s) => s.checkboxStates);
+  const setFiltersDataPartial = useRnpFiltersStore((s) => s.setFiltersDataPartial);
+
   const [chartsData, setChartsData] = useState<ChartData[]>(mockClicksData);
   const [dayPlanData, setDayPlanData] = useState<MetricData[]>(mockMetricsData);
   const [monthPlanData, setMonthPlanData] = useState<MonthData[]>(mockMonthPlanData);
@@ -61,25 +58,8 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
     selectedClass: styles.selectedCell,
   });
 
-  const handleFiltersChange = (data: RnpFiltersData) => {
-    setCurrentFiltersData((prev) => ({...prev, ...data}));
-    onFiltersDataChange?.(data);
-  };
-
   const handleInlineFilterChange = (filter: Partial<WbRnpFilterType>) => {
-    setCurrentFiltersData(prev => {
-      const next: RnpFiltersData = {
-        filters: prev?.filters || [],
-        month: prev?.month ?? new Date().getMonth() + 1,
-        sort: prev?.sort || 'ordersSumRub',
-        buyoutType: prev?.buyoutType,
-        drrType: prev?.drrType,
-        checkType: prev?.checkType,
-        ...filter,
-      };
-      onFiltersDataChange?.(next);
-      return next;
-    });
+    setFiltersDataPartial(filter);
   };
 
   useEffect(() => {
@@ -123,45 +103,40 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
           <div className={clsx(styles.stickyColumn, checkboxStates.showActualDataCharts && styles.withCharts)}>
             <div className={styles.stickyColumnContent}>
               <div className={styles.stickyColumnInner}>
-                <FilterPanel
-                  sid={sid}
-                  setSid={setSid}
-                  checkboxStates={checkboxStates}
-                  onCheckboxChange={onCheckboxChange}
-                  filters={filters}
-                  orderings={orderings}
-                  isLoadingFilters={isLoadingFilters}
-                  availableMonths={availableMonths}
-                  hasErrorFilters={hasErrorFilters}
-                  onFiltersChange={handleFiltersChange}
-                />
+                <FilterPanel />
                 <ChartSection chartsData={chartsData} checkboxStates={checkboxStates} />
                 <div className={styles.metricsSection}>
-                  {dayPlanData.map((item, index) => (
-                    <MetricRow
-                      key={index}
-                      title={item.title}
-                      labels={item.labels}
-                      values={item.values}
-                      hasBorder={index !== dayPlanData.length - 1}
-                      linkButtonTitle={item.linkButtonTitle}
-                      filterKey={
-                        (item.title.toLowerCase().includes('дрр')
-                          ? 'drrType'
-                          : (item.title.toLowerCase().includes('выкуп') || item.title.toLowerCase().includes('выкупы')
-                              ? 'buyoutType'
-                              : undefined)) as 'buyoutType' | 'drrType' | undefined
-                      }
-                      filterValues={
-                        (item.title.toLowerCase().includes('дрр')
-                          ? [DrrType.ORDERS, DrrType.BUYOUTS]
-                          : (item.title.toLowerCase().includes('выкуп') || item.title.toLowerCase().includes('выкупы')
-                              ? [BuyoutType.FACT, BuyoutType.EXPECTED]
-                              : undefined)) as [BuyoutType | DrrType, BuyoutType | DrrType] | undefined
-                      }
-                      onFilterChange={handleInlineFilterChange}
-                    />
-                  ))}
+                  {dayPlanData.map((item, index) => {
+                    const filterKey = (item.title.toLowerCase().includes('дрр')
+                      ? 'drrType'
+                      : item.title.toLowerCase().includes('выкуп')
+                        ? 'buyoutType'
+                        : undefined) as 'buyoutType' | 'drrType' | undefined;
+                    const filterValues: [BuyoutType | DrrType, BuyoutType | DrrType] | undefined =
+                      item.title.toLowerCase().includes('дрр')
+                        ? [DrrType.ORDERS, DrrType.BUYOUTS]
+                        : item.title.toLowerCase().includes('выкуп')
+                          ? [BuyoutType.FACT, BuyoutType.EXPECTED]
+                          : undefined;
+                    const activeFilterValue =
+                      currentFiltersData && item.linkButtonTitle
+                        ? getActiveFilterValue(item.title, item.linkButtonTitle, currentFiltersData)
+                        : undefined;
+                    return (
+                      <MetricRow
+                        key={index}
+                        title={item.title}
+                        labels={item.labels}
+                        values={item.values}
+                        hasBorder={index !== dayPlanData.length - 1}
+                        linkButtonTitle={item.linkButtonTitle}
+                        filterKey={filterKey}
+                        filterValues={filterValues}
+                        activeFilterValue={activeFilterValue}
+                        onFilterChange={handleInlineFilterChange}
+                      />
+                    );
+                  })}
                 </div>
               </div>
             </div>

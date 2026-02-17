@@ -64,7 +64,12 @@ export const MetricRow: React.FC<MetricRowProps> = ({
 }) => {
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
   const [showInstruction, setShowInstruction] = useState(false);
-  const [selectedValue, setSelectedValue] = useState(linkButtonTitle?.[0] || '');
+  const [selectedValue, setSelectedValue] = useState(linkButtonTitle?.[0] ?? '');
+
+  const displayValue =
+    activeFilterValue !== undefined && activeFilterValue !== ''
+      ? activeFilterValue
+      : selectedValue;
 
   const toggleInstruction = () => {
     setShowInstruction(!showInstruction);
@@ -151,7 +156,7 @@ export const MetricRow: React.FC<MetricRowProps> = ({
                 />
               }
             >
-              {selectedValue}
+              {displayValue}
             </LinkButton>
           </Popover>
         )}

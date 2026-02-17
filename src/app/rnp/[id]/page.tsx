@@ -1,11 +1,12 @@
 //TODO need decomposite
 'use client';
 
-import { getWbRnpCards, getWbRnpOptions } from '@/api/api';
-import { PeriodMetricsTable, PeriodTableHeader, RnpFiltersData, RnpProductItem } from '@/app/rnp/components';
+import { getWbRnpCards } from '@/api/api';
+import { PeriodMetricsTable, PeriodTableHeader, RnpProductItem } from '@/app/rnp/components';
 import { buildProductData, fillDatesDataToEndOfMonth } from '@/app/rnp/components/PeriodMetricsTable/transform';
 import { DEFAULT_FILTERS } from '@/app/rnp/consts/consts';
-import { AvailableMonth, CheckboxStates, DateData, Filter, Ordering, ProductApiData } from '@/app/rnp/types';
+import { useRnpFiltersStore } from '@/app/rnp/model/rnpFiltersStore';
+import { DateData, ProductApiData } from '@/app/rnp/types';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import { CustomScrollbarHandle } from '@/shared/ui/scrollbar/CustomScrollbar';
 import Spinner from '@/shared/ui/spinner/Spinner';
@@ -13,12 +14,6 @@ import { parseRouteParam } from '@/utils/webUtils';
 import { useParams } from 'next/navigation';
 import { startTransition, UIEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import styles from './styles.module.scss';
-
-interface RnpOptions {
-  filters: Filter[];
-  orderings: Ordering[];
-  availableMonths: AvailableMonth[];
-}
 
 interface ProductsResponse {
   data: ProductApiData[];
@@ -42,15 +37,15 @@ interface ProductData {
 
 export default function RnpPage() {
   const params = useParams();
+  const workspaceId = parseRouteParam(params?.id) ?? null;
+
+  const currentFiltersData = useRnpFiltersStore((s) => s.currentFiltersData);
+  const sid = useRnpFiltersStore((s) => s.sid);
+  const checkboxStates = useRnpFiltersStore((s) => s.checkboxStates);
+  const setCheckboxState = useRnpFiltersStore((s) => s.setCheckboxState);
+  const setWorkspaceId = useRnpFiltersStore((s) => s.setWorkspaceId);
+
   const [warningsOpenState, setWarningsOpenState] = useState<Record<string, boolean>>({});
-  const [checkboxStates, setCheckboxStates] = useState<CheckboxStates>({
-    showActualDataCharts: false,
-  });
-  const [filters, setFilters] = useState<Filter[]>([]);
-  const [orderings, setOrderings] = useState<Ordering[]>([]);
-  const [availableMonths, setAvailableMonths] = useState<AvailableMonth[]>([]);
-  const [isLoadingFilters, setIsLoadingFilters] = useState(false);
-  const [hasErrorFilters, setHasErrorFilters] = useState(false);
   const [datesData, setDatesData] = useState<DateData[]>(fillDatesDataToEndOfMonth());
   const [products, setProducts] = useState<ProductData[]>([]);
   const [productsApiData, setProductsApiData] = useState<ProductApiData[]>([]);
@@ -62,8 +57,6 @@ export default function RnpPage() {
   const [hasMore, setHasMore] = useState(true);
   const [isPrefetching, setIsPrefetching] = useState(false);
   const prefetchTriggeredRef = useRef(false);
-  const [currentFiltersData, setCurrentFiltersData] = useState<RnpFiltersData | null>(null);
-  const [sid, setSid] = useState('');
 
   const horizontalScrollRef = useRef<HTMLDivElement | null>(null);
   const scrollbarRef = useRef<CustomScrollbarHandle>(null);
@@ -76,7 +69,6 @@ export default function RnpPage() {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const lastFetchKeyRef = useRef<string>('');
   const prevCountRef = useRef<number>(0);
-  const optionsRequestIdRef = useRef(0);
   const productsRequestIdRef = useRef(0);
   const [initialLoadDone, setInitialLoadDone] = useState(false);
   const infiniteArmedRef = useRef(false);
@@ -154,33 +146,8 @@ export default function RnpPage() {
   }, [currentFiltersData]);
 
   useEffect(() => {
-    const fetchOptions = async () => {
-      const workspaceId = parseRouteParam(params?.id);
-      if (!workspaceId) return;
-      const requestId = ++optionsRequestIdRef.current;
-      setIsLoadingFilters(true);
-      setHasErrorFilters(false);
-      try {
-        const data = await getWbRnpOptions<RnpOptions>(workspaceId);
-        if (optionsRequestIdRef.current !== requestId) return;
-        if (data && data.filters && data.orderings) {
-          setFilters(data.filters || []);
-          setOrderings(data.orderings || []);
-          setAvailableMonths(data.availableMonths || []);
-        }
-      } catch (error) {
-        if (optionsRequestIdRef.current === requestId) {
-          console.error('Error fetching RNP options:', error);
-          setHasErrorFilters(true);
-        }
-      } finally {
-        if (optionsRequestIdRef.current === requestId) {
-          setIsLoadingFilters(false);
-        }
-      }
-    };
-    fetchOptions();
-  }, [params?.id]);
+    setWorkspaceId(workspaceId);
+  }, [workspaceId, setWorkspaceId]);
 
   useEffect(() => {
     setProducts([]);
@@ -371,10 +338,7 @@ export default function RnpPage() {
   }, [params?.id, currentFiltersData, currentLimit, runWithScrollAnchor, sid]);
 
   const handleCheckboxChange = (key: keyof typeof checkboxStates) => (checked: boolean) => {
-    setCheckboxStates((prev) => ({
-      ...prev,
-      [key]: checked,
-    }));
+    setCheckboxState(key, checked);
   };
 
   const handleHorizontalScroll = useCallback((e: UIEvent<HTMLDivElement>) => {
@@ -759,18 +723,8 @@ export default function RnpPage() {
             />
 
             <PeriodMetricsTable
-              sid={sid}
-              setSid={setSid}
-              checkboxStates={checkboxStates}
-              onCheckboxChange={handleCheckboxChange}
-              filters={filters}
-              orderings={orderings}
-              availableMonths={availableMonths}
-              isLoadingFilters={isLoadingFilters}
-              hasErrorFilters={hasErrorFilters}
-              workspaceId={parseRouteParam(params?.id)}
+              workspaceId={workspaceId ?? undefined}
               onDatesDataChange={setDatesData}
-              onFiltersDataChange={setCurrentFiltersData}
             />
 
             {products.map((product, index) => {
