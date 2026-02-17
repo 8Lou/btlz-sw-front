@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import clsx from 'clsx';
 import styles from './InfoTooltip.module.scss';
 
 export interface InfoTooltipProps {
@@ -13,6 +14,7 @@ export interface InfoTooltipProps {
   persistentlyVisible?: boolean;
   textWrap?: boolean;
   className?: string;
+  contentClassName?: string;
   delay?: number;
 }
 
@@ -21,6 +23,7 @@ const InfoTooltip = ({
                        children,
                        position = 'bottom',
                        className = '',
+                       contentClassName = '',
                        persistentlyVisible = false,
                        height,
                        backgroundColor,
@@ -142,7 +145,7 @@ const InfoTooltip = ({
           {position === 'bottom' && <div className={styles.arrowBottom} style={arrowStyle}></div>}
           {position === 'left' && <div className={styles.arrowLeft} style={arrowStyle}></div>}
           {position === 'right' && <div className={styles.arrowRight} style={arrowStyle}></div>}
-          <div className={!textWrap ? 'whitespace-nowrap' : 'whitespace-pre-line'}>{text}</div>
+          <div className={clsx(textWrap ? 'whitespace-pre-line' : 'whitespace-nowrap', contentClassName)}>{text}</div>
         </div>,
         document.body
       )}
