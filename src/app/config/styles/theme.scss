@@ -4,6 +4,11 @@
 @layer theme {
   @variant wb {
     --color-primary: #762ada;
+    --color-primary-active: #5911b7;
+    --color-primary-clarity: #762ada33;
+    --color-primary-light: #f8f3ff;
+    --color-hover-bg: #762ADA0D;
+
     --color-primary-50: #f3e8ff;
     --color-primary-100: #e9d5ff;
     --color-primary-200: #d8b4fe;
@@ -14,10 +19,17 @@
     --color-primary-700: #5911b7;
     --color-primary-800: #4c1d95;
     --color-primary-900: #3b0764;
+    
+    --focus-shadow: 0 0 0 2px rgba(118, 42, 218, 0.2);
   }
 
   @variant ozon {
     --color-primary: #005bff;
+    --color-secondary: #0047cc;
+    --color-primary-clarity: #005bff33;
+    --color-primary-light: #005bff33;
+    --color-hover-bg: #005BFF21;
+
     --color-primary-50: #eff6ff;
     --color-primary-100: #dbeafe;
     --color-primary-200: #bfdbfe;
@@ -28,5 +40,7 @@
     --color-primary-700: #0047cc;
     --color-primary-800: #003db3;
     --color-primary-900: #003399;
+    
+    --focus-shadow: 0 0 0 2px rgba(0, 91, 255, 0.2);
   }
 }

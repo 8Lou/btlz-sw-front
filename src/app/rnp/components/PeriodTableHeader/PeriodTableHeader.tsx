@@ -81,9 +81,9 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
                     >
                       <div className={styles.toggleIcon}>
                         {checkboxStates.showActualDataCharts ? (
-                          <SquareMinusIcon color={isHovered ? '#5a1fa3' : 'var(--color-primary-500)'} />
+                          <SquareMinusIcon color={isHovered ? 'var(--color-primary-600)' : 'var(--color-primary-500)'} />
                         ) : (
-                          <SquarePlusIcon color={isHovered ? '#5a1fa3' : 'var(--color-primary-500)'} />
+                          <SquarePlusIcon color={isHovered ? 'var(--color-primary-600)' : 'var(--color-primary-500)'} />
                         )}
                       </div>
                       <span className={styles.chartsToggleLabel}>Показать доп. графики</span>
