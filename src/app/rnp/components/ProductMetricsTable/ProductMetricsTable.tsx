@@ -33,12 +33,12 @@ const FILTER_VALUES = {
     EXPECTED: 'Прогноз',
   },
   ADVERTISING: {
-    ORDERS: 'от заказов',
-    BUYOUTS: 'от выкупов',
+    ORDERS: 'Заказы',
+    BUYOUTS: 'Выкупы',
   },
 } as const;
 
-const getActiveFilterValue = (
+export const getActiveFilterValue = (
   title: string,
   linkButtonTitle: [string, string],
   filters: { buyoutType?: BuyoutType; drrType?: DrrType; checkType?: CheckType }

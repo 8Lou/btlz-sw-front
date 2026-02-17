@@ -405,18 +405,8 @@ export interface ChartApiResponse {
 }
 
 export interface PeriodMetricsTableProps {
-  sid: string;
-  setSid: (sid: string) => void;
-  checkboxStates: CheckboxStates;
-  onCheckboxChange: (key: keyof CheckboxStates) => (checked: boolean) => void;
-  filters?: Filter[];
-  orderings?: Ordering[];
-  availableMonths?: AvailableMonth[];
-  isLoadingFilters?: boolean;
-  hasErrorFilters?: boolean;
   workspaceId?: number;
   onDatesDataChange?: (data: DateData[]) => void;
-  onFiltersDataChange?: (data: import('@/app/rnp/components').RnpFiltersData | null) => void;
 }
 
 interface ProductActualData {
