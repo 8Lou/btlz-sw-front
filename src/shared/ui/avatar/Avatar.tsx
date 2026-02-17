@@ -7,7 +7,7 @@ import styles from './Avatar.module.scss';
 export interface AvatarProps {
   name: string;
   size?: number | string;
-  variant?: 'default' | 'purple' | 'header' | 'headerLarge';
+  variant?: 'default' | 'purple' | 'header' | 'headerLarge' | 'headerAvatar' | 'headerLargeAvatar';
   className?: string;
 }
 
@@ -24,6 +24,10 @@ const Avatar = ({ name, size = 40, variant = 'default', className }: AvatarProps
         return styles.header;
       case 'headerLarge':
         return styles.headerLarge;
+      case 'headerAvatar':
+        return styles.headerAvatar;
+      case 'headerLargeAvatar':
+        return styles.headerLargeAvatar;
       default:
         return styles.default;
     }

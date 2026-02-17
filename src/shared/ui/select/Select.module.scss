@@ -21,11 +21,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 
-  &:focus {
-    outline: none;
-    border-color: var(--color-primary-500);
-    color: #252F4A;
+  &:hover {
+    color: var(--gray-60);
     background: #F9F9F9;
+    border-color: #DBDFE9;
   }
 
   &:active {
@@ -33,10 +32,12 @@
     border-color: #DBDFE9;
   }
 
-  &:hover {
-    color: #78829D;
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary-500);
+    box-shadow: var(--focus-shadow);
+    color: #252F4A;
     background: #F9F9F9;
-    border-color: #DBDFE9;
   }
 
   &:disabled {
@@ -46,6 +47,7 @@
     cursor: not-allowed;
   }
 }
+
 .defaultActive {
   cursor: pointer;
   display: flex;
@@ -61,11 +63,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 
-  &:focus {
-    outline: none;
-    border-color: var(--color-primary-500);
-    color: #252F4A;
-    background: #F9F9F9;
+  &:hover {
+    color: var(--color-primary-500);
+    background: var(--color-hover-bg);
+    border-color: #DBDFE9;
   }
 
   &:active {
@@ -73,10 +74,12 @@
     border-color: #DBDFE9;
   }
 
-  &:hover {
-    color: #78829D;
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary-500);
+    box-shadow: var(--focus-shadow);
+    color: #252F4A;
     background: #F9F9F9;
-    border-color: #DBDFE9;
   }
 
   &:disabled {
@@ -108,19 +111,57 @@
 }
 
 // Width classes
-.width80 { width: 80px; }
-.width120 { width: 120px; }
-.width128 { width: 128px; }
-.width136 { width: 136px; }
-.width160 { width: 160px; }
-.width180 { width: 180px; }
-.width190 { width: 190px; }
-.width200 { width: 200px; }
-.width220 { width: 220px; }
-.width240 { width: 240px; }
-.width250 { width: 250px; }
-.width260 { width: 260px; }
-.width280 { width: 280px; }
+.width80 {
+  width: 80px;
+}
+
+.width120 {
+  width: 120px;
+}
+
+.width128 {
+  width: 128px;
+}
+
+.width136 {
+  width: 136px;
+}
+
+.width160 {
+  width: 160px;
+}
+
+.width180 {
+  width: 180px;
+}
+
+.width190 {
+  width: 190px;
+}
+
+.width200 {
+  width: 200px;
+}
+
+.width220 {
+  width: 220px;
+}
+
+.width240 {
+  width: 240px;
+}
+
+.width250 {
+  width: 250px;
+}
+
+.width260 {
+  width: 260px;
+}
+
+.width280 {
+  width: 280px;
+}
 
 .icon {
   width: 16px;
@@ -177,17 +218,17 @@
   white-space: nowrap;
 
   &:hover {
-    color: #78829D;
-    background: #F9F9F9;
+    color: var(--color-primary-500);
+    background: var(--color-hover-bg);
   }
 
   &:active {
-    background: #F9F9F9;
+    background: var(--color-hover-bg);
   }
 
   &:focus {
     outline: none;
-    background: #F9F9F9;
+    background: var(--color-hover-bg);
   }
 }
 

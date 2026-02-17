@@ -129,12 +129,12 @@ export default function Header() {
                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                     className={styles.avatarButton}
                   >
-                    <Avatar name={user?.name || 'User'} size={30} variant="header" />
+                    <Avatar name={user?.name || 'User'} size={38} variant="headerAvatar" />
                   </button>
                   {isDropdownOpen && (
                     <div className={styles.dropdown}>
                       <div className={styles.userInfo}>
-                        <Avatar name={user?.name || 'User'} size={56} variant="headerLarge" />
+                        <Avatar name={user?.name || 'User'} size={48} variant="headerLargeAvatar" />
                         <div className={styles.userDetails}>
                           {currentRole && <div className={clsx(roleStyle)}>
                             {getRoleLabel(currentRole)}
