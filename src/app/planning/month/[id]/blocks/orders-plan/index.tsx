@@ -6,17 +6,16 @@ import { formatCurrencyRub } from '@/utils/format';
 
 const ordersPlanBorderBottomLight = 'border-b-1 border-b-gray-300';
 const ordersPlanBorderBottomDark = 'border-b-1 border-b-gray-600';
-const ordersPlanBorderRight = 'border-r-1 border-r-gray-600';
 const fontStyle =  '!font-sans !font-medium'
 
 const ordersPlanGroupThClassName = `${ordersPlanBorderBottomLight} !bg-coral-light [&::before]:hidden ${fontStyle}`;
-const ordersPlanGroupThWithRightBorder = `${ordersPlanGroupThClassName} ${ordersPlanBorderRight}`;
+const ordersPlanGroupThWithRightBorder = `${ordersPlanGroupThClassName}`;
 const ordersPlanLeafThClassName = `${ordersPlanBorderBottomDark} ${fontStyle} !bg-coral-light `;
-const ordersPlanLeafThWithRightBorder = `${ordersPlanLeafThClassName} ${ordersPlanBorderRight}`;
+const ordersPlanLeafThWithRightBorder = `${ordersPlanLeafThClassName}`;
 
 const ordersPlanTdClassName = 'bg-gray-100 text-center';
 
-function weekGroup(weekKey: number) {
+function weekGroup(weekKey: number): ColumnDef<MonthlyPlanningRow, number>[] {
   const sumKey = `orders_sum_w${weekKey}` as keyof MonthlyPlanningRow;
   const countKey = `orders_count_w${weekKey}` as keyof MonthlyPlanningRow;
   return [
@@ -125,7 +124,7 @@ const ordersPlanBlockColumns = [
             size: WIDTHS.XSM,
             meta: {
               thClassName: ordersPlanLeafThWithRightBorder,
-              tdClassName: `${ordersPlanTdClassName} ${ordersPlanBorderRight}`,
+              tdClassName: `${ordersPlanTdClassName}`,
             },
             cell: (ctx) => (
               <span className="text-center block w-full">{ctx.getValue() ?? '0'}</span>

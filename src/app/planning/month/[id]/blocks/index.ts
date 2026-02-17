@@ -17,6 +17,8 @@ import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 import { baseBlock } from './base';
 import { revenuePlanBlock } from './revenue-plan';
 import { ordersPlanBlock } from './orders-plan';
+import { buyoutsPlanBlock } from './buyouts-plan';
+import { remainsCalculationBlock } from './remains-calculation';
 import { monthlyForecastBlock } from '@/app/planning/month/[id]/blocks/monthly-forecast';
 import { weeklyPlanCalcBlock } from '@/app/planning/month/[id]/blocks/weekly-plan-calculation';
 
@@ -26,7 +28,9 @@ export const PLANNING_TABLE_BLOCKS: PlanningTableBlock<MonthlyPlanningRow>[] = [
   monthlyForecastBlock,
   weeklyPlanCalcBlock,
   ordersPlanBlock,
-  planDrrBlock
+  buyoutsPlanBlock,
+  planDrrBlock,
+  remainsCalculationBlock,
 ];
 
 export const PLANNING_ROW_BLOCKS: PlanningRowBlock<MonthlyPlanningRow>[] = [

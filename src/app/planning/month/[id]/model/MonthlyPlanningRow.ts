@@ -13,6 +13,8 @@ export interface MonthlyPlanningRow {
   adv_sum_auto_search: number;
   stocks_fbo: number;
   stocks_fbs: number;
+  remains_required: number;
+  remains_to_delivery: number;
   buyout_percent: number;
   sebes_rub: number;
   markirovka_rub: number;

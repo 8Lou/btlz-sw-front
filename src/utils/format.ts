@@ -1,5 +1,10 @@
 import { Cabinet } from '@/app/settings/types/types';
 
+export function formatPieces(value?: number | null): string {
+  if (value === null || value === undefined) return '0 шт.';
+  return `${value} шт.`;
+}
+
 export function formatCurrencyRub(value: number | string | null | undefined): string {
   if (value === null || value === undefined) return '0 ₽';
   const num = typeof value === 'string' ? Number(value) : value;

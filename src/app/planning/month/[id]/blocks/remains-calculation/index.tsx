@@ -1,0 +1,164 @@
+import type { ColumnDef } from '@tanstack/react-table';
+import type { PlanningTableBlock } from '../types';
+import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
+import { columnHelper, WIDTHS } from '../utils';
+import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
+import { formatPieces } from '@/utils/format';
+
+const remainsBorderBottomLight = 'border-b-1 border-b-gray-300';
+const remainsBorderBottomDark = 'border-b-1 border-b-gray-600';
+const remainsBorderRight = 'border-r-1 border-r-gray-600';
+const fontStyle = '!font-sans !font-medium';
+
+const remainsGroupThClassName = `${fontStyle} ${remainsBorderBottomLight} !bg-light-blue [&::before]:hidden whitespace-nowrap`;
+const remainsGroupThWithRightBorder = `${remainsGroupThClassName} ${remainsBorderRight}`;
+const remainsLeafThClassName = `${remainsBorderBottomDark} ${fontStyle} !bg-light-blue`;
+const remainsLeafThWithRightBorder = `${remainsLeafThClassName} ${remainsBorderRight}`;
+
+const remainsTdClassName = 'bg-gray-100 text-center';
+
+const getRemainsRequiredTdClassName = (row: MonthlyPlanningRow): string => {
+  const value = row.remains_required ?? 0;
+  const stocksFbo = row.stocks_fbo ?? 0;
+  const isHighlighted = value >= stocksFbo;
+  return `text-center ${isHighlighted ? 'bg-rose-light' : 'bg-gray-100'}`;
+};
+
+const getRemainsToDeliveryTdClassName = (row: MonthlyPlanningRow): string => {
+  const value = row.remains_to_delivery ?? 0;
+  const isHighlighted = value > 0;
+  return `text-center ${remainsBorderRight} ${isHighlighted ? 'bg-rose-light' : 'bg-gray-100'}`;
+};
+
+const remainsCalculationBlockColumns = [
+  columnHelper.group({
+    id: 'remains_calculation_section',
+    header: 'Расчёт остатков',
+    meta: {
+      thClassName: remainsGroupThWithRightBorder,
+    },
+    columns: [
+      columnHelper.group({
+        id: 'remains_fbo_group',
+        header: 'Остатки FBO',
+        size: WIDTHS.SM,
+        meta: {
+          thClassName: remainsGroupThClassName,
+        },
+        columns: [
+          columnHelper.accessor('stocks_fbo', {
+            id: 'remains_stocks_fbo',
+            header: '0 шт.',
+            enableSorting: false,
+            size: WIDTHS.SM,
+            meta: {
+              thClassName: remainsLeafThClassName,
+              tdClassName: remainsTdClassName,
+            },
+            cell: ({ getValue }) => (
+              <span className="text-center block w-full">{formatPieces(getValue())}</span>
+            ),
+          }),
+        ],
+      }),
+      columnHelper.group({
+        id: 'remains_fbs_group',
+        header: 'Остатки FBS',
+        meta: {
+          thClassName: remainsGroupThClassName,
+        },
+        columns: [
+          columnHelper.accessor('stocks_fbs', {
+            id: 'remains_stocks_fbs',
+            header: '0 шт.',
+            enableSorting: false,
+            size: WIDTHS.SM,
+            meta: {
+              thClassName: remainsLeafThClassName,
+              tdClassName: remainsTdClassName,
+            },
+            cell: ({ getValue }) => (
+              <span className="text-center block w-full">{formatPieces(getValue())}</span>
+            ),
+          }),
+        ],
+      }),
+      columnHelper.group({
+        id: 'remains_required_group',
+        header: 'Необходимо',
+        meta: {
+          thClassName: remainsGroupThClassName,
+        },
+        columns: [
+          columnHelper.accessor('remains_required', {
+            id: 'remains_required',
+            header: '0 шт.',
+            enableSorting: false,
+            size: WIDTHS.SM,
+            meta: {
+              thClassName: remainsLeafThClassName,
+              tdClassName: getRemainsRequiredTdClassName,
+            },
+            cell: ({ getValue }) => (
+              <span className="text-center block w-full">{formatPieces(getValue())}</span>
+            ),
+          }),
+        ],
+      }),
+      columnHelper.group({
+        id: 'remains_to_delivery_group',
+        header: () => (
+          <InfoTooltip
+            text="Добавляет +30% к необходимому количеству"
+            position="bottom"
+            delay={300}
+            height={58}
+            className="!flex !items-center !justify-center !min-w-38.5"
+            contentClassName="!flex !flex-col !w-full !items-center !justify-center !text-center !leading-[120%]"
+            textWrap
+          >
+            <span>К поставке</span>
+          </InfoTooltip>
+        ),
+        meta: {
+          thClassName: remainsGroupThWithRightBorder,
+        },
+        columns: [
+          columnHelper.accessor('remains_to_delivery', {
+            id: 'remains_to_delivery',
+            header: '0 шт.',
+            enableSorting: false,
+            size: WIDTHS.SM,
+            meta: {
+              thClassName: remainsLeafThWithRightBorder,
+              tdClassName: getRemainsToDeliveryTdClassName,
+            },
+            cell: ({ getValue }) => (
+              <span className="text-center block w-full">{formatPieces(getValue())}</span>
+            ),
+          }),
+        ],
+      }),
+    ],
+  }),
+];
+
+const remainsCalculationColumnIds = [
+  'remains_stocks_fbo',
+  'remains_stocks_fbs',
+  'remains_required',
+  'remains_to_delivery',
+];
+
+export const remainsCalculationBlock: PlanningTableBlock<MonthlyPlanningRow> = {
+  id: 'remains_calculation',
+  section: {
+    id: 'remains_calculation',
+    label: 'План остатков',
+    barColor: 'var(--color-light-blue)',
+    barMarginLeft: 12,
+    defaultExpanded: true,
+    columnIds: remainsCalculationColumnIds,
+  },
+  columns: remainsCalculationBlockColumns as ColumnDef<MonthlyPlanningRow>[],
+};

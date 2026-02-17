@@ -16,6 +16,8 @@ export const defaultRowData: MonthlyPlanningRow = {
   adv_sum_auto_search: 0,
   stocks_fbo: 0,
   stocks_fbs: 0,
+  remains_required: 0,
+  remains_to_delivery: 0,
   buyout_percent: 0,
   sebes_rub: 0,
   markirovka_rub: 0,
