@@ -1,23 +1,6 @@
 import clsx from 'clsx';
 import { ThHTMLAttributes } from 'react';
 
-export const TableWrapper = ({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) => (
-  <div
-    className={clsx(
-      'relative mt-[5px] border border-[#78829D] rounded-[9px] h-[calc(100%-40px)] overflow-hidden',
-      className,
-    )}
-  >
-    {children}
-  </div>
-);
-
 export type HeaderCellProps = {
   isGroup?: boolean;
   isSeparator?: boolean;
@@ -61,6 +44,8 @@ export type TableCellProps = {
   isActive?: boolean;
   isSeparator?: boolean;
   width: number;
+  rowIndex?: number;
+  colIndex?: number;
 } & ThHTMLAttributes<unknown>;
 
 export const TableCell = ({
@@ -71,8 +56,12 @@ export const TableCell = ({
   style,
   className,
   isSeparator,
+  rowIndex: _rowIndex,
+  colIndex: _colIndex,
+  ...rest
 }: TableCellProps) => (
   <td
+    {...rest}
     className={clsx(
       'flex-[0_0_auto] h-[59px]',
       'border-l-gray-300',

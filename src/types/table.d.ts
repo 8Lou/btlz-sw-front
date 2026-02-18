@@ -10,5 +10,7 @@ declare module '@tanstack/react-table' {
     tdStyles?: (data: TData) => CSSProperties;
     tooltipText?: string;
     isSeparator?: boolean;
+    fieldName?: string;
+    getExportValue?: (cell: Cell<TData, TValue>) => string;
   }
 }
