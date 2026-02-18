@@ -121,7 +121,7 @@ export default function EditableCell({
           <button
             onClick={handleSave}
             disabled={isSaving}
-            className="hover:opacity-70 transition-opacity disabled:opacity-50"
+            className="transition-opacity disabled:opacity-50"
             aria-label="Сохранить"
           >
             <CheckIcon2 width={16} height={16} color="#17C653" className="cursor-pointer" />
@@ -129,7 +129,7 @@ export default function EditableCell({
           <button
             onClick={handleCancel}
             disabled={isSaving}
-            className="hover:opacity-70 transition-opacity disabled:opacity-50"
+            className="transition-opacity disabled:opacity-50"
             aria-label="Отменить"
           >
             <CrossIcon width={16} height={16} color="#F8285A" className="cursor-pointer" />
@@ -142,7 +142,7 @@ export default function EditableCell({
   return (
     <div
       onDoubleClick={handleDoubleClick}
-      className="flex items-center justify-center px-2 py-1 text-sm cursor-pointer bg-background hover:bg-gray-50 transition-colors w-full h-full"
+      className="flex items-center justify-center px-2 py-1 text-sm cursor-pointer transition-colors w-full h-full"
       title="Двойной клик для редактирования"
     >
       {formatValue(value)}

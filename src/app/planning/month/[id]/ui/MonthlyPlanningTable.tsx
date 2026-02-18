@@ -1,6 +1,9 @@
+import clsx from 'clsx';
 import { TanstackTable } from '@/shared/ui/table';
 import { Table } from '@tanstack/react-table';
 import { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
+import { CellSelectionProvider } from '../context/CellSelectionContext';
+import { SelectableTableCell } from './SelectableTableCell';
 
 const config = {
   enableLeftShadow: true,
@@ -16,5 +19,15 @@ export default function MonthlyPlanningTable({
   table: Table<MonthlyPlanningRow>;
   className?: string;
 }) {
-  return <TanstackTable config={config} table={table} className={className} />;
+  return (
+    <CellSelectionProvider table={table}>
+      <TanstackTable
+        config={config}
+        table={table}
+        className={clsx(className, 'select-none')}
+        slots={{ TableCell: SelectableTableCell }}
+      />
+    </CellSelectionProvider>
+  );
 }
+

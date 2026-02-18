@@ -75,7 +75,7 @@ export default function MonthlyPlanningPage() {
   const { id } = useParams();
   const queryClient = useQueryClient();
   const [revalidationFlag, setRevalidationFlag] = useState(false);
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({ nm_id: false });
   const [filters, setFilters] = useState<MonthlyPlanningFilters>(getInitialFilters);
   const [sorting, handleSortingChange] = useSingleSorting({ id: 'nm_id', desc: false });
   const sectionConfigs = useMemo(() => composeSections(PLANNING_TABLE_BLOCKS), []);

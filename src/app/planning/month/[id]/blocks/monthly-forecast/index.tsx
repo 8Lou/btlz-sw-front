@@ -38,6 +38,7 @@ const monthlyForecastColumns = [
           meta: {
             thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
             tdClassName: periodSharedStyles,
+            fieldName: 'market_period_1',
           },
           cell: (ctx) => (
             <EditableCell
@@ -58,6 +59,7 @@ const monthlyForecastColumns = [
           meta: {
             thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
             tdClassName: periodSharedStyles,
+            fieldName: 'market_period_2',
           },
           cell: (ctx) => (
             <EditableCell

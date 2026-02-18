@@ -114,6 +114,7 @@ const createWeekColumns = (week: WeekColumnConfig) => {
         tdClassName: week.id === WEEK_COLUMN_IDS.ORDERS_DYNAMICS
           ? STYLES.tdBase
           : `${getCellBgColor(week.id, null)} ${STYLES.tdBase}`,
+        fieldName: week.fieldName,
       },
       cell: (ctx) => {
         const value = ctx.getValue() as number | null;

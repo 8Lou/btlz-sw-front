@@ -18,6 +18,17 @@ const abcAnalysisThClassName =
   '!bg-lavender !font-medium !font-sans border-b border-gray-600 leading-[120%] font-medium text-sm text-center tracking-normal [&_.flex-1]:max-w-17.25';
 
 export const baseBlockColumns = [
+  columnHelper.accessor('nm_id', {
+    id: 'nm_id',
+    header: '',
+    size: 0,
+    enableHiding: true,
+    meta: {
+      thClassName: 'hidden',
+      tdClassName: 'hidden',
+    },
+    cell: () => null,
+  }),
   columnHelper.accessor(
     (row): string => `${row.product_title || ''} ${row.product_description || ''}`,
     {

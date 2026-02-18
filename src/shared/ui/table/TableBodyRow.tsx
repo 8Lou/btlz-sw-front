@@ -79,6 +79,8 @@ const TableBodyRow = <TRowData extends RowData>({
         key={cell.id}
         width={cell.column.getSize()}
         isSeparator={cell.column.columnDef.meta?.isSeparator}
+        rowIndex={row.index}
+        colIndex={index}
         className={clsx(
           'flex',
           cellClassName,
