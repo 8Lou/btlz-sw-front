@@ -46,7 +46,7 @@ const createDrrColumn = (config: DrrColumnConfig) => {
   const thClassName = `${STYLES.thBase} ${headerBgClass}`;
 
   return columnHelper.accessor(
-    (row: MonthlyPlanningRow) => row[config.fieldName] as number | null | undefined,
+    (row: MonthlyPlanningRow) => row[config.fieldName],
     {
       id: config.id,
       header: () => (

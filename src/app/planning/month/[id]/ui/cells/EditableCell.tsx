@@ -11,7 +11,7 @@ interface EditableCellProps {
   value: number | null;
   nmId: number;
   fieldName: keyof MonthlyPlanningRow;
-  formatValue?: (val: number | null) => string;
+  formatValue?: (val: number | string | null | undefined) => string;
   parseValue?: (str: string) => number | null;
 }
 
@@ -19,7 +19,7 @@ export default function EditableCell({
   value,
   nmId,
   fieldName,
-  formatValue = (val) => (val === null ? '' : String(val)),
+  formatValue = (val) => (val === null || val === undefined ? '' : String(val)),
   parseValue = (str) => {
     const num = Number(str);
     return isNaN(num) ? null : num;
@@ -35,7 +35,7 @@ export default function EditableCell({
 
   const handleDoubleClick = () => {
     startEditing(nmId, fieldName);
-    setEditValue(formatValue(value));
+    setEditValue(value === null ? '' : String(value));
   };
 
   const handleCancel = useCallback(() => {
@@ -142,7 +142,7 @@ export default function EditableCell({
   return (
     <div
       onDoubleClick={handleDoubleClick}
-      className="flex items-center justify-center px-2 py-1 text-sm cursor-pointer hover:bg-gray-50 transition-colors w-full h-full"
+      className="flex items-center justify-center px-2 py-1 text-sm cursor-pointer bg-background hover:bg-gray-50 transition-colors w-full h-full"
       title="Двойной клик для редактирования"
     >
       {formatValue(value)}
