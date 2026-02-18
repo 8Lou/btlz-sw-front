@@ -60,7 +60,7 @@ const parseRubValue = (str: string): number | null => {
   if (!cleaned) return null;
   const normalized = cleaned.replace(',', '.');
   const num = Number(normalized);
-  return isNaN(num) ? null : num;
+  return Number.isNaN(num) ? null : num;
 };
 
 //TODO remove when will connect api

@@ -31,8 +31,10 @@ export default function StrategyCell({ row }: { row: Row<MonthlyPlanningRow> }) 
 
   const memoizedOptions = useMemo(() => STRATEGY_OPTIONS, []);
 
+  const listboxId = `strategy-listbox-${row.original.nm_id}`;
   const content = (
     <div
+      id={listboxId}
       className="bg-white border border-gray-200 rounded-md shadow-lg p-2 min-w-[150px]"
       role="listbox"
       aria-label="Стратегия"
@@ -67,6 +69,7 @@ export default function StrategyCell({ row }: { row: Row<MonthlyPlanningRow> }) 
       <div
         role="combobox"
         aria-expanded={isOpen}
+        aria-controls={listboxId}
         aria-haspopup="listbox"
         aria-label={`Текущая стратегия: ${value || 'Не выбрано'}`}
         className="flex items-center justify-between w-full h-full px-2 py-1 cursor-pointer"

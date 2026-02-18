@@ -48,4 +48,5 @@ export interface MonthlyPlanningUpsertItem {
   fromSeasonPlan?: boolean;
   mainCluster?: string | null;
   isDetailedByWeeks?: boolean;
+  profit_calculation_agreed?: boolean;
 }

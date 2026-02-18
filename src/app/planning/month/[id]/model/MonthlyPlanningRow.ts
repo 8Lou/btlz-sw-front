@@ -104,7 +104,17 @@ export interface MonthlyPlanningRow {
   drr_buyouts: number | null;
 
   search_positions?: number[];
+  profit_plan_sum: number | null;
+  profit_plan_margin_percent: number | null;
+  profit_plan_roi_percent: number | null;
+  middle_bill: number | null;
+  percent_buyout: number | null;
+
+  buyout_before_drr?: number | null;
+  buyout_after_drr?: number | null;
+
   is_agreed: boolean;
   is_plan_completed: boolean;
   is_detailed_by_weeks: boolean;
+  profit_calculation_agreed?: boolean;
 }

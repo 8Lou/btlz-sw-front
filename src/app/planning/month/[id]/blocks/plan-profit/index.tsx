@@ -1,0 +1,111 @@
+import type { ColumnDef } from '@tanstack/react-table';
+import type { PlanningTableBlock } from '../types';
+import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
+import { columnHelper, WIDTHS } from '../utils';
+import clsx from 'clsx';
+import { formatCurrencyRub, formatPercentDynamic } from '@/utils/format';
+
+const STYLES = {
+  headerMain:
+    'h-15 flex items-center justify-center font-semibold text-sm whitespace-pre-line leading-0.3',
+  headerSub: 'h-7.5 flex items-center justify-center font-medium text-sm leading-[100%]',
+  cell: 'w-full h-full flex items-center justify-center',
+  thBase: '!bg-peach !font-sans !p-0 [&::before]:hidden flex flex-col',
+  tdBase: '!p-0 !text-center !font-sans !text-sm',
+} as const;
+
+type PlanProfitFieldName =
+  | 'middle_bill'
+  | 'percent_buyout';
+
+interface ProfitColumnConfig {
+  id: string;
+  name: string;
+  sum: string;
+  fieldName: PlanProfitFieldName;
+  format: 'rub' | 'percent';
+}
+
+const PROFIT_COLUMNS: ProfitColumnConfig[] = [
+  {
+    id: 'middle_bill',
+    name: 'Средний чек',
+    sum: '0 ₽',
+    fieldName: 'middle_bill',
+    format: 'rub',
+  },
+  {
+    id: 'percent_buyout',
+    name: '% выкупа',
+    sum: '0,00%',
+    fieldName: 'percent_buyout',
+    format: 'percent',
+  },
+];
+
+const createProfitColumn = (config: ProfitColumnConfig) => {
+  const headerBgClass = '!bg-peach';
+  const headerClass = `${headerBgClass} ${STYLES.headerSub}`;
+  const thClassName = `${STYLES.thBase} ${headerBgClass}`;
+
+  return columnHelper.accessor(
+    (row: MonthlyPlanningRow) => row[config.fieldName],
+    {
+      id: config.id,
+      header: () => (
+        <div className="flex flex-col h-full w-full">
+          <div className={clsx(headerClass, '!border-b !border-gray-300')}>
+            {config.name}
+          </div>
+          <div className={clsx(headerClass, '!border-b !border-gray')}>
+            {config.sum}
+          </div>
+        </div>
+      ),
+      size: WIDTHS.SM,
+      enableSorting: false,
+      meta: {
+        thClassName,
+        tdClassName: STYLES.tdBase,
+      },
+      cell: (ctx) => {
+        const value = (ctx.getValue() as number | null) ?? 0;
+        const formattedValue =
+          config.format === 'rub'
+            ? formatCurrencyRub(value)
+            : formatPercentDynamic(value, 1);
+
+        return (
+          <div className={clsx('!bg-gray-light', STYLES.cell)}>
+            {formattedValue}
+          </div>
+        );
+      },
+    },
+  );
+};
+
+const planProfitBlockColumns = PROFIT_COLUMNS.map((column) => createProfitColumn(column));
+
+const planProfitGroupColumn = columnHelper.group({
+  id: 'profit_plan_prev_30_days',
+  header: 'Предыдущие 30 дней',
+  meta: {
+    thClassName:
+      '!bg-peach [&::before]:hidden !border-b !border-gray-300 !max-h-15 !min-h-7.5 !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0',
+  },
+  columns: planProfitBlockColumns,
+});
+
+export const planProfitBlock: PlanningTableBlock<MonthlyPlanningRow> = {
+  id: 'profit_plan',
+  section: {
+    id: 'profit_plan',
+    label: 'План прибыли',
+    barColor: 'var(--color-peach)',
+    defaultExpanded: true,
+    barMarginLeft: 12,
+    columnIds: PROFIT_COLUMNS.map((column) => column.id),
+  },
+  columns: [planProfitGroupColumn] as ColumnDef<MonthlyPlanningRow>[],
+};
