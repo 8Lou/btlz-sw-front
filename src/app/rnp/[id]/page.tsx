@@ -6,7 +6,7 @@ import { PeriodMetricsTable, PeriodTableHeader, RnpProductItem } from '@/app/rnp
 import { buildProductData, fillDatesDataToEndOfMonth } from '@/app/rnp/components/PeriodMetricsTable/transform';
 import { DEFAULT_FILTERS } from '@/app/rnp/consts/consts';
 import { useRnpFiltersStore } from '@/app/rnp/model/rnpFiltersStore';
-import { DateData, ProductApiData } from '@/app/rnp/types';
+import { DateData, ProductApiData, Tag } from '@/app/rnp/types';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import { CustomScrollbarHandle } from '@/shared/ui/scrollbar/CustomScrollbar';
 import Spinner from '@/shared/ui/spinner/Spinner';
@@ -19,7 +19,7 @@ interface ProductsResponse {
   data: ProductApiData[];
 }
 
-interface ProductData {
+export interface ProductData {
   id: string;
   productId: string;
   imageSrc: string;
@@ -32,7 +32,7 @@ interface ProductData {
   externalPercent: number;
   title: string;
   article: string;
-  tags: string[];
+  tags: Tag[];
 }
 
 export default function RnpPage() {
@@ -458,39 +458,11 @@ export default function RnpPage() {
         return {
           product,
           productMetrics,
-          productData: {
-            productId: product.productId,
-            imageSrc: product.imageSrc,
-            avgPrice: product.avgPrice,
-            avgPriceWithSpp: product.avgPriceWithSpp,
-            warningsCount: product.warningsCount,
-            organicPercent: product.organicPercent,
-            searchAdsPercent: product.searchAdsPercent,
-            categoryAdsPercent: product.categoryAdsPercent,
-            externalPercent: product.externalPercent,
-            title: product.title,
-            article: product.article,
-            tags: product.tags,
-          },
         };
       })
       .filter((item): item is {
         product: ProductData;
         productMetrics: ReturnType<typeof buildProductData>;
-        productData: {
-          productId: string;
-          imageSrc: string;
-          avgPrice: number;
-          avgPriceWithSpp: number;
-          warningsCount: number;
-          organicPercent: number;
-          searchAdsPercent: number;
-          categoryAdsPercent: number;
-          externalPercent: number;
-          title: string;
-          article: string;
-          tags: string[];
-        };
       } => item !== null);
   }, [products, productsApiData, computedMetrics]);
 

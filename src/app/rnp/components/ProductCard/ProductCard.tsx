@@ -8,6 +8,7 @@ import { formatPercent } from '@/utils/format';
 import MinusIcon from '@/icons/MinusIcon';
 import { InfoTooltip, TruncatedTextWithTooltip } from '@/shared/ui/tooltip';
 import { PRODUCT_IMAGE_URL_SUFFIX } from '@/shared/consts/productImage';
+import { Tag } from '@/app/rnp/types';
 
 interface ProductCardProps {
   productId: string;
@@ -20,7 +21,7 @@ interface ProductCardProps {
   organicPercent: number | string;
   title: string;
   article: string;
-  tags: string[];
+  tags: Tag[];
 }
 
 const TOOLTIP_TITLES = {

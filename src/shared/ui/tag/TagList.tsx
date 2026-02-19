@@ -4,9 +4,10 @@ import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import Tag from './Tag';
 import styles from './tagList.module.scss';
 import { createPortal } from 'react-dom';
+import { Tag as TagType } from '@/app/rnp/types';
 
 interface TagListProps {
-  tags: string[];
+  tags: TagType[];
   maxWidth?: number;
   className?: string;
 }
@@ -151,8 +152,8 @@ export default function TagList({ tags, maxWidth = 152, className = '' }: TagLis
   return (
     <div className={`${styles.container} ${className}`}>
       <div ref={containerRef} className={styles.tagWrapper}>
-        {tags.slice(0, visibleCount).map((tag, index) => (
-          <Tag key={index} label={tag} />
+        {tags.slice(0, visibleCount).map((tag) => (
+          <Tag key={tag.id} label={tag.name} />
         ))}
 
         {hasHidden && (
@@ -182,8 +183,8 @@ export default function TagList({ tags, maxWidth = 152, className = '' }: TagLis
           pointerEvents: 'none',
         }}
       >
-        {tags.map((tag, index) => (
-          <Tag key={index} label={tag} />
+        {tags.map((tag) => (
+          <Tag key={tag.id} label={tag.name} />
         ))}
       </div>
 
@@ -199,9 +200,9 @@ export default function TagList({ tags, maxWidth = 152, className = '' }: TagLis
               left: `${dropdownPosition.left}px`,
             }}
           >
-            {tags.slice(visibleCount).map((tag, index) => (
-              <div key={index} className={styles.dropdownItem}>
-                <Tag label={tag} />
+            {tags.slice(visibleCount).map((tag) => (
+              <div key={tag.id} className={styles.dropdownItem}>
+                <Tag label={tag.name} />
               </div>
             ))}
           </div>,

@@ -15,6 +15,7 @@ import useChartAdaptiveResize from '@/hooks/useChartAdaptiveResize';
 import { RnpFiltersData } from '@/app/rnp/components';
 import { BuyoutType, DrrType, CheckType } from '@/app/rnp/types';
 import { DEFAULT_FILTERS } from '@/app/rnp/consts/consts';
+import { ProductData } from '../../[id]/page';
 
 export const TITLE_KEYWORDS = {
   PRICE: 'цена',
@@ -73,21 +74,6 @@ interface ForecastData {
   values: [string, string];
   percent: [string, string];
   colors: [string, string];
-}
-
-interface ProductData {
-  productId: string;
-  imageSrc: string;
-  avgPrice: number;
-  avgPriceWithSpp: number;
-  warningsCount: number;
-  organicPercent: number;
-  searchAdsPercent: number;
-  categoryAdsPercent: number;
-  externalPercent: number;
-  title: string;
-  article: string;
-  tags: string[];
 }
 
 interface ProductMetricsTableProps {
@@ -234,7 +220,7 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                   organicPercent={productData?.organicPercent ?? 0}
                   title={productData?.title || 'Заголовок'}
                   article={productData?.article || 'Артикул'}
-                  tags={productData?.tags || ['Тег']}
+                  tags={productData?.tags || [{ id: -1, name: 'Тег' }]}
                 />
 
                 <ChartSection
