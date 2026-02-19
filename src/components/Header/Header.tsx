@@ -28,6 +28,7 @@ import CabinetGroupSelect from '@/components/Header/CabinetGroupSelect';
 import CreateGroupModal from '@/components/Header/CabinetGroupSelect/CreateGroupModal';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import ToggleTheme from './ToggleTheme';
+import { isDevEnvironment } from '@/shared/consts/environment';
 
 export default function Header() {
   const router = useRouter();
@@ -113,14 +114,12 @@ export default function Header() {
         transition={{ type: 'spring', stiffness: 200, damping: 30 }}
       >
         <div className={styles.container}>
-          <CabinetGroupSelect
-            onCreateGroup={() => setIsCreateGroupModalOpen(true)}
-          />
+          <CabinetGroupSelect onCreateGroup={() => setIsCreateGroupModalOpen(true)} />
           <SupportIcon className={styles.supportIcon} />
           <Link href={settingsRoute}>
             <GearSixIcon />
           </Link>
-          <ToggleTheme />
+          {isDevEnvironment && <ToggleTheme />}
           <div className={styles.authContainer}>
             {isAuth && (
               <>
@@ -136,9 +135,9 @@ export default function Header() {
                       <div className={styles.userInfo}>
                         <Avatar name={user?.name || 'User'} size={48} variant="headerLargeAvatar" />
                         <div className={styles.userDetails}>
-                          {currentRole && <div className={clsx(roleStyle)}>
-                            {getRoleLabel(currentRole)}
-                          </div>}
+                          {currentRole && (
+                            <div className={clsx(roleStyle)}>{getRoleLabel(currentRole)}</div>
+                          )}
                           <p className={styles.userName}>{user?.name}</p>
                           <p className={styles.userEmail}>{user?.email}</p>
                         </div>
@@ -147,14 +146,14 @@ export default function Header() {
                       {/*<div className={styles.tariffSection}>*/}
                       {/*  <TariffIcon />*/}
                       {/*  <div className={styles.tariffInfo}>*/}
-                          {/*<div className={styles.tariffName}>*/}
-                          {/*  <div>Тариф</div>*/}
-                          {/*  <div>Профессиональный</div>*/}
-                          {/*</div>*/}
-                          {/*<div className={styles.tariffDate}>*/}
-                          {/*  до 20.09.2025*/}
-                          {/*  <span className={styles.tariffDateWarning}>(5 дней)</span>*/}
-                          {/*</div>*/}
+                      {/*<div className={styles.tariffName}>*/}
+                      {/*  <div>Тариф</div>*/}
+                      {/*  <div>Профессиональный</div>*/}
+                      {/*</div>*/}
+                      {/*<div className={styles.tariffDate}>*/}
+                      {/*  до 20.09.2025*/}
+                      {/*  <span className={styles.tariffDateWarning}>(5 дней)</span>*/}
+                      {/*</div>*/}
                       {/*  </div>*/}
                       {/*</div>*/}
 
