@@ -668,10 +668,10 @@ export default function RnpPage() {
           }
         });
       },
-      { 
+      {
         root: scrollContainer,
-        rootMargin: '1800px 0px',
-        threshold: 0.01 
+        rootMargin: '1800px 0px 1800px 4000px',
+        threshold: 0.01,
       },
     );
     if (sentinelRef.current) obs.observe(sentinelRef.current);
