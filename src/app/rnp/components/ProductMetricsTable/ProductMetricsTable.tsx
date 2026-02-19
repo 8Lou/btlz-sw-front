@@ -220,7 +220,7 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                   organicPercent={productData?.organicPercent ?? 0}
                   title={productData?.title || 'Заголовок'}
                   article={productData?.article || 'Артикул'}
-                  tags={productData?.tags || [{ id: 0, name: 'Тег' }]}
+                  tags={productData?.tags || [{ id: -1, name: 'Тег' }]}
                 />
 
                 <ChartSection

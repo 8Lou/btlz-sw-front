@@ -200,8 +200,8 @@ export default function TagList({ tags, maxWidth = 152, className = '' }: TagLis
               left: `${dropdownPosition.left}px`,
             }}
           >
-            {tags.slice(visibleCount).map((tag, index) => (
-              <div key={index} className={styles.dropdownItem}>
+            {tags.slice(visibleCount).map((tag) => (
+              <div key={tag.id} className={styles.dropdownItem}>
                 <Tag label={tag.name} />
               </div>
             ))}
