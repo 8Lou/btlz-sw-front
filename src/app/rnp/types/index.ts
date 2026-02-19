@@ -434,9 +434,15 @@ interface ProductActualData {
   margWithAdvPercent: number;
 }
 
+export interface Tag {
+  id: number,
+  name: string
+}
+
 export interface ProductApiData {
   nmId: number;
   cardData: {
+    sid: string;
     imageUrl: string;
     avgPrice: number;
     avgPriceWithSpp: number;
@@ -446,7 +452,7 @@ export interface ProductApiData {
     advExternalPercent: number;
     title: string;
     vendorCode: string;
-    tags: string[];
+    tags: Tag[];
     isInUnit: boolean;
   };
   actualData: ProductActualData;

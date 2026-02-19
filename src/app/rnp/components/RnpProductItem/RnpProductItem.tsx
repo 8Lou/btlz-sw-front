@@ -4,22 +4,7 @@ import { CheckboxStates } from '@/app/rnp/types';
 import { buildProductData } from '../PeriodMetricsTable/transform';
 import { ProductApiData } from '@/app/rnp/types';
 import styles from './RnpProductItem.module.scss';
-
-interface ProductData {
-  id: string;
-  productId: string;
-  imageSrc: string;
-  avgPrice: number;
-  avgPriceWithSpp: number;
-  warningsCount: number;
-  organicPercent: number;
-  searchAdsPercent: number;
-  categoryAdsPercent: number;
-  externalPercent: number;
-  title: string;
-  article: string;
-  tags: string[];
-}
+import { ProductData } from '../../[id]/page';
 
 interface RnpProductItemProps {
   product: ProductData;
@@ -27,20 +12,6 @@ interface RnpProductItemProps {
   productWithMetrics: {
     product: ProductData;
     productMetrics: ReturnType<typeof buildProductData>;
-    productData: {
-      productId: string;
-      imageSrc: string;
-      avgPrice: number;
-      avgPriceWithSpp: number;
-      warningsCount: number;
-      organicPercent: number;
-      searchAdsPercent: number;
-      categoryAdsPercent: number;
-      externalPercent: number;
-      title: string;
-      article: string;
-      tags: string[];
-    };
   } | null;
   productApiData: ProductApiData | undefined;
   actionLog: Array<{ date: string; actionLog: string[] }> | undefined;
@@ -86,7 +57,7 @@ export const RnpProductItem: React.FC<RnpProductItemProps> = ({
         dynamicsData={productWithMetrics.productMetrics.dynamicsData}
         datesData={productWithMetrics.productMetrics.datesData}
         chartDates={productWithMetrics.productMetrics.dates30}
-        productData={productWithMetrics.productData}
+        productData={productWithMetrics.product}
         warnings={productApiData?.warnings}
         tasks={productApiData?.actionPlan}
         actionLog={actionLog}
