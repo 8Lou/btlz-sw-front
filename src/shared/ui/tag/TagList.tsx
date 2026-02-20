@@ -7,12 +7,23 @@ import { createPortal } from 'react-dom';
 import { Tag as TagType } from '@/app/rnp/types';
 
 interface TagListProps {
-  tags: TagType[];
+  tags: TagType[] | string[];
   maxWidth?: number;
   className?: string;
 }
 
-export default function TagList({ tags, maxWidth = 152, className = '' }: TagListProps) {
+// TODO: remove this function after backend will return tags as array of objects
+function normalizeTags(tags: TagType[] | string[]): TagType[] {
+  if (tags.length === 0) return [];
+  const [first] = tags;
+  if (typeof first === 'string') {
+    return (tags as string[]).map((name, index) => ({ id: index, name }));
+  }
+  return tags as TagType[];
+}
+
+export default function TagList({ tags: tagsProp, maxWidth = 152, className = '' }: TagListProps) {
+  const tags = React.useMemo(() => normalizeTags(tagsProp), [tagsProp]);
   const [visibleCount, setVisibleCount] = useState(0);
   const [showDropdown, setShowDropdown] = useState(false);
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
