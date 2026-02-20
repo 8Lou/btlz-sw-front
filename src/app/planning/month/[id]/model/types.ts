@@ -49,4 +49,5 @@ export interface MonthlyPlanningUpsertItem {
   mainCluster?: string | null;
   isDetailedByWeeks?: boolean;
   profit_calculation_agreed?: boolean;
+  isPlanCompleted?: boolean;
 }

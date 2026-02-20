@@ -2,6 +2,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, WIDTHS } from '../utils';
+import { CENTER_CELL_CLASS } from '../constants';
 import { formatCurrencyRub } from '@/utils/format';
 
 const ordersPlanBorderBottomLight = 'border-b-1 border-b-gray-300';
@@ -29,7 +30,7 @@ function weekGroup(weekKey: number): ColumnDef<MonthlyPlanningRow, number>[] {
         tdClassName: ordersPlanTdClassName,
       },
       cell: ({ getValue }) => (
-        <span className="text-center block w-full">{formatCurrencyRub(getValue())}</span>
+        <span className={CENTER_CELL_CLASS}>{formatCurrencyRub(getValue())}</span>
       ),
     }),
     columnHelper.accessor((row) => row[countKey] as number, {
@@ -42,7 +43,7 @@ function weekGroup(weekKey: number): ColumnDef<MonthlyPlanningRow, number>[] {
         tdClassName: ordersPlanTdClassName,
       },
       cell: (ctx) => (
-        <span className="text-center block w-full">{ctx.getValue() ?? '0'}</span>
+        <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>
       ),
     }),
   ];
@@ -114,7 +115,7 @@ const ordersPlanBlockColumns = [
               tdClassName: ordersPlanTdClassName,
             },
             cell: ({ getValue }) => (
-              <span className="text-center block w-full">{formatCurrencyRub(getValue())}</span>
+              <span className={CENTER_CELL_CLASS}>{formatCurrencyRub(getValue())}</span>
             ),
           }),
           columnHelper.accessor('orders_count', {
@@ -127,7 +128,7 @@ const ordersPlanBlockColumns = [
               tdClassName: `${ordersPlanTdClassName}`,
             },
             cell: (ctx) => (
-              <span className="text-center block w-full">{ctx.getValue() ?? '0'}</span>
+              <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>
             ),
           }),
         ],

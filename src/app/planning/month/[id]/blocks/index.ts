@@ -19,6 +19,7 @@ import { revenuePlanBlock } from './revenue-plan';
 import { ordersPlanBlock } from './orders-plan';
 import { buyoutsPlanBlock } from './buyouts-plan';
 import { remainsCalculationBlock } from './remains-calculation';
+import { factDataBlock } from './fact-data';
 import { monthlyForecastBlock } from '@/app/planning/month/[id]/blocks/monthly-forecast';
 import { weeklyPlanCalcBlock } from '@/app/planning/month/[id]/blocks/weekly-plan-calculation';
 import { planProfitBlock } from '@/app/planning/month/[id]/blocks/plan-profit';
@@ -36,7 +37,8 @@ export const PLANNING_TABLE_BLOCKS: PlanningTableBlock<MonthlyPlanningRow>[] = [
   remainsCalculationBlock,
   planProfitBlock,
   planProfitingBlock,
-  profitCalculationBlock
+  profitCalculationBlock,
+  factDataBlock,
 ];
 
 export const PLANNING_ROW_BLOCKS: PlanningRowBlock<MonthlyPlanningRow>[] = [
