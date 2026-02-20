@@ -99,6 +99,7 @@ function upsertItemToBackend(
   if (item.fromSeasonPlan !== undefined) payload.from_season_plan = item.fromSeasonPlan;
   if (item.mainCluster !== undefined) payload.main_cluster = item.mainCluster;
   if (item.isDetailedByWeeks !== undefined) payload.is_detailed_by_weeks = item.isDetailedByWeeks;
+  if (item.isPlanCompleted !== undefined) payload.is_plan_completed = item.isPlanCompleted;
   return payload;
 }
 

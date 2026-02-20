@@ -2,6 +2,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, WIDTHS } from '../utils';
+import { CENTER_CELL_CLASS } from '../constants';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import { formatPieces } from '@/utils/format';
 
@@ -56,7 +57,7 @@ const remainsCalculationBlockColumns = [
               tdClassName: remainsTdClassName,
             },
             cell: ({ getValue }) => (
-              <span className="text-center block w-full">{formatPieces(getValue())}</span>
+              <span className={CENTER_CELL_CLASS}>{formatPieces(getValue())}</span>
             ),
           }),
         ],
@@ -78,7 +79,7 @@ const remainsCalculationBlockColumns = [
               tdClassName: remainsTdClassName,
             },
             cell: ({ getValue }) => (
-              <span className="text-center block w-full">{formatPieces(getValue())}</span>
+              <span className={CENTER_CELL_CLASS}>{formatPieces(getValue())}</span>
             ),
           }),
         ],
@@ -100,7 +101,7 @@ const remainsCalculationBlockColumns = [
               tdClassName: getRemainsRequiredTdClassName,
             },
             cell: ({ getValue }) => (
-              <span className="text-center block w-full">{formatPieces(getValue())}</span>
+              <span className={CENTER_CELL_CLASS}>{formatPieces(getValue())}</span>
             ),
           }),
         ],
@@ -134,7 +135,7 @@ const remainsCalculationBlockColumns = [
               tdClassName: getRemainsToDeliveryTdClassName,
             },
             cell: ({ getValue }) => (
-              <span className="text-center block w-full">{formatPieces(getValue())}</span>
+              <span className={CENTER_CELL_CLASS}>{formatPieces(getValue())}</span>
             ),
           }),
         ],

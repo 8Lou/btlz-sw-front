@@ -117,4 +117,5 @@ export interface MonthlyPlanningRow {
   is_plan_completed: boolean;
   is_detailed_by_weeks: boolean;
   profit_calculation_agreed?: boolean;
+  plan_completion_percent?: number;
 }

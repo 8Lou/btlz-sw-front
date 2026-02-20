@@ -36,9 +36,9 @@ const Checkbox = ({
   };
 
   const sizeClasses = {
-    sm: 'w-[18px] h-[18px]',
-    md: 'w-[21px] h-[21px]',
-    lg: 'w-[26px] h-[26px]',
+    sm: 'w-4.5 h-4.5',
+    md: 'w-5.5 h-5.5',
+    lg: 'w-6.5 h-6.5',
   };
 
   const iconSizes = {

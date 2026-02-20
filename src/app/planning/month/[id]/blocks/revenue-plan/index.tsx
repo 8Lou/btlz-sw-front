@@ -2,6 +2,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, WIDTHS } from '../utils';
+import { CENTER_CELL_CLASS } from '../constants';
 import { formatCurrencyRub, formatPercent } from '@/utils/format';
 
 const commonThClassName =
@@ -26,7 +27,7 @@ const revenuePlanBlockColumns = [
           tdClassName: revenuePlanTdClassName,
         },
         cell: (ctx) => (
-          <span className="text-center block w-full">{ctx.getValue() ?? '0'}</span>
+          <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>
         ),
       }),
       columnHelper.group({
@@ -47,7 +48,7 @@ const revenuePlanBlockColumns = [
               tdClassName: revenuePlanTdClassName,
             },
             cell: ({ getValue }) => (
-              <span className="text-center block w-full">
+              <span className={CENTER_CELL_CLASS}>
                 {formatCurrencyRub(getValue())}
               </span>
             ),
@@ -62,7 +63,7 @@ const revenuePlanBlockColumns = [
               tdClassName: revenuePlanTdClassName,
             },
             cell: (ctx) => (
-              <span className="text-center block w-full">{ctx.getValue() ?? '0'}</span>
+              <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>
             ),
           }),
         ],
@@ -85,7 +86,7 @@ const revenuePlanBlockColumns = [
               tdClassName: revenuePlanTdClassName,
             },
             cell: ({ getValue }) => (
-              <span className="text-center block w-full">
+              <span className={CENTER_CELL_CLASS}>
                 {formatCurrencyRub(getValue())}
               </span>
             ),
@@ -100,7 +101,7 @@ const revenuePlanBlockColumns = [
               tdClassName: revenuePlanTdClassName,
             },
             cell: (ctx) => (
-              <span className="text-center block w-full">{ctx.getValue() ?? '0'}</span>
+              <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>
             ),
           }),
         ],
@@ -115,7 +116,7 @@ const revenuePlanBlockColumns = [
         },
         enableSorting: false,
         cell: ({ getValue }) => (
-          <span className="text-center block w-full">
+          <span className={CENTER_CELL_CLASS}>
             {formatPercent(getValue())}
           </span>
         ),
@@ -130,7 +131,7 @@ const revenuePlanBlockColumns = [
         },
         enableSorting: false,
         cell: ({ getValue }) => (
-          <span className="text-center block w-full">
+          <span className={CENTER_CELL_CLASS}>
             {formatCurrencyRub(getValue())}
           </span>
         ),
