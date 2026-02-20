@@ -11,7 +11,7 @@ interface ThemeState {
 export const useThemeStore = create<ThemeState>()(
   persist(
     (set) => ({
-      variant: 'ozon',
+      variant: 'wb',
       setVariant: (variant) => {
         set({ variant });
         document.documentElement.setAttribute('data-theme', variant);
