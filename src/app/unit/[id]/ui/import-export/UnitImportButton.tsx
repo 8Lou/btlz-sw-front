@@ -10,14 +10,11 @@ export const UnitImportButton = () => {
     <>
       <div className="flex">
         <Button
-          className="!w-26.25"
-          size="xxs"
+          size="sm"
           onClick={() => setIsOpen(true)}
           variant="outline"
+          leftIcon={<ImportIcon className="text-gray-700" />}
         >
-          <div className="mr-1">
-            <ImportIcon className="text-gray-700" />
-          </div>
           Импорт
         </Button>
       </div>

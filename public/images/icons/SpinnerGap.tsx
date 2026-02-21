@@ -1,7 +1,8 @@
 import * as React from 'react';
 import { IconProps } from '@/shared/types/types';
+import { FALLBACKS } from '@/shared/consts/ui';
 
-const SpinnerGap = ({ width = 32, height = 32, color = '#78829D', className = '' }: IconProps) => (
+const SpinnerGap = ({ width = 16, height = 16, color = FALLBACKS.CURRENT_COLOR, className = '' }: IconProps) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     width={width}

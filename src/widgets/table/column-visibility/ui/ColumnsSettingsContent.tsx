@@ -119,10 +119,20 @@ const ColumnsSettingsContent = <TRowData extends RowData>({
       </div>
       <div className="absolute left-0 w-full border border-[#F1F1F4]"></div>
       <div className="flex items-center gap-2 justify-between px-3 py-2.5">
-        <Button size={'xxs'} onClick={handleSelectAll} variant={'primary'} className="w-[148px]">
+        <Button
+          size="sm"
+          variant="primary"
+          onClick={handleSelectAll}
+          className="w-37"
+        >
           Выбрать все
         </Button>
-        <Button size={'xxs'} onClick={handleReset} variant={'outline'} className="w-[148px]">
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={handleReset}
+          className="w-37"
+        >
           Сбросить все
         </Button>
       </div>

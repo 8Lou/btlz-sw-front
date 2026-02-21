@@ -1,8 +1,4 @@
-@custom-variant wb (&:where([data-theme="wb"], [data-theme="wb"] *));
-@custom-variant ozon (&:where([data-theme="ozon"], [data-theme="ozon"] *));
-
-@layer theme {
-  @variant wb {
+[data-theme="wb"] {
     --color-primary: #762ada;
     --color-primary-active: #5911b7;
     --color-primary-clarity: #762ada33;
@@ -23,9 +19,10 @@
     --focus-shadow: 0 0 0 2px rgba(118, 42, 218, 0.2);
   }
 
-  @variant ozon {
+[data-theme="ozon"] {
     --color-primary: #005bff;
     --color-secondary: #0047cc;
+    --color-primary-active: #0047cc;
     --color-primary-clarity: #005bff33;
     --color-primary-light: #005bff33;
     --color-hover-bg: #005BFF21;
@@ -43,4 +40,3 @@
     
     --focus-shadow: 0 0 0 2px rgba(0, 91, 255, 0.2);
   }
-}

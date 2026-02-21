@@ -357,9 +357,9 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
           {/*/>*/}
         </div>
         <Button
-          size="xs"
-          className={styles.panelControlButton}
+          size="md"
           disabled={!canInvite}
+          leftIcon={<PlusIcon color="white" />}
           onClick={() => {
             if (!canInvite) {
               showToast('Недостаточно прав', ToastType.Error);
@@ -368,7 +368,6 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
             setOpenModalAddUser(!openModalAddUser);
           }}
         >
-          <PlusIcon color="white" />
           Добавить пользователя
         </Button>
       </div>

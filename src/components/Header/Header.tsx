@@ -179,7 +179,7 @@ export default function Header() {
                       </div>
 
                       <div className={styles.logoutSection}>
-                        <Button onClick={handleLogout} variant="outline" size="md">
+                        <Button onClick={handleLogout} variant="outline" size="md" fullWidth>
                           Выйти
                         </Button>
                       </div>

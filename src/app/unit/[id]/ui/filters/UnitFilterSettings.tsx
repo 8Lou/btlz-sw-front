@@ -42,13 +42,11 @@ export const UnitFilterSettings = ({
     >
       <Button
         onClick={() => setFilterVisible(true)}
-        className={clsx('px-4! py-2!', { 'border-black!': filterVisible })}
-        size="xxs"
+        className={filterVisible ? 'border-black' : ''}
+        size="sm"
         variant="outline"
+        leftIcon={<SecondFilterIcon />}
       >
-        <div className="mr-1">
-          <SecondFilterIcon />
-        </div>
         Фильтр
       </Button>
     </Popover>
