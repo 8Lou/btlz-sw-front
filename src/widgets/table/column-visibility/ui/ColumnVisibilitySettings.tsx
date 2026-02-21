@@ -20,12 +20,12 @@ function ColumnVisibilitySettings<TRowData extends RowData>({ table }: { table: 
     >
       <Button
         onClick={() => setSettingsVisible(true)}
-        className={clsx('w-9!', { 'border-black!': settingsVisible })}
-        size="xxs"
+        className={settingsVisible ? 'border-black' : ''}
+        size="sm"
         variant="outline"
-      >
-        <GearSixIcon width={14} height={16} />
-      </Button>
+        leftIcon={<GearSixIcon width={14} height={16} />}
+        aria-label="Настройки колонок"
+      />
     </Popover>
   );
 }

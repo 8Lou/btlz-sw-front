@@ -19,10 +19,12 @@ export const UnitExportButton = ({ data }: Props) => {
 
   return (
     <div className="flex">
-      <Button className="!w-27.25" size="xxs" onClick={handleExport} variant="outline">
-        <div className="mr-1">
-          <ExportIcon className="text-gray-700" />
-        </div>
+      <Button 
+        size="sm" 
+        onClick={handleExport} 
+        variant="outline"
+        leftIcon={<ExportIcon className="text-gray-700" />}
+      >
         Экспорт
       </Button>
     </div>

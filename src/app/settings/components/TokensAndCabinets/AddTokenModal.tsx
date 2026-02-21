@@ -92,16 +92,12 @@ const AddTokenModal = ({
       isOpen={isOpen}
       additionalButtonsTop={
         <div className={styles.modalActions}>
-          <div className={styles.modalActionsClose}>
-            <Button size="sm" variant="outline" onClick={onClose}>
-              Отмена
-            </Button>
-          </div>
-          <div className={styles.modalActionsAdd}>
-            <Button size="sm" variant="primary" onClick={handleSubmit}>
-              {loading ? <SpinnerGap width={14} height={14} /> : 'Подключить'}
-            </Button>
-          </div>
+          <Button size="md" variant="outline" onClick={onClose}>
+            Отмена
+          </Button>
+          <Button size="md" variant="primary" onClick={handleSubmit}>
+            {loading ? <SpinnerGap width={14} height={14} /> : 'Подключить'}
+          </Button>
         </div>
       }
       contentClassName={styles.contentClassName}

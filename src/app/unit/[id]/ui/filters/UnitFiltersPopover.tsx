@@ -134,8 +134,8 @@ export const UnitFiltersPopover = ({
         />
       </div>
       <div className={styles.delim} />
-      <div className={styles.resetButton}>
-        <Button size="xxs" onClick={onResetFilters} variant="outline">
+      <div className="mt-6">
+        <Button size="sm" onClick={onResetFilters} variant="outline" fullWidth>
           Сбросить
         </Button>
       </div>

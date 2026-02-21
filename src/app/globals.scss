@@ -1,8 +1,26 @@
 @import 'tailwindcss';
-@tailwind utilities;
+
+:root {
+  /* TODO: Не использовать эти цвета - использовать tailwind. */
+  --background: #ffffff;
+  --foreground: #171717;
+  --white-active: #f9f9f9;
+  --white-normal: #fff;
+  --text-black: #090e1c;
+}
 
 @theme {
-  --color-gray-50: oklch(0.984 0.003 247.858);
+  --color-text-primary: #252f4a;
+  --color-bg-hover: #f9f9f9;
+  --color-border-input: #c4cada;
+  --color-gray-60: #78829d;
+  --color-brand-violet: #762ada;
+
+  /* Gray colors */
+  --color-gray-10: #f1f1f4;
+  --color-gray-20: #dbdfe9;
+  --color-black-10: #090e1c;
+  --color-gray-50: #fafafa;
   --color-gray-100: #f9f9f9;
   --color-gray-200: #f1f1f4;
   --color-gray-300: #dbdfe9;
@@ -12,9 +30,11 @@
   --color-gray-700: #4b5675;
   --color-gray-800: #252f4a;
   --color-gray-900: #090e1c;
-  --color-gray-950: oklch(0.129 0.042 264.695);
+  --color-gray-950: #0a0a0a;
   --color-dropzone-hover: #e6f7ff;
 
+  /* Default theme colors (wb theme as fallback) */
+  --color-primary: #762ada;
   --color-primary-50: #f3e8ff;
   --color-primary-100: #e9d5ff;
   --color-primary-200: #d8b4fe;
@@ -26,58 +46,83 @@
   --color-primary-700: #5911b7;
   --color-primary-800: #4c1d95;
   --color-primary-900: #3b0764;
+  --color-primary-active: #5911b7;
+  --color-primary-clarity: #762ada33;
+  --color-primary-light: #f8f3ff;
 
-  --color-green-100: #B7E1CD;
+  /* Danger colors */
+  --color-danger: #f8285a;
+  --color-danger-50: #fef2f2;
+  --color-danger-100: #fee2e2;
+  --color-danger-200: #fecaca;
+  --color-danger-300: #fca5a5;
+  --color-danger-400: #f87171;
+  --color-danger-500: #f8285a;
+  --color-danger-600: #d81a48;
+  --color-danger-700: #b91c1c;
+  --color-danger-800: #991b1b;
+  --color-danger-900: #7f1d1d;
+  --color-danger-active: #d81a48;
+  --color-danger-clarity: #f8285a33;
+  --color-danger-light: #ffeef3;
 
+  /* Secondary colors */
+  --color-secondary: #2c36f6;
+  --color-secondary-active: #161fd0;
+  --color-secondary-clarity: #2c36f633;
+  --color-secondary-light: #eff0ff;
+
+  /* Success colors */
   --color-success: #17c653;
   --color-success-active: #04b440;
   --color-success-clarity: #17c65333;
   --color-success-light: #eafff1;
 
-  --color-danger: #f8285a;
-  --color-danger-active: #d81a48;
-  --color-danger-clarity: #f8285a33;
-  --color-danger-light: #ffeef3;
-
+  /* Warning colors */
   --color-warning: #f6b100;
   --color-warning-active: #dfa000;
   --color-warning-clarity: #f6b10033;
   --color-warning-light: #fff8dd;
 
+  /* Shadows */
   --shadow-popover-md: 0px 4px 7.8px rgba(0, 0, 0, 0.09), inset 0px 4px 8px rgba(0, 0, 0, 0.08);
   --shadow-popover-md-top:
     0px -4px 7.8px rgba(0, 0, 0, 0.09), inset 0px -4px 8px rgba(0, 0, 0, 0.08);
 
+  /* Background/Foreground */
   --color-background: #ffffff;
   --color-foreground: #171717;
 
-  --color-gray: #78829D;
-  --color-gray-light: #F9F9F9;
-  --color-weekly-header: #FFEDFF;
+  --color-gray: #78829d;
+  --color-gray-light: #f9f9f9;
+  --color-weekly-header: #ffedff;
 
-  --color-lavender: #EFEDF6;
   --color-light-blue: #EDF7FF;
-  --color-peach: #FFF0E1;
-  --color-coral-light: #FFE3E1;
   --color-rose-light: #F9CFD9;
-  --color-weekly-positive-alpha: #17C65333;
-  --color-weekly-negative-alpha: #F8285A33;
-
   --color-mint-50: #d5ede2;
   --color-mint-100: #abdcc4;
   --color-mint-200: #81cca7;
   --color-mint-300: #57bb8a;
+  --color-lavender: #efedf6;
+  --color-peach: #fff0e1;
+  --color-coral-light: #ffe3e1;
+  --color-weekly-positive-alpha: #17c65333;
+  --color-weekly-negative-alpha: #f8285a33;
 }
 
-@import 'config/styles/theme';
-
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --white-active: #f9f9f9;
-  --white-normal: #fff;
-  --text-black: #090e1c;
+@keyframes blink {
+  0% {
+    opacity: 1;
+  }
+  49% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 body {
@@ -86,11 +131,80 @@ body {
   margin: 0;
   padding: 0;
   overscroll-behavior-x: none;
-  overscroll-behavior-y: auto;
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
 }
 
-:focus-visible {
-  outline: none;
+.scroll-container,
+[data-scrollable],
+.overflow-x-auto,
+.overflow-x-scroll {
+  overscroll-behavior-x: none;
+  touch-action: pan-y pinch-zoom;
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 3px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 3px;
+  transition: background 0.2s ease;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+.textLeft {
+  text-align: left;
+}
+
+.textLeft * {
+  text-align: left;
+}
+
+.pageHeader {
+  margin-bottom: 23px;
+  font-size: 1.5rem;
+  line-height: calc(2 / 1.5);
+  font-weight: 500;
+}
+
+.cursorPointer {
+  cursor: pointer;
+}
+
+.has-tooltip-indicator {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 7px;
+    height: 7px;
+    background: linear-gradient(to bottom left, #78829d 50%, transparent 50%);
+    pointer-events: none;
+  }
+}
+
+html,
+body {
+  overscroll-behavior-y: none;
+  touch-action: pan-y pinch-zoom;
 }
 
 .text-logo {
@@ -126,20 +240,11 @@ body {
   z-index: 1;
 }
 
-@keyframes blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
-}
-
 /* Стили для ограничения строк в заголовках таблицы */
 .line-clamp-3 {
   display: -webkit-box;
   -webkit-line-clamp: 3;
+  line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -183,92 +288,4 @@ body {
   background: rgba(9, 14, 28, 0.7) !important;
 }
 
-html {
-  touch-action: pan-y pinch-zoom;
-}
-
-body {
-  touch-action: pan-y pinch-zoom;
-  overscroll-behavior: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-html,
-body {
-  overscroll-behavior-y: none;
-}
-
-.scroll-container,
-[data-scrollable],
-.overflow-x-auto,
-.overflow-x-scroll {
-  overscroll-behavior-x: none;
-  touch-action: pan-y pinch-zoom;
-}
-
-.scrollbar-thin {
-  scrollbar-width: thin;
-}
-
-.scrollbar-thin::-webkit-scrollbar {
-  width: 6px;
-}
-
-.scrollbar-thin::-webkit-scrollbar-track {
-  background: transparent;
-  border-radius: 3px;
-}
-
-.scrollbar-thin::-webkit-scrollbar-thumb {
-  background: #d1d5db;
-  border-radius: 3px;
-  transition: background 0.2s ease;
-}
-
-.scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
-}
-
-.scrollbar-hide {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-
-.textLeft {
-  text-align: left;
-}
-
-.textLeft * {
-  text-align: left;
-}
-
-.pageHeader {
-  margin-bottom: 23px;
-  font-size: 1.5rem;
-  line-height: calc(2 / 1.5);
-  font-weight: 500;
-  color: var(--color-primary-600);
-}
-
-.cursorPointer {
-  cursor: pointer;
-}
-
-.has-tooltip-indicator {
-  position: relative;
-
-  &::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 7px;
-    height: 7px;
-    background: linear-gradient(to bottom left, #78829d 50%, transparent 50%);
-    pointer-events: none;
-  }
-}
+@import 'config/styles/theme';

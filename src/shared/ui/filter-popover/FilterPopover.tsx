@@ -40,7 +40,7 @@ export function FilterPopover({
   buttonVariant = 'outline',
   buttonSize = 'sm',
   buttonClassName,
-  activeButtonClassName = 'border-black!',
+  activeButtonClassName = '',
 }: FilterPopoverProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState<boolean>(defaultOpen);
   const isControlled = controlledOpen !== undefined;

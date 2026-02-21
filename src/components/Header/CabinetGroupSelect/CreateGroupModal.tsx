@@ -144,16 +144,12 @@ const CreateGroupModal = ({ isOpen, onClose, onSuccess }: CreateGroupModalProps)
       isOpen={isOpen}
       additionalButtonsTop={
         <div className="flex justify-end gap-2">
-          <div className="w-[77px]">
             <Button size="sm" variant="outline" onClick={handleClose}>
               Отмена
             </Button>
-          </div>
-          <div className="w-[99px]">
             <Button size="sm" variant="primary" onClick={handleSubmit} disabled={loading}>
               {loading ? <SpinnerGap width={14} height={14} /> : 'Подключить'}
             </Button>
-          </div>
         </div>
       }
       contentClassName="p-6 flex flex-col gap-2"
