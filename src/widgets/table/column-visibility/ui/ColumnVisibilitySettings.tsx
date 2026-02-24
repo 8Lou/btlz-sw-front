@@ -4,7 +4,6 @@ import GearSixIcon from '@/public/images/icons/Gear.SixIcon';
 import Button from '@/shared/ui/button/Button';
 import Popover from '@/shared/ui/popover/PopoverWithTrigger';
 import { RowData, Table } from '@tanstack/react-table';
-import clsx from 'clsx';
 import { useState } from 'react';
 import ColumnsSettingsContent from './ColumnsSettingsContent';
 

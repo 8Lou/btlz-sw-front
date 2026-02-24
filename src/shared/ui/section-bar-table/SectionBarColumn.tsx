@@ -92,6 +92,7 @@ export function createSectionBarColumnDef<TRow extends RowData>(
     meta: {
       thClassName: '!p-0 !border-0 !align-top',
       tdClassName: '',
+      disableCellSelection: true,
       thStyles: () => ({
         width: totalWidth,
         minWidth: totalWidth,

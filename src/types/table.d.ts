@@ -12,5 +12,6 @@ declare module '@tanstack/react-table' {
     isSeparator?: boolean;
     fieldName?: string;
     getExportValue?: (cell: Cell<TData, TValue>) => string;
+    disableCellSelection?: boolean;
   }
 }
