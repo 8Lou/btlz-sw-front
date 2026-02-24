@@ -19,7 +19,17 @@ export function SelectableTableCell(props: TableCellProps) {
     return <TableCell {...props} />;
   }
 
-  const { table, isCellSelected, getSelectionEdges, startSelection, extendSelection, isPointerDown } =
+  const { table } = selection;
+  const rows = table.getRowModel().rows;
+  const row = rows[rowIndex] as Row<MonthlyPlanningRow> | undefined;
+  const cell = row?.getVisibleCells()[colIndex];
+  const disableSelection = cell?.column.columnDef.meta?.disableCellSelection === true;
+
+  if (disableSelection) {
+    return <TableCell {...props} />;
+  }
+
+  const { isCellSelected, getSelectionEdges, startSelection, extendSelection, isPointerDown } =
     selection;
   const selected = isCellSelected(rowIndex, colIndex);
   const edges = getSelectionEdges(rowIndex, colIndex);

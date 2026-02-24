@@ -94,7 +94,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   fullWidth?: boolean;
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
-  contentAlign?: 'left' | 'center';
+  _contentAlign?: 'left' | 'center';
 }
 
 interface IconOnlyButtonProps extends ButtonProps {
@@ -120,7 +120,7 @@ const Button: React.FC<ButtonComponentProps> = ({
   className,
   disabled,
   type = 'button',
-  contentAlign = 'center',
+  _contentAlign = 'center',
   ...props
 }) => {
   const isIconOnly = !children && (leftIcon || rightIcon);

@@ -239,7 +239,6 @@ function SelectableItemsModal<T extends SelectableItem>({
             </div>
           ) : (
             <Button
-              textAlign="left"
               size="xxs"
               onClick={() => setIsAddNewItem(true)}
               variant={showSaveCancelButtons ? 'link' : 'ghost'}

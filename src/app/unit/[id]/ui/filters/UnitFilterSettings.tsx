@@ -1,7 +1,6 @@
 import SecondFilterIcon from '@/public/images/icons/SecondFilterIcon';
 import Button from '@/shared/ui/button/Button';
 import Popover from '@/shared/ui/popover/PopoverWithTrigger';
-import clsx from 'clsx';
 import { useState } from 'react';
 import type { filterFields, frontFilters } from '../../model';
 import UnitFiltersPopover from './UnitFiltersPopover';
