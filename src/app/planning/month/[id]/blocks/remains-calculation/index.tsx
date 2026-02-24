@@ -41,7 +41,17 @@ const remainsCalculationBlockColumns = [
     columns: [
       columnHelper.group({
         id: 'remains_fbo_group',
-        header: 'Остатки FBO',
+        header: () => (
+          <InfoTooltip
+            text="FBO - остатки на складах маркетплейса"
+            position="bottom"
+            delay={300}
+            className="!flex !items-center !justify-center"
+            textWrap
+          >
+            <span>Остатки FBO</span>
+          </InfoTooltip>
+        ),
         size: WIDTHS.SM,
         meta: {
           thClassName: remainsGroupThClassName,
@@ -64,7 +74,17 @@ const remainsCalculationBlockColumns = [
       }),
       columnHelper.group({
         id: 'remains_fbs_group',
-        header: 'Остатки FBS',
+        header: () => (
+          <InfoTooltip
+            text="FBS - остатки на складе селлера"
+            position="bottom"
+            delay={300}
+            className="!flex !items-center !justify-center"
+            textWrap
+          >
+            <span>Остатки FBS</span>
+          </InfoTooltip>
+        ),
         meta: {
           thClassName: remainsGroupThClassName,
         },
@@ -86,7 +106,17 @@ const remainsCalculationBlockColumns = [
       }),
       columnHelper.group({
         id: 'remains_required_group',
-        header: 'Необходимо',
+        header: () => (
+          <InfoTooltip
+            text="С учётом % выкупа"
+            position="bottom"
+            delay={300}
+            className="!flex !items-center !justify-center"
+            textWrap
+          >
+            <span>Необходимо</span>
+          </InfoTooltip>
+        ),
         meta: {
           thClassName: remainsGroupThClassName,
         },
