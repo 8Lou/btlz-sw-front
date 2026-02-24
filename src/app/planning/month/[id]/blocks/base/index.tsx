@@ -5,6 +5,7 @@ import StrategyCell from '../../ui/cells/StrategyCell';
 import SeasonPlanCheckboxCell from '../../ui/cells/SeasonPlanCheckboxCell';
 import ClusterCell from '../../ui/cells/ClusterCell';
 import RequestedPositionCell from '../../ui/cells/RequestedPositionCell';
+import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import { columnHelper, WIDTHS } from '../utils';
 import { getAbcColor } from '../../model/AbcCategory';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
@@ -75,7 +76,17 @@ export const baseBlockColumns = [
   }),
   columnHelper.accessor('main_cluster', {
     id: 'main_cluster',
-    header: 'Главный кластер',
+    header: () => (
+      <InfoTooltip
+        text='Берется из вкладки "Справочный лист nmid", столбец D'
+        position="bottom"
+        delay={300}
+        className="!flex !items-center !justify-center"
+        textWrap
+      >
+        <span>Главный кластер</span>
+      </InfoTooltip>
+    ),
     size: WIDTHS.XL5,
     enableSorting: false,
     meta: {
@@ -94,7 +105,17 @@ export const baseBlockColumns = [
     return search_positions[index];
   }, {
     id: 'search_positions',
-    header: 'Позиция по запросу',
+    header: () => (
+      <InfoTooltip
+        text="Занимаемое место в органике и рекламе"
+        position="bottom"
+        delay={300}
+        className="!flex !items-center !justify-center"
+        textWrap
+      >
+        <span>Позиция по запросу</span>
+      </InfoTooltip>
+    ),
     size: WIDTHS.XSM,
     meta: {
       thClassName: commonThClassNameWithRightBorder,

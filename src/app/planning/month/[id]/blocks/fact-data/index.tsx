@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
@@ -5,6 +6,7 @@ import { columnHelper, WIDTHS } from '../utils';
 import { CENTER_CELL_CLASS } from '../constants';
 import { formatCurrencyRub, formatPercent } from '@/utils/format';
 import clsx from 'clsx';
+import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import PlanningCheckboxCell from '../../ui/cells/PlanningCheckboxCell';
 
 const STYLES = {
@@ -37,7 +39,7 @@ const fillBgClass = (percent: number): string => {
   return '!bg-mint-300';
 };
 
-const createFactHeader = (title: string, subValue: string) => (
+const createFactHeader = (title: ReactNode, subValue: string) => (
   <div className="flex flex-col h-full w-full">
     <div className={clsx(STYLES.thBase, STYLES.headerMain, '!border-b !border-gray-200')}>
       {title}
@@ -117,7 +119,19 @@ const factDataBlockColumns = [
   }),
   columnHelper.accessor('profit_with_adv_fact', {
     id: 'fact_profit_calc',
-    header: () => createFactHeader('Прибыль\nрасчетная', '0 ₽'),
+    header: () =>
+      createFactHeader(
+        <InfoTooltip
+          text="С учетом ДРР, раздач и внешнего трафика"
+          position="bottom"
+          delay={300}
+          className="!flex !items-center !justify-center !w-full !h-full"
+          textWrap
+        >
+          <span className="whitespace-pre-line">Прибыль{'\n'}расчетная</span>
+        </InfoTooltip>,
+        '0 ₽',
+      ),
     size: WIDTHS.SM,
     enableSorting: false,
     meta: {

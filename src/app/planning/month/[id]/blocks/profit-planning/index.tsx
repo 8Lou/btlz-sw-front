@@ -6,6 +6,7 @@ import { columnHelper, WIDTHS } from '../utils';
 import { formatCurrencyRub, formatPercent } from '@/utils/format';
 import { parsePercentInput } from '../lib/parsers';
 import EditableCell from '../../ui/cells/EditableCell';
+import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import { getMarginBackgroundColor, getColumnMinMax, headerWithBreak } from './lib';
 import { getMockPlanningValue } from '@/app/planning/month/mocks/getMockPlanningValue';
 
@@ -54,8 +55,40 @@ const PROFIT_PLANING_COLUMNS: PlanProfitingColumnConfig[] = [
   { id: 'tax_total_perc', header: 'Общий процент налога', fieldName: 'tax_total_perc', format: 'percent' },
   { id: 'priemka_rub', header: 'Приемка', fieldName: 'priemka_rub', format: 'rub' },
   { id: 'additional_costs', header: headerWithBreak('Доп.', 'Расходы'), fieldName: 'additional_costs', format: 'rub' },
-  { id: 'margin_before_drr', header: headerWithBreak('Маржа', 'до ДРР'), extendedFieldName: 'margin_before_drr', format: 'percent', editable: false },
-  { id: 'margin_with_drr', header: headerWithBreak('Маржа', 'с ДРР'), extendedFieldName: 'margin_with_drr', format: 'percent', editable: false },
+  {
+    id: 'margin_before_drr',
+    header: () => (
+      <InfoTooltip
+        text="Рассчитывается на основе средней цены в столбце AJ"
+        position="bottom"
+        delay={300}
+        className="!flex !items-center !justify-center !w-full"
+        textWrap
+      >
+        <span>{headerWithBreak('Маржа', 'до ДРР')()}</span>
+      </InfoTooltip>
+    ),
+    extendedFieldName: 'margin_before_drr',
+    format: 'percent',
+    editable: false,
+  },
+  {
+    id: 'margin_with_drr',
+    header: () => (
+      <InfoTooltip
+        text="Рассчитывается на основе средней цены в столбце AJ"
+        position="bottom"
+        delay={300}
+        className="!flex !items-center !justify-center !w-full"
+        textWrap
+      >
+        <span>{headerWithBreak('Маржа', 'с ДРР')()}</span>
+      </InfoTooltip>
+    ),
+    extendedFieldName: 'margin_with_drr',
+    format: 'percent',
+    editable: false,
+  },
 ];
 
 function getRowValue(

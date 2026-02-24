@@ -121,12 +121,7 @@ export default function TanstackTable<TRowData extends RowData>({
                             tabIndex={0}
                             aria-label={`Sort by ${header.column.columnDef.header}`}
                           >
-                            <div
-                              className="flex-1"
-                              title={String(
-                                flexRender(header.column.columnDef.header, header.getContext()),
-                              )}
-                            >
+                            <div className="flex-1">
                               {flexRender(header.column.columnDef.header, header.getContext())}
                             </div>
                             {header.column.getCanSort() && (
