@@ -5,10 +5,15 @@ import { useCallback, useRef } from 'react';
 import { mergeRefs } from 'react-merge-refs';
 import { UnitRow } from '../model';
 import ExpenseAccountingPopover from './ExpenseAccountingPopover/ExpenseAccountingPopover';
+import { TableConfig } from '@/shared/ui/table/config';
 
-const config = {
+const config: TableConfig = {
   enableLeftShadow: true,
   headerHeight: 60,
+  estimateRowHeight: 60,
+  enableVirtualization: true,
+  rowOverscan: 5,
+  columnOverscan: 5,
 };
 
 function RowWrapper({ row, children, rowProps }: TableBodyRowWrapperProps<UnitRow>) {

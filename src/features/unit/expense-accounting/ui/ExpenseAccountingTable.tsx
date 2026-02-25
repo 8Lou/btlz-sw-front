@@ -1,5 +1,5 @@
 import { ExpenseAccountingData } from '@/features/unit/expense-accounting/model/types';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import CloseButton from './CloseButton';
 import ExpenseRecordForm, { CostChangeParams, CostChangeType } from './ExpenseRecordForm';
 import PlusButton from './PlusButton';
@@ -44,15 +44,10 @@ export default function ExpenseAccountingTable({
     [onUpdateCost],
   );
 
-  function handleAddRecord(date: Date) {
-    if (onAddRecord) {
-      onAddRecord(date);
-    }
-  }
+  const emptyErrors = useMemo(() => [] as string[], []);
 
   return (
     <div className="flex gap-6 bg-white">
-      {/* Left column: Options */}
       <div className="min-w-59 w-59 py-3 px-3 flex flex-col items-center bg-gray-100 border border-gray-300">
         <div className="w-full h-11">
           <div>{onClose && <CloseButton onClick={onClose} />}</div>
@@ -61,21 +56,25 @@ export default function ExpenseAccountingTable({
         <ProductOptionsTable options={options} />
       </div>
 
-      {/* Right column: Expense Accounting */}
-      <div className="flex overflow-auto gap-3.5 py-3.5">
-        <PlusButton occupiedDates={occupiedDates} onDate={handleAddRecord} />
+      <div className="flex gap-3.5 py-3.5 overflow-x-auto">
+        <PlusButton occupiedDates={occupiedDates} onDate={onAddRecord ?? (() => {})} />
         <div className="flex gap-3.5">
-          {records.map((record) => (
-            <ExpenseRecordForm
-              key={record.dateFrom.getTime()}
-              record={record}
-              onCostChange={(params) => handleCostChange(record.dateFrom, params)}
-              onSave={onCreateRecord && (() => onCreateRecord(record.dateFrom))}
-              onCancel={onCancelAddingRecord && (() => onCancelAddingRecord(record.dateFrom))}
-              onRemove={onRemoveRecord && (() => onRemoveRecord(record.dateFrom))}
-              errors={validationErrors[record.dateFrom.getTime()] || []}
-            />
-          ))}
+          {records.map((record) => {
+            const timeKey = record.dateFrom.getTime();
+            const errors = validationErrors[timeKey] ?? emptyErrors;
+
+            return (
+              <ExpenseRecordForm
+                key={timeKey}
+                record={record}
+                onCostChange={handleCostChange}
+                onSave={onCreateRecord}
+                onCancel={onCancelAddingRecord}
+                onRemove={onRemoveRecord}
+                errors={errors}
+              />
+            );
+          })}
         </div>
       </div>
     </div>
