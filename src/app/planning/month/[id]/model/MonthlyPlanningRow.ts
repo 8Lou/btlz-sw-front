@@ -110,6 +110,7 @@ export interface MonthlyPlanningRow {
   profit_plan_roi_percent: number | null;
   middle_bill: number | null;
   percent_buyout: number | null;
+  expenses_for_rk: number | null;
 
   buyout_before_drr?: number | null;
   buyout_after_drr?: number | null;

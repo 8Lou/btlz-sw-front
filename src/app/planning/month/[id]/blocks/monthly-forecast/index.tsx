@@ -6,19 +6,17 @@ import { OrdersSelect } from '@/shared/ui/orders-select';
 import EditableCell from '../../ui/cells/EditableCell';
 import { formatPercentDynamic } from '@/utils/format';
 
-function OrdersHeaderSelect() {
-  const options = ['Заказы, руб.', 'Заказы, шт.', 'Выкупы, руб.', 'Выкупы, шт.'];
-
-  return <OrdersSelect options={options} defaultValue="Заказы, руб." />;
-}
+const MONTHLY_FORECAST_ORDERS_OPTIONS = ['Заказы, руб.', 'Заказы, шт.', 'Выкупы, руб.', 'Выкупы, шт.'] as const;
 
 const MARKET_FORECAST_PERCENT = 2;
 const FORECAST_DAYS_AVAILABLE = 0;
 const ORDERS_VALUE_1 = 0;
 const ORDERS_VALUE_2 = 0;
 
-const monthlyForecastSharedStyles = "!max-h-15 !min-h-7.5 !bg-weekly-header !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0"
-const periodSharedStyles = '!bg-white !p-0 !text-center !font-sans !font-medium !text-sm !leading-[120%] flex items-center justify-center'
+const monthlyForecastSharedStyles =
+  '!max-h-15 !min-h-7.5 !bg-weekly-header !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0';
+const periodSharedStyles =
+  '!bg-white !p-0 !text-center !font-sans !font-medium !text-sm !leading-[120%] flex items-center justify-center';
 
 const monthlyForecastColumns = [
   columnHelper.group({
@@ -116,7 +114,12 @@ const monthlyForecastColumns = [
       ),
       columnHelper.group({
         id: 'orders',
-        header: () => <OrdersHeaderSelect />,
+        header: () => (
+          <OrdersSelect
+            options={[...MONTHLY_FORECAST_ORDERS_OPTIONS]}
+            defaultValue="Заказы, руб."
+          />
+        ),
         meta: {
           thClassName: `!h-7.25 [&::before]:hidden !border-b !border-gray-300 ${monthlyForecastSharedStyles}`,
         },

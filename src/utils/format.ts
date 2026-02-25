@@ -20,11 +20,11 @@ export function formatCurrencyRub(value: number | string | null | undefined): st
 
 //TODO согласовать единый формат процентов
 export const formatPercentDynamic = (
-  val: number | null,
+  val: number | null | undefined,
   fractionDigits?: number,
 ): string => {
   const digits = fractionDigits ?? 0;
-  if (val === null) return '';
+  if (val === null || val === undefined || !Number.isFinite(val)) return '';
   if (val === 0) return '0%';
   const sign = val > 0 ? '+' : '';
   return `${sign}${val.toLocaleString('ru-RU', {

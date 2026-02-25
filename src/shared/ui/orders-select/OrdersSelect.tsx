@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useId } from 'react';
+import { useState, useRef, useEffect, useId, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 import DownIcon from '@/icons/DownIcon';
@@ -24,6 +24,16 @@ export function OrdersSelect({
   const triggerRef = useRef<HTMLDivElement>(null);
   const listboxId = useId();
   const triggerId = useId();
+
+  const handleSelect = useCallback(
+    (option: string) => {
+      setSelectedValue(option);
+      setIsOpen(false);
+      onChange?.(option);
+      triggerRef.current?.focus();
+    },
+    [onChange],
+  );
 
   useEffect(() => {
     if (isOpen && triggerRef.current) {
@@ -118,14 +128,7 @@ export function OrdersSelect({
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, highlightedIndex, options]);
-
-  const handleSelect = (option: string) => {
-    setSelectedValue(option);
-    setIsOpen(false);
-    onChange?.(option);
-    triggerRef.current?.focus();
-  };
+  }, [isOpen, highlightedIndex, options, handleSelect]);
 
   return (
     <>
@@ -140,7 +143,7 @@ export function OrdersSelect({
             aria-controls={listboxId}
             aria-label="Выбор заказа"
             tabIndex={0}
-            className="w-full h-7.25 px-4 text-sm font-medium bg-white outline-none cursor-pointer transition-colors text-left flex items-center justify-between gap-1.5"
+            className="w-full h-7.25 pl-4 pr-2 text-sm font-medium bg-white outline-none cursor-pointer transition-colors text-left flex items-center justify-between gap-1.5"
             onClick={(e) => {
               e.stopPropagation();
               setIsOpen(!isOpen);
