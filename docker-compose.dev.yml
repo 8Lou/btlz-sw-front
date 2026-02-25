@@ -4,6 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
       target: dev
+    image: repo-docker.btlz-api.ru/repository/front:${CI_COMMIT_SHORT_SHA}
     container_name: nextjs-dev
     ports:
       - '3000:3000'
@@ -26,6 +27,8 @@ services:
           target: /app
         - action: rebuild
           path: package.json
+    env_file:
+      - .env
 
 networks:
   nextjs-network:
