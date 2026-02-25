@@ -20,6 +20,7 @@ interface ProductsResponse {
 }
 
 export interface ProductData {
+  sid: string;
   id: string;
   productId: string;
   imageSrc: string;
@@ -266,6 +267,7 @@ export default function RnpPage() {
         });
 
         const transformedProducts: ProductData[] = productsData.map((product) => ({
+          sid: product.cardData.sid,
           id: `product-${product.nmId}`,
           productId: String(product.nmId),
           imageSrc: product.cardData.imageUrl,

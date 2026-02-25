@@ -1,4 +1,4 @@
-import { addNewTag, addTagsToCart, deleteTag, deleteTagFromCard, updateTag, WbTag } from '@/api/api';
+import { WbTag } from '@/api/api';
 import SelectableItemsModal, {
   SelectableItem,
 } from '@/components/baseTable/components/SelectableItemsModal';
@@ -9,26 +9,34 @@ import { ChipList } from '@/shared/ui/chips';
 import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
 import { PopoverRef } from '@/shared/ui/popover/types';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { UnitRow } from '../../model';
-import useTags from '../../model/useTags';
+import useTags from './useTags';
 
-type Tag = UnitRow['tags'][number];
+interface TagListProps {
+  list: Tag[],
+  nmId: number,
+  sid: string,
+}
 
-const TagsCell = ({ row }: { row: UnitRow }) => {
-  const { fetchTags } = useTags();
+type Tag = {
+  id: number | string,
+  name: string,
+};
+
+const TagList = ({ list, nmId, sid }: TagListProps) => {
+  const { fetchTags, deleteTagFromCard } = useTags();
 
   const { workspace } = useWorkspace();
   const { showToast } = useToast();
   const popoverRef = useRef<PopoverRef>(null);
   const [localTags, setLocalTags] = useState(
-    row.tags.slice().sort((a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1)) || [],
+    list.slice().sort((a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1)) || [],
   );
 
   useEffect(() => {
     setLocalTags(
-      row.tags.slice().sort((a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1)) || [],
+      list.slice().sort((a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1)) || [],
     );
-  }, [row.tags]);
+  }, [list]);
 
   function getTagKey(tag: Tag) {
     return tag.id;
@@ -40,11 +48,7 @@ const TagsCell = ({ row }: { row: UnitRow }) => {
       return;
     }
 
-    deleteTagFromCard(workspace?.id, {
-      sid: row.sid,
-      nmId: row.nmId,
-      tagId,
-    })
+    deleteTagFromCard({ sid, nmId, tagId })
       .then(() => {
         setLocalTags((prev) => prev?.filter((t) => t.id !== tag.id));
         fetchTags();
@@ -67,8 +71,9 @@ const TagsCell = ({ row }: { row: UnitRow }) => {
       className="fullWidth"
       content={
         <TagContent
-          row={row}
-          rowTags={localTags}
+          list={localTags}
+          sid={sid}
+          nmId={nmId}
           onTagsUpdate={setLocalTags}
           onClose={() => popoverRef.current?.hide()}
         />
@@ -85,18 +90,24 @@ const TagsCell = ({ row }: { row: UnitRow }) => {
   );
 };
 
-type TagPopoverProps = {
-  row: UnitRow;
-  rowTags: Tag[];
+type TagPopoverProps = TagListProps & {
   onTagsUpdate: (tags: Tag[]) => void;
   onClose: () => void;
 };
 
 type TagItem = WbTag & SelectableItem;
 
-const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) => {
+const TagContent = ({ list, nmId, sid, onTagsUpdate, onClose }: TagPopoverProps) => {
   const { workspace } = useWorkspace();
-  const { tags, fetchTags } = useTags();
+  const {
+    tags,
+    fetchTags,
+    createTag,
+    updateTag,
+    deleteTag,
+    deleteTagFromCard,
+    addTagsToCart,
+  } = useTags();
   const { showToast } = useToast();
 
   useEffect(() => {
@@ -104,19 +115,12 @@ const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) =>
   }, [fetchTags]);
 
   const initialSelectedTagIds = useMemo(() => {
-    return (rowTags || [])
-      .map((tag) => {
-        const foundTag = tags.find((t) => t.name === tag.name);
-        return foundTag?.id;
-      })
-      .filter((id): id is number => id !== undefined);
-  }, [rowTags, tags]);
+    return (list || [])
+      .map((tag) => (typeof tag.id === 'string' ? Number(tag.id) : tag.id))
+      .filter((id): id is number => !isNaN(id));
+  }, [list]);
 
   const [selectedTagIds, setSelectedTagIds] = useState<number[]>(initialSelectedTagIds);
-
-  useEffect(() => {
-    setSelectedTagIds(initialSelectedTagIds);
-  }, [initialSelectedTagIds]);
 
   const tagItems: TagItem[] = useMemo(() => {
     return tags.map((tag) => ({
@@ -130,7 +134,7 @@ const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) =>
     if (!workspace || !name) {
       return;
     }
-    await addNewTag(workspace.id, { name });
+    await createTag({ name });
     fetchTags();
   };
 
@@ -138,7 +142,7 @@ const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) =>
     if (!workspace || !newName) {
       return;
     }
-    await updateTag(workspace.id, { name: newName, id: tag.id });
+    await updateTag({ name: newName, id: tag.id });
     fetchTags();
   };
 
@@ -146,8 +150,12 @@ const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) =>
     if (!workspace) {
       return;
     }
-    await deleteTag(workspace.id, { id: tag.id });
+    await deleteTag({ id: tag.id });
     fetchTags();
+    setSelectedTagIds((prev) => prev.filter((id) => id !== tag.id));
+    onTagsUpdate(
+      list.filter((t) => Number(t.id) !== Number(tag.id)),
+    );
   };
 
   const handleTagToggle = (tag: TagItem) => {
@@ -180,11 +188,7 @@ const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) =>
         for (const tagId of tagsToRemove) {
           const numericTagId = typeof tagId === 'string' ? Number(tagId) : tagId;
           if (isNaN(numericTagId)) continue;
-          await deleteTagFromCard(workspace.id, {
-            sid: row.sid,
-            nmId: row.nmId,
-            tagId: numericTagId,
-          });
+          await deleteTagFromCard({ sid, nmId, tagId: numericTagId });
         }
         updatedSelectedTagIds = selectedTagIds.filter((id) => !tagsToRemove.includes(id));
         setSelectedTagIds(updatedSelectedTagIds);
@@ -195,11 +199,7 @@ const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) =>
       );
 
       if (finalTagsToAdd.length > 0) {
-        await addTagsToCart(workspace.id, {
-          sid: row.sid,
-          nmId: row.nmId,
-          tagIds: finalTagsToAdd,
-        });
+        await addTagsToCart({ sid, nmId, tagIds: finalTagsToAdd });
       }
 
       const updatedTags = updatedSelectedTagIds
@@ -227,7 +227,7 @@ const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) =>
   };
 
   return (
-    <>  
+    <>
     <SelectableItemsModal<TagItem>
       title="Выберите или создайте новый"
       searchPlaceholder="Поиск тега"
@@ -247,8 +247,8 @@ const TagContent = ({ row, rowTags, onTagsUpdate, onClose }: TagPopoverProps) =>
       showSaveCancelButtons={true}
       disabledDuringEdit={true}
       />
-      </>
+    </>
   );
 };
 
-export default TagsCell;
+export default TagList;
