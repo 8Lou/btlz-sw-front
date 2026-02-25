@@ -25,9 +25,7 @@ const STYLES = {
   tdBase: '!p-0 !text-center !font-sans !text-sm',
 } as const;
 
-type PlanProfitFieldName =
-  | 'expenses_for_rk'
-  | 'percent_buyout';
+type PlanProfitFieldName = 'expenses_for_rk' | 'percent_buyout';
 
 interface ProfitColumnConfig {
   id: string;
@@ -52,12 +50,7 @@ const PROFIT_COLUMNS: ProfitColumnConfig[] = [
     sum: '0,00%',
     fieldName: 'percent_buyout',
     format: 'percent',
-    header: () => (
-      <OrdersSelect
-        options={['от заказов', 'от ...']}
-        defaultValue="от заказов"
-      />
-    ),
+    header: () => <OrdersSelect options={['от заказов', 'от ...']} defaultValue="от заказов" />,
   },
 ];
 
@@ -68,50 +61,40 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
   const headerClass = `${headerBgClass} ${STYLES.headerSub}`;
   const thClassName = `${STYLES.thBase} ${headerBgClass}`;
 
-  return columnHelper.accessor(
-    (row: MonthlyPlanningRow) => row[config.fieldName],
-    {
-      id: `${COLUMN_ID_PREFIX}${config.id}`,
-      header: () => (
-        <div className="flex flex-col h-full w-full">
-          <div className={clsx(headerClass, '!border-b !border-gray-300')}>
-            {config.header ? config.header() : config.name}
-          </div>
-          <div className={clsx(headerClass, '!border-b !border-gray')}>
-            {config.sum}
-          </div>
+  return columnHelper.accessor((row: MonthlyPlanningRow) => row[config.fieldName], {
+    id: `${COLUMN_ID_PREFIX}${config.id}`,
+    header: () => (
+      <div className="flex flex-col h-full w-full">
+        <div className={clsx(headerClass, '!border-b !border-gray-300')}>
+          {config.header ? config.header() : config.name}
         </div>
-      ),
-      size: WIDTHS.MD,
-      enableSorting: false,
-      meta: {
-        thClassName,
-        tdClassName: STYLES.tdBase,
-      },
-      cell: (ctx) => {
-        const value = (ctx.getValue() as number | null) ?? null;
-        const fieldName = config.fieldName;
-
-        return (
-          <div className={clsx('!bg-white', STYLES.cell)}>
-            <EditableCell
-              value={value}
-              nmId={ctx.row.original.nm_id}
-              fieldName={fieldName}
-              columnId={ctx.column.id as string}
-              rowIndex={ctx.row.index}
-              formatValue={
-                config.format === 'rub'
-                  ? formatCurrencyRub
-                  : (v) => formatPercent(v, 2)
-              }
-              parseValue={config.format === 'rub' ? parseRubValue : parsePercentInput}
-            />
-          </div>
-        );
-      },
+        <div className={clsx(headerClass, '!border-b !border-gray')}>{config.sum}</div>
+      </div>
+    ),
+    size: WIDTHS.MD,
+    enableSorting: false,
+    meta: {
+      thClassName,
+      tdClassName: STYLES.tdBase,
     },
-  );
+    cell: (ctx) => {
+      const value = (ctx.getValue() as number | null) ?? null;
+      const fieldName = config.fieldName;
+
+      return (
+        <div className={clsx('!bg-white', STYLES.cell)}>
+          <EditableCell
+            value={value}
+            nmId={ctx.row.original.nm_id}
+            fieldName={fieldName}
+            cellId={ctx.cell.id}
+            formatValue={config.format === 'rub' ? formatCurrencyRub : (v) => formatPercent(v, 2)}
+            parseValue={config.format === 'rub' ? parseRubValue : parsePercentInput}
+          />
+        </div>
+      );
+    },
+  });
 };
 
 const planByWeekPlanMonthBlockColumns = PROFIT_COLUMNS.map((column) => createProfitColumn(column));
