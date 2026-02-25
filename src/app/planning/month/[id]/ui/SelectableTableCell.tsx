@@ -37,15 +37,9 @@ export function SelectableTableCell(props: TableCellProps) {
   const isThisCellEditing =
     editingCell != null &&
     (() => {
-      const rows = table.getRowModel().rows;
-      const row = rows[rowIndex] as Row<MonthlyPlanningRow> | undefined;
-      if (!row) return false;
-      const cells = row.getVisibleCells();
+      const cells = row?.getVisibleCells() ?? [];
       const cell = cells[colIndex];
-      if (!cell) return false;
-      const meta = cell.column.columnDef.meta;
-      const fieldName = (meta?.fieldName ?? cell.column.id) as keyof MonthlyPlanningRow;
-      return editingCell.nmId === row.original.nm_id && editingCell.fieldName === fieldName;
+      return cell != null && editingCell.cellId === cell.id;
     })();
 
   const showSelectionOverlay = selected && !isThisCellEditing;

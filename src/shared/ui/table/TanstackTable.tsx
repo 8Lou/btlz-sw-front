@@ -90,16 +90,26 @@ export default function TanstackTable<TRowData extends RowData>({
                 if (!header || header.isPlaceholder) return null;
 
                 const gridItem = getHeaderGridItem(header)!;
-                const { className: pinningClass, style: pinningStyle } = getPinningClassesAndStyles(
-                  header.column,
-                );
+                const { className: pinningClass, style: pinningStyle } =
+                  getPinningClassesAndStyles(header.column);
+
+                const columnMeta = header.column.columnDef.meta;
+                const headerClassName = columnMeta?.thClassName;
+                const headerInlineStyles =
+                  typeof columnMeta?.thStyles === 'function'
+                    ? columnMeta.thStyles()
+                    : columnMeta?.thStyles;
 
                 return (
                   <HeaderCellComp
                     key={header.id}
                     width={header.getSize()}
-                    className={clsx(pinningClass, extraClassName)}
-                    style={{ ...pinningStyle, ...getHeaderCellGridStyle(gridItem, header) }}
+                    className={clsx(pinningClass, headerClassName, extraClassName)}
+                    style={{
+                      ...getHeaderCellGridStyle(gridItem, header),
+                      ...pinningStyle,
+                      ...headerInlineStyles,
+                    }}
                     isSeparator={header.column.columnDef.meta?.isSeparator}
                     role="columnheader"
                   >

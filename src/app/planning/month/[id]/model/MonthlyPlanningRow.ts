@@ -46,6 +46,7 @@ export interface MonthlyPlanningRow {
   market_period_1: number | null;
   market_period_2: number | null;
   forecast_market_percent: number | null;
+  forecast_days_available: number | null;
 
   orders_without_external: number;
   forecast_plan_month: number | null;

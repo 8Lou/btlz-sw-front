@@ -45,6 +45,7 @@ const monthlyForecastColumns = [
               value={ctx.getValue()}
               nmId={ctx.row.original.nm_id}
               fieldName="market_period_1"
+              cellId={ctx.cell.id}
             />
           ),
         },
@@ -66,6 +67,7 @@ const monthlyForecastColumns = [
               value={ctx.getValue()}
               nmId={ctx.row.original.nm_id}
               fieldName="market_period_2"
+              cellId={ctx.cell.id}
             />
           ),
         },
@@ -91,7 +93,7 @@ const monthlyForecastColumns = [
         },
       ),
       columnHelper.accessor(
-        () => FORECAST_DAYS_AVAILABLE,
+        (row) => row.forecast_days_available ?? FORECAST_DAYS_AVAILABLE,
         {
           id: 'forecast_days_available',
           header: 'Прогноз дней в наличии',
@@ -99,9 +101,17 @@ const monthlyForecastColumns = [
           enableSorting: false,
           meta: {
             thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
-            tdClassName: 'bg-white',
+            tdClassName: periodSharedStyles,
+            fieldName: 'forecast_days_available',
           },
-          cell: (ctx) => <div>{ctx.getValue()}</div>,
+          cell: (ctx) => (
+            <EditableCell
+              value={ctx.getValue()}
+              nmId={ctx.row.original.nm_id}
+              fieldName="forecast_days_available"
+              cellId={ctx.cell.id}
+            />
+          ),
         },
       ),
       columnHelper.group({
@@ -120,7 +130,7 @@ const monthlyForecastColumns = [
               enableSorting: false,
               meta: {
                 thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
-                tdClassName: 'bg-white',
+                tdClassName: 'bg-gray-light',
               },
               cell: (ctx) => <div>{ctx.getValue()}</div>,
             },

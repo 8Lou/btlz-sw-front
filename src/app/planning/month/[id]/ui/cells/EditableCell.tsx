@@ -11,6 +11,7 @@ interface EditableCellProps {
   value: number | null;
   nmId: number;
   fieldName: keyof MonthlyPlanningRow;
+  cellId: string;
   formatValue?: (val: number | string | null | undefined) => string;
   parseValue?: (str: string) => number | null;
 }
@@ -19,6 +20,7 @@ export default function EditableCell({
   value,
   nmId,
   fieldName,
+  cellId,
   formatValue = (val) => (val === null || val === undefined ? '' : String(val)),
   parseValue = (str) => {
     const num = Number(str);
@@ -31,10 +33,10 @@ export default function EditableCell({
   const containerRef = useRef<HTMLDivElement>(null);
   const { updateRowData, onUpsertAndRefetch, editingCell, startEditing, stopEditing } = useTableData();
   
-  const isEditing = editingCell?.nmId === nmId && editingCell?.fieldName === fieldName;
+  const isEditing = editingCell != null && editingCell.cellId === cellId;
 
   const handleDoubleClick = () => {
-    startEditing(nmId, fieldName);
+    startEditing(nmId, fieldName, cellId);
     setEditValue(value === null ? '' : String(value));
   };
 
