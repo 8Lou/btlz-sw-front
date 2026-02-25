@@ -25,6 +25,9 @@ import { weeklyPlanCalcBlock } from '@/app/planning/month/[id]/blocks/weekly-pla
 import { planProfitBlock } from '@/app/planning/month/[id]/blocks/plan-profit';
 import { profitCalculationBlock } from '@/app/planning/month/[id]/blocks/profit-calculation';
 import { planProfitingBlock } from '@/app/planning/month/[id]/blocks/profit-planning';
+import { planByWeekDrrBlock } from '@/app/planning/month/[id]/blocks/plan-by-week-drr';
+import { planByWeekPlanMonthBlock } from '@/app/planning/month/[id]/blocks/plan-by-week-plan-month';
+import { planByWeekBlock } from '@/app/planning/month/[id]/blocks/plan-by-week';
 
 export const PLANNING_TABLE_BLOCKS: PlanningTableBlock<MonthlyPlanningRow>[] = [
   baseBlock,
@@ -34,6 +37,9 @@ export const PLANNING_TABLE_BLOCKS: PlanningTableBlock<MonthlyPlanningRow>[] = [
   ordersPlanBlock,
   buyoutsPlanBlock,
   planDrrBlock,
+  planByWeekBlock,
+  planByWeekPlanMonthBlock,
+  planByWeekDrrBlock,
   remainsCalculationBlock,
   planProfitBlock,
   planProfitingBlock,

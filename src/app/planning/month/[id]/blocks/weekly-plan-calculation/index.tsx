@@ -4,6 +4,11 @@ import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper } from '../utils';
 import EditableCell from '../../ui/cells/EditableCell';
 import { formatCurrencyRub, formatPercentDynamic } from '@/utils/format';
+import {
+  getDynamicsBackgroundClassName,
+  getDynamicsBgStyleForRow,
+  getDynamicsPercentValue,
+} from '../../lib/dynamics-formatting';
 
 const WEEK_COLUMN_IDS = {
   ALL_WEEKS: 6,
@@ -17,9 +22,9 @@ const WEEK_CONFIG = {
 } as const;
 
 const STYLES = {
-  headerMain: 'h-15 flex items-center justify-center font-semibold text-sm !border-b whitespace-pre-line leading-0.3',
+  headerMain: 'h-15 flex items-center justify-center font-semibold text-sm !border-b whitespace-pre-line leading-[120%]',
   headerSub: 'h-7.5 flex items-center justify-center !border-b font-medium text-sm',
-  cell: 'w-full h-full flex items-center justify-center',
+  cell: 'w-full h-full min-h-full flex items-center justify-center',
   thBase: '!h-22.5 !font-sans !p-0 [&::before]:hidden flex flex-col',
   tdBase: '!p-0 !text-center !font-sans !text-sm',
 } as const;
@@ -47,10 +52,7 @@ const getCellBgColor = (weekId: number, value: number | null): string => {
     return 'bg-gray-light';
   }
   if (weekId === WEEK_COLUMN_IDS.ORDERS_DYNAMICS) {
-    if (value === null) return 'bg-gray-light';
-    if (value > 0) return 'bg-weekly-positive-alpha';
-    if (value < 0) return 'bg-weekly-negative-alpha';
-    return 'bg-gray-light';
+    return getDynamicsBackgroundClassName(value ?? 0);
   }
   return 'bg-white';
 };
@@ -67,7 +69,7 @@ const parseRubValue = (str: string): number | null => {
 const getStableRandomValue = (nmId: number, fieldName: string, weekId?: number): number => {
   const seed = nmId * 1000 + fieldName.charCodeAt(0) * 100 + fieldName.length;
   const random = Math.sin(seed) * 100;
-  
+
   if (weekId === WEEK_COLUMN_IDS.ORDERS_DYNAMICS) {
     const min = -50;
     const max = 99;
@@ -88,12 +90,17 @@ const createWeekColumns = (week: WeekColumnConfig) => {
 
   return columnHelper.accessor(
     (row: MonthlyPlanningRow) => {
+      if (week.id === WEEK_COLUMN_IDS.ORDERS_DYNAMICS) {
+        return getDynamicsPercentValue(row);
+      }
       const realValue = row[week.fieldName] as number | null | undefined;
-      if (realValue !== null && realValue !== undefined) {
+      if (realValue !== null && realValue !== undefined && Number.isFinite(realValue)) {
         return realValue;
       }
       // TODO remove when will connect api
-      return getStableRandomValue(row.nm_id, week.fieldName, week.id);
+      const seedId =
+        typeof (row as { nm_id?: number }).nm_id === 'number' ? (row as { nm_id: number }).nm_id : 0;
+      return getStableRandomValue(seedId, week.fieldName, week.id);
     },
     {
       id: `week_${week.id}_plan`,
@@ -114,6 +121,9 @@ const createWeekColumns = (week: WeekColumnConfig) => {
         tdClassName: week.id === WEEK_COLUMN_IDS.ORDERS_DYNAMICS
           ? STYLES.tdBase
           : `${getCellBgColor(week.id, null)} ${STYLES.tdBase}`,
+        ...(week.id === WEEK_COLUMN_IDS.ORDERS_DYNAMICS && {
+          tdStyles: (row: MonthlyPlanningRow) => getDynamicsBgStyleForRow(row),
+        }),
         fieldName: week.fieldName,
       },
       cell: (ctx) => {
@@ -132,13 +142,17 @@ const createWeekColumns = (week: WeekColumnConfig) => {
           );
         }
 
-        const cellBgClass = getCellBgColor(week.id, value);
-        const formattedValue = week.formatType === 'percent'
-          ? formatPercentDynamic(value, 1)
-          : formatCurrencyRub(value);
+        const displayValue =
+          week.formatType === 'percent'
+            ? getDynamicsPercentValue(ctx.row.original)
+            : (value as number);
+        const formattedValue =
+          week.formatType === 'percent'
+            ? formatPercentDynamic(displayValue, 1)
+            : formatCurrencyRub(value);
 
         return (
-          <div className={`${cellBgClass} ${STYLES.cell}`}>
+          <div className={STYLES.cell}>
             {formattedValue}
           </div>
         );

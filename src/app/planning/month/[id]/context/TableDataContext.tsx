@@ -23,6 +23,15 @@ interface TableDataContextType {
 
 const TableDataContext = createContext<TableDataContextType | null>(null);
 
+interface TableDataProps {
+  children: React.ReactNode;
+  updateRowData: (nmId: number, updates: Partial<MonthlyPlanningRow>) => void;
+  onUpsertAndRefetch?: (items: Omit<MonthlyPlanningUpsertItem, 'date'>[]) => Promise<void>;
+  allProducts?: MonthlyPlanningRow[];
+  setFilters?: React.Dispatch<React.SetStateAction<MonthlyPlanningFilters>>;
+  filters?: MonthlyPlanningFilters;
+}
+
 export function TableDataProvider({
   children,
   updateRowData,
@@ -30,14 +39,7 @@ export function TableDataProvider({
   allProducts,
   setFilters,
   filters,
-}: {
-  children: React.ReactNode;
-  updateRowData: (nmId: number, updates: Partial<MonthlyPlanningRow>) => void;
-  onUpsertAndRefetch?: (items: Omit<MonthlyPlanningUpsertItem, 'date'>[]) => Promise<void>;
-  allProducts?: MonthlyPlanningRow[];
-  setFilters?: React.Dispatch<React.SetStateAction<MonthlyPlanningFilters>>;
-  filters?: MonthlyPlanningFilters;
-}) {
+}: TableDataProps) {
   const [editingCell, setEditingCell] = useState<EditingCell | null>(null);
 
   const startEditing = (nmId: number, fieldName: keyof MonthlyPlanningRow, cellId: string) => {
