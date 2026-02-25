@@ -1,7 +1,7 @@
 import { formatPercent } from '@/utils/format';
 import ItemColumn from '../ui/ItemColumn/ItemColumn';
 import SearchCell from '../ui/SearchCell/SearchCell';
-import TagsCell from '../ui/TagsCell/TagsCell';
+import { TagList } from '@/features/tag-list';
 import advertisingExpensesCalculation from './advertisingExpensesCalculation';
 import cardConversions14d from './cardConversions14d';
 import coreFinancialMetrics from './coreFininancialMetrics';
@@ -35,10 +35,16 @@ const defaultColumns = [
     header: 'Теги',
     size: WIDTHS.XL2,
     cell: ({ row }) => {
-      return <TagsCell row={row.original} />;
+      const { sid, nmId, tags } = row.original
+      return <TagList 
+        sid={sid}
+        nmId={nmId}
+        list={tags}
+      />;
     },
     meta: {
-      tdStyles: () => ({ background: '#ffffff' }),
+      // TODO: replace font-size to TagList component
+      tdStyles: () => ({ background: '#ffffff' , fontSize: 12}),
     },
   }),
   columnHelper.accessor('searchPercent', {

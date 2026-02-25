@@ -239,14 +239,12 @@ function SelectableItemsModal<T extends SelectableItem>({
             </div>
           ) : (
             <Button
-              size="xxs"
+              size="sm"
               onClick={() => setIsAddNewItem(true)}
               variant={showSaveCancelButtons ? 'link' : 'ghost'}
               disabled={!onAddNewItem}
+              leftIcon={<PlusIcon width={showSaveCancelButtons ? 13 : 12} height={showSaveCancelButtons ? 13 : 12} color="var(--color-primary-500)" />}
             >
-              <div className={showSaveCancelButtons ? styles.plusIcon : styles.buttonWp}>
-                <PlusIcon width={showSaveCancelButtons ? 13 : 12} height={showSaveCancelButtons ? 13 : 12} color="var(--color-primary-500)" />
-              </div>
               {addNewItemLabel}
             </Button>
           )}
@@ -349,20 +347,22 @@ function SelectableItemsModal<T extends SelectableItem>({
         })}
       </div>
       {showSaveCancelButtons && (
-        <div className={styles.controlButtons}>
+        <div className="flex gap-3 p-4 border-t border-gray-200 bg-white">
           <Button
             disabled={disabledDuringEdit && isEditMode}
-            size={'xxs'}
+            size="sm"
             onClick={handleSave}
             variant="primary"
+            fullWidth
           >
             Сохранить
           </Button>
           <Button
             disabled={disabledDuringEdit && isEditMode}
-            size={'xxs'}
+            size="sm"
             onClick={handleCancel}
             variant="outline"
+            fullWidth
           >
             Отмена
           </Button>

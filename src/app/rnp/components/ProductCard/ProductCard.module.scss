@@ -165,4 +165,10 @@
   @include rnp-height(row, default);
   padding: 4px 16px;
   overflow: hidden;
+  font-size: 12px;
+
+  @media (max-width: 1919px) {
+    padding: 4px 6px;
+    font-size: 10px;
+  }
 }

@@ -1,6 +1,5 @@
 import React from 'react';
 import Image from 'next/image';
-import { TagList } from '@/shared/ui/tag';
 import PlusIcon from '@/icons/PlusIcon';
 import styles from './ProductCard.module.scss';
 import Link from 'next/link';
@@ -9,8 +8,10 @@ import MinusIcon from '@/icons/MinusIcon';
 import { InfoTooltip, TruncatedTextWithTooltip } from '@/shared/ui/tooltip';
 import { PRODUCT_IMAGE_URL_SUFFIX } from '@/shared/consts/productImage';
 import { Tag } from '@/app/rnp/types';
+import { TagList } from '@/features/tag-list';
 
 interface ProductCardProps {
+  sid: string;
   productId: string;
   avgPrice: number;
   avgPriceWithSpp: number;
@@ -35,6 +36,7 @@ const TOOLTIP_TITLES = {
 } as const
 
 export const ProductCard: React.FC<ProductCardProps> = ({
+  sid,
   productId,
   avgPrice,
   avgPriceWithSpp,
@@ -108,9 +110,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               <TruncatedTextWithTooltip text={article} position='right' className='break-all'/>
             </InfoTooltip>
           </div>
-          <InfoTooltip text={TOOLTIP_TITLES.TAGS} position='right' delay={1000} textWrap>
+          <InfoTooltip text={TOOLTIP_TITLES.TAGS} position='right' delay={1000} textWrap className='!z-20'>
             <div className={styles.tagsRow}>
-              <TagList tags={tags} maxWidth={100} />
+              <TagList
+                sid={sid}
+                nmId={Number(productId)}
+                list={tags}
+              />
             </div>
           </InfoTooltip>
         </div>

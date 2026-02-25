@@ -803,7 +803,7 @@ export async function getWbRnpCards<T>(
   const { workspaceId, sid, page, limit } = query;
   const { filters, month, year, sort, buyoutType, drrType, checkType } = payload;
 
-  const url = new URL(`${API_URL}/wb-rnp/cards`);
+  const url = new URL(`${API_URL}/v2/wb-rnp/cards`);
   url.searchParams.append('workspaceId', workspaceId.toString());
   if (sid) {
     url.searchParams.append('sid', sid.toString());
@@ -852,7 +852,7 @@ export async function getWbRnpCards<T>(
   return handleResponse<T>(res);
 }
 
-export async function addTagsToCart<T>(
+export async function addTagsToCard<T>(
   workspaceId: number,
   data: { sid: string; nmId: number; tagIds: Array<number | string | undefined> },
 ): Promise<T> {

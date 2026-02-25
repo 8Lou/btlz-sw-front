@@ -210,6 +210,8 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
             <div className={styles.stickyColumnContent}>
               <div className={styles.stickyColumnInner}>
                 <ProductCard
+                  // TODO: fix fallbacks
+                  sid={productData?.sid || '123456789'}
                   productId={productData?.productId || '123456789'}
                   avgPrice={productData?.avgPrice ?? 0}
                   avgPriceWithSpp={productData?.avgPriceWithSpp ?? 0}
