@@ -1,6 +1,7 @@
 export interface TableConfig {
   estimateRowHeight?: number;
-  overscan?: number;
+  rowOverscan?: number;
+  columnOverscan?: number;
   headerHeight?: number;
   enableVirtualization?: boolean;
   enableLeftShadow?: boolean;

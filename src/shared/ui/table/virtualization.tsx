@@ -1,5 +1,6 @@
 import { RowData, Table } from '@tanstack/react-table';
-import { useVirtualizer } from '@tanstack/react-virtual';
+import { useVirtualizer, VirtualItem, Virtualizer } from '@tanstack/react-virtual';
+import { RefObject } from 'react';
 import { TableConfig } from './config';
 
 export const useTableVirtualizer = <TRowData extends RowData>(
@@ -9,7 +10,7 @@ export const useTableVirtualizer = <TRowData extends RowData>(
 ) => {
   const { rows } = table?.getRowModel();
 
-  return useVirtualizer<HTMLDivElement, HTMLTableRowElement>({
+  return useVirtualizer<HTMLDivElement, Element>({
     count: rows.length,
     estimateSize: () => config.estimateRowHeight ?? 33,
     getScrollElement: () => containerRef.current,
@@ -17,6 +18,51 @@ export const useTableVirtualizer = <TRowData extends RowData>(
       typeof window !== 'undefined' && navigator.userAgent.indexOf('Firefox') === -1
         ? (element) => element?.getBoundingClientRect().height
         : undefined,
-    overscan: config.overscan ?? 5,
+    overscan: config.rowOverscan ?? 5,
   });
+};
+
+export const useTableColumnVirtualization = <TRowData extends RowData>(
+  table: Table<TRowData>,
+  containerRef: RefObject<HTMLDivElement | null>,
+  config: TableConfig,
+) => {
+  const visibleColumns = table.getVisibleLeafColumns();
+
+  const pinnedLeftColumns = visibleColumns.filter((col) => col.getIsPinned() === 'left');
+  const pinnedRightColumns = visibleColumns.filter((col) => col.getIsPinned() === 'right');
+  const unpinnedColumns = visibleColumns.filter((col) => !col.getIsPinned());
+  // Map virtual index → actual visible column index (for grid positioning)
+  const unpinnedStartIndex = pinnedLeftColumns.length;
+
+  const columnVirtualizer = useVirtualizer({
+    count: unpinnedColumns.length,
+    estimateSize: (index) => unpinnedColumns[index].getSize(),
+    getScrollElement: () => containerRef.current,
+    horizontal: true,
+    overscan: config.columnOverscan ?? 5,
+  });
+
+  const virtualColumns = columnVirtualizer.getVirtualItems();
+
+  const virtualColumnPadding = getColumnVirtualPadding(columnVirtualizer, virtualColumns);
+
+  return {
+    unpinnedStartIndex,
+    virtualColumns,
+    pinnedLeftColumns,
+    pinnedRightColumns,
+    virtualColumnPadding,
+  };
+};
+
+const getColumnVirtualPadding = (
+  columnVirtualizer: Virtualizer<HTMLDivElement, Element>,
+  virtualColumns: VirtualItem[],
+): { left: number; right: number } => {
+  if (!virtualColumns.length) return { left: 0, right: 0 };
+  return {
+    left: virtualColumns[0].start,
+    right: columnVirtualizer.getTotalSize() - virtualColumns[virtualColumns.length - 1].end,
+  };
 };

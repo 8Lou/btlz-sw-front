@@ -1,18 +1,20 @@
 import { Row, RowData, Table, flexRender } from '@tanstack/react-table';
 import { VirtualItem, Virtualizer } from '@tanstack/react-virtual';
 import clsx from 'clsx';
-import { CSSProperties } from 'react';
+import { CSSProperties, JSX, memo, useMemo, useRef } from 'react';
 import { TableConfig } from './config';
 import { getPinningClassesAndStyles } from './pinning';
 import { RowSelectionOverlay } from './rowSelectionOverlay';
 import { TableCell, TableCellProps } from './StyledTable';
+import { useTableColumnVirtualization } from './virtualization';
 
 export interface TableBodyRowProps<TRowData extends RowData> {
   row: Row<TRowData>;
   table: Table<TRowData>;
   virtualRow?: VirtualItem;
-  rowVirtualizer?: Virtualizer<HTMLDivElement, HTMLTableRowElement>;
+  rowVirtualizer?: Virtualizer<HTMLDivElement, Element>;
   isSelected: boolean;
+  columnVirtualization: ReturnType<typeof useTableColumnVirtualization<TRowData>>;
   slots?: {
     TableCell?: React.ComponentType<TableCellProps>;
     RowWrapper?: React.ComponentType<TableBodyRowWrapperProps<TRowData>>;
@@ -25,10 +27,34 @@ export interface TableBodyRowWrapperProps<TRowData extends RowData> {
   row: Row<TRowData>;
   isSelected?: boolean;
   virtualRow?: VirtualItem;
-  rowVirtualizer?: Virtualizer<HTMLDivElement, HTMLTableRowElement>;
+  rowVirtualizer?: Virtualizer<HTMLDivElement, Element>;
   children: React.ReactNode;
-  rowProps: React.HTMLProps<HTMLTableRowElement>;
+  rowProps: React.HTMLProps<HTMLTableRowElement> & { 'data-index': number };
 }
+
+type MemoCellProps<TRowData extends RowData> = {
+  row: Row<TRowData>;
+  index: number;
+  width: number;
+  isSeparator?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
+  children?: React.ReactNode;
+  TableCellComponent: React.ComponentType<TableCellProps>;
+};
+
+type GenericMemoCell = <TRowData extends RowData>(props: MemoCellProps<TRowData>) => JSX.Element;
+
+type TableCellDescriptor<TRowData extends RowData> = {
+  row: Row<TRowData>;
+  index: number;
+  key: string;
+  width: number;
+  isSeparator?: boolean;
+  className?: string;
+  style?: CSSProperties;
+  child?: React.ReactNode;
+};
 
 const DefaultRowWrapper = <TRowData extends RowData>({
   row,
@@ -42,76 +68,195 @@ const DefaultRowWrapper = <TRowData extends RowData>({
   </tr>
 );
 
-const TableBodyRow = <TRowData extends RowData>({
+const shallowStyleEqual = (a?: CSSProperties, b?: CSSProperties) => {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  const aKeys = Object.keys(a) as (keyof CSSProperties)[];
+  const bKeys = Object.keys(b) as (keyof CSSProperties)[];
+  if (aKeys.length !== bKeys.length) return false;
+  for (const k of aKeys) {
+    if (a[k] !== b[k]) return false;
+  }
+  return true;
+};
+
+const MemoCell = memo(
+  function MemoCell<TRowData extends RowData>({
+    row,
+    index,
+    width,
+    isSeparator,
+    className,
+    style,
+    children,
+    TableCellComponent,
+  }: MemoCellProps<TRowData>) {
+    return (
+      <TableCellComponent
+        width={width}
+        isSeparator={isSeparator}
+        className={className}
+        style={style}
+        rowIndex={row.index}
+        colIndex={index}
+      >
+        {children}
+      </TableCellComponent>
+    );
+  },
+  (prev, next) => {
+    return (
+      prev.row === next.row &&
+      prev.index === next.index &&
+      prev.width === next.width &&
+      prev.isSeparator === next.isSeparator &&
+      prev.className === next.className &&
+      shallowStyleEqual(prev.style, next.style) &&
+      prev.children === next.children &&
+      prev.TableCellComponent === next.TableCellComponent
+    );
+  },
+) as GenericMemoCell;
+
+const TableBodyRowInner = <TRowData extends RowData>({
   row,
   virtualRow,
   rowVirtualizer,
   isSelected,
   isHighlighted = false,
   slots,
+  columnVirtualization,
   config,
 }: TableBodyRowProps<TRowData>) => {
-  let isFirstUnpinnedSeen = false;
-
   const TableCellComp = slots?.TableCell ?? TableCell;
   const RowWrapperComp = slots?.RowWrapper ?? DefaultRowWrapper;
 
-  const cells = row.getVisibleCells().map((cell, index) => {
-    const tdClassName = cell.column.columnDef.meta?.tdClassName;
-    const tdStyles = cell.column.columnDef.meta?.tdStyles;
-    const cellClassName =
-      typeof tdClassName === 'string'
-        ? tdClassName
-        : (tdClassName?.(cell.row.original) ?? undefined);
+  const { virtualColumns, virtualColumnPadding } = columnVirtualization;
 
-    const { className: pinningClass, style: pinningStyle } = getPinningClassesAndStyles(
-      cell.column,
+  const { pinnedLeftCells, unpinnedCells, pinnedRightCells } = useMemo(() => {
+    const allVisibleCells = row.getVisibleCells().map((cell, index) => ({ cell, index }));
+
+    const pinnedLeftCellsRaw = allVisibleCells.filter(
+      ({ cell }) => cell.column.getIsPinned() === 'left',
     );
+    const pinnedRightCellsRaw = allVisibleCells.filter(
+      ({ cell }) => cell.column.getIsPinned() === 'right',
+    );
+    const unpinnedCellsRaw = allVisibleCells.filter(({ cell }) => !cell.column.getIsPinned());
 
-    const isUnpinned = cell.column.getIsPinned() !== 'left';
-    const isFirstUnpinned = config?.enableLeftShadow && isUnpinned && !isFirstUnpinnedSeen;
-    if (isUnpinned) {
-      isFirstUnpinnedSeen = true;
-    }
+    const virtualUnpinnedCells = virtualColumns
+      ? virtualColumns.map((v) => unpinnedCellsRaw[v.index]).filter(Boolean)
+      : unpinnedCellsRaw;
 
-    return (
-      <TableCellComp
-        key={cell.id}
-        width={cell.column.getSize()}
-        isSeparator={cell.column.columnDef.meta?.isSeparator}
-        rowIndex={row.index}
-        colIndex={index}
-        className={clsx(
+    const buildDescriptors = (
+      cells: typeof allVisibleCells,
+      isFirstUnpinnedSeen: { value: boolean },
+    ): TableCellDescriptor<TRowData>[] => {
+      const res: TableCellDescriptor<TRowData>[] = [];
+      cells.forEach(({ cell, index }) => {
+        const tdClassName = cell.column.columnDef.meta?.tdClassName;
+        const tdStyles = cell.column.columnDef.meta?.tdStyles;
+
+        const cellClassName =
+          typeof tdClassName === 'string'
+            ? tdClassName
+            : (tdClassName?.(cell.row.original) ?? undefined);
+
+        const { className: pinningClass, style: pinningStyle } = getPinningClassesAndStyles(
+          cell.column,
+        );
+
+        const isUnpinned = cell.column.getIsPinned() !== 'left';
+        const isFirstUnpinned =
+          config?.enableLeftShadow && isUnpinned && !isFirstUnpinnedSeen.value;
+        if (isUnpinned) {
+          isFirstUnpinnedSeen.value = true;
+        }
+
+        const mergedStyle: CSSProperties = {
+          ...(tdStyles ? tdStyles(cell.row.original) : undefined),
+          ...pinningStyle,
+        };
+
+        const classNames = clsx(
           'flex',
           cellClassName,
           pinningClass,
           index > 0 && 'border-l',
           isFirstUnpinned && 'first-unpinned-cell-shadow',
-        )}
-        style={{
-          ...tdStyles?.(cell.row.original),
-          ...pinningStyle,
-        }}
-        role="cell"
-        aria-colindex={cell.column.getIndex() + 1}
+        );
+
+        const child = flexRender(cell.column.columnDef.cell, cell.getContext());
+
+        res.push({
+          row: cell.row,
+          index: cell.column.getIndex(),
+          key: cell.id,
+          width: cell.column.getSize(),
+          isSeparator: !!cell.column.columnDef.meta?.isSeparator,
+          className: classNames,
+          style: mergedStyle,
+          child,
+        });
+      });
+      return res;
+    };
+
+    const isFirstUnpinnedSeen = { value: false };
+
+    return {
+      pinnedLeftCells: buildDescriptors(pinnedLeftCellsRaw, isFirstUnpinnedSeen),
+      unpinnedCells: buildDescriptors(virtualUnpinnedCells, isFirstUnpinnedSeen),
+      pinnedRightCells: buildDescriptors(pinnedRightCellsRaw, isFirstUnpinnedSeen),
+    };
+  }, [row, virtualColumns, config?.enableLeftShadow]);
+
+  const renderCells = (descriptors: TableCellDescriptor<TRowData>[]) =>
+    descriptors.map((c) => (
+      <MemoCell<TRowData>
+        key={c.key}
+        row={c.row}
+        index={c.index}
+        width={c.width}
+        isSeparator={c.isSeparator}
+        className={c.className}
+        style={c.style}
+        TableCellComponent={TableCellComp}
       >
-        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-      </TableCellComp>
-    );
-  });
+        {c.child}
+      </MemoCell>
+    ));
 
   const rowClasses = clsx(
-    'flex absolute w-full relative',
+    'flex absolute w-full',
     isSelected && 'selected-row',
     isHighlighted && 'highlighted-row',
   );
 
   const rowStyle: CSSProperties = virtualRow
-    ? { transform: `translateY(${virtualRow.start}px)` }
+    ? {
+        position: 'absolute',
+        top: 0,
+        transform: `translateY(${virtualRow.start}px)`,
+        width: '100%',
+      }
     : {};
 
+  const measuredHeights = useRef(new WeakMap<Element, number>());
+
   const refCallback = rowVirtualizer
-    ? (node: HTMLTableRowElement | null) => rowVirtualizer.measureElement(node)
+    ? (node: HTMLTableRowElement | null) => {
+        if (!node) return; // guard null (unmount)
+        try {
+          const h = Math.round(node.getBoundingClientRect().height);
+          const prev = measuredHeights.current.get(node);
+          if (prev === h) return;
+          measuredHeights.current.set(node, h);
+        } catch {
+          // ignore measurement errors in jsdom / SSR
+        }
+        rowVirtualizer.measureElement(node);
+      }
     : undefined;
 
   return (
@@ -127,11 +272,50 @@ const TableBodyRow = <TRowData extends RowData>({
         role: 'row',
         'aria-selected': isSelected,
         'aria-rowindex': row.index + 1,
+        'data-index': virtualRow?.index ?? row.index,
       }}
     >
-      {cells}
+      {renderCells(pinnedLeftCells)}
+      {virtualColumnPadding.left ? (
+        <td
+          style={{
+            display: 'flex',
+            minWidth: virtualColumnPadding.left,
+            width: virtualColumnPadding.left,
+          }}
+        />
+      ) : null}
+      {renderCells(unpinnedCells)}
+      {virtualColumnPadding.right ? (
+        <td
+          style={{
+            display: 'flex',
+            minWidth: virtualColumnPadding.right,
+            width: virtualColumnPadding.right,
+          }}
+        />
+      ) : null}
+      {renderCells(pinnedRightCells)}
     </RowWrapperComp>
   );
 };
+
+const TableBodyRow = memo(TableBodyRowInner, (prev, next) => {
+  const prevV = prev.virtualRow;
+  const nextV = next.virtualRow;
+  const prevStart = prevV ? prevV.start : null;
+  const nextStart = nextV ? nextV.start : null;
+
+  const prevColumnV = prev.columnVirtualization.virtualColumnPadding.left;
+  const nextColumnV = next.columnVirtualization.virtualColumnPadding.left;
+
+  const sameVirtual = prevStart === nextStart && prevV?.index === nextV?.index;
+  const sameColumnVirtual = prevColumnV === nextColumnV;
+  const sameSelected = prev.isSelected === next.isSelected;
+  const sameHighlighted = prev.isHighlighted === next.isHighlighted;
+  const sameRow = prev.row.id === next.row.id;
+
+  return sameVirtual && sameColumnVirtual && sameSelected && sameHighlighted && sameRow;
+}) as typeof TableBodyRowInner;
 
 export default TableBodyRow;

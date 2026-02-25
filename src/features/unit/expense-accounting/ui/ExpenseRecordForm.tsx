@@ -16,14 +16,14 @@ export type CostChangeParams = {
 
 interface Props {
   record: ExpenseRecord;
-  onCostChange?: (params: CostChangeParams) => void;
-  onSave?: () => void;
-  onCancel?: () => void;
-  onRemove?: () => void;
+  onCostChange?: (dateFrom: Date, params: CostChangeParams) => void;
+  onSave?: (dateFrom: Date) => void;
+  onCancel?: (dateFrom: Date) => void;
+  onRemove?: (dateFrom: Date) => void;
   errors?: string[];
 }
 
-export default function ExpenseRecordForm({
+function ExpenseRecordFormComponent({
   record,
   onCostChange,
   onSave,
@@ -36,12 +36,22 @@ export default function ExpenseRecordForm({
 
   const handleCostChange = useCallback(
     (params: CostChangeParams) => {
-      if (onCostChange) {
-        onCostChange(params);
-      }
+      onCostChange?.(record.dateFrom, params);
     },
-    [onCostChange],
+    [onCostChange, record.dateFrom],
   );
+
+  const handleSave = useCallback(() => {
+    onSave?.(record.dateFrom);
+  }, [onSave, record.dateFrom]);
+
+  const handleCancel = useCallback(() => {
+    onCancel?.(record.dateFrom);
+  }, [onCancel, record.dateFrom]);
+
+  const handleRemove = useCallback(() => {
+    onRemove?.(record.dateFrom);
+  }, [onRemove, record.dateFrom]);
 
   return (
     <div
@@ -56,12 +66,11 @@ export default function ExpenseRecordForm({
           {date}
         </h3>
 
-        {/* Actions */}
         <div className="absolute right-0 flex gap-4">
           {!isSaved ? (
             <>
               <button
-                onClick={onSave}
+                onClick={handleSave}
                 aria-label="Сохранить запись"
                 data-testid="expense-record-form-save-btn"
                 className="p-1 hover:bg-success-light rounded cursor-pointer"
@@ -73,7 +82,7 @@ export default function ExpenseRecordForm({
                 title="Отменить изменения?"
                 confirmText="Да, отменить"
                 cancelText="Нет"
-                onConfirm={onCancel}
+                onConfirm={handleCancel}
               >
                 <button
                   aria-label="Отменить изменения"
@@ -89,7 +98,7 @@ export default function ExpenseRecordForm({
               title="Удалить запись?"
               confirmText="Да, удалить"
               cancelText="Отмена"
-              onConfirm={onRemove}
+              onConfirm={handleRemove}
             >
               <button
                 aria-label="Удалить запись"
@@ -117,7 +126,7 @@ export default function ExpenseRecordForm({
       )}
 
       {/* Expense Table */}
-      <div className="overflow-x-auto">
+      <div>
         <table className="w-full text-sm text-center text-body">
           <thead className="bg-neutral-secondary-medium">
             <tr>
@@ -167,3 +176,37 @@ export default function ExpenseRecordForm({
     </div>
   );
 }
+
+import React from 'react';
+
+function areEqual(prev: Props, next: Props) {
+  if (prev.record.dateFrom.getTime() !== next.record.dateFrom.getTime()) return false;
+  if (prev.record.isSaved !== next.record.isSaved) return false;
+
+  const prevItems = prev.record.items;
+  const nextItems = next.record.items;
+  if (prevItems.length !== nextItems.length) return false;
+  for (let i = 0; i < prevItems.length; i++) {
+    const a = prevItems[i];
+    const b = nextItems[i];
+    if (
+      a.barcode !== b.barcode ||
+      a.sebesRub !== b.sebesRub ||
+      a.markirovkaRub !== b.markirovkaRub ||
+      a.additionalCosts !== b.additionalCosts
+    ) {
+      return false;
+    }
+  }
+
+  const prevErrors = prev.errors || [];
+  const nextErrors = next.errors || [];
+  if (prevErrors.length !== nextErrors.length) return false;
+  for (let i = 0; i < prevErrors.length; i++) {
+    if (prevErrors[i] !== nextErrors[i]) return false;
+  }
+
+  return true;
+}
+
+export default React.memo(ExpenseRecordFormComponent, areEqual);
