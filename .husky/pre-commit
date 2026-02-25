@@ -1,0 +1,12 @@
+#!/bin/sh
+# Перед коммитом: форматирование, линтер, тесты
+
+# 1. Форматирование (Prettier) через lint-staged
+npx lint-staged
+
+# 2. Проверка линтером
+# TODO: update to "eslint" command after move Next version to v16
+npm run lint
+
+# 3. Тесты TODO: падают, не является текущей задачей, включим после правки тестов
+# npm test

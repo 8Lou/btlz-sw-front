@@ -1,0 +1,19 @@
+# EXAMPLE(for branch name == feature/123456) old_msg to new_msg: <Add new feature> to <[<branch_name>]: Add new feature> (add new feature -> [feature/123456]: add new feature) 
+
+COMMIT_MSG_FILE=$1
+COMMIT_SOURCE=$2
+
+case "$COMMIT_SOURCE" in
+  merge|squash) exit 0 ;;
+esac
+
+
+BRANCH_NAME=$(git symbolic-ref --short HEAD 2>/dev/null)
+if [ -n "$BRANCH_NAME" ]; then
+  if ! grep -q "^\\[${BRANCH_NAME}\\]:" "$COMMIT_MSG_FILE"; then
+    first_line=$(head -n 1 "$COMMIT_MSG_FILE")
+    rest=$(tail -n +2 "$COMMIT_MSG_FILE" 2>/dev/null || true)
+    printf '[%s]: %s\n%s' "$BRANCH_NAME" "$first_line" "$rest" > "${COMMIT_MSG_FILE}.tmp"
+    mv "${COMMIT_MSG_FILE}.tmp" "$COMMIT_MSG_FILE"
+  fi
+fi
