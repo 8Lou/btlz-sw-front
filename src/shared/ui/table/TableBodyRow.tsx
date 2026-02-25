@@ -228,7 +228,8 @@ const TableBodyRowInner = <TRowData extends RowData>({
     ));
 
   const rowClasses = clsx(
-    'flex absolute w-full',
+    'flex w-full',
+    virtualRow && 'absolute',
     isSelected && 'selected-row',
     isHighlighted && 'highlighted-row',
   );

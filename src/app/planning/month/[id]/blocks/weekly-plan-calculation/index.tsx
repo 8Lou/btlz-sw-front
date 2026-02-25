@@ -125,6 +125,7 @@ const createWeekColumns = (week: WeekColumnConfig) => {
               value={value}
               nmId={ctx.row.original.nm_id}
               fieldName={week.fieldName}
+              cellId={ctx.cell.id}
               formatValue={formatCurrencyRub}
               parseValue={parseRubValue}
             />

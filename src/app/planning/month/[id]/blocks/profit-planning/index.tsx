@@ -14,7 +14,7 @@ const STYLES = {
   cell: 'w-full h-full flex items-center justify-center !bg-gray-light',
   thBase:
     '!bg-lavender !font-sans !p-0 [&::before]:hidden !font-medium !text-sm !text-center !whitespace-normal !break-words !leading-[120%] !overflow-visible !min-w-0',
-  tdBase: '!p-0 !text-center !font-sans !text-sm',
+  tdBase: '!p-0 !text-center !font-sans !text-sm !bg-white',
 } as const;
 
 type PlanProfitingFieldName =
@@ -153,6 +153,7 @@ const createPlanProfitingColumn = (config: PlanProfitingColumnConfig) =>
             value={value ?? null}
             nmId={ctx.row.original.nm_id}
             fieldName={fieldName}
+            cellId={ctx.cell.id}
             formatValue={config.format === 'rub' ? formatCurrencyRub : (v) => formatPercent(v, 2)}
             parseValue={
               config.format === 'percent'

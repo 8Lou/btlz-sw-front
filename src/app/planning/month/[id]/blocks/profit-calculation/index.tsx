@@ -106,7 +106,7 @@ const agreedColumn = columnHelper.display({
   id: AGREED_COLUMN_ID,
   header: () => (
     <div className={clsx('!font-sans !p-0 flex flex-col h-full w-full', STYLES.headerSub)}>
-      <div className={clsx('h-full flex items-center justify-center !border-b !border-gray-300')}>
+      <div className={clsx('h-full flex items-center justify-center')}>
         {headerWithBreak('Согла', 'сован')()}
       </div>
     </div>
@@ -114,8 +114,9 @@ const agreedColumn = columnHelper.display({
   size: WIDTHS.XXSM,
   enableSorting: false,
   meta: {
-    thClassName: `${STYLES.thBase} !bg-lavender`,
-    tdClassName: STYLES.tdBase,
+    thClassName: `${STYLES.thBase} !bg-lavender !border-l-0 !border-t-0 !border-b !border-r border-gray-60`,
+    tdClassName: `${STYLES.tdBase} !border-l-0 !border-t-0 !border-b-0 !border-r border-r-gray-60`,
+    disableCellSelection: true,
   },
   cell: (ctx) => <ProfitCalculationAgreedCell row={ctx.row} />,
 });

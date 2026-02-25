@@ -199,6 +199,7 @@ const factDataBlockColumns = [
     meta: {
       thClassName:  `${STYLES.thBase} ${STYLES.borderRight}`,
       tdClassName:  `${STYLES.borderRight} bg-white`,
+      disableCellSelection: true,
     },
     cell: ({ row }) => <PlanningCheckboxCell row={row} field="is_plan_completed" />,
   }),

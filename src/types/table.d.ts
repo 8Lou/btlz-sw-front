@@ -5,7 +5,7 @@ declare module '@tanstack/react-table' {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface ColumnMeta<TData extends RowData, TValue> {
     thClassName?: string;
-    thStyles?: () => CSSProperties;
+    thStyles?: (() => CSSProperties) | CSSProperties;
     tdClassName?: string | ((data: TData) => string);
     tdStyles?: (data: TData) => CSSProperties;
     tooltipText?: string;

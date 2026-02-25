@@ -5,6 +5,7 @@ import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 import type { MonthlyPlanningFilters, MonthlyPlanningUpsertItem } from '../model/types';
 
 interface EditingCell {
+  cellId: string;
   nmId: number;
   fieldName: keyof MonthlyPlanningRow;
 }
@@ -16,7 +17,7 @@ interface TableDataContextType {
   setFilters?: React.Dispatch<React.SetStateAction<MonthlyPlanningFilters>>;
   filters?: MonthlyPlanningFilters;
   editingCell: EditingCell | null;
-  startEditing: (nmId: number, fieldName: keyof MonthlyPlanningRow) => void;
+  startEditing: (nmId: number, fieldName: keyof MonthlyPlanningRow, cellId: string) => void;
   stopEditing: () => void;
 }
 
@@ -39,8 +40,8 @@ export function TableDataProvider({
 }) {
   const [editingCell, setEditingCell] = useState<EditingCell | null>(null);
 
-  const startEditing = (nmId: number, fieldName: keyof MonthlyPlanningRow) => {
-    setEditingCell({ nmId, fieldName });
+  const startEditing = (nmId: number, fieldName: keyof MonthlyPlanningRow, cellId: string) => {
+    setEditingCell({ cellId, nmId, fieldName });
   };
 
   const stopEditing = () => {
