@@ -108,7 +108,7 @@ describe('monthlyPlanning.api', () => {
     });
 
     it('returns data wrapped in object when API returns array', async () => {
-      const rows = [{ nm_id: 1, product_title: 'A' }, { nm_id: 2, product_title: 'B' }];
+      const rows = [{ nmId: 1, productTitle: 'A' }, { nmId: 2, productTitle: 'B' }];
       handleResponse.mockResolvedValue(rows);
 
       const result = await getMonthlyPlanningData(workspaceId);
@@ -117,7 +117,7 @@ describe('monthlyPlanning.api', () => {
     });
 
     it('returns response as-is when API returns object with data', async () => {
-      const response = { data: [{ nm_id: 1 }], pagination: { total: 1 } };
+      const response = { data: [{ nmId: 1 }], pagination: { total: 1 } };
       handleResponse.mockResolvedValue(response);
 
       const result = await getMonthlyPlanningData(workspaceId);
@@ -126,14 +126,14 @@ describe('monthlyPlanning.api', () => {
     });
 
     it('merges clusters into each row when response has clusters', async () => {
-      const rows = [{ nm_id: 1, main_cluster: null }];
+      const rows = [{ nmId: 1, mainCluster: null }];
       const clusters = ['Cluster A', 'Cluster B'];
       handleResponse.mockResolvedValue({ data: rows, clusters });
 
       const result = await getMonthlyPlanningData(workspaceId);
 
       expect(result.data).toHaveLength(1);
-      expect(result.data[0]).toMatchObject({ nm_id: 1, clusters });
+      expect(result.data[0]).toMatchObject({ nmId: 1, clusters });
     });
 
     it('calls handleResponse with fetch result', async () => {

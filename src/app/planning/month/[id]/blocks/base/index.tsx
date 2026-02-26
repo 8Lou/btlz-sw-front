@@ -19,7 +19,7 @@ const abcAnalysisThClassName =
   '!bg-lavender !font-medium !font-sans border-b border-gray-600 leading-[120%] font-medium text-sm text-center tracking-normal [&_.flex-1]:max-w-17.25';
 
 export const baseBlockColumns = [
-  columnHelper.accessor('nm_id', {
+  columnHelper.accessor('nmId', {
     id: 'nm_id',
     header: '',
     size: 0,
@@ -31,7 +31,7 @@ export const baseBlockColumns = [
     cell: () => null,
   }),
   columnHelper.accessor(
-    (row): string => `${row.product_title || ''} ${row.product_description || ''}`,
+    (row): string => `${row.productTitle || ''} ${row.vendorCode || ''}`,
     {
       id: 'product',
       header: 'Товар',
@@ -43,14 +43,14 @@ export const baseBlockColumns = [
       },
     },
   ),
-  columnHelper.accessor('abc_category', {
+  columnHelper.accessor('abcCategory', {
     id: 'abc_category',
     header: 'ABC анализ 30Д',
     size: WIDTHS.XL,
     cell: (ctx) => <AbcAnalysisCell row={ctx.row} />,
     meta: {
       thClassName: abcAnalysisThClassName,
-      tdClassName: (row: MonthlyPlanningRow) => getAbcColor(row.abc_category),
+      tdClassName: (row: MonthlyPlanningRow) => getAbcColor(row.abcCategory),
     },
   }),
   columnHelper.accessor('strategy', {
@@ -64,7 +64,7 @@ export const baseBlockColumns = [
       tdClassName: 'bg-white',
     },
   }),
-  columnHelper.accessor('from_season_plan', {
+  columnHelper.accessor('fromSeasonPlan', {
     id: 'from_season_plan',
     header: 'Взять из Плана сезона',
     size: WIDTHS.XXSM,
@@ -74,7 +74,7 @@ export const baseBlockColumns = [
       tdClassName: 'bg-white border-r border-gray-600',
     },
   }),
-  columnHelper.accessor('main_cluster', {
+  columnHelper.accessor('mainCluster', {
     id: 'main_cluster',
     header: () => (
       <InfoTooltip
@@ -96,13 +96,13 @@ export const baseBlockColumns = [
     cell: (ctx) => <ClusterCell row={ctx.row} table={ctx.table} />,
   }),
   columnHelper.accessor((row): number | null => {
-    const { search_positions, main_cluster } = row;
+    const { searchPositions, mainCluster } = row;
     const clusters = row.clusters ?? row.cluster_options;
-    if (!search_positions?.length || !clusters?.length || main_cluster == null)
+    if (!searchPositions?.length || !clusters?.length || mainCluster == null)
       return null;
-    const index = clusters.indexOf(main_cluster);
-    if (index < 0 || index >= search_positions.length) return null;
-    return search_positions[index];
+    const index = clusters.indexOf(mainCluster);
+    if (index < 0 || index >= searchPositions.length) return null;
+    return searchPositions[index];
   }, {
     id: 'search_positions',
     header: () => (

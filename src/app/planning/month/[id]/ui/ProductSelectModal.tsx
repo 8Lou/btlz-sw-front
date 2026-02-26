@@ -77,15 +77,15 @@ export default function ProductSelectModal({
           </div>
         ) : (
           filteredProducts.map((product) => {
-            const isSelected = selectedProductIds.includes(product.nm_id);
-            const imageUrl = product.product_image_url || '';
-            const productCode = product.product_description || `${product.nm_id}`;
+            const isSelected = selectedProductIds.includes(product.nmId);
+            const imageUrl = product.productImageUrl || '';
+            const productCode = product.vendorCode || `${product.nmId}`;
 
             return (
               <div
-                key={product.nm_id}
+                key={product.nmId}
                 className={`${styles.productItem} ${isSelected ? styles.selected : ''}`}
-                onClick={() => handleToggleProduct(product.nm_id)}
+                onClick={() => handleToggleProduct(product.nmId)}
               >
                 <div className={styles.productImage}>
                   {imageUrl ? (
@@ -101,9 +101,9 @@ export default function ProductSelectModal({
                   )}
                 </div>
                 <div className={styles.productInfo}>
-                  <div className={styles.productTitle}>{product.product_title || ''}</div>
+                  <div className={styles.productTitle}>{product.productTitle || ''}</div>
                   <div className={styles.productCode}>
-                    {product.nm_id} / {productCode}
+                    {product.nmId} / {productCode}
                   </div>
                 </div>
                 <div
@@ -113,7 +113,7 @@ export default function ProductSelectModal({
                   <Checkbox
                     size="md"
                     checked={isSelected}
-                    onChange={() => handleToggleProduct(product.nm_id)}
+                    onChange={() => handleToggleProduct(product.nmId)}
                     variant="light"
                   />
                 </div>

@@ -100,6 +100,7 @@ function upsertItemToBackend(
   if (item.mainCluster !== undefined) payload.main_cluster = item.mainCluster;
   if (item.isDetailedByWeeks !== undefined) payload.is_detailed_by_weeks = item.isDetailedByWeeks;
   if (item.isPlanCompleted !== undefined) payload.is_plan_completed = item.isPlanCompleted;
+  if (item.isAgreed !== undefined) payload.is_agreed = item.isAgreed;
   return payload;
 }
 

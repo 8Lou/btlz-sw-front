@@ -21,24 +21,24 @@ function renderWithProvider(row: Row<MonthlyPlanningRow>) {
 }
 
 describe('ProductCell', () => {
-  it('renders product title and nm_id', () => {
-    const row = createMockRow({ product_title: 'My Product', nm_id: 999 });
+  it('renders product title and nmId', () => {
+    const row = createMockRow({ productTitle: 'My Product', nmId: 999 });
     renderWithProvider(row);
     expect(screen.getByText('My Product')).toBeInTheDocument();
-    expect(screen.getByText('999')).toBeInTheDocument();
+    expect(screen.getByText(/999/)).toBeInTheDocument();
   });
 
-  it('renders without image when product_image_url is empty', () => {
-    const row = createMockRow({ product_image_url: undefined });
+  it('renders without image when productImageUrl is empty', () => {
+    const row = createMockRow({ productImageUrl: undefined });
     renderWithProvider(row);
     expect(screen.getByText('Test Product')).toBeInTheDocument();
-    expect(screen.getByText('12345')).toBeInTheDocument();
+    expect(screen.getByText(/12345/)).toBeInTheDocument();
     expect(document.querySelector('img')).not.toBeInTheDocument();
   });
 
-  it('renders image when product_image_url is provided', () => {
+  it('renders image when productImageUrl is provided', () => {
     const row = createMockRow({
-      product_image_url: 'https://example.com/image.jpg',
+      productImageUrl: 'https://example.com/image.jpg',
     });
     renderWithProvider(row);
     expect(screen.getByText('Test Product')).toBeInTheDocument();

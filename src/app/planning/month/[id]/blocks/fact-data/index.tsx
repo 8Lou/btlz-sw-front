@@ -23,7 +23,7 @@ const STYLES = {
 
 const factDataTdClassName = STYLES.tdBase;
 
-const renderCurrencyCell = ({ getValue }: { getValue: () => number }) => (
+const renderCurrencyCell = ({ getValue }: { getValue: () => number | null }) => (
   <span className={CENTER_CELL_CLASS}>{formatCurrencyRub(getValue())}</span>
 );
 
@@ -51,7 +51,7 @@ const createFactHeader = (title: ReactNode, subValue: string) => (
 );
 
 const factDataBlockColumns = [
-  columnHelper.accessor('orders_sum_fact', {
+  columnHelper.accessor('ordersSumFact', {
     id: 'fact_orders',
     header: () => createFactHeader('Заказы', '0 ₽'),
     size: WIDTHS.SM,
@@ -62,7 +62,7 @@ const factDataBlockColumns = [
     },
     cell: renderCurrencyCell,
   }),
-  columnHelper.accessor('adv_sum_fact', {
+  columnHelper.accessor('advSumFact', {
     id: 'fact_spent',
     header: () => createFactHeader('Потрачено', '0 ₽'),
     size: WIDTHS.SM,
@@ -73,7 +73,7 @@ const factDataBlockColumns = [
     },
     cell: renderCurrencyCell,
   }),
-  columnHelper.accessor('drr_fact', {
+  columnHelper.accessor('drrFact', {
     id: 'fact_drr',
     header: () => createFactHeader('ДРР актуальный', '0%'),
     size: WIDTHS.SM,
@@ -84,7 +84,7 @@ const factDataBlockColumns = [
     },
     cell: renderPercentCell,
   }),
-  columnHelper.accessor('promo_total_cost_fact', {
+  columnHelper.accessor('promoTotalCostFact', {
     id: 'fact_distributions',
     header: () => createFactHeader('Раздачи, р.', '0 ₽'),
     size: WIDTHS.SM,
@@ -95,7 +95,7 @@ const factDataBlockColumns = [
     },
     cell: renderCurrencyCell,
   }),
-  columnHelper.accessor('orders_ext_perc_fact', {
+  columnHelper.accessor('ordersExtPercFact', {
     id: 'fact_orders_ext_pct',
     header: () => createFactHeader('% заказов\nс внешки', '0%'),
     size: WIDTHS.SM,
@@ -106,7 +106,7 @@ const factDataBlockColumns = [
     },
     cell: renderPercentCell,
   }),
-  columnHelper.accessor('orders_without_promos_fact', {
+  columnHelper.accessor('ordersWithoutPromosFact', {
     id: 'fact_without_promos',
     header: () => createFactHeader('без раздач\nи без\n внешки', '0 ₽'),
     size: WIDTHS.SM,
@@ -117,7 +117,7 @@ const factDataBlockColumns = [
     },
     cell: renderCurrencyCell,
   }),
-  columnHelper.accessor('profit_with_adv_fact', {
+  columnHelper.accessor('profitWithAdvFact', {
     id: 'fact_profit_calc',
     header: () =>
       createFactHeader(
@@ -140,7 +140,7 @@ const factDataBlockColumns = [
     },
     cell: renderCurrencyCell,
   }),
-  columnHelper.accessor('plan_month', {
+  columnHelper.accessor('planProfit', {
     id: 'fact_plan_profit',
     header: () => createFactHeader('План прибыли', '0 ₽'),
     size: WIDTHS.SM,
@@ -153,10 +153,10 @@ const factDataBlockColumns = [
   }),
   columnHelper.accessor(
     (row) => {
-      const pct = row.plan_completion_percent;
+      const pct = row.planCompletionPercent;
       if (pct != null) return pct / 100;
-      const profit = row.profit_with_adv_fact ?? 0;
-      const plan = row.plan_month;
+      const profit = row.profitWithAdvFact ?? 0;
+      const plan = row.planProfit;
       if (!plan || plan <= 0) return null;
       return profit / plan;
     },
@@ -168,19 +168,19 @@ const factDataBlockColumns = [
       meta: {
         thClassName: STYLES.thBase,
         tdClassName: (row: MonthlyPlanningRow) => {
-          const value = row.plan_completion_percent;
-          const plan = row.plan_month;
+          const value = row.planCompletionPercent;
+          const plan = row.planProfit;
           if (!plan) return factDataTdClassName;
-          const profit = row.profit_with_adv_fact ?? 0;
+          const profit = row.profitWithAdvFact ?? 0;
           const percent =
             value != null ? value : (profit / plan) * 100;
           return clsx(factDataTdClassName, fillBgClass(percent));
         },
       },
       cell: ({ row }) => {
-        const pct = row.original.plan_completion_percent;
-        const profit = row.original.profit_with_adv_fact;
-        const plan = row.original.plan_month;
+        const pct = row.original.planCompletionPercent;
+        const profit = row.original.profitWithAdvFact;
+        const plan = row.original.planProfit;
         let value: number | null = pct != null ? pct / 100 : null;
         if (value == null && plan && plan > 0) {
           value = (profit ?? 0) / plan;
@@ -201,7 +201,7 @@ const factDataBlockColumns = [
       tdClassName:  `${STYLES.borderRight} bg-white`,
       disableCellSelection: true,
     },
-    cell: ({ row }) => <PlanningCheckboxCell row={row} field="is_plan_completed" />,
+    cell: ({ row }) => <PlanningCheckboxCell row={row} field="isPlanCompleted" />,
   }),
 ];
 

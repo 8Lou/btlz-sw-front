@@ -17,8 +17,8 @@ const ordersPlanLeafThWithRightBorder = `${ordersPlanLeafThClassName}`;
 const ordersPlanTdClassName = 'bg-gray-100 text-center';
 
 function weekGroup(weekKey: number): ColumnDef<MonthlyPlanningRow, number>[] {
-  const sumKey = `orders_sum_w${weekKey}` as keyof MonthlyPlanningRow;
-  const countKey = `orders_count_w${weekKey}` as keyof MonthlyPlanningRow;
+  const sumKey = `ordersSumW${weekKey}` as keyof MonthlyPlanningRow;
+  const countKey = `ordersCountW${weekKey}` as keyof MonthlyPlanningRow;
   return [
     columnHelper.accessor((row) => row[sumKey] as number, {
       id: `orders_plan_w${weekKey}_sum`,
@@ -105,7 +105,7 @@ const ordersPlanBlockColumns = [
           thClassName: ordersPlanGroupThWithRightBorder,
         },
         columns: [
-          columnHelper.accessor('orders_sum', {
+          columnHelper.accessor('ordersSum', {
             id: 'orders_plan_month_sum',
             header: '0 ₽',
             size: WIDTHS.SM,
@@ -118,7 +118,7 @@ const ordersPlanBlockColumns = [
               <span className={CENTER_CELL_CLASS}>{formatCurrencyRub(getValue())}</span>
             ),
           }),
-          columnHelper.accessor('orders_count', {
+          columnHelper.accessor('ordersCount', {
             id: 'orders_plan_month_count',
             header: '0',
             enableSorting: false,

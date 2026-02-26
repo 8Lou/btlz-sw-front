@@ -1,4 +1,7 @@
 import { MonthlyPlanningRow } from './MonthlyPlanningRow';
+import type { MonthlyPlanningTotals } from './MonthlyPlanningTotals';
+
+export type { MonthlyPlanningTotals } from './MonthlyPlanningTotals';
 
 export interface MonthlyPlanningFilters {
   month?: number;
@@ -31,6 +34,7 @@ export interface MonthlyPlanningResponse {
   pagination?: {
     total: number;
   };
+  totals?: MonthlyPlanningTotals;
   clusters?: string[];
   cluster_options?: string[];
 }
@@ -48,6 +52,6 @@ export interface MonthlyPlanningUpsertItem {
   fromSeasonPlan?: boolean;
   mainCluster?: string | null;
   isDetailedByWeeks?: boolean;
-  profit_calculation_agreed?: boolean;
+  isAgreed?: boolean;
   isPlanCompleted?: boolean;
 }

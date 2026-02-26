@@ -6,9 +6,9 @@ function filterProductsBySearch(products: MonthlyPlanningRow[], searchValue: str
   const searchLower = searchValue.toLowerCase();
   return products.filter(
     (product) =>
-      product.product_title?.toLowerCase().includes(searchLower) ||
-      product.product_description?.toLowerCase().includes(searchLower) ||
-      product.nm_id.toString().includes(searchLower),
+      product.productTitle?.toLowerCase().includes(searchLower) ||
+      product.vendorCode?.toLowerCase().includes(searchLower) ||
+      product.nmId.toString().includes(searchLower),
   );
 }
 
@@ -47,7 +47,7 @@ export function useProductSelect({
   }, []);
 
   const handleSelectAll = useCallback(() => {
-    const allIds = filteredProducts.map((p) => p.nm_id);
+    const allIds = filteredProducts.map((p) => p.nmId);
     const allSelected = allIds.every((id) => selectedProductIds.includes(id));
 
     setSelectedProductIds((prev) =>
@@ -64,10 +64,10 @@ export function useProductSelect({
 
   const isAllSelected = useMemo(() => {
     if (filteredProducts.length === 0) return false;
-    return filteredProducts.every((product) => selectedProductIds.includes(product.nm_id));
+    return filteredProducts.every((product) => selectedProductIds.includes(product.nmId));
   }, [filteredProducts, selectedProductIds]);
 
-  const selectedCount = filteredProducts.filter((p) => selectedProductIds.includes(p.nm_id)).length;
+  const selectedCount = filteredProducts.filter((p) => selectedProductIds.includes(p.nmId)).length;
   const isIndeterminate = selectedCount > 0 && selectedCount < filteredProducts.length;
 
   return {

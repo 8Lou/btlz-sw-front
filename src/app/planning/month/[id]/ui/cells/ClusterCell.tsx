@@ -16,7 +16,7 @@ export default function ClusterCell({
   table: Table<MonthlyPlanningRow>;
 }) {
   const [isOpen, setIsOpen] = useState(false);
-  const value = row.original.main_cluster;
+  const value = row.original.mainCluster;
   const { updateRowData, onUpsertAndRefetch } = useTableData();
 
   // Options from row.clusters (from API) or fallback: unique values from table rows
@@ -25,7 +25,7 @@ export default function ClusterCell({
     if (fromRow?.length) return [...fromRow].sort();
     const set = new Set<string>();
     table.getCoreRowModel().rows.forEach((r) => {
-      if (r.original.main_cluster) set.add(r.original.main_cluster);
+      if (r.original.mainCluster) set.add(r.original.mainCluster);
     });
     return Array.from(set).sort();
   }, [table, row.original.clusters]);
@@ -33,8 +33,8 @@ export default function ClusterCell({
   const handleSelect = async (newValue: string | null) => {
     setIsOpen(false);
     try {
-      updateRowData(row.original.nm_id, { main_cluster: newValue });
-      await onUpsertAndRefetch?.([{ nmId: row.original.nm_id, mainCluster: newValue }]);
+      updateRowData(row.original.nmId, { mainCluster: newValue });
+      await onUpsertAndRefetch?.([{ nmId: row.original.nmId, mainCluster: newValue }]);
     } catch (error) {
       console.error('Failed to update main cluster:', error);
     }

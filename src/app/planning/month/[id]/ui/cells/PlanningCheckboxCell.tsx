@@ -9,13 +9,7 @@ import type { MonthlyPlanningUpsertItem } from '../../model/types';
 import Checkbox from '@/shared/ui/checkbox/Checkbox';
 import { useTableData } from '../../context/TableDataContext';
 
-type CheckboxField = 'from_season_plan' | 'is_plan_completed';
-type ApiField = keyof Pick<MonthlyPlanningUpsertItem, 'fromSeasonPlan' | 'isPlanCompleted'>;
-
-const FIELD_TO_API: Record<CheckboxField, ApiField> = {
-  from_season_plan: 'fromSeasonPlan',
-  is_plan_completed: 'isPlanCompleted',
-};
+type CheckboxField = 'fromSeasonPlan' | 'isPlanCompleted';
 
 interface PlanningCheckboxCellProps {
   row: Row<MonthlyPlanningRow>;
@@ -26,20 +20,20 @@ export default function PlanningCheckboxCell({ row, field }: PlanningCheckboxCel
   const checked = row.original[field];
   const { updateRowData, onUpsertAndRefetch } = useTableData();
   const { showToast } = useToast();
-  const apiField = FIELD_TO_API[field];
 
   const handleChange = async (newChecked: boolean) => {
-    const rowUpdate = { [field]: newChecked } as Partial<MonthlyPlanningRow>;
-    const upsertPayload = { nmId: row.original.nm_id, [apiField]: newChecked };
+    const rowUpdate: Partial<Pick<MonthlyPlanningRow, CheckboxField>> = { [field]: newChecked };
+    const upsertPayload: Omit<MonthlyPlanningUpsertItem, 'date'> = { nmId: row.original.nmId, [field]: newChecked };
 
-    updateRowData(row.original.nm_id, rowUpdate);
+    updateRowData(row.original.nmId, rowUpdate);
 
     if (!onUpsertAndRefetch) return;
 
     try {
       await onUpsertAndRefetch([upsertPayload]);
     } catch {
-      updateRowData(row.original.nm_id, { [field]: checked } as Partial<MonthlyPlanningRow>);
+      const rollbackUpdate: Partial<Pick<MonthlyPlanningRow, CheckboxField>> = { [field]: checked };
+      updateRowData(row.original.nmId, rollbackUpdate);
       showToast('Не удалось сохранить изменения', ToastType.Error);
     }
   };

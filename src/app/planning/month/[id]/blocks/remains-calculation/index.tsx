@@ -19,14 +19,14 @@ const remainsLeafThWithRightBorder = `${remainsLeafThClassName} ${remainsBorderR
 const remainsTdClassName = 'bg-gray-100 text-center';
 
 const getRemainsRequiredTdClassName = (row: MonthlyPlanningRow): string => {
-  const value = row.remains_required ?? 0;
-  const stocksFbo = row.stocks_fbo ?? 0;
+  const value = row.requiredCount ?? 0;
+  const stocksFbo = row.stocksFbo ?? 0;
   const isHighlighted = value >= stocksFbo;
   return `text-center ${isHighlighted ? 'bg-rose-light' : 'bg-gray-100'}`;
 };
 
 const getRemainsToDeliveryTdClassName = (row: MonthlyPlanningRow): string => {
-  const value = row.remains_to_delivery ?? 0;
+  const value = row.toSupply ?? 0;
   const isHighlighted = value > 0;
   return `text-center ${remainsBorderRight} ${isHighlighted ? 'bg-rose-light' : 'bg-gray-100'}`;
 };
@@ -57,7 +57,7 @@ const remainsCalculationBlockColumns = [
           thClassName: remainsGroupThClassName,
         },
         columns: [
-          columnHelper.accessor('stocks_fbo', {
+          columnHelper.accessor('stocksFbo', {
             id: 'remains_stocks_fbo',
             header: '0 шт.',
             enableSorting: false,
@@ -89,7 +89,7 @@ const remainsCalculationBlockColumns = [
           thClassName: remainsGroupThClassName,
         },
         columns: [
-          columnHelper.accessor('stocks_fbs', {
+          columnHelper.accessor('stocksFbs', {
             id: 'remains_stocks_fbs',
             header: '0 шт.',
             enableSorting: false,
@@ -121,7 +121,7 @@ const remainsCalculationBlockColumns = [
           thClassName: remainsGroupThClassName,
         },
         columns: [
-          columnHelper.accessor('remains_required', {
+          columnHelper.accessor('requiredCount', {
             id: 'remains_required',
             header: '0 шт.',
             enableSorting: false,
@@ -155,7 +155,7 @@ const remainsCalculationBlockColumns = [
           thClassName: remainsGroupThWithRightBorder,
         },
         columns: [
-          columnHelper.accessor('remains_to_delivery', {
+          columnHelper.accessor('toSupply', {
             id: 'remains_to_delivery',
             header: '0 шт.',
             enableSorting: false,

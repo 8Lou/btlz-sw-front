@@ -18,8 +18,8 @@ const leafThWithRightBorder = `${leafThClassName} ${buyoutsPlanBorderRight}`;
 const tdClassName = 'bg-gray-100 text-center';
 
 function buildWeekGroup(weekKey: number) {
-  const sumKey = `buyouts_sum_w${weekKey}` as keyof MonthlyPlanningRow;
-  const countKey = `buyouts_count_w${weekKey}` as keyof MonthlyPlanningRow;
+  const sumKey = `buyoutsSumW${weekKey}` as keyof MonthlyPlanningRow;
+  const countKey = `buyoutsCountW${weekKey}` as keyof MonthlyPlanningRow;
   return [
     columnHelper.accessor((row) => row[sumKey] as number, {
       id: `buyouts_plan_w${weekKey}_sum`,
@@ -106,7 +106,7 @@ const buyoutsPlanBlockColumns = [
           thClassName: groupThWithRightBorder,
         },
         columns: [
-          columnHelper.accessor('buyouts_sum', {
+          columnHelper.accessor('buyoutsSum', {
             id: 'buyouts_plan_month_sum',
             header: '0 ₽',
             size: WIDTHS.SM,
@@ -119,7 +119,7 @@ const buyoutsPlanBlockColumns = [
               <span className={CENTER_CELL_CLASS}>{formatCurrencyRub(getValue())}</span>
             ),
           }),
-          columnHelper.accessor('buyouts_count', {
+          columnHelper.accessor('buyoutsCount', {
             id: 'buyouts_plan_month_count',
             header: '0',
             enableSorting: false,

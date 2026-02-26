@@ -21,8 +21,8 @@ export default function StrategyCell({ row }: { row: Row<MonthlyPlanningRow> }) 
     }
 
     try {
-      updateRowData(row.original.nm_id, { strategy: newValue });
-      await onUpsertAndRefetch?.([{ nmId: row.original.nm_id, strategy: newValue }]);
+      updateRowData(row.original.nmId, { strategy: newValue });
+      await onUpsertAndRefetch?.([{ nmId: row.original.nmId, strategy: newValue }]);
       setIsOpen(false);
     } catch (error) {
       console.error('Failed to update strategy:', error);
@@ -31,7 +31,7 @@ export default function StrategyCell({ row }: { row: Row<MonthlyPlanningRow> }) 
 
   const memoizedOptions = useMemo(() => STRATEGY_OPTIONS, []);
 
-  const listboxId = `strategy-listbox-${row.original.nm_id}`;
+  const listboxId = `strategy-listbox-${row.original.nmId}`;
   const content = (
     <div
       id={listboxId}
