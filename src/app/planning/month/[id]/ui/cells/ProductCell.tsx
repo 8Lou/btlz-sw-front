@@ -13,7 +13,7 @@ import { PopoverRef } from '@/shared/ui/popover/types';
 
 export default function ProductCell({ row }: { row: Row<MonthlyPlanningRow> }) {
   const data = row.original;
-  const imageUrl = data.product_image_url || '';
+  const imageUrl = data.productImageUrl || '';
   const [isModalOpen, setIsModalOpen] = useState(false);
   const popoverRef = useRef<PopoverRef>(null);
   const { allProducts = [], setFilters, filters } = useTableData();
@@ -79,8 +79,8 @@ export default function ProductCell({ row }: { row: Row<MonthlyPlanningRow> }) {
           )}
         </div>
         <div className={styles.right}>
-          <div className={styles.title}>{data.product_title || ''}</div>
-          <div className={styles.text}>{`${data.nm_id || ''} / ${data.vendor_code}`}</div>
+          <div className={styles.title}>{data.productTitle || ''}</div>
+          <div className={styles.text}>{`${data.nmId ?? ''} / ${data.vendorCode ?? ''}`}</div>
         </div>
       </div>
     </Popover>

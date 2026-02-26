@@ -7,8 +7,8 @@ import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 export default function RequestedPositionCell({ row }: { row: Row<MonthlyPlanningRow> }) {
   const value = useMemo(() => {
     const clusters = row.original.clusters ?? row.original.cluster_options;
-    const searchPositions = row.original.search_positions;
-    const mainCluster = row.original.main_cluster;
+    const searchPositions = row.original.searchPositions;
+    const mainCluster = row.original.mainCluster;
 
     if (!searchPositions?.length || !clusters?.length || mainCluster == null || mainCluster === '') {
       return null;
@@ -23,8 +23,8 @@ export default function RequestedPositionCell({ row }: { row: Row<MonthlyPlannin
   }, [
     row.original.clusters,
     row.original.cluster_options,
-    row.original.main_cluster,
-    row.original.search_positions,
+    row.original.mainCluster,
+    row.original.searchPositions,
   ]);
 
   return (

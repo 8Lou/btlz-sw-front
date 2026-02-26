@@ -49,7 +49,7 @@ export default function MonthlyPlanningHeader({
       handleWeeklyCalculationToggle(checked);
       if (allProducts.length > 0 && onUpsertAndRefetch) {
         await onUpsertAndRefetch(
-          allProducts.map((row) => ({ nmId: row.nm_id, isDetailedByWeeks: checked })),
+          allProducts.map((row) => ({ nmId: row.nmId, isDetailedByWeeks: checked })),
         );
       }
     },

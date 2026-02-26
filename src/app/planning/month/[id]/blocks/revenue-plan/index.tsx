@@ -18,7 +18,7 @@ const revenuePlanBlockColumns = [
       thClassName: `${revenuePlanThClassName} !border-r-1 !border-r-gray-600 [&::before]:hidden`,
     },
     columns: [
-      columnHelper.accessor('days_in_stock', {
+      columnHelper.accessor('daysInStock', {
         id: 'revenue_days_in_stock',
         header: 'Дней в наличии',
         size: WIDTHS.XSM,
@@ -38,7 +38,7 @@ const revenuePlanBlockColumns = [
           thClassName: `${revenuePlanThClassName} [&::before]:hidden`,
         },
         columns: [
-          columnHelper.accessor('orders_sum', {
+          columnHelper.accessor('ordersSum', {
             id: 'revenue_orders_sum',
             header: '0 ₽',
             size: 100,
@@ -53,7 +53,7 @@ const revenuePlanBlockColumns = [
               </span>
             ),
           }),
-          columnHelper.accessor('orders_count', {
+          columnHelper.accessor('ordersCount', {
             id: 'revenue_orders_count',
             header: '0',
             size: WIDTHS.XSM,
@@ -76,7 +76,7 @@ const revenuePlanBlockColumns = [
         },
         size: WIDTHS.XL3,
         columns: [
-          columnHelper.accessor('buyouts_sum', {
+          columnHelper.accessor('buyoutsSum', {
             id: 'revenue_buyouts_sum',
             header: '0 ₽',
             enableSorting: false,
@@ -91,7 +91,7 @@ const revenuePlanBlockColumns = [
               </span>
             ),
           }),
-          columnHelper.accessor('buyouts_count', {
+          columnHelper.accessor('buyoutsCount', {
             id: 'revenue_buyouts_count',
             header: '0',
             enableSorting: false,
@@ -106,7 +106,7 @@ const revenuePlanBlockColumns = [
           }),
         ],
       }),
-      columnHelper.accessor('orders_ext_perc', {
+      columnHelper.accessor('ordersExtPerc', {
         id: 'revenue_orders_ext_pct',
         header: '% заказов с внешки',
         size: 100,
@@ -121,7 +121,7 @@ const revenuePlanBlockColumns = [
           </span>
         ),
       }),
-      columnHelper.accessor('orders_without_external', {
+      columnHelper.accessor('ordersWithoutExternal', {
         id: 'revenue_orders_without_external',
         header: 'Заказов без внешки',
         size: 100,

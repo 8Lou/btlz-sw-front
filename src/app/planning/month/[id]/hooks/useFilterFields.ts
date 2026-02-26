@@ -9,10 +9,10 @@ export const useFilterFields = (table: Table<MonthlyPlanningRow>) => {
     const rows = table.getCoreRowModel().rows;
 
     return {
-      nmId: extractUniqueValues(rows, (r) => r.nm_id, String).sort((a, b) => Number(a) - Number(b)),
-      abcCategory: extractSelectOptions(rows, (r) => r.abc_category),
+      nmId: extractUniqueValues(rows, (r) => r.nmId, String).sort((a, b) => Number(a) - Number(b)),
+      abcCategory: extractSelectOptions(rows, (r) => r.abcCategory),
       strategy: extractSelectOptions(rows, (r) => r.strategy),
-      mainCluster: extractSelectOptions(rows, (r) => r.main_cluster ?? null),
+      mainCluster: extractSelectOptions(rows, (r) => r.mainCluster ?? null),
     };
   }, [table]);
 };
