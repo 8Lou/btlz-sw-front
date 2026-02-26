@@ -77,14 +77,11 @@ const ColumnsSettingsContent = <TRowData extends RowData>({
 
   return (
     <div className="p-2 w-[325px]">
-      <div className="relative h-8 mb-2 rounded-lg border border-[#F9F9F9]">
-        <div className="absolute top-1/2 -mt-[6px] left-[6px] z-[2] pl-1">
-          <SearchIcon width={16} height={16} />
-        </div>
+      <div className="relative mb-2">
         <Input
-          height={32}
-          className="pl-8 h-8"
+          size="sm"
           placeholder="Поиск столбцов"
+          prefixIcon={<SearchIcon width={16} height={16} />}
           onChange={(e) => {
             setSearchCol(e.target.value);
           }}
@@ -119,20 +116,10 @@ const ColumnsSettingsContent = <TRowData extends RowData>({
       </div>
       <div className="absolute left-0 w-full border border-[#F1F1F4]"></div>
       <div className="flex items-center gap-2 justify-between px-3 py-2.5">
-        <Button
-          size="sm"
-          variant="primary"
-          onClick={handleSelectAll}
-          className="w-37"
-        >
+        <Button size="sm" variant="primary" onClick={handleSelectAll} className="w-37">
           Выбрать все
         </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={handleReset}
-          className="w-37"
-        >
+        <Button size="sm" variant="outline" onClick={handleReset} className="w-37">
           Сбросить все
         </Button>
       </div>

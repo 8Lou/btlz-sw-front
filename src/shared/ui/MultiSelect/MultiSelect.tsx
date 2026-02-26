@@ -193,8 +193,8 @@ export function MultiSelect({
           <ul
             className={`${multiSelectStyles.dropdownList} ${getDropdownVariantClass()} ${getDropdownTextSizeClass()}`}
           >
-            <li 
-              className={`${getOptionSizeClass()} ${selectedItems.length === 0 ? multiSelectStyles.active : ''}`} 
+            <li
+              className={`${getOptionSizeClass()} ${selectedItems.length === 0 ? multiSelectStyles.active : ''}`}
               onClick={selectAll}
             >
               <Checkbox
@@ -205,9 +205,11 @@ export function MultiSelect({
               <div className={multiSelectStyles.optionText}>{placeholder}</div>
             </li>
             {options.map((id, index) => (
-              <li 
-                key={`${id}-${index}`} 
-                className={!selectedItems.includes(id) ? multiSelectStyles.active : multiSelectStyles.option}
+              <li
+                key={`${id}-${index}`}
+                className={
+                  !selectedItems.includes(id) ? multiSelectStyles.active : multiSelectStyles.option
+                }
                 onClick={() => handleSelect(id)}
               >
                 <Checkbox
@@ -220,10 +222,10 @@ export function MultiSelect({
             ))}
           </ul>
           <div className={multiSelectStyles.footer}>
-            <Button size={'xxs'} onClick={onSaveHandler} variant={'primary'}>
+            <Button size="sm" onClick={onSaveHandler} variant="primary">
               Сохранить
             </Button>
-            <Button size={'xxs'} onClick={onCancelHandler} variant={'outline'}>
+            <Button size="sm" onClick={onCancelHandler} variant="outline">
               Отменить
             </Button>
           </div>
