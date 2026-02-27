@@ -48,6 +48,9 @@ export interface MonthlyPlanningUpsertItem {
   planMonthW3?: number;
   planMonthW4?: number;
   planMonthW5?: number;
+  marketPeriod1?: number;
+  marketPeriod2?: number;
+  forecastDaysInStock?: number | null;
   strategy?: string | null;
   fromSeasonPlan?: boolean;
   mainCluster?: string | null;

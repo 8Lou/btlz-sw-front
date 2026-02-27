@@ -95,6 +95,10 @@ function upsertItemToBackend(
   if (item.planMonthW3 != null) payload.plan_month_w3 = item.planMonthW3;
   if (item.planMonthW4 != null) payload.plan_month_w4 = item.planMonthW4;
   if (item.planMonthW5 != null) payload.plan_month_w5 = item.planMonthW5;
+  if (item.marketPeriod1 != null) payload.marketPeriod1 = item.marketPeriod1;
+  if (item.marketPeriod2 != null) payload.marketPeriod2 = item.marketPeriod2;
+  if (item.forecastDaysInStock !== undefined)
+    payload.forecastDaysInStock = item.forecastDaysInStock;
   if (item.strategy !== undefined) payload.strategy = item.strategy;
   if (item.fromSeasonPlan !== undefined) payload.from_season_plan = item.fromSeasonPlan;
   if (item.mainCluster !== undefined) payload.main_cluster = item.mainCluster;
