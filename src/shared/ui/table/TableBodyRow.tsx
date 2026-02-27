@@ -315,8 +315,9 @@ const TableBodyRow = memo(TableBodyRowInner, (prev, next) => {
   const sameSelected = prev.isSelected === next.isSelected;
   const sameHighlighted = prev.isHighlighted === next.isHighlighted;
   const sameRow = prev.row.id === next.row.id;
+  const sameData = prev.row.original === next.row.original;
 
-  return sameVirtual && sameColumnVirtual && sameSelected && sameHighlighted && sameRow;
+  return sameVirtual && sameColumnVirtual && sameSelected && sameHighlighted && sameRow && sameData;
 }) as typeof TableBodyRowInner;
 
 export default TableBodyRow;
