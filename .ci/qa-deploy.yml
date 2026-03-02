@@ -31,9 +31,5 @@ qa-deploy:
 
         docker login $DOCKER_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
         docker pull $DOCKER_REGISTRY/$DOCKER_REPO:$CI_COMMIT_SHORT_SHA
-
-        docker rm -f front-$CI_COMMIT_SHORT_SHA || true
-        docker run -d --name front-$CI_COMMIT_SHORT_SHA --env-file .env -p \$PORT:3000 $DOCKER_REGISTRY/$DOCKER_REPO:$CI_COMMIT_SHORT_SHA
-
-        echo \"Доступен по адресу: https://\$SUBDOMAIN.btlz-api.ru\"
+        docker run -d --name front-$CI_COMMIT_SHORT_SHA --env-file .env -p 3001:3000 $DOCKER_REGISTRY/$DOCKER_REPO:$CI_COMMIT_SHORT_SHA
       '"
