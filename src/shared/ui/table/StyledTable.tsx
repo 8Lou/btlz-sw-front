@@ -26,7 +26,7 @@ export const HeaderCell = ({
       !isSeparator && 'border-l-gray-300',
       !isSeparator && 'bg-[rgb(241_241_244)]',
       !isSeparator && 'p-[8px_17px] overflow-hidden text-ellipsis',
-      !isSeparator && 'cursor-pointer text-[12px] leading-[12px] h-[60px] flex items-center',
+      !isSeparator && 'cursor-pointer text-[12px] leading-[117%] h-[60px] flex items-center',
       !isSeparator && 'text-sm font-medium text-[#4b5675]',
       isGroup && '[&_.inner]:mt-6',
       className,
