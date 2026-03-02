@@ -110,7 +110,7 @@ function ExpenseAccountingPopover({ reference, nmId, productOptions, onReference
           >
             <div
               className={clsx(
-                'transition-opacity duration-50 border-t border-b border-gray-300',
+                'h-82 overflow-auto transition-opacity duration-50 border-t border-b border-gray-300',
                 'before:content-[""] before:absolute before:inset-0 before:pointer-events-none',
                 middlewareData.hide?.referenceHidden ? 'opacity-0' : 'opacity-100',
                 placement === 'top-start'

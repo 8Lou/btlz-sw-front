@@ -47,7 +47,7 @@ export default function ExpenseAccountingTable({
   const emptyErrors = useMemo(() => [] as string[], []);
 
   return (
-    <div className="flex gap-6 bg-white">
+    <div className="flex gap-6 bg-white min-h-82">
       <div className="min-w-59 w-59 py-3 px-3 flex flex-col items-center bg-gray-100 border border-gray-300">
         <div className="w-full h-11">
           <div>{onClose && <CloseButton onClick={onClose} />}</div>
