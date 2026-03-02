@@ -8,8 +8,7 @@ const coreFinancialMetrics = [
     id: 'buyoutPercent',
     size: WIDTHS.SM,
     meta: {
-      tooltipText:
-        'Суммарный процент выкупа, рассчитанный накопительным итогом за предыдущие 30 дней, по каждому дню',
+      tooltipText: '',
       tdStyles: (row) => {
         if (Number(row?.buyoutPercent) > Number(row?.buyoutPercentSpecial)) {
           return getCalcBg('good');
@@ -24,7 +23,7 @@ const coreFinancialMetrics = [
     id: 'buyoutPercentSpecial',
     size: WIDTHS.SM,
 
-    meta: { tooltipText: 'Процент выкупа ниша' },
+    meta: { tooltipText: '' },
     cell: ({ row }) => formatPercent(row.original.buyoutPercentSpecial),
   }),
   columnHelper.accessor('tax', {
@@ -34,7 +33,7 @@ const coreFinancialMetrics = [
 
     meta: {
       tooltipText:
-        'УСН - % налога от цены с СПП\n\nДоходы минус Расходы - цена с СПП минус комиссия МП минус себестоимость и минус доп расходы, умноженная на % налога\n\nОСН - Цена с СПП * 20% налога - цена закупки / WIDTHS.LARGE * 20 (учитывается входящий НДС]',
+        'УСН - % налога от цены с СПП\n\nДоходы минус Расходы - цена с СПП минус комиссия МП минус себестоимость и минус доп расходы, умноженная на % налога\n\nОСН - Цена с СПП * 20% налога - цена закупки / 120 * 20 (учитывается входящий НДС)',
     },
     cell: ({ row }) => formatPercent(row.original?.tax),
   }),
@@ -58,7 +57,7 @@ const coreFinancialMetrics = [
     header: 'Налог, руб',
     id: 'taxTotalRub',
     size: WIDTHS.LG,
-    meta: { tooltipText: 'Налог, руб' },
+    meta: { tooltipText: 'Стоимость налога на 1 ед. товара, руб' },
     cell: ({ row }) => formatCurrencyRub(row.original.taxTotalRub),
   }),
   columnHelper.accessor('additionalCosts', {
@@ -89,7 +88,7 @@ const coreFinancialMetrics = [
 
     meta: {
       tooltipText:
-        'Скидка постоянного покупателя\n\nНа неё влияют десятки показателей:\n• размеры упаковки\n• категория\n• склад хранения\n• оборачиваемость\n• участие в акциях и т.п.\n\nВ день СПП может появляться и пропадать у одного и того же товара, может меняться. Повлиять на это мы не можем.\n\nСПП выставляет сам ВБ с помощью искусственного интеллекта.\n\nМы считаем фактическую среднюю СПП за день по всем заказам за день.\n\nИменно поэтому данные у вас в кабинете по СПП и рассчитанные средние тут могут отличаться.',
+        'Скидка постоянного покупателя\n\nНа неё влияют десятки показателей:\n• размеры упаковки\n• категория\n• склад хранения\n• оборачиваемость\n• участие в акциях и т.п.',
     },
     cell: ({ row }) => formatPercent(row.original.spp),
   }),

@@ -1,4 +1,4 @@
-import { Column, flexRender, Row, RowData, Table } from '@tanstack/react-table';
+import { Column, flexRender, Header, Row, RowData, Table } from '@tanstack/react-table';
 import clsx from 'clsx';
 import React from 'react';
 import { TableConfig } from './config';
@@ -14,6 +14,7 @@ import { HeaderCell, HeaderCellProps, TableCellProps } from './StyledTable';
 import { TableBodyRowProps, TableBodyRowWrapperProps } from './TableBodyRow';
 import { useTableColumnVirtualization } from './virtualization';
 import VirtualTableBody, { VirtualTableBodyProps } from './VirtualTableBody';
+import { InfoTooltip } from '../tooltip';
 
 type TableSlots<TRowData extends RowData> = {
   HeaderCell?: React.ComponentType<HeaderCellProps>;
@@ -30,6 +31,51 @@ interface TanstackTableProps<TRowData extends RowData> {
   slots?: TableSlots<TRowData>;
   getIsHighlighted?: (row: Row<TRowData>) => boolean;
 }
+
+const HeaderCellContent = <TRowData extends RowData>({
+  header,
+}: {
+  header: Header<TRowData, unknown>;
+}) => {
+  const canSort = header.column.getCanSort();
+  const sortHandler = header.column.getToggleSortingHandler();
+  const isSorted = header.column.getIsSorted() || 'none';
+  const { tooltipText } = header.column.columnDef.meta || {};
+  const headerLabel = flexRender(header.column.columnDef.header, header.getContext());
+
+  const content = (
+    <div
+      className={clsx(
+        canSort && 'cursor-pointer select-none',
+        'flex w-full h-full items-center justify-center',
+      )}
+      onClick={sortHandler}
+      role="button"
+      tabIndex={0}
+      aria-label={`Sort by ${header.column.columnDef.header}`}
+    >
+      <div className="flex-1">{headerLabel}</div>
+      {canSort && <SortIcon width={14} height={14} sortState={isSorted} />}
+    </div>
+  );
+
+  return tooltipText ? (
+    <div className='flex w-full h-full items-center justify-center'>
+      <InfoTooltip
+        text={tooltipText}
+        position="bottom"
+        delay={300}
+        parentClassName='w-full h-full'
+        className="!flex !items-center !justify-center"
+        textWrap
+      >
+        {content}
+      </InfoTooltip>
+    </div>
+  ) : (
+    content
+  );
+};
 
 /**
  * TODO: В этом компоненте нет виртуализации для header, колонки могут быть объединены в группы колонок, что повышает техническую сложность реализации.
@@ -90,8 +136,9 @@ export default function TanstackTable<TRowData extends RowData>({
                 if (!header || header.isPlaceholder) return null;
 
                 const gridItem = getHeaderGridItem(header)!;
-                const { className: pinningClass, style: pinningStyle } =
-                  getPinningClassesAndStyles(header.column);
+                const { className: pinningClass, style: pinningStyle } = getPinningClassesAndStyles(
+                  header.column,
+                );
 
                 const columnMeta = header.column.columnDef.meta;
                 const headerClassName = columnMeta?.thClassName;
@@ -113,31 +160,7 @@ export default function TanstackTable<TRowData extends RowData>({
                     isSeparator={header.column.columnDef.meta?.isSeparator}
                     role="columnheader"
                   >
-                    {header.isPlaceholder ? null : (
-                      <div
-                        className={clsx(
-                          header.column.getCanSort() && 'cursor-pointer select-none',
-                          'flex w-full h-full items-center justify-center',
-                        )}
-                        onClick={header.column.getToggleSortingHandler()}
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`Sort by ${header.column.columnDef.header}`}
-                      >
-                        <div
-                          className="flex-1"
-                        >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                        </div>
-                        {header.column.getCanSort() && (
-                          <SortIcon
-                            width={14}
-                            height={14}
-                            sortState={header.column.getIsSorted() || 'none'}
-                          />
-                        )}
-                      </div>
-                    )}
+                    {!header.isPlaceholder && <HeaderCellContent header={header} />}
                   </HeaderCellComp>
                 );
               };

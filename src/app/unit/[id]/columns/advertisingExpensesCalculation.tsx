@@ -19,7 +19,8 @@ const advertisingExpensesCalculation = [
 
         meta: {
           thStyles: commonThStyles,
-          tooltipText: 'Расчетный ДРР, при котором вы получите желаемую маржу товара',
+          tooltipText:
+            'Подставьте в колонку BL любой желаемый ДРР товара и справа система выведет расчетные показатели для рекламы и рассчитанную маржу',
         },
         cell: ({ row }) => formatPercent(row.original.drr),
       }),
@@ -57,7 +58,10 @@ const advertisingExpensesCalculation = [
         id: 'expensesWithAdv',
         size: WIDTHS.LG,
 
-        meta: { thStyles: commonThStyles, tooltipText: 'Стоимость всех расходов на 1 ед. товара' },
+        meta: {
+          thStyles: commonThStyles,
+          tooltipText: 'Стоимость всех расходов на 1 ед. товара с учетом рекламных расходов',
+        },
         cell: ({ row }) => formatCurrencyRub(row.original.expensesWithAdv),
       }),
       columnHelper.accessor('profitWithAdv', {
@@ -65,7 +69,10 @@ const advertisingExpensesCalculation = [
         id: 'profitWithAdv',
         size: WIDTHS.LG,
 
-        meta: { thStyles: commonThStyles, tooltipText: 'Расчетная прибыль на 1 ед. товара' },
+        meta: {
+          thStyles: commonThStyles,
+          tooltipText: 'Расчетная прибыль на 1 ед. товара с учетом расходов на рекламу',
+        },
         cell: ({ row }) => formatCurrencyRub(row.original.profitWithAdv),
       }),
       columnHelper.accessor('margWithAdv', {
@@ -75,8 +82,7 @@ const advertisingExpensesCalculation = [
 
         meta: {
           thStyles: commonThStyles,
-          tooltipText:
-            'Расчетная маржинальность с учетом всех расходов на ВБ по UNIT экономике, по средней цене до СПП',
+          tooltipText: 'Маржа по UNIT экономике с учетом расчетных расходов на РК (ДРР, %)',
           tdStyles: (row) => {
             return getCalcColor(Number(row.margWithoutAdv), 0.1, 0.15, 0.25);
           },
@@ -90,7 +96,7 @@ const advertisingExpensesCalculation = [
         meta: {
           thStyles: commonThStyles,
           tooltipText:
-            'ROI («Return On Investment», возврат инвестиций) — коэффициент рентабельности инвестиций, который помогает рассчитать окупаемость вложений в проект. \n',
+            'ROI («Return On Investment», возврат инвестиций) — коэффициент рентабельности инвестиций, который помогает рассчитать окупаемость вложений в проект. Позволяет определить эффективность вложений в товар с учетом ДРР (расходов на рекламу)',
           tdStyles: (row) => {
             return getCalcColor(Number(row.margWithoutAdv), 0.36, 0.7, 1);
           },

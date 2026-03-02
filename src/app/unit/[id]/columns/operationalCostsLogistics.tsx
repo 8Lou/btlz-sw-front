@@ -55,7 +55,8 @@ export const operationalCostsLogistics = [
     size: WIDTHS.SM,
 
     meta: {
-      tooltipText: 'Процент комиссии ВБ по предмету',
+      tooltipText:
+        'Итоговый % МП - это сумма Базового % МП и Коррекции % МП, что отражает итоговую комиссию МП с учетом доп. опций в Конструкторе тарифов',
     },
     cell: ({ row }) => formatPercent(row.original.percMp),
   }),
@@ -81,7 +82,8 @@ export const operationalCostsLogistics = [
     size: WIDTHS.LG,
 
     meta: {
-      tooltipText: 'Расчет логистики с учетом % выкупа на основе тарифов трёх основных складов:',
+      tooltipText:
+        'Расчет логистики с учетом % выкупа на основе тарифов трёх основных складов:\n- Тула;\n- Казань;\n- Коледино.',
     },
     cell: ({ row }) => formatCurrencyRub(row.original.logisticPlanWithBuyoutPerc),
   }),
@@ -101,7 +103,7 @@ export const operationalCostsLogistics = [
 
     meta: {
       tooltipText:
-        'Расчет стоимости хранения в день на основе тарифов трёх основных складов:\n- Тула;\n- Казань;\t\n- Коледино.',
+        'Расчет стоимости хранения в день на основе тарифов трёх основных складов:\n- Тула;\n- Казань;\n- Коледино.',
     },
     cell: ({ row }) => formatCurrencyRub(row.original.perDayStorageFeeCalc),
   }),
@@ -173,7 +175,7 @@ export const operationalCostsLogistics = [
     cell: ({ row }) => formatDecimalValueRender(row.original.priemkaCoefficient, 1),
     meta: {
       tooltipText:
-        'Фактическая стоимость приемки 1 ед. товара за крайние 90Д.\nРассчитывается как средневзвешенное значение стоимости приемки одного товара на основе данных API WB о платной приемке.',
+        'Средний коэффициент приемки за крайние 90Д.\nРассчитывается как отношение фактической стоимости приемки к базовой стоимости приемки товара.',
     },
   }),
   columnHelper.accessor('priemkaBaseL', {

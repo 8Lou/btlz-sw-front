@@ -10,16 +10,14 @@ const finalFinancesWithoutCRR = [
         header: 'Расходы',
         id: 'expenses',
         size: WIDTHS.XL,
-
-        meta: { tooltipText: 'Итоговые финансы до ДРР' },
+        meta: { tooltipText: 'Стоимость всех расходов на 1 ед. товара' },
         cell: ({ row }) => formatCurrencyRub(row.original.expenses),
       }),
       columnHelper.accessor('profitWithoutAdv', {
         header: 'Прибыль',
         id: 'profitWithoutAdv',
         size: WIDTHS.XL,
-
-        meta: { tooltipText: 'Расчетная прибыль с учётом расходов на рекламу за день' },
+        meta: { tooltipText: 'Расчетная прибыль на 1 ед. товара' },
         cell: ({ row }) => formatCurrencyRub(row.original.profitWithoutAdv),
       }),
       columnHelper.accessor('margWithoutAdv', {
@@ -29,7 +27,7 @@ const finalFinancesWithoutCRR = [
 
         meta: {
           tooltipText:
-            'Расчетная маржинальность с учетом всех расходов на ВБ по UNIT экономике, по средней цене до СПП за день',
+            'Расчетная маржинальность с учетом всех расходов на ВБ по UNIT экономике, по средней цене до СПП',
           tdStyles: (row) => {
             return getCalcColor(Number(row.margWithoutAdv), 0.1, 0.15, 0.25);
           },
@@ -43,7 +41,7 @@ const finalFinancesWithoutCRR = [
 
         meta: {
           tooltipText:
-            'ROI («Return On Investment», возврат инвестиций) — коэффициент рентабельности инвестиций, который помогает рассчитать окупаемость вложений в проект. \n',
+            'ROI («Return On Investment», возврат инвестиций) — коэффициент рентабельности инвестиций, который помогает рассчитать окупаемость вложений в проект. Позволяет определить эффективность вложений в товар.',
           tdStyles: (row) => {
             return getCalcColor(Number(row.margWithoutAdv), 0.36, 0.7, 1);
           },
