@@ -34,8 +34,11 @@ export const useMonthlyPlanningData = (
     [data?.data],
   );
 
+  const totals = data?.totals;
+
   return {
     monthlyPlanningData,
+    totals,
     isLoading,
     totalData: data?.pagination?.total ?? data?.data?.length ?? 0,
     error: error ?? null,

@@ -5,14 +5,15 @@ import SearchIcon from '@/public/images/icons/SearchIcon';
 import Button from '@/shared/ui/button/Button';
 import Checkbox from '@/shared/ui/checkbox/Checkbox';
 import Input from '@/shared/ui/input/Input';
+import { searchAny } from '@/shared/utils/searchUtils';
 import { Column, RowData, Table } from '@tanstack/react-table';
 import clsx from 'clsx';
 import { useMemo, useState } from 'react';
 
-function searchAny(query: string, values: (string | undefined | unknown)[]): boolean {
-  const q = query.toLowerCase();
-  const valuesPrepared = values.filter((v) => v != undefined).map((v) => v?.toString().toLowerCase() ?? '');
-  return valuesPrepared.some((v) => v.includes(q));
+function getSearchLabel(col: { meta?: { headerLabel?: string; headerText?: string }; header?: unknown }): string | undefined {
+  if (col.meta?.headerLabel) return col.meta.headerLabel;
+  if (col.meta?.headerText) return col.meta.headerText;
+  return typeof col.header === 'string' ? col.header : undefined;
 }
 
 const ColumnsSettingsContent = <TRowData extends RowData>({
@@ -28,15 +29,17 @@ const ColumnsSettingsContent = <TRowData extends RowData>({
   const [searchCols, setSearchCol] = useState('');
   const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
 
-  const filteredCols = useMemo(() => {
-    return allVisibleColumns.filter((column) => {
-      return searchAny(searchCols, [
-        column.parent?.columnDef.meta?.headerText ?? column.parent?.columnDef.header,
-        column.columnDef.meta?.headerText ?? column.columnDef.header,
-        ...column.columns.map((c) => c.columnDef.meta?.headerText ?? c.columnDef.header),
-      ]);
-    });
-  }, [allVisibleColumns, searchCols]);
+  const filteredCols = useMemo(
+    () =>
+      allVisibleColumns.filter((column) =>
+        searchAny(searchCols, [
+          column.parent && getSearchLabel(column.parent.columnDef),
+          getSearchLabel(column.columnDef),
+          ...column.columns.map((c) => getSearchLabel(c.columnDef)),
+        ])
+      ),
+    [allVisibleColumns, searchCols]
+  );
 
   const updateColumns = (str: ColumnName<TRowData>) => {
     const arr = [...selectedColumns];
@@ -109,7 +112,7 @@ const ColumnsSettingsContent = <TRowData extends RowData>({
                   onChange={() => handleToggleVisibility(column)}
                 />
               </div>
-              <div>{column.columnDef.meta?.headerText ?? column.columnDef.header?.toString()}</div>
+              <div>{getSearchLabel(column.columnDef) ?? column.id}</div>
             </div>
           );
         })}

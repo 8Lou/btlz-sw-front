@@ -121,7 +121,7 @@ export default function TanstackTable<TRowData extends RowData>({
       >
         <table className={clsx('grid', config.tableClassName)} role="presentation">
           <thead
-            className="grid sticky top-0 z-5"
+            className="grid sticky top-0 z-20"
             style={{
               height: config.headerHeight ?? 80,
               gridTemplateColumns: headerGridTemplateColumns,

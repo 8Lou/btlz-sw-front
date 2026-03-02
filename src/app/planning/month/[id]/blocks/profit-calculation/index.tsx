@@ -117,6 +117,7 @@ const agreedColumn = columnHelper.display({
     thClassName: `${STYLES.thBase} !bg-lavender !border-l-0 !border-t-0 !border-b !border-r border-gray-60`,
     tdClassName: `${STYLES.tdBase} !border-l-0 !border-t-0 !border-b-0 !border-r border-r-gray-60`,
     disableCellSelection: true,
+    headerLabel: 'План прибыли согласован',
   },
   cell: (ctx) => <ProfitCalculationAgreedCell row={ctx.row} />,
 });

@@ -55,16 +55,19 @@ const remainsCalculationBlockColumns = [
         size: WIDTHS.SM,
         meta: {
           thClassName: remainsGroupThClassName,
+          headerLabel: 'Остатки FBO',
         },
         columns: [
           columnHelper.accessor('stocksFbo', {
             id: 'remains_stocks_fbo',
-            header: '0 шт.',
+            header: ({ table }) =>
+              formatPieces(table.options.meta?.totals?.stocksFbo ?? 0),
             enableSorting: false,
             size: WIDTHS.SM,
             meta: {
               thClassName: remainsLeafThClassName,
               tdClassName: remainsTdClassName,
+              headerLabel: 'Остатки FBO',
             },
             cell: ({ getValue }) => (
               <span className={CENTER_CELL_CLASS}>{formatPieces(getValue())}</span>
@@ -87,16 +90,19 @@ const remainsCalculationBlockColumns = [
         ),
         meta: {
           thClassName: remainsGroupThClassName,
+          headerLabel: 'Остатки FBS',
         },
         columns: [
           columnHelper.accessor('stocksFbs', {
             id: 'remains_stocks_fbs',
-            header: '0 шт.',
+            header: ({ table }) =>
+              formatPieces(table.options.meta?.totals?.stocksFbs ?? 0),
             enableSorting: false,
             size: WIDTHS.SM,
             meta: {
               thClassName: remainsLeafThClassName,
               tdClassName: remainsTdClassName,
+              headerLabel: 'Остатки FBS',
             },
             cell: ({ getValue }) => (
               <span className={CENTER_CELL_CLASS}>{formatPieces(getValue())}</span>
@@ -119,16 +125,19 @@ const remainsCalculationBlockColumns = [
         ),
         meta: {
           thClassName: remainsGroupThClassName,
+          headerLabel: 'Необходимо',
         },
         columns: [
           columnHelper.accessor('requiredCount', {
             id: 'remains_required',
-            header: '0 шт.',
+            header: ({ table }) =>
+              formatPieces(table.options.meta?.totals?.requiredCount ?? 0),
             enableSorting: false,
             size: WIDTHS.SM,
             meta: {
               thClassName: remainsLeafThClassName,
               tdClassName: getRemainsRequiredTdClassName,
+              headerLabel: 'Необходимо',
             },
             cell: ({ getValue }) => (
               <span className={CENTER_CELL_CLASS}>{formatPieces(getValue())}</span>
@@ -153,16 +162,19 @@ const remainsCalculationBlockColumns = [
         ),
         meta: {
           thClassName: remainsGroupThWithRightBorder,
+          headerLabel: 'К поставке',
         },
         columns: [
           columnHelper.accessor('toSupply', {
             id: 'remains_to_delivery',
-            header: '0 шт.',
+            header: ({ table }) =>
+              formatPieces(table.options.meta?.totals?.toSupply ?? 0),
             enableSorting: false,
             size: WIDTHS.SM,
             meta: {
               thClassName: remainsLeafThWithRightBorder,
               tdClassName: getRemainsToDeliveryTdClassName,
+              headerLabel: 'К поставке',
             },
             cell: ({ getValue }) => (
               <span className={CENTER_CELL_CLASS}>{formatPieces(getValue())}</span>

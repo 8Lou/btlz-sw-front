@@ -36,6 +36,7 @@ export const baseBlockColumns = [
       id: 'product',
       header: 'Товар',
       size: WIDTHS.XL5,
+      enableHiding: true,
       cell: ({ row }) => <ProductCell row={row} />,
       meta: {
         thClassName: commonThClassName,
@@ -92,6 +93,7 @@ export const baseBlockColumns = [
     meta: {
       thClassName: commonThClassName,
       tdClassName: 'bg-white',
+      headerLabel: 'Главный кластер',
     },
     cell: (ctx) => <ClusterCell row={ctx.row} table={ctx.table} />,
   }),
@@ -120,6 +122,7 @@ export const baseBlockColumns = [
     meta: {
       thClassName: commonThClassNameWithRightBorder,
       tdClassName: 'bg-gray-light border-r border-gray-600',
+      headerLabel: 'Позиция по запросу',
     },
     cell: (ctx) => <RequestedPositionCell row={ctx.row} />,
   }),

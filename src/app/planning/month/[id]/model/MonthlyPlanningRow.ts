@@ -123,7 +123,6 @@ export interface MonthlyPlanningRow {
   product_title?: string;
   product_description?: string;
   avg_price: number;
-  days_in_stock: number;
   checklist_orders_sum: number;
   checklist_orders_count: number;
   checklist_buyouts_sum: number;

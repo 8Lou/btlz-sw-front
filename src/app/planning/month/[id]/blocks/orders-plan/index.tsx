@@ -1,6 +1,7 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
+import type { MonthlyPlanningTotals } from '../../model/MonthlyPlanningTotals';
 import { columnHelper, WIDTHS } from '../utils';
 import { CENTER_CELL_CLASS } from '../constants';
 import { formatCurrencyRub } from '@/utils/format';
@@ -16,18 +17,33 @@ const ordersPlanLeafThWithRightBorder = `${ordersPlanLeafThClassName}`;
 
 const ordersPlanTdClassName = 'bg-gray-100 text-center';
 
+const WEEK_NAMES: Record<number, string> = {
+  1: 'Неделя 1',
+  2: 'Неделя 2',
+  3: 'Неделя 3',
+  4: 'Неделя 4',
+  5: 'Неделя 5',
+};
+
 function weekGroup(weekKey: number): ColumnDef<MonthlyPlanningRow, number>[] {
   const sumKey = `ordersSumW${weekKey}` as keyof MonthlyPlanningRow;
   const countKey = `ordersCountW${weekKey}` as keyof MonthlyPlanningRow;
+  const totalsSumKey = `ordersSumW${weekKey}` as keyof MonthlyPlanningTotals;
+  const totalsCountKey = `ordersCountW${weekKey}` as keyof MonthlyPlanningTotals;
+  const weekName = WEEK_NAMES[weekKey] ?? `Неделя ${weekKey}`;
   return [
     columnHelper.accessor((row) => row[sumKey] as number, {
       id: `orders_plan_w${weekKey}_sum`,
-      header: '0 ₽',
+      header: ({ table }) =>
+        formatCurrencyRub(
+          table.options.meta?.totals?.[totalsSumKey] ?? 0,
+        ),
       enableSorting: false,
       size: WIDTHS.SM,
       meta: {
         thClassName: ordersPlanLeafThClassName,
         tdClassName: ordersPlanTdClassName,
+        headerLabel: `Сумма (${weekName})`,
       },
       cell: ({ getValue }) => (
         <span className={CENTER_CELL_CLASS}>{formatCurrencyRub(getValue())}</span>
@@ -35,12 +51,16 @@ function weekGroup(weekKey: number): ColumnDef<MonthlyPlanningRow, number>[] {
     }),
     columnHelper.accessor((row) => row[countKey] as number, {
       id: `orders_plan_w${weekKey}_count`,
-      header: '0',
+      header: ({ table }) =>
+        String(
+          table.options.meta?.totals?.[totalsCountKey] ?? 0,
+        ),
       enableSorting: false,
       size: WIDTHS.XSM,
       meta: {
         thClassName: ordersPlanLeafThClassName,
         tdClassName: ordersPlanTdClassName,
+        headerLabel: `Кол-во (${weekName})`,
       },
       cell: (ctx) => (
         <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>
@@ -107,12 +127,14 @@ const ordersPlanBlockColumns = [
         columns: [
           columnHelper.accessor('ordersSum', {
             id: 'orders_plan_month_sum',
-            header: '0 ₽',
+            header: ({ table }) =>
+              formatCurrencyRub(table.options.meta?.totals?.ordersSum ?? 0),
             size: WIDTHS.SM,
             enableSorting: false,
             meta: {
               thClassName: ordersPlanLeafThClassName,
               tdClassName: ordersPlanTdClassName,
+              headerLabel: 'Сумма (Месяц)',
             },
             cell: ({ getValue }) => (
               <span className={CENTER_CELL_CLASS}>{formatCurrencyRub(getValue())}</span>
@@ -120,12 +142,14 @@ const ordersPlanBlockColumns = [
           }),
           columnHelper.accessor('ordersCount', {
             id: 'orders_plan_month_count',
-            header: '0',
+            header: ({ table }) =>
+              String(table.options.meta?.totals?.ordersCount ?? 0),
             enableSorting: false,
             size: WIDTHS.XSM,
             meta: {
               thClassName: ordersPlanLeafThWithRightBorder,
               tdClassName: `${ordersPlanTdClassName}`,
+              headerLabel: 'Кол-во (Месяц)',
             },
             cell: (ctx) => (
               <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>

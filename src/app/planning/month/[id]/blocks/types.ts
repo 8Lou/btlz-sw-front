@@ -19,6 +19,22 @@ export function composeColumns<TRow>(blocks: PlanningTableBlock<TRow>[]): Column
   return blocks.flatMap((b) => b.columns);
 }
 
+function addBlockIdToColumns<TRow>(
+  columns: ColumnDef<TRow>[],
+  blockId: string,
+): ColumnDef<TRow>[] {
+  return columns.map((col) => {
+    const base = { ...col, meta: { ...col.meta, blockId } };
+    if ('columns' in col && Array.isArray(col.columns)) {
+      return {
+        ...base,
+        columns: addBlockIdToColumns(col.columns as ColumnDef<TRow>[], blockId),
+      };
+    }
+    return base;
+  });
+}
+
 // Собирает колонки с вставкой колонки-бара перед каждым блоком, у которого есть section.
 export function composeColumnsWithSectionBars<TRow>(
   blocks: PlanningTableBlock<TRow>[],
@@ -43,7 +59,7 @@ export function composeColumnsWithSectionBars<TRow>(
         }),
       );
     }
-    result.push(...block.columns);
+    result.push(...addBlockIdToColumns(block.columns, block.id));
   }
   return result;
 }

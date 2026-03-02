@@ -37,13 +37,23 @@ interface WeekColumnConfig {
   formatType?: 'rub' | 'percent';
 }
 
+const WEEK_HEADER_LABELS: Record<number, string> = {
+  1: 'Неделя 1 (понедельный)',
+  2: 'Неделя 2 (понедельный)',
+  3: 'Неделя 3 (понедельный)',
+  4: 'Неделя 4 (понедельный)',
+  5: 'Неделя 5 (4 дня) (понедельный)',
+  [WEEK_COLUMN_IDS.ALL_WEEKS]: 'План месяц (понедельный)',
+  [WEEK_COLUMN_IDS.ORDERS_DYNAMICS]: 'Дин. заказов от пред. мес. (понедельный)',
+};
+
 const WEEKS: WeekColumnConfig[] = [
   { id: 1, name: 'Неделя 1', fieldName: 'plan_month_w1', editable: true, formatType: 'rub' },
   { id: 2, name: 'Неделя 2', fieldName: 'plan_month_w2', editable: true, formatType: 'rub' },
   { id: 3, name: 'Неделя 3', fieldName: 'plan_month_w3', editable: true, formatType: 'rub' },
   { id: 4, name: 'Неделя 4', fieldName: 'plan_month_w4', editable: true, formatType: 'rub' },
   { id: 5, name: 'Неделя 5 \n(4 дня)', fieldName: 'plan_month_w5', editable: true, formatType: 'rub' },
-  { id: WEEK_COLUMN_IDS.ALL_WEEKS, name: 'Все 5 \nНедель', fieldName: 'plan_month', editable: false, formatType: 'rub' },
+  { id: WEEK_COLUMN_IDS.ALL_WEEKS, name: 'План месяц', fieldName: 'plan_month', editable: false, formatType: 'rub' },
   { id: WEEK_COLUMN_IDS.ORDERS_DYNAMICS, name: 'Дин. заказов от пред. мес.', fieldName: 'orders_sum_dynamics_percent', editable: false, formatType: 'percent' },
 ] as const;
 
@@ -125,6 +135,7 @@ const createWeekColumns = (week: WeekColumnConfig) => {
           tdStyles: (row: MonthlyPlanningRow) => getDynamicsBgStyleForRow(row),
         }),
         fieldName: week.fieldName,
+        headerLabel: WEEK_HEADER_LABELS[week.id],
       },
       cell: (ctx) => {
         const value = ctx.getValue() as number | null;
