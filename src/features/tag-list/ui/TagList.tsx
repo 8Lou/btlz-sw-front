@@ -15,6 +15,7 @@ interface TagListProps {
   list: Tag[],
   nmId: number,
   sid: string,
+  chipClassName?: string,
 }
 
 type Tag = {
@@ -22,7 +23,7 @@ type Tag = {
   name: string,
 };
 
-const TagList = ({ list, nmId, sid }: TagListProps) => {
+const TagList = ({ list, nmId, sid, chipClassName }: TagListProps) => {
   const { fetchTags, deleteTagFromCard } = useTags();
 
   const { workspace } = useWorkspace();
@@ -85,6 +86,7 @@ const TagList = ({ list, nmId, sid }: TagListProps) => {
         getKey={getTagKey}
         removeChip={handleRemoveTag}
         content={getTagContent}
+        chipClassName={chipClassName}
       />
     </Popover>
   );

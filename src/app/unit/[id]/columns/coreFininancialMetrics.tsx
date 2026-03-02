@@ -1,5 +1,8 @@
 import { formatCurrencyRub, formatPercent } from '@/utils/format';
 import { columnHelper, getCalcBg, WIDTHS } from './utils';
+import { OrdersSelect } from '@/shared/ui/orders-select/OrdersSelect';
+import { InfoTooltip } from '@/shared/ui/tooltip';
+import { defaultThStyles } from './consts';
 import CurrencyRubCellWithExpenseAccountingToggler from './CurrencyRubCellWithExpenseAccountingToggler';
 
 const coreFinancialMetrics = [
@@ -8,7 +11,9 @@ const coreFinancialMetrics = [
     id: 'buyoutPercent',
     size: WIDTHS.SM,
     meta: {
-      tooltipText: '',
+      tooltipText:
+        'Суммарный процент выкупа, рассчитанный накопительным итогом за предыдущие 30 дней, по каждому дню',
+      thStyles: defaultThStyles,
       tdStyles: (row) => {
         if (Number(row?.buyoutPercent) > Number(row?.buyoutPercentSpecial)) {
           return getCalcBg('good');
@@ -23,19 +28,38 @@ const coreFinancialMetrics = [
     id: 'buyoutPercentSpecial',
     size: WIDTHS.SM,
 
-    meta: { tooltipText: '' },
+    meta: {
+      thStyles: defaultThStyles,
+    },
     cell: ({ row }) => formatPercent(row.original.buyoutPercentSpecial),
   }),
   columnHelper.accessor('tax', {
-    header: 'Налог, %',
+    header: () => (
+      <div className="flex flex-col items-center h-full w-full">
+        <InfoTooltip
+          text="УСН - % налога от цены с СПП\n\nДоходы минус Расходы - цена с СПП минус комиссия МП минус себестоимость и минус доп расходы, умноженная на % налога\n\nОСН - Цена с СПП * 20% налога - цена закупки / 120 * 20 (учитывается входящий НДС)"
+          position="bottom"
+          delay={1000}
+          parentClassName="flex-1 size-full !flex items-center justify-center"
+          className="flex-1"
+          textWrap
+        >
+          Налог, %
+        </InfoTooltip>
+        <OrdersSelect options={['УСН', 'Доп-расходы', 'ОСН']} defaultValue="УСН" />
+      </div>
+    ),
     id: 'tax',
-    size: WIDTHS.SM,
+    size: WIDTHS.LG,
 
     meta: {
-      tooltipText:
-        'УСН - % налога от цены с СПП\n\nДоходы минус Расходы - цена с СПП минус комиссия МП минус себестоимость и минус доп расходы, умноженная на % налога\n\nОСН - Цена с СПП * 20% налога - цена закупки / 120 * 20 (учитывается входящий НДС)',
+      headerText: 'Налог, %',
+      thClassName: '!p-0',
+      tooltipText: true,
+      thStyles: defaultThStyles,
     },
     cell: ({ row }) => formatPercent(row.original?.tax),
+    enableSorting: false,
   }),
 
   columnHelper.accessor('vatPerc', {
@@ -43,21 +67,30 @@ const coreFinancialMetrics = [
     id: 'vatPerc',
     size: WIDTHS.SM,
 
-    meta: { tooltipText: 'Размер ставки НДС, указывается вручную' },
+    meta: {
+      tooltipText: 'Размер ставки НДС, указывается вручную',
+      thStyles: defaultThStyles,
+    },
     cell: ({ row }) => formatPercent(row.original?.vatPerc),
   }),
   columnHelper.accessor('taxTotalPerc', {
     header: 'Налог итого, %',
     id: 'taxTotalPerc',
     size: WIDTHS.SM,
-    meta: { tooltipText: 'Стоимость налога на 1 ед. товара, руб' },
+    meta: {
+      tooltipText: 'Стоимость налога на 1 ед. товара, руб',
+      thStyles: defaultThStyles,
+    },
     cell: ({ row }) => formatPercent(row.original.taxTotalPerc),
   }),
   columnHelper.accessor('taxTotalRub', {
     header: 'Налог, руб',
     id: 'taxTotalRub',
     size: WIDTHS.LG,
-    meta: { tooltipText: 'Стоимость налога на 1 ед. товара, руб' },
+    meta: {
+      tooltipText: 'Стоимость налога на 1 ед. товара, руб',
+      thStyles: defaultThStyles,
+    },
     cell: ({ row }) => formatCurrencyRub(row.original.taxTotalRub),
   }),
   columnHelper.accessor('additionalCosts', {
@@ -65,7 +98,10 @@ const coreFinancialMetrics = [
     id: 'additionalCosts',
     size: WIDTHS.LG,
 
-    meta: { tooltipText: 'Любые дополнительные расходы, не учтенные ранее на 1 ед. товара' },
+    meta: {
+      tooltipText: 'Любые дополнительные расходы, не учтенные ранее на 1 ед. товара',
+      thStyles: defaultThStyles,
+    },
     cell: ({ row }) => (
       <CurrencyRubCellWithExpenseAccountingToggler
         nmId={row.original.nmId}
@@ -78,7 +114,10 @@ const coreFinancialMetrics = [
     id: 'discountedPrice',
     size: WIDTHS.LG,
 
-    meta: { tooltipText: 'Цена, по которой с нами, как с селлерами, рассчитывается ВБ' },
+    meta: {
+      tooltipText: 'Цена, по которой с нами, как с селлерами, рассчитывается ВБ',
+      thStyles: defaultThStyles,
+    },
     cell: ({ row }) => formatCurrencyRub(row.original.discountedPrice),
   }),
   columnHelper.accessor('spp', {
@@ -89,6 +128,7 @@ const coreFinancialMetrics = [
     meta: {
       tooltipText:
         'Скидка постоянного покупателя\n\nНа неё влияют десятки показателей:\n• размеры упаковки\n• категория\n• склад хранения\n• оборачиваемость\n• участие в акциях и т.п.',
+      thStyles: defaultThStyles,
     },
     cell: ({ row }) => formatPercent(row.original.spp),
   }),
@@ -99,6 +139,7 @@ const coreFinancialMetrics = [
 
     meta: {
       tooltipText: 'Фактическая цена продажи, по которой клиент купил товар, с учетом СПП от ВБ',
+      thStyles: defaultThStyles,
     },
     cell: ({ row }) => formatCurrencyRub(row.original.discountedPriceWithSpp),
   }),

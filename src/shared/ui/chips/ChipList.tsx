@@ -10,6 +10,7 @@ interface Props<T> {
   removeChip?: (chip: T) => void;
   content: (chip: T) => string | ReactNode;
   variant?: 'bg' | 'sm';
+  chipClassName?: string;
 }
 
 function ChipList<T>({
@@ -19,6 +20,7 @@ function ChipList<T>({
   removeChip,
   content: getContent,
   variant = 'sm',
+  chipClassName = '',
 }: Props<T>) {
   const [selectedChip, setSelectedChip] = useState<T | null>(null);
 
@@ -41,13 +43,18 @@ function ChipList<T>({
         className={clsx(chipsStyles.chipsCell, variant === 'bg' && chipsStyles['chipsCell--big'])}
       >
         {filteredChips?.map((chip) => {
+          const content = getContent(chip);
           return (
             <div
               onClick={() => setSelectedChip(chip)}
               key={getKey(chip)}
-              className={`${selectedChip && getKey(selectedChip) === getKey(chip) ? chipsStyles.active : ''} ${chipsStyles.chipItem}`}
+              className={clsx(
+                selectedChip && getKey(selectedChip) === getKey(chip) ? chipsStyles.active : '',
+                chipsStyles.chipItem,
+                chipClassName,
+              )}
             >
-              <div>{getContent(chip)}</div>
+              <div title={content?.toString()}>{content}</div>
               {removeChip && (
                 <div onClick={(e) => handleRemoveChip(e, chip)} className={chipsStyles.icon}>
                   <CrossLit color={'#4B5675'} width={6} height={6} />

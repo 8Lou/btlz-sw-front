@@ -17,6 +17,7 @@ export interface InfoTooltipProps {
   className?: string;
   contentClassName?: string;
   delay?: number;
+  indicator?: boolean;
 }
 
 const InfoTooltip = ({
@@ -31,6 +32,7 @@ const InfoTooltip = ({
                        backgroundColor,
                        textWrap = false,
                        delay = 0,
+                       indicator = false,
                      }: InfoTooltipProps) => {
   const [showTooltip, setShowTooltip] = useState(persistentlyVisible ?? false);
   const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 });
@@ -128,7 +130,7 @@ const InfoTooltip = ({
   return (
     <div
       ref={triggerRef}
-      className={clsx(styles.container, parentClassName)}
+      className={clsx(styles.container, parentClassName, indicator && 'has-tooltip-indicator')}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >

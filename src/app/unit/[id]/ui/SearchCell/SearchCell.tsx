@@ -259,6 +259,7 @@ const SearchCell = ({ row }: { row: UnitRow }) => {
         content={getSearchKeyContent}
         removeChip={handleRemoveSearchKey}
         variant="bg"
+        chipClassName='!max-w-20'
       />
     </Popover>
   );

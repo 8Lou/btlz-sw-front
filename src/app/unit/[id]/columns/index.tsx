@@ -1,9 +1,10 @@
+import { TagList } from '@/features/tag-list';
 import { formatPercent } from '@/utils/format';
 import ItemColumn from '../ui/ItemColumn/ItemColumn';
 import SearchCell from '../ui/SearchCell/SearchCell';
-import { TagList } from '@/features/tag-list';
 import advertisingExpensesCalculation from './advertisingExpensesCalculation';
 import cardConversions14d from './cardConversions14d';
+import { defaultThStyles } from './consts';
 import coreFinancialMetrics from './coreFininancialMetrics';
 import CRRCalculation from './CRRCalculation';
 import finalFinancesWithoutCRR from './finalFinancesWithoutCRR';
@@ -13,7 +14,6 @@ import maximumValuesCalculation from './maximumValuesCalculation';
 import operationalCostsLogistics from './operationalCostsLogistics';
 import { columnHelper, separator, WIDTHS } from './utils';
 
- 
 const defaultColumns = [
   columnHelper.accessor((row) => `${row.subjectName} ${row.title}`, {
     id: 'title',
@@ -21,36 +21,36 @@ const defaultColumns = [
     size: 236,
     cell: ({ row }) => <ItemColumn row={row} />,
     meta: {
-      thStyles: () => ({ background: 'rgb(241, 241, 244)' }),
+      thStyles: defaultThStyles,
       tdClassName: 'bg-[#f8f8f8]',
     },
   }),
-  // TODO: Добавить значения
-  columnHelper.accessor(() => '', {
-    header: 'Ответственный',
-    size: WIDTHS.XL2,
-    cell: ({ getValue }) => getValue(),
-  }),
+  // TODO: Вернуть колонку и добавить для неё вывод значения
+  // columnHelper.accessor(() => '', {
+  //   header: 'Ответственный',
+  //   size: WIDTHS.XL2,
+  //   cell: ({ getValue }) => getValue(),
+  // }),
   columnHelper.accessor('tags', {
     header: 'Теги',
     size: WIDTHS.XL2,
     cell: ({ row }) => {
-      const { sid, nmId, tags } = row.original
-      return <TagList 
-        sid={sid}
-        nmId={nmId}
-        list={tags}
-      />;
+      const { sid, nmId, tags } = row.original;
+      return <TagList sid={sid} nmId={nmId} list={tags} chipClassName="!max-w-18" />;
     },
     meta: {
       // TODO: replace font-size to TagList component
-      tdStyles: () => ({ background: '#ffffff' , fontSize: 12}),
+      thStyles: defaultThStyles,
+      tdStyles: () => ({ background: '#ffffff', fontSize: 12 }),
     },
   }),
   columnHelper.accessor('searchPercent', {
     header: '% поиска',
     size: WIDTHS.SM,
     cell: ({ getValue }) => formatPercent(getValue()),
+    meta: {
+      thStyles: defaultThStyles,
+    },
   }),
   columnHelper.accessor('searchKeys', {
     header: 'Запросы для отслеживания',
@@ -60,6 +60,7 @@ const defaultColumns = [
       return <SearchCell row={row.original} />;
     },
     meta: {
+      thStyles: defaultThStyles,
       tdStyles: () => ({ background: '#ffffff' }),
     },
   }),

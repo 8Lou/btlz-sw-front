@@ -2,13 +2,15 @@ import '@tanstack/react-table';
 import { CSSProperties } from 'react';
 
 declare module '@tanstack/react-table' {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface ColumnMeta<TData extends RowData, TValue> {
+    /** Текст заголовка колонки. Нужен, если header это шаблон. */
+    headerText?: string;
     thClassName?: string;
     thStyles?: (() => CSSProperties) | CSSProperties;
     tdClassName?: string | ((data: TData) => string);
     tdStyles?: (data: TData) => CSSProperties;
-    tooltipText?: string;
+    /** Подсказка для заголовка колонки. Если `tooltipText` равен `true`, то будет отображаться только индикатор подсказки - если необходима создать собственное оформление подсказки. */
+    tooltipText?: string | boolean;
     isSeparator?: boolean;
     fieldName?: string;
     getExportValue?: (cell: Cell<TData, TValue>) => string;

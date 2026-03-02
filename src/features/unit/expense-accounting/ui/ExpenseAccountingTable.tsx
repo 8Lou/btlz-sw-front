@@ -11,7 +11,12 @@ interface Props {
   onClose?: () => void;
   onAddRecord?: (date: Date) => void;
   onCancelAddingRecord?: (date: Date) => void;
-  onUpdateCost?: (dateFrom: Date, barcode: string, field: CostChangeType, value: number | null) => void;
+  onUpdateCost?: (
+    dateFrom: Date,
+    barcode: string,
+    field: CostChangeType,
+    value: number | null,
+  ) => void;
   onCreateRecord?: (date: Date) => void;
   onRemoveRecord?: (date: Date) => void;
   validationErrors?: Record<string, string[]>;

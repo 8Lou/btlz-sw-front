@@ -9,9 +9,9 @@ import { Column, RowData, Table } from '@tanstack/react-table';
 import clsx from 'clsx';
 import { useMemo, useState } from 'react';
 
-function searchAny(query: string, values: (string | undefined)[]): boolean {
+function searchAny(query: string, values: (string | undefined | unknown)[]): boolean {
   const q = query.toLowerCase();
-  const valuesPrepared = values.filter((v) => v != undefined).map((v) => v?.toLowerCase());
+  const valuesPrepared = values.filter((v) => v != undefined).map((v) => v?.toString().toLowerCase() ?? '');
   return valuesPrepared.some((v) => v.includes(q));
 }
 
@@ -31,9 +31,9 @@ const ColumnsSettingsContent = <TRowData extends RowData>({
   const filteredCols = useMemo(() => {
     return allVisibleColumns.filter((column) => {
       return searchAny(searchCols, [
-        column.parent?.columnDef.header as string,
-        column.columnDef.header as string,
-        ...column.columns.map((c) => c.columnDef.header as string),
+        column.parent?.columnDef.meta?.headerText ?? column.parent?.columnDef.header,
+        column.columnDef.meta?.headerText ?? column.columnDef.header,
+        ...column.columns.map((c) => c.columnDef.meta?.headerText ?? c.columnDef.header),
       ]);
     });
   }, [allVisibleColumns, searchCols]);
@@ -109,7 +109,7 @@ const ColumnsSettingsContent = <TRowData extends RowData>({
                   onChange={() => handleToggleVisibility(column)}
                 />
               </div>
-              <div>{column.columnDef.header as string}</div>
+              <div>{column.columnDef.meta?.headerText ?? column.columnDef.header?.toString()}</div>
             </div>
           );
         })}
