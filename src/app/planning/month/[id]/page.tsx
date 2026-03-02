@@ -92,7 +92,7 @@ export default function MonthlyPlanningPage() {
     return isNaN(parsedId) ? undefined : parsedId;
   }, [id]);
 
-  const { monthlyPlanningData } = useMonthlyPlanningData(
+  const { monthlyPlanningData, totals } = useMonthlyPlanningData(
     revalidationFlag,
     filters,
     workspaceId,
@@ -153,14 +153,31 @@ export default function MonthlyPlanningPage() {
     [expandedSections],
   );
 
+  const onColumnVisibilityChange = useCallback(
+    (updaterOrValue: VisibilityState | ((prev: VisibilityState) => VisibilityState)) => {
+      setColumnVisibility((prev) => {
+        const fullState = getColumnVisibilityFromExpandedSections(
+          sectionConfigs,
+          expandedSections,
+          prev,
+        );
+        return typeof updaterOrValue === 'function'
+          ? (updaterOrValue as (prev: VisibilityState) => VisibilityState)(fullState)
+          : updaterOrValue;
+      });
+    },
+    [sectionConfigs, expandedSections],
+  );
+
   const table = useReactTable({
     data: tableData,
     columns,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     state: { columnVisibility: columnVisibilityWithSections, sorting },
-    onColumnVisibilityChange: setColumnVisibility,
+    onColumnVisibilityChange,
     onSortingChange: handleSortingChange,
+    meta: { totals },
     initialState: {
       columnPinning: { left: [...PINNED_COLUMNS] },
     },

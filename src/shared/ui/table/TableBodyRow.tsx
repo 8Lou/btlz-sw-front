@@ -182,7 +182,7 @@ const TableBodyRowInner = <TRowData extends RowData>({
 
         res.push({
           row: cell.row,
-          index: cell.column.getIndex(),
+          index,
           key: cell.id,
           width: cell.column.getSize(),
           isSeparator: !!cell.column.columnDef.meta?.isSeparator,
@@ -302,14 +302,32 @@ const TableBodyRow = memo(TableBodyRowInner, (prev, next) => {
   const prevColumnV = prev.columnVirtualization.virtualColumnPadding.left;
   const nextColumnV = next.columnVirtualization.virtualColumnPadding.left;
 
+  const prevColCount =
+    prev.columnVirtualization.pinnedLeftColumns.length +
+    (prev.columnVirtualization.unpinnedColumnsCount ?? 0) +
+    prev.columnVirtualization.pinnedRightColumns.length;
+  const nextColCount =
+    next.columnVirtualization.pinnedLeftColumns.length +
+    (next.columnVirtualization.unpinnedColumnsCount ?? 0) +
+    next.columnVirtualization.pinnedRightColumns.length;
+
   const sameVirtual = prevStart === nextStart && prevV?.index === nextV?.index;
   const sameColumnVirtual = prevColumnV === nextColumnV;
+  const sameColumnCount = prevColCount === nextColCount;
   const sameSelected = prev.isSelected === next.isSelected;
   const sameHighlighted = prev.isHighlighted === next.isHighlighted;
   const sameRow = prev.row.id === next.row.id;
   const sameData = prev.row.original === next.row.original;
 
-  return sameVirtual && sameColumnVirtual && sameSelected && sameHighlighted && sameRow && sameData;
+  return (
+    sameVirtual &&
+    sameColumnVirtual &&
+    sameColumnCount &&
+    sameSelected &&
+    sameHighlighted &&
+    sameRow &&
+    sameData
+  );
 }) as typeof TableBodyRowInner;
 
 export default TableBodyRow;

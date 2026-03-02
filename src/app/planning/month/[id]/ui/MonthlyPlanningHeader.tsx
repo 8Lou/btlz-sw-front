@@ -3,7 +3,7 @@
 import { useCallback } from 'react';
 import type { Table } from '@tanstack/react-table';
 import FilterIcon from '@/public/images/icons/FilterIcon';
-import { ColumnVisibilitySettings } from '@/widgets/table/column-visibility';
+import BlockHeaderVisibilitySettings from './BlockHeaderVisibilitySettings';
 import FilterPopover from '@/shared/ui/filter-popover/FilterPopover';
 import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 import type { MonthlyPlanningFilters } from '../model/types';
@@ -78,7 +78,7 @@ export default function MonthlyPlanningHeader({
             />
           }
         />
-        <ColumnVisibilitySettings table={table} />
+        <BlockHeaderVisibilitySettings table={table} />
 
         <MonthPicker month={currentMonth} onMonthChange={handleMonthChange} />
 

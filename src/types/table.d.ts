@@ -1,7 +1,12 @@
 import '@tanstack/react-table';
 import { CSSProperties } from 'react';
+import type { MonthlyPlanningTotals } from '@/app/planning/month/[id]/model/MonthlyPlanningTotals';
 
 declare module '@tanstack/react-table' {
+  interface TableMeta<_TData extends RowData> {
+    totals?: MonthlyPlanningTotals;
+  }
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface ColumnMeta<TData extends RowData, TValue> {
     /** Текст заголовка колонки. Нужен, если header это шаблон. */
     headerText?: string;
@@ -15,5 +20,7 @@ declare module '@tanstack/react-table' {
     fieldName?: string;
     getExportValue?: (cell: Cell<TData, TValue>) => string;
     disableCellSelection?: boolean;
+    blockId?: string;
+    headerLabel?: string;
   }
 }

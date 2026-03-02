@@ -52,6 +52,7 @@ export const useTableColumnVirtualization = <TRowData extends RowData>(
     virtualColumns,
     pinnedLeftColumns,
     pinnedRightColumns,
+    unpinnedColumnsCount: unpinnedColumns.length,
     virtualColumnPadding,
   };
 };

@@ -76,6 +76,7 @@ const createWeekColumn = (
       meta: {
         thClassName,
         tdClassName: STYLES.tdBase,
+        headerLabel: week.name.replace(/\s+/g, ' ').trim(),
         ...(week.sumFieldName === ORDERS_SUM_DYNAMICS_PERCENT_FIELD && {
           tdStyles: (row: MonthlyPlanningRow) => getDynamicsBgStyleForRow(row),
         }),

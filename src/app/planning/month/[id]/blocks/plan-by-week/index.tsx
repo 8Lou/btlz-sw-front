@@ -124,7 +124,7 @@ export const planByWeekBlock: PlanningTableBlock<MonthlyPlanningRow> = {
   id: 'plan_by_week2',
   section: {
     id: 'plan_by_week2',
-    label: 'План по Выкупам',
+    label: 'План  дрр  по  неделям',
     barColor: 'var(--color-lavender)',
     defaultExpanded: true,
     columnIds: planByWeekColumnIds,

@@ -32,7 +32,7 @@ export function getColumnVisibilityFromExpandedSections(
     next[getSectionBarColumnId(sec.id)] = true;
     if (sec.columnIds) {
       sec.columnIds.forEach((colId) => {
-        next[colId] = isExpanded;
+        next[colId] = currentVisibility[colId] === false ? false : isExpanded;
       });
     }
   });

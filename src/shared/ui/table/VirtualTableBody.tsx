@@ -31,13 +31,19 @@ const VirtualTableBody = <TRowData extends RowData>({
   const tbodyHeight = `${rowVirtualizer.getTotalSize()}px`;
 
   const { rows } = table.getRowModel();
+  const visibleColumnsKey =
+    columnVirtualization.pinnedLeftColumns.length.toString() +
+    '-' +
+    columnVirtualization.unpinnedColumnsCount.toString() +
+    '-' +
+    columnVirtualization.pinnedRightColumns.length.toString();
 
   if (!config.enableVirtualization) {
     return (
       <tbody>
         {rows.map((row) => (
           <TableBodyRowComp<TRowData>
-            key={row.id}
+            key={`${row.id}-${visibleColumnsKey}`}
             isSelected={row.getIsSelected()}
             row={row}
             table={table}
@@ -62,7 +68,7 @@ const VirtualTableBody = <TRowData extends RowData>({
 
         return (
           <TableBodyRowComp
-            key={row.id}
+            key={`${row.id}-${visibleColumnsKey}`}
             isSelected={row.getIsSelected()}
             row={row}
             table={table}
