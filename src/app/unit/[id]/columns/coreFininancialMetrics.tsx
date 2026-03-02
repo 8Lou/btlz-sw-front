@@ -1,5 +1,6 @@
 import { formatCurrencyRub, formatPercent } from '@/utils/format';
 import { columnHelper, getCalcBg, WIDTHS } from './utils';
+import CurrencyRubCellWithExpenseAccountingToggler from './CurrencyRubCellWithExpenseAccountingToggler';
 
 const coreFinancialMetrics = [
   columnHelper.accessor('buyoutPercent', {
@@ -66,7 +67,12 @@ const coreFinancialMetrics = [
     size: WIDTHS.LG,
 
     meta: { tooltipText: 'Любые дополнительные расходы, не учтенные ранее на 1 ед. товара' },
-    cell: ({ row }) => formatCurrencyRub(row.original.additionalCosts),
+    cell: ({ row }) => (
+      <CurrencyRubCellWithExpenseAccountingToggler
+        nmId={row.original.nmId}
+        value={row.original.additionalCosts}
+      ></CurrencyRubCellWithExpenseAccountingToggler>
+    ),
   }),
   columnHelper.accessor('discountedPrice', {
     header: 'Цена до СПП',
