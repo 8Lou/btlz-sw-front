@@ -13,6 +13,7 @@ export interface InfoTooltipProps {
   backgroundColor?: string;
   persistentlyVisible?: boolean;
   textWrap?: boolean;
+  parentClassName?: string;
   className?: string;
   contentClassName?: string;
   delay?: number;
@@ -22,6 +23,7 @@ const InfoTooltip = ({
                        text,
                        children,
                        position = 'bottom',
+                       parentClassName = '',
                        className = '',
                        contentClassName = '',
                        persistentlyVisible = false,
@@ -126,7 +128,7 @@ const InfoTooltip = ({
   return (
     <div
       ref={triggerRef}
-      className={styles.container}
+      className={clsx(styles.container, parentClassName)}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >

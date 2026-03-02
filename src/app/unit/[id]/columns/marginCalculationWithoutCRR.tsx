@@ -20,7 +20,7 @@ export default columnHelper.group({
 
       meta: {
         thStyles: commonThStyles,
-        tooltipText: 'Расчёт по Марже',
+        tooltipText: 'Укажите желаемую маржинальность для расчета (заполняется вручную)',
       },
       cell: ({ row }) => formatPercent(row.original.margWithoutDrrTargetMarg),
     }),
@@ -67,7 +67,7 @@ export default columnHelper.group({
       meta: {
         thStyles: commonThStyles,
         tooltipText:
-          'ROI («Return On Investment», возврат инвестиций) — коэффициент рентабельности инвестиций(закупки товара), который помогает рассчитать окупаемость вложений в проект. Позволяет определить эффективность вложений в товар.',
+          'ROI («Return On Investment», возврат инвестиций(закупки товара), который помогает рассчитать окупаемость вложений в проект. Позволяет определить эффективность вложений в товар.',
       },
       cell: ({ row }) => formatPercent(row.original.margWithoutDrrRoi),
     }),

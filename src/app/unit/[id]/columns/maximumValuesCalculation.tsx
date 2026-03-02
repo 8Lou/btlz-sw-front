@@ -19,7 +19,7 @@ export default columnHelper.group({
       meta: {
         thStyles: commonThStyles,
         tooltipText:
-          'Расчётная максимальная цена за 1000 показов, при которой товар будет работать в 0.',
+          'Расчётная максимальная цена за 1000 показов, при которой товар будет работать в 0.\n\nПревышаете показатель - работаете в минус.\n\nПоказатель динамичен и пересчитывается ежедневно, с учётом конверсий, % выкупа, % органики и других показателей',
       },
       cell: ({ row }) => formatCurrencyRub(row.original.maxCpm),
     }),
@@ -28,7 +28,11 @@ export default columnHelper.group({
       id: 'maxCpc',
       size: WIDTHS.LG,
 
-      meta: { thStyles: commonThStyles, tooltipText: 'Макс. CPC' },
+      meta: {
+        thStyles: commonThStyles,
+        tooltipText:
+          'Расчётная максимальная цена клика, при которой товар будет работать в 0.\n\nПревышаете показатель - работаете в минус.\n\nПоказатель динамичен и пересчитывается ежедневно, с учётом конверсий, % выкупа, % органики и других показателей',
+      },
       cell: ({ row }) => formatCurrencyRub(row.original.maxCpc),
     }),
     columnHelper.accessor('maxCartPrice', {
@@ -36,7 +40,11 @@ export default columnHelper.group({
       id: 'maxCartPrice',
       size: WIDTHS.LG,
 
-      meta: { thStyles: commonThStyles, tooltipText: 'Макс. цена корзины' },
+      meta: {
+        thStyles: commonThStyles,
+        tooltipText:
+          'Расчётная максимальная цена корзины, при которой товар будет работать в 0.\n\nПревышаете показатель - работаете в минус.\n\nПоказатель динамичен и пересчитывается ежедневно, с учётом конверсий, % выкупа, % органики и других показателей',
+      },
       cell: ({ row }) => formatCurrencyRub(row.original.maxCartPrice),
     }),
     columnHelper.accessor('maxOrderPrice', {
@@ -44,7 +52,11 @@ export default columnHelper.group({
       id: 'maxOrderPrice',
       size: WIDTHS.LG,
 
-      meta: { thStyles: commonThStyles, tooltipText: 'Макс. цена заказа' },
+      meta: {
+        thStyles: commonThStyles,
+        tooltipText:
+          'Расчётная максимальная цена заказа, при которой товар будет работать в 0.\n\nПревышаете показатель - работаете в минус.\n\nПоказатель динамичен и пересчитывается ежедневно, с учётом конверсий, % выкупа, % органики и других показателей',
+      },
       cell: ({ row }) => formatCurrencyRub(row.original.maxOrderPrice),
     }),
     columnHelper.accessor('maxDrr', {
@@ -52,7 +64,11 @@ export default columnHelper.group({
       id: 'maxDrr',
       size: WIDTHS.MD,
 
-      meta: { thStyles: commonThStyles, tooltipText: 'Макс. ДРР' },
+      meta: {
+        thStyles: commonThStyles,
+        tooltipText:
+          'Расчётный максимальный ДРР, при котором товар будет работать в 0.\n\nПревышаете показатель - работаете в минус.\n\nПоказатель динамичен и пересчитывается ежедневно, с учётом конверсий, % выкупа, % органики и других показателей',
+      },
       cell: ({ row }) => formatPercent(row.original.maxDrr),
     }),
   ],

@@ -16,7 +16,10 @@ export default columnHelper.group({
       id: 'drrTarget',
       size: WIDTHS.SM,
 
-      meta: { thStyles: commonThStyles, tooltipText: 'Расчёт по ДРР' },
+      meta: { 
+        thStyles: commonThStyles, 
+        tooltipText: 'Подставьте в колонку BL любой желаемый ДРР товара и справа система выведет расчетные показатели для рекламы и рассчитанную маржу',
+      },
       cell: ({ row }) => formatPercent(row.original.drrTarget),
     }),
     columnHelper.accessor('drrMarg', {
@@ -24,7 +27,10 @@ export default columnHelper.group({
       id: 'drrMarg',
       size: WIDTHS.SM,
 
-      meta: { thStyles: commonThStyles, tooltipText: 'Рассчитанная маржа по ДРР' },
+      meta: { 
+        thStyles: commonThStyles, 
+        tooltipText: 'Маржа по UNIT экономике с учетом расчетных расходов на РК (ДРР, %)', 
+      },
       cell: ({ row }) => formatPercent(row.original.drrMarg),
     }),
     columnHelper.accessor('drrMaxCpm', {
@@ -34,8 +40,7 @@ export default columnHelper.group({
 
       meta: {
         thStyles: commonThStyles,
-        tooltipText:
-          'Расчётная максимальная цена за 1000 показов, при которой товар будет работать в 0.',
+        tooltipText: 'Расчётная максимальная цена за 1000 показов, при которой товар будет работать в 0.\n\nПревышаете показатель - работаете в минус.\n\nПоказатель динамичен и пересчитывается ежедневно, с учётом конверсий, % выкупа, % органики и других показателей',
       },
       cell: ({ row }) => formatCurrencyRub(row.original.drrMaxCpm),
     }),
@@ -46,7 +51,7 @@ export default columnHelper.group({
 
       meta: {
         thStyles: commonThStyles,
-        tooltipText: 'Расчётная максимальная цена клика, при которой товар будет работать в 0.',
+        tooltipText: 'Расчётная максимальная цена клика, при которой товар будет работать в 0.\n\nПревышаете показатель - работаете в минус.\n\nПоказатель динамичен и пересчитывается ежедневно, с учётом конверсий, % выкупа, % органики и других показателей',
       },
       cell: ({ row }) => formatCurrencyRub(row.original.drrMaxCpc),
     }),
