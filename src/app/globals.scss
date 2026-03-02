@@ -103,8 +103,8 @@
   --color-gray-light: #f9f9f9;
   --color-weekly-header: #ffedff;
 
-  --color-light-blue: #EDF7FF;
-  --color-rose-light: #F9CFD9;
+  --color-light-blue: #edf7ff;
+  --color-rose-light: #f9cfd9;
   --color-mint-50: #d5ede2;
   --color-mint-100: #abdcc4;
   --color-mint-200: #81cca7;
@@ -112,8 +112,10 @@
   --color-lavender: #efedf6;
   --color-peach: #fff0e1;
   --color-coral-light: #ffe3e1;
-  --color-weekly-positive-alpha: #17C65333;
-  --color-weekly-negative-alpha: #F8285A33;
+  --color-weekly-positive-alpha: #17c65333;
+  --color-weekly-negative-alpha: #f8285a33;
+
+  --color-unit-th-default: #f4ecff;
 }
 
 @keyframes blink {

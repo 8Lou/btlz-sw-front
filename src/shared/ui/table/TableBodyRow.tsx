@@ -4,7 +4,6 @@ import clsx from 'clsx';
 import { CSSProperties, JSX, memo, useMemo, useRef } from 'react';
 import { TableConfig } from './config';
 import { getPinningClassesAndStyles } from './pinning';
-import { RowSelectionOverlay } from './rowSelectionOverlay';
 import { TableCell, TableCellProps } from './StyledTable';
 import { useTableColumnVirtualization } from './virtualization';
 
@@ -57,16 +56,9 @@ type TableCellDescriptor<TRowData extends RowData> = {
 };
 
 const DefaultRowWrapper = <TRowData extends RowData>({
-  row,
-  isSelected,
   children,
   rowProps,
-}: TableBodyRowWrapperProps<TRowData>) => (
-  <tr {...rowProps}>
-    {isSelected && <RowSelectionOverlay rowIndex={row.index} />}
-    {children}
-  </tr>
-);
+}: TableBodyRowWrapperProps<TRowData>) => <tr {...rowProps}>{children}</tr>;
 
 const shallowStyleEqual = (a?: CSSProperties, b?: CSSProperties) => {
   if (a === b) return true;

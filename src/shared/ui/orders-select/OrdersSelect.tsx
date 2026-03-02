@@ -164,7 +164,7 @@ export function OrdersSelect({
         createPortal(
           <div
             data-dropdown-menu
-            className="fixed bg-white p-2 shadow-lg overflow-hidden border border-gray-200 w-44.75 h-39 font-sans text-sm font-normal leading-[120%] z-[9999] rounded-lg"
+            className="fixed bg-white p-2 shadow-lg overflow-hidden border border-gray-200 w-44.75 font-sans text-sm font-normal leading-[120%] z-[9999] rounded-lg"
             style={{
               top: `${dropdownPosition.top}px`,
               left: `${dropdownPosition.left}px`,

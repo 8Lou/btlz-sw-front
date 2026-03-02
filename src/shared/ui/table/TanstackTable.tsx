@@ -54,18 +54,18 @@ const HeaderCellContent = <TRowData extends RowData>({
       tabIndex={0}
       aria-label={`Sort by ${header.column.columnDef.header}`}
     >
-      <div className="flex-1">{headerLabel}</div>
+      <div className="flex-1 h-full flex items-center justify-center">{headerLabel}</div>
       {canSort && <SortIcon width={14} height={14} sortState={isSorted} />}
     </div>
   );
 
-  return tooltipText ? (
-    <div className='flex w-full h-full items-center justify-center'>
+  return typeof tooltipText === 'string' ? (
+    <div className="flex w-full h-full items-center justify-center">
       <InfoTooltip
         text={tooltipText}
         position="bottom"
-        delay={300}
-        parentClassName='w-full h-full'
+        delay={1000}
+        parentClassName="w-full h-full"
         className="!flex !items-center !justify-center"
         textWrap
       >
@@ -151,7 +151,12 @@ export default function TanstackTable<TRowData extends RowData>({
                   <HeaderCellComp
                     key={header.id}
                     width={header.getSize()}
-                    className={clsx(pinningClass, headerClassName, extraClassName)}
+                    className={clsx(
+                      pinningClass,
+                      headerClassName,
+                      extraClassName,
+                      header.column.columnDef.meta?.tooltipText && 'has-tooltip-indicator',
+                    )}
                     style={{
                       ...getHeaderCellGridStyle(gridItem, header),
                       ...pinningStyle,

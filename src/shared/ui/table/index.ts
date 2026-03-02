@@ -1,2 +1,2 @@
-import TanstackTable from './TanstackTable';
-export { TanstackTable };
+export { rowSelectionOverlayClassName } from './rowSelectionOverlay';
+export { default as TanstackTable } from './TanstackTable';
