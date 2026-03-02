@@ -10,12 +10,7 @@ interface OrdersSelectProps {
   className?: string;
 }
 
-export function OrdersSelect({
-  options,
-  defaultValue,
-  onChange,
-  className,
-}: OrdersSelectProps) {
+export function OrdersSelect({ options, defaultValue, onChange, className }: OrdersSelectProps) {
   const [selectedValue, setSelectedValue] = useState(defaultValue || options[0]);
   const [isOpen, setIsOpen] = useState(false);
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
@@ -149,7 +144,7 @@ export function OrdersSelect({
               setIsOpen(!isOpen);
             }}
           >
-            <span>{selectedValue}</span>
+            <span className="whitespace-nowrap">{selectedValue}</span>
             <DownIcon
               className={clsx('transition-transform duration-200 ease-in-out', {
                 'rotate-180': isOpen,
@@ -171,12 +166,7 @@ export function OrdersSelect({
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div
-              id={listboxId}
-              role="listbox"
-              aria-labelledby={triggerId}
-              tabIndex={-1}
-            >
+            <div id={listboxId} role="listbox" aria-labelledby={triggerId} tabIndex={-1}>
               {options.map((option, index) => (
                 <div
                   key={option}

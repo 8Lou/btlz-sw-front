@@ -46,11 +46,11 @@ const coreFinancialMetrics = [
         >
           Налог, %
         </InfoTooltip>
-        <OrdersSelect options={['УСН', 'Доп-расходы', 'ОСН']} defaultValue="УСН" />
+        <OrdersSelect options={['УСН', 'Дох.-Расх.', 'ОСН']} defaultValue="УСН" />
       </div>
     ),
     id: 'tax',
-    size: WIDTHS.LG,
+    size: WIDTHS.XL,
 
     meta: {
       headerText: 'Налог, %',
