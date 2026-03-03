@@ -1,14 +1,24 @@
-import type { ColumnDef } from '@tanstack/react-table';
+'use client';
+
+import type { CellContext, ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper } from '../utils';
 import EditableCell from '../../ui/cells/EditableCell';
-import { formatCurrencyRub, formatPercentDynamic } from '@/utils/format';
+import {
+  formatCurrencyRub,
+  formatNumber,
+  formatPercentDynamic,
+  parseNumberValue,
+} from '@/utils/format';
 import {
   getDynamicsBackgroundClassName,
   getDynamicsBgStyleForRow,
   getDynamicsPercentValue,
 } from '../../lib/dynamics-formatting';
+import { useTableData } from '../../context/TableDataContext';
+import { getMonthPlanningWeekDays } from '../../lib/week-days';
+import clsx from 'clsx';
 
 const WEEK_COLUMN_IDS = {
   ALL_WEEKS: 6,
@@ -17,26 +27,29 @@ const WEEK_COLUMN_IDS = {
 
 const WEEK_CONFIG = {
   columnWidth: 100,
-  headerHeight: 60,
-  subHeaderHeight: 30,
 } as const;
 
 const STYLES = {
-  headerMain: 'h-15 flex items-center justify-center font-semibold text-sm !border-b whitespace-pre-line leading-[120%]',
+  headerMain:
+    'h-15 flex items-center justify-center font-semibold text-sm !border-b whitespace-pre-line leading-[120%]',
   headerSub: 'h-7.5 flex items-center justify-center !border-b font-medium text-sm',
   cell: 'w-full h-full min-h-full flex items-center justify-center',
   thBase: '!h-22.5 !font-sans !p-0 [&::before]:hidden flex flex-col',
   tdBase: '!p-0 !text-center !font-sans !text-sm',
+  headerMainWeekly: '!bg-weekly-header !border-gray-20',
+  headerSubWeekly: '!bg-weekly-header !border-gray-60',
+  thWeekly: '!bg-weekly-header',
 } as const;
+
+type EditMode = 'byWeeks' | 'byMonth' | false;
 
 interface WeekColumnConfig {
   id: number;
   name: string;
   fieldName: keyof MonthlyPlanningRow;
-  editable: boolean;
-  formatType?: 'rub' | 'percent';
+  editMode: EditMode;
+  formatType: 'rub' | 'percent';
 }
-
 const WEEK_HEADER_LABELS: Record<number, string> = {
   1: 'Неделя 1 (понедельный)',
   2: 'Неделя 2 (понедельный)',
@@ -48,126 +61,152 @@ const WEEK_HEADER_LABELS: Record<number, string> = {
 };
 
 const WEEKS: WeekColumnConfig[] = [
-  { id: 1, name: 'Неделя 1', fieldName: 'plan_month_w1', editable: true, formatType: 'rub' },
-  { id: 2, name: 'Неделя 2', fieldName: 'plan_month_w2', editable: true, formatType: 'rub' },
-  { id: 3, name: 'Неделя 3', fieldName: 'plan_month_w3', editable: true, formatType: 'rub' },
-  { id: 4, name: 'Неделя 4', fieldName: 'plan_month_w4', editable: true, formatType: 'rub' },
-  { id: 5, name: 'Неделя 5 \n(4 дня)', fieldName: 'plan_month_w5', editable: true, formatType: 'rub' },
-  { id: WEEK_COLUMN_IDS.ALL_WEEKS, name: 'План месяц', fieldName: 'plan_month', editable: false, formatType: 'rub' },
-  { id: WEEK_COLUMN_IDS.ORDERS_DYNAMICS, name: 'Дин. заказов от пред. мес.', fieldName: 'orders_sum_dynamics_percent', editable: false, formatType: 'percent' },
-] as const;
-
-const getCellBgColor = (weekId: number, value: number | null): string => {
-  if (weekId === WEEK_COLUMN_IDS.ALL_WEEKS) {
-    return 'bg-gray-light';
-  }
-  if (weekId === WEEK_COLUMN_IDS.ORDERS_DYNAMICS) {
-    return getDynamicsBackgroundClassName(value ?? 0);
-  }
-  return 'bg-white';
-};
+  { id: 1, name: 'Неделя 1', fieldName: 'planMonthW1', editMode: 'byWeeks', formatType: 'rub' },
+  { id: 2, name: 'Неделя 2', fieldName: 'planMonthW2', editMode: 'byWeeks', formatType: 'rub' },
+  { id: 3, name: 'Неделя 3', fieldName: 'planMonthW3', editMode: 'byWeeks', formatType: 'rub' },
+  { id: 4, name: 'Неделя 4', fieldName: 'planMonthW4', editMode: 'byWeeks', formatType: 'rub' },
+  { id: 5, name: 'Неделя 5', fieldName: 'planMonthW5', editMode: 'byWeeks', formatType: 'rub' },
+  {
+    id: WEEK_COLUMN_IDS.ALL_WEEKS,
+    name: 'План месяц',
+    fieldName: 'planMonth',
+    editMode: false,
+    formatType: 'rub',
+  },
+  {
+    id: WEEK_COLUMN_IDS.ORDERS_DYNAMICS,
+    name: 'Дин. заказов от пред. мес.',
+    fieldName: 'ordersDynamicsPrevMonth',
+    editMode: false,
+    formatType: 'percent',
+  },
+];
 
 const parseRubValue = (str: string): number | null => {
   const cleaned = str.replace(/[₽\s]/g, '').trim();
   if (!cleaned) return null;
-  const normalized = cleaned.replace(',', '.');
-  const num = Number(normalized);
+  const num = Number(cleaned.replace(',', '.'));
   return Number.isNaN(num) ? null : num;
 };
 
-//TODO remove when will connect api
-const getStableRandomValue = (nmId: number, fieldName: string, weekId?: number): number => {
-  const seed = nmId * 1000 + fieldName.charCodeAt(0) * 100 + fieldName.length;
-  const random = Math.sin(seed) * 100;
+const WeekHeader = ({ week }: { week: WeekColumnConfig }) => {
+  const { filters } = useTableData();
 
-  if (weekId === WEEK_COLUMN_IDS.ORDERS_DYNAMICS) {
-    const min = -50;
-    const max = 99;
-    const value = (random - Math.floor(random)) * (max - min) + min;
-    return Math.round(value * 10) / 10;
+  if (week.id === 5) {
+    // месяц берём из фильтров; если его нет — используем текущий календарный месяц
+    const month = filters?.month ?? new Date().getMonth() + 1;
+    // год всегда берём текущий, так как план помесячный в рамках текущего года
+    const year = new Date().getFullYear();
+    // массив количества дней по неделям для выбранного месяца
+    const weekDays = getMonthPlanningWeekDays(year, month);
+    // индекс 4 — это пятая неделя (нумерация с нуля); если её нет — считаем 7 дней по умолчанию
+    const days = weekDays[4] ?? 7;
+
+    return (
+      <div className="flex flex-col h-full w-full">
+        <div
+          className={`${STYLES.headerMain} ${STYLES.headerMainWeekly}`}
+        >{`Неделя 5\n(${days} дн.)`}</div>
+        <div className={`${STYLES.headerSub} ${STYLES.headerSubWeekly}`}>План</div>
+      </div>
+    );
   }
 
-  const min = 1000;
-  const max = 100000;
-  return Math.floor((random - Math.floor(random)) * (max - min + 1)) + min;
+  return (
+    <div className="flex flex-col h-full w-full">
+      <div className={`${STYLES.headerMain} ${STYLES.headerMainWeekly}`}>{week.name}</div>
+      <div className={`${STYLES.headerSub} ${STYLES.headerSubWeekly}`}>План</div>
+    </div>
+  );
 };
 
+interface WeekCellProps {
+  ctx: CellContext<MonthlyPlanningRow, number | null>;
+  week: WeekColumnConfig;
+  isDynamics: boolean;
+}
+
+const WeekCell = ({ ctx, week, isDynamics }: WeekCellProps) => {
+  const value = ctx.getValue();
+  const { isDetailedByWeeks } = ctx.row.original;
+  const { filters } = useTableData();
+  const planType = filters?.planType;
+  const isRubMode = !planType || planType.endsWith('_sum');
+
+  if (week.editMode !== false) {
+    const isEditable = week.editMode === 'byWeeks' ? isDetailedByWeeks : !isDetailedByWeeks;
+
+    if (isEditable) {
+      return (
+        <EditableCell
+          value={value}
+          nmId={ctx.row.original.nmId}
+          fieldName={week.fieldName}
+          cellId={ctx.cell.id}
+          formatValue={(val) => (isRubMode ? formatCurrencyRub(val) : formatNumber(val))}
+          parseValue={isRubMode ? parseRubValue : parseNumberValue}
+        />
+      );
+    }
+  }
+
+  if (week.formatType === 'percent') {
+    const formattedValue = formatPercentDynamic(getDynamicsPercentValue(ctx.row.original), 1);
+
+    return (
+      <div className={clsx(STYLES.cell, isDynamics && getDynamicsBackgroundClassName(value ?? 0))}>
+        {formattedValue}
+      </div>
+    );
+  }
+
+  const formattedValue = isRubMode ? formatCurrencyRub(value) : formatNumber(value);
+
+  return (
+    <div className={clsx(STYLES.cell, isDynamics && getDynamicsBackgroundClassName(value ?? 0))}>
+      {formattedValue}
+    </div>
+  );
+};
+
+const getWeekTdClassName = (week: WeekColumnConfig, isDynamics: boolean) => {
+  if (isDynamics) return STYLES.tdBase;
+
+  if (week.editMode === false) {
+    return clsx(STYLES.tdBase, 'bg-gray-light');
+  }
+
+  return (row: MonthlyPlanningRow) => {
+    const isEditable = week.editMode === 'byWeeks' ? row.isDetailedByWeeks : !row.isDetailedByWeeks;
+    return clsx(STYLES.tdBase, isEditable ? 'bg-white' : 'bg-gray-light');
+  };
+};
+
+const getWeekMeta = (week: WeekColumnConfig, isDynamics: boolean) => ({
+  thClassName: `${STYLES.thBase} ${STYLES.thWeekly}`,
+  tdClassName: getWeekTdClassName(week, isDynamics),
+  ...(isDynamics && {
+    tdStyles: (row: MonthlyPlanningRow) => getDynamicsBgStyleForRow(row),
+  }),
+  fieldName: week.fieldName,
+  headerLabel: WEEK_HEADER_LABELS[week.id],
+});
+
 const createWeekColumns = (week: WeekColumnConfig) => {
-  const headerBgClass = '!bg-weekly-header';
-  const headerMainClass = `${headerBgClass} ${STYLES.headerMain} !border-gray-20`;
-  const headerSubClass = `${headerBgClass} ${STYLES.headerSub} !border-gray-60`;
-  const thClassName = `${STYLES.thBase} ${headerBgClass}`;
+  const isDynamics = week.id === WEEK_COLUMN_IDS.ORDERS_DYNAMICS;
 
   return columnHelper.accessor(
     (row: MonthlyPlanningRow) => {
-      if (week.id === WEEK_COLUMN_IDS.ORDERS_DYNAMICS) {
-        return getDynamicsPercentValue(row);
-      }
-      const realValue = row[week.fieldName] as number | null | undefined;
-      if (realValue !== null && realValue !== undefined && Number.isFinite(realValue)) {
-        return realValue;
-      }
-      // TODO remove when will connect api
-      const seedId =
-        typeof (row as { nm_id?: number }).nm_id === 'number' ? (row as { nm_id: number }).nm_id : 0;
-      return getStableRandomValue(seedId, week.fieldName, week.id);
+      if (isDynamics) return getDynamicsPercentValue(row);
+      return (row[week.fieldName] as number | null | undefined) ?? null;
     },
     {
       id: `week_${week.id}_plan`,
-      header: () => (
-        <div className="flex flex-col h-full w-full">
-          <div className={headerMainClass}>
-            {week.name}
-          </div>
-          <div className={headerSubClass}>
-            План
-          </div>
-        </div>
-      ),
+      header: () => <WeekHeader week={week} />,
       size: WEEK_CONFIG.columnWidth,
       enableSorting: false,
-      meta: {
-        thClassName,
-        tdClassName: week.id === WEEK_COLUMN_IDS.ORDERS_DYNAMICS
-          ? STYLES.tdBase
-          : `${getCellBgColor(week.id, null)} ${STYLES.tdBase}`,
-        ...(week.id === WEEK_COLUMN_IDS.ORDERS_DYNAMICS && {
-          tdStyles: (row: MonthlyPlanningRow) => getDynamicsBgStyleForRow(row),
-        }),
-        fieldName: week.fieldName,
-        headerLabel: WEEK_HEADER_LABELS[week.id],
-      },
-      cell: (ctx) => {
-        const value = ctx.getValue() as number | null;
-
-        if (week.editable) {
-          return (
-            <EditableCell
-              value={value}
-              nmId={ctx.row.original.nm_id}
-              fieldName={week.fieldName}
-              cellId={ctx.cell.id}
-              formatValue={formatCurrencyRub}
-              parseValue={parseRubValue}
-            />
-          );
-        }
-
-        const displayValue =
-          week.formatType === 'percent'
-            ? getDynamicsPercentValue(ctx.row.original)
-            : (value as number);
-        const formattedValue =
-          week.formatType === 'percent'
-            ? formatPercentDynamic(displayValue, 1)
-            : formatCurrencyRub(value);
-
-        return (
-          <div className={STYLES.cell}>
-            {formattedValue}
-          </div>
-        );
-      },
+      meta: getWeekMeta(week, isDynamics),
+      cell: (ctx) => <WeekCell ctx={ctx} week={week} isDynamics={isDynamics} />,
     },
   );
 };

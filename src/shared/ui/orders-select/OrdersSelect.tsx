@@ -3,15 +3,22 @@ import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 import DownIcon from '@/icons/DownIcon';
 
-interface OrdersSelectProps {
-  options: string[];
-  defaultValue?: string;
-  onChange?: (value: string) => void;
+interface OrdersSelectProps<T extends string> {
+  options: readonly T[];
+  defaultValue?: T;
+  onChange?: (value: T) => void;
   className?: string;
+  renderLabel?: (value: T) => React.ReactNode;
 }
 
-export function OrdersSelect({ options, defaultValue, onChange, className }: OrdersSelectProps) {
-  const [selectedValue, setSelectedValue] = useState(defaultValue || options[0]);
+export const OrdersSelect = <T extends string>({
+  options,
+  defaultValue,
+  onChange,
+  className,
+  renderLabel,
+}: OrdersSelectProps<T>) => {
+  const [selectedValue, setSelectedValue] = useState<T>(() => (defaultValue ?? options[0]) as T);
   const [isOpen, setIsOpen] = useState(false);
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
@@ -21,7 +28,7 @@ export function OrdersSelect({ options, defaultValue, onChange, className }: Ord
   const triggerId = useId();
 
   const handleSelect = useCallback(
-    (option: string) => {
+    (option: T) => {
       setSelectedValue(option);
       setIsOpen(false);
       onChange?.(option);
@@ -63,6 +70,12 @@ export function OrdersSelect({ options, defaultValue, onChange, className }: Ord
 
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isOpen]);
+
+  useEffect(() => {
+    if (defaultValue !== undefined) {
+      setSelectedValue(defaultValue);
+    }
+  }, [defaultValue]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -144,7 +157,9 @@ export function OrdersSelect({ options, defaultValue, onChange, className }: Ord
               setIsOpen(!isOpen);
             }}
           >
-            <span className="whitespace-nowrap">{selectedValue}</span>
+            <span className="whitespace-nowrap">
+              {renderLabel ? renderLabel(selectedValue) : selectedValue}
+            </span>
             <DownIcon
               className={clsx('transition-transform duration-200 ease-in-out', {
                 'rotate-180': isOpen,
@@ -174,14 +189,15 @@ export function OrdersSelect({ options, defaultValue, onChange, className }: Ord
                   aria-selected={selectedValue === option}
                   className={clsx(
                     'px-4 py-2 cursor-pointer transition-colors rounded-lg',
-                    selectedValue === option && 'text-[#5911B7]',
-                    selectedValue !== option && 'text-black hover:bg-[#ECECF08A]',
-                    highlightedIndex === index && 'bg-[#ECECF08A]',
+                    selectedValue === option && 'text-[color:var(--color-primary-active)]',
+                    selectedValue !== option &&
+                      'text-black hover:bg-[color:var(--color-primary-clarity)]',
+                    highlightedIndex === index && 'bg-[color:var(--color-primary-clarity)]',
                   )}
                   onClick={() => handleSelect(option)}
                   onMouseEnter={() => setHighlightedIndex(index)}
                 >
-                  {option}
+                  {renderLabel ? renderLabel(option) : option}
                 </div>
               ))}
             </div>
@@ -190,4 +206,4 @@ export function OrdersSelect({ options, defaultValue, onChange, className }: Ord
         )}
     </>
   );
-}
+};

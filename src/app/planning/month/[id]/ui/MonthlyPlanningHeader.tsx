@@ -13,10 +13,8 @@ import WeeklyCalculationToggle from './WeeklyCalculationToggle';
 import { useMonthlyPlanningFilters } from '../hooks/useMonthlyPlanningFilters';
 import { useFilterFields } from '../hooks/useFilterFields';
 import { getCurrentMonth } from '@/shared/utils/dateUtils';
-import { useTableData } from '../context/TableDataContext';
 
-const FILTER_ICON_SIZE = 14;
-const FILTER_ICON_COLOR = '#4B5675';
+const FILTER_ICON_SIZE_PX = 14;
 
 interface MonthlyPlanningHeaderProps {
   table: Table<MonthlyPlanningRow>;
@@ -27,15 +25,14 @@ interface MonthlyPlanningHeaderProps {
   onEditClick?: () => void;
 }
 
-export default function MonthlyPlanningHeader({
+const MonthlyPlanningHeader = ({
   table,
   filters,
   setFilters,
   allDataLength,
   curDataLength,
-}: MonthlyPlanningHeaderProps) {
+}: MonthlyPlanningHeaderProps) => {
   const filterFields = useFilterFields(table);
-  const { allProducts = [], onUpsertAndRefetch } = useTableData();
   const {
     handleUpdateFilter,
     handleResetFilters,
@@ -45,15 +42,10 @@ export default function MonthlyPlanningHeader({
   } = useMonthlyPlanningFilters({ setFilters });
 
   const handleWeeklyToggle = useCallback(
-    async (checked: boolean) => {
+    (checked: boolean) => {
       handleWeeklyCalculationToggle(checked);
-      if (allProducts.length > 0 && onUpsertAndRefetch) {
-        await onUpsertAndRefetch(
-          allProducts.map((row) => ({ nmId: row.nmId, isDetailedByWeeks: checked })),
-        );
-      }
     },
-    [allProducts, onUpsertAndRefetch, handleWeeklyCalculationToggle],
+    [handleWeeklyCalculationToggle],
   );
 
   const currentMonth = Number(filters.month) || getCurrentMonth();
@@ -66,7 +58,13 @@ export default function MonthlyPlanningHeader({
           buttonVariant="outline"
           buttonSize="sm"
           buttonClassName="flex items-center gap-2"
-          iconLeft={<FilterIcon width={FILTER_ICON_SIZE} height={FILTER_ICON_SIZE} color={FILTER_ICON_COLOR} />}
+          iconLeft={
+            <FilterIcon
+              width={FILTER_ICON_SIZE_PX}
+              height={FILTER_ICON_SIZE_PX}
+              color="var(--color-gray-700)"
+            />
+          }
           content={
             <MonthlyPlanningFiltersPopover
               filters={filters}
@@ -90,5 +88,6 @@ export default function MonthlyPlanningHeader({
       </div>
     </div>
   );
-}
+};
 
+export default MonthlyPlanningHeader;

@@ -6,13 +6,49 @@ import { OrdersSelect } from '@/shared/ui/orders-select';
 import EditableCell from '../../ui/cells/EditableCell';
 import { formatCurrencyRub, formatNumber, formatPercentDynamic } from '@/utils/format';
 import { ColumnSumHeader } from '../../ui/ColumnSumHeader';
+import { useTableData } from '../../context/TableDataContext';
+import type { PlanType } from '../../model/types';
 
-const MONTHLY_FORECAST_ORDERS_OPTIONS = [
-  'Заказы, руб.',
-  'Заказы, шт.',
-  'Выкупы, руб.',
-  'Выкупы, шт.',
+const MONTHLY_FORECAST_ORDERS_OPTIONS: readonly PlanType[] = [
+  'orders_sum',
+  'orders_count',
+  'buyouts_sum',
+  'buyouts_count',
 ] as const;
+
+const PLAN_TYPE_LABELS: Record<PlanType, string> = {
+  orders_sum: 'Заказы, руб.',
+  orders_count: 'Заказы, шт.',
+  buyouts_sum: 'Выкупы, руб.',
+  buyouts_count: 'Выкупы, шт.',
+};
+
+const MonthlyForecastOrdersHeader = () => {
+  const { filters, setFilters } = useTableData();
+
+  const currentPlanType = filters?.planType;
+  const defaultValue =
+    currentPlanType && MONTHLY_FORECAST_ORDERS_OPTIONS.includes(currentPlanType)
+      ? currentPlanType
+      : MONTHLY_FORECAST_ORDERS_OPTIONS[0];
+
+  const handleChange = (value: PlanType) => {
+    if (!setFilters) return;
+    setFilters((prev) => ({
+      ...prev,
+      planType: value,
+    }));
+  };
+
+  return (
+    <OrdersSelect
+      options={MONTHLY_FORECAST_ORDERS_OPTIONS}
+      defaultValue={defaultValue}
+      onChange={handleChange}
+      renderLabel={(value) => PLAN_TYPE_LABELS[value]}
+    />
+  );
+};
 
 const monthlyForecastSharedStyles =
   '!max-h-15 !min-h-7.5 !bg-weekly-header !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0';
@@ -103,12 +139,7 @@ const monthlyForecastColumns = [
       }),
       columnHelper.group({
         id: 'orders',
-        header: () => (
-          <OrdersSelect
-            options={[...MONTHLY_FORECAST_ORDERS_OPTIONS]}
-            defaultValue="Заказы, руб."
-          />
-        ),
+        header: () => <MonthlyForecastOrdersHeader />,
         meta: {
           thClassName: `!h-7.25 [&::before]:hidden !border-b !border-gray-300 ${monthlyForecastSharedStyles}`,
         },
