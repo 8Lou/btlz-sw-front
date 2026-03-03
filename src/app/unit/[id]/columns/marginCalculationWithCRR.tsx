@@ -14,7 +14,7 @@ export default columnHelper.group({
   },
   columns: [
     columnHelper.accessor('margWithDrrTargetMarg', {
-      header: 'Желаемая Маржа с ДРР',
+      header: 'Жел. Марж. с ДРР',
       id: 'margWithDrrTargetMarg',
       size: WIDTHS.SM,
 

@@ -22,5 +22,7 @@ declare module '@tanstack/react-table' {
     disableCellSelection?: boolean;
     blockId?: string;
     headerLabel?: string;
+    /** Отображать ли иконку сортировки. Сортировка доступа даже если иконка скрыта. TODO: скорее всего, нужно будет отказаться от такого подхода */
+    showSortIcon?: boolean;
   }
 }

@@ -55,7 +55,11 @@ const HeaderCellContent = <TRowData extends RowData>({
       aria-label={`Sort by ${header.column.columnDef.header}`}
     >
       <div className="flex-1 h-full flex items-center justify-center">{headerLabel}</div>
-      {canSort && <SortIcon width={14} height={14} sortState={isSorted} />}
+      {canSort && header.column.columnDef.meta?.showSortIcon && (
+        <div className="pr-3">
+          <SortIcon width={14} height={14} sortState={isSorted} />
+        </div>
+      )}
     </div>
   );
 
