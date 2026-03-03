@@ -61,6 +61,13 @@ export function formatNumber(
   }).format(num as number);
 }
 
+export const parseNumberValue = (str: string): number | null => {
+  const cleaned = str.replace(/\s/g, '').trim();
+  if (!cleaned) return null;
+  const num = Number(cleaned.replace(',', '.'));
+  return Number.isNaN(num) ? null : num;
+};
+
 //TODO refactor, duplicate logic with formatNumber
 export function formatDecimalValueRender(value?: string | null | number, toFixed: number = 2) {
   if (!value && value !== 0 && value !== '') {

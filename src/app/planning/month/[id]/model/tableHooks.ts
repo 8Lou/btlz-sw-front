@@ -15,7 +15,7 @@ export const useMonthlyPlanningData = (
   sorting: SortingState,
 ) => {
   const queryClient = useQueryClient();
-  const { data, isLoading, error } = useMonthlyPlanningQuery(
+  const { data, isLoading, error, isPlaceholderData } = useMonthlyPlanningQuery(
     workspaceId,
     filters,
     sorting,
@@ -24,15 +24,12 @@ export const useMonthlyPlanningData = (
   useEffect(() => {
     if (revalidationFlag && workspaceId) {
       queryClient.invalidateQueries({
-        queryKey: monthlyPlanningQueryKeys.list(workspaceId, filters, sorting),
+        queryKey: monthlyPlanningQueryKeys.lists(),
       });
     }
-  }, [revalidationFlag, workspaceId, filters, sorting, queryClient]);
+  }, [revalidationFlag, workspaceId, queryClient]);
 
-  const monthlyPlanningData = useMemo(
-    () => data?.data ?? EMPTY_DATA,
-    [data?.data],
-  );
+  const monthlyPlanningData = useMemo(() => data?.data ?? EMPTY_DATA, [data?.data]);
 
   const totals = data?.totals;
 
@@ -40,6 +37,7 @@ export const useMonthlyPlanningData = (
     monthlyPlanningData,
     totals,
     isLoading,
+    isPlaceholderData,
     totalData: data?.pagination?.total ?? data?.data?.length ?? 0,
     error: error ?? null,
   };

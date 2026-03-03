@@ -31,8 +31,9 @@ export default function EditableCell({
   const [isSaving, setIsSaving] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const { updateRowData, onUpsertAndRefetch, editingCell, startEditing, stopEditing } = useTableData();
-  
+  const { updateRowData, onUpsertAndRefetch, editingCell, startEditing, stopEditing } =
+    useTableData();
+
   const isEditing = editingCell != null && editingCell.cellId === cellId;
 
   const handleDoubleClick = () => {
@@ -47,19 +48,19 @@ export default function EditableCell({
 
   const handleSave = async () => {
     const parsedValue = parseValue(editValue);
-    
+
     try {
       setIsSaving(true);
-      
+
       await onUpsertAndRefetch?.([
         {
           nmId,
           [fieldName]: parsedValue,
         } as Record<string, unknown> & { nmId: number },
       ]);
-      
+
       updateRowData(nmId, { [fieldName]: parsedValue } as Partial<MonthlyPlanningRow>);
-      
+
       stopEditing();
       setEditValue('');
     } catch (error) {
@@ -107,7 +108,7 @@ export default function EditableCell({
         ref={containerRef}
         className={clsx(
           'flex items-center justify-center gap-1 px-2 py-1 w-full h-full',
-          'border-2 border-[#762ADA] bg-[#ECECF08A]',
+          'border-2 border-[color:var(--color-primary)] bg-[color:var(--color-primary-clarity)]',
         )}
       >
         <input
@@ -123,18 +124,18 @@ export default function EditableCell({
           <button
             onClick={handleSave}
             disabled={isSaving}
-            className="transition-opacity disabled:opacity-50"
+            className="transition-opacity disabled:opacity-50 text-[color:var(--color-success)]"
             aria-label="Сохранить"
           >
-            <CheckIcon2 width={16} height={16} color="#17C653" className="cursor-pointer" />
+            <CheckIcon2 width={16} height={16} className="cursor-pointer" />
           </button>
           <button
             onClick={handleCancel}
             disabled={isSaving}
-            className="transition-opacity disabled:opacity-50"
+            className="transition-opacity disabled:opacity-50 text-[color:var(--color-danger)]"
             aria-label="Отменить"
           >
-            <CrossIcon width={16} height={16} color="#F8285A" className="cursor-pointer" />
+            <CrossIcon width={16} height={16} className="cursor-pointer" />
           </button>
         </div>
       </div>

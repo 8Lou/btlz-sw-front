@@ -3,9 +3,15 @@ import type { MonthlyPlanningTotals } from './MonthlyPlanningTotals';
 
 export type { MonthlyPlanningTotals } from './MonthlyPlanningTotals';
 
+export type PlanType = 'orders_sum' | 'orders_count' | 'buyouts_sum' | 'buyouts_count';
+
+export type DrrType = 'from_orders' | 'from_buyouts';
+
 export interface MonthlyPlanningFilters {
   month?: number;
   isWeeklyCalculation?: boolean;
+  planType?: PlanType;
+  drrType?: DrrType;
 
   nmId?: string[];
   abcCategory?: null | string;
@@ -42,19 +48,37 @@ export interface MonthlyPlanningResponse {
 export interface MonthlyPlanningUpsertItem {
   nmId: number;
   date: string;
-  planMonth?: number;
-  planMonthW1?: number;
-  planMonthW2?: number;
-  planMonthW3?: number;
-  planMonthW4?: number;
-  planMonthW5?: number;
-  marketPeriod1?: number;
-  marketPeriod2?: number;
+  planMonth?: number | null;
+  planMonthW1?: number | null;
+  planMonthW2?: number | null;
+  planMonthW3?: number | null;
+  planMonthW4?: number | null;
+  planMonthW5?: number | null;
+  drrMonth?: number | null;
+  drrW1?: number | null;
+  drrW2?: number | null;
+  drrW3?: number | null;
+  drrW4?: number | null;
+  drrW5?: number | null;
+  advSum?: number | null;
+  buyoutPercent?: number | null;
+  sebesRub?: number | null;
+  markirovkaRub?: number | null;
+  percMp?: number | null;
+  acquiringPerc?: number | null;
+  taxTotalPerc?: number | null;
+  deliveryMpWithBuyoutRub?: number | null;
+  hranenieRub?: number | null;
+  spp?: number | null;
+  additionalCosts?: number | null;
+  priemkaRub?: number | null;
+  marketPeriod1?: number | null;
+  marketPeriod2?: number | null;
   forecastDaysInStock?: number | null;
+  forecastMarketPercent?: number | null;
   strategy?: string | null;
   fromSeasonPlan?: boolean;
   mainCluster?: string | null;
-  isDetailedByWeeks?: boolean;
   isAgreed?: boolean;
   isPlanCompleted?: boolean;
 }

@@ -10,7 +10,7 @@ import {
   useReactTable,
   type VisibilityState,
 } from '@tanstack/react-table';
-import { MonthlyPlanningFilters } from './model/types';
+import { MonthlyPlanningFilters, PlanType, DrrType } from './model/types';
 import { useMonthlyPlanningData } from './model/tableHooks';
 import {
   PLANNING_TABLE_BLOCKS,
@@ -28,14 +28,13 @@ import MonthlyPlanningHeader from './ui/MonthlyPlanningHeader';
 
 import './styles.module.scss';
 import { useParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { upsertMonthlyPlanning } from '@/app/planning/month/[id]/api';
 
 const PINNED_COLUMNS = ['product', 'nm_id'] as const;
 
 const getInitialFilters = (): MonthlyPlanningFilters => ({
   month: new Date().getMonth() + 1,
-  isWeeklyCalculation: false,
   nmId: [],
   abcCategory: null,
   strategy: '',
@@ -43,10 +42,7 @@ const getInitialFilters = (): MonthlyPlanningFilters => ({
   mainCluster: '',
 });
 
-const filterRow = (
-  row: MonthlyPlanningRow,
-  filters: MonthlyPlanningFilters
-): boolean => {
+const filterRow = (row: MonthlyPlanningRow, filters: MonthlyPlanningFilters): boolean => {
   const nmIds = filters.nmId?.map(Number);
 
   if (nmIds?.length && !nmIds.includes(row.nmId)) {
@@ -79,11 +75,8 @@ export default function MonthlyPlanningPage() {
   const [filters, setFilters] = useState<MonthlyPlanningFilters>(getInitialFilters);
   const [sorting, handleSortingChange] = useSingleSorting({ id: 'nm_id', desc: false });
   const sectionConfigs = useMemo(() => composeSections(PLANNING_TABLE_BLOCKS), []);
-  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>(
-    () =>
-      Object.fromEntries(
-        sectionConfigs.map((s) => [s.id, s.defaultExpanded ?? true]),
-      ),
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(sectionConfigs.map((s) => [s.id, s.defaultExpanded ?? true])),
   );
 
   const workspaceId = useMemo(() => {
@@ -92,7 +85,7 @@ export default function MonthlyPlanningPage() {
     return isNaN(parsedId) ? undefined : parsedId;
   }, [id]);
 
-  const { monthlyPlanningData, totals } = useMonthlyPlanningData(
+  const { monthlyPlanningData, isPlaceholderData, totals } = useMonthlyPlanningData(
     revalidationFlag,
     filters,
     workspaceId,
@@ -101,15 +94,53 @@ export default function MonthlyPlanningPage() {
 
   const [localData, setLocalData] = useState<MonthlyPlanningRow[]>([]);
 
-  // sync of local data with data from API
   useEffect(() => {
-    setLocalData(monthlyPlanningData);
-  }, [monthlyPlanningData]);
+    if (!isPlaceholderData) {
+      setLocalData(monthlyPlanningData);
+    }
+  }, [monthlyPlanningData, isPlaceholderData]);
+
+  useEffect(() => {
+    if (isPlaceholderData || monthlyPlanningData.length === 0) return;
+    const firstRow = monthlyPlanningData[0];
+
+    setFilters((prev) => {
+      let next = prev;
+
+      if (prev.isWeeklyCalculation === undefined) {
+        next = { ...next, isWeeklyCalculation: firstRow.isDetailedByWeeks };
+      }
+
+      if (prev.planType === undefined && firstRow.planType) {
+        if (next === prev) next = { ...next };
+        next.planType = firstRow.planType as PlanType;
+      }
+
+      if (prev.drrType === undefined && firstRow.drrType) {
+        if (next === prev) next = { ...next };
+        next.drrType = firstRow.drrType as DrrType;
+      }
+
+      return next;
+    });
+  }, [monthlyPlanningData, isPlaceholderData]);
+
+  const weeklyCalcSyncedRef = useRef(false);
+  useEffect(() => {
+    if (filters.isWeeklyCalculation === undefined) return;
+
+    if (!weeklyCalcSyncedRef.current) {
+      weeklyCalcSyncedRef.current = true;
+      return;
+    }
+
+    if (workspaceId) {
+      queryClient.invalidateQueries({ queryKey: monthlyPlanningQueryKeys.lists() });
+    }
+  }, [filters.isWeeklyCalculation, workspaceId, queryClient]);
 
   const updateRowData = useCallback((nmId: number, updates: Partial<MonthlyPlanningRow>) => {
-    setLocalData((prev) =>
-      prev.map((row) => (row.nmId === nmId ? { ...row, ...updates } : row))
-    );
+    setLocalData((prev) => prev.map((row) => (row.nmId === nmId ? { ...row, ...updates } : row)));
   }, []);
 
   const handleUpsertAndRefetch = useCallback(
@@ -117,11 +148,9 @@ export default function MonthlyPlanningPage() {
       if (!workspaceId || items.length === 0) return;
       const monthNum = filters.month ?? new Date().getMonth() + 1;
       await upsertMonthlyPlanning(workspaceId, monthNum, items);
-      queryClient.invalidateQueries({
-        queryKey: monthlyPlanningQueryKeys.list(workspaceId, filters, sorting),
-      });
+      queryClient.invalidateQueries({ queryKey: monthlyPlanningQueryKeys.lists() });
     },
-    [workspaceId, filters, sorting, queryClient],
+    [workspaceId, filters.month, queryClient],
   );
 
   const filteredData = useMemo(
@@ -136,11 +165,7 @@ export default function MonthlyPlanningPage() {
 
   const columnVisibilityWithSections = useMemo(
     () =>
-      getColumnVisibilityFromExpandedSections(
-        sectionConfigs,
-        expandedSections,
-        columnVisibility,
-      ),
+      getColumnVisibilityFromExpandedSections(sectionConfigs, expandedSections, columnVisibility),
     [sectionConfigs, expandedSections, columnVisibility],
   );
 
@@ -201,33 +226,33 @@ export default function MonthlyPlanningPage() {
         <h1 className="pageHeader mt-5">Планирование месяц</h1>
 
         <div className="flex-1 h-full flex flex-col">
-            <TableDataProvider
-              updateRowData={updateRowData}
-              onUpsertAndRefetch={handleUpsertAndRefetch}
-              allProducts={monthlyPlanningData}
-              setFilters={setFilters}
-              filters={filters}
-            >
-              <div className="relative mt-table-margin-top border border-gray-600 overflow-hidden flex flex-col flex-1 rounded-xl">
-                <MonthlyPlanningHeader
-                  table={table}
-                  filters={filters}
-                  setFilters={setFilters}
-                  allDataLength={monthlyPlanningData.length}
-                  curDataLength={filteredData.length}
-                  onEditClick={handleRevalidate}
-                />
-                {monthlyPlanningData.length === 0 ? (
-                  <div className="flex flex-1 items-center justify-center py-12">
-                    <p className="text-gray-500">Нет данных для отображения</p>
-                  </div>
-                ) : (
-                  <div className="overflow-hidden flex-1 flex flex-col">
-                    <MonthlyPlanningTable table={table} className="flex-1" />
-                    </div>
-                )}
-              </div>
-            </TableDataProvider>
+          <TableDataProvider
+            updateRowData={updateRowData}
+            onUpsertAndRefetch={handleUpsertAndRefetch}
+            allProducts={monthlyPlanningData}
+            setFilters={setFilters}
+            filters={filters}
+          >
+            <div className="relative mt-table-margin-top border border-gray-600 overflow-hidden flex flex-col flex-1 rounded-xl">
+              <MonthlyPlanningHeader
+                table={table}
+                filters={filters}
+                setFilters={setFilters}
+                allDataLength={monthlyPlanningData.length}
+                curDataLength={filteredData.length}
+                onEditClick={handleRevalidate}
+              />
+              {monthlyPlanningData.length === 0 ? (
+                <div className="flex flex-1 items-center justify-center py-12">
+                  <p className="text-gray-500">Нет данных для отображения</p>
+                </div>
+              ) : (
+                <div className="overflow-hidden flex-1 flex flex-col">
+                  <MonthlyPlanningTable table={table} className="flex-1" />
+                </div>
+              )}
+            </div>
+          </TableDataProvider>
         </div>
       </div>
     </LayoutTablePage>

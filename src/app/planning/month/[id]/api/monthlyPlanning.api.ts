@@ -48,11 +48,20 @@ export async function getMonthlyPlanningData(
 
   const monthNum = filters?.month ?? new Date().getMonth() + 1;
   const filtersArray = buildFiltersArray(filters);
-  const body = {
+  const body: Record<string, unknown> = {
     month: toMonthIsoString(monthNum),
     filters: filtersArray,
     sort: sort ?? null,
   };
+  if (filters?.isWeeklyCalculation !== undefined) {
+    body.isDetailedByWeeks = filters.isWeeklyCalculation;
+  }
+  if (filters?.planType) {
+    body.planType = filters.planType;
+  }
+  if (filters?.drrType) {
+    body.drrType = filters.drrType;
+  }
 
   const res = await fetch(url.toString(), {
     method: 'POST',
@@ -81,7 +90,42 @@ export async function getMonthlyPlanningData(
   return raw;
 }
 
-// Converts the upsert element to snake_case for abc_category, main_cluster etc.
+const UPSERT_OPTIONAL_KEYS: (keyof Omit<MonthlyPlanningUpsertItem, 'nmId' | 'date'>)[] = [
+  'planMonth',
+  'planMonthW1',
+  'planMonthW2',
+  'planMonthW3',
+  'planMonthW4',
+  'planMonthW5',
+  'drrMonth',
+  'drrW1',
+  'drrW2',
+  'drrW3',
+  'drrW4',
+  'drrW5',
+  'advSum',
+  'buyoutPercent',
+  'sebesRub',
+  'markirovkaRub',
+  'percMp',
+  'acquiringPerc',
+  'taxTotalPerc',
+  'deliveryMpWithBuyoutRub',
+  'hranenieRub',
+  'spp',
+  'additionalCosts',
+  'priemkaRub',
+  'marketPeriod1',
+  'marketPeriod2',
+  'forecastDaysInStock',
+  'forecastMarketPercent',
+  'strategy',
+  'fromSeasonPlan',
+  'mainCluster',
+  'isAgreed',
+  'isPlanCompleted',
+];
+
 function upsertItemToBackend(
   item: Omit<MonthlyPlanningUpsertItem, 'date'> & { date: string },
 ): Record<string, unknown> {
@@ -89,22 +133,9 @@ function upsertItemToBackend(
     nmId: item.nmId,
     date: item.date,
   };
-  if (item.planMonth != null) payload.plan_month = item.planMonth;
-  if (item.planMonthW1 != null) payload.plan_month_w1 = item.planMonthW1;
-  if (item.planMonthW2 != null) payload.plan_month_w2 = item.planMonthW2;
-  if (item.planMonthW3 != null) payload.plan_month_w3 = item.planMonthW3;
-  if (item.planMonthW4 != null) payload.plan_month_w4 = item.planMonthW4;
-  if (item.planMonthW5 != null) payload.plan_month_w5 = item.planMonthW5;
-  if (item.marketPeriod1 != null) payload.marketPeriod1 = item.marketPeriod1;
-  if (item.marketPeriod2 != null) payload.marketPeriod2 = item.marketPeriod2;
-  if (item.forecastDaysInStock !== undefined)
-    payload.forecastDaysInStock = item.forecastDaysInStock;
-  if (item.strategy !== undefined) payload.strategy = item.strategy;
-  if (item.fromSeasonPlan !== undefined) payload.from_season_plan = item.fromSeasonPlan;
-  if (item.mainCluster !== undefined) payload.main_cluster = item.mainCluster;
-  if (item.isDetailedByWeeks !== undefined) payload.is_detailed_by_weeks = item.isDetailedByWeeks;
-  if (item.isPlanCompleted !== undefined) payload.is_plan_completed = item.isPlanCompleted;
-  if (item.isAgreed !== undefined) payload.is_agreed = item.isAgreed;
+  for (const key of UPSERT_OPTIONAL_KEYS) {
+    if (item[key] !== undefined) payload[key] = item[key];
+  }
   return payload;
 }
 

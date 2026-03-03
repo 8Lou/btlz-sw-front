@@ -19,23 +19,22 @@ interface ColumnSumHeaderProps {
   className?: string;
 }
 
-export function ColumnSumHeader({
+export const ColumnSumHeader = ({
   accessor,
   format,
   fractionDigits,
   className,
-}: ColumnSumHeaderProps) {
+}: ColumnSumHeaderProps) => {
   const { allProducts = [] } = useTableData();
   const sum = sumColumnValues(allProducts, accessor);
 
-  let text: string;
   if (format === 'currency') {
-    text = formatCurrencyRub(sum);
-  } else if (format === 'percent') {
-    text = formatPercent(sum, fractionDigits ?? 2);
-  } else {
-    text = formatNumber(sum, fractionDigits ?? 0);
+    return <div className={className}>{formatCurrencyRub(sum)}</div>;
   }
 
-  return <div className={className}>{text}</div>;
-}
+  if (format === 'percent') {
+    return <div className={className}>{formatPercent(sum, fractionDigits ?? 2)}</div>;
+  }
+
+  return <div className={className}>{formatNumber(sum, fractionDigits ?? 0)}</div>;
+};
