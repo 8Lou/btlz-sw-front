@@ -18,22 +18,24 @@ export interface InfoTooltipProps {
   contentClassName?: string;
   delay?: number;
   indicator?: boolean;
+  enabled?: boolean;
 }
 
 const InfoTooltip = ({
-                       text,
-                       children,
-                       position = 'bottom',
-                       parentClassName = '',
-                       className = '',
-                       contentClassName = '',
-                       persistentlyVisible = false,
-                       height,
-                       backgroundColor,
-                       textWrap = false,
-                       delay = 0,
-                       indicator = false,
-                     }: InfoTooltipProps) => {
+  text,
+  children,
+  position = 'bottom',
+  parentClassName = '',
+  className = '',
+  contentClassName = '',
+  persistentlyVisible = false,
+  height,
+  backgroundColor,
+  textWrap = false,
+  delay = 0,
+  indicator = false,
+  enabled = true,
+}: InfoTooltipProps) => {
   const [showTooltip, setShowTooltip] = useState(persistentlyVisible ?? false);
   const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 });
   const triggerRef = useRef<HTMLDivElement>(null);
@@ -55,7 +57,7 @@ const InfoTooltip = ({
 
   const handleMouseLeave = () => {
     if (persistentlyVisible) {
-      return
+      return;
     }
 
     if (timeoutRef.current) {
@@ -125,7 +127,9 @@ const InfoTooltip = ({
 
   const positionClass = styles[position] || styles.bottom;
 
-  const arrowStyle = backgroundColor ? { '--arrow-color': backgroundColor } as React.CSSProperties : {};
+  const arrowStyle = backgroundColor
+    ? ({ '--arrow-color': backgroundColor } as React.CSSProperties)
+    : {};
 
   return (
     <div
@@ -135,24 +139,34 @@ const InfoTooltip = ({
       onMouseLeave={handleMouseLeave}
     >
       {children}
-      {showTooltip && typeof window !== 'undefined' && createPortal(
-        <div
-          className={`${styles.tooltip} ${positionClass} ${className}`}
-          style={{
-            top: `${tooltipPosition.top}px`,
-            left: `${tooltipPosition.left}px`,
-            backgroundColor: backgroundColor || undefined,
-            height: height ? `${height}px` : undefined,
-          }}
-        >
-          {position === 'top' && <div className={styles.arrowTop} style={arrowStyle}></div>}
-          {position === 'bottom' && <div className={styles.arrowBottom} style={arrowStyle}></div>}
-          {position === 'left' && <div className={styles.arrowLeft} style={arrowStyle}></div>}
-          {position === 'right' && <div className={styles.arrowRight} style={arrowStyle}></div>}
-          <div className={clsx(textWrap ? 'whitespace-pre-line' : 'whitespace-nowrap', contentClassName)}>{text}</div>
-        </div>,
-        document.body
-      )}
+      {showTooltip &&
+        enabled &&
+        typeof window !== 'undefined' &&
+        createPortal(
+          <div
+            className={`${styles.tooltip} ${positionClass} ${className}`}
+            style={{
+              top: `${tooltipPosition.top}px`,
+              left: `${tooltipPosition.left}px`,
+              backgroundColor: backgroundColor || undefined,
+              height: height ? `${height}px` : undefined,
+            }}
+          >
+            {position === 'top' && <div className={styles.arrowTop} style={arrowStyle}></div>}
+            {position === 'bottom' && <div className={styles.arrowBottom} style={arrowStyle}></div>}
+            {position === 'left' && <div className={styles.arrowLeft} style={arrowStyle}></div>}
+            {position === 'right' && <div className={styles.arrowRight} style={arrowStyle}></div>}
+            <div
+              className={clsx(
+                textWrap ? 'whitespace-pre-line' : 'whitespace-nowrap',
+                contentClassName,
+              )}
+            >
+              {text}
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };

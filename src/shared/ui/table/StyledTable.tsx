@@ -20,7 +20,7 @@ export const HeaderCell = ({
   <th
     {...rest}
     className={clsx(
-      'flex w-full h-full',
+      'flex w-full h-full px-0',
       isSeparator && 'border-l border-r border-l-gray-600 border-r-gray-600',
       !isSeparator && 'text-gray-900 text-[14px] font-medium',
       !isSeparator && 'border-l-gray-300',

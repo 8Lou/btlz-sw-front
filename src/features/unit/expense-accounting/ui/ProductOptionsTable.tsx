@@ -1,5 +1,6 @@
 import { ProductOption } from '@/features/unit/expense-accounting/model/types';
 import { InfoTooltip } from '@/shared/ui/tooltip';
+import { useRef, useState, useEffect } from 'react';
 
 interface Props {
   options: ProductOption[];
@@ -31,14 +32,32 @@ export default function ProductOptionsTable({ options }: Props) {
             >
               <td className="px-2 py-3 whitespace-nowrap font-medium">{option.barcode}</td>
               <td className="px-2 py-3 whitespace-nowrap font-medium">
-                <InfoTooltip text={option.techSize} position="right">
-                  <div className="truncate">{option.techSize}</div>
-                </InfoTooltip>
+                <TruncatedTooltip text={option.techSize}>{option.techSize}</TruncatedTooltip>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
+  );
+}
+
+function TruncatedTooltip({ text, children }: { text: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [isTruncated, setIsTruncated] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (el) {
+      setIsTruncated(el.scrollWidth > el.clientWidth);
+    }
+  }, [text]);
+
+  return (
+    <InfoTooltip enabled={isTruncated} text={text} position="right">
+      <div ref={ref} className="truncate overflow-hidden max-w-full">
+        {children}
+      </div>
+    </InfoTooltip>
   );
 }

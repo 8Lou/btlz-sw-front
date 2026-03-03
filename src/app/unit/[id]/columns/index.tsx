@@ -23,6 +23,7 @@ const defaultColumns = [
     meta: {
       thStyles: defaultThStyles,
       tdClassName: 'bg-[#f8f8f8]',
+      showSortIcon: true,
     },
   }),
   // TODO: Вернуть колонку и добавить для неё вывод значения
@@ -42,6 +43,7 @@ const defaultColumns = [
       // TODO: replace font-size to TagList component
       thStyles: defaultThStyles,
       tdStyles: () => ({ background: '#ffffff', fontSize: 12 }),
+      showSortIcon: true,
     },
   }),
   columnHelper.accessor('searchPercent', {
