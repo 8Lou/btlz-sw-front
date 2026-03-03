@@ -2,9 +2,16 @@
 
 import { useMemo } from 'react';
 import DatePicker from '@/shared/ui/date-picker';
+import { ru } from 'date-fns/locale/ru';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import { MonthPickerButton } from './MonthPickerButton';
-import { formatDateToRu, getFirstDayOfMonth, getMonthLabel, getSelectedDate } from '@/shared/utils/dateUtils';
+import {
+  formatDateToRu,
+  getFirstDayOfMonth,
+  getMonthLabel,
+  getSelectedDate,
+} from '@/shared/utils/dateUtils';
+import clsx from 'clsx';
 
 const TOOLTIP_BG_COLOR = '#FFF8DD';
 const TOOLTIP_HEIGHT = 32;
@@ -39,11 +46,24 @@ export default function MonthPicker({ month, onMonthChange }: MonthPickerProps) 
         onChange={onMonthChange}
         showMonthYearPicker
         dateFormat="MMMM yyyy"
+        locale={ru}
+        popperClassName="month-picker-container !z-50"
+        renderMonthContent={(monthIndex, _, longMonth) => {
+          const isSelected = selectedDate && selectedDate.getMonth() === monthIndex;
+          return (
+            <div
+              className={clsx(
+                'flex items-center justify-center w-[calc(100%-16px)] mx-2 py-2 text-sm transition-colors cursor-pointer rounded-lg',
+                isSelected ? 'text-secondary' : 'text-gray-900 hover:bg-gray-200',
+              )}
+            >
+              <span className="capitalize">{longMonth}</span>
+            </div>
+          );
+        }}
         popperPlacement="bottom-start"
         showPopperArrow={false}
-        popperClassName="monthly-planning-datepicker-popper"
         customInput={<MonthPickerButton displayValue={monthLabel} />}
-        locale="ru"
       />
     </InfoTooltip>
   );

@@ -296,4 +296,39 @@ body {
   background: rgba(9, 14, 28, 0.7) !important;
 }
 
-@import 'config/styles/theme';
+@layer components {
+  .month-picker-container {
+    .react-datepicker {
+      @apply bg-white! rounded-[10px]! shadow-[0_10px_40px_rgba(0,0,0,0.1)]! border-none! font-sans! w-37.5! p-0!;
+    }
+
+    /* Сброс всех стандартных стилей библиотеки */
+    .react-datepicker__month--selected,
+    .react-datepicker__month-text--selected,
+    .react-datepicker__month-text--keyboard-selected,
+    .react-datepicker__month-text--today {
+      @apply bg-transparent! font-normal! outline-none!;
+    }
+
+    .react-datepicker__month-text {
+      @apply p-0! m-0! w-full! bg-transparent! inline-flex! items-center! justify-center!;
+    }
+
+    .react-datepicker__month-container,
+    .react-datepicker__month-wrapper {
+      @apply flex! flex-col! w-full!;
+    }
+
+    .react-datepicker__header {
+      @apply bg-white! border-b! border-gray-300! py-4! rounded-t-[10px]!;
+    }
+
+    .react-datepicker__current-month {
+      @apply text-gray-900!;
+    }
+
+    .react-datepicker__navigation {
+      @apply top-3!;
+    }
+  }
+}

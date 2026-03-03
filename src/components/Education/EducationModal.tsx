@@ -1,6 +1,5 @@
 'use client';
-import React, { useEffect, useState } from 'react';
-import styles from './educationModal.module.scss';
+import React, { useEffect, useState, useMemo } from 'react';
 import VideoFilePlayIcon from '@/icons/VideoFilePlayIcon';
 import Button from '@/shared/ui/button/Button';
 import {
@@ -16,110 +15,129 @@ import { readFromLocalStorage, saveToLocalStorage } from '@/utils/webUtils';
 import { CrossLit } from '@/public/images/icons';
 
 const EducationModal = () => {
+  const [mounted, setMounted] = useState(false);
   const [isShowEducation, setShowEducation] = useState(false);
   const [showPlayerModal, setShowPlayerModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const pathname = usePathname();
-  const allEducations = readFromLocalStorage('education');
-  const pathnameSegments = (pathname ?? '').split('/').filter(Boolean);
-  const curEducationPageName = educationPages.find((pageName) => pathnameSegments.includes(pageName));
+  const curEducationPageName = useMemo(
+    () => educationPages.find((pageName) => (pathname ?? '').includes(pageName)),
+    [pathname],
+  );
 
   useEffect(() => {
+    setMounted(true);
+    if (!curEducationPageName) return;
+
+    const allEducations = readFromLocalStorage('education');
+
     if (!allEducations) {
-      saveToLocalStorage(
-        'education',
-        educationPages.reduce((acc, pageName) => {
-          return {
-            ...acc,
-            [pageName]: true,
-          };
-        }, {}),
-      );
-
+      const initial = Object.fromEntries(educationPages.map((page) => [page, true]));
+      saveToLocalStorage('education', initial);
+      setShowEducation(true);
       return;
     }
 
-    const cur = educationPages.find((pageName) => pathnameSegments.includes(pageName));
-    setShowEducation(readFromLocalStorage('education')[cur || '']);
-  }, [allEducations, curEducationPageName, pathnameSegments]);
+    setShowEducation(!!allEducations[curEducationPageName]);
+  }, [curEducationPageName]);
 
-  const onSkip = () => {
-    if (!curEducationPageName) {
-      return;
-    }
-    saveToLocalStorage('education', { ...allEducations, [curEducationPageName]: false });
+  const handleSkip = () => {
+    if (!curEducationPageName) return;
+    const all = readFromLocalStorage('education') || {};
+    saveToLocalStorage('education', { ...all, [curEducationPageName]: false });
     setShowEducation(false);
+    setShowPlayerModal(false);
   };
 
-  if (!isShowEducation || !educationPages.find((pageName) => pathnameSegments.includes(pageName))) {
+  const handleWatchVideo = () => {
+    setLoading(true);
+    setShowPlayerModal(true);
+  };
+
+  const handleClosePlayer = () => {
+    setShowPlayerModal(false);
+    handleSkip();
+  };
+
+  if (!mounted || !isShowEducation || !curEducationPageName) {
     return null;
   }
 
-  return [
-    <Modal key={1} forceStyles={educationModalWpStyles} isOpen={isShowEducation}>
-      <div className={styles.educationModal}>
-        <div className={styles.inner}>
-          <div className={styles.information}>
-            <div className={styles.left}>
+  const titleText = modalTitle[curEducationPageName as keyof typeof modalTitle] || 'Инструкция';
+
+  return (
+    <>
+      <Modal forceStyles={educationModalWpStyles} isOpen={isShowEducation}>
+        <div className="bg-white rounded-2xl p-6 shadow-xl max-w-[360px] w-full mx-auto">
+          <div className="flex gap-4 items-start mb-6">
+            <div className="flex-shrink-0">
               <VideoFilePlayIcon />
             </div>
-            <div className={styles.right}>
-              <div className={styles.title}>Обучающее видео</div>
-              <div className={styles.text}>
-                {modalTitle[(curEducationPageName as keyof typeof modalTitle) || '']}. Как
-                пользоваться разделом.
+            <div className="flex flex-col gap-2">
+              <div className="text-[18px] font-bold text-gray-900 leading-tight">
+                Обучающее видео
+              </div>
+              <div className="text-[14px] text-gray-700 leading-snug">
+                {titleText}. Как пользоваться разделом.
               </div>
             </div>
           </div>
-          <div className={styles.buttons}>
-            <div className={styles.line}></div>
-            <div className={styles.buttonsInner}>
-              <Button className={'f-s-11'} type="button" variant="ghost" onClick={onSkip}>
-                Пропустить
-              </Button>
-              <Button
-                className={'f-s-11'}
-                type="button"
-                variant="ghost"
-                onClick={setShowPlayerModal as () => void}
-              >
-                Смотреть
-              </Button>
-            </div>
+
+          <div className="pt-4 border-t border-gray-200 flex gap-3 w-full">
+            <Button
+              size="sm"
+              variant="primary"
+              className="flex-1 justify-center h-10"
+              onClick={handleWatchVideo}
+            >
+              Смотреть
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="flex-1 justify-center h-10 text-gray-600 border-gray-300"
+              onClick={handleSkip}
+            >
+              Пропустить
+            </Button>
           </div>
         </div>
-      </div>
-    </Modal>,
-    <Modal
-      key={'2'}
-      isOpen={showPlayerModal}
-      onClose={onSkip}
-    >
-      <div className={styles.iframeWp}>
-        {loading
-          ? <Spinner className={styles.spinnerContainer} />
-          : <div className={styles.iframeHeader}>
-              <span>Обучающий ролик - РНП</span>
-              <Button variant="ghost" onClick={onSkip} size='sm' className={styles.closeButton}>
-                <CrossLit className={styles.closeIcon} color='#99A1B7' />
+      </Modal>
+
+      <Modal isOpen={showPlayerModal} onClose={handleClosePlayer}>
+        <div className="relative w-full max-w-225 aspect-video bg-black rounded-lg overflow-hidden">
+          {loading && (
+            <div className="absolute inset-0 flex items-center justify-center bg-white/80 z-10">
+              <Spinner className="w-12 h-12" />
+            </div>
+          )}
+
+          {!loading && (
+            <div className="absolute top-0 left-0 right-0 h-15.75 flex items-center justify-between px-4 bg-white border-b border-gray-100 z-20">
+              <span className="text-lg font-bold text-gray-900">Обучающий ролик — {titleText}</span>
+              <Button
+                variant="ghost"
+                onClick={handleClosePlayer}
+                size="sm"
+                className="w-9 h-9 p-0 flex items-center justify-center"
+              >
+                <CrossLit className="w-3 h-3" color="var(--color-gray-500)" />
               </Button>
             </div>
-        }
-        
-        <iframe
-          src={educationVideos[curEducationPageName as keyof typeof educationVideos]}
-          frameBorder="0"
-          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-          allowFullScreen
-          title="Обучение"
-          width={'100%'}
-          height={'100%'}
-          onLoad={() => setLoading(false)}
-        />
-        <div>{/*<ReactPlayer url="https://www.example.com/audio.mp3" controls />*/}</div>
-      </div>
-    </Modal>,
-  ];
+          )}
+          <iframe
+            src={educationVideos[curEducationPageName as keyof typeof educationVideos]}
+            frameBorder="0"
+            allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+            allowFullScreen
+            title="Обучение"
+            className={`w-full h-full ${!loading ? 'pt-15.75' : ''}`}
+            onLoad={() => setLoading(false)}
+          />
+        </div>
+      </Modal>
+    </>
+  );
 };
 
 export default EducationModal;

@@ -1,11 +1,12 @@
 import { CSSProperties } from 'react';
 
 export const educationModalWpStyles = {
-  backgroundPosition: 'center center',
-  position: 'absolute',
-  bottom: 10,
-  right: 10,
-  width: '288px',
+  position: 'fixed',
+  top: '50%',
+  left: '50%',
+  transform: 'translate(-50%, -50%)',
+  width: '360px',
+  zIndex: 100,
 } as CSSProperties;
 
 export const educationVideos = {
