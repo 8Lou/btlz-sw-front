@@ -173,26 +173,45 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
       const orderings = data?.orderings ?? [];
       const defaultSortLabel = orderings.find((o) => o.type === DEFAULT_SORT_TYPE)?.label ?? ALL_OPTION;
       set((s) => {
+        const newFilters = data?.filters ?? [];
         const nextForm = {
           ...s.filterFormState,
           sortValue: s.filterFormState.sortValue === ALL_OPTION ? defaultSortLabel : s.filterFormState.sortValue,
         };
+        const mainFilter = newFilters.find((f) => f.label === nextForm.filterCategory);
+        const isMainValueNoLongerInOptions =
+          mainFilter &&
+          nextForm.filterValue !== ALL_OPTION &&
+          !mainFilter.values?.some((v) => v.title === nextForm.filterValue);
+        if (isMainValueNoLongerInOptions) {
+          nextForm.filterValue = ALL_OPTION;
+        }
+
+        const extraFilter = newFilters.find((f) => f.label === nextForm.extraCategory);
+        const isExtraValueNoLongerInOptions =
+          extraFilter &&
+          nextForm.extraValue !== ALL_OPTION &&
+          !extraFilter.values?.some((v) => v.title === nextForm.extraValue);
+        if (isExtraValueNoLongerInOptions) {
+          nextForm.extraValue = ALL_OPTION;
+        }
         const nextData = buildCurrentFiltersData(
           {
             ...s,
             filterFormState: nextForm,
             orderings,
-            filters: data?.filters ?? [],
+            filters: newFilters,
           },
           s.currentFiltersData
         );
+        const keepSameRef = isSameRequestPayload(s.currentFiltersData, nextData);
         return {
-          filters: data?.filters ?? [],
+          filters: newFilters,
           orderings,
           availableMonths: data?.availableMonths ?? [],
           isLoadingOptions: false,
           filterFormState: nextForm,
-          currentFiltersData: nextData,
+          currentFiltersData: keepSameRef ? s.currentFiltersData : nextData,
         };
       });
     } catch (error) {

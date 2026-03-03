@@ -35,9 +35,18 @@ const defaultColumns = [
   columnHelper.accessor('tags', {
     header: 'Теги',
     size: WIDTHS.XL2,
-    cell: ({ row }) => {
+    cell: ({ row, table }) => {
       const { sid, nmId, tags } = row.original;
-      return <TagList sid={sid} nmId={nmId} list={tags} chipClassName="!max-w-18" />;
+      const onTagsChange = (table.options.meta as { onTagsChange?: () => void } | undefined)?.onTagsChange;
+      return (
+        <TagList
+          sid={sid}
+          nmId={nmId}
+          list={tags}
+          onTagsChange={onTagsChange}
+          chipClassName="!max-w-18"
+        />
+      );
     },
     meta: {
       // TODO: replace font-size to TagList component

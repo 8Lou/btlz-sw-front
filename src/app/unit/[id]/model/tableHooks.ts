@@ -34,6 +34,7 @@ export function UseUnitTableData(
   curSortValue: string,
   curSort: boolean,
   selectedCabinetSid?: string,
+  filterFieldsRevalidationFlag?: boolean,
 ) {
   const [unitData, setUnitData] = useState<UnitRow[]>([]);
   const [isLoadingUnit, setIsLoadingUnit] = useState(false);
@@ -137,7 +138,7 @@ export function UseUnitTableData(
       });
     };
     getFilters();
-  }, [workspace]);
+  }, [workspace, filterFieldsRevalidationFlag]);
 
   return {
     unitData,

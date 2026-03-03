@@ -58,7 +58,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string[]> = {
     'active:bg-danger-100'
   ],
   link: [
-    'border-0 bg-transparent text-primary-500 underline underline-offset-2',
+    'border-0 bg-transparent text-primary-500 underline underline-offset-2 [text-decoration-skip-ink:none]',
     'hover:text-primary-600',
     'active:text-primary-700'
   ]

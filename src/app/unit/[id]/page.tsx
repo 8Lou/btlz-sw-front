@@ -51,9 +51,14 @@ export default function UnitMain() {
   const [isInitializing, setIsInitializing] = useState(false);
   const hasInitializedRef = useRef(false);
   const [revalidationFlag, setRevalidationFlag] = React.useState(false);
+  const [filterFieldsRevalidationFlag, setFilterFieldsRevalidationFlag] = React.useState(false);
   const revalidateTable = () => {
     setRevalidationFlag(!revalidationFlag);
   };
+  const handleTagsChange = React.useCallback(() => {
+    setRevalidationFlag((r) => !r);
+    setFilterFieldsRevalidationFlag((f) => !f);
+  }, []);
 
   const tableRef = useRef<HTMLDivElement | null>(null);
 
@@ -101,6 +106,7 @@ export default function UnitMain() {
     sorting[0].id,
     sorting[0].desc,
     selectedCabinetSid,
+    filterFieldsRevalidationFlag,
   );
 
   const [columnVisibility, setColumnVisibility] = useTableColumnsVisibility<UnitRow>(
@@ -126,6 +132,9 @@ export default function UnitMain() {
       },
     },
     onColumnVisibilityChange: setColumnVisibility,
+    meta: {
+      onTagsChange: handleTagsChange,
+    },
   });
 
   const importUnitData = async (headers: string[], rows: UnitRow[]) => {

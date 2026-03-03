@@ -15,6 +15,7 @@ interface TagListProps {
   list: Tag[],
   nmId: number,
   sid: string,
+  onTagsChange?: () => void,
   chipClassName?: string,
 }
 
@@ -23,8 +24,8 @@ type Tag = {
   name: string,
 };
 
-const TagList = ({ list, nmId, sid, chipClassName }: TagListProps) => {
-  const { fetchTags, deleteTagFromCard } = useTags();
+const TagList = ({ list, nmId, sid, onTagsChange, chipClassName }: TagListProps) => {
+  const { deleteTagFromCard } = useTags();
 
   const { workspace } = useWorkspace();
   const { showToast } = useToast();
@@ -52,7 +53,7 @@ const TagList = ({ list, nmId, sid, chipClassName }: TagListProps) => {
     deleteTagFromCard({ sid, nmId, tagId })
       .then(() => {
         setLocalTags((prev) => prev?.filter((t) => t.id !== tag.id));
-        fetchTags();
+        onTagsChange?.();
       })
       .catch((error: Error) => {
         showToast(error.message, ToastType.Error);
@@ -76,6 +77,7 @@ const TagList = ({ list, nmId, sid, chipClassName }: TagListProps) => {
           sid={sid}
           nmId={nmId}
           onTagsUpdate={setLocalTags}
+          onTagsChange={onTagsChange}
           onClose={() => popoverRef.current?.hide()}
         />
       }
@@ -99,7 +101,7 @@ type TagPopoverProps = TagListProps & {
 
 type TagItem = WbTag & SelectableItem;
 
-const TagContent = ({ list, nmId, sid, onTagsUpdate, onClose }: TagPopoverProps) => {
+const TagContent = ({ list, nmId, sid, onTagsUpdate, onTagsChange, onClose }: TagPopoverProps) => {
   const { workspace } = useWorkspace();
   const {
     tags,
@@ -107,8 +109,7 @@ const TagContent = ({ list, nmId, sid, onTagsUpdate, onClose }: TagPopoverProps)
     createTag,
     updateTag,
     deleteTag,
-    deleteTagFromCard,
-    addTagsToCart,
+    batchUpdateCardTags,
   } = useTags();
   const { showToast } = useToast();
 
@@ -136,8 +137,27 @@ const TagContent = ({ list, nmId, sid, onTagsUpdate, onClose }: TagPopoverProps)
     if (!workspace || !name) {
       return;
     }
-    await createTag({ name });
-    fetchTags();
+    const created = await createTag({ name });
+    if (created) {
+      setSelectedTagIds((prev) => [...prev, created.id]);
+      try {
+        await batchUpdateCardTags({
+          sid,
+          nmId,
+          tagIdsToRemove: [],
+          tagIdsToAdd: [created.id],
+        });
+        onTagsUpdate([
+          ...list,
+          { id: String(created.id), name: created.name },
+        ]);
+        onTagsChange?.();
+      } catch (error) {
+        if (error instanceof Error) {
+          showToast(error.message, ToastType.Error);
+        }
+      }
+    }
   };
 
   const updateTagHandler = async (tag: TagItem, newName: string) => {
@@ -145,7 +165,15 @@ const TagContent = ({ list, nmId, sid, onTagsUpdate, onClose }: TagPopoverProps)
       return;
     }
     await updateTag({ name: newName, id: tag.id });
-    fetchTags();
+    const isOnCard = list.some((t) => Number(t.id) === Number(tag.id));
+    if (isOnCard) {
+      onTagsUpdate(
+        list.map((t) =>
+          Number(t.id) === Number(tag.id) ? { ...t, name: newName } : t,
+        ),
+      );
+    }
+    onTagsChange?.();
   };
 
   const deleteTagHandler = async (tag: TagItem) => {
@@ -153,11 +181,11 @@ const TagContent = ({ list, nmId, sid, onTagsUpdate, onClose }: TagPopoverProps)
       return;
     }
     await deleteTag({ id: tag.id });
-    fetchTags();
     setSelectedTagIds((prev) => prev.filter((id) => id !== tag.id));
     onTagsUpdate(
       list.filter((t) => Number(t.id) !== Number(tag.id)),
     );
+    onTagsChange?.();
   };
 
   const handleTagToggle = (tag: TagItem) => {
@@ -184,35 +212,21 @@ const TagContent = ({ list, nmId, sid, onTagsUpdate, onClose }: TagPopoverProps)
     }
 
     try {
-      let updatedSelectedTagIds = selectedTagIds;
+      await batchUpdateCardTags({
+        sid,
+        nmId,
+        tagIdsToRemove: tagsToRemove,
+        tagIdsToAdd: selectedTagIds.filter((id) => !initialSelectedTagIds.includes(id)),
+      });
 
-      if (tagsToRemove.length > 0) {
-        for (const tagId of tagsToRemove) {
-          const numericTagId = typeof tagId === 'string' ? Number(tagId) : tagId;
-          if (isNaN(numericTagId)) continue;
-          await deleteTagFromCard({ sid, nmId, tagId: numericTagId });
-        }
-        updatedSelectedTagIds = selectedTagIds.filter((id) => !tagsToRemove.includes(id));
-        setSelectedTagIds(updatedSelectedTagIds);
-      }
-
-      const finalTagsToAdd = updatedSelectedTagIds.filter(
-        (id) => !initialSelectedTagIds.includes(id),
-      );
-
-      if (finalTagsToAdd.length > 0) {
-        await addTagsToCart({ sid, nmId, tagIds: finalTagsToAdd });
-      }
-
-      const updatedTags = updatedSelectedTagIds
+      const updatedTags = selectedTagIds
         .map((id) => tags.find((t) => t.id === id))
         .filter((t): t is WbTag => Boolean(t))
         .map((t) => ({ id: String(t.id), name: t.name }));
       onTagsUpdate(updatedTags);
-      fetchTags();
+      onTagsChange?.();
       onClose();
     } catch (error) {
-      fetchTags();
       if (error instanceof Error) {
         showToast(error.message, ToastType.Error);
       }

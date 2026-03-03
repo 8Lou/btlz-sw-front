@@ -45,6 +45,7 @@ export default function RnpPage() {
   const checkboxStates = useRnpFiltersStore((s) => s.checkboxStates);
   const setCheckboxState = useRnpFiltersStore((s) => s.setCheckboxState);
   const setWorkspaceId = useRnpFiltersStore((s) => s.setWorkspaceId);
+  const loadOptions = useRnpFiltersStore((s) => s.loadOptions);
 
   const [warningsOpenState, setWarningsOpenState] = useState<Record<string, boolean>>({});
   const [datesData, setDatesData] = useState<DateData[]>(fillDatesDataToEndOfMonth());
@@ -73,6 +74,10 @@ export default function RnpPage() {
   const productsRequestIdRef = useRef(0);
   const [initialLoadDone, setInitialLoadDone] = useState(false);
   const infiniteArmedRef = useRef(false);
+
+  const handleTagsChange = useCallback(() => {
+    void loadOptions();
+  }, [loadOptions]);
 
   const runWithScrollAnchor = useCallback((fn: () => void) => {
     if (typeof window === 'undefined') {
@@ -715,6 +720,7 @@ export default function RnpPage() {
                   onWarningsToggle={warningToggleCallbacks.get(product.id) || (() => {})}
                   currentFiltersData={currentFiltersData}
                   onProductRef={productRefCallbacks.get(index) || (() => {})}
+                  onTagsChange={handleTagsChange}
                 />
               );
             })}
