@@ -22,18 +22,21 @@ export const MonthPickerButton = React.forwardRef<HTMLButtonElement, MonthPicker
         type="button"
         onClick={onClick}
         className={clsx(
-          'flex items-center justify-between gap-2',
-          'h-8 px-3 rounded-md',
-          'border border-border-input',
+          'flex items-center justify-between',
+          'h-8 w-full min-w-37.5 px-4',
+          'rounded-lg border border-border-input',
           'bg-white text-sm text-text-primary',
           'hover:bg-bg-hover transition-colors',
-          'border-[#C4CADA]',
-          className
+          className,
         )}
       >
         <span>{displayText}</span>
-        <CalendarIcon width={CALENDAR_ICON_SIZE} height={CALENDAR_ICON_SIZE} color={CALENDAR_ICON_COLOR} />
+        <CalendarIcon
+          width={CALENDAR_ICON_SIZE}
+          height={CALENDAR_ICON_SIZE}
+          color={CALENDAR_ICON_COLOR}
+        />
       </button>
     );
-  }
+  },
 );
