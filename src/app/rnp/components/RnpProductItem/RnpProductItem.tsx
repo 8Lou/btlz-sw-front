@@ -20,6 +20,7 @@ interface RnpProductItemProps {
   onWarningsToggle: () => void;
   onProductRef: (el: HTMLDivElement | null) => void;
   currentFiltersData?: RnpFiltersData | null;
+  onTagsChange?: () => void;
 }
 
 export const RnpProductItem: React.FC<RnpProductItemProps> = ({
@@ -32,6 +33,7 @@ export const RnpProductItem: React.FC<RnpProductItemProps> = ({
   onWarningsToggle,
   onProductRef,
   currentFiltersData,
+  onTagsChange,
 }) => {
   if (!productWithMetrics) return null;
 
@@ -62,6 +64,7 @@ export const RnpProductItem: React.FC<RnpProductItemProps> = ({
         tasks={productApiData?.actionPlan}
         actionLog={actionLog}
         currentFiltersData={currentFiltersData}
+        onTagsChange={onTagsChange}
       />
     </div>
   );

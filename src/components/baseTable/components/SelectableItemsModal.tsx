@@ -141,6 +141,59 @@ function SelectableItemsModal<T extends SelectableItem>({
     setNewItemName('');
   };
 
+  const handleNewItemKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addNewItemHandler();
+    }
+  };
+
+  const handleEditItemKeyDown = (e: React.KeyboardEvent, item: T) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      editItemHandler(item);
+    }
+  };
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    e.preventDefault();
+    setSearchValue(e.target.value);
+  };
+
+  const handleAcceptNewItemClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    addNewItemHandler();
+  };
+
+  const handleCancelNewItemClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setNewItemName('');
+    setIsAddNewItem(false);
+  };
+
+  const handleConfirmEditClick = (item: T) => (e: React.MouseEvent) => {
+    e.stopPropagation();
+    editItemHandler(item);
+  };
+
+  const handleCancelEditClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setEditItem('');
+  };
+
+  const handleOpenEditItem = (item: T) => () => {
+    const itemId = getItemId(item);
+    setShowedMenu('');
+    savedSelectionState.current.set(itemId, isItemSelected(item));
+    setEditItem(itemId);
+    setUpdateItemName(getItemName(item));
+  };
+
+  const handleMenuDotsClick = (itemId: string | number) => (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setShowedMenu(itemId);
+  };
+
   const editItemHandler = async (item: T) => {
     if (!updateItemName) {
       return;
@@ -199,10 +252,7 @@ function SelectableItemsModal<T extends SelectableItem>({
             size={Sizes.Sm}
             prefixIcon={<SearchIcon width={13} height={13} />}
             onClick={(e) => e.stopPropagation()}
-            onChange={(e) => {
-              e.preventDefault();
-              setSearchValue(e.target.value);
-            }}
+            onChange={handleSearchChange}
           />
         </div>
         <div className={styles.row}>
@@ -212,6 +262,7 @@ function SelectableItemsModal<T extends SelectableItem>({
               <input
                 autoFocus={true}
                 onChange={(e) => setNewItemName(e.target.value)}
+                onKeyDown={handleNewItemKeyDown}
                 value={newItemName || ''}
                 onClick={(e) => e.stopPropagation()}
                 type="text"
@@ -219,20 +270,11 @@ function SelectableItemsModal<T extends SelectableItem>({
               <div className={styles.inputButtons}>
                 <div
                   className={styles.acceptIcon}
-                  onClick={(e: React.MouseEvent) => {
-                    e.stopPropagation();
-                    addNewItemHandler();
-                  }}
+                  onClick={handleAcceptNewItemClick}
                 >
                   <AcceptIcon />
                 </div>
-                <div
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setNewItemName('');
-                    setIsAddNewItem(false);
-                  }}
-                >
+                <div onClick={handleCancelNewItemClick}>
                   <CrossIcon />
                 </div>
               </div>
@@ -265,22 +307,25 @@ function SelectableItemsModal<T extends SelectableItem>({
               onClick={() => onItemToggle(item)}
             >
               {isEditing ? (
-                <div className={styles.editCell}>
+                <div
+                  className={styles.editCell}
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <input
                     onChange={(e) => setUpdateItemName(e.target.value)}
+                    onKeyDown={(e) => handleEditItemKeyDown(e, item)}
                     value={updateItemName || ''}
                     onClick={(e) => e.stopPropagation()}
                     type="text"
                   />
                   <div className={styles.inputButtons}>
-                    <div className={styles.acceptIcon} onClick={() => editItemHandler(item)}>
+                    <div
+                      className={styles.acceptIcon}
+                      onClick={handleConfirmEditClick(item)}
+                    >
                       <AcceptIcon />
                     </div>
-                    <div
-                      onClick={() => {
-                        setEditItem('');
-                      }}
-                    >
+                    <div onClick={handleCancelEditClick}>
                       <CrossIcon />
                     </div>
                   </div>
@@ -314,27 +359,13 @@ function SelectableItemsModal<T extends SelectableItem>({
                         visible={showedMenu === itemId}
                         content={
                           <ItemMenuPopover
-                            setShowedMenu={(val) => setShowedMenu(val)}
+                            setShowedMenu={setShowedMenu}
                             deleteFn={() => deleteItemHandler(item)}
-                            editFn={
-                              onEditItem
-                                ? () => {
-                                    setShowedMenu('');
-                                    savedSelectionState.current.set(itemId, isItemSelected(item));
-                                    setEditItem(itemId);
-                                    setUpdateItemName(itemName);
-                                  }
-                                : null
-                            }
+                            editFn={onEditItem ? handleOpenEditItem(item) : null}
                           />
                         }
                       >
-                        <div
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setShowedMenu(itemId);
-                          }}
-                        >
+                        <div onClick={handleMenuDotsClick(itemId)}>
                           <MenuDotes width={16} height={16} />
                         </div>
                       </Popover>

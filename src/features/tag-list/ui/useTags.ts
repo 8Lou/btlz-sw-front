@@ -16,7 +16,7 @@ type TagsState = {
   isLoading: boolean;
   error: string | null;
   fetchTags: (workspaceId: number) => Promise<void>;
-  createTag: (workspaceId: number, tag: { name: string }) => Promise<void>;
+  createTag: (workspaceId: number, tag: { name: string }) => Promise<WbTag | undefined>;
   updateTag: (
     workspaceId: number,
     tag: { name: string; id: number | string },
@@ -34,6 +34,15 @@ type TagsState = {
       tagIds: Array<number | string | undefined>;
     },
   ) => Promise<void>;
+  batchUpdateCardTags: (
+    workspaceId: number,
+    data: {
+      sid: string;
+      nmId: number;
+      tagIdsToRemove: (number | string)[];
+      tagIdsToAdd: (number | string | undefined)[];
+    },
+  ) => Promise<void>;
 };
 
 /** Wrapper around the {@link useTagsStore} that always receives useWorkspace().id.  */
@@ -47,6 +56,7 @@ function useTags() {
     deleteTag: storeDeleteTag,
     deleteTagFromCard: storeDeleteTagFromCard,
     addTagsToCart: storeAddTagsToCart,
+    batchUpdateCardTags: storeBatchUpdateCardTags,
     error,
     isLoading,
   } = useTagsStore();
@@ -112,6 +122,21 @@ function useTags() {
     [workspace, storeAddTagsToCart],
   );
 
+  const batchUpdateCardTags = useCallback(
+    (data: {
+      sid: string;
+      nmId: number;
+      tagIdsToRemove: (number | string)[];
+      tagIdsToAdd: (number | string | undefined)[];
+    }) => {
+      if (!workspace) {
+        throw new Error('Workspace is null');
+      }
+      return storeBatchUpdateCardTags(workspace.id, data);
+    },
+    [workspace, storeBatchUpdateCardTags],
+  );
+
   return {
     tags,
     fetchTags,
@@ -120,6 +145,7 @@ function useTags() {
     deleteTag,
     deleteTagFromCard,
     addTagsToCart,
+    batchUpdateCardTags,
     error,
     isLoading,
   };
@@ -146,13 +172,16 @@ const useTagsStore = create<TagsState>()((set, get) => ({
   createTag: async (workspaceId, tag) => {
     set({ isLoading: true, error: null });
     try {
-      await addNewTag(workspaceId, tag);
+      const created = await addNewTag<WbTag>(workspaceId, tag);
       await get().fetchTags(workspaceId);
+      set({ isLoading: false });
+      return created;
     } catch (e) {
       set({
         isLoading: false,
         error: e instanceof Error ? e.message : 'Failed to create tag',
       });
+      return undefined;
     }
   },
 
@@ -173,6 +202,18 @@ const useTagsStore = create<TagsState>()((set, get) => ({
 
   addTagsToCart: async (workspaceId, data) => {
     await apiAddTagsToCard(workspaceId, data);
+    await get().fetchTags(workspaceId);
+  },
+
+  batchUpdateCardTags: async (workspaceId, { sid, nmId, tagIdsToRemove, tagIdsToAdd }) => {
+    for (const tagId of tagIdsToRemove) {
+      const numericTagId = typeof tagId === 'string' ? Number(tagId) : tagId;
+      if (isNaN(numericTagId)) continue;
+      await apiDeleteTagFromCard(workspaceId, { sid, nmId, tagId: numericTagId });
+    }
+    if (tagIdsToAdd.length > 0) {
+      await apiAddTagsToCard(workspaceId, { sid, nmId, tagIds: tagIdsToAdd });
+    }
     await get().fetchTags(workspaceId);
   },
 }));

@@ -97,6 +97,7 @@ interface ProductMetricsTableProps {
   tasks?: ApiTaskItem[];
   actionLog?: { date: string | Date; actionLog: string[] }[];
   currentFiltersData?: RnpFiltersData | null;
+  onTagsChange?: () => void;
 }
 
 const LazyCharts: React.FC<{ charts: DualChartData[]; dates?: string[] }> = ({ charts, dates }) => {
@@ -196,6 +197,7 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
   tasks,
   actionLog,
   currentFiltersData,
+  onTagsChange,
 }) => {
   const { containerRef } = useTableCellSelection({
     cellSelector: 'div:has(> [data-cell-value])',
@@ -223,6 +225,7 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                   title={productData?.title || 'Заголовок'}
                   article={productData?.article || 'Артикул'}
                   tags={productData?.tags || [{ id: -1, name: 'Тег' }]}
+                  onTagsChange={onTagsChange}
                 />
 
                 <ChartSection

@@ -23,6 +23,7 @@ interface ProductCardProps {
   title: string;
   article: string;
   tags: Tag[];
+  onTagsChange?: () => void;
 }
 
 const TOOLTIP_TITLES = {
@@ -48,6 +49,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   title,
   article,
   tags,
+  onTagsChange,
 }) => {
   return (
     <div className={styles.container}>
@@ -116,6 +118,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 sid={sid}
                 nmId={Number(productId)}
                 list={tags}
+                onTagsChange={onTagsChange}
+                chipClassName={styles.chipItem}
               />
             </div>
           </InfoTooltip>
