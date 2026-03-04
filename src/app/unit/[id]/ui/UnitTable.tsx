@@ -1,13 +1,18 @@
 import { TanstackTable } from '@/shared/ui/table';
+import { createEditableCellContext } from '@/shared/ui/table/cells/editable/createEditableCellContext';
+import {
+  createEditableCellStore,
+  useCreateEditableCellStore,
+} from '@/shared/ui/table/cells/editable/useCreateEditableCellStore';
 import { TableConfig } from '@/shared/ui/table/config';
 import { rowSelectionOverlayClassName } from '@/shared/ui/table/rowSelectionOverlay';
 import { TableBodyRowWrapperProps } from '@/shared/ui/table/TableBodyRow';
 import { Table } from '@tanstack/react-table';
+import clsx from 'clsx';
 import { useCallback, useRef } from 'react';
 import { mergeRefs } from 'react-merge-refs';
 import { UnitRow } from '../model';
 import ExpenseAccountingPopover from './ExpenseAccountingPopover/ExpenseAccountingPopover';
-import clsx from 'clsx';
 
 const config: TableConfig = {
   enableLeftShadow: true,
@@ -17,6 +22,9 @@ const config: TableConfig = {
   rowOverscan: 5,
   columnOverscan: 5,
 };
+
+const defaultStore = createEditableCellStore<UnitRow, number | null>();
+export const UnitEditingContext = createEditableCellContext<UnitRow, number | null>(defaultStore);
 
 function RowWrapper({ row, children, rowProps, isSelected }: TableBodyRowWrapperProps<UnitRow>) {
   const { className: rowClassName, ...restRowProps } = rowProps;
@@ -61,7 +69,10 @@ export default function UnitTable({
   table: Table<UnitRow>;
   className?: string;
 }) {
+  const editableCellStore = useCreateEditableCellStore<UnitRow, number | null>();
   return (
-    <TanstackTable config={config} table={table} className={className} slots={{ RowWrapper }} />
+    <UnitEditingContext value={editableCellStore}>
+      <TanstackTable config={config} table={table} className={className} slots={{ RowWrapper }} />
+    </UnitEditingContext>
   );
 }

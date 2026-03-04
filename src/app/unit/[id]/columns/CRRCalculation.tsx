@@ -1,4 +1,5 @@
 import { formatCurrencyRub, formatPercent } from '@/utils/format';
+import UnitEditableCell from '../ui/UnitEditableCell/UnitEditableCell';
 import { columnHelper, WIDTHS } from './utils';
 
 const BACKGROUND_COLOR = '#F4ECFF';
@@ -20,8 +21,9 @@ export default columnHelper.group({
         thStyles: commonThStyles,
         tooltipText:
           'Подставьте в колонку BL любой желаемый ДРР товара и справа система выведет расчетные показатели для рекламы и рассчитанную маржу',
+        tdClassName: '!px-0',
       },
-      cell: ({ row }) => formatPercent(row.original.drrTarget),
+      cell: ({ cell }) => <UnitEditableCell cell={cell} />,
     }),
     columnHelper.accessor('drrMarg', {
       header: 'Маржа',

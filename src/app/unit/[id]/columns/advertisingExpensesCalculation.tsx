@@ -1,4 +1,5 @@
 import { formatCurrencyRub, formatPercent } from '@/utils/format';
+import UnitEditableCell from '../ui/UnitEditableCell/UnitEditableCell';
 import { columnHelper, getCalcColor, WIDTHS } from './utils';
 
 const BACKGROUND_COLOR = '#DEF0FF';
@@ -19,10 +20,11 @@ const advertisingExpensesCalculation = [
 
         meta: {
           thStyles: commonThStyles,
+          tdClassName: '!px-0',
           tooltipText:
             'Подставьте в колонку BL любой желаемый ДРР товара и справа система выведет расчетные показатели для рекламы и рассчитанную маржу',
         },
-        cell: ({ row }) => formatPercent(row.original.drr),
+        cell: ({ cell }) => <UnitEditableCell cell={cell} />,
       }),
       columnHelper.accessor('orderPromoPrice', {
         header: 'Цена заказа',

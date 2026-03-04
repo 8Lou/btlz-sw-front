@@ -16,6 +16,7 @@ interface EditableCellProps {
   parseValue?: (str: string) => number | null;
 }
 
+/** TODO: Использовать универсальный EditableCell из table/cells. @deprecated */
 export default function EditableCell({
   value,
   nmId,

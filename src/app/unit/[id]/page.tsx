@@ -1,17 +1,17 @@
 'use client';
 
 import { deleteUnitData } from '@/api/api';
-import { importUnitData as apiImportUnitData } from '@/features/unit/import';
 import { BaseTableProvider } from '@/components/baseTable/BaseTableContext';
-import { FileImportModal } from '@/widgets/file-import';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
 import { TableContext } from '@/features/unit/expense-accounting';
+import { importUnitData as apiImportUnitData } from '@/features/unit/import';
 import { useAuthRedirect } from '@/hooks/useAuthRedirect';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import ConfirmDeleteModal from '@/shared/ui/modal/ConfirmDeleteModal';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import { normalizeRows } from '@/utils/normalizeRows';
+import { FileImportModal } from '@/widgets/file-import';
 import {
   ColumnVisibilitySettings,
   useTableColumnsVisibility,
@@ -33,6 +33,7 @@ import { UnitFilterSettings } from './ui/filters/UnitFilterSettings';
 import UnitExportButton from './ui/import-export/UnitExportButton';
 import { UnitImportButton } from './ui/import-export/UnitImportButton';
 import UnitTable from './ui/UnitTable';
+import { UnitDataContext } from './model/dataContext';
 
 export default function UnitMain() {
   const params = useParams();
@@ -100,7 +101,7 @@ export default function UnitMain() {
 
   const [sorting, handleSortingChange] = useSingleSorting({ id: 'nmId', desc: false });
 
-  const { unitData, filterFields, totalData } = UseUnitTableData(
+  const { unitData, filterFields, totalData, updateRow } = UseUnitTableData(
     revalidationFlag,
     filters,
     sorting[0].id,
@@ -168,7 +169,7 @@ export default function UnitMain() {
     workspaceId: normalizeWorkspaceId(item.workspaceId, id),
     sid: String(item.sid ?? ''),
     date: String(item.date ?? ''),
-    nmId: String(item.nm_id ?? item.nmId ?? ''),
+    nmId: String(item.nmId ?? ''),
   });
 
   const handleDeleteConfirmed = async () => {
@@ -231,33 +232,35 @@ export default function UnitMain() {
               setSelectedCabinetSid,
             }}
           >
-            <TableContext value={{ tableRef }}>
-              <div
-                ref={tableRef}
-                className="relative mt-1.25 border border-gray-600 rounded-[9px] h-full overflow-hidden flex flex-col"
-              >
-                <div className="py-3 px-4 flex justify-between border-b border-b-gray-600">
-                  <div className="flex gap-4">
-                    <ColumnVisibilitySettings table={table} />
-                    <UnitFilterSettings
-                      filters={filters}
-                      filterFields={filterFields}
-                      allDataLength={totalData}
-                      curDataLength={unitData.length}
-                      onUpdateFilter={updateFilter}
-                      onResetFilters={resetFilters}
-                    />
+            <UnitDataContext value={{ unitData, filterFields, totalData, updateRow }}>
+              <TableContext value={{ tableRef }}>
+                <div
+                  ref={tableRef}
+                  className="relative mt-1.25 border border-gray-600 rounded-[9px] h-full overflow-hidden flex flex-col"
+                >
+                  <div className="py-3 px-4 flex justify-between border-b border-b-gray-600">
+                    <div className="flex gap-4">
+                      <ColumnVisibilitySettings table={table} />
+                      <UnitFilterSettings
+                        filters={filters}
+                        filterFields={filterFields}
+                        allDataLength={totalData}
+                        curDataLength={unitData.length}
+                        onUpdateFilter={updateFilter}
+                        onResetFilters={resetFilters}
+                      />
+                    </div>
+                    <div className="flex gap-4">
+                      <UnitImportButton />
+                      <UnitExportButton data={unitData} />
+                    </div>
                   </div>
-                  <div className="flex gap-4">
-                    <UnitImportButton />
-                    <UnitExportButton data={unitData} />
+                  <div className="overflow-hidden flex-1 flex flex-col">
+                    <UnitTable table={table} className="flex-1" />
                   </div>
                 </div>
-                <div className="overflow-hidden flex-1 flex flex-col">
-                  <UnitTable table={table} className="flex-1" />
-                </div>
-              </div>
-            </TableContext>
+              </TableContext>
+            </UnitDataContext>
           </BaseTableProvider>
         </div>
       </div>
