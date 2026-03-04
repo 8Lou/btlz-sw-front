@@ -140,6 +140,18 @@ export function UseUnitTableData(
     getFilters();
   }, [workspace, filterFieldsRevalidationFlag]);
 
+  const updateRow = (updatedRow: UnitRow) => {
+    setUnitData((prev) => {
+      const index = prev.findIndex((row) => row.nmId === updatedRow.nmId);
+      if (index === -1) {
+        return prev;
+      }
+      const newData = [...prev];
+      newData[index] = updatedRow;
+      return newData;
+    });
+  };
+
   return {
     unitData,
     setUnitData,
@@ -148,6 +160,7 @@ export function UseUnitTableData(
     curIndex,
     setIsLoadingUnit,
     setCurIndex,
+    updateRow,
     filterFields,
     totalData,
   };

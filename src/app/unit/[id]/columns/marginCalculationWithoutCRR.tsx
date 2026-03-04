@@ -1,5 +1,6 @@
 import { formatCurrencyRub, formatPercent } from '@/utils/format';
 import { columnHelper, WIDTHS } from './utils';
+import UnitEditableCell from '../ui/UnitEditableCell/UnitEditableCell';
 
 const BACKGROUND_COLOR = '#FFFAEC';
 const commonThStyles = () => ({
@@ -21,8 +22,9 @@ export default columnHelper.group({
       meta: {
         thStyles: commonThStyles,
         tooltipText: 'Укажите желаемую маржинальность для расчета (заполняется вручную)',
+        tdClassName: '!px-0',
       },
-      cell: ({ row }) => formatPercent(row.original.margWithoutDrrTargetMarg),
+      cell: ({ cell }) => <UnitEditableCell cell={cell} />,
     }),
     columnHelper.accessor('margWithoutDrrPriceWithoutSpp', {
       header: 'Цена до СПП',

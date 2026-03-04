@@ -1,0 +1,10 @@
+import { createContext } from 'react';
+import { filterFields } from './filter.types';
+import { UnitRow } from './UnitRow';
+
+export const UnitDataContext = createContext({
+  unitData: [] as UnitRow[],
+  filterFields: {} as filterFields,
+  totalData: 0,
+  updateRow: (_updatedRow: UnitRow) => {},
+});
