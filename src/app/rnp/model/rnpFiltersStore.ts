@@ -9,7 +9,97 @@ import type {
   Filter,
   Ordering,
 } from '@/app/rnp/types';
+import { BuyoutType, CheckType, DrrType } from '@/app/rnp/types';
 import type { WbRnpFilter } from '@/api/api';
+import { readFromLocalStorage, saveToLocalStorage } from '@/utils/webUtils';
+
+const RNP_FILTERS_STORAGE_KEY_PREFIX = 'wb:rnpFilters';
+
+interface PersistedFiltersState {
+  filterFormState: FilterFormState;
+  sid: string;
+  checkboxStates: CheckboxStates;
+  buyoutType?: BuyoutType;
+  drrType?: DrrType;
+  checkType?: CheckType;
+}
+
+function getStorageKey(workspaceId: number): string {
+  return `${RNP_FILTERS_STORAGE_KEY_PREFIX}:${workspaceId}`;
+}
+
+function isValidBuyoutType(v: unknown): v is BuyoutType {
+  return typeof v === 'string' && Object.values(BuyoutType).includes(v as BuyoutType);
+}
+function isValidDrrType(v: unknown): v is DrrType {
+  return typeof v === 'string' && Object.values(DrrType).includes(v as DrrType);
+}
+function isValidCheckType(v: unknown): v is CheckType {
+  return typeof v === 'string' && Object.values(CheckType).includes(v as CheckType);
+}
+
+function loadPersistedState(workspaceId: number): PersistedFiltersState | null {
+  try {
+    const raw = readFromLocalStorage(getStorageKey(workspaceId));
+    if (!raw || typeof raw !== 'object') return null;
+    const stored = raw as Record<string, unknown>;
+    if (
+      stored &&
+      typeof stored.filterFormState === 'object' &&
+      stored.filterFormState !== null &&
+      typeof stored.sid === 'string' &&
+      typeof stored.checkboxStates === 'object' &&
+      stored.checkboxStates !== null
+    ) {
+      const result: PersistedFiltersState = {
+        filterFormState: stored.filterFormState as FilterFormState,
+        sid: stored.sid as string,
+        checkboxStates: stored.checkboxStates as CheckboxStates,
+      };
+      if (stored.buyoutType !== undefined && isValidBuyoutType(stored.buyoutType)) {
+        result.buyoutType = stored.buyoutType;
+      }
+      if (stored.drrType !== undefined && isValidDrrType(stored.drrType)) {
+        result.drrType = stored.drrType;
+      }
+      if (stored.checkType !== undefined && isValidCheckType(stored.checkType)) {
+        result.checkType = stored.checkType;
+      }
+      return result;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function savePersistedState(
+  workspaceId: number,
+  state: PersistedFiltersState
+): void {
+  try {
+    saveToLocalStorage(getStorageKey(workspaceId), state);
+  } catch (e) {
+    console.warn('Failed to save RNP filters to localStorage:', e);
+  }
+}
+
+function buildPersistedState(
+  filterFormState: FilterFormState,
+  sid: string,
+  checkboxStates: CheckboxStates,
+  currentFiltersData: RnpFiltersData | null
+): PersistedFiltersState {
+  const state: PersistedFiltersState = {
+    filterFormState,
+    sid,
+    checkboxStates,
+  };
+  if (currentFiltersData?.buyoutType !== undefined) state.buyoutType = currentFiltersData.buyoutType;
+  if (currentFiltersData?.drrType !== undefined) state.drrType = currentFiltersData.drrType;
+  if (currentFiltersData?.checkType !== undefined) state.checkType = currentFiltersData.checkType;
+  return state;
+}
 
 type FilterType = WbRnpFilter['type'];
 
@@ -158,6 +248,32 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
       sid: '',
     });
     if (id !== null) {
+      const persisted = loadPersistedState(id);
+      if (persisted) {
+        const patch: Partial<RnpFiltersState> = {
+          filterFormState: persisted.filterFormState,
+          sid: persisted.sid,
+          checkboxStates: persisted.checkboxStates,
+        };
+        const hasInline =
+          persisted.buyoutType !== undefined ||
+          persisted.drrType !== undefined ||
+          persisted.checkType !== undefined;
+        if (hasInline) {
+          const { dateValue } = persisted.filterFormState;
+          patch.currentFiltersData = {
+            ...DEFAULT_FILTERS,
+            filters: [],
+            month: dateValue.month,
+            year: dateValue.year ?? new Date().getFullYear(),
+            sort: DEFAULT_SORT_TYPE,
+            ...(persisted.buyoutType !== undefined && { buyoutType: persisted.buyoutType }),
+            ...(persisted.drrType !== undefined && { drrType: persisted.drrType }),
+            ...(persisted.checkType !== undefined && { checkType: persisted.checkType }),
+          };
+        }
+        set(patch);
+      }
       void get().loadOptions();
     }
   },
@@ -260,21 +376,42 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
         currentFiltersData: nextData,
       });
     }
+    const currentState = get();
+    if (currentState.workspaceId !== null) {
+      savePersistedState(
+        currentState.workspaceId,
+        buildPersistedState(nextForm, nextSid, currentState.checkboxStates, currentState.currentFiltersData)
+      );
+    }
   },
 
   setSid: (sid) => {
     const state = get();
     const nextData = buildCurrentFiltersData({ ...state, sid }, state.currentFiltersData);
     set({ sid, currentFiltersData: nextData });
+    if (state.workspaceId !== null) {
+      savePersistedState(
+        state.workspaceId,
+        buildPersistedState(state.filterFormState, sid, state.checkboxStates, nextData)
+      );
+    }
   },
 
   setCheckboxState: (key, value) =>
-    set((s) => ({
-      checkboxStates: { ...s.checkboxStates, [key]: value },
-    })),
+    set((s) => {
+      const next = { ...s.checkboxStates, [key]: value };
+      if (s.workspaceId !== null) {
+        savePersistedState(
+          s.workspaceId,
+          buildPersistedState(s.filterFormState, s.sid, next, s.currentFiltersData)
+        );
+      }
+      return { checkboxStates: next };
+    }),
 
   setFiltersDataPartial: (partial) => {
-    const prev = get().currentFiltersData;
+    const state = get();
+    const prev = state.currentFiltersData;
     const next: RnpFiltersData = prev
       ? { ...prev, ...partial }
       : {
@@ -285,6 +422,12 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
           ...partial,
         };
     set({ currentFiltersData: next });
+    if (state.workspaceId !== null) {
+      savePersistedState(
+        state.workspaceId,
+        buildPersistedState(state.filterFormState, state.sid, state.checkboxStates, next)
+      );
+    }
   },
 
   resetFilterForm: () => {
@@ -315,5 +458,12 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
       sid: '',
       currentFiltersData: nextData,
     });
+    const currentState = get();
+    if (currentState.workspaceId !== null) {
+      savePersistedState(
+        currentState.workspaceId,
+        buildPersistedState(nextForm, '', currentState.checkboxStates, currentState.currentFiltersData)
+      );
+    }
   },
 }));
