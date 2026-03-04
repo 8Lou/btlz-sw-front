@@ -37,12 +37,17 @@ const defaultColumns = [
     size: WIDTHS.XL2,
     cell: ({ row, table }) => {
       const { sid, nmId, tags } = row.original;
-      const onTagsChange = (table.options.meta as { onTagsChange?: () => void } | undefined)?.onTagsChange;
+      const safeTags =
+        (tags || [])
+          .filter((tag) => tag?.id !== null && tag?.id !== undefined)
+          .map((tag) => ({ id: tag.id as number | string, name: tag.name })) || [];
+      const onTagsChange = (table.options.meta as { onTagsChange?: () => void } | undefined)
+        ?.onTagsChange;
       return (
         <TagList
           sid={sid}
           nmId={nmId}
-          list={tags}
+          list={safeTags}
           onTagsChange={onTagsChange}
           chipClassName="!max-w-18"
         />

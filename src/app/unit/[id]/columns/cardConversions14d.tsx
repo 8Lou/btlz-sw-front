@@ -18,7 +18,8 @@ export default columnHelper.group({
 
       meta: {
         thStyles: commonThStyles,
-        tooltipText: 'Средний показатель кликабельности выбранной карточки товара на основе данных рекламных кампаний за крайние 14Д',
+        tooltipText:
+          'Средний показатель кликабельности выбранной карточки товара на основе данных рекламных кампаний за крайние 14Д',
       },
       cell: ({ row }) => formatPercent(row.original.ctrSearch),
     }),
@@ -31,8 +32,9 @@ export default columnHelper.group({
         thStyles: commonThStyles,
         tooltipText: 'Конверсия из клика в корзину за крайние 14Д',
         tdStyles(data) {
+          const percent = data.clickToCartGradientPercent ?? 0;
           return {
-            background: formattingColors[Math.floor(data.clickToCartGradientPercent * 10)],
+            background: formattingColors[Math.floor(percent * 10)],
           };
         },
       },
@@ -46,8 +48,9 @@ export default columnHelper.group({
         thStyles: commonThStyles,
         tooltipText: 'Конверсия из корзины в заказ за крайние 14Д',
         tdStyles(data) {
+          const percent = data.cartToOrderGradientPercent ?? 0;
           return {
-            background: formattingColors[Math.floor(data.cartToOrderGradientPercent * 10)],
+            background: formattingColors[Math.floor(percent * 10)],
           };
         },
       },
@@ -62,8 +65,9 @@ export default columnHelper.group({
         thStyles: commonThStyles,
         tooltipText: 'Конверсия из клика в заказ за крайние 14Д',
         tdStyles(data) {
+          const percent = data.clickToOrderGradientPercent ?? 0;
           return {
-            background: formattingColors[Math.floor(data.clickToOrderGradientPercent * 10)],
+            background: formattingColors[Math.floor(percent * 10)],
           };
         },
       },
@@ -74,7 +78,10 @@ export default columnHelper.group({
       id: 'clicksPerCart',
       size: WIDTHS.SM,
 
-      meta: { thStyles: commonThStyles, tooltipText: 'Расчетное количество кликов товара для совершения 1 добавления в корзину' },
+      meta: {
+        thStyles: commonThStyles,
+        tooltipText: 'Расчетное количество кликов товара для совершения 1 добавления в корзину',
+      },
       cell: ({ row }) => formatNumber(row.original.clicksPerCart),
     }),
     columnHelper.accessor('clicksPerOrder', {
@@ -82,7 +89,10 @@ export default columnHelper.group({
       id: 'clicksPerOrder',
       size: WIDTHS.SM,
 
-      meta: { thStyles: commonThStyles, tooltipText: 'Расчетное количество кликов товара для совершения 1 заказа' },
+      meta: {
+        thStyles: commonThStyles,
+        tooltipText: 'Расчетное количество кликов товара для совершения 1 заказа',
+      },
       cell: ({ row }) => formatNumber(row.original.clicksPerOrder),
     }),
     columnHelper.accessor('clicksPerBuyout', {
@@ -90,7 +100,10 @@ export default columnHelper.group({
       id: 'clicksPerBuyout',
       size: WIDTHS.SM,
 
-      meta: { thStyles: commonThStyles, tooltipText: 'Расчетное количество кликов товара для совершения 1 выкупа' },
+      meta: {
+        thStyles: commonThStyles,
+        tooltipText: 'Расчетное количество кликов товара для совершения 1 выкупа',
+      },
       cell: ({ row }) => formatNumber(row.original.clicksPerBuyout),
     }),
     columnHelper.accessor('showsPerBuyout', {
@@ -98,7 +111,10 @@ export default columnHelper.group({
       id: 'showsPerBuyout',
       size: WIDTHS.SM,
 
-      meta: { thStyles: commonThStyles, tooltipText: 'Расчетное количество показов товара для совершения 1 выкупа (продажи)' },
+      meta: {
+        thStyles: commonThStyles,
+        tooltipText: 'Расчетное количество показов товара для совершения 1 выкупа (продажи)',
+      },
       cell: ({ row }) => formatNumber(row.original.showsPerBuyout),
     }),
     columnHelper.accessor('promoPerc', {
@@ -106,7 +122,11 @@ export default columnHelper.group({
       id: 'promoPerc',
       size: WIDTHS.SM,
 
-      meta: { thStyles: commonThStyles, tooltipText: 'Доля рекламных кликов в общем количестве кликов на карточку товара, где общее кол-во = Реклама + Органика' },
+      meta: {
+        thStyles: commonThStyles,
+        tooltipText:
+          'Доля рекламных кликов в общем количестве кликов на карточку товара, где общее кол-во = Реклама + Органика',
+      },
       cell: ({ row }) => formatPercent(row.original.promoPerc),
     }),
   ],

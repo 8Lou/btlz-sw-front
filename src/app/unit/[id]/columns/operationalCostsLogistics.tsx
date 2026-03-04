@@ -15,7 +15,7 @@ export const operationalCostsLogistics = [
     cell: ({ row }) => (
       <CurrencyRubCellWithExpenseAccountingToggler
         nmId={row.original.nmId}
-        value={row.original.sebesRub}
+        value={row.original.sebesRub ?? 0}
       />
     ),
   }),
@@ -30,7 +30,7 @@ export const operationalCostsLogistics = [
     cell: ({ row }) => (
       <CurrencyRubCellWithExpenseAccountingToggler
         nmId={row.original.nmId}
-        value={row.original.markirovkaRub}
+        value={row.original.markirovkaRub ?? 0}
       />
     ),
   }),
