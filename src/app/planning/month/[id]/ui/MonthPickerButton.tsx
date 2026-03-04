@@ -24,7 +24,7 @@ export const MonthPickerButton = React.forwardRef<HTMLButtonElement, MonthPicker
         className={clsx(
           'flex items-center justify-between',
           'h-8 w-full min-w-37.5 px-4',
-          'rounded-lg border border-border-input',
+          'rounded-md border border-border-input',
           'bg-white text-sm text-text-primary',
           'hover:bg-bg-hover transition-colors',
           className,
