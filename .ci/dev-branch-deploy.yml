@@ -40,6 +40,6 @@ dev-branch-deploy:
       docker run -d \
         --name front-$CI_COMMIT_SHORT_SHA \
         --env-file .env \
-        -p 3000:3000 \
+        -p 5000:3000 \
         $DOCKER_REGISTRY/$DOCKER_REPO:$CI_COMMIT_SHORT_SHA
     '"
