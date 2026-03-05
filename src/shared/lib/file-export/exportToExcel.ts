@@ -2,6 +2,7 @@ import * as XLSX from 'xlsx';
 
 export type ExportColumnConfig<Row> = {
   key: string;
+  techKey?: string;
   header: string;
   getValue?: (row: Row) => unknown;
 };
@@ -19,6 +20,9 @@ export function exportToExcel<Row>(data: Row[], config: ExportConfig<Row>) {
 
   const { columns, fileName = 'export.xlsx', sheetName = 'Sheet1' } = config;
 
+  const hasTechKeys = columns.some((column) => column.techKey !== undefined);
+
+  const techKeysRow = columns.map((column) => column.techKey || column.key);
   const headerRow = columns.map((column) => column.header);
 
   const bodyRows = data.map((row) =>
@@ -30,7 +34,9 @@ export function exportToExcel<Row>(data: Row[], config: ExportConfig<Row>) {
     }),
   );
 
-  const worksheetData = [headerRow, ...bodyRows];
+  const worksheetData = hasTechKeys
+    ? [techKeysRow, headerRow, ...bodyRows]
+    : [headerRow, ...bodyRows];
 
   const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
   const workbook = XLSX.utils.book_new();
@@ -38,4 +44,3 @@ export function exportToExcel<Row>(data: Row[], config: ExportConfig<Row>) {
   XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
   XLSX.writeFile(workbook, fileName);
 }
-
