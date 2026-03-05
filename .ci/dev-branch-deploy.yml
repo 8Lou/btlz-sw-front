@@ -6,9 +6,11 @@ dev-branch-deploy:
   only:
     - dev
   needs: ["dev-branch-build"]
+
   variables:
     DOCKER_REGISTRY: "repo-docker.btlz-api.ru"
     DOCKER_REPO: "repository/front"
+    IMAGE_TAG: "${CI_COMMIT_SHORT_SHA}_dev"
     JOB: "dev"
 
   before_script:
@@ -25,21 +27,21 @@ dev-branch-deploy:
     - ssh-keyscan $DEV_IP >> ~/.ssh/known_hosts
 
   script:
-  - scp .env develop@$DEV_IP:/opt/sw-front/.env
-  - |
-    ssh develop@$DEV_IP "bash -c '
-      cd /opt/sw-front
-      git pull
-      docker login $DOCKER_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
-      docker pull $DOCKER_REGISTRY/$DOCKER_REPO:$CI_COMMIT_SHORT_SHA
-      CONTAINER_ID=\$(docker ps --filter "publish=5000" -q)
-      if [ -n \"\$CONTAINER_ID\" ]; then
-        docker stop \$CONTAINER_ID
-        docker rm \$CONTAINER_ID
-      fi
-      docker run -d \
-        --name front-$CI_COMMIT_SHORT_SHA \
-        --env-file .env \
-        -p 5000:3000 \
-        $DOCKER_REGISTRY/$DOCKER_REPO:$CI_COMMIT_SHORT_SHA
-    '"
+    - scp .env develop@$DEV_IP:/opt/sw-front/.env
+    - |
+      ssh develop@$DEV_IP "bash -c '
+        cd /opt/sw-front
+        git pull
+
+        docker login $DOCKER_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
+        docker pull $DOCKER_REGISTRY/$DOCKER_REPO:$IMAGE_TAG
+
+        docker stop front_dev || true
+        docker rm front_dev || true
+
+        docker run -d \
+          --name front_dev \
+          --env-file .env \
+          -p 5000:3000 \
+          $DOCKER_REGISTRY/$DOCKER_REPO:$IMAGE_TAG
+      '"
