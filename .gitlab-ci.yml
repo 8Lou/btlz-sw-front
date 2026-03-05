@@ -10,3 +10,5 @@ include:
   - local: .ci/qa-build.yml
   - local: .ci/qa-deploy.yml
   - local: .ci/qa-drop.yml
+  - local: .ci/dev-branch-build.yml
+  - local: .ci/dev-branch-deploy.yml
