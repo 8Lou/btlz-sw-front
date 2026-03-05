@@ -24,7 +24,7 @@ dev-branch-deploy:
     - chmod 400 ~/.ssh/id_rsa
     - ssh-keyscan $DEV_IP >> ~/.ssh/known_hosts
 
-script:
+  script:
   - scp .env develop@$DEV_IP:/opt/sw-front/.env
   - |
     ssh develop@$DEV_IP "bash -c '
