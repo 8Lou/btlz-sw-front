@@ -1,13 +1,12 @@
-import { formatCurrencyRub, formatDateToDDMMYYYY, formatPercent } from '@/utils/format';
+import { WbBarcodesHistory } from '@/features/unit/expense-accounting-export';
 import type { ExportColumnConfig } from '@/shared/lib/file-export/exportToExcel';
-import type { UnitRow } from '../[id]/model';
-
-export const unitExportColumns: ExportColumnConfig<UnitRow>[] = [
+export const unitExportColumns: ExportColumnConfig<WbBarcodesHistory>[] = [
   {
     key: 'date',
     techKey: 'date',
     header: 'Дата',
-    getValue: (row) => formatDateToDDMMYYYY(row.date),
+    format: 'dd.mm.yyyy',
+    getValue: (row) => (row.date ? new Date(row.date) : ''),
   },
   {
     key: 'nmId',
@@ -18,7 +17,6 @@ export const unitExportColumns: ExportColumnConfig<UnitRow>[] = [
     key: 'barcode',
     techKey: 'barcode',
     header: 'Штрихкод',
-    getValue: (row) => row.barcodes?.[0]?.barcode ?? '',
   },
   {
     key: 'vendorCode',
@@ -34,19 +32,19 @@ export const unitExportColumns: ExportColumnConfig<UnitRow>[] = [
     key: 'sebesRub',
     techKey: 'sebes_rub',
     header: 'Закупка',
-    getValue: (row) => formatCurrencyRub(row.sebesRub),
+    format: '#,##0" ₽"',
   },
   {
     key: 'markirovkaRub',
     techKey: 'markirovka_rub',
     header: 'Маркировка',
-    getValue: (row) => formatCurrencyRub(row.markirovkaRub),
+    format: '#,##0" ₽"',
   },
   {
     key: 'additionalCosts',
     techKey: 'additional_costs',
     header: 'Доп. расходы',
-    getValue: (row) => formatCurrencyRub(row.additionalCosts),
+    format: '#,##0" ₽"',
   },
   {
     key: 'taxType',
@@ -57,42 +55,42 @@ export const unitExportColumns: ExportColumnConfig<UnitRow>[] = [
     key: 'tax',
     techKey: 'tax',
     header: 'Налог, %',
-    getValue: (row) => formatPercent(row.tax),
+    format: '0.00%',
   },
   {
     key: 'vatPerc',
     techKey: 'vat_perc',
     header: 'НДС, %',
-    getValue: (row) => formatPercent(row.vatPerc),
+    format: '0.00%',
   },
   {
     key: 'percMp',
     techKey: 'perc_mp',
     header: 'Итоговый % МП',
-    getValue: (row) => formatPercent(row.percMp),
+    format: '0.00%',
   },
   {
     key: 'deliveryMpWithBuyoutRub',
     techKey: 'delivery_mp_with_buyout_rub',
     header: 'Логистика МП с % выкупа (финотчет)',
-    getValue: (row) => formatCurrencyRub(row.deliveryMpWithBuyoutRub),
+    format: '#,##0" ₽"',
   },
   {
     key: 'hranenieRub',
     techKey: 'hranenie_rub',
     header: 'Хранение, итог',
-    getValue: (row) => formatCurrencyRub(row.hranenieRub),
+    format: '#,##0" ₽"',
   },
   {
     key: 'priemkaRub',
     techKey: 'priemka_rub',
     header: 'Приёмка 1 шт, средний 90Д',
-    getValue: (row) => formatCurrencyRub(row.priemkaRub),
+    format: '#,##0" ₽"',
   },
   {
     key: 'acquiringRub',
     techKey: 'acquiring_rub',
     header: 'Эквайринг',
-    getValue: (row) => formatCurrencyRub(row.acquiringRub),
+    format: '#,##0" ₽"',
   },
 ];

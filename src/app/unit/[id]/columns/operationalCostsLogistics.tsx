@@ -34,27 +34,6 @@ export const operationalCostsLogistics = [
       />
     ),
   }),
-  columnHelper.accessor('basePercMp', {
-    header: 'Баз. % МП',
-    size: WIDTHS.SM,
-
-    meta: {
-      tooltipText: 'Процент комиссии ВБ по предмету',
-      thStyles: defaultThStyles,
-    },
-    cell: ({ row }) => formatPercent(row.original.basePercMp),
-  }),
-  columnHelper.accessor('addPercMp', {
-    header: 'Корр. % МП',
-    size: WIDTHS.SM,
-
-    meta: {
-      tooltipText:
-        'Скорректируйте базовый % МП на величину всех опций из Конструктора тарифов. Значения могут быть как со знаком +, так и -',
-      thStyles: defaultThStyles,
-    },
-    cell: ({ row }) => formatPercent(row.original.addPercMp),
-  }),
   columnHelper.accessor('percMp', {
     header: 'Итог. % МП',
     size: WIDTHS.SM,

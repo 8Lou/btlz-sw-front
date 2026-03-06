@@ -1,10 +1,11 @@
 import * as XLSX from 'xlsx';
 
 export type ExportColumnConfig<Row> = {
-  key: string;
+  key: keyof Row;
   techKey?: string;
   header: string;
   getValue?: (row: Row) => unknown;
+  format?: string;
 };
 
 export type ExportConfig<Row> = {
@@ -13,10 +14,10 @@ export type ExportConfig<Row> = {
   sheetName?: string;
 };
 
+const DEFAULT_WORKSHEET_ROW_LENGTH = 1000;
+
 export function exportToExcel<Row>(data: Row[], config: ExportConfig<Row>) {
-  if (!data.length || !config.columns.length) {
-    return;
-  }
+  if (!data.length || !config.columns.length) return;
 
   const { columns, fileName = 'export.xlsx', sheetName = 'Sheet1' } = config;
 
@@ -30,15 +31,37 @@ export function exportToExcel<Row>(data: Row[], config: ExportConfig<Row>) {
       if (column.getValue) {
         return column.getValue(row);
       }
-      return (row as Record<string, unknown>)[column.key];
+      return row[column.key];
     }),
   );
 
-  const worksheetData = hasTechKeys
-    ? [techKeysRow, headerRow, ...bodyRows]
-    : [headerRow, ...bodyRows];
+  const headerRows = hasTechKeys ? [techKeysRow, headerRow] : [headerRow];
+
+  const emptyRowsLength = Math.max(
+    0,
+    DEFAULT_WORKSHEET_ROW_LENGTH - headerRows.length - bodyRows.length,
+  );
+  const emptyRows = new Array(emptyRowsLength)
+    .fill(null)
+    .map(() => new Array(columns.length).fill(null));
+
+  const worksheetData = [...headerRows, ...bodyRows, ...emptyRows];
 
   const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+
+  columns.forEach((col, colIdx) => {
+    if (!col.format) return;
+    for (let rowIdx = headerRows.length; rowIdx < worksheetData.length; ++rowIdx) {
+      const cellAddress = XLSX.utils.encode_cell({ r: rowIdx, c: colIdx });
+      let cell = worksheet[cellAddress];
+      if (!cell) {
+        cell = { v: null };
+        worksheet[cellAddress] = cell;
+      }
+      cell.z = col.format;
+    }
+  });
+
   const workbook = XLSX.utils.book_new();
 
   XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
