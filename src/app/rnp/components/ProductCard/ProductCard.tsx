@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { formatPercent } from '@/utils/format';
 import MinusIcon from '@/icons/MinusIcon';
 import { InfoTooltip, TruncatedTextWithTooltip } from '@/shared/ui/tooltip';
+import { CopyButton } from '@/shared/ui/copy-button';
 import { PRODUCT_IMAGE_URL_SUFFIX } from '@/shared/consts/productImage';
 import { Tag } from '@/app/rnp/types';
 import { TagList } from '@/features/tag-list';
@@ -59,6 +60,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <Link href='' data-cell-value>
               {productId}
             </Link>
+            <CopyButton textToCopy={productId} size="xxs" className="ml-1.5" />
           </div>
 
           {imageSrc ? (

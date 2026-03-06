@@ -1,5 +1,6 @@
 import { CrossLit } from '@/public/images/icons';
 import { Key, ReactNode, useMemo, useState } from 'react';
+import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import chipsStyles from './ChipList.module.scss';
 import clsx from 'clsx';
 
@@ -54,7 +55,15 @@ function ChipList<T>({
                 chipClassName,
               )}
             >
-              <div title={content?.toString()}>{content}</div>
+              <InfoTooltip
+                text={content ?? ''}
+                position="top"
+                enabled={content != null}
+                delay={500}
+                parentClassName={chipsStyles.chipTooltipWrap}
+              >
+                <div className={chipsStyles.chipContent}>{content}</div>
+              </InfoTooltip>
               {removeChip && (
                 <div onClick={(e) => handleRemoveChip(e, chip)} className={chipsStyles.icon}>
                   <CrossLit color={'#4B5675'} width={6} height={6} />

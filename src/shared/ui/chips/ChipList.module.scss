@@ -45,12 +45,17 @@
     align-items: center;
     overflow: hidden;
 
-    > div:first-child {
+    .chipTooltipWrap {
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+    }
+
+    .chipContent {
       white-space: nowrap;
       text-overflow: ellipsis;
       overflow: hidden;
       min-width: 0;
-      flex: 1 1 auto;
     }
 
     &:hover,
