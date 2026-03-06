@@ -20,9 +20,7 @@ const STYLES = {
   tdBase: '!p-0 !text-center !font-sans !text-sm',
 } as const;
 
-type ProfitCalculationFieldName =
-  | 'buyout_before_drr'
-  | 'buyout_after_drr';
+type ProfitCalculationFieldName = 'profitBeforeDrr' | 'profitWithDrr';
 
 interface ProfitColumnConfig {
   id: string;
@@ -37,14 +35,14 @@ const PROFIT_COLUMNS: ProfitColumnConfig[] = [
     id: 'buyout_before_drr',
     name: 'Прибыль до ДРР',
     sum: '10 ₽',
-    fieldName: 'buyout_before_drr',
+    fieldName: 'profitBeforeDrr',
     format: 'rub',
   },
   {
     id: 'buyout_after_drr',
     name: 'Прибыль с ДРР',
     sum: '10 ₽',
-    fieldName: 'buyout_after_drr',
+    fieldName: 'profitWithDrr',
     format: 'rub',
   },
 ];
@@ -57,18 +55,14 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
   return columnHelper.accessor(
     (row: MonthlyPlanningRow) => {
       const raw = row[config.fieldName];
-      return raw ?? getMockPlanningValue(config.id, row.nm_id);
+      return raw ?? getMockPlanningValue(config.id, row.nmId);
     },
     {
       id: config.id,
       header: () => (
         <div className="flex flex-col h-full w-full">
-          <div className={clsx(headerClass, '!border-b !border-gray-300')}>
-            {config.name}
-          </div>
-          <div className={clsx(headerClass, '!border-b !border-gray')}>
-            {config.sum}
-          </div>
+          <div className={clsx(headerClass, '!border-b !border-gray-300')}>{config.name}</div>
+          <div className={clsx(headerClass, '!border-b !border-gray')}>{config.sum}</div>
         </div>
       ),
       size: WIDTHS.SM,
@@ -88,10 +82,7 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
           value > 0 ? CELL_BG_POSITIVE : value < 0 ? CELL_BG_NEGATIVE : undefined;
 
         return (
-          <div
-            className={STYLES.cell}
-            style={backgroundColor ? { backgroundColor } : undefined}
-          >
+          <div className={STYLES.cell} style={backgroundColor ? { backgroundColor } : undefined}>
             {displayValue}
           </div>
         );
