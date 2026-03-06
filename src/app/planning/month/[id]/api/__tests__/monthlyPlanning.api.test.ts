@@ -108,7 +108,10 @@ describe('monthlyPlanning.api', () => {
     });
 
     it('returns data wrapped in object when API returns array', async () => {
-      const rows = [{ nmId: 1, productTitle: 'A' }, { nmId: 2, productTitle: 'B' }];
+      const rows = [
+        { nmId: 1, productTitle: 'A' },
+        { nmId: 2, productTitle: 'B' },
+      ];
       handleResponse.mockResolvedValue(rows);
 
       const result = await getMonthlyPlanningData(workspaceId);
@@ -137,7 +140,10 @@ describe('monthlyPlanning.api', () => {
     });
 
     it('calls handleResponse with fetch result', async () => {
-      const mockRes = { ok: true, json: () => Promise.resolve({ data: [] }) } as unknown as Response;
+      const mockRes = {
+        ok: true,
+        json: () => Promise.resolve({ data: [] }),
+      } as unknown as Response;
       (fetch as jest.Mock).mockResolvedValue(mockRes);
       handleResponse.mockResolvedValue({ data: [] });
 
@@ -216,7 +222,9 @@ describe('monthlyPlanning.api', () => {
     it('propagates error when handleResponse throws', async () => {
       handleResponse.mockRejectedValue(new Error('API error'));
 
-      await expect(upsertMonthlyPlanning(workspaceId, monthNum, items)).rejects.toThrow('API error');
+      await expect(upsertMonthlyPlanning(workspaceId, monthNum, items)).rejects.toThrow(
+        'API error',
+      );
     });
   });
 });

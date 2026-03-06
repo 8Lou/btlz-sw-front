@@ -1,6 +1,6 @@
 'use client';
 
-import { formatCurrencyRub, formatNumber, formatPercent } from '@/utils/format';
+import { formatCurrencyRub, formatNumber, formatPercentDynamic } from '@/utils/format';
 import { useTableData } from '../context/TableDataContext';
 import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 
@@ -33,7 +33,7 @@ export const ColumnSumHeader = ({
   }
 
   if (format === 'percent') {
-    return <div className={className}>{formatPercent(sum, fractionDigits ?? 2)}</div>;
+    return <div className={className}>{formatPercentDynamic(sum, fractionDigits ?? 2)}</div>;
   }
 
   return <div className={className}>{formatNumber(sum, fractionDigits ?? 0)}</div>;

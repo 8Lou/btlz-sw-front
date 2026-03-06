@@ -18,6 +18,7 @@ import {
 } from '../../lib/dynamics-formatting';
 import { useTableData } from '../../context/TableDataContext';
 import { getMonthPlanningWeekDays } from '../../lib/week-days';
+import { ColumnSumHeader } from '../../ui/ColumnSumHeader';
 import clsx from 'clsx';
 
 const WEEK_COLUMN_IDS = {
@@ -92,6 +93,9 @@ const parseRubValue = (str: string): number | null => {
 const WeekHeader = ({ week }: { week: WeekColumnConfig }) => {
   const { filters } = useTableData();
 
+  const isDynamics = week.id === WEEK_COLUMN_IDS.ORDERS_DYNAMICS;
+  const format = isDynamics ? 'percent' : 'currency';
+
   if (week.id === 5) {
     // месяц берём из фильтров; если его нет — используем текущий календарный месяц
     const month = filters?.month ?? new Date().getMonth() + 1;
@@ -107,7 +111,9 @@ const WeekHeader = ({ week }: { week: WeekColumnConfig }) => {
         <div
           className={`${STYLES.headerMain} ${STYLES.headerMainWeekly}`}
         >{`Неделя 5\n(${days} дн.)`}</div>
-        <div className={`${STYLES.headerSub} ${STYLES.headerSubWeekly}`}>План</div>
+        <div className={`${STYLES.headerSub} ${STYLES.headerSubWeekly}`}>
+          <ColumnSumHeader accessor={week.fieldName} format={format} className="w-full" />
+        </div>
       </div>
     );
   }
@@ -115,7 +121,9 @@ const WeekHeader = ({ week }: { week: WeekColumnConfig }) => {
   return (
     <div className="flex flex-col h-full w-full">
       <div className={`${STYLES.headerMain} ${STYLES.headerMainWeekly}`}>{week.name}</div>
-      <div className={`${STYLES.headerSub} ${STYLES.headerSubWeekly}`}>План</div>
+      <div className={`${STYLES.headerSub} ${STYLES.headerSubWeekly}`}>
+        <ColumnSumHeader accessor={week.fieldName} format={format} className="w-full" />
+      </div>
     </div>
   );
 };

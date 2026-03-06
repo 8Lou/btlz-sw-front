@@ -38,13 +38,41 @@ function buildFiltersArray(filters?: MonthlyPlanningFilters): { type: string; va
   return out;
 }
 
+// TODO: MONTHLY_PLANNING_API_URL — переключить на реальный API,
+// когда эндпоинт /wb-plan-month будет стабилен.
+const USE_MONTHLY_PLANNING_MOCK = true;
+
+const MONTHLY_PLANNING_API_URL = USE_MONTHLY_PLANNING_MOCK
+  ? typeof window !== 'undefined'
+    ? `${window.origin}/api-mock`
+    : '/api-mock'
+  : API_URL;
+
+function normalizeMonthlyPlanningResponse(
+  raw: MonthlyPlanningResponse | MonthlyPlanningRow[],
+): MonthlyPlanningResponse {
+  if (Array.isArray(raw)) {
+    return { data: raw } as MonthlyPlanningResponse;
+  }
+  const clusterOptions = raw.clusters ?? raw.cluster_options;
+  if (clusterOptions?.length && raw.data) {
+    return {
+      ...raw,
+      data: raw.data.map((row) => ({
+        ...row,
+        clusters: clusterOptions,
+      })),
+    };
+  }
+  return raw;
+}
+
 export async function getMonthlyPlanningData(
   workspaceId: number,
   filters?: MonthlyPlanningFilters,
   sort?: MonthlyPlanningSortPayload | null,
 ): Promise<MonthlyPlanningResponse> {
-  const url = new URL(`${API_URL}/wb-plan-month/data`);
-  url.searchParams.append('workspaceId', workspaceId.toString());
+  const url = `${MONTHLY_PLANNING_API_URL}/wb-plan-month/data?workspaceId=${workspaceId.toString()}`;
 
   const monthNum = filters?.month ?? new Date().getMonth() + 1;
   const filtersArray = buildFiltersArray(filters);
@@ -63,7 +91,7 @@ export async function getMonthlyPlanningData(
     body.drrType = filters.drrType;
   }
 
-  const res = await fetch(url.toString(), {
+  const res = await fetch(url, {
     method: 'POST',
     headers: {
       ...getAuthHeaders(),
@@ -73,21 +101,7 @@ export async function getMonthlyPlanningData(
   });
 
   const raw = await handleResponse<MonthlyPlanningResponse | MonthlyPlanningRow[]>(res);
-
-  if (Array.isArray(raw)) {
-    return { data: raw } as MonthlyPlanningResponse;
-  }
-  const clusterOptions = raw.clusters ?? raw.cluster_options;
-  if (clusterOptions?.length && raw.data) {
-    return {
-      ...raw,
-      data: raw.data.map((row) => ({
-        ...row,
-        clusters: clusterOptions,
-      })),
-    };
-  }
-  return raw;
+  return normalizeMonthlyPlanningResponse(raw);
 }
 
 const UPSERT_OPTIONAL_KEYS: (keyof Omit<MonthlyPlanningUpsertItem, 'nmId' | 'date'>)[] = [
@@ -147,10 +161,9 @@ export async function upsertMonthlyPlanning(
   const date = toMonthIsoString(monthNum);
   const data = items.map((item) => upsertItemToBackend({ ...item, date }));
 
-  const url = new URL(`${API_URL}/wb-plan-month/upsert-many`);
-  url.searchParams.append('workspaceId', workspaceId.toString());
+  const url = `${MONTHLY_PLANNING_API_URL}/wb-plan-month/upsert-many?workspaceId=${workspaceId.toString()}`;
 
-  const res = await fetch(url.toString(), {
+  const res = await fetch(url, {
     method: 'POST',
     headers: {
       ...getAuthHeaders(),

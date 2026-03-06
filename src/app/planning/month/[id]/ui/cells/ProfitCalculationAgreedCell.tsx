@@ -14,9 +14,9 @@ export default function ProfitCalculationAgreedCell({ row }: { row: Row<MonthlyP
   const { updateRowData, onUpsertAndRefetch } = useTableData();
 
   const handleChange = async (newChecked: boolean) => {
-    updateRowData(row.original.nm_id, { [AGREED_FIELD]: newChecked } as Partial<MonthlyPlanningRow>);
+    updateRowData(row.original.nmId, { [AGREED_FIELD]: newChecked } as Partial<MonthlyPlanningRow>);
     // @ts-expect-error: need to fix AGREED_FIELD typescript error
-    await onUpsertAndRefetch?.([{ nmId: row.original.nm_id, [AGREED_FIELD]: newChecked }]);
+    await onUpsertAndRefetch?.([{ nmId: row.original.nmId, [AGREED_FIELD]: newChecked }]);
   };
 
   return (

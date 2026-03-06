@@ -13,21 +13,9 @@ const STYLES = {
   td: 'bg-gray-100 text-center',
 } as const;
 
-const PLAN2_SUM_KEYS = [
-  'plan2_sum_w1',
-  'plan2_sum_w2',
-  'plan2_sum_w3',
-  'plan2_sum_w4',
-  'plan2_sum_w5',
-] as const;
+const PLAN2_SUM_KEYS = ['drrRubW1', 'drrRubW2', 'drrRubW3', 'drrRubW4', 'drrRubW5'] as const;
 
-const PLAN2_COUNT_KEYS = [
-  'plan2_count_w1',
-  'plan2_count_w2',
-  'plan2_count_w3',
-  'plan2_count_w4',
-  'plan2_count_w5',
-] as const;
+const PLAN2_COUNT_KEYS = ['drrW1', 'drrW2', 'drrW3', 'drrW4', 'drrW5'] as const;
 
 function buildWeekGroup(weekKey: number) {
   const index = weekKey - 1;
@@ -47,65 +35,63 @@ function buildWeekGroup(weekKey: number) {
         <span className={CENTER_CELL_CLASS}>{formatCurrencyRub(getValue())}</span>
       ),
     }),
-    columnHelper.accessor((row) => row[countKey] as number, {
+    columnHelper.accessor((row) => row[countKey] as number | null, {
       id: `plan_by_week2_w${weekKey}_count`,
-      header: '0',
+      header: '0 %',
       enableSorting: false,
       size: WIDTHS.XSM,
       meta: {
         thClassName: STYLES.leafTh,
         tdClassName: STYLES.td,
       },
-      cell: (ctx) => (
-        <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>
-      ),
+      cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>,
     }),
   ];
 }
 
 const planByWeekBlockColumns = [
-    columnHelper.group({
-      id: 'plan_by_week2_week_1',
-      header: 'Неделя 1',
-      meta: {
-        thClassName: STYLES.groupTh,
-      },
-      columns: buildWeekGroup(1),
-    }),
-    columnHelper.group({
-      id: 'plan_by_week2_week_2',
-      header: 'Неделя 2',
-      meta: {
-        thClassName: STYLES.groupTh,
-      },
-      columns: buildWeekGroup(2),
-    }),
-    columnHelper.group({
-      id: 'plan_by_week2_week_3',
-      header: 'Неделя 3',
-      meta: {
-        thClassName: STYLES.groupTh,
-      },
-      columns: buildWeekGroup(3),
-    }),
-    columnHelper.group({
-      id: 'plan_by_week2_week_4',
-      header: 'Неделя 4',
-      meta: {
-        thClassName: STYLES.groupTh,
-      },
-      columns: buildWeekGroup(4),
-    }),
-    columnHelper.group({
-      id: 'plan_by_week2_week_5',
-      header: 'Неделя 5 (4 дня)',
-      size: WIDTHS.XL3,
-      meta: {
-        thClassName: STYLES.groupTh,
-      },
-      columns: buildWeekGroup(5),
-    }),
-  ];
+  columnHelper.group({
+    id: 'plan_by_week2_week_1',
+    header: 'Неделя 1',
+    meta: {
+      thClassName: STYLES.groupTh,
+    },
+    columns: buildWeekGroup(1),
+  }),
+  columnHelper.group({
+    id: 'plan_by_week2_week_2',
+    header: 'Неделя 2',
+    meta: {
+      thClassName: STYLES.groupTh,
+    },
+    columns: buildWeekGroup(2),
+  }),
+  columnHelper.group({
+    id: 'plan_by_week2_week_3',
+    header: 'Неделя 3',
+    meta: {
+      thClassName: STYLES.groupTh,
+    },
+    columns: buildWeekGroup(3),
+  }),
+  columnHelper.group({
+    id: 'plan_by_week2_week_4',
+    header: 'Неделя 4',
+    meta: {
+      thClassName: STYLES.groupTh,
+    },
+    columns: buildWeekGroup(4),
+  }),
+  columnHelper.group({
+    id: 'plan_by_week2_week_5',
+    header: 'Неделя 5 (4 дня)',
+    size: WIDTHS.XL3,
+    meta: {
+      thClassName: STYLES.groupTh,
+    },
+    columns: buildWeekGroup(5),
+  }),
+];
 
 const planByWeekColumnIds = [
   'plan_by_week2_w1_sum',

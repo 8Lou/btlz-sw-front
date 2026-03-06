@@ -7,6 +7,8 @@ import { formatCurrencyRub, formatPercent } from '@/utils/format';
 import { OrdersSelect } from '@/shared/ui/orders-select';
 import EditableCell from '../../ui/cells/EditableCell';
 import { parsePercentInput } from '../lib/parsers';
+import { useTableData } from '../../context/TableDataContext';
+import type { DrrType } from '../../model/types';
 
 const parseRubValue = (str: string): number | null => {
   const cleaned = str.replace(/[₽\s]/g, '').trim();
@@ -25,7 +27,7 @@ const STYLES = {
   tdBase: '!p-0 !text-center !font-sans !text-sm',
 } as const;
 
-type PlanProfitFieldName = 'expenses_for_rk' | 'percent_buyout';
+type PlanProfitFieldName = 'advSum' | 'buyoutPercent';
 
 interface ProfitColumnConfig {
   id: string;
@@ -36,21 +38,50 @@ interface ProfitColumnConfig {
   header?: () => React.ReactNode;
 }
 
+const DrrTypeHeader = () => {
+  const { filters, setFilters } = useTableData();
+
+  const currentDrrType = filters?.drrType;
+  const defaultValue: DrrType = currentDrrType ?? 'from_orders';
+
+  const handleChange = (value: DrrType) => {
+    if (!setFilters) return;
+    setFilters((prev) => ({
+      ...prev,
+      drrType: value,
+    }));
+  };
+
+  const OPTIONS: readonly DrrType[] = ['from_orders', 'from_buyouts'] as const;
+
+  const renderLabel = (value: DrrType) =>
+    value === 'from_orders' ? 'От Заказов' : 'От П. Выкупов';
+
+  return (
+    <OrdersSelect
+      options={OPTIONS}
+      defaultValue={defaultValue}
+      onChange={handleChange}
+      renderLabel={renderLabel}
+    />
+  );
+};
+
 const PROFIT_COLUMNS: ProfitColumnConfig[] = [
   {
-    id: 'expenses_for_rk',
+    id: 'adv_sum',
     name: 'Расходы на РК',
     sum: '0 ₽',
-    fieldName: 'expenses_for_rk',
+    fieldName: 'advSum',
     format: 'rub',
   },
   {
-    id: 'percent_buyout',
+    id: 'buyout_percent',
     name: '% выкупа',
     sum: '0,00%',
-    fieldName: 'percent_buyout',
+    fieldName: 'buyoutPercent',
     format: 'percent',
-    header: () => <OrdersSelect options={['от заказов', 'от ...']} defaultValue="от заказов" />,
+    header: () => <DrrTypeHeader />,
   },
 ];
 
@@ -85,7 +116,7 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
         <div className={clsx('!bg-white', STYLES.cell)}>
           <EditableCell
             value={value}
-            nmId={ctx.row.original.nm_id}
+            nmId={ctx.row.original.nmId}
             fieldName={fieldName}
             cellId={ctx.cell.id}
             formatValue={config.format === 'rub' ? formatCurrencyRub : (v) => formatPercent(v, 2)}
