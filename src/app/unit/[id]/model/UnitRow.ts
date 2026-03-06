@@ -9,7 +9,8 @@ export interface UnitRow {
   subjectName: string;
   title: string;
   nmId: number;
-  tags: { id: number | null | string; name: string }[];
+  vendorCode: string;
+  tags: { id: number | string | null; name: string }[];
   searchPercent: number | null;
   searchKeys: SearchKeyDto[];
   sebesRub: number | null;
@@ -45,14 +46,6 @@ export interface UnitRow {
   margWithoutAdv: number | null;
   roiWithoutAdv: number | null;
   forPayWithoutAdv: number | null;
-  drr: number | null;
-  orderPromoPrice: number | null;
-  costPerBuyout: number | null;
-  expensesWithAdv: number | null;
-  profitWithAdv: number | null;
-  margWithAdv: number | null;
-  roiWithAdv: number | null;
-  forPayWithAdv: number | null;
   ctrSearch: number | null;
   clickToCart: number | null;
   clickToCartGradientPercent: number | null;
@@ -70,21 +63,32 @@ export interface UnitRow {
   maxCartPrice: number | null;
   maxOrderPrice: number | null;
   maxDrr: number | null;
-  margWithoutDrrTargetMarg: number | null;
-  margWithoutDrrPriceWithoutSpp: number | null;
-  margWithoutDrrPriceWithSpp: number | null;
-  margWithoutDrrProfit: number | null;
-  margWithoutDrrRoi: number | null;
-  margWithDrrTargetMarg: number | null;
-  margWithDrrCurrentDrr: number | null;
-  margWithDrrMaxCpm: number | null;
-  margWithDrrMaxCpc: number | null;
-  drrTarget: number | null;
-  drrMarg: number | null;
-  drrMaxCpm: number | null;
-  drrMaxCpc: number | null;
   ctrClickToCart?: number | null;
   barcodes?: ProductOption[];
+  
+  // ------ Поля калькуляторов - не приходят с бэка ------
+  drr?: number | null;
+  orderPromoPrice?: number | null;
+  costPerBuyout?: number | null;
+  expensesWithAdv?: number | null;
+  profitWithAdv?: number | null;
+  margWithAdv?: number | null;
+  roiWithAdv?: number | null;
+  forPayWithAdv?: number | null;
+  margWithoutDrrTargetMarg?: number | null;
+  margWithoutDrrPriceWithoutSpp?: number | null;
+  margWithoutDrrPriceWithSpp?: number | null;
+  margWithoutDrrProfit?: number | null;
+  margWithoutDrrRoi?: number | null;
+  margWithDrrTargetMarg?: number | null;
+  margWithDrrCurrentDrr?: number | null;
+  margWithDrrMaxCpm?: number | null;
+  margWithDrrMaxCpc?: number | null;
+  drrTarget?: number | null;
+  drrMarg?: number | null;
+  drrMaxCpm?: number | null;
+  drrMaxCpc?: number | null;
+  // --------------------------------------
 
   /**  TODO: это поле не приходит, но ожидается в {@link ItemColumn} */
   basket?: string;
