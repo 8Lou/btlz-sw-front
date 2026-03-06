@@ -25,6 +25,7 @@
    - Приемка и эквайринг
 
 4. **`advertisingExpensesCalculation.tsx`** - Расчет расходов на рекламу (РК)
+   > Это группа приходит пустой и заполняется с помощью WB-CALCULATOR. [MR 91](https://gitlab.btlz-api.ru/wb/sw-front/-/merge_requests/91)
    - Показатели ДРР (Доля Расходов на Рекламу)
    - Финансовые расчеты с учетом рекламы
    - ROI с рекламой
@@ -39,14 +40,17 @@
    - Максимальный ДРР
 
 7. **`marginCalculationWithoutCRR.tsx`** - Расчет по марже без ДРР
+   > Это группа приходит пустой и заполняется с помощью WB-CALCULATOR. [MR 91](https://gitlab.btlz-api.ru/wb/sw-front/-/merge_requests/91)
    - Расчеты на основе желаемой маржи
    - Цены и прибыль без учета рекламы
 
 8. **`marginCalculationWithCRR.tsx`** - Расчет по марже с ДРР
+   > Это группа приходит пустой и заполняется с помощью WB-CALCULATOR. [MR 91](https://gitlab.btlz-api.ru/wb/sw-front/-/merge_requests/91)
    - Расчет нужного ДРР для желаемой маржи
    - Максимальные показатели рекламы
 
 9. **`CRRCalculation.tsx`** - Расчет по ДРР
+   > Это группа приходит пустой и заполняется с помощью WB-CALCULATOR. [MR 91](https://gitlab.btlz-api.ru/wb/sw-front/-/merge_requests/91)
    - Расчеты на основе желаемого ДРР
    - Маржа и максимальные показатели
 

@@ -31,7 +31,7 @@ const ItemColumn = ({ row }: { row: Row<UnitRow> }) => {
       <div className={styles.right}>
         <div className={styles.title}>{data.subjectName || ''}</div>
         <div className={styles.text}>
-          {data.nmId || ''} / {'' /* TODO: Ожидается поле с бэка */}
+          {data.nmId || ''} / {data.vendorCode || ''}
         </div>
       </div>
     </div>
