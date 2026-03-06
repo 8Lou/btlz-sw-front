@@ -16,6 +16,7 @@ export type CostChangeParams = {
 
 interface Props {
   record: ExpenseRecord;
+  disabled?: boolean;
   onCostChange?: (dateFrom: Date, params: CostChangeParams) => void;
   onSave?: (dateFrom: Date) => void;
   onCancel?: (dateFrom: Date) => void;
@@ -25,6 +26,7 @@ interface Props {
 
 function ExpenseRecordFormComponent({
   record,
+  disabled,
   onCostChange,
   onSave,
   onCancel,
@@ -42,22 +44,25 @@ function ExpenseRecordFormComponent({
   );
 
   const handleSave = useCallback(() => {
+    if (disabled) return;
     onSave?.(record.dateFrom);
-  }, [onSave, record.dateFrom]);
+  }, [onSave, record.dateFrom, disabled]);
 
   const handleCancel = useCallback(() => {
     onCancel?.(record.dateFrom);
   }, [onCancel, record.dateFrom]);
 
   const handleRemove = useCallback(() => {
+    if (disabled) return;
     onRemove?.(record.dateFrom);
-  }, [onRemove, record.dateFrom]);
+  }, [onRemove, record.dateFrom, disabled]);
 
   return (
     <div
       className={clsx('bg-primary-500/5 border px-5 py-3.5 rounded-lg', {
         'border-red-300': errors.length > 0,
         'border-[#0E84E31A]': errors.length === 0,
+        'opacity-50 pointer-events-none': disabled,
       })}
       aria-labelledby={`record-${date}-title`}
     >
@@ -74,7 +79,7 @@ function ExpenseRecordFormComponent({
                 aria-label="Сохранить запись"
                 data-testid="expense-record-form-save-btn"
                 className="p-1 hover:bg-success-light rounded cursor-pointer"
-                disabled={errors.length > 0}
+                disabled={errors.length > 0 || disabled}
               >
                 <CheckIcon2 className="text-success" width={16} height={16} />
               </button>
@@ -182,6 +187,7 @@ import React from 'react';
 function areEqual(prev: Props, next: Props) {
   if (prev.record.dateFrom.getTime() !== next.record.dateFrom.getTime()) return false;
   if (prev.record.isSaved !== next.record.isSaved) return false;
+  if (prev.disabled !== next.disabled) return false;
 
   const prevItems = prev.record.items;
   const nextItems = next.record.items;

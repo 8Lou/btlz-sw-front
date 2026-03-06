@@ -8,6 +8,7 @@ import ProductOptionsTable from './ProductOptionsTable';
 interface Props {
   data: ExpenseAccountingData;
   occupiedDates?: Date[];
+  disabled?: boolean;
   onClose?: () => void;
   onAddRecord?: (date: Date) => void;
   onCancelAddingRecord?: (date: Date) => void;
@@ -25,6 +26,7 @@ interface Props {
 export default function ExpenseAccountingTable({
   data,
   occupiedDates = [],
+  disabled,
   onClose,
   onAddRecord,
   onCancelAddingRecord,
@@ -62,7 +64,11 @@ export default function ExpenseAccountingTable({
       </div>
 
       <div className="flex gap-3.5 py-3.5 overflow-x-auto">
-        <PlusButton occupiedDates={occupiedDates} onDate={onAddRecord ?? (() => {})} />
+        <PlusButton
+          occupiedDates={occupiedDates}
+          onDate={onAddRecord ?? (() => {})}
+          disabled={disabled}
+        />
         <div className="flex gap-3.5">
           {records.map((record) => {
             const timeKey = record.dateFrom.getTime();
@@ -72,6 +78,7 @@ export default function ExpenseAccountingTable({
               <ExpenseRecordForm
                 key={timeKey}
                 record={record}
+                disabled={disabled}
                 onCostChange={handleCostChange}
                 onSave={onCreateRecord}
                 onCancel={onCancelAddingRecord}

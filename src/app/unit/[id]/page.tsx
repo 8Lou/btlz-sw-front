@@ -33,6 +33,7 @@ import { UnitFilterSettings } from './ui/filters/UnitFilterSettings';
 import UnitExportButton from './ui/import-export/UnitExportButton';
 import { UnitImportButton } from './ui/import-export/UnitImportButton';
 import UnitTable from './ui/UnitTable';
+import ExpenseAccountingStatusBadge from './ui/ExpenseAccountingStatusBadge/ExpenseAccountingStatusBadge';
 import { UnitDataContext } from './model/dataContext';
 
 export default function UnitMain() {
@@ -249,7 +250,8 @@ export default function UnitMain() {
                         onUpdateFilter={updateFilter}
                         onResetFilters={resetFilters}
                       />
-                    </div>
+                      <ExpenseAccountingStatusBadge />
+                  </div>
                     <div className="flex gap-4">
                       <UnitImportButton />
                       <UnitExportButton data={unitData} />
