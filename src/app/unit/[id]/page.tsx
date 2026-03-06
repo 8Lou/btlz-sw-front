@@ -254,7 +254,7 @@ export default function UnitMain() {
                   </div>
                     <div className="flex gap-4">
                       <UnitImportButton />
-                      <UnitExportButton data={unitData} />
+                      <UnitExportButton />
                     </div>
                   </div>
                   <div className="overflow-hidden flex-1 flex flex-col">

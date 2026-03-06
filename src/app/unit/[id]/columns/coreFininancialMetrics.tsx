@@ -1,9 +1,8 @@
-import { formatCurrencyRub, formatPercent } from '@/utils/format';
-import { columnHelper, getCalcBg, WIDTHS } from './utils';
-import { OrdersSelect } from '@/shared/ui/orders-select/OrdersSelect';
 import { InfoTooltip } from '@/shared/ui/tooltip';
+import { formatCurrencyRub, formatPercent } from '@/utils/format';
 import { defaultThStyles } from './consts';
 import CurrencyRubCellWithExpenseAccountingToggler from './CurrencyRubCellWithExpenseAccountingToggler';
+import { columnHelper, getCalcBg, WIDTHS } from './utils';
 
 const coreFinancialMetrics = [
   columnHelper.accessor('buyoutPercent', {
@@ -46,7 +45,8 @@ const coreFinancialMetrics = [
         >
           Налог, %
         </InfoTooltip>
-        <OrdersSelect options={['УСН', 'Дох.-Расх.', 'ОСН']} defaultValue="УСН" />
+        {/* TODO: Пока не доступно, ждем апишки от бэка */}
+        {/* <OrdersSelect options={['УСН', 'Дох.-Расх.', 'ОСН']} defaultValue="УСН" /> */}
       </div>
     ),
     id: 'tax',
