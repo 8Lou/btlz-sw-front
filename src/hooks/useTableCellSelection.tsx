@@ -37,16 +37,27 @@ export const useTableCellSelection = ({
     }
   }, []);
 
+  const clearSelection = useCallback(() => {
+    if (selectedCellRef.current) {
+      selectedCellRef.current.classList.remove(selectedClass);
+      selectedCellRef.current = null;
+    }
+  }, [selectedClass]);
+
   const handleCellClick = useCallback(
     (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       const cell = target.closest(cellSelector);
-      if (!cell) return;
 
       const container = containerSelector
-        ? (cell.closest(containerSelector) as HTMLElement)
+        ? (target.closest(containerSelector) as HTMLElement)
         : containerRef.current;
-      if (!container || !container.contains(cell)) return;
+      if (!container || !container.contains(target)) return;
+
+      if (!cell) {
+        clearSelection();
+        return;
+      }
 
       if (selectedCellRef.current) {
         selectedCellRef.current.classList.remove(selectedClass);
@@ -55,7 +66,7 @@ export const useTableCellSelection = ({
       cell.classList.add(selectedClass);
       selectedCellRef.current = cell as HTMLElement;
     },
-    [cellSelector, containerSelector, selectedClass]
+    [cellSelector, containerSelector, selectedClass, clearSelection]
   );
 
   const handleClickOutside = useCallback(
@@ -63,13 +74,10 @@ export const useTableCellSelection = ({
       const target = e.target as HTMLElement;
       const container = containerRef.current;
       if (container && !container.contains(target)) {
-        if (selectedCellRef.current) {
-          selectedCellRef.current.classList.remove(selectedClass);
-          selectedCellRef.current = null;
-        }
+        clearSelection();
       }
     },
-    [selectedClass]
+    [clearSelection]
   );
   const handleCopy = useCallback(
     (e: ClipboardEvent) => {
