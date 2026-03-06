@@ -5,11 +5,13 @@ import {
   useRowPopover,
   useTableContext,
 } from '@/features/unit/expense-accounting';
+import { useUnitCalcSignal } from '@/features/unit/expense-accounting/socket-processing';
 import { useMeasure } from '@/shared/lib/use-measure';
 import { FloatingFocusManager, FloatingPortal, useTransitionStyles } from '@floating-ui/react';
 import clsx from 'clsx';
-import { RefObject, useEffect, useState, useCallback } from 'react';
+import { RefObject, useCallback, useEffect, useState } from 'react';
 import useExpenseAccountingStore from '../../model/useExpenseAccounting';
+import { UnitStatusType } from '@/features/unit/expense-accounting/socket-processing/types';
 
 type Props = {
   nmId: number;
@@ -27,6 +29,7 @@ type Props = {
 function ExpenseAccountingPopover({ reference, nmId, productOptions, onReferenceProps }: Props) {
   const { activeNmId, close } = useExpenseAccountingStore();
   const workspaceId = useWorkspaceId();
+  const { statuses, isConnected } = useUnitCalcSignal([workspaceId].filter(Boolean) as number[]);
 
   const isOpen = activeNmId === nmId;
 
@@ -126,6 +129,7 @@ function ExpenseAccountingPopover({ reference, nmId, productOptions, onReference
                   productOptions={productOptions}
                   onClose={handleClose}
                   onHasDraftChanges={handleHasDraftChanges}
+                  disabled={!isConnected || statuses[nmId]?.status === UnitStatusType.PROCESSING}
                 />
               )}
             </div>

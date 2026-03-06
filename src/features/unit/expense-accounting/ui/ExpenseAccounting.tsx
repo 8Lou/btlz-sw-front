@@ -8,6 +8,7 @@ interface Props {
   workspaceId: number;
   nmId: number;
   productOptions: ProductOption[];
+  disabled?: boolean;
   onClose?: () => void;
   onHasDraftChanges?: (hasDraftChange: boolean) => void;
 }
@@ -16,6 +17,7 @@ export default function ExpenseAccounting({
   workspaceId,
   nmId,
   productOptions,
+  disabled,
   onHasDraftChanges,
   onClose,
 }: Props) {
@@ -41,16 +43,24 @@ export default function ExpenseAccounting({
   }
 
   return (
-    <ExpenseAccountingTable
-      data={data}
-      occupiedDates={occupiedDates}
-      onClose={onClose}
-      onAddRecord={handleAddRecord}
-      onCancelAddingRecord={handleCancelAddingRecord}
-      onUpdateCost={handleUpdateCost}
-      onCreateRecord={handleCreateRecord}
-      onRemoveRecord={handleRemoveRecord}
-      validationErrors={errors}
-    />
+    <div className="relative min-h-82">
+      {disabled && (
+        <div className="absolute right-10 bottom-2 bg-gray-100 px-4 text-center py-4 text-gray-500">
+          Идёт перерасчёт...
+        </div>
+      )}
+      <ExpenseAccountingTable
+        data={data}
+        occupiedDates={occupiedDates}
+        disabled={disabled}
+        onClose={onClose}
+        onAddRecord={handleAddRecord}
+        onCancelAddingRecord={handleCancelAddingRecord}
+        onUpdateCost={handleUpdateCost}
+        onCreateRecord={handleCreateRecord}
+        onRemoveRecord={handleRemoveRecord}
+        validationErrors={errors}
+      />
+    </div>
   );
 }

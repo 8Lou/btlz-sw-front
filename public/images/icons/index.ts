@@ -5,6 +5,7 @@ export { default as ChatIcon } from './ChatIcon';
 export { default as CopyIcon } from './CopyIcon';
 export { default as CheckIcon } from './CheckIcon';
 export { default as CheckIcon2 } from './CheckIcon2';
+export { default as CheckCircleIcon } from './CheckCircleIcon';
 export { default as ChecklistIcon } from './ChecklistIcon';
 export { default as ChevronDownIcon } from './ChevronDownIcon';
 export { default as ChevronUp } from './ChevronUpIcon';
