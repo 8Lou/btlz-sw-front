@@ -1,54 +1,8 @@
-.containerTariffInfo {
-  padding: 12px 24px 24px 24px;
-  border-bottom: 1px solid #F1F1F4;
-}
-
 .title {
   font-weight: 500;
   font-size: 16px;
   line-height: 120%;
-  color: #090E1C;
-}
-
-.column {
-  line-height: 120%;
-  font-weight: 400;
-  &Container {
-    display: flex;
-    gap: 24px;
-    margin-top: 24px;
-  }
-  &Head {
-    font-size: 12px;
-    color: #4B5675;
-  }
-  &Data {
-    margin-top: 8px;
-    font-size: 16px;
-    display: flex;
-    gap: 6px;
-    color: #252F4A;
-    align-items: end;
-    span {
-      font-size: 12px;
-      color: #F8285A;
-    }
-  }
-}
-
-.buttons {
-  display: flex;
-  gap: 8px;
-  margin-top: 24px;
-  &Primary {
-    width: 194px;
-  }
-  &Secondary {
-    width: 81px;
-  }
-  &Outline {
-    width: 122px;
-  }
+  color: #090e1c;
 }
 
 .containerAllTariffs {
@@ -69,7 +23,7 @@
   width: 378px;
   padding: 24px;
   border-radius: 6px;
-  border: 1px solid #F1F1F4;
+  border: 1px solid #f1f1f4;
 
   &Title {
     display: flex;
@@ -77,7 +31,7 @@
     font-size: 20px;
     line-height: 130%;
     font-weight: 600;
-    color: #252F4A;
+    color: #252f4a;
     align-items: center;
 
     span {
@@ -87,10 +41,10 @@
       gap: 4px;
       font-size: 10px;
       font-weight: 400;
-      color: #FFFFFF;
+      color: #ffffff;
       padding: 3px 4px;
       border-radius: 4px;
-      background: #17C653;
+      background: #17c653;
     }
   }
 
@@ -99,7 +53,7 @@
     font-weight: 400;
     font-size: 10px;
     line-height: 120%;
-    color: #78829D;
+    color: #78829d;
   }
 
   &Check {
@@ -108,28 +62,28 @@
     gap: 12px;
     font-weight: 400;
     padding: 16px 0 24px 0;
-    border-bottom: 1px solid #F1F1F4;
+    border-bottom: 1px solid #f1f1f4;
 
     &Item {
       font-size: 12px;
       line-height: 120%;
       display: flex;
       align-items: center;
-      color: #4B5675;
+      color: #4b5675;
     }
     &ItemDisable {
       font-size: 12px;
       line-height: 120%;
       display: flex;
       align-items: center;
-      color: #99A1B7;
+      color: #99a1b7;
     }
   }
 }
 
 .price {
   padding: 24px 0;
-  color: #252F4A;
+  color: #252f4a;
   font-size: 14px;
   line-height: 120%;
   font-weight: 400;
@@ -138,21 +92,21 @@
   &Or {
     font-size: 12px;
     line-height: 120%;
-    color: #99A1B7;
+    color: #99a1b7;
     padding: 4px 0;
   }
 
   &Discount {
     border-radius: 4px;
     font-size: 12px;
-    color: #17C653;
+    color: #17c653;
     padding: 2px 4px;
-    background: #EAFFF1;
+    background: #eafff1;
     margin-left: 8px;
   }
 
   &ByRequest {
     padding: 20px;
-    color: #C4CADA;
+    color: #c4cada;
   }
 }

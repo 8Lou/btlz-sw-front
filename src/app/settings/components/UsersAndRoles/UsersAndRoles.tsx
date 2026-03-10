@@ -10,6 +10,7 @@ import { Select } from '@/shared/ui/select/Select';
 import Button from '@/shared/ui/button/Button';
 import PlusIcon from '@/icons/PlusIcon';
 import SearchIcon from '@/icons/SearchIcon';
+import SettingsSectionSingleRow from '@/app/settings/components/SettingsSectionBlock/SettingsSectionSingleRow';
 import AddNewUserModal from '@/app/settings/components/AddNewUserModal/AddNewUserModal';
 import ConfirmAddNewUserModal from '@/app/settings/components/ConfirmAddNewUserModal/ConfirmAddNewUserModal';
 import { deleteWorkspaceMember, updateAdminCabinets } from '@/api/api';
@@ -128,7 +129,10 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
       }
 
       const currentCabinets = user.cabinets || [];
-      const currentNames = currentCabinets.map((c) => c.name).sort().join(',');
+      const currentNames = currentCabinets
+        .map((c) => c.name)
+        .sort()
+        .join(',');
       const sortedNew = [...newCabinets].sort().join(',');
 
       if (currentNames === sortedNew) {
@@ -159,8 +163,7 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
           showToast('Кабинеты успешно обновлены', ToastType.Access);
         })
         .catch((error: unknown) => {
-          const message =
-            error instanceof Error ? error.message : 'Не удалось обновить кабинеты';
+          const message = error instanceof Error ? error.message : 'Не удалось обновить кабинеты';
           showToast(message, ToastType.Error);
           console.error(error);
         });
@@ -221,7 +224,10 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
       setIsDeleteModalOpen(false);
       setUserIdToDelete(null);
     } catch (e) {
-      showToast(e instanceof Error ? e.message : 'Не удалось удалить пользователя', ToastType.Error);
+      showToast(
+        e instanceof Error ? e.message : 'Не удалось удалить пользователя',
+        ToastType.Error,
+      );
     } finally {
       setIsDeleting(false);
     }
@@ -234,6 +240,26 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
   const handleClosePopover = useCallback((key: string) => {
     setOpenPopovers((prev) => ({ ...prev, [key]: false }));
   }, []);
+
+  const handleSearchQueryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
+  };
+
+  const renderRoleOption = (value: string) => {
+    if (value === '__ALL_ROLES__') {
+      return 'Все роли';
+    }
+    const role = value === Role.Owner || value === Role.Admin ? value : Role.Admin;
+    return getRoleLabel(role);
+  };
+
+  const handleOpenAddUserModal = () => {
+    if (!canInvite) {
+      showToast('Недостаточно прав', ToastType.Error);
+      return;
+    }
+    setOpenModalAddUser((prev) => !prev);
+  };
 
   const columns: SimpleTableColumn<UserRow>[] = useMemo(
     () =>
@@ -313,64 +339,54 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
 
   return (
     <div className={styles.container}>
-      <div className={styles.panelControl}>
-        <div className={styles.panelControlInput}>
-          <Input
-            placeholder="Поиск по имени/email"
-            prefixIcon={<SearchIcon width={16} height={16} />}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-          <Select
-            value={roleFilter}
-            onChange={setRoleFilter}
-            options={roleOptions}
-            renderOption={(value) => {
-              if (value === '__ALL_ROLES__') {
-                return 'Все роли';
-              }
-              const role = value === Role.Owner || value === Role.Admin ? value : Role.Admin;
-              return getRoleLabel(role);
-            }}
-            className={styles.panelControlSelect}
-          />
-          <Select
-            value={cabinetFilter}
-            onChange={setCabinetFilter}
-            options={cabinetOptions}
-            renderOption={(value) => (value === '__ALL_CABINETS__' ? 'Все кабинеты' : value)}
-            className={styles.panelControlSelect}
-            disabled={allCabinets.length === 0}
-          />
-          {/*TODO wait full version role model*/}
-          {/*<Select*/}
-          {/*  value="Все разделы"*/}
-          {/*  onChange={() => {}}*/}
-          {/*  options={['Все разделы']}*/}
-          {/*  className={styles.panelControlSelect}*/}
-          {/*/>*/}
-          {/*<Select*/}
-          {/*  value="Все SKU"*/}
-          {/*  onChange={() => {}}*/}
-          {/*  options={['Все SKU']}*/}
-          {/*  className={styles.panelControlSelect}*/}
-          {/*/>*/}
-        </div>
-        <Button
-          size="md"
-          disabled={!canInvite}
-          leftIcon={<PlusIcon color="white" />}
-          onClick={() => {
-            if (!canInvite) {
-              showToast('Недостаточно прав', ToastType.Error);
-              return;
-            }
-            setOpenModalAddUser(!openModalAddUser);
-          }}
-        >
-          Добавить пользователя
-        </Button>
-      </div>
+      <SettingsSectionSingleRow
+        left={
+          <>
+            <Input
+              placeholder="Поиск по имени/email"
+              prefixIcon={<SearchIcon width={16} height={16} />}
+              value={searchQuery}
+              onChange={handleSearchQueryChange}
+            />
+            <Select
+              value={roleFilter}
+              onChange={setRoleFilter}
+              options={roleOptions}
+              renderOption={renderRoleOption}
+              className="w-50!"
+            />
+            <Select
+              value={cabinetFilter}
+              onChange={setCabinetFilter}
+              options={cabinetOptions}
+              renderOption={(value) => (value === '__ALL_CABINETS__' ? 'Все кабинеты' : value)}
+              className="w-50!"
+              disabled={allCabinets.length === 0}
+            />
+            {/*TODO wait full version role model*/}
+            {/*<Select*/}
+            {/*  value="Все разделы"*/}
+            {/*  onChange={() => {}}*/}
+            {/*  options={['Все разделы']}*/}
+            {/*/>*/}
+            {/*<Select*/}
+            {/*  value="Все SKU"*/}
+            {/*  onChange={() => {}}*/}
+            {/*  options={['Все SKU']}*/}
+            {/*/>*/}
+          </>
+        }
+        right={
+          <Button
+            size="md"
+            disabled={!canInvite}
+            leftIcon={<PlusIcon color="white" />}
+            onClick={handleOpenAddUserModal}
+          >
+            Добавить пользователя
+          </Button>
+        }
+      />
       <SimpleTable<UserRow>
         columns={columns}
         data={sortedUsers}
@@ -378,7 +394,11 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
         sortDirection={sortDirection}
         onSort={handleSort}
       />
-      <AddNewUserModal isOpen={openModalAddUser} onClose={setOpenModalAddUser} cabinets={allCabinetsData} />
+      <AddNewUserModal
+        isOpen={openModalAddUser}
+        onClose={setOpenModalAddUser}
+        cabinets={allCabinetsData}
+      />
 
       <ConfirmAddNewUserModal
         isOpen={openModalConfirmAddUser}

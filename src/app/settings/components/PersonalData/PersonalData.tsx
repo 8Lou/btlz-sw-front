@@ -4,6 +4,8 @@ import React, { useEffect, useMemo, useCallback, useState } from 'react';
 import Input from '@/shared/ui/input/Input';
 import styles from './PersonalData.module.scss';
 import Button from '@/shared/ui/button/Button';
+import SettingsSectionBlock from '@/app/settings/components/SettingsSectionBlock/SettingsSectionBlock';
+import SettingsSectionFormRow from '@/app/settings/components/SettingsSectionForm/SettingsSectionFormRow';
 import { useAuth } from '@/contexts/AuthContext';
 import SimpleTable, { SimpleTableColumn } from '@/shared/ui/simple-table/SimpleTable';
 import { Role, UserRow } from '@/app/settings/types/types';
@@ -65,7 +67,9 @@ export default function PersonalData({
       if (hasNameChange) {
         const res = await patchMe<unknown>({ name: nextName });
         const resUser =
-          res && typeof res === 'object' && 'data' in res ? (res as { data: typeof user }).data : null;
+          res && typeof res === 'object' && 'data' in res
+            ? (res as { data: typeof user }).data
+            : null;
         if (resUser) {
           updateUser(resUser);
         } else {
@@ -148,9 +152,7 @@ export default function PersonalData({
         sortAccessor: (row: UserRow) => row.role.toLowerCase(),
         render: (row: UserRow) => (
           <div className={styles.fieldWrapper}>
-            <div className={getRoleClassName(row.role)}>
-              {getRoleLabel(row.role)}
-            </div>
+            <div className={getRoleClassName(row.role)}>{getRoleLabel(row.role)}</div>
           </div>
         ),
       },
@@ -191,61 +193,62 @@ export default function PersonalData({
 
   return (
     <div>
-      <div className={styles.container}>
-        <h2 className={styles.title}>Персональные данные</h2>
-        <div className={styles.content}>
-          {/*TODO: return this when file storage is added to the dev server*/}
-          {/*<div className={styles.photoSection}>*/}
-          {/*  <div className={styles.photoUpload} onClick={handlePhotoClick}>*/}
-          {/*    <input*/}
-          {/*      ref={fileInputRef}*/}
-          {/*      type="file"*/}
-          {/*      accept="image/*"*/}
-          {/*      onChange={handlePhotoChange}*/}
-          {/*      className={styles.fileInput}*/}
-          {/*    />*/}
-          {/*    {photoPreview ? (*/}
-          {/*      <div className={styles.photoPreview}>*/}
-          {/*        <Image src={photoPreview} alt="Preview" width={200} height={200} unoptimized />*/}
-          {/*      </div>*/}
-          {/*    ) : (*/}
-          {/*      <div className={styles.photoPlaceholder}>*/}
-          {/*        <DownloadIcon/>*/}
-          {/*        <span className={styles.photoText}>Фото</span>*/}
-          {/*      </div>*/}
-          {/*    )}*/}
-          {/*  </div>*/}
-          {/*</div>*/}
-          <div className={styles.formContainer}>
-            <div className={styles.personalDataContainer}>
-              <div className={styles.personalData}>
-                <Input
-                  label="Имя"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  type="text"
-                />
-              </div>
-              <div className={styles.personalData}>
-                <Input
-                  label="Email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  type="email"
-                />
-              </div>
-            </div>
-            <div className={styles.saveDataContainer}>
-              <Button size={'md'} onClick={handleSave} variant={'primary'} disabled={isSaving}>
-                Сохранить
-              </Button>
-              <Button size={'md'} onClick={handleCancel} variant={'outline'} disabled={isSaving}>
-                Отменить
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <SettingsSectionBlock
+        title="Персональные данные"
+        actions={
+          <>
+            <Button size="md" onClick={handleSave} variant="primary" disabled={isSaving}>
+              Сохранить
+            </Button>
+            <Button size="md" onClick={handleCancel} variant="outline" disabled={isSaving}>
+              Отменить
+            </Button>
+          </>
+        }
+      >
+        {/*TODO: return this when file storage is added to the dev server*/}
+        {/*<div className={styles.photoSection}>*/}
+        {/*  <div className={styles.photoUpload} onClick={handlePhotoClick}>*/}
+        {/*    <input*/}
+        {/*      ref={fileInputRef}*/}
+        {/*      type="file"*/}
+        {/*      accept="image/*"*/}
+        {/*      onChange={handlePhotoChange}*/}
+        {/*      className={styles.fileInput}*/}
+        {/*    />*/}
+        {/*    {photoPreview ? (*/}
+        {/*      <div className={styles.photoPreview}>*/}
+        {/*        <Image src={photoPreview} alt="Preview" width={200} height={200} unoptimized />*/}
+        {/*      </div>*/}
+        {/*    ) : (*/}
+        {/*      <div className={styles.photoPlaceholder}>*/}
+        {/*        <DownloadIcon/>*/}
+        {/*        <span className={styles.photoText}>Фото</span>*/}
+        {/*      </div>*/}
+        {/*    )}*/}
+        {/*  </div>*/}
+        {/*</div>*/}
+        <SettingsSectionFormRow
+          fields={[
+            <Input
+              key="name"
+              label="Имя"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              type="text"
+              className="w-50!"
+            />,
+            <Input
+              key="email"
+              label="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              type="email"
+              className="w-50!"
+            />,
+          ]}
+        />
+      </SettingsSectionBlock>
       <SimpleTable<UserRow>
         columns={columns}
         data={sortedUsers}
@@ -255,7 +258,5 @@ export default function PersonalData({
         rowKey={(row) => row.id}
       />
     </div>
-
   );
 }
-

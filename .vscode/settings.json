@@ -1,5 +1,4 @@
 {
-    "cSpell.words": [
-        "barcodes"
-    ]
+  "cSpell.words": ["barcodes"],
+  "tailwindCSS.experimental.configFile": "src/app/globals.scss"
 }

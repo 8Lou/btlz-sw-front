@@ -9,6 +9,7 @@ import { ToastType } from '@/contexts/ToastContext/types';
 import styles from './TokensAndCabinets.module.scss';
 import { Select } from '@/shared/ui/select/Select';
 import PlusIcon from '@/icons/PlusIcon';
+import SettingsSectionSingleRow from '@/app/settings/components/SettingsSectionBlock/SettingsSectionSingleRow';
 import { SimpleTable, type SimpleTableColumn, SortDirection } from '@/shared/ui/simple-table';
 import { useTableSort } from '@/hooks/useTableSort';
 import { sortTableData } from '@/utils/sortTableData';
@@ -44,7 +45,11 @@ interface TokensAndCabinetsProps {
   onTokensUpdated?: () => void;
 }
 
-export default function TokensAndCabinets({ workspaceId, users, onTokensUpdated }: TokensAndCabinetsProps) {
+export default function TokensAndCabinets({
+  workspaceId,
+  users,
+  onTokensUpdated,
+}: TokensAndCabinetsProps) {
   const { showToast } = useToast({ isShortVariant: false });
   const { workspace, loading: workspaceLoading, refresh, loadAllWorkspaces } = useWorkspace();
   const { user: currentUser } = useAuth();
@@ -61,15 +66,17 @@ export default function TokensAndCabinets({ workspaceId, users, onTokensUpdated 
   const allCabinets = useMemo(() => getAllCabinetsFromMembers(users), [users]);
 
   const wbTokens = useMemo(() => {
-    return allCabinets.map((cabinet): WbToken => ({
-      sid: cabinet.sid,
-      name: cabinet.name,
-      tradeMark: '',
-      status: TokenStatus.ACTIVE,
-      dateAdded: cabinet.dateAdded || '',
-      marketplace: cabinet.marketplace || 'Wildberries',
-      token: cabinet.token,
-    }));
+    return allCabinets.map(
+      (cabinet): WbToken => ({
+        sid: cabinet.sid,
+        name: cabinet.name,
+        tradeMark: '',
+        status: TokenStatus.ACTIVE,
+        dateAdded: cabinet.dateAdded || '',
+        marketplace: cabinet.marketplace || 'Wildberries',
+        token: cabinet.token,
+      }),
+    );
   }, [allCabinets]);
 
   const actorRole = useMemo(
@@ -78,24 +85,26 @@ export default function TokensAndCabinets({ workspaceId, users, onTokensUpdated 
   );
   const canManageTokens = useMemo(() => canManageCabinetTokens(actorRole), [actorRole]);
 
-
-  const handleDeleteToken = useCallback(async (sid: string) => {
-    if (!workspaceId) {
-      showToast('Ошибка id пространства', ToastType.Error);
-      return;
-    }
-    if (!canManageTokens) {
-      showToast('Недостаточно прав', ToastType.Error);
-      return;
-    }
-    try {
-      await deleteWbCabinetToken(sid, workspaceId);
-      showToast('Токен успешно деактивирован', ToastType.Access);
-      refresh();
-    } catch (error) {
-      showToast(error instanceof Error ? error.message : 'Ошибка', ToastType.Error);
-    }
-  }, [workspaceId, canManageTokens, showToast, refresh]);
+  const handleDeleteToken = useCallback(
+    async (sid: string) => {
+      if (!workspaceId) {
+        showToast('Ошибка id пространства', ToastType.Error);
+        return;
+      }
+      if (!canManageTokens) {
+        showToast('Недостаточно прав', ToastType.Error);
+        return;
+      }
+      try {
+        await deleteWbCabinetToken(sid, workspaceId);
+        showToast('Токен успешно деактивирован', ToastType.Access);
+        refresh();
+      } catch (error) {
+        showToast(error instanceof Error ? error.message : 'Ошибка', ToastType.Error);
+      }
+    },
+    [workspaceId, canManageTokens, showToast, refresh],
+  );
 
   const closeTokenModal = () => {
     setIsAddTokenModalOpen(false);
@@ -118,6 +127,14 @@ export default function TokensAndCabinets({ workspaceId, users, onTokensUpdated 
     setIsDeleteTokenModalOpen(false);
     setTokenToDelete(null);
   }, []);
+
+  const handleOpenAddTokenModal = () => {
+    if (!canManageTokens) {
+      showToast('Недостаточно прав', ToastType.Error);
+      return;
+    }
+    setIsAddTokenModalOpen(true);
+  };
 
   const handleConfirmDelete = useCallback(async () => {
     if (!tokenToDelete) return;
@@ -146,10 +163,7 @@ export default function TokensAndCabinets({ workspaceId, users, onTokensUpdated 
     }).format(date);
   }, []);
 
-  const getMarketplace = useCallback(
-    (token: WbToken) => token.marketplace || '—',
-    [],
-  );
+  const getMarketplace = useCallback((token: WbToken) => token.marketplace || '—', []);
 
   const getTokenValue = useCallback((token: WbToken) => (token.token as string) || token.sid, []);
 
@@ -238,7 +252,14 @@ export default function TokensAndCabinets({ workspaceId, users, onTokensUpdated 
         ),
       },
     ],
-    [formatDate, getMarketplace, getTokenValue, handleOpenDeleteModal, canManageTokens, getCabinetNamesForToken],
+    [
+      formatDate,
+      getMarketplace,
+      getTokenValue,
+      handleOpenDeleteModal,
+      canManageTokens,
+      getCabinetNamesForToken,
+    ],
   );
 
   const sortedTokens = useMemo(
@@ -261,7 +282,10 @@ export default function TokensAndCabinets({ workspaceId, users, onTokensUpdated 
         showToast('Название успешно обновлено', ToastType.Access);
         await Promise.all([refresh(), loadAllWorkspaces()]);
       } catch (error) {
-        showToast(error instanceof Error ? error.message : 'Ошибка обновления названия', ToastType.Error);
+        showToast(
+          error instanceof Error ? error.message : 'Ошибка обновления названия',
+          ToastType.Error,
+        );
       }
     },
     [workspaceId, workspace, canManageTokens, showToast, refresh, loadAllWorkspaces],
@@ -269,30 +293,30 @@ export default function TokensAndCabinets({ workspaceId, users, onTokensUpdated 
 
   return (
     <>
-      <div className={styles.controls}>
-        <EditableInput
-          value={workspace?.name || ''}
-          onSave={handleUpdateName}
-          placeholder="Введите название"
-          disabled={!canManageTokens}
-        />
-        <Select value="Wildberries" onChange={() => {}} options={['Wildberries']} width={200} />
-        <Button
-          variant="primary"
-          size="md"
-          disabled={!canManageTokens}
-          leftIcon={<PlusIcon color="white" />}
-          onClick={() => {
-            if (!canManageTokens) {
-              showToast('Недостаточно прав', ToastType.Error);
-              return;
-            }
-            setIsAddTokenModalOpen(true);
-          }}
-        >
-          Добавить токен
-        </Button>
-      </div>
+      <SettingsSectionSingleRow
+        left={
+          <>
+            <EditableInput
+              value={workspace?.name || ''}
+              onSave={handleUpdateName}
+              placeholder="Введите название"
+              disabled={!canManageTokens}
+            />
+            <Select value="Wildberries" onChange={() => {}} options={['Wildberries']} width={200} />
+          </>
+        }
+        right={
+          <Button
+            variant="primary"
+            size="md"
+            disabled={!canManageTokens}
+            leftIcon={<PlusIcon color="white" />}
+            onClick={handleOpenAddTokenModal}
+          >
+            Добавить токен
+          </Button>
+        }
+      />
       <div>
         <div>
           {workspaceLoading ? (
@@ -329,7 +353,11 @@ export default function TokensAndCabinets({ workspaceId, users, onTokensUpdated 
         }}
         onClose={closeTokenModal}
       />
-      <DeleteTokenModal isOpen={isDeleteTokenModalOpen} onClose={handleCloseDeleteModal} onConfirm={handleConfirmDelete} />
+      <DeleteTokenModal
+        isOpen={isDeleteTokenModalOpen}
+        onClose={handleCloseDeleteModal}
+        onConfirm={handleConfirmDelete}
+      />
     </>
   );
 }
