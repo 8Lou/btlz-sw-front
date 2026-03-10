@@ -1,14 +1,16 @@
-import '@tanstack/react-table';
-import { CSSProperties } from 'react';
+import type { RowData, Cell } from '@tanstack/react-table';
+import type { CSSProperties } from 'react';
 import type { MonthlyPlanningTotals } from '@/app/planning/month/[id]/model/MonthlyPlanningTotals';
 
-declare module '@tanstack/react-table' {
-  interface TableMeta<_TData extends RowData> {
-    totals?: MonthlyPlanningTotals;
-  }
+declare module '@tanstack/table-core' {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  interface TableMeta<TData extends RowData> {
+    totals?: MonthlyPlanningTotals;
+    onTagsChange?: () => void;
+  }
   interface ColumnMeta<TData extends RowData, TValue> {
     /** Текст заголовка колонки. Нужен, если header это шаблон. */
+    isSectionBar?: boolean;
     headerText?: string;
     thClassName?: string;
     thStyles?: (() => CSSProperties) | CSSProperties;

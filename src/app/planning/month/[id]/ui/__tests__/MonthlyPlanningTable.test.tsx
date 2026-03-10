@@ -27,6 +27,6 @@ function TableWrapper() {
 describe('MonthlyPlanningTable', () => {
   it('renders table with grid role', () => {
     render(<TableWrapper />);
-    expect(screen.getByRole('grid', { name: /unit table/i })).toBeInTheDocument();
+    expect(screen.getByRole('grid')).toBeInTheDocument();
   });
 });

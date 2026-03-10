@@ -97,7 +97,6 @@ const ColumnsSettingsContent = <TRowData extends RowData>({
             <div
               className={clsx('cursor-pointer h-10 flex items-center border-gray-400', {
                 'border-l': column.depth === 1,
-                'mt-6': column.columns.length,
               })}
               style={{ paddingLeft: column.depth * 12, marginLeft: column.depth * 12 }}
               key={`${column.id}-${i}`}

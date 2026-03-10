@@ -108,7 +108,7 @@ const monthlyForecastColumns = [
         enableSorting: false,
         meta: {
           thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
-          tdClassName: (row) => {
+          tdClassName: (row: MonthlyPlanningRow) => {
             const value = row.forecastMarketPercent ?? 0;
             return value > 0 ? '!bg-success-light' : '!bg-gray-light';
           },

@@ -29,31 +29,32 @@ export const useTableColumnVirtualization = <TRowData extends RowData>(
 ) => {
   const visibleColumns = table.getVisibleLeafColumns();
 
+  const enabled = config.enableColumnVirtualization !== false;
+
   const pinnedLeftColumns = visibleColumns.filter((col) => col.getIsPinned() === 'left');
   const pinnedRightColumns = visibleColumns.filter((col) => col.getIsPinned() === 'right');
   const unpinnedColumns = visibleColumns.filter((col) => !col.getIsPinned());
-  // Map virtual index → actual visible column index (for grid positioning)
   const unpinnedStartIndex = pinnedLeftColumns.length;
 
   const columnVirtualizer = useVirtualizer({
-    count: unpinnedColumns.length,
+    count: enabled ? unpinnedColumns.length : 0,
     estimateSize: (index) => unpinnedColumns[index].getSize(),
-    getScrollElement: () => containerRef.current,
+    getScrollElement: () => (enabled ? containerRef.current : null),
     horizontal: true,
     overscan: config.columnOverscan ?? 5,
   });
 
-  const virtualColumns = columnVirtualizer.getVirtualItems();
-
-  const virtualColumnPadding = getColumnVirtualPadding(columnVirtualizer, virtualColumns);
+  const virtualItems = columnVirtualizer.getVirtualItems();
 
   return {
     unpinnedStartIndex,
-    virtualColumns,
+    virtualColumns: enabled ? virtualItems : null,
     pinnedLeftColumns,
     pinnedRightColumns,
     unpinnedColumnsCount: unpinnedColumns.length,
-    virtualColumnPadding,
+    virtualColumnPadding: enabled
+      ? getColumnVirtualPadding(columnVirtualizer, virtualItems)
+      : { left: 0, right: 0 },
   };
 };
 

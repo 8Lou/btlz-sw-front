@@ -19,6 +19,7 @@ const config: TableConfig = {
   headerHeight: 80,
   estimateRowHeight: 60,
   enableVirtualization: true,
+  enableColumnVirtualization: false,
   rowOverscan: 5,
   columnOverscan: 5,
 };

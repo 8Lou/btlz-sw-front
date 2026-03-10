@@ -32,7 +32,7 @@ function getIsVisible<TRowData>(column: Column<TRowData, unknown>): boolean {
 
 function handleToggleVisibility<TRowData>(
   column: Column<TRowData, unknown>,
-  value?: boolean
+  value?: boolean,
 ): void {
   if (column.columns.length) {
     const newValue = value !== undefined ? value : !getIsVisible(column);
@@ -49,27 +49,26 @@ export default function BlockHeaderVisibilitySettings<TRowData extends RowData>(
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [searchCols, setSearchCol] = useState('');
 
-  const allHeaderColumns = useMemo(() =>
-    table.getAllColumns().filter((column) => {
-      const meta = column.columnDef.meta as { isSeparator?: boolean; blockId?: string } | undefined;
-      if (meta?.isSeparator) return false;
-      if (column.id.startsWith('section_')) return false;
-      if (column.id === 'nm_id') return false;
-      const label = getHeaderLabel(column);
-      if (!label || label.trim() === '') return false;
-      return !!meta?.blockId;
-    }),
-  [table]);
+  const allHeaderColumns = useMemo(
+    () =>
+      table.getAllColumns().filter((column) => {
+        const meta = column.columnDef.meta;
+        if (meta?.isSeparator) return false;
+        if (column.id.startsWith('section_')) return false;
+        if (column.id === 'nm_id') return false;
+        const label = getHeaderLabel(column);
+        if (!label || label.trim() === '') return false;
+        return !!meta?.blockId;
+      }),
+    [table],
+  );
 
   const filteredCols = useMemo(
     () =>
       allHeaderColumns.filter((column) =>
-        searchAny(searchCols, [
-          getHeaderLabel(column),
-          column.parent?.columnDef.header as string,
-        ])
+        searchAny(searchCols, [getHeaderLabel(column), column.parent?.columnDef.header as string]),
       ),
-    [allHeaderColumns, searchCols]
+    [allHeaderColumns, searchCols],
   );
 
   const handleSelectAll = () => {
@@ -102,7 +101,6 @@ export default function BlockHeaderVisibilitySettings<TRowData extends RowData>(
               <div
                 className={clsx('cursor-pointer h-10 flex items-center border-gray-400', {
                   'border-l': column.depth === 1,
-                  'mt-6': column.columns.length > 0,
                 })}
                 style={{
                   paddingLeft: column.depth * 12,

@@ -118,7 +118,7 @@ export default function TanstackTable<TRowData extends RowData>({
       <div
         ref={tableContainerRef}
         className={clsx(
-          'overflow-auto absolute top-0 left-0 right-0 bottom-0 contain-[paint] will-change-transform',
+          'overflow-auto absolute top-0 left-0 right-0 bottom-0 will-change-transform',
           className,
         )}
         role="grid"
@@ -174,12 +174,17 @@ export default function TanstackTable<TRowData extends RowData>({
                 );
               };
 
+              const lastPinnedLeftId = headerGroup.headers
+                .filter((h) => h.column.getIsPinned() === 'left')
+                .pop()?.id;
+
               return (
                 <tr key={headerGroup.id} className="contents" role="rowgroup">
                   {headerGroup.headers.map((header) => {
                     if (header.isPlaceholder) return null;
 
                     const actualIndex = header.index;
+                    const isLastPinnedLeft = header.id === lastPinnedLeftId;
 
                     const isUnpinned = header.column.getIsPinned() !== 'left';
                     const isFirstUnpinned =
@@ -193,6 +198,7 @@ export default function TanstackTable<TRowData extends RowData>({
                       clsx(
                         actualIndex > 0 && 'border-l',
                         isFirstUnpinned && 'first-unpinned-cell-shadow',
+                        isLastPinnedLeft && 'pinned-left-edge-shadow',
                       ),
                     );
                   })}

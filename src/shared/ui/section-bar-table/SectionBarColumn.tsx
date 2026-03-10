@@ -29,10 +29,11 @@ export function createSectionBarColumnDef<TRow extends RowData>(
 
   const getHeaderData = () => (
     <div
-      className="relative shrink-0 overflow-visible"
+      className="relative shrink-0 overflow-hidden"
       style={{
         width: totalWidth,
         minWidth: totalWidth,
+        maxWidth: totalWidth,
         height: HEADER_BAR_HEIGHT,
         maxHeight: HEADER_BAR_HEIGHT,
       }}
@@ -43,7 +44,7 @@ export function createSectionBarColumnDef<TRow extends RowData>(
           e.stopPropagation();
           state.onToggle();
         }}
-        className="flex flex-col h-full overflow-visible cursor-pointer hover:opacity-95 transition-opacity"
+        className="flex items-center justify-center h-full overflow-hidden cursor-pointer hover:opacity-95 transition-opacity"
         style={{
           width: barWidth,
           marginLeft: gapLeft,
@@ -53,32 +54,12 @@ export function createSectionBarColumnDef<TRow extends RowData>(
         }}
         aria-label={state.isExpanded ? `Свернуть ${section.label}` : `Развернуть ${section.label}`}
       >
-        <div className="flex items-center justify-center w-full py-1.5 shrink-0 mt-[10px]">
-          <ChevronLeftIcon
-            width={14}
-            height={14}
-            color="black"
-            className={clsx('transition-transform', state.isExpanded && 'rotate-180')}
-          />
-        </div>
-        <div
-          className="absolute bottom-0 flex items-start justify-center px-0 pt-[10px] pb-2 overflow-visible pointer-events-none"
-          style={{
-            top: 36,
-            left: gapLeft,
-            width: barWidth,
-          }}
-        >
-          <span
-            className="uppercase text-[11px] font-semibold tracking-wide whitespace-nowrap inline-block text-center overflow-visible"
-            style={{
-              writingMode: 'vertical-rl',
-              transform: 'rotate(180deg)',
-            }}
-          >
-            {section.label}
-          </span>
-        </div>
+        <ChevronLeftIcon
+          width={14}
+          height={14}
+          color="black"
+          className={clsx('transition-transform', state.isExpanded && 'rotate-180')}
+        />
       </button>
     </div>
   );
@@ -90,9 +71,10 @@ export function createSectionBarColumnDef<TRow extends RowData>(
     maxSize: totalWidth,
     enableSorting: false,
     meta: {
-      thClassName: '!p-0 !border-0 !align-top',
-      tdClassName: '',
-    disableCellSelection: true,
+      isSectionBar: true,
+      thClassName: '!p-0 !border-0 !align-top !min-w-0 !overflow-hidden',
+      tdClassName: '!min-w-0',
+      disableCellSelection: true,
       thStyles: () => ({
         width: totalWidth,
         minWidth: totalWidth,
@@ -104,23 +86,25 @@ export function createSectionBarColumnDef<TRow extends RowData>(
         backgroundColor: 'transparent',
         height: HEADER_BAR_HEIGHT,
         maxHeight: HEADER_BAR_HEIGHT,
-        overflow: 'visible',
+        overflow: 'hidden',
       }),
       tdStyles: () => ({
         width: totalWidth,
         minWidth: totalWidth,
         maxWidth: totalWidth,
+        height: '100%',
         padding: 0,
         backgroundColor: 'transparent',
         borderBottom: 'none',
         borderLeft: 'none',
+        overflow: 'hidden',
       }),
     },
     header: () => getHeaderData(),
     cell: () => (
-      <div className="w-full h-full flex" style={{ width: totalWidth, minWidth: totalWidth }}>
+      <div className="w-full h-full flex items-start justify-center overflow-hidden" style={{ width: totalWidth, minWidth: totalWidth, maxWidth: totalWidth }}>
         <div
-          className="w-full h-full shrink-0"
+          className="relative w-full h-full shrink-0 flex items-start justify-center overflow-hidden"
           style={{
             width: barWidth,
             marginLeft: gapLeft,
@@ -128,7 +112,18 @@ export function createSectionBarColumnDef<TRow extends RowData>(
             borderLeft: `1px solid ${BAR_BORDER_COLOR}`,
             borderRight: `1px solid ${BAR_BORDER_COLOR}`,
           }}
-        />
+        >
+          <span
+            className="!text-black uppercase text-sm font-medium tracking-wide text-center whitespace-nowrap"
+            style={{
+              writingMode: 'vertical-rl',
+              transform: 'rotate(180deg)',
+              backgroundColor: barColor,
+            }}
+          >
+            {section.label}
+          </span>
+        </div>
       </div>
     ),
   };
