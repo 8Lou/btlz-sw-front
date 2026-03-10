@@ -1,4 +1,10 @@
-import { ChartType, DualChartData, MonthlyForecastData, MetricData, ChartData } from '@/app/rnp/types';
+import {
+  ChartType,
+  DualChartData,
+  MonthlyForecastData,
+  MetricData,
+  ChartData,
+} from '@/app/rnp/types';
 
 export const mockClicksData: ChartData[] = [
   {

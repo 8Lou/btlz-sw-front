@@ -1,12 +1,7 @@
 import * as React from 'react';
 import { IconProps } from '@/shared/types/types';
 
-const GearSixIcon = ({
-  width = 20,
-  height = 20,
-  color = '#99A1B7',
-  className = '',
-}: IconProps) => (
+const GearSixIcon = ({ width = 20, height = 20, color = '#99A1B7', className = '' }: IconProps) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     width={width}

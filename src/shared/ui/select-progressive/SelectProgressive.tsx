@@ -255,12 +255,12 @@ export function Select<T>(props: SelectProps<T>) {
         >
           {renderOption
             ? renderOption(
-              options.find((opt) =>
-                isObject
-                  ? isOptionObject(opt) && opt.value === value
-                  : (opt as unknown as string) === value,
-              ) || (value as unknown as T),
-            )
+                options.find((opt) =>
+                  isObject
+                    ? isOptionObject(opt) && opt.value === value
+                    : (opt as unknown as string) === value,
+                ) || (value as unknown as T),
+              )
             : displayValue()}
         </span>
         <DownIcon className={`${styles.icon} ${isOpen ? styles.rotated : ''}`} />

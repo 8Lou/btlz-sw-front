@@ -4,7 +4,8 @@ import React from 'react';
 
 const CHECKBOX_STYLES = {
   disabled: 'border-[#DBDFE9] bg-[#F1F1F4] cursor-not-allowed',
-  light: 'border-[var(--color-primary-500)] bg-white cursor-pointer hover:border-[var(--color-primary-500)]',
+  light:
+    'border-[var(--color-primary-500)] bg-white cursor-pointer hover:border-[var(--color-primary-500)]',
   checked: 'border-[var(--color-primary-500)] bg-[var(--color-primary-500)] cursor-pointer',
   default: 'border-[#DBDFE9] bg-white cursor-pointer hover:border-[var(--color-primary-500)]',
 } as const;
@@ -50,11 +51,13 @@ const Checkbox = ({
   const currentIconSize = iconSizes[size];
   const isLightVariant = variant === 'light';
 
-  const checkboxStyles =
-    disabled ? CHECKBOX_STYLES.disabled
-    : isLightVariant ? CHECKBOX_STYLES.light
-    : checked || indeterminate ? CHECKBOX_STYLES.checked
-    : CHECKBOX_STYLES.default;
+  const checkboxStyles = disabled
+    ? CHECKBOX_STYLES.disabled
+    : isLightVariant
+      ? CHECKBOX_STYLES.light
+      : checked || indeterminate
+        ? CHECKBOX_STYLES.checked
+        : CHECKBOX_STYLES.default;
 
   const getCheckmarkColor = () => {
     if (disabled) return '#99A1B7';
@@ -92,12 +95,7 @@ const Checkbox = ({
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
-          <path
-            d="M1 1H11"
-            stroke={getCheckmarkColor()}
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
+          <path d="M1 1H11" stroke={getCheckmarkColor()} strokeWidth="2" strokeLinecap="round" />
         </svg>
       )}
       {disabled && (checked || indeterminate) && (

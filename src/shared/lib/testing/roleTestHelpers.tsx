@@ -20,7 +20,7 @@ export const createMockUser = (overrides?: Partial<MockUser>): User => {
     hasCabinets: false,
     workspaceIds: [1],
   };
-  
+
   return {
     ...baseUser,
     ...overrides,
@@ -30,7 +30,10 @@ export const createMockUser = (overrides?: Partial<MockUser>): User => {
 /**
  * Создает мок рабочего пространства
  */
-export const createMockWorkspace = (ownerId: number, overrides?: Partial<Workspace>): Workspace => ({
+export const createMockWorkspace = (
+  ownerId: number,
+  overrides?: Partial<Workspace>,
+): Workspace => ({
   id: 1,
   name: 'Test Workspace',
   description: 'Test Description',

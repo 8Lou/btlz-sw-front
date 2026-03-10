@@ -22,7 +22,10 @@ export const useWorkspaceNavigation = () => {
     const hasWorkspaceFromUrl = typeof params?.id === 'string' && params.id !== '';
 
     if (!hasUserWorkspace && !hasWorkspaceFromContext && !hasWorkspaceFromUrl) {
-      showToast('Для работы с этим разделом необходимо создать рабочее пространство', ToastType.Warning);
+      showToast(
+        'Для работы с этим разделом необходимо создать рабочее пространство',
+        ToastType.Warning,
+      );
       return;
     }
 
@@ -31,4 +34,3 @@ export const useWorkspaceNavigation = () => {
 
   return { navigateToWorkspaceRoute };
 };
-

@@ -40,4 +40,3 @@ describe('mergeUser', () => {
     expect(merged.name).toBe('B');
   });
 });
-

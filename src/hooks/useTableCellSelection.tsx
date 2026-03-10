@@ -7,10 +7,10 @@ interface UseTableCellSelectionOptions {
 }
 
 export const useTableCellSelection = ({
-                                        cellSelector = '[data-cell-value]',
-                                        containerSelector = '',
-                                        selectedClass = 'cell-selected',
-                                      }: UseTableCellSelectionOptions = {}) => {
+  cellSelector = '[data-cell-value]',
+  containerSelector = '',
+  selectedClass = 'cell-selected',
+}: UseTableCellSelectionOptions = {}) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const selectedCellRef = useRef<HTMLElement | null>(null);
 
@@ -66,7 +66,7 @@ export const useTableCellSelection = ({
       cell.classList.add(selectedClass);
       selectedCellRef.current = cell as HTMLElement;
     },
-    [cellSelector, containerSelector, selectedClass, clearSelection]
+    [cellSelector, containerSelector, selectedClass, clearSelection],
   );
 
   const handleClickOutside = useCallback(
@@ -77,7 +77,7 @@ export const useTableCellSelection = ({
         clearSelection();
       }
     },
-    [clearSelection]
+    [clearSelection],
   );
   const handleCopy = useCallback(
     (e: ClipboardEvent) => {
@@ -89,7 +89,7 @@ export const useTableCellSelection = ({
       e.preventDefault();
       copyToClipboard(cleaned);
     },
-    [copyToClipboard]
+    [copyToClipboard],
   );
 
   const handleContextMenu = useCallback(
@@ -104,7 +104,7 @@ export const useTableCellSelection = ({
         }, 0);
       }
     },
-    [cellSelector, handleCopy]
+    [cellSelector, handleCopy],
   );
 
   useEffect(() => {

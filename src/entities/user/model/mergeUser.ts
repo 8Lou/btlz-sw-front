@@ -10,4 +10,3 @@ export const mergeUser = (prev: User | null, next: User): User => {
 
   return merged;
 };
-

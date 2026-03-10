@@ -29,8 +29,12 @@ interface PropTypes {
   cabinets?: Cabinet[];
 }
 
-
-const AddNewUserModal = ({ isOpen, onClose, setOpenModalConfirmAddUser, cabinets = [] }: PropTypes) => {
+const AddNewUserModal = ({
+  isOpen,
+  onClose,
+  setOpenModalConfirmAddUser,
+  cabinets = [],
+}: PropTypes) => {
   const { workspace } = useWorkspace();
   const { user: currentUser } = useAuth();
   const params = useParams();
@@ -42,14 +46,18 @@ const AddNewUserModal = ({ isOpen, onClose, setOpenModalConfirmAddUser, cabinets
 
   const allCabinetsValue = '__ALL_CABINETS__';
   const cabinetOptions = cabinets.map((cabinet) => cabinet.sid);
-  const cabinetOptionsWithAll = cabinetOptions.length > 0 ? [allCabinetsValue, ...cabinetOptions] : [];
+  const cabinetOptionsWithAll =
+    cabinetOptions.length > 0 ? [allCabinetsValue, ...cabinetOptions] : [];
   const getCabinetName = (sid: string) => {
     if (sid === allCabinetsValue) return 'Все';
     const cabinet = cabinets.find((c) => c.sid === sid);
     return cabinet?.name || sid;
   };
 
-  const actorRole = getActorRole({ workspaceOwnerId: workspace?.ownerId, currentUserId: currentUser?.id });
+  const actorRole = getActorRole({
+    workspaceOwnerId: workspace?.ownerId,
+    currentUserId: currentUser?.id,
+  });
   const canInvite = canInviteUsers(actorRole);
 
   const closeModal = () => {
@@ -118,11 +126,7 @@ const AddNewUserModal = ({ isOpen, onClose, setOpenModalConfirmAddUser, cabinets
             </Button>
           </div>
           <div className={styles.modalActionsAdd}>
-            <Button
-              variant="primary"
-              onClick={handleSave}
-              disabled={isLoading || !canInvite}
-            >
+            <Button variant="primary" onClick={handleSave} disabled={isLoading || !canInvite}>
               {isLoading ? <Spinner /> : 'Сохранить'}
             </Button>
           </div>

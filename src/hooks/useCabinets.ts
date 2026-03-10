@@ -36,4 +36,3 @@ export const useCabinets = (): { cabinets: Cabinet[]; loading: boolean } => {
 
   return { cabinets, loading };
 };
-

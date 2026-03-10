@@ -75,10 +75,10 @@ export const FilterPanel: React.FC = () => {
   const orderingLabels = [ALL_OPTION, ...orderings.map((o) => o.label)];
   const filterCategoryOptions = [ALL_OPTION, ...filters.map((f) => f.label)];
   const categoryOptions = filterCategoryOptions.filter(
-    (type) => type !== filterFormState.extraCategory || type === ALL_OPTION
+    (type) => type !== filterFormState.extraCategory || type === ALL_OPTION,
   );
   const extraCategoryOptions = filterCategoryOptions.filter(
-    (type) => type !== filterFormState.filterCategory || type === ALL_OPTION
+    (type) => type !== filterFormState.filterCategory || type === ALL_OPTION,
   );
 
   const selectedFilter = filters.find((f) => f.label === filterFormState.filterCategory);

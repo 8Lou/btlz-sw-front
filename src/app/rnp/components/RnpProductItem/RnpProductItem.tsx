@@ -38,11 +38,7 @@ export const RnpProductItem: React.FC<RnpProductItemProps> = ({
   if (!productWithMetrics) return null;
 
   return (
-    <div
-      className={styles.productContainer}
-      data-product-index={index}
-      ref={onProductRef}
-    >
+    <div className={styles.productContainer} data-product-index={index} ref={onProductRef}>
       <ProductMetricsTable
         checkboxStates={checkboxStates}
         warningsOpen={warningsOpen}
@@ -69,4 +65,3 @@ export const RnpProductItem: React.FC<RnpProductItemProps> = ({
     </div>
   );
 };
-

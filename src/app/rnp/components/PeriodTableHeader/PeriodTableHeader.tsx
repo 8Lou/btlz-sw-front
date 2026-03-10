@@ -19,7 +19,8 @@ const HEADER_LIST = [
   },
   {
     title: 'Прогноз мес.',
-    tooltip: 'Прогнозные значения выполнения поставленного плана к концу выбранного месяца на основе отработанных дней за выбранный месяц',
+    tooltip:
+      'Прогнозные значения выполнения поставленного плана к концу выбранного месяца на основе отработанных дней за выбранный месяц',
     style: styles.forecastColumn,
   },
   {
@@ -52,7 +53,7 @@ const HEADER_LIST = [
     tooltip: 'Динамика показателей от предыдущей недели к пред предыдущей неделе',
     style: styles.dynamicWeekColumn,
   },
-]
+];
 
 export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
   checkboxStates,
@@ -65,7 +66,12 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
     <div className={styles.container}>
       <div className={styles.scrollContainer}>
         <div className={styles.flexContainer}>
-          <div className={clsx(styles.stickyColumn, checkboxStates.showActualDataCharts && styles.withCharts)}>
+          <div
+            className={clsx(
+              styles.stickyColumn,
+              checkboxStates.showActualDataCharts && styles.withCharts,
+            )}
+          >
             <div className={styles.stickyColumnContent}>
               <div className={styles.headerRow}>
                 {onCheckboxChange && (
@@ -81,9 +87,17 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
                     >
                       <div className={styles.toggleIcon}>
                         {checkboxStates.showActualDataCharts ? (
-                          <SquareMinusIcon color={isHovered ? 'var(--color-primary-600)' : 'var(--color-primary-500)'} />
+                          <SquareMinusIcon
+                            color={
+                              isHovered ? 'var(--color-primary-600)' : 'var(--color-primary-500)'
+                            }
+                          />
                         ) : (
-                          <SquarePlusIcon color={isHovered ? 'var(--color-primary-600)' : 'var(--color-primary-500)'} />
+                          <SquarePlusIcon
+                            color={
+                              isHovered ? 'var(--color-primary-600)' : 'var(--color-primary-500)'
+                            }
+                          />
                         )}
                       </div>
                       <span className={styles.chartsToggleLabel}>Показать доп. графики</span>
@@ -92,8 +106,8 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
                 )}
                 <div className={styles.headerTitle}>Показатели актуальные</div>
                 <InfoTooltip
-                  text='План на месяц, деленный на количество дней в месяце'
-                  position='bottom'
+                  text="План на месяц, деленный на количество дней в месяце"
+                  position="bottom"
                   delay={1000}
                   textWrap
                   className={styles.tooltip}
@@ -110,7 +124,7 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
               <InfoTooltip
                 key={title}
                 text={tooltip}
-                position='bottom'
+                position="bottom"
                 delay={1000}
                 textWrap
                 className={styles.tooltip}
@@ -123,7 +137,7 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
             <>
               <div className={styles.daysSpacer} />
               {datesData.map((dateItem, dateIndex) => {
-                const isLast = dateIndex !== datesData.length - 1
+                const isLast = dateIndex !== datesData.length - 1;
                 return (
                   <div
                     key={dateIndex}
@@ -132,7 +146,7 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
                   >
                     {dateItem.date}
                   </div>
-                )
+                );
               })}
             </>
           </div>

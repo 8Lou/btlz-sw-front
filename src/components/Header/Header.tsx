@@ -39,7 +39,11 @@ export default function Header() {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { showToast } = useToast();
   const currentRole = useCurrentRole();
-  const roleStyle = currentRole ? (currentRole === Role.Owner ? styles.ownerBadge : styles.adminBadge) : '';
+  const roleStyle = currentRole
+    ? currentRole === Role.Owner
+      ? styles.ownerBadge
+      : styles.adminBadge
+    : '';
   const { workspace, loadAllWorkspaces } = useWorkspace();
   const urlWorkspaceId = typeof params?.id === 'string' ? params.id : undefined;
   const userWorkspaceId = user?.workspaceIds?.[0];
@@ -96,8 +100,12 @@ export default function Header() {
     setIsCreateGroupModalOpen(false);
   };
 
-  const tokensRoute = effectiveWorkspaceId ? routes.SETTINGS_TAB(String(effectiveWorkspaceId), 'tokens') : routes.SETTINGS_BASE;
-  const rolesRoute = effectiveWorkspaceId ? routes.SETTINGS_TAB(String(effectiveWorkspaceId), 'roles') : routes.SETTINGS_BASE;
+  const tokensRoute = effectiveWorkspaceId
+    ? routes.SETTINGS_TAB(String(effectiveWorkspaceId), 'tokens')
+    : routes.SETTINGS_BASE;
+  const rolesRoute = effectiveWorkspaceId
+    ? routes.SETTINGS_TAB(String(effectiveWorkspaceId), 'roles')
+    : routes.SETTINGS_BASE;
 
   const dropdownTabs = [
     { name: 'Мои токены', href: tokensRoute, icon: MyTokensIcon, dateEnd: '' },

@@ -38,10 +38,7 @@ export const DECIMAL_PERCENTAGE_FIELDS = [
   'margWithAdv',
 ];
 
-export const READY_PERCENTAGE_FIELDS = [
-  'tax',
-  'vatPerc',
-];
+export const READY_PERCENTAGE_FIELDS = ['tax', 'vatPerc'];
 
 export const formatAsPercentage = (value: string | number | null): string => {
   if (value === null || value === undefined || value === '') {

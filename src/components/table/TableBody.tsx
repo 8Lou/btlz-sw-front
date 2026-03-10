@@ -31,7 +31,7 @@ interface ImageCellProps {
 }
 
 export function ImageCell({ imageUrl, width, height }: ImageCellProps) {
-  const [imageError, ] = useState(false);
+  const [imageError] = useState(false);
 
   if (!imageUrl || imageUrl === '') {
     return <span className="text-gray-400">-</span>;
@@ -290,17 +290,32 @@ export function TableBody<TRow extends Row>({
                     </select>
                   </div>
                 ) : isPercentageTwoDecimalField(col) ? (
-                  formatPercentageTwoDecimals(typeof row[col] === 'string' || typeof row[col] === 'number' ? row[col] : null, isDecimalPercentageField(col))
+                  formatPercentageTwoDecimals(
+                    typeof row[col] === 'string' || typeof row[col] === 'number' ? row[col] : null,
+                    isDecimalPercentageField(col),
+                  )
                 ) : isPercentageOneDecimalField(col) ? (
-                  formatPercentageOneDecimal(typeof row[col] === 'string' || typeof row[col] === 'number' ? row[col] : null, isDecimalPercentageField(col))
+                  formatPercentageOneDecimal(
+                    typeof row[col] === 'string' || typeof row[col] === 'number' ? row[col] : null,
+                    isDecimalPercentageField(col),
+                  )
                 ) : isPercentageZeroDecimalField(col) ? (
-                  formatPercentageZeroDecimals(typeof row[col] === 'string' || typeof row[col] === 'number' ? row[col] : null, isDecimalPercentageField(col))
+                  formatPercentageZeroDecimals(
+                    typeof row[col] === 'string' || typeof row[col] === 'number' ? row[col] : null,
+                    isDecimalPercentageField(col),
+                  )
                 ) : isDecimalPercentageField(col) ? (
-                  formatAsPercentage(typeof row[col] === 'string' || typeof row[col] === 'number' ? row[col] : null)
+                  formatAsPercentage(
+                    typeof row[col] === 'string' || typeof row[col] === 'number' ? row[col] : null,
+                  )
                 ) : isReadyPercentageField(col) ? (
-                  formatAsReadyPercentage(typeof row[col] === 'string' || typeof row[col] === 'number' ? row[col] : null)
+                  formatAsReadyPercentage(
+                    typeof row[col] === 'string' || typeof row[col] === 'number' ? row[col] : null,
+                  )
                 ) : isRubleField(col) ? (
-                  formatAsRubles(typeof row[col] === 'string' || typeof row[col] === 'number' ? row[col] : null)
+                  formatAsRubles(
+                    typeof row[col] === 'string' || typeof row[col] === 'number' ? row[col] : null,
+                  )
                 ) : typeof row[col] === 'number' ? (
                   Number(row[col]).toLocaleString('en-US', {
                     minimumFractionDigits: 0,
@@ -312,13 +327,21 @@ export function TableBody<TRow extends Row>({
                   <TagsCell tags={row[col] as string[]} />
                 ) : col === 'basket' && typeof row[col] === 'string' && row[col] ? (
                   <ImageCell imageUrl={row[col] as string} width={40} height={40} />
-                ) : (() => {
-                  const value = row[col];
-                  if (value === null || value === undefined) return '-';
-                  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') return value;
-                  if (Array.isArray(value) || typeof value === 'object') return JSON.stringify(value);
-                  return String(value);
-                })()}
+                ) : (
+                  (() => {
+                    const value = row[col];
+                    if (value === null || value === undefined) return '-';
+                    if (
+                      typeof value === 'string' ||
+                      typeof value === 'number' ||
+                      typeof value === 'boolean'
+                    )
+                      return value;
+                    if (Array.isArray(value) || typeof value === 'object')
+                      return JSON.stringify(value);
+                    return String(value);
+                  })()
+                )}
               </td>
             );
           })}

@@ -90,9 +90,7 @@ describe('useMonthlyPlanningFilters', () => {
   });
 
   it('handleWeeklyCalculationClick toggles isWeeklyCalculation', () => {
-    const { result } = renderHook(() =>
-      useFiltersWithState({ isWeeklyCalculation: false }),
-    );
+    const { result } = renderHook(() => useFiltersWithState({ isWeeklyCalculation: false }));
 
     act(() => {
       result.current.handleWeeklyCalculationClick();

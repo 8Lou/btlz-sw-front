@@ -74,8 +74,12 @@ describe('roleAccess', () => {
   });
 
   it('owner cabinet assignments are not editable', () => {
-    expect(canEditCabinetAssignments({ actorRole: Role.Owner, targetRole: Role.Owner })).toBe(false);
-    expect(canEditCabinetAssignments({ actorRole: Role.Admin, targetRole: Role.Admin })).toBe(false);
+    expect(canEditCabinetAssignments({ actorRole: Role.Owner, targetRole: Role.Owner })).toBe(
+      false,
+    );
+    expect(canEditCabinetAssignments({ actorRole: Role.Admin, targetRole: Role.Admin })).toBe(
+      false,
+    );
     expect(canEditCabinetAssignments({ actorRole: Role.Owner, targetRole: Role.Admin })).toBe(true);
   });
 
@@ -101,5 +105,3 @@ describe('roleAccess', () => {
     expect(canDeleteWorkspaceMember({ actorRole: Role.Admin, targetRole: Role.Admin })).toBe(false);
   });
 });
-
-

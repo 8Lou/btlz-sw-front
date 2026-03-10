@@ -85,7 +85,16 @@ const AddTokenModal = ({
     } finally {
       setLoading(false);
     }
-  }, [canManageTokens, tokenValue, workspaceId, selectedMarketplace, showToast, onClose, onTokenChange, onSuccess]);
+  }, [
+    canManageTokens,
+    tokenValue,
+    workspaceId,
+    selectedMarketplace,
+    showToast,
+    onClose,
+    onTokenChange,
+    onSuccess,
+  ]);
 
   return (
     <Modal
@@ -152,4 +161,3 @@ const AddTokenModal = ({
 };
 
 export default AddTokenModal;
-

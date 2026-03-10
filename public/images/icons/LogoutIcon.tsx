@@ -1,4 +1,4 @@
-import * as React from "react";
+import * as React from 'react';
 import { IconProps } from '@/shared/types/types';
 
 const LogoutIcon = ({ width = 20, height = 20, color = '#99A1B7', className = '' }: IconProps) => (

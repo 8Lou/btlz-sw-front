@@ -20,7 +20,10 @@ export const useExpenseAccountingDetail = (workspaceId: number, nmId: number) =>
     queryKey: expenseQueryKeys.detail(workspaceId, nmId),
     queryFn: async () => {
       const barcodes = await wbUnitBarcodesApi.get(workspaceId, [nmId]);
-      return { items: ExpenseMapperService.apiToRecords(barcodes[0].dates), occupiedDates: barcodes[0].occupiedDates };
+      return {
+        items: ExpenseMapperService.apiToRecords(barcodes[0].dates),
+        occupiedDates: barcodes[0].occupiedDates,
+      };
     },
     enabled: !!workspaceId,
     staleTime: 5 * 60 * 1000,

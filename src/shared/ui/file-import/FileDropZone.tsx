@@ -41,7 +41,14 @@ export interface FileDropZoneRef {
 }
 
 function FileDropZoneInner<T>(
-  { onImport, isImporting = false, importType, onReadyChange, onLoadingChange, errorMessage }: FileDropZoneProps<T>,
+  {
+    onImport,
+    isImporting = false,
+    importType,
+    onReadyChange,
+    onLoadingChange,
+    errorMessage,
+  }: FileDropZoneProps<T>,
   ref: React.Ref<FileDropZoneRef>,
 ) {
   const [sheetUrl, setSheetUrl] = useState('');
@@ -217,7 +224,12 @@ function FileDropZoneInner<T>(
             <div className="flex flex-col items-center gap-4">
               <div className="w-[351px]">
                 <div className="w-full h-[4px] bg-[#DBDFE9] rounded-[4px] overflow-hidden">
-                  <div className={clsx('h-full w-[30%] bg-[var(--color-primary-500)] rounded-[4px]', styles.progressBar)} />
+                  <div
+                    className={clsx(
+                      'h-full w-[30%] bg-[var(--color-primary-500)] rounded-[4px]',
+                      styles.progressBar,
+                    )}
+                  />
                 </div>
               </div>
               <p className="text-sm text-[#252F4A]">Загрузка файла ...</p>

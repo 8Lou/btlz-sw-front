@@ -1,7 +1,12 @@
-import * as React from "react";
+import * as React from 'react';
 import { IconProps } from '@/shared/types/types';
 
-const DownloadIcon = ({ width = 16, height = 16, color = 'var(--color-primary-500)', className = '' }: IconProps) => (
+const DownloadIcon = ({
+  width = 16,
+  height = 16,
+  color = 'var(--color-primary-500)',
+  className = '',
+}: IconProps) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     width={width}

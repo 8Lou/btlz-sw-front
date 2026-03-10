@@ -125,4 +125,3 @@ export function MonthlyPlanningFiltersPopover({
 }
 
 export default MonthlyPlanningFiltersPopover;
-

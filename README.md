@@ -1,6 +1,5 @@
 https://wiki.btlz-api.ru/ru/dev/web/new-page
 
-
 ## 🐳 Docker Development Setup
 
 Для удобства разработки проект настроен для работы в Docker-окружении.

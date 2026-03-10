@@ -26,12 +26,23 @@ export function InstructionButton({
 
   return (
     <>
-      <LinkButton onClick={() => setIsModalOpen(true)} className={className} disabled={disabled} underlined={!!buttonText}>
+      <LinkButton
+        onClick={() => setIsModalOpen(true)}
+        className={className}
+        disabled={disabled}
+        underlined={!!buttonText}
+      >
         {buttonText}
       </LinkButton>
       <Modal isOpen={isModalOpen} customWidth={800}>
         <div className={styles.wrapper}>
-          <Image src={modalImageSrc} alt="Instruction" className={styles.modalImage} width={600} height={400} />
+          <Image
+            src={modalImageSrc}
+            alt="Instruction"
+            className={styles.modalImage}
+            width={600}
+            height={400}
+          />
           <Button
             onClick={() => setIsModalOpen(false)}
             className={styles.modalButton}
@@ -45,4 +56,3 @@ export function InstructionButton({
     </>
   );
 }
-

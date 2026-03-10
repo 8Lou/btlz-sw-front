@@ -35,7 +35,7 @@ const TOOLTIP_TITLES = {
   PRICE_WITHOUT_SPP: 'Цена до СПП',
   ARTICLE: 'Артикул продавца',
   TAGS: 'Присвоенные теги товару, выставляются в UNIT',
-} as const
+} as const;
 
 export const ProductCard: React.FC<ProductCardProps> = ({
   sid,
@@ -57,7 +57,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       <div className={styles.content}>
         <div className={styles.leftSection}>
           <div className={styles.productId}>
-            <Link href='' data-cell-value>
+            <Link href="" data-cell-value>
               {productId}
             </Link>
             <CopyButton textToCopy={productId} size="xxs" className="ml-1.5" />
@@ -73,48 +73,49 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               unoptimized
             />
           ) : (
-            <span className={styles.noImage}>
-              Нет фото
-            </span>
+            <span className={styles.noImage}>Нет фото</span>
           )}
-          <div className={`${styles.warningsButton} ${warningsOpen ? styles.warningsButtonOpen : ''}`} onClick={onWarningsToggle}>
+          <div
+            className={`${styles.warningsButton} ${warningsOpen ? styles.warningsButtonOpen : ''}`}
+            onClick={onWarningsToggle}
+          >
             Опасности ({warningsCount}){warningsOpen ? <MinusIcon /> : <PlusIcon />}
           </div>
         </div>
         <div className={styles.rightSection}>
           <div className={styles.titleRow}>
-            <InfoTooltip text={TOOLTIP_TITLES.ORGANIC} position='right' delay={1000} textWrap>
+            <InfoTooltip text={TOOLTIP_TITLES.ORGANIC} position="right" delay={1000} textWrap>
               <div className={styles.titleContainer}>
                 <div className={styles.metricTitle}>{formatPercent(organicPercent)}</div>
-                <div>
-                  Органика
-                </div>
+                <div>Органика</div>
               </div>
             </InfoTooltip>
           </div>
           <div className={styles.metricRow}>
-            <InfoTooltip text={TOOLTIP_TITLES.PRICE_WITHOUT_SPP} position='left' delay={1000}>
-              <div className={styles.metricTitle}>
-                {avgPrice} р.
-              </div>
+            <InfoTooltip text={TOOLTIP_TITLES.PRICE_WITHOUT_SPP} position="left" delay={1000}>
+              <div className={styles.metricTitle}>{avgPrice} р.</div>
             </InfoTooltip>
           </div>
           <div className={styles.metricRow}>
-            <InfoTooltip text={TOOLTIP_TITLES.PRICE_WITH_SPP} position='left' delay={1000}>
-              <div className={styles.metricTitle}>
-                {avgPriceWithSpp} р.
-              </div>
+            <InfoTooltip text={TOOLTIP_TITLES.PRICE_WITH_SPP} position="left" delay={1000}>
+              <div className={styles.metricTitle}>{avgPriceWithSpp} р.</div>
             </InfoTooltip>
           </div>
           <div className={styles.titleRow}>
-            <TruncatedTextWithTooltip text={title} position='right' />
+            <TruncatedTextWithTooltip text={title} position="right" />
           </div>
           <div className={styles.titleRow}>
-            <InfoTooltip text={TOOLTIP_TITLES.ARTICLE} position='left' delay={1000}>
-              <TruncatedTextWithTooltip text={article} position='right' className='break-all'/>
+            <InfoTooltip text={TOOLTIP_TITLES.ARTICLE} position="left" delay={1000}>
+              <TruncatedTextWithTooltip text={article} position="right" className="break-all" />
             </InfoTooltip>
           </div>
-          <InfoTooltip text={TOOLTIP_TITLES.TAGS} position='right' delay={1000} textWrap className='!z-20'>
+          <InfoTooltip
+            text={TOOLTIP_TITLES.TAGS}
+            position="right"
+            delay={1000}
+            textWrap
+            className="!z-20"
+          >
             <div className={styles.tagsRow}>
               <TagList
                 sid={sid}

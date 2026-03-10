@@ -52,14 +52,14 @@ export function SimpleTable<T extends Record<string, unknown>>({
     const isSorted = sortKey === columnKey;
 
     if (!isSorted || !sortDirection) {
-      return <FilterIcon color='#4B5675' className={styles.sortIcon} />;
+      return <FilterIcon color="#4B5675" className={styles.sortIcon} />;
     }
 
     if (sortDirection === SortDirection.Desc) {
-      return <FilterIcon color='#4B5675' className={styles.sortIconDesc} />;
+      return <FilterIcon color="#4B5675" className={styles.sortIconDesc} />;
     }
 
-    return <FilterIcon color='#4B5675' className={styles.sortIconAsc} />;
+    return <FilterIcon color="#4B5675" className={styles.sortIconAsc} />;
   };
 
   const getRowKey = (row: T, index: number) => {
@@ -81,11 +81,12 @@ export function SimpleTable<T extends Record<string, unknown>>({
             const columnKey = String(column.key);
             const isSorted = sortKey === columnKey;
 
-            const headerWidthStyle = column.width === '100%' 
-              ? { width: 'auto', minWidth: 0 } 
-              : column.width 
-                ? { width: column.width, minWidth: column.width } 
-                : {};
+            const headerWidthStyle =
+              column.width === '100%'
+                ? { width: 'auto', minWidth: 0 }
+                : column.width
+                  ? { width: column.width, minWidth: column.width }
+                  : {};
 
             return (
               <th
@@ -134,19 +135,18 @@ export function SimpleTable<T extends Record<string, unknown>>({
                   : (row[column.key as keyof T] as React.ReactNode);
 
                 const cellStyle =
-                  typeof column.cellStyle === 'function'
-                    ? column.cellStyle(row)
-                    : column.cellStyle;
+                  typeof column.cellStyle === 'function' ? column.cellStyle(row) : column.cellStyle;
                 const cellClassName =
                   typeof column.cellClassName === 'function'
                     ? column.cellClassName(row)
                     : column.cellClassName;
 
-                const cellWidthStyle = column.width === '100%' 
-                  ? { width: 'auto', minWidth: 0 } 
-                  : column.width 
-                    ? { width: column.width, minWidth: column.width } 
-                    : {};
+                const cellWidthStyle =
+                  column.width === '100%'
+                    ? { width: 'auto', minWidth: 0 }
+                    : column.width
+                      ? { width: column.width, minWidth: column.width }
+                      : {};
 
                 return (
                   <td
@@ -173,4 +173,3 @@ export function SimpleTable<T extends Record<string, unknown>>({
 }
 
 export default SimpleTable;
-

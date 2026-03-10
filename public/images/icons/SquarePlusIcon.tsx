@@ -1,5 +1,5 @@
-import * as React from "react";
-import { IconProps } from "@/shared/types/types";
+import * as React from 'react';
+import { IconProps } from '@/shared/types/types';
 
 const SquarePlusIcon = ({
   width = 18,
@@ -15,22 +15,8 @@ const SquarePlusIcon = ({
     viewBox="0 0 18 18"
     className={className}
   >
-    <rect 
-      x="1" 
-      y="1" 
-      width="16" 
-      height="16" 
-      rx="2" 
-      fill="none" 
-      stroke={color} 
-      strokeWidth="2"
-    />
-    <path 
-      d="M9 5V13M5 9H13" 
-      stroke={color} 
-      strokeWidth="2" 
-      strokeLinecap="round"
-    />
+    <rect x="1" y="1" width="16" height="16" rx="2" fill="none" stroke={color} strokeWidth="2" />
+    <path d="M9 5V13M5 9H13" stroke={color} strokeWidth="2" strokeLinecap="round" />
   </svg>
 );
 

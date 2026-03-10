@@ -50,19 +50,22 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
 
     const isControlled = controlledVisible !== undefined;
     const visible = isControlled ? controlledVisible : uncontrolledVisible;
-    
+
     useEffect(() => {
       visibleRef.current = visible;
     }, [uncontrolledVisible, controlledVisible, isControlled, visible]);
 
-    const setVisible = useCallback((value: boolean) => {
-      if (!isControlled) {
-        setUncontrolledVisible(value);
-      }
-      if (onVisibleChange) {
-        onVisibleChange(value);
-      }
-    }, [isControlled, onVisibleChange]);
+    const setVisible = useCallback(
+      (value: boolean) => {
+        if (!isControlled) {
+          setUncontrolledVisible(value);
+        }
+        if (onVisibleChange) {
+          onVisibleChange(value);
+        }
+      },
+      [isControlled, onVisibleChange],
+    );
 
     useImperativeHandle(ref, () => ({
       show: () => setVisible(true),
@@ -106,7 +109,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
     const handleClick = () => {
       if (trigger === 'click') {
         const newVisible = !visible;
-        
+
         if (newVisible) {
           clickPopoverRegistry.forEach((instance) => {
             if (instance !== instanceRef.current && instance.isOpen()) {
@@ -114,7 +117,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
             }
           });
         }
-        
+
         openTimeRef.current = Date.now();
         setVisible(newVisible);
       }
@@ -175,7 +178,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
         }
 
         const target = event.target as Node;
-        
+
         if (target && popoverRef.current.contains(target)) {
           return;
         }
@@ -208,7 +211,9 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
           cancelAnimationFrame(clickTimeout);
           document.removeEventListener('click', handleClickOutside);
           window.removeEventListener('scroll', handleScroll);
-          document.removeEventListener('scroll', handleScroll, { capture: true } as EventListenerOptions);
+          document.removeEventListener('scroll', handleScroll, {
+            capture: true,
+          } as EventListenerOptions);
         };
       }
     }, [visible, trigger, clickOutSideClb, setVisible]);

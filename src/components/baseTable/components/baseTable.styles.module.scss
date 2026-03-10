@@ -1,7 +1,7 @@
 .tableWp {
   position: relative;
   margin-top: 5px;
-  border: 1px solid #78829D;
+  border: 1px solid #78829d;
   border-radius: 9px;
   height: calc(100% - 40px);
   overflow: hidden;
@@ -78,7 +78,7 @@
       .title {
         font-size: 12px;
         line-height: 120%;
-        color: #4B5675;
+        color: #4b5675;
         margin-right: 2px;
       }
     }
@@ -100,9 +100,9 @@
   flex: 0 0 auto;
   height: 59px;
   box-shadow:
-    -1px 0 0 0 #C4CADA,
-    0 1px 0 0 #C4CADA,
-    0 -1px 0 0 #C4CADA;
+    -1px 0 0 0 #c4cada,
+    0 1px 0 0 #c4cada,
+    0 -1px 0 0 #c4cada;
   padding: 0 8px;
   box-sizing: border-box;
   font-size: 14px;
@@ -139,7 +139,6 @@
     span {
       margin-left: 6px;
     }
-
   }
 
   > div {
@@ -167,13 +166,13 @@
       padding: 8px 47px 8px 21px;
       border-radius: 6px;
       border: 1px solid var(--color-primary-500);
-      background: #F9F9F9;
+      background: #f9f9f9;
       width: 100%;
       outline: none;
       -webkit-appearance: none;
       appearance: none;
       color: #000000;
-      
+
       &:focus {
         outline: none;
         border-color: var(--color-primary-500);
@@ -187,9 +186,9 @@
   display: flex;
   position: sticky;
   background-color: #fff;
-  box-shadow: 7px 0px 15px 0px #0000001A;
+  box-shadow: 7px 0px 15px 0px #0000001a;
   scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none;  /* IE и Edge */
+  -ms-overflow-style: none; /* IE и Edge */
 
   &::-webkit-scrollbar {
     display: none; /* WebKit */
@@ -202,14 +201,14 @@
   position: relative;
   z-index: 20;
   height: 100%;
-  background: #F9F9F9;
+  background: #f9f9f9;
 }
 
 .delimCol {
   box-shadow: none;
   background-color: #fff;
-  border-left: 1px solid #78829D;
-  border-right: 1px solid #78829D;
+  border-left: 1px solid #78829d;
+  border-right: 1px solid #78829d;
   position: relative;
   padding: 0 0 !important;
   z-index: 4;
@@ -239,10 +238,11 @@
 
     &.active {
       box-shadow:
-        1px 0 0 0 #C4CADA,    // Левая граница
-        -1px 0 0 0 #C4CADA,   // Правая граница
-        0 1px 0 0 #C4CADA;
-
+        1px 0 0 0 #c4cada,
+        // Левая граница
+        -1px 0 0 0 #c4cada,
+        // Правая граница
+        0 1px 0 0 #c4cada;
     }
   }
 }
@@ -256,7 +256,8 @@
   .right {
     display: flex;
 
-    > button, > div {
+    > button,
+    > div {
       margin-left: 10px;
     }
 
@@ -279,7 +280,7 @@
 
   .left {
     display: flex;
-    gap: 10px
+    gap: 10px;
   }
 
   .buttonMargin {
@@ -350,25 +351,24 @@
     .title {
       font-size: 10px;
       line-height: 10px;
-      color: #78829D;
-      margin-bottom: 4px
+      color: #78829d;
+      margin-bottom: 4px;
     }
     .chosenCount {
       position: absolute;
       right: 23px;
       top: 18px;
       font-size: 10px;
-      color: #78829D;
+      color: #78829d;
     }
   }
-
 }
 
 .delim {
   position: absolute;
   left: 0;
   width: 100%;
-  border: 1px solid #F1F1F4;
+  border: 1px solid #f1f1f4;
 }
 
 .popoverModal {
@@ -378,11 +378,11 @@
 
   &Tags {
     padding: 12px 12px 0 12px;
-    border-bottom: 1px solid #F1F1F4;
+    border-bottom: 1px solid #f1f1f4;
     margin-bottom: 10px;
 
     > .title {
-      color: #99A1B7;
+      color: #99a1b7;
       font-size: 12px;
       margin-bottom: 10px;
     }
@@ -407,7 +407,7 @@
     overflow-y: auto;
     overflow-x: hidden;
     padding: 0 8px 8px 8px;
-    border-bottom: 1px solid #F1F1F4;
+    border-bottom: 1px solid #f1f1f4;
 
     .tagMenuItem {
       cursor: pointer;
@@ -423,7 +423,7 @@
         flex: 1 1 0%;
         display: block;
         overflow: hidden;
-        
+
         .itemNameText {
           white-space: nowrap;
           text-overflow: ellipsis;
@@ -434,7 +434,7 @@
       }
 
       &.active {
-        background: #F9F9F9;
+        background: #f9f9f9;
       }
 
       .checkbox {
@@ -461,7 +461,7 @@
   .controlButtons {
     display: flex;
     gap: 8px;
-    padding: 10px 20px 20px 20px ;
+    padding: 10px 20px 20px 20px;
   }
 
   .buttons {
@@ -484,8 +484,9 @@
     align-items: center;
     padding: 11px 10px;
 
-    &:hover,&.active {
-      background: #F9F9F9;
+    &:hover,
+    &.active {
+      background: #f9f9f9;
     }
   }
 }
@@ -495,7 +496,7 @@
   height: 32px;
   margin-bottom: 8px;
   border-radius: 6px;
-  border: 1px solid #F9F9F9;
+  border: 1px solid #f9f9f9;
 
   .searchIcon {
     position: absolute;
@@ -512,7 +513,7 @@
 }
 
 .removeButton {
-  color: #F8285A
+  color: #f8285a;
 }
 
 .editCell {
@@ -528,7 +529,7 @@
 
     .title {
       font-size: 12px;
-      color: #99A1B7;
+      color: #99a1b7;
       margin-bottom: 5px;
     }
 
@@ -537,7 +538,7 @@
     }
 
     .inputButtons {
-      top: 18px
+      top: 18px;
     }
   }
 
@@ -547,7 +548,7 @@
     padding: 8px 47px 8px 21px;
     border-radius: 6px;
     border: 1px solid var(--color-primary-500);
-    background: #F9F9F9;
+    background: #f9f9f9;
     width: 100%;
     outline: none;
     -webkit-appearance: none;
@@ -579,7 +580,7 @@
       align-items: center;
 
       &:hover {
-        background: rgba(0,0,0, 0.07);
+        background: rgba(0, 0, 0, 0.07);
       }
     }
   }
@@ -602,10 +603,10 @@
   padding-bottom: 10px;
 
   .tableRow {
-      position: absolute;
-      top: 0;
-      left: 0;
-      display: flex;
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
   }
 }
 

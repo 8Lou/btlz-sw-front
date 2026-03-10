@@ -1,6 +1,16 @@
-import React, { CSSProperties, Dispatch, SetStateAction, ReactNode, useState, useMemo } from 'react';
+import React, {
+  CSSProperties,
+  Dispatch,
+  SetStateAction,
+  ReactNode,
+  useState,
+  useMemo,
+} from 'react';
 import Modal from '@/shared/ui/modal/Modal';
-import SimpleTable, { SimpleTableColumn, SortDirection } from '@/shared/ui/simple-table/SimpleTable';
+import SimpleTable, {
+  SimpleTableColumn,
+  SortDirection,
+} from '@/shared/ui/simple-table/SimpleTable';
 import { sortTableData } from '@/utils/sortTableData';
 import styles from './HistoryPayModal.module.scss';
 import RefreshIcon from '@/icons/RefreshIcon';
@@ -48,7 +58,9 @@ const HistoryPayModal = ({ isOpen, onClose }: PropTypes) => {
   const handleSort = (key: string) => {
     const typedKey = key as keyof PaymentRow;
     if (sortKey === typedKey) {
-      setSortDirection(prev => (prev === SortDirection.Asc ? SortDirection.Desc : SortDirection.Asc));
+      setSortDirection((prev) =>
+        prev === SortDirection.Asc ? SortDirection.Desc : SortDirection.Asc,
+      );
     } else {
       setSortKey(typedKey);
       setSortDirection(SortDirection.Asc);
@@ -163,32 +175,35 @@ const HistoryPayModal = ({ isOpen, onClose }: PropTypes) => {
     },
   ];
 
-  const data = useMemo<PaymentRow[]>(() => [
-    {
-      date: formatDateCell('14.03.2025'),
-      period: formatPeriodCell('04.03.2025 - 04.03.2026'),
-      type: formatTypeCell('Название тарифа'),
-      amount: formatAmountCell('43 500,00 руб'),
-      typePay: formatTypePayCell('По карте'),
-      status: formatStatusCell('pending'),
-    },
-    {
-      date: formatDateCell('14.02.2025'),
-      period: formatPeriodCell('04.02.2025 - 04.02.2026'),
-      type: formatTypeCell('Название тарифа'),
-      amount: formatAmountCell('43 500,00 руб'),
-      typePay: formatTypePayCell('По карте'),
-      status: formatStatusCell('error', true),
-    },
-    {
-      date: formatDateCell('14.01.2025'),
-      period: formatPeriodCell('04.01.2025 - 04.01.2026'),
-      type: formatTypeCell('Wildberries'),
-      amount: formatAmountCell('43 500,00 руб'),
-      typePay: formatTypePayCell('По карте'),
-      status: formatStatusCell('success'),
-    },
-  ], []);
+  const data = useMemo<PaymentRow[]>(
+    () => [
+      {
+        date: formatDateCell('14.03.2025'),
+        period: formatPeriodCell('04.03.2025 - 04.03.2026'),
+        type: formatTypeCell('Название тарифа'),
+        amount: formatAmountCell('43 500,00 руб'),
+        typePay: formatTypePayCell('По карте'),
+        status: formatStatusCell('pending'),
+      },
+      {
+        date: formatDateCell('14.02.2025'),
+        period: formatPeriodCell('04.02.2025 - 04.02.2026'),
+        type: formatTypeCell('Название тарифа'),
+        amount: formatAmountCell('43 500,00 руб'),
+        typePay: formatTypePayCell('По карте'),
+        status: formatStatusCell('error', true),
+      },
+      {
+        date: formatDateCell('14.01.2025'),
+        period: formatPeriodCell('04.01.2025 - 04.01.2026'),
+        type: formatTypeCell('Wildberries'),
+        amount: formatAmountCell('43 500,00 руб'),
+        typePay: formatTypePayCell('По карте'),
+        status: formatStatusCell('success'),
+      },
+    ],
+    [],
+  );
 
   const sortedData = useMemo(
     () => sortTableData(data, columns, sortKey ? String(sortKey) : null, sortDirection),
@@ -196,12 +211,12 @@ const HistoryPayModal = ({ isOpen, onClose }: PropTypes) => {
   );
 
   return (
-    <Modal 
-      xVisible={true} 
-      forceStyles={modalStyles} 
-      size="md" 
-      title="История оплаты" 
-      isOpen={isOpen} 
+    <Modal
+      xVisible={true}
+      forceStyles={modalStyles}
+      size="md"
+      title="История оплаты"
+      isOpen={isOpen}
       onClose={closeModal}
       closeOnOverlayClick={true}
       customWidth={997}

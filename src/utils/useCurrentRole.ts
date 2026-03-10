@@ -10,7 +10,8 @@ export function useCurrentRole(): Role | null {
     return null;
   }
 
-  const workspaceIdNum = typeof workspace.id === 'string' ? parseInt(workspace.id, 10) : workspace.id;
+  const workspaceIdNum =
+    typeof workspace.id === 'string' ? parseInt(workspace.id, 10) : workspace.id;
   const userRole = user.roles.find((role) => role.workspaceId === workspaceIdNum);
 
   if (!userRole) {
@@ -19,4 +20,3 @@ export function useCurrentRole(): Role | null {
 
   return userRole.role === Role.Owner ? Role.Owner : Role.Admin;
 }
-

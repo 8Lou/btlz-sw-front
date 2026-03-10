@@ -8,14 +8,8 @@ export const useUnitSocket = (
   apiUrl: string,
   token: string | undefined,
 ) => {
-  const {
-    connect,
-    isConnected,
-    queueStatus,
-    activeLocks,
-    getQueueStatus,
-    getActiveLocks,
-  } = useUnitSocketStore();
+  const { connect, isConnected, queueStatus, activeLocks, getQueueStatus, getActiveLocks } =
+    useUnitSocketStore();
 
   useEffect(() => {
     if (!workspaceId || !token || !apiUrl) return;

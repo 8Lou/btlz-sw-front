@@ -53,20 +53,18 @@
   font-weight: 500;
 
   &.success {
-    color: #04B440;
+    color: #04b440;
   }
 
   &.error {
-    color: #F8285A;
+    color: #f8285a;
   }
 
   &.pending {
-    color: #F6B100;
+    color: #f6b100;
   }
 }
 
 .refresh {
   cursor: pointer;
 }
-
-

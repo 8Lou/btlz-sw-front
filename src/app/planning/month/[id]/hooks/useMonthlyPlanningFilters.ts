@@ -13,9 +13,7 @@ interface UseMonthlyPlanningFiltersProps {
   setFilters: React.Dispatch<React.SetStateAction<MonthlyPlanningFilters>>;
 }
 
-export const useMonthlyPlanningFilters = ({
-  setFilters,
-}: UseMonthlyPlanningFiltersProps) => {
+export const useMonthlyPlanningFilters = ({ setFilters }: UseMonthlyPlanningFiltersProps) => {
   const handleUpdateFilter = useCallback(
     (key: keyof MonthlyPlanningFilters, value: string | string[]) => {
       setFilters((prev) => ({ ...prev, [key]: value }));

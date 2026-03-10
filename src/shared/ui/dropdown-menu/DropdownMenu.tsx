@@ -71,9 +71,10 @@ export const DropdownMenu = ({
     setTempSelected(selectedValues);
   };
 
-  const isAllSelected = hasAllOption && allOptionValue
-    ? tempSelected.includes(allOptionValue)
-    : filteredOptions.length > 0 && tempSelected.length === filteredOptions.length;
+  const isAllSelected =
+    hasAllOption && allOptionValue
+      ? tempSelected.includes(allOptionValue)
+      : filteredOptions.length > 0 && tempSelected.length === filteredOptions.length;
 
   return (
     <div className={styles.dropdownMenu}>
@@ -86,7 +87,11 @@ export const DropdownMenu = ({
       </div>
       {selectVisible && (
         <div className={styles.searchWrapper}>
-          <Select value="Все добавленные разделы" onChange={() => {}} options={['Все добавленные разделы"']} />
+          <Select
+            value="Все добавленные разделы"
+            onChange={() => {}}
+            options={['Все добавленные разделы"']}
+          />
         </div>
       )}
       <div className={styles.optionsList}>
@@ -125,5 +130,3 @@ export const DropdownMenu = ({
     </div>
   );
 };
-
-

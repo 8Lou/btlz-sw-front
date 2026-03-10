@@ -30,11 +30,12 @@ describe('tableDataUtils', () => {
     });
 
     it('applies transform when provided', () => {
-      const rows = [
-        createMockRow({ nmId: 1 }),
-        createMockRow({ nmId: 2 }),
-      ];
-      const result = extractUniqueValues(rows, (r) => r.nmId, (n) => `id-${n}`);
+      const rows = [createMockRow({ nmId: 1 }), createMockRow({ nmId: 2 })];
+      const result = extractUniqueValues(
+        rows,
+        (r) => r.nmId,
+        (n) => `id-${n}`,
+      );
       expect(result).toEqual(['id-1', 'id-2']);
     });
 
@@ -68,19 +69,13 @@ describe('tableDataUtils', () => {
     });
 
     it('skips null values', () => {
-      const rows = [
-        createMockRow({ strategy: 'A' }),
-        createMockRow({ strategy: null }),
-      ];
+      const rows = [createMockRow({ strategy: 'A' }), createMockRow({ strategy: null })];
       const result = extractSelectOptions(rows, (r) => r.strategy);
       expect(result).toEqual([{ title: 'A', value: 'A' }]);
     });
 
     it('returns empty array when no values', () => {
-      const rows = [
-        createMockRow({ strategy: null }),
-        createMockRow({ strategy: '' }),
-      ];
+      const rows = [createMockRow({ strategy: null }), createMockRow({ strategy: '' })];
       const result = extractSelectOptions(rows, (r) => r.strategy);
       expect(result).toEqual([]);
     });

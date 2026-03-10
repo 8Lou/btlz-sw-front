@@ -23,7 +23,10 @@ export default function PlanningCheckboxCell({ row, field }: PlanningCheckboxCel
 
   const handleChange = async (newChecked: boolean) => {
     const rowUpdate: Partial<Pick<MonthlyPlanningRow, CheckboxField>> = { [field]: newChecked };
-    const upsertPayload: Omit<MonthlyPlanningUpsertItem, 'date'> = { nmId: row.original.nmId, [field]: newChecked };
+    const upsertPayload: Omit<MonthlyPlanningUpsertItem, 'date'> = {
+      nmId: row.original.nmId,
+      [field]: newChecked,
+    };
 
     updateRowData(row.original.nmId, rowUpdate);
 

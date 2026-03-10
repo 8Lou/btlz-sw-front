@@ -93,7 +93,7 @@ describe('Confirmation', () => {
 
     await user.click(screen.getByTestId('confirmation-trigger'));
     expect(screen.getByTestId('confirmation-dialog')).toBeInTheDocument();
-    
+
     fireEvent.keyDown(document, { key: 'Escape', code: 'Escape' });
 
     expect(screen.queryByTestId('confirmation-dialog')).not.toBeInTheDocument();

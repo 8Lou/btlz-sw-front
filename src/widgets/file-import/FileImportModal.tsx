@@ -107,7 +107,7 @@ export function FileImportModal<T = Record<string, string | number | null>>({
 
   return (
     <Modal
-      size='sm'
+      size="sm"
       forceStyles={forceStyles}
       title={title}
       isOpen={isOpen}
@@ -134,7 +134,11 @@ export function FileImportModal<T = Record<string, string | number | null>>({
                   </>
                 )}
                 {excelTemplateUrl && (
-                  <a href={excelTemplateUrl} download className="ml-1 underline text-[var(--color-primary-500)]">
+                  <a
+                    href={excelTemplateUrl}
+                    download
+                    className="ml-1 underline text-[var(--color-primary-500)]"
+                  >
                     скачайте шаблон Excel
                   </a>
                 )}

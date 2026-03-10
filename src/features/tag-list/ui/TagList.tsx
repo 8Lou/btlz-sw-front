@@ -12,16 +12,16 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import useTags from './useTags';
 
 interface TagListProps {
-  list: Tag[],
-  nmId: number,
-  sid: string,
-  onTagsChange?: () => void,
-  chipClassName?: string,
+  list: Tag[];
+  nmId: number;
+  sid: string;
+  onTagsChange?: () => void;
+  chipClassName?: string;
 }
 
 type Tag = {
-  id: number | string,
-  name: string,
+  id: number | string;
+  name: string;
 };
 
 const TagList = ({ list, nmId, sid, onTagsChange, chipClassName }: TagListProps) => {
@@ -103,14 +103,7 @@ type TagItem = WbTag & SelectableItem;
 
 const TagContent = ({ list, nmId, sid, onTagsUpdate, onTagsChange, onClose }: TagPopoverProps) => {
   const { workspace } = useWorkspace();
-  const {
-    tags,
-    fetchTags,
-    createTag,
-    updateTag,
-    deleteTag,
-    batchUpdateCardTags,
-  } = useTags();
+  const { tags, fetchTags, createTag, updateTag, deleteTag, batchUpdateCardTags } = useTags();
   const { showToast } = useToast();
 
   useEffect(() => {
@@ -147,10 +140,7 @@ const TagContent = ({ list, nmId, sid, onTagsUpdate, onTagsChange, onClose }: Ta
           tagIdsToRemove: [],
           tagIdsToAdd: [created.id],
         });
-        onTagsUpdate([
-          ...list,
-          { id: String(created.id), name: created.name },
-        ]);
+        onTagsUpdate([...list, { id: String(created.id), name: created.name }]);
         onTagsChange?.();
       } catch (error) {
         if (error instanceof Error) {
@@ -168,9 +158,7 @@ const TagContent = ({ list, nmId, sid, onTagsUpdate, onTagsChange, onClose }: Ta
     const isOnCard = list.some((t) => Number(t.id) === Number(tag.id));
     if (isOnCard) {
       onTagsUpdate(
-        list.map((t) =>
-          Number(t.id) === Number(tag.id) ? { ...t, name: newName } : t,
-        ),
+        list.map((t) => (Number(t.id) === Number(tag.id) ? { ...t, name: newName } : t)),
       );
     }
     onTagsChange?.();
@@ -182,9 +170,7 @@ const TagContent = ({ list, nmId, sid, onTagsUpdate, onTagsChange, onClose }: Ta
     }
     await deleteTag({ id: tag.id });
     setSelectedTagIds((prev) => prev.filter((id) => id !== tag.id));
-    onTagsUpdate(
-      list.filter((t) => Number(t.id) !== Number(tag.id)),
-    );
+    onTagsUpdate(list.filter((t) => Number(t.id) !== Number(tag.id)));
     onTagsChange?.();
   };
 
@@ -244,24 +230,24 @@ const TagContent = ({ list, nmId, sid, onTagsUpdate, onTagsChange, onClose }: Ta
 
   return (
     <>
-    <SelectableItemsModal<TagItem>
-      title="Выберите или создайте новый"
-      searchPlaceholder="Поиск тега"
-      addNewItemLabel="Добавить новый тег"
-      addNewItemTitle="Название нового тега"
-      items={tagItems}
-      selectedItemIds={selectedTagIds}
-      isItemSelected={isTagSelected}
-      getItemName={(tag) => tag.name}
-      getItemId={(tag) => tag.id}
-      onItemToggle={handleTagToggle}
-      onAddNewItem={addNewTagHandler}
-      onEditItem={updateTagHandler}
-      onDeleteItem={deleteTagHandler}
-      onSave={handleSave}
-      onCancel={handleCancel}
-      showSaveCancelButtons={true}
-      disabledDuringEdit={true}
+      <SelectableItemsModal<TagItem>
+        title="Выберите или создайте новый"
+        searchPlaceholder="Поиск тега"
+        addNewItemLabel="Добавить новый тег"
+        addNewItemTitle="Название нового тега"
+        items={tagItems}
+        selectedItemIds={selectedTagIds}
+        isItemSelected={isTagSelected}
+        getItemName={(tag) => tag.name}
+        getItemId={(tag) => tag.id}
+        onItemToggle={handleTagToggle}
+        onAddNewItem={addNewTagHandler}
+        onEditItem={updateTagHandler}
+        onDeleteItem={deleteTagHandler}
+        onSave={handleSave}
+        onCancel={handleCancel}
+        showSaveCancelButtons={true}
+        disabledDuringEdit={true}
       />
     </>
   );

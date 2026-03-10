@@ -1,22 +1,19 @@
 @use '@/shared/styles/rnp-table-variables.scss' as *;
 
 .container {
-  @include rnp-width-sum(
-    (column, metric),
-    (column, forecast-percent),
-  );
+  @include rnp-width-sum((column, metric), (column, forecast-percent));
   height: 100%;
-  border-right: 1px solid #78829D;
+  border-right: 1px solid #78829d;
 }
 
 .row {
   display: flex;
-  border-color: #78829D;
+  border-color: #78829d;
   @include rnp-height(row, default);
 }
 
 .rowBorderBottom {
-  border-bottom: 1px solid #78829D;
+  border-bottom: 1px solid #78829d;
 }
 
 .valuesColumn {
@@ -33,15 +30,15 @@
 
 .valueTop {
   background-color: var(--white-active);
-  border-bottom: 1px solid #DBDFE9;
-  border-right: 1px solid #DBDFE9;
+  border-bottom: 1px solid #dbdfe9;
+  border-right: 1px solid #dbdfe9;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .valueBottom {
-  border-right: 1px solid #DBDFE9;
+  border-right: 1px solid #dbdfe9;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -68,7 +65,7 @@
 
 .percentTop {
   background-color: var(--white-active);
-  border-bottom: 1px solid #DBDFE9;
+  border-bottom: 1px solid #dbdfe9;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -6,10 +6,7 @@ type ValidationMessages = {
   emptyHeaders: string;
 };
 
-export function validateSheetData(
-  dataArr: unknown[][],
-  messages: ValidationMessages,
-): string[] {
+export function validateSheetData(dataArr: unknown[][], messages: ValidationMessages): string[] {
   const { emptyData, invalidFormat, emptyHeaders } = messages;
 
   if (!dataArr || dataArr.length === 0) {

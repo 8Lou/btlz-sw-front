@@ -12,7 +12,10 @@ export interface SelectOption {
   value: string;
 }
 
-export type CustomSelectProps<TSelectOption extends SelectOption, IsMulti extends boolean> = Props<TSelectOption, IsMulti> & {
+export type CustomSelectProps<TSelectOption extends SelectOption, IsMulti extends boolean> = Props<
+  TSelectOption,
+  IsMulti
+> & {
   options: TSelectOption[];
   value?: TSelectOption | TSelectOption[] | null;
   placeholder?: string;
@@ -70,10 +73,7 @@ const CustomSelect = <TSelectOption extends SelectOption, IsMulti extends boolea
   emptyStateMessage = 'Ничего не найдено',
   ...restProps
 }: CustomSelectProps<TSelectOption, IsMulti>) => {
-  const widthClass =
-    width === 'full'
-      ? 'w-full'
-      : `w-[${width}px]`;
+  const widthClass = width === 'full' ? 'w-full' : `w-[${width}px]`;
 
   function handleChange(
     newValue: OnChangeValue<TSelectOption, IsMulti>,
@@ -84,11 +84,7 @@ const CustomSelect = <TSelectOption extends SelectOption, IsMulti extends boolea
 
   return (
     <div className={widthClass}>
-      {label && (
-        <label className="mb-1 block text-sm text-gray-500">
-          {label}
-        </label>
-      )}
+      {label && <label className="mb-1 block text-sm text-gray-500">{label}</label>}
 
       <Select<TSelectOption, IsMulti, GroupBase<TSelectOption>>
         options={options}
@@ -101,27 +97,23 @@ const CustomSelect = <TSelectOption extends SelectOption, IsMulti extends boolea
         unstyled
         className="react-select"
         classNames={{
-          control: (state) => [
-            'flex items-center justify-between cursor-pointer border rounded-md bg-[#F9F9F9] text-[#252F4A] transition-all shadow-none',
-            'border-[#DBDFE9]',
-            state.isFocused && 'border-[var(--color-primary-500)]',
+          control: (state) =>
+            [
+              'flex items-center justify-between cursor-pointer border rounded-md bg-[#F9F9F9] text-[#252F4A] transition-all shadow-none',
+              'border-[#DBDFE9]',
+              state.isFocused && 'border-[var(--color-primary-500)]',
 
-            size === 'sm' && 'min-h-[32px]! text-[11px] px-[10px] py-[6px]',
-            size === 'md' && 'min-h-[40px]! text-[14px] px-[12px] py-[11.5px]',
-            size === 'lg' && 'min-h-[48px]! text-[16px] px-[14px] py-[14.5px]',
+              size === 'sm' && 'min-h-[32px]! text-[11px] px-[10px] py-[6px]',
+              size === 'md' && 'min-h-[40px]! text-[14px] px-[12px] py-[11.5px]',
+              size === 'lg' && 'min-h-[48px]! text-[16px] px-[14px] py-[14.5px]',
 
-            'hover:text-[#78829D]',
-          ].join(' '),
-          valueContainer: () =>
-            'p-0 overflow-hidden text-ellipsis whitespace-nowrap',
-          singleValue: () =>
-            'm-0 overflow-hidden text-ellipsis whitespace-nowrap text-inherit',
-          placeholder: () =>
-            'm-0 text-[#78829D]',
-          input: () =>
-            'm-0 p-0 text-[#252F4A]',
-          indicatorsContainer: () =>
-            'ml-2 flex items-center p-0',
+              'hover:text-[#78829D]',
+            ].join(' '),
+          valueContainer: () => 'p-0 overflow-hidden text-ellipsis whitespace-nowrap',
+          singleValue: () => 'm-0 overflow-hidden text-ellipsis whitespace-nowrap text-inherit',
+          placeholder: () => 'm-0 text-[#78829D]',
+          input: () => 'm-0 p-0 text-[#252F4A]',
+          indicatorsContainer: () => 'ml-2 flex items-center p-0',
           dropdownIndicator: (state) =>
             [
               'p-0 text-[#252F4A] transition-transform',
@@ -132,8 +124,7 @@ const CustomSelect = <TSelectOption extends SelectOption, IsMulti extends boolea
           indicatorSeparator: () => 'hidden',
           menu: () =>
             'mt-1 rounded-lg border border-gray-200 bg-white shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-1px_rgba(0,0,0,0.06)] z-[9999]',
-          menuList: () =>
-            'py-1',
+          menuList: () => 'py-1',
           option: (state) =>
             [
               'cursor-pointer block w-full text-left transition-all truncate',
@@ -143,12 +134,11 @@ const CustomSelect = <TSelectOption extends SelectOption, IsMulti extends boolea
               state.isSelected
                 ? 'bg-[#F9F9F9] text-[#252F4A]'
                 : state.isFocused
-                ? 'bg-[#F9F9F9] text-[#252F4A]'
-                : 'bg-white text-[#252F4A]',
+                  ? 'bg-[#F9F9F9] text-[#252F4A]'
+                  : 'bg-white text-[#252F4A]',
               'hover:text-[#78829D] hover:bg-[#F9F9F9] active:bg-[#F9F9F9]',
             ].join(' '),
-          multiValue: () =>
-            'flex items-center rounded border border-[#DBDFE9] bg-[#F9F9F9]',
+          multiValue: () => 'flex items-center rounded border border-[#DBDFE9] bg-[#F9F9F9]',
           multiValueLabel: () =>
             [
               'px-1 text-[#252F4A]',
@@ -156,12 +146,9 @@ const CustomSelect = <TSelectOption extends SelectOption, IsMulti extends boolea
               size === 'md' && 'text-[14px]',
               size === 'lg' && 'text-[16px]',
             ].join(' '),
-          multiValueRemove: () =>
-            'px-1 text-[#78829D] hover:bg-[#DBDFE9] hover:text-[#252F4A]',
-          noOptionsMessage: () =>
-            'px-3 py-3 text-center text-xs text-[#78829D]',
-          loadingMessage: () =>
-            'px-3 py-3 text-center text-xs text-[#78829D]',
+          multiValueRemove: () => 'px-1 text-[#78829D] hover:bg-[#DBDFE9] hover:text-[#252F4A]',
+          noOptionsMessage: () => 'px-3 py-3 text-center text-xs text-[#78829D]',
+          loadingMessage: () => 'px-3 py-3 text-center text-xs text-[#78829D]',
         }}
         noOptionsMessage={() => emptyStateMessage}
         components={{

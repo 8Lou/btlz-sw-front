@@ -43,7 +43,6 @@ export interface TableColumnsParams {
   allSKU: string[];
 }
 
-
 export const createTableColumns = ({
   openPopovers,
   handleTogglePopover,
@@ -63,7 +62,6 @@ export const createTableColumns = ({
   // allSections,
   // allSKU,
 }: TableColumnsParams): SimpleTableColumn<UserRow>[] => {
-
   const createDropdownColumn = ({
     key,
     title,
@@ -80,7 +78,7 @@ export const createTableColumns = ({
     popoverOffsetY,
   }: DropdownColumnConfig): SimpleTableColumn<UserRow> => {
     const popoverKeyBase = key;
-    
+
     return {
       key,
       title,

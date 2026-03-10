@@ -130,13 +130,22 @@ function RegistrationForm() {
 
 export default function RegistrationPage() {
   return (
-    <Suspense fallback={
-      <div className={styles.container}>
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-          <Spinner />
+    <Suspense
+      fallback={
+        <div className={styles.container}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              height: '100vh',
+            }}
+          >
+            <Spinner />
+          </div>
         </div>
-      </div>
-    }>
+      }
+    >
       <RegistrationForm />
     </Suspense>
   );

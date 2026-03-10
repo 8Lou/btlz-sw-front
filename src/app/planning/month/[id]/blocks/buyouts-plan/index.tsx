@@ -35,10 +35,7 @@ function buildWeekGroup(weekKey: number) {
   return [
     columnHelper.accessor((row) => row[sumKey] as number, {
       id: `buyouts_plan_w${weekKey}_sum`,
-      header: ({ table }) =>
-        formatCurrencyRub(
-          table.options.meta?.totals?.[totalsSumKey] ?? 0,
-        ),
+      header: ({ table }) => formatCurrencyRub(table.options.meta?.totals?.[totalsSumKey] ?? 0),
       enableSorting: false,
       size: WIDTHS.SM,
       meta: {
@@ -52,10 +49,7 @@ function buildWeekGroup(weekKey: number) {
     }),
     columnHelper.accessor((row) => row[countKey] as number, {
       id: `buyouts_plan_w${weekKey}_count`,
-      header: ({ table }) =>
-        String(
-          table.options.meta?.totals?.[totalsCountKey] ?? 0,
-        ),
+      header: ({ table }) => String(table.options.meta?.totals?.[totalsCountKey] ?? 0),
       enableSorting: false,
       size: WIDTHS.XSM,
       meta: {
@@ -63,9 +57,7 @@ function buildWeekGroup(weekKey: number) {
         tdClassName: tdClassName,
         headerLabel: `Кол-во (${weekName})`,
       },
-      cell: (ctx) => (
-        <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>
-      ),
+      cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>,
     }),
   ];
 }
@@ -134,8 +126,7 @@ const buyoutsPlanBlockColumns = [
         columns: [
           columnHelper.accessor('buyoutsSum', {
             id: 'buyouts_plan_month_sum',
-            header: ({ table }) =>
-              formatCurrencyRub(table.options.meta?.totals?.buyoutsSum ?? 0),
+            header: ({ table }) => formatCurrencyRub(table.options.meta?.totals?.buyoutsSum ?? 0),
             size: WIDTHS.SM,
             enableSorting: false,
             meta: {
@@ -149,8 +140,7 @@ const buyoutsPlanBlockColumns = [
           }),
           columnHelper.accessor('buyoutsCount', {
             id: 'buyouts_plan_month_count',
-            header: ({ table }) =>
-              String(table.options.meta?.totals?.buyoutsCount ?? 0),
+            header: ({ table }) => String(table.options.meta?.totals?.buyoutsCount ?? 0),
             enableSorting: false,
             size: WIDTHS.XSM,
             meta: {
@@ -158,9 +148,7 @@ const buyoutsPlanBlockColumns = [
               tdClassName: `${tdClassName} ${buyoutsPlanBorderRight}`,
               headerLabel: 'Кол-во (Месяц)',
             },
-            cell: (ctx) => (
-              <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>
-            ),
+            cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>,
           }),
         ],
       }),

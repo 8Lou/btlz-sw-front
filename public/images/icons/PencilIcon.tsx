@@ -1,4 +1,4 @@
-import * as React from "react";
+import * as React from 'react';
 import { IconProps } from '@/shared/types/types';
 
 const PencilIcon = ({ width = 16, height = 16, color = '#78829D', className = '' }: IconProps) => (

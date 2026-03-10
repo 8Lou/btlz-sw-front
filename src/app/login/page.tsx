@@ -116,10 +116,7 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 postfixIcon={<PasswordVisibilityToggle />}
               />
-              <Link
-                href={routes.FORGOT_PASSWORD}
-                className={styles.forgotPasswordLink}
-              >
+              <Link href={routes.FORGOT_PASSWORD} className={styles.forgotPasswordLink}>
                 Забыли пароль?
               </Link>
             </div>

@@ -11,39 +11,39 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #F9F9F9;
+  background: #f9f9f9;
   border-radius: 6px;
-  border: 1px solid #DBDFE9;
+  border: 1px solid #dbdfe9;
   transition: all 0.2s ease;
   width: 100%;
-  color: #252F4A;
+  color: #252f4a;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 
   &:hover {
     color: var(--gray-60);
-    background: #F9F9F9;
-    border-color: #DBDFE9;
+    background: #f9f9f9;
+    border-color: #dbdfe9;
   }
 
   &:active {
-    background: #F9F9F9;
-    border-color: #DBDFE9;
+    background: #f9f9f9;
+    border-color: #dbdfe9;
   }
 
   &:focus {
     outline: none;
     border-color: var(--color-primary-500);
     box-shadow: var(--focus-shadow);
-    color: #252F4A;
-    background: #F9F9F9;
+    color: #252f4a;
+    background: #f9f9f9;
   }
 
   &:disabled {
-    color: #C4CADA;
-    border-color: #DBDFE9;
-    background: #F9F9F9;
+    color: #c4cada;
+    border-color: #dbdfe9;
+    background: #f9f9f9;
     cursor: not-allowed;
   }
 }
@@ -53,12 +53,12 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #F9F9F9;
+  background: #f9f9f9;
   border-radius: 6px;
-  border: 1px solid #DBDFE9;
+  border: 1px solid #dbdfe9;
   transition: all 0.2s ease;
   width: 100%;
-  color: #252F4A;
+  color: #252f4a;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -66,26 +66,26 @@
   &:hover {
     color: var(--color-primary-500);
     background: var(--color-hover-bg);
-    border-color: #DBDFE9;
+    border-color: #dbdfe9;
   }
 
   &:active {
-    background: #F9F9F9;
-    border-color: #DBDFE9;
+    background: #f9f9f9;
+    border-color: #dbdfe9;
   }
 
   &:focus {
     outline: none;
     border-color: var(--color-primary-500);
     box-shadow: var(--focus-shadow);
-    color: #252F4A;
-    background: #F9F9F9;
+    color: #252f4a;
+    background: #f9f9f9;
   }
 
   &:disabled {
-    color: #C4CADA;
-    border-color: #DBDFE9;
-    background: #F9F9F9;
+    color: #c4cada;
+    border-color: #dbdfe9;
+    background: #f9f9f9;
     cursor: not-allowed;
   }
 }
@@ -180,7 +180,9 @@
   border: 1px solid #e5e7eb;
   max-height: 240px;
   overflow: auto;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
 
   &.dropdownDefault {
     border-color: #d1d5db;
@@ -188,7 +190,7 @@
 
   &.dropdownDefaultActive {
     border-color: var(--color-primary-500);
-    background: #F9F9F9;
+    background: #f9f9f9;
   }
 }
 
@@ -200,7 +202,7 @@
   }
 
   &.dropdownDefaultActive {
-    color: #252F4A;
+    color: #252f4a;
   }
 }
 
@@ -261,14 +263,14 @@
 .emptyState {
   padding: 12px;
   text-align: center;
-  color: #78829D;
+  color: #78829d;
   font-size: 12px;
 }
 
 .label {
   display: block;
   font-size: 14px;
-  color: #6B7280;
+  color: #6b7280;
   margin-bottom: 4px;
 }
 

@@ -4,14 +4,14 @@ import { SortDirection } from '../types/types';
 
 interface UseTableDataProps<TRow extends Row> {
   data: TRow[];
-  columns: (ColumnName<TRow>)[];
+  columns: ColumnName<TRow>[];
   currentPage: number;
   itemsPerPage: number;
   selectedProduct: string;
   dateRange: { from: string; to: string };
   hiddenRows: Set<number>;
   sortConfig: { key: '' | ColumnName<TRow>; direction: SortDirection };
-  summableColumns?: (ColumnName<TRow>)[];
+  summableColumns?: ColumnName<TRow>[];
 }
 
 export function useTableData<TRow extends Row>({
@@ -29,8 +29,9 @@ export function useTableData<TRow extends Row>({
 
     const filtered = safeData
       .filter((row) => {
-        const dryRow = row as { nm_id: number; date: string } // TODO: Почему строго ожидается наличие этих полей
-        const matchesProduct = selectedProduct === 'all' || dryRow.nm_id === Number(selectedProduct);
+        const dryRow = row as { nm_id: number; date: string }; // TODO: Почему строго ожидается наличие этих полей
+        const matchesProduct =
+          selectedProduct === 'all' || dryRow.nm_id === Number(selectedProduct);
         const rowDate = new Date(dryRow.date as string);
         const fromDate = dateRange.from ? new Date(dateRange.from) : null;
         const toDate = dateRange.to ? new Date(dateRange.to) : null;
@@ -52,7 +53,7 @@ export function useTableData<TRow extends Row>({
         // TODO: Скорее всего ожидается, что сортировки нет
         return 0;
       }
-      
+
       const aValue = a[sortConfig.key];
       const bValue = b[sortConfig.key];
 

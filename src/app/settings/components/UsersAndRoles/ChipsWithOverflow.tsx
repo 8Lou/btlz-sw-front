@@ -60,7 +60,9 @@ export const ChipsWithOverflow = ({
   return (
     <div ref={containerRef} className={styles.itemsWrapper}>
       {normalizedValues.length === 0 ? (
-        emptyLabel ? <div className={styles.itemWrapper}>{emptyLabel}</div> : null
+        emptyLabel ? (
+          <div className={styles.itemWrapper}>{emptyLabel}</div>
+        ) : null
       ) : (
         <>
           {visibleValues.map((value, idx) => (
@@ -78,5 +80,3 @@ export const ChipsWithOverflow = ({
     </div>
   );
 };
-
-

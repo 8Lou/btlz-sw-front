@@ -5,7 +5,10 @@ import { ChipsWithOverflow } from './ChipsWithOverflow';
 
 describe('ChipsWithOverflow', () => {
   const originalOffsetTop = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetTop');
-  const originalOffsetParent = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetParent');
+  const originalOffsetParent = Object.getOwnPropertyDescriptor(
+    HTMLElement.prototype,
+    'offsetParent',
+  );
   const originalRaf = global.requestAnimationFrame;
   const originalCaf = global.cancelAnimationFrame;
 
@@ -64,13 +67,7 @@ describe('ChipsWithOverflow', () => {
   });
 
   it('shows +N when items overflow beyond two rows', () => {
-    render(
-      <ChipsWithOverflow
-        values={['a', 'b', 'c', 'd', 'e', 'f']}
-        emptyLabel=""
-        maxRows={2}
-      />,
-    );
+    render(<ChipsWithOverflow values={['a', 'b', 'c', 'd', 'e', 'f']} emptyLabel="" maxRows={2} />);
 
     flushRaf();
 
@@ -86,5 +83,3 @@ describe('ChipsWithOverflow', () => {
     expect(screen.queryByText(/\+\d+/)).toBeNull();
   });
 });
-
-

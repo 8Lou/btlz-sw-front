@@ -17,10 +17,7 @@ type TagsState = {
   error: string | null;
   fetchTags: (workspaceId: number) => Promise<void>;
   createTag: (workspaceId: number, tag: { name: string }) => Promise<WbTag | undefined>;
-  updateTag: (
-    workspaceId: number,
-    tag: { name: string; id: number | string },
-  ) => Promise<void>;
+  updateTag: (workspaceId: number, tag: { name: string; id: number | string }) => Promise<void>;
   deleteTag: (workspaceId: number, tag: { id: number | string }) => Promise<void>;
   deleteTagFromCard: (
     workspaceId: number,
@@ -109,11 +106,7 @@ function useTags() {
   );
 
   const addTagsToCart = useCallback(
-    (data: {
-      sid: string;
-      nmId: number;
-      tagIds: Array<number | string | undefined>;
-    }) => {
+    (data: { sid: string; nmId: number; tagIds: Array<number | string | undefined> }) => {
       if (!workspace) {
         throw new Error('Workspace is null');
       }

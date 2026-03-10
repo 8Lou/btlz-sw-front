@@ -17,5 +17,3 @@ describe('RoleDropdown', () => {
     expect(onRoleChange).toHaveBeenCalledWith(Role.Admin);
   });
 });
-
-

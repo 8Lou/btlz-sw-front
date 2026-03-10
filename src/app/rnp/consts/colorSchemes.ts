@@ -60,7 +60,7 @@ export const ColorSchemes = {
     develop: '#BFE0CE',
     merge: '#EDCDCD',
     top: '#70B98E',
-  }
+  },
 };
 
 export function getAdvForecastColor(value: number): string {
@@ -82,7 +82,7 @@ export function getForecastRatioColor(value: number): string {
   } else {
     color = ColorSchemes.forecastRatios.above100;
   }
-  
+
   return color;
 }
 
@@ -106,7 +106,10 @@ export function getKrrrPercentColor(value: number): string {
   return ColorSchemes.krrrPercent.above80;
 }
 
-export function getGradientColor(value: number, gradient: string[] = ColorSchemes.gradient): string {
+export function getGradientColor(
+  value: number,
+  gradient: string[] = ColorSchemes.gradient,
+): string {
   const normalizedValue = Math.max(0, Math.min(1, value));
   const index = Math.floor(normalizedValue * (gradient.length - 1));
   return gradient[index] || gradient[gradient.length - 1];
@@ -145,7 +148,7 @@ export function getAbcAnalysisColor(value: string): string {
   if (category.includes('развивать')) return ColorSchemes.abcAnalysis.develop;
   if (category.includes('сливать')) return ColorSchemes.abcAnalysis.merge;
   if (category.includes('топ')) return ColorSchemes.abcAnalysis.top;
-  
+
   return ColorSchemes.abcAnalysis.default;
 }
 

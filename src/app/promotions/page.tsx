@@ -67,7 +67,7 @@ export default function PromotionsPage() {
       setIsLoading(true);
       setError(null);
       const apiData = await getPromotionData<PromotionData[]>(workspaceId);
-      const processedData = apiData; // TODO: `processApiData(apiData);` - эта функция ничего не делает, зачем это было использовано? 
+      const processedData = apiData; // TODO: `processApiData(apiData);` - эта функция ничего не делает, зачем это было использовано?
       setData(processedData);
       setOriginalData(processedData);
       if (processedData.length > 0) {

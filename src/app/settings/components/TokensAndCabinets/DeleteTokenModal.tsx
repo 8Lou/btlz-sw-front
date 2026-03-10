@@ -10,7 +10,12 @@ interface DeleteTokenModalProps {
 }
 
 const DeleteTokenModal = ({ isOpen, onClose, onConfirm }: DeleteTokenModalProps) => (
-  <Modal isOpen={isOpen} onClose={onClose} title="Деактивировать токен" contentClassName={styles.contentClassName}>
+  <Modal
+    isOpen={isOpen}
+    onClose={onClose}
+    title="Деактивировать токен"
+    contentClassName={styles.contentClassName}
+  >
     <div className={styles.modalContent}>
       <p className={styles.modalText}>
         Вы уверены, что хотите деактивировать этот токен? Это действие нельзя отменить.
@@ -28,4 +33,3 @@ const DeleteTokenModal = ({ isOpen, onClose, onConfirm }: DeleteTokenModalProps)
 );
 
 export default DeleteTokenModal;
-

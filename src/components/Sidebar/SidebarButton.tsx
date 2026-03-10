@@ -25,7 +25,7 @@ export const SidebarButton: React.FC<SidebarButtonProps> = ({
   isDisabled,
   isCollapsed,
 }) => {
-  const isAble = !isDisabled && (href || requiresWorkspace)
+  const isAble = !isDisabled && (href || requiresWorkspace);
   return (
     <div
       className={clsx('flex cursor-pointer', {
@@ -41,12 +41,14 @@ export const SidebarButton: React.FC<SidebarButtonProps> = ({
             'font-medium bg-[#F9F9F9]': isActive,
             'font-normal': !isActive,
             'cursor-not-allowed': !isAble,
-            'opacity-50': !isAble
-          }
+            'opacity-50': !isAble,
+          },
         )}
         role="link"
         tabIndex={0}
-        onKeyDown={(e) => handleKeyboardActivation(e, () => handleClick(e as unknown as React.MouseEvent))}
+        onKeyDown={(e) =>
+          handleKeyboardActivation(e, () => handleClick(e as unknown as React.MouseEvent))
+        }
       >
         <div className="flex-shrink-0">
           <Icon color={isActive ? 'var(--color-primary-600)' : '#99A1B7'} />
@@ -60,4 +62,3 @@ export const SidebarButton: React.FC<SidebarButtonProps> = ({
     </div>
   );
 };
-

@@ -10,7 +10,10 @@ import { Column, RowData, Table } from '@tanstack/react-table';
 import clsx from 'clsx';
 import { useMemo, useState } from 'react';
 
-function getSearchLabel(col: { meta?: { headerLabel?: string; headerText?: string }; header?: unknown }): string | undefined {
+function getSearchLabel(col: {
+  meta?: { headerLabel?: string; headerText?: string };
+  header?: unknown;
+}): string | undefined {
   if (col.meta?.headerLabel) return col.meta.headerLabel;
   if (col.meta?.headerText) return col.meta.headerText;
   return typeof col.header === 'string' ? col.header : undefined;
@@ -36,9 +39,9 @@ const ColumnsSettingsContent = <TRowData extends RowData>({
           column.parent && getSearchLabel(column.parent.columnDef),
           getSearchLabel(column.columnDef),
           ...column.columns.map((c) => getSearchLabel(c.columnDef)),
-        ])
+        ]),
       ),
-    [allVisibleColumns, searchCols]
+    [allVisibleColumns, searchCols],
   );
 
   const updateColumns = (str: ColumnName<TRowData>) => {

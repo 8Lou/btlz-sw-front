@@ -30,20 +30,17 @@ export const baseBlockColumns = [
     },
     cell: () => null,
   }),
-  columnHelper.accessor(
-    (row): string => `${row.productTitle || ''} ${row.vendorCode || ''}`,
-    {
-      id: 'product',
-      header: 'Товар',
-      size: WIDTHS.XL5,
-      enableHiding: true,
-      cell: ({ row }) => <ProductCell row={row} />,
-      meta: {
-        thClassName: commonThClassName,
-        tdClassName: 'bg-white',
-      },
+  columnHelper.accessor((row): string => `${row.productTitle || ''} ${row.vendorCode || ''}`, {
+    id: 'product',
+    header: 'Товар',
+    size: WIDTHS.XL5,
+    enableHiding: true,
+    cell: ({ row }) => <ProductCell row={row} />,
+    meta: {
+      thClassName: commonThClassName,
+      tdClassName: 'bg-white',
     },
-  ),
+  }),
   columnHelper.accessor('abcCategory', {
     id: 'abc_category',
     header: 'ABC анализ 30Д',
@@ -97,35 +94,39 @@ export const baseBlockColumns = [
     },
     cell: (ctx) => <ClusterCell row={ctx.row} table={ctx.table} />,
   }),
-  columnHelper.accessor((row): number | null => {
-    const { searchPositions, mainCluster } = row;
-    const clusters = row.clusters ?? row.cluster_options;
-    if (!searchPositions?.length || !clusters?.length || mainCluster == null)
-      return null;
-    const index = clusters.indexOf(mainCluster);
-    if (index < 0 || index >= searchPositions.length) return null;
-    return searchPositions[index];
-  }, {
-    id: 'search_positions',
-    header: () => (
-      <InfoTooltip
-        text="Занимаемое место в органике и рекламе"
-        position="bottom"
-        delay={300}
-        className="!flex !items-center !justify-center"
-        textWrap
-      >
-        <span className="whitespace-pre-line">Позиция{'\n'}по{'\n'}запросу</span>
-      </InfoTooltip>
-    ),
-    size: WIDTHS.XSM,
-    meta: {
-      thClassName: commonThClassNameWithRightBorder,
-      tdClassName: 'bg-gray-light border-r border-gray-600',
-      headerLabel: 'Позиция по запросу',
+  columnHelper.accessor(
+    (row): number | null => {
+      const { searchPositions, mainCluster } = row;
+      const clusters = row.clusters ?? row.cluster_options;
+      if (!searchPositions?.length || !clusters?.length || mainCluster == null) return null;
+      const index = clusters.indexOf(mainCluster);
+      if (index < 0 || index >= searchPositions.length) return null;
+      return searchPositions[index];
     },
-    cell: (ctx) => <RequestedPositionCell row={ctx.row} />,
-  }),
+    {
+      id: 'search_positions',
+      header: () => (
+        <InfoTooltip
+          text="Занимаемое место в органике и рекламе"
+          position="bottom"
+          delay={300}
+          className="!flex !items-center !justify-center"
+          textWrap
+        >
+          <span className="whitespace-pre-line">
+            Позиция{'\n'}по{'\n'}запросу
+          </span>
+        </InfoTooltip>
+      ),
+      size: WIDTHS.XSM,
+      meta: {
+        thClassName: commonThClassNameWithRightBorder,
+        tdClassName: 'bg-gray-light border-r border-gray-600',
+        headerLabel: 'Позиция по запросу',
+      },
+      cell: (ctx) => <RequestedPositionCell row={ctx.row} />,
+    },
+  ),
 ];
 
 export const baseBlock: PlanningTableBlock<MonthlyPlanningRow> = {

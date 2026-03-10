@@ -3,12 +3,7 @@ import { getWbRnpOptions } from '@/api/api';
 import type { RnpFiltersData } from '@/app/rnp/components';
 import { ALL_OPTION, DEFAULT_FILTERS, DEFAULT_SORT_TYPE } from '@/app/rnp/consts/consts';
 import { isSameRequestPayload } from '@/app/rnp/utils';
-import type {
-  AvailableMonth,
-  CheckboxStates,
-  Filter,
-  Ordering,
-} from '@/app/rnp/types';
+import type { AvailableMonth, CheckboxStates, Filter, Ordering } from '@/app/rnp/types';
 import { BuyoutType, CheckType, DrrType } from '@/app/rnp/types';
 import type { WbRnpFilter } from '@/api/api';
 import { readFromLocalStorage, saveToLocalStorage } from '@/utils/webUtils';
@@ -73,10 +68,7 @@ function loadPersistedState(workspaceId: number): PersistedFiltersState | null {
   }
 }
 
-function savePersistedState(
-  workspaceId: number,
-  state: PersistedFiltersState
-): void {
+function savePersistedState(workspaceId: number, state: PersistedFiltersState): void {
   try {
     saveToLocalStorage(getStorageKey(workspaceId), state);
   } catch (e) {
@@ -88,14 +80,15 @@ function buildPersistedState(
   filterFormState: FilterFormState,
   sid: string,
   checkboxStates: CheckboxStates,
-  currentFiltersData: RnpFiltersData | null
+  currentFiltersData: RnpFiltersData | null,
 ): PersistedFiltersState {
   const state: PersistedFiltersState = {
     filterFormState,
     sid,
     checkboxStates,
   };
-  if (currentFiltersData?.buyoutType !== undefined) state.buyoutType = currentFiltersData.buyoutType;
+  if (currentFiltersData?.buyoutType !== undefined)
+    state.buyoutType = currentFiltersData.buyoutType;
   if (currentFiltersData?.drrType !== undefined) state.drrType = currentFiltersData.drrType;
   if (currentFiltersData?.checkType !== undefined) state.checkType = currentFiltersData.checkType;
   return state;
@@ -155,7 +148,7 @@ function buildCurrentFiltersData(
     filters: Filter[];
     orderings: Ordering[];
   },
-  previous: RnpFiltersData | null = null
+  previous: RnpFiltersData | null = null,
 ): RnpFiltersData {
   const { filterFormState, filters, orderings } = state;
   const { dateValue, sortValue, filterCategory, filterValue, extraCategory, extraValue } =
@@ -169,7 +162,10 @@ function buildCurrentFiltersData(
     if (selectedFilter.type !== 'cabinet') {
       const selectedValue = selectedFilter.values?.find((v) => v.title === filterValue);
       if (selectedValue) {
-        activeFilters.push({ type: selectedFilter.type as FilterType, values: [selectedValue.value] });
+        activeFilters.push({
+          type: selectedFilter.type as FilterType,
+          values: [selectedValue.value],
+        });
       }
     }
   }
@@ -177,14 +173,17 @@ function buildCurrentFiltersData(
     if (selectedExtraFilter.type !== 'cabinet') {
       const selectedValue = selectedExtraFilter.values?.find((v) => v.title === extraValue);
       if (selectedValue) {
-        activeFilters.push({ type: selectedExtraFilter.type as FilterType, values: [selectedValue.value] });
+        activeFilters.push({
+          type: selectedExtraFilter.type as FilterType,
+          values: [selectedValue.value],
+        });
       }
     }
   }
 
   const selectedOrdering = orderings.find((o) => o.label === sortValue);
   const sortType =
-    sortValue === ALL_OPTION ? DEFAULT_SORT_TYPE : selectedOrdering?.type ?? DEFAULT_SORT_TYPE;
+    sortValue === ALL_OPTION ? DEFAULT_SORT_TYPE : (selectedOrdering?.type ?? DEFAULT_SORT_TYPE);
 
   const inlineFromPrevious =
     previous &&
@@ -287,12 +286,16 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
     try {
       const data = await getWbRnpOptions<RnpOptionsResponse>(workspaceId);
       const orderings = data?.orderings ?? [];
-      const defaultSortLabel = orderings.find((o) => o.type === DEFAULT_SORT_TYPE)?.label ?? ALL_OPTION;
+      const defaultSortLabel =
+        orderings.find((o) => o.type === DEFAULT_SORT_TYPE)?.label ?? ALL_OPTION;
       set((s) => {
         const newFilters = data?.filters ?? [];
         const nextForm = {
           ...s.filterFormState,
-          sortValue: s.filterFormState.sortValue === ALL_OPTION ? defaultSortLabel : s.filterFormState.sortValue,
+          sortValue:
+            s.filterFormState.sortValue === ALL_OPTION
+              ? defaultSortLabel
+              : s.filterFormState.sortValue,
         };
         const mainFilter = newFilters.find((f) => f.label === nextForm.filterCategory);
         const isMainValueNoLongerInOptions =
@@ -318,7 +321,7 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
             orderings,
             filters: newFilters,
           },
-          s.currentFiltersData
+          s.currentFiltersData,
         );
         const keepSameRef = isSameRequestPayload(s.currentFiltersData, nextData);
         return {
@@ -360,11 +363,11 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
         filterFormState: nextForm,
         sid: nextSid,
       },
-      prevData.currentFiltersData
+      prevData.currentFiltersData,
     );
 
     if (prevData.sid !== nextSid) {
-      state.setSid(nextSid)
+      state.setSid(nextSid);
     }
 
     if (isSameRequestPayload(prevData.currentFiltersData, nextData)) {
@@ -380,7 +383,12 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
     if (currentState.workspaceId !== null) {
       savePersistedState(
         currentState.workspaceId,
-        buildPersistedState(nextForm, nextSid, currentState.checkboxStates, currentState.currentFiltersData)
+        buildPersistedState(
+          nextForm,
+          nextSid,
+          currentState.checkboxStates,
+          currentState.currentFiltersData,
+        ),
       );
     }
   },
@@ -392,7 +400,7 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
     if (state.workspaceId !== null) {
       savePersistedState(
         state.workspaceId,
-        buildPersistedState(state.filterFormState, sid, state.checkboxStates, nextData)
+        buildPersistedState(state.filterFormState, sid, state.checkboxStates, nextData),
       );
     }
   },
@@ -403,7 +411,7 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
       if (s.workspaceId !== null) {
         savePersistedState(
           s.workspaceId,
-          buildPersistedState(s.filterFormState, s.sid, next, s.currentFiltersData)
+          buildPersistedState(s.filterFormState, s.sid, next, s.currentFiltersData),
         );
       }
       return { checkboxStates: next };
@@ -425,7 +433,7 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
     if (state.workspaceId !== null) {
       savePersistedState(
         state.workspaceId,
-        buildPersistedState(state.filterFormState, state.sid, state.checkboxStates, next)
+        buildPersistedState(state.filterFormState, state.sid, state.checkboxStates, next),
       );
     }
   },
@@ -440,7 +448,8 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
       extraCategory: ALL_OPTION,
       extraValue: ALL_OPTION,
     };
-    const defaultSortLabel = state.orderings.find((o) => o.type === DEFAULT_SORT_TYPE)?.label ?? ALL_OPTION;
+    const defaultSortLabel =
+      state.orderings.find((o) => o.type === DEFAULT_SORT_TYPE)?.label ?? ALL_OPTION;
     const nextForm = {
       ...defaultForm,
       sortValue: defaultSortLabel,
@@ -451,7 +460,7 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
         filterFormState: nextForm,
         sid: '',
       },
-      state.currentFiltersData
+      state.currentFiltersData,
     );
     set({
       filterFormState: nextForm,
@@ -462,7 +471,12 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
     if (currentState.workspaceId !== null) {
       savePersistedState(
         currentState.workspaceId,
-        buildPersistedState(nextForm, '', currentState.checkboxStates, currentState.currentFiltersData)
+        buildPersistedState(
+          nextForm,
+          '',
+          currentState.checkboxStates,
+          currentState.currentFiltersData,
+        ),
       );
     }
   },

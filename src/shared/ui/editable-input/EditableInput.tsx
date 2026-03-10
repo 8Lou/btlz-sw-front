@@ -104,7 +104,9 @@ const EditableInput: React.FC<EditableInputProps> = ({
   }
 
   return (
-    <div className={`flex justify-between items-center relative w-[211px] h-10 py-[11px] px-3 bg-[rgba(236,236,240,0.54)] border border-[var(--color-primary-500)] rounded-md transition-colors shrink-0 ${className}`}>
+    <div
+      className={`flex justify-between items-center relative w-[211px] h-10 py-[11px] px-3 bg-[rgba(236,236,240,0.54)] border border-[var(--color-primary-500)] rounded-md transition-colors shrink-0 ${className}`}
+    >
       <div className="flex-1 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap select-text text-sm leading-[18px] text-inherit">
         {value || placeholder}
       </div>
@@ -115,7 +117,7 @@ const EditableInput: React.FC<EditableInputProps> = ({
           className={`flex items-center justify-center w-5 h-5 ml-2 p-0 bg-transparent border-0 cursor-pointer transition-opacity hover:opacity-100 focus:outline-none`}
           aria-label="Редактировать"
         >
-          <PencilIcon/>
+          <PencilIcon />
         </button>
       )}
     </div>

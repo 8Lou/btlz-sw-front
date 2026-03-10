@@ -126,8 +126,7 @@ const TableBodyRowInner = <TRowData extends RowData>({
 
   const { virtualColumns, virtualColumnPadding } = columnVirtualization;
 
-  const sectionBarGrid =
-    config?.enableSectionBarRowSpan === true && !virtualRow;
+  const sectionBarGrid = config?.enableSectionBarRowSpan === true && !virtualRow;
 
   const { pinnedLeftCells, unpinnedCells, pinnedRightCells } = useMemo(() => {
     const allVisibleCells = row.getVisibleCells().map((cell, index) => ({ cell, index }));
@@ -175,13 +174,12 @@ const TableBodyRowInner = <TRowData extends RowData>({
           isFirstUnpinnedSeen.value = true;
         }
 
-        const gridPlacement: CSSProperties | undefined =
-          sectionBarGrid
-            ? {
-                gridColumn: leafColumns.findIndex((c) => c.id === cell.column.id) + 1,
-                ...(isSectionBar ? { gridRow: '1 / -1' } : { gridRow: row.index + 1 }),
-              }
-            : undefined;
+        const gridPlacement: CSSProperties | undefined = sectionBarGrid
+          ? {
+              gridColumn: leafColumns.findIndex((c) => c.id === cell.column.id) + 1,
+              ...(isSectionBar ? { gridRow: '1 / -1' } : { gridRow: row.index + 1 }),
+            }
+          : undefined;
 
         const mergedStyle: CSSProperties = {
           ...(tdStyles ? tdStyles(cell.row.original) : undefined),
@@ -189,8 +187,7 @@ const TableBodyRowInner = <TRowData extends RowData>({
           ...gridPlacement,
         };
 
-        const isLastPinnedLeft =
-          extraClassForLast && index === cells.length - 1;
+        const isLastPinnedLeft = extraClassForLast && index === cells.length - 1;
         const classNames = clsx(
           'flex',
           cellClassName,

@@ -5,7 +5,7 @@
 .label {
   display: block;
   font-size: 14px;
-  color: #6B7280;
+  color: #6b7280;
   margin-bottom: 4px;
 }
 
@@ -15,9 +15,9 @@
   align-items: center;
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #DBDFE9;
+  border: 1px solid #dbdfe9;
   border-radius: 6px;
-  background-color: #F9F9F9;
+  background-color: #f9f9f9;
   font-size: 14px;
   line-height: 20px;
   transition: all 0.2s ease;
@@ -67,31 +67,31 @@
   }
 
   &:disabled {
-    background-color: #F3F4F6;
-    color: #9CA3AF;
+    background-color: #f3f4f6;
+    color: #9ca3af;
     cursor: not-allowed;
   }
 
   &.error {
-    border-color: #EF4444;
-    
+    border-color: #ef4444;
+
     &:focus-within {
-      border-color: #EF4444;
+      border-color: #ef4444;
       box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
     }
   }
 }
 
 .prefixIcon {
-  &.prefixIconSizeSm{
+  &.prefixIconSizeSm {
     margin: 0 4px 0 10px;
   }
 
-  &.prefixIconSizeMd{
+  &.prefixIconSizeMd {
     margin: 0 6px 0 10px;
   }
 
-  &.prefixIconSizeLg{
+  &.prefixIconSizeLg {
     margin: 0 6px 0 10px;
   }
 }
@@ -123,6 +123,6 @@
 .errorMessage {
   margin-top: 4px;
   font-size: 12px;
-  color: #EF4444;
+  color: #ef4444;
   line-height: 16px;
 }

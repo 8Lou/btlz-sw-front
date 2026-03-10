@@ -135,7 +135,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       const res = await getMe<unknown>();
       const nextUser =
-        res && typeof res === 'object' && 'data' in res ? (res as { data: User }).data : (res as User);
+        res && typeof res === 'object' && 'data' in res
+          ? (res as { data: User }).data
+          : (res as User);
       if (!nextUser) return null;
       let mergedResult: User = nextUser;
       setUser((prev) => {
@@ -156,7 +158,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ isAuth, isLoading, setLogin, setLogout, user, refreshUser, updateUser }}>
+    <AuthContext.Provider
+      value={{ isAuth, isLoading, setLogin, setLogout, user, refreshUser, updateUser }}
+    >
       {children}
     </AuthContext.Provider>
   );

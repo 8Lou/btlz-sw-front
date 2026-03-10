@@ -1,9 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import {
-  createColumnHelper,
-  getCoreRowModel,
-  useReactTable,
-} from '@tanstack/react-table';
+import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import MonthlyPlanningHeader from '../MonthlyPlanningHeader';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import type { MonthlyPlanningFilters } from '../../model/types';
@@ -37,27 +33,17 @@ function TableWrapper() {
     isWeeklyCalculation: false,
   };
   const setFilters = jest.fn();
-  return (
-    <MonthlyPlanningHeader
-      table={table}
-      filters={filters}
-      setFilters={setFilters}
-    />
-  );
+  return <MonthlyPlanningHeader table={table} filters={filters} setFilters={setFilters} />;
 }
 
 describe('MonthlyPlanningHeader', () => {
   it('renders weekly calculation toggle text', () => {
     render(<TableWrapper />);
-    expect(
-      screen.getByText(/Понедельный расчёт плана/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Понедельный расчёт плана/i)).toBeInTheDocument();
   });
 
   it('renders month picker with 30-day data label', () => {
     render(<TableWrapper />);
-    expect(
-      screen.getByText(/Данные за предыдущие 30Д от:/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Данные за предыдущие 30Д от:/i)).toBeInTheDocument();
   });
 });

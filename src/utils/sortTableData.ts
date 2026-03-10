@@ -38,7 +38,7 @@ export function sortTableData<T extends Record<string, unknown>>(
   sortDirection: SortDirection | null,
 ): T[] {
   const dataCopy = [...data];
-  
+
   if (!sortKey || !sortDirection) {
     return dataCopy;
   }
@@ -65,4 +65,3 @@ export function sortTableData<T extends Record<string, unknown>>(
       : String(bValue).localeCompare(String(aValue));
   });
 }
-

@@ -1,4 +1,4 @@
-import * as React from "react";
+import * as React from 'react';
 import { IconProps } from '@/shared/types/types';
 
 const RetangleIcon = ({ width = 4, height = 4, color = '#fff', className = '' }: IconProps) => (

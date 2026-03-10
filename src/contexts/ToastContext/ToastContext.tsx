@@ -37,13 +37,13 @@ interface UseToastOptions {
 export const useToast = (options?: UseToastOptions) => {
   const context = useContext(ToastContext);
   if (!context) throw new Error('toastContext must be used within ToastProvider');
-  
+
   const defaultIsShortVariant = options?.isShortVariant ?? false;
-  
+
   const showToastWithVariant = (message: string, type?: ToastType) => {
     context.showToast(message, type, defaultIsShortVariant);
   };
-  
+
   return {
     ...context,
     showToast: showToastWithVariant,
@@ -53,16 +53,24 @@ export const useToast = (options?: UseToastOptions) => {
 export const ToastProvider = ({ children }: { children: ReactNode }) => {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [loginWpEl, setLoginWpEl] = useState<HTMLDivElement | null>(null);
-  const [fixedPosition, setFixedPosition] = useState<{top: number, left: number, width: number} | null>(null);
+  const [fixedPosition, setFixedPosition] = useState<{
+    top: number;
+    left: number;
+    width: number;
+  } | null>(null);
   const pathname = usePathname();
-  const showToast = (message: string, type: ToastType = ToastType.Access, isShortVariant: boolean = false) => {
+  const showToast = (
+    message: string,
+    type: ToastType = ToastType.Access,
+    isShortVariant: boolean = false,
+  ) => {
     const id = crypto.randomUUID();
     setToasts((prev) => [...prev, { id, message, type, isShortVariant }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 4000);
   };
-  
+
   useEffect(() => {
     if (loginWpEl && !fixedPosition) {
       const updatePosition = () => {
@@ -71,7 +79,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
           setFixedPosition({
             top: coors.top,
             left: coors.left,
-            width: coors.width
+            width: coors.width,
           });
         }
       };
@@ -88,7 +96,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
           setFixedPosition({
             top: coors.top,
             left: coors.left,
-            width: coors.width
+            width: coors.width,
           });
         }
       };
@@ -115,11 +123,11 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
   const shouldRenderMainContainer = mainToasts.length > 0;
 
   return (
-    <ToastContext.Provider value={{ showToast, setLoginWpEl, hasActiveToasts: toasts.length > 0, toasts }}>
+    <ToastContext.Provider
+      value={{ showToast, setLoginWpEl, hasActiveToasts: toasts.length > 0, toasts }}
+    >
       {children}
-      {shouldRenderMainContainer && (
-        <ToastContainer toasts={mainToasts} position={loginWpStyles} />
-      )}
+      {shouldRenderMainContainer && <ToastContainer toasts={mainToasts} position={loginWpStyles} />}
     </ToastContext.Provider>
   );
 };

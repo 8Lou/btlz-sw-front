@@ -64,19 +64,20 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
 
   const currentWorkspaceId = typeof params?.id === 'string' ? params.id : undefined;
   const [lastSelectedWorkspaceId, setLastSelectedWorkspaceId] = useState<string | null>(null);
-  
+
   useEffect(() => {
     const newSelectedWorkspaceId = externalSelectedWorkspaceId || currentWorkspaceId || null;
     if (newSelectedWorkspaceId) {
       setLastSelectedWorkspaceId(newSelectedWorkspaceId);
     }
   }, [externalSelectedWorkspaceId, currentWorkspaceId]);
-  
-  const selectedWorkspaceId = externalSelectedWorkspaceId || currentWorkspaceId || lastSelectedWorkspaceId || null;
+
+  const selectedWorkspaceId =
+    externalSelectedWorkspaceId || currentWorkspaceId || lastSelectedWorkspaceId || null;
 
   const internalGroups = useMemo<CabinetGroup[]>(() => {
     const groups = [...workspaceGroups];
-    
+
     if (workspace) {
       const workspaceInGroups = groups.find((g) => g.id === String(workspace.id));
       if (!workspaceInGroups) {
@@ -90,10 +91,10 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
   const groups = externalGroups || internalGroups;
   const selectedGroup = groups.find((group) => group.id === selectedWorkspaceId);
 
-  const loadedWorkspaceIds = useMemo(() => allWorkspaces.map(ws => ws.id), [allWorkspaces]);
+  const loadedWorkspaceIds = useMemo(() => allWorkspaces.map((ws) => ws.id), [allWorkspaces]);
   const missingWorkspaceIds = useMemo(() => {
     if (!user?.workspaceIds || user.workspaceIds.length === 0) return [];
-    return user.workspaceIds.filter(id => !loadedWorkspaceIds.includes(id));
+    return user.workspaceIds.filter((id) => !loadedWorkspaceIds.includes(id));
   }, [user?.workspaceIds, loadedWorkspaceIds]);
 
   useEffect(() => {
@@ -116,13 +117,23 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
         loadAllWorkspaces(user);
       }
     }
-  }, [selectedWorkspaceId, selectedGroup, user, user?.workspaceIds, allWorkspaces.length, externalGroups, loadAllWorkspaces, missingWorkspaceIds.length, loadedWorkspaceIds]);
+  }, [
+    selectedWorkspaceId,
+    selectedGroup,
+    user,
+    user?.workspaceIds,
+    allWorkspaces.length,
+    externalGroups,
+    loadAllWorkspaces,
+    missingWorkspaceIds.length,
+    loadedWorkspaceIds,
+  ]);
 
   useEffect(() => {
     if (!externalGroups && user?.workspaceIds && allWorkspaces.length > 0) {
       const allWorkspacesCount = allWorkspaces.length;
       const userWorkspaceIdsCount = user.workspaceIds.length;
-      
+
       if (allWorkspacesCount !== userWorkspaceIdsCount) {
         refreshUser().catch((error) => {
           console.error('[CabinetGroupSelect] Error refreshing user:', error);
@@ -132,14 +143,14 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allWorkspaces.length, user?.workspaceIds?.length, externalGroups]);
 
-
   const selectedWorkspaceIdNumber = selectedWorkspaceId ? Number(selectedWorkspaceId) : null;
-  const allWorkspacesLoaded = user?.workspaceIds && allWorkspaces.length === user.workspaceIds.length;
-  const isWaitingForWorkspace = 
-    !externalGroups && 
-    selectedWorkspaceId && 
-    !selectedGroup && 
-    user?.workspaceIds && 
+  const allWorkspacesLoaded =
+    user?.workspaceIds && allWorkspaces.length === user.workspaceIds.length;
+  const isWaitingForWorkspace =
+    !externalGroups &&
+    selectedWorkspaceId &&
+    !selectedGroup &&
+    user?.workspaceIds &&
     user.workspaceIds.length > 0 &&
     selectedWorkspaceIdNumber !== null &&
     user.workspaceIds.includes(selectedWorkspaceIdNumber) &&
@@ -240,7 +251,8 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
       refresh();
       router.push(routes.LOGIN);
     } catch (error) {
-      const errorMsg = error instanceof Error ? error.message : 'Ошибка при выходе из рабочего пространства';
+      const errorMsg =
+        error instanceof Error ? error.message : 'Ошибка при выходе из рабочего пространства';
       showToast(errorMsg, ToastType.Error);
     } finally {
       closeDropdown();
@@ -267,7 +279,7 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
           <DownIcon
             className={clsx(
               'w-4 h-4 ml-2 transition-transform duration-200 ease-in-out flex-shrink-0',
-              isOpen && 'rotate-180'
+              isOpen && 'rotate-180',
             )}
           />
         </button>
@@ -294,7 +306,7 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
                     key={group.id}
                     className={clsx(
                       'rounded-lg px-4 py-3 flex gap-4 items-center self-stretch relative w-full h-10 cursor-pointer transition-colors',
-                      isDisabled ? 'bg-[#ececf0]/[54%]' : 'hover:bg-[#ECECF08A]'
+                      isDisabled ? 'bg-[#ececf0]/[54%]' : 'hover:bg-[#ECECF08A]',
                     )}
                     onClick={() => !isDisabled && handleGroupClick(group.id)}
                   >
@@ -302,13 +314,13 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
                       <small
                         className={clsx(
                           'text-sm leading-[17px] truncate flex-1 min-w-0',
-                          isActive ? 'text-[var(--color-primary-600)]' : 'text-black'
+                          isActive ? 'text-[var(--color-primary-600)]' : 'text-black',
                         )}
                       >
                         <span
                           className={clsx(
                             'text-sm font-normal',
-                            isActive ? 'text-[var(--color-primary-600)]' : 'text-black'
+                            isActive ? 'text-[var(--color-primary-600)]' : 'text-black',
                           )}
                         >
                           {group.name}

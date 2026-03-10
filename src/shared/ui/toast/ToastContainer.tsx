@@ -20,22 +20,23 @@ interface ToastContainerProps {
   };
 }
 
-export default function ToastContainer({
-  toasts,
-  position = {},
-}: ToastContainerProps) {
+export default function ToastContainer({ toasts, position = {} }: ToastContainerProps) {
   const isShortVariant = toasts.some((t) => t.isShortVariant === true);
-  
+
   if (toasts.length === 0) {
     return null;
   }
-  
+
   return (
     <div
-      style={isShortVariant ? { 
-        ...position,
-        maxWidth: position.width ? `${position.width}px` : '100%'
-      } : {}}
+      style={
+        isShortVariant
+          ? {
+              ...position,
+              maxWidth: position.width ? `${position.width}px` : '100%',
+            }
+          : {}
+      }
       className={`${isShortVariant ? styles.loginNote : styles.fixedNote}`}
     >
       <AnimatePresence>

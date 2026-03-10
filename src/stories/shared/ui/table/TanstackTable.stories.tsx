@@ -138,14 +138,14 @@ const ManyColumnsTable = () => {
 
   const [columnPinning] = useState<ColumnPinningState>({
     left: ['col1', 'col2', 'col3'],
-    right: ['col30', 'col31', 'col32']
+    right: ['col30', 'col31', 'col32'],
   });
 
   const table = useReactTable({
     data: makeWideData(100, COLS),
     columns,
     getCoreRowModel: getCoreRowModel(),
-    state: {columnPinning},
+    state: { columnPinning },
   });
   const [overscan, setOverscan] = useState(15);
 

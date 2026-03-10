@@ -202,12 +202,12 @@ function SelectableItemsModal<T extends SelectableItem>({
       const itemId = getItemId(item);
       const currentSelection = isItemSelected(item);
       savedSelectionState.current.set(itemId, currentSelection);
-      
+
       await onEditItem(item, updateItemName);
-      
+
       setUpdateItemName('');
       setEditItem('');
-      
+
       setTimeout(() => {
         savedSelectionState.current.delete(itemId);
       }, 300);
@@ -268,10 +268,7 @@ function SelectableItemsModal<T extends SelectableItem>({
                 type="text"
               />
               <div className={styles.inputButtons}>
-                <div
-                  className={styles.acceptIcon}
-                  onClick={handleAcceptNewItemClick}
-                >
+                <div className={styles.acceptIcon} onClick={handleAcceptNewItemClick}>
                   <AcceptIcon />
                 </div>
                 <div onClick={handleCancelNewItemClick}>
@@ -285,7 +282,13 @@ function SelectableItemsModal<T extends SelectableItem>({
               onClick={() => setIsAddNewItem(true)}
               variant={showSaveCancelButtons ? 'link' : 'ghost'}
               disabled={!onAddNewItem}
-              leftIcon={<PlusIcon width={showSaveCancelButtons ? 13 : 12} height={showSaveCancelButtons ? 13 : 12} color="var(--color-primary-500)" />}
+              leftIcon={
+                <PlusIcon
+                  width={showSaveCancelButtons ? 13 : 12}
+                  height={showSaveCancelButtons ? 13 : 12}
+                  color="var(--color-primary-500)"
+                />
+              }
             >
               {addNewItemLabel}
             </Button>
@@ -307,10 +310,7 @@ function SelectableItemsModal<T extends SelectableItem>({
               onClick={() => onItemToggle(item)}
             >
               {isEditing ? (
-                <div
-                  className={styles.editCell}
-                  onClick={(e) => e.stopPropagation()}
-                >
+                <div className={styles.editCell} onClick={(e) => e.stopPropagation()}>
                   <input
                     onChange={(e) => setUpdateItemName(e.target.value)}
                     onKeyDown={(e) => handleEditItemKeyDown(e, item)}
@@ -319,10 +319,7 @@ function SelectableItemsModal<T extends SelectableItem>({
                     type="text"
                   />
                   <div className={styles.inputButtons}>
-                    <div
-                      className={styles.acceptIcon}
-                      onClick={handleConfirmEditClick(item)}
-                    >
+                    <div className={styles.acceptIcon} onClick={handleConfirmEditClick(item)}>
                       <AcceptIcon />
                     </div>
                     <div onClick={handleCancelEditClick}>

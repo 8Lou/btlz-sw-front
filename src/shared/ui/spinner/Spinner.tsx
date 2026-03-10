@@ -8,9 +8,13 @@ interface SpinnerProps {
   className?: string;
 }
 
-export default function Spinner({ size = 24, color = 'currentColor', className = '' }: SpinnerProps) {
+export default function Spinner({
+  size = 24,
+  color = 'currentColor',
+  className = '',
+}: SpinnerProps) {
   return (
-      <div className={clsx(styles.container, className)}>
+    <div className={clsx(styles.container, className)}>
       <SpinnerGap width={size} height={size} color={color} className={styles.spin} />
     </div>
   );

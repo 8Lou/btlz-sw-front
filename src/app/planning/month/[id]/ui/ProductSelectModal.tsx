@@ -106,10 +106,7 @@ export default function ProductSelectModal({
                     {product.nmId} / {productCode}
                   </div>
                 </div>
-                <div
-                  className={styles.checkbox}
-                  onClick={(e) => e.stopPropagation()}
-                >
+                <div className={styles.checkbox} onClick={(e) => e.stopPropagation()}>
                   <Checkbox
                     size="md"
                     checked={isSelected}

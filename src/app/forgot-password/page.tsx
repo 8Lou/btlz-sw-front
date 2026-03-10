@@ -41,10 +41,8 @@ export default function ForgotPassword() {
         ToastType.Access,
       );
     } catch (error) {
-      console.error(error instanceof Error && error.message)
-      showToast('Ошибка при запросе восстановления пароля',
-        ToastType.Error,
-      );
+      console.error(error instanceof Error && error.message);
+      showToast('Ошибка при запросе восстановления пароля', ToastType.Error);
       setError(true);
     } finally {
       setLoading(false);
@@ -70,9 +68,7 @@ export default function ForgotPassword() {
 
       <div className={`${styles.rightPanel} ${isSubmitted ? styles.submitted : ''}`}>
         <div className={styles.content}>
-          <h1 className={styles.title}>
-            Восстановление доступа
-          </h1>
+          <h1 className={styles.title}>Восстановление доступа</h1>
           {!isSubmitted && (
             <div className={styles.description}>Введите email, указанный при регистрации</div>
           )}

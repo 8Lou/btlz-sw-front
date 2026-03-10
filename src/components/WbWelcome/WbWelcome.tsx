@@ -54,9 +54,9 @@ export default function WbWelcome() {
           workspaceId: number;
         };
       }>(token, { marketplace: 'Wildberries' });
-      
+
       const newWorkspaceId = response?.wbCabinet?.workspaceId;
-      
+
       if (newWorkspaceId) {
         setInitializedWorkspaceId(newWorkspaceId);
 
@@ -74,14 +74,13 @@ export default function WbWelcome() {
 
             updateUser(patchedUser);
             await loadAllWorkspaces(patchedUser);
-
           }
         }
       }
-      
+
       const updatedUser = await refreshUser();
       await loadAllWorkspaces(updatedUser || undefined);
-      
+
       showToast('Токен успешно добавлен!', ToastType.Access);
       setIsSuccessModalOpen(true);
     } catch (e: unknown) {
@@ -106,11 +105,11 @@ export default function WbWelcome() {
     setIsSuccessModalOpen(false);
     setIsVideoModalOpen(false);
     const targetWorkspaceId = initializedWorkspaceId ?? workspaceId;
-    
+
     if (initializedWorkspaceId && allWorkspaces.length === 0) {
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise((resolve) => setTimeout(resolve, 100));
     }
-    
+
     const targetRoute = getRoute(routes.RNP, targetWorkspaceId);
     router.push(targetRoute);
   };
@@ -191,13 +190,7 @@ export default function WbWelcome() {
             <div className={styles.tokenHelp}>
               <LinkButton
                 onClick={handleToggleInstruction}
-                icon={
-                  <ChevronDownIcon
-                    width={16}
-                    height={16}
-                    color="var(--color-primary-600)"
-                  />
-                }
+                icon={<ChevronDownIcon width={16} height={16} color="var(--color-primary-600)" />}
                 iconRotated={showInstruction}
               >
                 Где взять токен
@@ -211,7 +204,12 @@ export default function WbWelcome() {
             </div>
             {showInstruction && (
               <div className={styles.instructionBox}>
-                <Image src="/images/instruction-how-create-token.png" alt="How create toket" width={800} height={600} />
+                <Image
+                  src="/images/instruction-how-create-token.png"
+                  alt="How create toket"
+                  width={800}
+                  height={600}
+                />
               </div>
             )}
             <div className={styles.buttonsContainer}>
@@ -239,7 +237,13 @@ export default function WbWelcome() {
 
       <Modal isOpen={isSuccessModalOpen} size="md">
         <div className={styles.successModal}>
-          <Image src="/images/success.png" alt="Success" className={styles.successImage} width={200} height={200} />
+          <Image
+            src="/images/success.png"
+            alt="Success"
+            className={styles.successImage}
+            width={200}
+            height={200}
+          />
           <h1 className={styles.successTitle}>Добро пожаловать в 10Х</h1>
           <p className={styles.successDescription}>
             Для вашего первого визита, мы подготовили небольшой видео ролик, который поможет вам

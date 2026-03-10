@@ -11,39 +11,39 @@
   font-family: inherit;
   font-size: inherit;
   transition: color 0.2s ease;
-  
+
   &:hover {
     color: var(--color-primary-600);
   }
-  
+
   &.underlined:hover {
     text-decoration: underline;
     text-underline-offset: 5px;
   }
-  
+
   &:active {
     color: var(--color-primary-600);
   }
-  
+
   &:disabled {
-    color: #C4CADA;
+    color: #c4cada;
     cursor: not-allowed;
     text-decoration: none;
-    
+
     &:hover {
       text-decoration: none;
-      color: #C4CADA;
+      color: #c4cada;
     }
   }
 }
 
 .primary {
   color: var(--color-primary-500);
-  
+
   &:hover {
     color: var(--color-primary-600);
   }
-  
+
   &:active {
     color: var(--color-primary-600);
   }
@@ -51,27 +51,27 @@
 
 .active {
   color: var(--color-primary-600);
-  
+
   &:hover {
     color: var(--color-primary-600);
   }
-  
+
   &:active {
     color: var(--color-primary-600);
   }
 }
 
 .disabled {
-  color: #C4CADA;
+  color: #c4cada;
   cursor: not-allowed;
-  
+
   &:hover {
-    color: #C4CADA;
+    color: #c4cada;
     text-decoration: none;
   }
-  
+
   &:active {
-    color: #C4CADA;
+    color: #c4cada;
   }
 }
 
@@ -90,7 +90,7 @@
 .icon {
   transition: transform 0.3s ease-in-out;
   transform-origin: center;
-  
+
   &.rotated {
     transform: rotate(180deg);
   }

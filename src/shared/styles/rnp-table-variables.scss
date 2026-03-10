@@ -12,7 +12,7 @@ $rnp-row-heights: (
     special: (
       table: 300px,
       spacer: 30px,
-    )
+    ),
   ),
   md: (
     row: (
@@ -22,7 +22,7 @@ $rnp-row-heights: (
     special: (
       table: 250px,
       spacer: 20px,
-    )
+    ),
   ),
   sm: (
     row: (
@@ -32,8 +32,8 @@ $rnp-row-heights: (
     special: (
       table: 250px,
       spacer: 20px,
-    )
-  )
+    ),
+  ),
 );
 
 $rnp-column-widths: (
@@ -144,7 +144,7 @@ $rnp-column-widths: (
 
 @function get-rnp-width-sum($breakpoint, $items) {
   $sum: 0px;
-  
+
   @each $item in $items {
     @if meta.type-of($item) == list {
       // [type, name] / [type, name, multiplier]
@@ -161,7 +161,7 @@ $rnp-column-widths: (
       $sum: $sum + $item;
     }
   }
-  
+
   @return $sum;
 }
 
@@ -170,7 +170,7 @@ $rnp-column-widths: (
   $full-sum: get-rnp-width-sum(full, $pairs);
   $md-sum: get-rnp-width-sum(md, $pairs);
   $sm-sum: get-rnp-width-sum(sm, $pairs);
-  
+
   #{$property}: $full-sum;
 
   @media (max-width: 1919px) {
@@ -186,7 +186,7 @@ $rnp-column-widths: (
   $full-value: get-rnp-size($rnp-column-widths, full, $type, $name);
   $md-value: get-rnp-size($rnp-column-widths, md, $type, $name);
   $sm-value: get-rnp-size($rnp-column-widths, sm, $type, $name);
-  
+
   #{$property}: calc(#{$full-value} #{$calc-expression});
 
   @media (max-width: 1919px) {

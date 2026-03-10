@@ -18,7 +18,7 @@ export interface DateData {
 
 export enum ChartType {
   BAR = 'bar',
-  LINE = 'line'
+  LINE = 'line',
 }
 
 export enum BuyoutType {
@@ -62,7 +62,7 @@ export interface DualChartData {
   chartData: number[];
   color: string;
   chartType: ChartType;
-  valueType?: ChartValueType,
+  valueType?: ChartValueType;
   secondaryData?: number[];
   secondaryMetricName?: string;
   secondaryColor?: string;
@@ -435,8 +435,8 @@ interface ProductActualData {
 }
 
 export interface Tag {
-  id: number,
-  name: string
+  id: number;
+  name: string;
 }
 
 export interface ProductApiData {
@@ -480,5 +480,3 @@ export interface ApiTaskItem {
   staff: string;
   indicator: string;
 }
-
-

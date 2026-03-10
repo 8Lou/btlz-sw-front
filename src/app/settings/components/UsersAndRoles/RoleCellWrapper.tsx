@@ -80,4 +80,3 @@ export const RoleCellWrapper = React.memo(
 );
 
 RoleCellWrapper.displayName = 'RoleCellWrapper';
-

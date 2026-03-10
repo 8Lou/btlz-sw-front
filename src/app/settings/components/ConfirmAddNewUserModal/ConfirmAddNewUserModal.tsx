@@ -9,30 +9,19 @@ interface PropTypes {
   onClose: Dispatch<SetStateAction<boolean>>;
 }
 
-
 const ConfirmAddNewUserModal = ({ isOpen, onClose }: PropTypes) => {
-
   const closeModal = () => onClose(false);
 
   return (
-    <Modal
-      size="md"
-      title=""
-      isOpen={isOpen}
-    >
+    <Modal size="md" title="" isOpen={isOpen}>
       <div className={styles.popup}>
-        <WarningIcon/>
-        <div className={styles.popupTitle}>
-          Подтвердите передачу прав владельца
-        </div>
+        <WarningIcon />
+        <div className={styles.popupTitle}>Подтвердите передачу прав владельца</div>
         <div className={styles.popupSubTitle}>
-          Вы собираете передать права пользователю maxmax@gmail.com.
-          Данное действие не обратимо
+          Вы собираете передать права пользователю maxmax@gmail.com. Данное действие не обратимо
         </div>
         <div className={styles.popupButtons}>
-          <Button variant="primary">
-            Подтвердить
-          </Button>
+          <Button variant="primary">Подтвердить</Button>
           <Button variant="outline" onClick={closeModal}>
             Отмена
           </Button>
