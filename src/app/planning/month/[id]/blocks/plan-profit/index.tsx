@@ -14,7 +14,7 @@ const STYLES = {
   tdBase: '!p-0 !text-center !font-sans !text-sm',
 } as const;
 
-type PlanProfitFieldName = 'middleBill' | 'buyoutPercent';
+type PlanProfitFieldName = 'avgPrice' | 'buyoutPercent';
 
 interface ProfitColumnConfig {
   id: string;
@@ -29,7 +29,7 @@ const PROFIT_COLUMNS: ProfitColumnConfig[] = [
     id: 'middle_bill',
     name: 'Средний чек',
     sum: '0 ₽',
-    fieldName: 'middleBill',
+    fieldName: 'avgPrice',
     format: 'rub',
   },
   {
