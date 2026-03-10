@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import Spinner from '@/shared/ui/spinner/Spinner';
-import { routes } from '@/routes/routes';
+import { routes, type SettingsTabParam } from '@/routes/routes';
 import { useAuthRedirect } from '@/hooks/useAuthRedirect';
 import { ToastType } from '@/contexts/ToastContext/types';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
@@ -13,8 +13,9 @@ import { useWorkspaceNavigation } from '@/hooks/useWorkspaceNavigation';
 import styles from '@/app/settings/[id]/SettingsPage.module.scss';
 import PersonalData from '@/app/settings/components/PersonalData/PersonalData';
 import TokensAndCabinets from '@/app/settings/components/TokensAndCabinets/TokensAndCabinets';
-// import TariffsData from '@/app/settings/components/TariffsData/TariffsData';
+import TariffsData from '@/app/settings/components/TariffsData/TariffsData';
 import UsersAndRoles from '@/app/settings/components/UsersAndRoles/UsersAndRoles';
+import { isDevEnvironment } from '@/shared/consts/environment';
 import { SettingsTab, UserRow, Cabinet, Role } from '@/app/settings/types/types';
 import { getUsers } from '@/api/api';
 
@@ -22,11 +23,13 @@ interface SettingsPageContentProps {
   workspaceId?: string;
 }
 
-const tabs: {
+// TODO wait adding tariffs
+const allTabs: {
   key: SettingsTab;
   label: string;
   hasSaveButtons: boolean;
   requiresWorkspace: boolean;
+  devOnly?: boolean;
 }[] = [
   { key: SettingsTab.Profile, label: 'Профиль', hasSaveButtons: true, requiresWorkspace: false },
   {
@@ -35,8 +38,13 @@ const tabs: {
     hasSaveButtons: true,
     requiresWorkspace: true,
   },
-  //TODO wait adding tariffs
-  // { key: SettingsTab.Tariff, label: 'Тариф', hasSaveButtons: false, requiresWorkspace: false },
+  {
+    key: SettingsTab.Tariff,
+    label: 'Тариф',
+    hasSaveButtons: false,
+    requiresWorkspace: false,
+    devOnly: true,
+  },
   {
     key: SettingsTab.Roles,
     label: 'Пользователи и роли',
@@ -48,12 +56,14 @@ const tabs: {
 const getTabFromString = (tabString?: string | null): SettingsTab => {
   if (tabString === 'tokens') return SettingsTab.Tokens;
   if (tabString === 'roles') return SettingsTab.Roles;
+  if (tabString === 'tarrif') return isDevEnvironment ? SettingsTab.Tariff : SettingsTab.Profile;
   return SettingsTab.Profile;
 };
 
-const getTabString = (tab: SettingsTab): 'profile' | 'tokens' | 'roles' => {
+const getTabString = (tab: SettingsTab): SettingsTabParam => {
   if (tab === SettingsTab.Tokens) return 'tokens';
   if (tab === SettingsTab.Roles) return 'roles';
+  if (tab === SettingsTab.Tariff) return 'tarrif';
   return 'profile';
 };
 
@@ -171,18 +181,20 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
       <h1 className={styles.title}>Профиль</h1>
       <div className={styles.container}>
         <div className={styles.tabsHeader}>
-          {tabs.map((t) => (
-            <div
-              key={t.key}
-              className={`${styles.tab} ${activeTab === t.key ? styles.tabActive : ''}`}
-              onClick={() => handleTabClick(t.key, t.requiresWorkspace)}
-              role="tab"
-              tabIndex={0}
-              onKeyDown={(e) => e.key === 'Enter' && handleTabClick(t.key, t.requiresWorkspace)}
-            >
-              {t.label}
-            </div>
-          ))}
+          {allTabs
+            .filter((t) => !t.devOnly || isDevEnvironment)
+            .map((t) => (
+              <div
+                key={t.key}
+                className={`${styles.tab} ${activeTab === t.key ? styles.tabActive : ''}`}
+                onClick={() => handleTabClick(t.key, t.requiresWorkspace)}
+                role="tab"
+                tabIndex={0}
+                onKeyDown={(e) => e.key === 'Enter' && handleTabClick(t.key, t.requiresWorkspace)}
+              >
+                {t.label}
+              </div>
+            ))}
         </div>
         <div className={styles.tabBody}>
           {activeTab === SettingsTab.Profile && (
@@ -199,12 +211,11 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
               />
             </div>
           )}
-          {/*TODO wait adding tariffs*/}
-          {/*{activeTab === SettingsTab.Tariff && (*/}
-          {/*  <div className={styles.tabPanel}>*/}
-          {/*    <TariffsData />*/}
-          {/*  </div>*/}
-          {/*)}*/}
+          {isDevEnvironment && activeTab === SettingsTab.Tariff && (
+            <div className={styles.tabPanel}>
+              <TariffsData />
+            </div>
+          )}
           {activeTab === SettingsTab.Roles && hasWorkspace && workspaceId && (
             <div className={styles.tabPanel}>
               <UsersAndRoles users={users} setUsers={setUsers} workspaceId={workspaceId} />

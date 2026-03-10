@@ -1,3 +1,5 @@
+export type SettingsTabParam = 'profile' | 'tokens' | 'roles' | 'tarrif';
+
 export const routes = {
   HOME: '/',
   LOGIN: '/login',
@@ -6,14 +8,12 @@ export const routes = {
   WELCOME: '/welcome',
   SETTINGS_BASE: '/settings',
   SETTINGS: (id: string) => `/settings/${id}`,
-  SETTINGS_TAB: (id: string, tab: 'profile' | 'tokens' | 'roles') => `/settings/${id}?tab=${tab}`,
+  SETTINGS_TAB: (id: string, tab: SettingsTabParam) => `/settings/${id}?tab=${tab}`,
   CHECKLIST: (id: string) => `/checklist/${id}`,
   UNIT: (id: string) => `/unit/${id}`,
   // PROMOTIONS: (id: string) => `/promotions/${id}`,
   // EXTERNAL_COSTS: (id: string) => `/external-costs/${id}`,
   RNP: (id: string) => `/rnp/${id}`,
-  PLANNING: (
-    section: 'month' | 'season' | 'summary' | 'actions' | 'giveaways',
-    id: string,
-  ) => `/planning/${section}/${id}`,
+  PLANNING: (section: 'month' | 'season' | 'summary' | 'actions' | 'giveaways', id: string) =>
+    `/planning/${section}/${id}`,
 } as const;
