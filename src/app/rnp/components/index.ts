@@ -14,4 +14,3 @@ export { PeriodMetricsTable } from './PeriodMetricsTable/PeriodMetricsTable';
 export { ProductMetricsTable } from './ProductMetricsTable/ProductMetricsTable';
 export { PeriodTableHeader } from './PeriodTableHeader/PeriodTableHeader';
 export { RnpProductItem } from './RnpProductItem/RnpProductItem';
-

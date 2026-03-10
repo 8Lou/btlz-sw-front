@@ -1,6 +1,6 @@
 import { ColumnName, Row } from '@/components/baseTable/types';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
-import { ToastType } from "@/contexts/ToastContext/types";
+import { ToastType } from '@/contexts/ToastContext/types';
 import { useState } from 'react';
 
 export interface EditingCell {
@@ -10,7 +10,7 @@ export interface EditingCell {
 
 interface UseTableEditingProps<TRow extends Row> {
   onCellEdit?: (row: number, column: ColumnName<TRow>, value: string | number) => void;
-  visibleColumns: (ColumnName<TRow>)[];
+  visibleColumns: ColumnName<TRow>[];
   currentData: TRow[];
   isIsoDate: (val: string) => boolean;
 }

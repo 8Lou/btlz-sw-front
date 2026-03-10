@@ -9,10 +9,10 @@ interface TruncatedTextWithTooltipProps extends Omit<InfoTooltipProps, 'children
   className?: string;
 }
 
-const TruncatedTextWithTooltip: React.FC<TruncatedTextWithTooltipProps> = ({ 
-  text, 
+const TruncatedTextWithTooltip: React.FC<TruncatedTextWithTooltipProps> = ({
+  text,
   className,
-  ...tooltipProps 
+  ...tooltipProps
 }) => {
   const textRef = useRef<HTMLSpanElement>(null);
   const [isTruncated, setIsTruncated] = useState(false);
@@ -21,8 +21,10 @@ const TruncatedTextWithTooltip: React.FC<TruncatedTextWithTooltipProps> = ({
     const checkTruncation = () => {
       if (textRef.current) {
         const element = textRef.current;
-        const isVerticallyTruncated = Math.ceil(element.scrollHeight) > Math.ceil(element.clientHeight);
-        const isHorizontallyTruncated = Math.ceil(element.scrollWidth) > Math.ceil(element.clientWidth);
+        const isVerticallyTruncated =
+          Math.ceil(element.scrollHeight) > Math.ceil(element.clientHeight);
+        const isHorizontallyTruncated =
+          Math.ceil(element.scrollWidth) > Math.ceil(element.clientWidth);
         setIsTruncated(isVerticallyTruncated || isHorizontallyTruncated);
       }
     };
@@ -33,7 +35,7 @@ const TruncatedTextWithTooltip: React.FC<TruncatedTextWithTooltipProps> = ({
     const scheduleCheck = () => {
       rafId = requestAnimationFrame(() => {
         checkTruncation();
-        
+
         if (textRef.current) {
           resizeObserver = new ResizeObserver(checkTruncation);
           resizeObserver.observe(textRef.current);
@@ -41,7 +43,7 @@ const TruncatedTextWithTooltip: React.FC<TruncatedTextWithTooltipProps> = ({
       });
     };
     const timeoutId = setTimeout(scheduleCheck, 0);
-    
+
     window.addEventListener('resize', checkTruncation);
 
     return () => {
@@ -72,4 +74,3 @@ const TruncatedTextWithTooltip: React.FC<TruncatedTextWithTooltipProps> = ({
 };
 
 export default TruncatedTextWithTooltip;
-

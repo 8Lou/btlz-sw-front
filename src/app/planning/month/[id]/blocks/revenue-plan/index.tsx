@@ -23,12 +23,10 @@ const revenuePlanBlockColumns = [
         header: 'Дней в наличии',
         size: WIDTHS.XSM,
         meta: {
-          thClassName:  `${revenuePlanThClassName} !border-b-1 !border-b-gray-600`,
+          thClassName: `${revenuePlanThClassName} !border-b-1 !border-b-gray-600`,
           tdClassName: revenuePlanTdClassName,
         },
-        cell: (ctx) => (
-          <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>
-        ),
+        cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>,
       }),
       columnHelper.group({
         id: 'revenue_orders_group',
@@ -50,15 +48,12 @@ const revenuePlanBlockColumns = [
               headerLabel: 'Сумма заказов',
             },
             cell: ({ getValue }) => (
-              <span className={CENTER_CELL_CLASS}>
-                {formatCurrencyRub(getValue())}
-              </span>
+              <span className={CENTER_CELL_CLASS}>{formatCurrencyRub(getValue())}</span>
             ),
           }),
           columnHelper.accessor('checklistOrdersCount', {
             id: 'revenue_orders_count',
-            header: ({ table }) =>
-              String(table.options.meta?.totals?.checklistOrdersCount ?? 0),
+            header: ({ table }) => String(table.options.meta?.totals?.checklistOrdersCount ?? 0),
             size: WIDTHS.XSM,
             enableSorting: false,
             meta: {
@@ -66,9 +61,7 @@ const revenuePlanBlockColumns = [
               tdClassName: revenuePlanTdClassName,
               headerLabel: 'Кол-во заказов',
             },
-            cell: (ctx) => (
-              <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>
-            ),
+            cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>,
           }),
         ],
       }),
@@ -92,15 +85,12 @@ const revenuePlanBlockColumns = [
               headerLabel: 'Сумма выкупов',
             },
             cell: ({ getValue }) => (
-              <span className={CENTER_CELL_CLASS}>
-                {formatCurrencyRub(getValue())}
-              </span>
+              <span className={CENTER_CELL_CLASS}>{formatCurrencyRub(getValue())}</span>
             ),
           }),
           columnHelper.accessor('checklistBuyoutsCount', {
             id: 'revenue_buyouts_count',
-            header: ({ table }) =>
-              String(table.options.meta?.totals?.checklistBuyoutsCount ?? 0),
+            header: ({ table }) => String(table.options.meta?.totals?.checklistBuyoutsCount ?? 0),
             enableSorting: false,
             size: WIDTHS.XSM,
             meta: {
@@ -108,9 +98,7 @@ const revenuePlanBlockColumns = [
               tdClassName: revenuePlanTdClassName,
               headerLabel: 'Кол-во выкупов',
             },
-            cell: (ctx) => (
-              <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>
-            ),
+            cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>,
           }),
         ],
       }),
@@ -124,9 +112,7 @@ const revenuePlanBlockColumns = [
         },
         enableSorting: false,
         cell: ({ getValue }) => (
-          <span className={CENTER_CELL_CLASS}>
-            {formatPercent(getValue())}
-          </span>
+          <span className={CENTER_CELL_CLASS}>{formatPercent(getValue())}</span>
         ),
       }),
       columnHelper.accessor('ordersWithoutExternal', {
@@ -139,9 +125,7 @@ const revenuePlanBlockColumns = [
         },
         enableSorting: false,
         cell: ({ getValue }) => (
-          <span className={CENTER_CELL_CLASS}>
-            {formatCurrencyRub(getValue())}
-          </span>
+          <span className={CENTER_CELL_CLASS}>{formatCurrencyRub(getValue())}</span>
         ),
       }),
     ],

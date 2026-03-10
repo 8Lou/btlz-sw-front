@@ -8,8 +8,8 @@
 }
 
 .scrollContainer {
-  border-top: 2px solid #78829D;
-  border-bottom: 2px solid #78829D;
+  border-top: 2px solid #78829d;
+  border-bottom: 2px solid #78829d;
   width: max-content;
   min-width: max-content;
   max-width: none;
@@ -28,7 +28,7 @@
   left: 0;
   z-index: 20;
   background-color: white;
-  border-right: 1px solid #78829D;
+  border-right: 1px solid #78829d;
   flex-shrink: 0;
   box-shadow: 4px 0 6px -1px rgba(0, 0, 0, 0.1);
 
@@ -40,7 +40,7 @@
     (column, metric-header),
     (column, metric-subheader),
     (column, plan-day),
-    3px,
+    3px
   );
 
   &.withCharts {
@@ -54,7 +54,7 @@
       (column, plan-day),
       (column, extra-chart-title),
       (column, chart),
-      3px,
+      3px
     );
   }
 }
@@ -91,11 +91,11 @@
     (column, metric-header),
     (column, metric-subheader),
     (column, plan-day),
-    2px,
+    2px
   );
   overflow: hidden;
   color: var(--text-black);
-  border-left: 1px solid #78829D;
+  border-left: 1px solid #78829d;
 }
 
 .scrollableColumns {
@@ -117,18 +117,18 @@
 .metricsColumn {
   @include rnp-width(column, metric);
   height: 100%;
-  border-right: 1px solid #DBDFE9;
+  border-right: 1px solid #dbdfe9;
 }
 
 .planMonthColumn {
   @include rnp-width(column, plan-month);
-  border-color: #78829D;
+  border-color: #78829d;
 }
 
 .metricRow {
   width: 100%;
   display: flex;
-  border-bottom: 1px solid #78829D;
+  border-bottom: 1px solid #78829d;
 }
 
 .metricRow,
@@ -152,7 +152,7 @@
   padding-top: 1px;
   background-color: var(--white-active);
   height: 50%;
-  border-bottom: 1px solid #DBDFE9;
+  border-bottom: 1px solid #dbdfe9;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -176,18 +176,18 @@
 .selectedCell {
   outline: 1px solid var(--color-primary-500);
   outline-offset: -1px;
-  background-color: #F9F9F9;
+  background-color: #f9f9f9;
 }
 
 .chartsColumn {
   @include rnp-width(column, chart);
   height: 100%;
-  border-right: 1px solid #78829D;
+  border-right: 1px solid #78829d;
 }
 
 .chartRow {
   width: 100%;
-  border-bottom: 1px solid #78829D;
+  border-bottom: 1px solid #78829d;
 }
 
 .chartRowLast {
@@ -214,7 +214,7 @@
 }
 
 .lastColumnWithBorder {
-  border-right: 1px solid #78829D;
+  border-right: 1px solid #78829d;
 }
 
 .daysSection {
@@ -223,14 +223,14 @@
 
 .daysSpacer {
   @include rnp-width(special, spacer);
-  border-right: 1px solid #78829D;
+  border-right: 1px solid #78829d;
   height: auto;
 }
 
 .dateColumn {
   @include rnp-width(column, metric);
   height: 100%;
-  border-right: 1px solid #78829D;
+  border-right: 1px solid #78829d;
 }
 
 .dateColumnLast {
@@ -239,7 +239,7 @@
 
 .dateRow {
   width: 100%;
-  border-bottom: 1px solid #78829D;
+  border-bottom: 1px solid #78829d;
 }
 
 .dateRowLast {
@@ -256,7 +256,7 @@
   width: 100%;
   height: 50%;
   background-color: #fff;
-  border-bottom: 1px solid #DBDFE9;
+  border-bottom: 1px solid #dbdfe9;
   display: flex;
   align-items: center;
   justify-content: center;

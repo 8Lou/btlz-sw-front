@@ -12,8 +12,8 @@ interface BlackTooltipProps {
   bottom?: string | number;
 }
 
-const BlackTooltip = ({ 
-  children, 
+const BlackTooltip = ({
+  children,
   tooltipText,
   className = '',
   top = '-40px',
@@ -34,7 +34,7 @@ const BlackTooltip = ({
         const rect = triggerRef.current.getBoundingClientRect();
         const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
         const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
-        
+
         let tooltipTop = rect.top + scrollTop;
         let tooltipLeft = rect.left + scrollLeft;
 
@@ -59,13 +59,13 @@ const BlackTooltip = ({
     };
 
     updatePosition();
-    
+
     const handleResize = () => updatePosition();
     const handleScroll = () => updatePosition();
-    
+
     window.addEventListener('resize', handleResize);
     window.addEventListener('scroll', handleScroll);
-    
+
     return () => {
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('scroll', handleScroll);
@@ -94,19 +94,23 @@ const BlackTooltip = ({
   const tooltipContent = isVisible && isMounted && (
     <div className={`${styles.tooltip} ${className}`} style={tooltipStyle}>
       <div className={styles.arrow}>
-        <svg width="6" height="12" viewBox="0 0 6 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M7.15493e-08 6L6 7.15493e-08L6 12L7.15493e-08 6Z" fill="#090E1C"/>
+        <svg
+          width="6"
+          height="12"
+          viewBox="0 0 6 12"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path d="M7.15493e-08 6L6 7.15493e-08L6 12L7.15493e-08 6Z" fill="#090E1C" />
         </svg>
       </div>
-      <div className={styles.content}>
-        {tooltipText}
-      </div>
+      <div className={styles.content}>{tooltipText}</div>
     </div>
   );
 
   return (
     <>
-      <span 
+      <span
         ref={triggerRef}
         onMouseEnter={() => setIsVisible(true)}
         onMouseLeave={() => setIsVisible(false)}
@@ -114,7 +118,10 @@ const BlackTooltip = ({
       >
         {children}
       </span>
-      {isMounted && typeof window !== 'undefined' && tooltipContent && createPortal(tooltipContent, document.body)}
+      {isMounted &&
+        typeof window !== 'undefined' &&
+        tooltipContent &&
+        createPortal(tooltipContent, document.body)}
     </>
   );
 };

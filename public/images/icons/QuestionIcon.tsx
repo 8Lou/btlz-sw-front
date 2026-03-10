@@ -1,7 +1,12 @@
 import * as React from 'react';
 import { IconProps } from '@/shared/types/types';
 
-const QuestionIcon = ({ width = 12, height = 14, color = '#CCCED2', className = '' }: IconProps) => (
+const QuestionIcon = ({
+  width = 12,
+  height = 14,
+  color = '#CCCED2',
+  className = '',
+}: IconProps) => (
   <svg
     width={width}
     height={height}

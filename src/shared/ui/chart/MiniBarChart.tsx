@@ -11,28 +11,27 @@ interface MiniBarChartProps {
   height?: number;
 }
 
-export default function MiniBarChart({ 
+export default function MiniBarChart({
   data,
   metricName = 'Значение',
   color = '#8884d8',
   width = 150,
-  height = 50 
+  height = 50,
 }: MiniBarChartProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   const chartData = data.map((value, index) => ({
     index,
-    [metricName]: value
+    [metricName]: value,
   }));
 
   return (
     <ResponsiveContainer width={width} height={height}>
-      <BarChart 
-        data={chartData}
-        onMouseLeave={() => setHoveredIndex(null)}
-      >
-        <Tooltip 
-          formatter={(value) => typeof value === 'number' ? value.toLocaleString() : String(value ?? '')}
+      <BarChart data={chartData} onMouseLeave={() => setHoveredIndex(null)}>
+        <Tooltip
+          formatter={(value) =>
+            typeof value === 'number' ? value.toLocaleString() : String(value ?? '')
+          }
           contentStyle={{
             fontSize: '12px',
             padding: '4px 8px',
@@ -50,7 +49,7 @@ export default function MiniBarChart({
           allowEscapeViewBox={{ x: true, y: true }}
           isAnimationActive={false}
         />
-        <Bar 
+        <Bar
           dataKey={metricName}
           radius={[0, 0, 0, 0]}
           onMouseEnter={(_data: unknown, index: number) => {
@@ -58,14 +57,10 @@ export default function MiniBarChart({
           }}
         >
           {chartData.map((entry, index) => (
-            <Cell 
-              key={`cell-${index}`} 
-              fill={hoveredIndex === index ? '#000000' : color}
-            />
+            <Cell key={`cell-${index}`} fill={hoveredIndex === index ? '#000000' : color} />
           ))}
         </Bar>
       </BarChart>
     </ResponsiveContainer>
   );
 }
-

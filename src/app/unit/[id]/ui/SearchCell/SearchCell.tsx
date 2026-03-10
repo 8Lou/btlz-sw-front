@@ -20,8 +20,9 @@ import type { UnitRow } from '../../model';
 
 function getSortedSearchKeys(searchKeys: UnitRow['searchKeys']) {
   return (
-    searchKeys.slice().sort((a, b) => (a.searchKey.toLowerCase() < b.searchKey.toLowerCase() ? -1 : 1)) ||
-    []
+    searchKeys
+      .slice()
+      .sort((a, b) => (a.searchKey.toLowerCase() < b.searchKey.toLowerCase() ? -1 : 1)) || []
   );
 }
 
@@ -259,7 +260,7 @@ const SearchCell = ({ row }: { row: UnitRow }) => {
         content={getSearchKeyContent}
         removeChip={handleRemoveSearchKey}
         variant="bg"
-        chipClassName='!max-w-20'
+        chipClassName="!max-w-20"
       />
     </Popover>
   );

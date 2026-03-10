@@ -6,4 +6,3 @@ export const getRoute = (
 ): string => {
   return workspaceId ? route(String(workspaceId)) : routes.SETTINGS_BASE;
 };
-

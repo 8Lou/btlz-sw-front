@@ -10,7 +10,7 @@
   @include rnp-height(special, table);
   padding: 16px;
   background-color: var(--white-normal);
-  border-right: 1px solid #78829D;
+  border-right: 1px solid #78829d;
 
   @media (max-width: 1919px) {
     gap: 8px;
@@ -41,7 +41,7 @@
 }
 
 .sectionTitle {
-  color: #252F4A;
+  color: #252f4a;
 }
 
 .filterRow {
@@ -71,9 +71,9 @@
   gap: 6px;
   cursor: pointer;
   width: fit-content;
-  
+
   &:hover > div:first-child {
-    &[class*="bg-white"] {
+    &[class*='bg-white'] {
       border-color: var(--color-primary-500);
     }
   }

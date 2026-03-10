@@ -8,7 +8,7 @@ import { formatCurrencyRub } from '@/utils/format';
 
 const ordersPlanBorderBottomLight = 'border-b-1 border-b-gray-300';
 const ordersPlanBorderBottomDark = 'border-b-1 border-b-gray-600';
-const fontStyle =  '!font-sans !font-medium'
+const fontStyle = '!font-sans !font-medium';
 
 const ordersPlanGroupThClassName = `${ordersPlanBorderBottomLight} !bg-coral-light [&::before]:hidden ${fontStyle}`;
 const ordersPlanGroupThWithRightBorder = `${ordersPlanGroupThClassName}`;
@@ -34,10 +34,7 @@ function weekGroup(weekKey: number): ColumnDef<MonthlyPlanningRow, number>[] {
   return [
     columnHelper.accessor((row) => row[sumKey] as number, {
       id: `orders_plan_w${weekKey}_sum`,
-      header: ({ table }) =>
-        formatCurrencyRub(
-          table.options.meta?.totals?.[totalsSumKey] ?? 0,
-        ),
+      header: ({ table }) => formatCurrencyRub(table.options.meta?.totals?.[totalsSumKey] ?? 0),
       enableSorting: false,
       size: WIDTHS.SM,
       meta: {
@@ -51,10 +48,7 @@ function weekGroup(weekKey: number): ColumnDef<MonthlyPlanningRow, number>[] {
     }),
     columnHelper.accessor((row) => row[countKey] as number, {
       id: `orders_plan_w${weekKey}_count`,
-      header: ({ table }) =>
-        String(
-          table.options.meta?.totals?.[totalsCountKey] ?? 0,
-        ),
+      header: ({ table }) => String(table.options.meta?.totals?.[totalsCountKey] ?? 0),
       enableSorting: false,
       size: WIDTHS.XSM,
       meta: {
@@ -62,9 +56,7 @@ function weekGroup(weekKey: number): ColumnDef<MonthlyPlanningRow, number>[] {
         tdClassName: ordersPlanTdClassName,
         headerLabel: `Кол-во (${weekName})`,
       },
-      cell: (ctx) => (
-        <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>
-      ),
+      cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>,
     }),
   ];
 }
@@ -127,8 +119,7 @@ const ordersPlanBlockColumns = [
         columns: [
           columnHelper.accessor('ordersSum', {
             id: 'orders_plan_month_sum',
-            header: ({ table }) =>
-              formatCurrencyRub(table.options.meta?.totals?.ordersSum ?? 0),
+            header: ({ table }) => formatCurrencyRub(table.options.meta?.totals?.ordersSum ?? 0),
             size: WIDTHS.SM,
             enableSorting: false,
             meta: {
@@ -142,8 +133,7 @@ const ordersPlanBlockColumns = [
           }),
           columnHelper.accessor('ordersCount', {
             id: 'orders_plan_month_count',
-            header: ({ table }) =>
-              String(table.options.meta?.totals?.ordersCount ?? 0),
+            header: ({ table }) => String(table.options.meta?.totals?.ordersCount ?? 0),
             enableSorting: false,
             size: WIDTHS.XSM,
             meta: {
@@ -151,9 +141,7 @@ const ordersPlanBlockColumns = [
               tdClassName: `${ordersPlanTdClassName}`,
               headerLabel: 'Кол-во (Месяц)',
             },
-            cell: (ctx) => (
-              <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>
-            ),
+            cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>,
           }),
         ],
       }),

@@ -102,7 +102,10 @@ export function createSectionBarColumnDef<TRow extends RowData>(
     },
     header: () => getHeaderData(),
     cell: () => (
-      <div className="w-full h-full flex items-start justify-center overflow-hidden" style={{ width: totalWidth, minWidth: totalWidth, maxWidth: totalWidth }}>
+      <div
+        className="w-full h-full flex items-start justify-center overflow-hidden"
+        style={{ width: totalWidth, minWidth: totalWidth, maxWidth: totalWidth }}
+      >
         <div
           className="relative w-full h-full shrink-0 flex items-start justify-center overflow-hidden"
           style={{

@@ -57,10 +57,13 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
       const res = await getWorkspaceByID<WorkspaceResponse>(id);
       const loadedWorkspace = res.data;
       setWorkspace(loadedWorkspace);
-      
+
       const workspaceId = loadedWorkspace.id;
       const currentUser = user || userRef.current;
-      if (currentUser && (!currentUser.workspaceIds || !currentUser.workspaceIds.includes(workspaceId))) {
+      if (
+        currentUser &&
+        (!currentUser.workspaceIds || !currentUser.workspaceIds.includes(workspaceId))
+      ) {
         try {
           const updatedUser = await refreshUser();
           if (updatedUser) {
@@ -69,7 +72,7 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
               updateUser({
                 workspaceIds: newWorkspaceIds,
               });
-              
+
               await loadAllWorkspaces({
                 ...updatedUser,
                 workspaceIds: newWorkspaceIds,
@@ -115,7 +118,7 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
   const loadAllWorkspaces = async (providedUser?: User | null) => {
     const currentUser = providedUser || userRef.current;
     const workspaceIds = currentUser?.workspaceIds;
-    
+
     if (!workspaceIds || workspaceIds.length === 0) {
       setAllWorkspaces([]);
       return;
@@ -123,7 +126,7 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
 
     try {
       const workspacePromises = workspaceIds.map((workspaceId) =>
-        getWorkspaceByID<WorkspaceResponse>(String(workspaceId))
+        getWorkspaceByID<WorkspaceResponse>(String(workspaceId)),
       );
       const results = await Promise.all(workspacePromises);
       const workspaces = results.map((res) => res.data);
@@ -142,10 +145,10 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
     if (user?.workspaceIds && user.workspaceIds.length > 0) {
       const currentWorkspaceIds = allWorkspaces.map((ws) => ws.id).sort();
       const userWorkspaceIds = [...user.workspaceIds].sort();
-      const areWorkspacesUpToDate = 
+      const areWorkspacesUpToDate =
         currentWorkspaceIds.length === userWorkspaceIds.length &&
         currentWorkspaceIds.every((id, index) => id === userWorkspaceIds[index]);
-      
+
       if (!areWorkspacesUpToDate) {
         loadAllWorkspaces(user);
       }
@@ -157,7 +160,14 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <WorkspaceContext.Provider
-      value={{ workspace, allWorkspaces, loading, error, refresh: fetchWorkspace, loadAllWorkspaces }}
+      value={{
+        workspace,
+        allWorkspaces,
+        loading,
+        error,
+        refresh: fetchWorkspace,
+        loadAllWorkspaces,
+      }}
     >
       {children}
     </WorkspaceContext.Provider>

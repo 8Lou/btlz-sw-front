@@ -8,7 +8,16 @@ import { TasksSection } from '@/app/rnp/components';
 import { ActionsSection } from '@/app/rnp/components';
 import { MiniChart } from '@/shared/ui/chart';
 import styles from './ProductMetricsTable.module.scss';
-import {CheckboxStates, MetricData, ChartData, DualChartData, DynamicsData, MonthData, ApiTaskItem, DateData } from '../../types';
+import {
+  CheckboxStates,
+  MetricData,
+  ChartData,
+  DualChartData,
+  DynamicsData,
+  MonthData,
+  ApiTaskItem,
+  DateData,
+} from '../../types';
 import { useTableCellSelection } from '@/hooks/useTableCellSelection';
 import clsx from 'clsx';
 import useChartAdaptiveResize from '@/hooks/useChartAdaptiveResize';
@@ -21,7 +30,7 @@ export const TITLE_KEYWORDS = {
   PRICE: 'цена',
   BUYOUT: 'выкуп',
   ADVERTISING: 'реклама',
-  PROFIT: 'прибыль'
+  PROFIT: 'прибыль',
 } as const;
 
 const FILTER_VALUES = {
@@ -42,10 +51,10 @@ const FILTER_VALUES = {
 export const getActiveFilterValue = (
   title: string,
   linkButtonTitle: [string, string],
-  filters: { buyoutType?: BuyoutType; drrType?: DrrType; checkType?: CheckType }
+  filters: { buyoutType?: BuyoutType; drrType?: DrrType; checkType?: CheckType },
 ): string => {
   const titleLower = title.toLowerCase();
-  const buyoutType = filters.buyoutType ?? DEFAULT_FILTERS.buyoutType
+  const buyoutType = filters.buyoutType ?? DEFAULT_FILTERS.buyoutType;
   const drrType = filters.drrType ?? DEFAULT_FILTERS.drrType;
   const checkType = filters.checkType ?? DEFAULT_FILTERS.checkType;
 
@@ -173,7 +182,12 @@ const formatActionLog = (
   actionLog: { date: string | Date; actionLog: string[] }[] = [],
   datesData: DateData[],
 ) => {
-  return actionLog.concat(Array(Math.max(0, datesData.length - (actionLog?.length || 0))).fill({ date: '', actionLog: [] }))
+  return actionLog.concat(
+    Array(Math.max(0, datesData.length - (actionLog?.length || 0))).fill({
+      date: '',
+      actionLog: [],
+    }),
+  );
 };
 
 const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
@@ -208,7 +222,12 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
     <div ref={containerRef} className={styles.container}>
       <div className={styles.scrollContainer}>
         <div className={styles.flexContainer}>
-          <div className={clsx(styles.stickyColumn, checkboxStates.showActualDataCharts && styles.withCharts)}>
+          <div
+            className={clsx(
+              styles.stickyColumn,
+              checkboxStates.showActualDataCharts && styles.withCharts,
+            )}
+          >
             <div className={styles.stickyColumnContent}>
               <div className={styles.stickyColumnInner}>
                 <ProductCard
@@ -228,18 +247,18 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                   onTagsChange={onTagsChange}
                 />
 
-                <ChartSection
-                  chartsData={clicksData}
-                  checkboxStates={checkboxStates}
-                  isProduct
-                />
+                <ChartSection chartsData={clicksData} checkboxStates={checkboxStates} isProduct />
 
                 <div className={styles.metricsSection}>
                   {dayPlanData.map((item, index) => {
                     const activeFilterValue = item.linkButtonTitle
-                      ? getActiveFilterValue(item.title, item.linkButtonTitle, currentFiltersData ?? {})
+                      ? getActiveFilterValue(
+                          item.title,
+                          item.linkButtonTitle,
+                          currentFiltersData ?? {},
+                        )
                       : undefined;
-                    
+
                     return (
                       <MetricRow
                         key={item.title}
@@ -257,9 +276,7 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
               </div>
               {warningsOpen && (
                 <div className={styles.warningsSectionWrapper}>
-                  <WarningsSection
-                    warnings={warnings}
-                  />
+                  <WarningsSection warnings={warnings} />
                 </div>
               )}
             </div>
@@ -276,10 +293,14 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                       >
                         <div className={styles.metricCell}>
                           <div className={styles.metricCellTop}>
-                            <div className={styles.metricValue} data-cell-value>{item.values[0]}</div>
+                            <div className={styles.metricValue} data-cell-value>
+                              {item.values[0]}
+                            </div>
                           </div>
                           <div className={styles.metricCellBottom}>
-                            <div className={styles.metricValue} data-cell-value>{item.values[1]}</div>
+                            <div className={styles.metricValue} data-cell-value>
+                              {item.values[1]}
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -298,10 +319,14 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                       >
                         <div className={styles.metricCell}>
                           <div className={styles.metricCellTop}>
-                            <div className={styles.metricValue} data-cell-value>{item.values[0]}</div>
+                            <div className={styles.metricValue} data-cell-value>
+                              {item.values[0]}
+                            </div>
                           </div>
                           <div className={styles.metricCellBottom}>
-                            <div className={styles.metricValue} data-cell-value>{item.values[1]}</div>
+                            <div className={styles.metricValue} data-cell-value>
+                              {item.values[1]}
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -322,10 +347,14 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                       >
                         <div className={styles.metricCell}>
                           <div className={styles.metricCellTop}>
-                            <div className={styles.metricValue} data-cell-value>{item.values[0]}</div>
+                            <div className={styles.metricValue} data-cell-value>
+                              {item.values[0]}
+                            </div>
                           </div>
                           <div className={styles.metricCellBottom}>
-                            <div className={styles.metricValue} data-cell-value>{item.values[1]}</div>
+                            <div className={styles.metricValue} data-cell-value>
+                              {item.values[1]}
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -341,10 +370,14 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                       >
                         <div className={styles.metricCell}>
                           <div className={styles.metricCellTop}>
-                            <div className={styles.metricValue} data-cell-value>{item.values[0]}</div>
+                            <div className={styles.metricValue} data-cell-value>
+                              {item.values[0]}
+                            </div>
                           </div>
                           <div className={styles.metricCellBottom}>
-                            <div className={styles.metricValue} data-cell-value>{item.values[1]}</div>
+                            <div className={styles.metricValue} data-cell-value>
+                              {item.values[1]}
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -360,10 +393,14 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                       >
                         <div className={styles.metricCell}>
                           <div className={styles.metricCellTop}>
-                            <div className={styles.metricValue} data-cell-value>{item.values[0]}</div>
+                            <div className={styles.metricValue} data-cell-value>
+                              {item.values[0]}
+                            </div>
                           </div>
                           <div className={styles.metricCellBottom}>
-                            <div className={styles.metricValue} data-cell-value>{item.values[1]}</div>
+                            <div className={styles.metricValue} data-cell-value>
+                              {item.values[1]}
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -372,7 +409,11 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                 </div>
                 <div>
                   <div
-                    className={clsx(styles.dynamicWeekColumn, styles.lastColumn, styles.lastColumnWithBorder)}
+                    className={clsx(
+                      styles.dynamicWeekColumn,
+                      styles.lastColumn,
+                      styles.lastColumnWithBorder,
+                    )}
                   >
                     {dynamicsData.map((item, index) => (
                       <div
@@ -381,12 +422,20 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                       >
                         <div className={styles.metricCell}>
                           <div className={styles.metricCellTop}>
-                            <div className={styles.metricValue} style={{ color: item.colors[0] }} data-cell-value>
+                            <div
+                              className={styles.metricValue}
+                              style={{ color: item.colors[0] }}
+                              data-cell-value
+                            >
                               {item.values[0]}
                             </div>
                           </div>
                           <div className={styles.metricCellBottom}>
-                            <div className={styles.metricValue} style={{ color: item.colors[1] }} data-cell-value>
+                            <div
+                              className={styles.metricValue}
+                              style={{ color: item.colors[1] }}
+                              data-cell-value
+                            >
                               {item.values[1]}
                             </div>
                           </div>
@@ -396,59 +445,58 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                   </div>
                 </div>
                 <div className={styles.daysSection}>
-                <div className={styles.daysSpacer}></div>
-                {datesData.map((dateItem, dateIndex) => {
-                  const isLastColumn = dateIndex === datesData.length - 1
-                  return (
-                    <div key={dateIndex}>
-                      <div
-                        className={clsx(styles.dateColumn, isLastColumn && styles.dateColumnLast)}
-                      >
-                        {dateItem.values.map((valuePair, index) => {
-                          const isLastRow = index === dateItem.values.length - 1
-                          const colorPair = dateItem.colors?.[index]
-                          return (
-                            <div
-                              key={index}
-                              className={clsx(styles.dateRow, isLastRow && styles.dateRowLast)}
-                            >
-                              <div className={styles.dateCell}>
-                                <div className={styles.dateCellTop}>
-                                  <div 
-                                    className={styles.dateValue} 
-                                    style={{ backgroundColor: colorPair?.[0] || undefined }}
-                                    data-cell-value
-                                  >
-                                    {valuePair[0]}
+                  <div className={styles.daysSpacer}></div>
+                  {datesData.map((dateItem, dateIndex) => {
+                    const isLastColumn = dateIndex === datesData.length - 1;
+                    return (
+                      <div key={dateIndex}>
+                        <div
+                          className={clsx(styles.dateColumn, isLastColumn && styles.dateColumnLast)}
+                        >
+                          {dateItem.values.map((valuePair, index) => {
+                            const isLastRow = index === dateItem.values.length - 1;
+                            const colorPair = dateItem.colors?.[index];
+                            return (
+                              <div
+                                key={index}
+                                className={clsx(styles.dateRow, isLastRow && styles.dateRowLast)}
+                              >
+                                <div className={styles.dateCell}>
+                                  <div className={styles.dateCellTop}>
+                                    <div
+                                      className={styles.dateValue}
+                                      style={{ backgroundColor: colorPair?.[0] || undefined }}
+                                      data-cell-value
+                                    >
+                                      {valuePair[0]}
+                                    </div>
                                   </div>
-                                </div>
-                                <div className={styles.dateCellBottom}>
-                                  <div 
-                                    className={styles.dateValue} 
-                                    style={{ backgroundColor: colorPair?.[1] || undefined }}
-                                    data-cell-value
-                                  >
-                                    {valuePair[1]}
+                                  <div className={styles.dateCellBottom}>
+                                    <div
+                                      className={styles.dateValue}
+                                      style={{ backgroundColor: colorPair?.[1] || undefined }}
+                                      data-cell-value
+                                    >
+                                      {valuePair[1]}
+                                    </div>
                                   </div>
                                 </div>
                               </div>
-                            </div>
-                          )
-                        })}
+                            );
+                          })}
+                        </div>
                       </div>
-                    </div>
-                )})}
+                    );
+                  })}
+                </div>
               </div>
-              </div>
-              {warningsOpen &&
+              {warningsOpen && (
                 <div className={styles.sectionsContainer}>
                   <TasksSection tasks={tasks} />
                   <div className={styles.daysSpacer}></div>
-                  <ActionsSection
-                    actionLog={formatActionLog(actionLog, datesData)}
-                  />
+                  <ActionsSection actionLog={formatActionLog(actionLog, datesData)} />
                 </div>
-              }
+              )}
             </div>
           </div>
         </div>

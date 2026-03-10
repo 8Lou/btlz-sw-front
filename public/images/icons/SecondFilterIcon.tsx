@@ -1,7 +1,12 @@
-import * as React from "react";
+import * as React from 'react';
 import { IconProps } from '@/shared/types/types';
 
-const SecondFilterIcon = ({ width = 14, height = 14, color = '#4B5675', className = '' }: IconProps) => (
+const SecondFilterIcon = ({
+  width = 14,
+  height = 14,
+  color = '#4B5675',
+  className = '',
+}: IconProps) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     width={width}

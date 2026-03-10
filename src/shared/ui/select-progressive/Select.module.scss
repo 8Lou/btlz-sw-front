@@ -11,12 +11,12 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #F9F9F9;
+  background: #f9f9f9;
   border-radius: 6px;
-  border: 1px solid #DBDFE9;
+  border: 1px solid #dbdfe9;
   transition: all 0.2s ease;
   width: 100%;
-  color: #252F4A;
+  color: #252f4a;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -25,25 +25,25 @@
     outline: none;
     border-color: var(--color-primary-500);
     box-shadow: var(--focus-shadow);
-    color: #252F4A;
-    background: #F9F9F9;
+    color: #252f4a;
+    background: #f9f9f9;
   }
 
   &:active {
-    background: #F9F9F9;
-    border-color: #DBDFE9;
+    background: #f9f9f9;
+    border-color: #dbdfe9;
   }
 
   &:hover {
-    color: #78829D;
-    background: #F9F9F9;
-    border-color: #DBDFE9;
+    color: #78829d;
+    background: #f9f9f9;
+    border-color: #dbdfe9;
   }
 
   &:disabled {
-    color: #C4CADA;
-    border-color: #DBDFE9;
-    background: #F9F9F9;
+    color: #c4cada;
+    border-color: #dbdfe9;
+    background: #f9f9f9;
     cursor: not-allowed;
   }
 }
@@ -52,12 +52,12 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #F9F9F9;
+  background: #f9f9f9;
   border-radius: 6px;
-  border: 1px solid #DBDFE9;
+  border: 1px solid #dbdfe9;
   transition: all 0.2s ease;
   width: 100%;
-  color: #252F4A;
+  color: #252f4a;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -66,25 +66,25 @@
     outline: none;
     border-color: var(--color-primary-500);
     box-shadow: var(--focus-shadow);
-    color: #252F4A;
-    background: #F9F9F9;
+    color: #252f4a;
+    background: #f9f9f9;
   }
 
   &:active {
-    background: #F9F9F9;
-    border-color: #DBDFE9;
+    background: #f9f9f9;
+    border-color: #dbdfe9;
   }
 
   &:hover {
-    color: #78829D;
-    background: #F9F9F9;
-    border-color: #DBDFE9;
+    color: #78829d;
+    background: #f9f9f9;
+    border-color: #dbdfe9;
   }
 
   &:disabled {
-    color: #C4CADA;
-    border-color: #DBDFE9;
-    background: #F9F9F9;
+    color: #c4cada;
+    border-color: #dbdfe9;
+    background: #f9f9f9;
     cursor: not-allowed;
   }
 }
@@ -109,18 +109,42 @@
 }
 
 // Width classes
-.width80 { width: 80px; }
-.width120 { width: 120px; }
-.width128 { width: 128px; }
-.width136 { width: 136px; }
-.width160 { width: 160px; }
-.width180 { width: 180px; }
-.width190 { width: 190px; }
-.width200 { width: 200px; }
-.width220 { width: 220px; }
-.width240 { width: 240px; }
-.width260 { width: 260px; }
-.width280 { width: 280px; }
+.width80 {
+  width: 80px;
+}
+.width120 {
+  width: 120px;
+}
+.width128 {
+  width: 128px;
+}
+.width136 {
+  width: 136px;
+}
+.width160 {
+  width: 160px;
+}
+.width180 {
+  width: 180px;
+}
+.width190 {
+  width: 190px;
+}
+.width200 {
+  width: 200px;
+}
+.width220 {
+  width: 220px;
+}
+.width240 {
+  width: 240px;
+}
+.width260 {
+  width: 260px;
+}
+.width280 {
+  width: 280px;
+}
 
 .icon {
   width: 16px;
@@ -139,7 +163,9 @@
   border: 1px solid #e5e7eb;
   max-height: 240px;
   overflow: auto;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
 
   &.dropdownDefault {
     border-color: #d1d5db;
@@ -147,7 +173,7 @@
 
   &.dropdownDefaultActive {
     border-color: var(--color-primary-500);
-    background: #F9F9F9;
+    background: #f9f9f9;
   }
 }
 
@@ -159,7 +185,7 @@
   }
 
   &.dropdownDefaultActive {
-    color: #252F4A;
+    color: #252f4a;
   }
 }
 
@@ -177,17 +203,17 @@
   white-space: nowrap;
 
   &:hover {
-    color: #78829D;
-    background: #F9F9F9;
+    color: #78829d;
+    background: #f9f9f9;
   }
 
   &:active {
-    background: #F9F9F9;
+    background: #f9f9f9;
   }
 
   &:focus {
     outline: none;
-    background: #F9F9F9;
+    background: #f9f9f9;
   }
 }
 
@@ -220,14 +246,14 @@
 .emptyState {
   padding: 12px;
   text-align: center;
-  color: #78829D;
+  color: #78829d;
   font-size: 12px;
 }
 
 .label {
   display: block;
   font-size: 14px;
-  color: #6B7280;
+  color: #6b7280;
   margin-bottom: 4px;
 }
 

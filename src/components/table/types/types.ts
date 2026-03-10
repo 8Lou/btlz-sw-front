@@ -9,7 +9,7 @@ export interface LocalChange {
 
 export interface ReusableTableProps<TRow extends Row> {
   data: TRow[];
-  columns: (ColumnName<TRow>)[];
+  columns: ColumnName<TRow>[];
   currentPage: number;
   setCurrentPage: (page: (prev: number) => number) => void;
   selectedProduct?: string;
@@ -23,7 +23,9 @@ export interface ReusableTableProps<TRow extends Row> {
   editMode?: boolean;
   selectedItems?: TRow[];
   setSelectedItems?: (items: TRow[]) => void;
-  setHiddenColumns?: (columns: Set<ColumnName<TRow>> | ((prev: Set<ColumnName<TRow>>) => Set<ColumnName<TRow>>)) => void;
+  setHiddenColumns?: (
+    columns: Set<ColumnName<TRow>> | ((prev: Set<ColumnName<TRow>>) => Set<ColumnName<TRow>>),
+  ) => void;
   isTableLoading?: boolean;
   hasNetworkError?: boolean;
   hasRateLimitError?: boolean;
@@ -38,7 +40,7 @@ export interface ReusableTableProps<TRow extends Row> {
   russianColumnsNames?: Record<string, string>;
   russianColumnsDescriptions?: Record<string, string>;
   columnColors?: Record<string, string>;
-  summableColumns?: (ColumnName<TRow>)[];
+  summableColumns?: ColumnName<TRow>[];
   totalCount?: number;
   totalPages?: number;
   total?: boolean;
@@ -71,8 +73,8 @@ export interface TableControlPanelProps<TRow extends Row> {
 }
 
 export interface TableHeaderProps<TRow extends Row> {
-  columns: (ColumnName<TRow>)[];
-  visibleColumns: (ColumnName<TRow>)[];
+  columns: ColumnName<TRow>[];
+  visibleColumns: ColumnName<TRow>[];
   editMode: boolean;
   isAllSelected: boolean;
   isPartiallySelected: boolean;
@@ -128,7 +130,7 @@ export interface TableBodyProps<TRow> {
   setSelectionStart: (point: { row: number; col: number }) => void;
   setSelectionEnd: (point: { row: number; col: number }) => void;
   handleCellClick: (rowIdx: number, colIdx: number, e: React.MouseEvent) => void;
-  visibleColumns: (ColumnName<TRow>)[];
+  visibleColumns: ColumnName<TRow>[];
   getColumnBackgroundColor: (col: ColumnName<TRow>) => string;
   getConditionalCellColor?: (col: ColumnName<TRow>, row: TRow, data?: TRow[]) => string;
   canEditCell?: (col: ColumnName<TRow>, row: TRow) => boolean;
@@ -143,7 +145,11 @@ export interface TableBodyProps<TRow> {
   isIsoDate: (val: unknown) => boolean;
   handleAddRow: () => void;
   onCellDateChange?: (rowIdx: number, col: ColumnName<TRow>, value: string) => void;
-  onLocalCellEdit?: (rowIdx: number, col: ColumnName<TRow>, value: string | number | boolean) => void;
+  onLocalCellEdit?: (
+    rowIdx: number,
+    col: ColumnName<TRow>,
+    value: string | number | boolean,
+  ) => void;
   editableColumns?: string[];
   dateLittleEndianFormat?: string[];
   handleAddRowAfter: (rowIdx: number) => void;

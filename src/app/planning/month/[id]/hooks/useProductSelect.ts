@@ -1,7 +1,10 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 
-function filterProductsBySearch(products: MonthlyPlanningRow[], searchValue: string): MonthlyPlanningRow[] {
+function filterProductsBySearch(
+  products: MonthlyPlanningRow[],
+  searchValue: string,
+): MonthlyPlanningRow[] {
   if (!searchValue.trim()) return products;
   const searchLower = searchValue.toLowerCase();
   return products.filter(

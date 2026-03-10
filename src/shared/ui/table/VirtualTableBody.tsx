@@ -50,7 +50,12 @@ const VirtualTableBody = <TRowData extends RowData>({
       gridTemplateColumns: visibleLeafColumns.map((c) => `${c.getSize()}px`).join(' '),
       gridTemplateRows: `repeat(${rows.length}, 59px)`,
     };
-  }, [config.enableVirtualization, config.enableSectionBarRowSpan, visibleLeafColumns, rows.length]);
+  }, [
+    config.enableVirtualization,
+    config.enableSectionBarRowSpan,
+    visibleLeafColumns,
+    rows.length,
+  ]);
 
   if (!config.enableVirtualization) {
     return (

@@ -26,7 +26,9 @@ type CellSelectionContextValue = {
 
 const CellSelectionContext = React.createContext<CellSelectionContextValue | null>(null);
 
-export function useCellSelection(options?: { required?: boolean }): CellSelectionContextValue | null {
+export function useCellSelection(options?: {
+  required?: boolean;
+}): CellSelectionContextValue | null {
   const ctx = React.useContext(CellSelectionContext);
   if (options?.required && ctx == null) {
     throw new Error('useCellSelection must be used within CellSelectionProvider');
@@ -62,9 +64,8 @@ function buildTSV<TRow extends RowData>(table: Table<TRow>, range: CellSelection
       const cell = cells[c];
       const raw = cell != null ? cell.getValue() : null;
       const meta = cell?.column.columnDef.meta;
-      const text = meta?.getExportValue && cell
-        ? meta.getExportValue(cell)
-        : raw != null ? String(raw) : '';
+      const text =
+        meta?.getExportValue && cell ? meta.getExportValue(cell) : raw != null ? String(raw) : '';
       values.push(escapeTSVField(text));
     }
     lines.push(values.join('\t'));
@@ -216,9 +217,5 @@ export function CellSelectionProvider<TRow extends RowData>({
     clearSelection,
   };
 
-  return (
-    <CellSelectionContext.Provider value={value}>
-      {children}
-    </CellSelectionContext.Provider>
-  );
+  return <CellSelectionContext.Provider value={value}>{children}</CellSelectionContext.Provider>;
 }

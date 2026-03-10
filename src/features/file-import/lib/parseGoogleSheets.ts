@@ -16,7 +16,9 @@ export async function fetchGoogleSheetData(sheetId: string): Promise<string> {
   const response = await fetch(csvUrl);
 
   if (!response.ok) {
-    throw new FileImportError('Не удалось загрузить данные из Google Таблицы. Проверьте, открыт ли доступ к файлу по ссылке');
+    throw new FileImportError(
+      'Не удалось загрузить данные из Google Таблицы. Проверьте, открыт ли доступ к файлу по ссылке',
+    );
   }
 
   const csvText = await response.text();

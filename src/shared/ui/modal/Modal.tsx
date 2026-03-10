@@ -87,11 +87,14 @@ const Modal = ({
         onClose();
       }}
     >
-      <div 
+      <div
         style={{
           ...forceStyles,
-          ...(customWidth && { width: typeof customWidth === 'number' ? `${customWidth}px` : customWidth, maxWidth: typeof customWidth === 'number' ? `${customWidth}px` : customWidth }),
-        }} 
+          ...(customWidth && {
+            width: typeof customWidth === 'number' ? `${customWidth}px` : customWidth,
+            maxWidth: typeof customWidth === 'number' ? `${customWidth}px` : customWidth,
+          }),
+        }}
         className={`${styles.modal} ${getSizeClass()}`}
       >
         {title && (

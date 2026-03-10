@@ -88,7 +88,9 @@ export function calculateForecastRatiosColors(
       },
       sppPercent: {
         value: calcRatio(plan.price.sppPercent, forecast.price.sppPercent),
-        textColor: getForecastRatioColor(calcRatio(plan.price.sppPercent, forecast.price.sppPercent)),
+        textColor: getForecastRatioColor(
+          calcRatio(plan.price.sppPercent, forecast.price.sppPercent),
+        ),
       },
     },
     orders: {
@@ -108,7 +110,9 @@ export function calculateForecastRatiosColors(
       },
       quantity: {
         value: calcRatio(plan.buyouts.quantity, forecast.buyouts.quantity),
-        textColor: getForecastRatioColor(calcRatio(plan.buyouts.quantity, forecast.buyouts.quantity)),
+        textColor: getForecastRatioColor(
+          calcRatio(plan.buyouts.quantity, forecast.buyouts.quantity),
+        ),
       },
     },
     advBudget: {
@@ -118,7 +122,9 @@ export function calculateForecastRatiosColors(
       },
       advPercent: {
         value: calcRatio(plan.advBudget.advPercent, forecast.advBudget.advPercent),
-        textColor: getForecastRatioColor(calcRatio(plan.advBudget.advPercent, forecast.advBudget.advPercent)),
+        textColor: getForecastRatioColor(
+          calcRatio(plan.advBudget.advPercent, forecast.advBudget.advPercent),
+        ),
       },
     },
     profit: {
@@ -128,7 +134,9 @@ export function calculateForecastRatiosColors(
       },
       margWithAdvPercent: {
         value: calcRatio(plan.profit.margWithAdvPercent, forecast.profit.margWithAdvPercent),
-        textColor: getForecastRatioColor(calcRatio(plan.profit.margWithAdvPercent, forecast.profit.margWithAdvPercent)),
+        textColor: getForecastRatioColor(
+          calcRatio(plan.profit.margWithAdvPercent, forecast.profit.margWithAdvPercent),
+        ),
       },
     },
   };
@@ -157,4 +165,3 @@ export function calculateDailyPlanColor(actualValue: number, planValue: number):
 export function calculateDailyPlanColorForAdv(actualValue: number, planValue: number): string {
   return getDailyPlanColorForAdv(actualValue, planValue);
 }
-

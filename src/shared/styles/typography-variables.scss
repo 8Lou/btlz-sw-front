@@ -31,12 +31,9 @@ $typography: (
         font-weight: 400,
       ),
     ),
-    labels: (
-    ),
-    buttons: (
-    ),
-    special: (
-    ),
+    labels: (),
+    buttons: (),
+    special: (),
   ),
   md: (
     headings: (
@@ -68,12 +65,9 @@ $typography: (
         font-weight: 400,
       ),
     ),
-    labels: (
-    ),
-    buttons: (
-    ),
-    special: (
-    ),
+    labels: (),
+    buttons: (),
+    special: (),
   ),
   sm: (
     headings: (
@@ -105,12 +99,9 @@ $typography: (
         font-weight: 400,
       ),
     ),
-    labels: (
-    ),
-    buttons: (
-    ),
-    special: (
-    ),
+    labels: (),
+    buttons: (),
+    special: (),
   ),
 );
 
@@ -155,4 +146,3 @@ $typography: (
     font-weight: get-typography(sm, $category, $name, font-weight);
   }
 }
-

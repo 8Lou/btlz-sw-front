@@ -34,4 +34,3 @@ export function readExcelFile<T = Record<string, string | number | null>>(
     reader.readAsBinaryString(file);
   });
 }
-

@@ -10,7 +10,7 @@
 .track {
   width: 498px;
   height: 6px;
-  background: #090E1C1A;
+  background: #090e1c1a;
   position: relative;
   cursor: pointer;
   flex-shrink: 0;
@@ -20,7 +20,7 @@
   position: absolute;
   width: 153px;
   height: 6px;
-  background: #4B567540;
+  background: #4b567540;
   transition: background-color 0.2s ease;
   user-select: none;
   -webkit-user-select: none;
@@ -29,15 +29,14 @@
 
   &.dragging {
     transition: none;
-    background: #4B567580;
+    background: #4b567580;
   }
-  
+
   &:hover {
-    background: #4B567560;
+    background: #4b567560;
   }
 }
 
 .track:hover .thumb {
-  background: #4B567560;
+  background: #4b567560;
 }
-

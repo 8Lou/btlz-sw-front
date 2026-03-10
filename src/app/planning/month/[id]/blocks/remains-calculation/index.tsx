@@ -60,8 +60,7 @@ const remainsCalculationBlockColumns = [
         columns: [
           columnHelper.accessor('stocksFbo', {
             id: 'remains_stocks_fbo',
-            header: ({ table }) =>
-              formatPieces(table.options.meta?.totals?.stocksFbo ?? 0),
+            header: ({ table }) => formatPieces(table.options.meta?.totals?.stocksFbo ?? 0),
             enableSorting: false,
             size: WIDTHS.SM,
             meta: {
@@ -95,8 +94,7 @@ const remainsCalculationBlockColumns = [
         columns: [
           columnHelper.accessor('stocksFbs', {
             id: 'remains_stocks_fbs',
-            header: ({ table }) =>
-              formatPieces(table.options.meta?.totals?.stocksFbs ?? 0),
+            header: ({ table }) => formatPieces(table.options.meta?.totals?.stocksFbs ?? 0),
             enableSorting: false,
             size: WIDTHS.SM,
             meta: {
@@ -130,8 +128,7 @@ const remainsCalculationBlockColumns = [
         columns: [
           columnHelper.accessor('requiredCount', {
             id: 'remains_required',
-            header: ({ table }) =>
-              formatPieces(table.options.meta?.totals?.requiredCount ?? 0),
+            header: ({ table }) => formatPieces(table.options.meta?.totals?.requiredCount ?? 0),
             enableSorting: false,
             size: WIDTHS.SM,
             meta: {
@@ -167,8 +164,7 @@ const remainsCalculationBlockColumns = [
         columns: [
           columnHelper.accessor('toSupply', {
             id: 'remains_to_delivery',
-            header: ({ table }) =>
-              formatPieces(table.options.meta?.totals?.toSupply ?? 0),
+            header: ({ table }) => formatPieces(table.options.meta?.totals?.toSupply ?? 0),
             enableSorting: false,
             size: WIDTHS.SM,
             meta: {

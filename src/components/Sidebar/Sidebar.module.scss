@@ -2,7 +2,7 @@
   z-index: 70;
   height: 100vh;
   background: white;
-  border-right: 1px solid #DBDFE9;
+  border-right: 1px solid #dbdfe9;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -21,7 +21,7 @@
   max-width: 163px;
   font-size: 12px;
   line-height: 120%;
-  color: #4B5675;
+  color: #4b5675;
 }
 
 .nav {
@@ -45,14 +45,14 @@
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: thin;
-  scrollbar-color: #D1D5DB transparent;
+  scrollbar-color: #d1d5db transparent;
 
   &::-webkit-scrollbar {
     width: thin;
   }
 
   &::-webkit-scrollbar-thumb {
-    background-color: #D1D5DB;
+    background-color: #d1d5db;
   }
 
   &::-webkit-scrollbar-track {
@@ -60,7 +60,7 @@
   }
 
   &:hover::-webkit-scrollbar-thumb {
-    background-color: #9CA3AF;
+    background-color: #9ca3af;
   }
 }
 
@@ -86,7 +86,7 @@
   top: 4px;
   bottom: 4px;
   width: 2px;
-  background: #E6EAF2;
+  background: #e6eaf2;
   border-radius: 999px;
 }
 
@@ -96,24 +96,24 @@
   align-items: center;
   padding: 10px 12px;
   border-radius: 8px;
-  color: #252F4A;
+  color: #252f4a;
   transition: background-color 0.2s ease;
   overflow: hidden;
   white-space: nowrap;
 
   &:hover {
-    background: #F9F9F9;
+    background: #f9f9f9;
   }
 }
 
 .planningSubItemActive {
   font-weight: 500;
-  background: #F9F9F9;
+  background: #f9f9f9;
   color: var(--color-primary-600);
 }
 
 .planningSubItemBullet {
-  background: #99A1B7;
+  background: #99a1b7;
   margin-right: 10px;
   flex-shrink: 0;
 }
@@ -127,12 +127,11 @@
   display: flex;
   gap: 16px;
   font-size: 16px;
-  color: #252F4A;
+  color: #252f4a;
   align-items: center;
   padding: 12px;
   flex-shrink: 0;
 }
-
 
 .footer {
   flex-shrink: 0;
@@ -154,24 +153,23 @@
   border-radius: 8px;
 
   &.tgLink {
-    background: #0E84E30D;
-    border: 1px solid #0E84E31A;
+    background: #0e84e30d;
+    border: 1px solid #0e84e31a;
   }
 
   &.chatLink {
-    background: var(--color-primary-500)0D;
-    border: 1px solid var(--color-primary-500)1A;
+    background: var(--color-primary-500) 0D;
+    border: 1px solid var(--color-primary-500) 1A;
   }
 }
 
 .footerTitle {
   font-size: 14px;
-  color: #252F4A;
+  color: #252f4a;
 }
 
 .footerDescription {
   max-width: 200px;
   font-size: 10px;
-  color: #78829D;
+  color: #78829d;
 }
-

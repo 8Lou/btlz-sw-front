@@ -4,4 +4,3 @@ export const parsePercentInput = (str: string): number | null => {
   const num = Number(cleaned);
   return Number.isNaN(num) ? null : num / 100;
 };
-

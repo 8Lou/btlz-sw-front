@@ -30,7 +30,11 @@ export class WbBarcodesMockApi implements IWbBarcodesApi {
         return date;
       });
 
-      this.mockData.push({ nmId, occupiedDates: datesData.map(d => d.dateFrom), dates: datesData.slice(0, 10) });
+      this.mockData.push({
+        nmId,
+        occupiedDates: datesData.map((d) => d.dateFrom),
+        dates: datesData.slice(0, 10),
+      });
 
       for (let dateIndex = 0; dateIndex < datesPerNmId; dateIndex++) {
         const dateItems = barcodes.map<WbBarcodeResponse['dates'][number]['items'][number]>(

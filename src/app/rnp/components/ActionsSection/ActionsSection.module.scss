@@ -4,10 +4,10 @@
 .container {
   max-height: 190px;
   height: 100%;
-  border-color: #78829D;
+  border-color: #78829d;
   display: flex;
   flex-direction: column;
-  box-shadow: inset 0 5px 4px 0 rgba(0, 0, 0, 0.30);
+  box-shadow: inset 0 5px 4px 0 rgba(0, 0, 0, 0.3);
   flex: 1;
 }
 
@@ -18,8 +18,8 @@
   gap: 10px;
   padding: 13px 16px;
   background-color: rgba(23, 198, 83, 0.2);
-  border-top: 1px solid #DBDFE9;
-  border-bottom: 1px solid #DBDFE9;
+  border-top: 1px solid #dbdfe9;
+  border-bottom: 1px solid #dbdfe9;
   color: var(--text-black);
 }
 
@@ -52,7 +52,7 @@
   text-align: left;
   @include rnp-width(column, metric);
   padding: 8px 2px 8px 12px;
-  border-color: #DBDFE9;
+  border-color: #dbdfe9;
   color: var(--text-black);
   display: flex;
   flex-direction: column;
@@ -60,10 +60,9 @@
 }
 
 .columnBorderLeft {
-  border-left: 1px solid #DBDFE9;
+  border-left: 1px solid #dbdfe9;
 }
 
 .columnBorderRight {
-  border-right: 1px solid #DBDFE9;
+  border-right: 1px solid #dbdfe9;
 }
-

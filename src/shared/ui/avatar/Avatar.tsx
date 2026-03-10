@@ -51,4 +51,3 @@ const Avatar = ({ name, size = 40, variant = 'default', className }: AvatarProps
 };
 
 export default Avatar;
-

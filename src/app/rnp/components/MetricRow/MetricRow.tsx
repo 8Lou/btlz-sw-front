@@ -27,28 +27,32 @@ const TOOLTIPS = [
     title: TITLE_KEYWORDS.ADVERTISING,
     tooltip: (
       <span>
-        <b>Заказы</b> - % ДРР будет считаться от заказов<br/><br/>
+        <b>Заказы</b> - % ДРР будет считаться от заказов
+        <br />
+        <br />
         <b>Выкупы</b> - % ДРР будет считаться от прогнозируемых выкупов
       </span>
-    )
+    ),
   },
   {
     title: TITLE_KEYWORDS.BUYOUT,
     tooltip: (
       <span>
-        <b>Факт</b> - фактические выкупа на основе отчета по продажам<br/><br/>
+        <b>Факт</b> - фактические выкупа на основе отчета по продажам
+        <br />
+        <br />
         <b>Прогноз</b> - прогнозируемые выкупы, на основе заказов и % выкупа по каждому дню
       </span>
-    )
+    ),
   },
   {
     title: TITLE_KEYWORDS.PROFIT,
     tooltip: `Расчетная прибыль, на основе заказов, актуального % выкупа и unit экономики за выбранный месяц.\n
       Это та прибыль, которую вы получите в будущем, после выкупов этих заказов клиентами.\n
       Никакого отношения к реальной прибыли за выбранный период не имеет.
-    `
+    `,
   },
-] as const
+] as const;
 
 export const MetricRow: React.FC<MetricRowProps> = ({
   title,
@@ -67,9 +71,7 @@ export const MetricRow: React.FC<MetricRowProps> = ({
   const [selectedValue, setSelectedValue] = useState(linkButtonTitle?.[0] ?? '');
 
   const displayValue =
-    activeFilterValue !== undefined && activeFilterValue !== ''
-      ? activeFilterValue
-      : selectedValue;
+    activeFilterValue !== undefined && activeFilterValue !== '' ? activeFilterValue : selectedValue;
 
   const toggleInstruction = () => {
     setShowInstruction(!showInstruction);
@@ -83,34 +85,34 @@ export const MetricRow: React.FC<MetricRowProps> = ({
     if (onFilterChange && filterKey && linkButtonTitle && filterValues) {
       const idx = linkButtonTitle.indexOf(value);
       if (idx !== -1) {
-        onFilterChange({[filterKey]: filterValues[idx]});
+        onFilterChange({ [filterKey]: filterValues[idx] });
         return;
       }
     }
     if (onFilterChange && linkButtonTitle) {
       const lower = value.toLowerCase();
       if (lower.includes('заказы')) {
-        onFilterChange({drrType: DrrType.ORDERS});
+        onFilterChange({ drrType: DrrType.ORDERS });
         return;
       }
       if (lower.includes('выкупы')) {
-        onFilterChange({drrType: DrrType.BUYOUTS});
+        onFilterChange({ drrType: DrrType.BUYOUTS });
         return;
       }
       if (lower.includes('факт')) {
-        onFilterChange({buyoutType: BuyoutType.FACT});
+        onFilterChange({ buyoutType: BuyoutType.FACT });
         return;
       }
       if (lower.includes('прогноз')) {
-        onFilterChange({buyoutType: BuyoutType.EXPECTED});
+        onFilterChange({ buyoutType: BuyoutType.EXPECTED });
         return;
       }
       if (lower.includes('до спп')) {
-        onFilterChange({checkType: CheckType.WITHOUT_SPP});
+        onFilterChange({ checkType: CheckType.WITHOUT_SPP });
         return;
       }
       if (lower.includes('с спп')) {
-        onFilterChange({checkType: CheckType.WITH_SPP});
+        onFilterChange({ checkType: CheckType.WITH_SPP });
         return;
       }
     }
@@ -120,7 +122,12 @@ export const MetricRow: React.FC<MetricRowProps> = ({
   const titleData = TOOLTIPS.find((data) => normalizedTitle.includes(data.title));
   const showAsText = linkButtonTitle && !onFilterChange;
   let titleElement = (
-    <div className={clsx(styles.titleCell, titleData?.tooltip && !isProduct && 'has-tooltip-indicator')}>
+    <div
+      className={clsx(
+        styles.titleCell,
+        titleData?.tooltip && !isProduct && 'has-tooltip-indicator',
+      )}
+    >
       <div className={styles.titleText}>
         {title}
         {linkButtonTitle && onFilterChange && (
@@ -161,9 +168,7 @@ export const MetricRow: React.FC<MetricRowProps> = ({
           </Popover>
         )}
         {showAsText && activeFilterValue && (
-          <div className={styles.filterText}>
-            {activeFilterValue}
-          </div>
+          <div className={styles.filterText}>{activeFilterValue}</div>
         )}
       </div>
     </div>
@@ -171,10 +176,10 @@ export const MetricRow: React.FC<MetricRowProps> = ({
 
   if (titleData?.tooltip) {
     titleElement = (
-      <InfoTooltip text={titleData.tooltip} position='right' delay={1000} textWrap>
+      <InfoTooltip text={titleData.tooltip} position="right" delay={1000} textWrap>
         {titleElement}
       </InfoTooltip>
-    )
+    );
   }
 
   return (
@@ -190,10 +195,14 @@ export const MetricRow: React.FC<MetricRowProps> = ({
       </div>
       <div className={styles.valuesColumn}>
         <div className={styles.valueTop}>
-          <div className={styles.valueText} data-cell-value>{values[0]}</div>
+          <div className={styles.valueText} data-cell-value>
+            {values[0]}
+          </div>
         </div>
         <div className={styles.valueBottom}>
-          <div className={styles.valueText} data-cell-value>{values[1]}</div>
+          <div className={styles.valueText} data-cell-value>
+            {values[1]}
+          </div>
         </div>
       </div>
     </div>

@@ -15,16 +15,16 @@ interface LinkButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
   children: React.ReactNode;
 }
 
-const LinkButton = ({ 
-  variant = 'primary', 
+const LinkButton = ({
+  variant = 'primary',
   size = 'medium',
-  icon, 
+  icon,
   iconRotated = false,
   underlined = false,
-  children, 
+  children,
   className,
   disabled,
-  ...props 
+  ...props
 }: LinkButtonProps) => {
   const getVariantClass = () => {
     if (disabled) return styles.disabled;
@@ -65,15 +65,11 @@ const LinkButton = ({
         getVariantClass(),
         getSizeClass(),
         underlined && styles.underlined,
-        className
+        className,
       )}
     >
       {children}
-      {icon && (
-        <span className={getIconClass()}>
-          {icon}
-        </span>
-      )}
+      {icon && <span className={getIconClass()}>{icon}</span>}
     </button>
   );
 };

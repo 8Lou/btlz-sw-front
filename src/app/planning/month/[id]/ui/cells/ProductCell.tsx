@@ -23,15 +23,18 @@ export default function ProductCell({ row }: { row: Row<MonthlyPlanningRow> }) {
     popoverRef.current?.hide();
   }, []);
 
-  const handleApply = useCallback((selectedIds: number[]) => {
-    if (setFilters) {
-      setFilters((prev) => ({
-        ...prev,
-        nmId: selectedIds.length > 0 ? selectedIds.map(String) : [],
-      }));
-    }
-    handleClose();
-  }, [setFilters, handleClose]);
+  const handleApply = useCallback(
+    (selectedIds: number[]) => {
+      if (setFilters) {
+        setFilters((prev) => ({
+          ...prev,
+          nmId: selectedIds.length > 0 ? selectedIds.map(String) : [],
+        }));
+      }
+      handleClose();
+    },
+    [setFilters, handleClose],
+  );
 
   const availableProducts = useMemo(() => {
     return allProducts;

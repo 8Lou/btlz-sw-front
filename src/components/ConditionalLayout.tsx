@@ -29,7 +29,7 @@ function ConditionalLayoutContent({
   const shouldHideHeader = authRoutes.some((route) => pathname?.startsWith(route));
   const finalShowHeader = showHeader && !shouldHideHeader;
   const finalShowSidebar = showSidebar && !shouldHideHeader;
-  
+
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const lastScrollTopRef = useRef(0);
@@ -110,7 +110,7 @@ function ConditionalLayoutContent({
       >
         <EducationModal />
         {finalShowHeader && (
-          <div 
+          <div
             className="absolute z-70 top-0 right-0 transition-transform duration-300"
             style={{ transform: isHeaderVisible ? 'translateY(0)' : 'translateY(-100%)' }}
           >

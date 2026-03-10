@@ -7,10 +7,7 @@ interface UseTableSortOptions {
 }
 
 export function useTableSort(options: UseTableSortOptions = {}) {
-  const {
-    initialSortKey = null,
-    initialSortDirection = null,
-  } = options;
+  const { initialSortKey = null, initialSortDirection = null } = options;
 
   const [sortKey, setSortKey] = useState<string | null>(initialSortKey);
   const [sortDirection, setSortDirection] = useState<SortDirection | null>(initialSortDirection);
@@ -19,7 +16,7 @@ export function useTableSort(options: UseTableSortOptions = {}) {
     (key: string) => {
       if (sortKey === key) {
         setSortDirection(
-          sortDirection === SortDirection.Asc ? SortDirection.Desc : SortDirection.Asc
+          sortDirection === SortDirection.Asc ? SortDirection.Desc : SortDirection.Asc,
         );
       } else {
         setSortKey(key);
@@ -35,4 +32,3 @@ export function useTableSort(options: UseTableSortOptions = {}) {
     handleSort,
   };
 }
-

@@ -32,49 +32,49 @@
     }
 
     &:disabled {
-      background-color: #E1E4EC;
-      color: #252F4A;
+      background-color: #e1e4ec;
+      color: #252f4a;
     }
   }
 
   &.secondary {
-    background-color: #E1E4EC;
-    color: #4B5675;
+    background-color: #e1e4ec;
+    color: #4b5675;
 
     &:hover:not(:disabled) {
-      background-color: #EBEDF2;
-      color: #252F4A;
+      background-color: #ebedf2;
+      color: #252f4a;
     }
 
     &:disabled {
-      background-color: #EBEDF2;
-      color: #99A1B7;
+      background-color: #ebedf2;
+      color: #99a1b7;
     }
   }
 
   &.primary-disabled {
-    background-color: #EBEDF2;
-    color: #99A1B7;
+    background-color: #ebedf2;
+    color: #99a1b7;
     cursor: not-allowed;
   }
 
   &.outline {
-    border: 1px solid #DBDFE9;
-    color: #4B5675;
+    border: 1px solid #dbdfe9;
+    color: #4b5675;
     background-color: transparent;
 
     &:hover:not(:disabled) {
-      background-color: #F9F9F9;
+      background-color: #f9f9f9;
     }
 
     &:active:not(:disabled) {
-      background-color: #F9F9F9;
+      background-color: #f9f9f9;
     }
 
     &:disabled {
-      border-color: #D1D5DB;
-      color: #9CA3AF;
-      background-color: #F9FAFB;
+      border-color: #d1d5db;
+      color: #9ca3af;
+      background-color: #f9fafb;
     }
   }
 
@@ -85,7 +85,7 @@
     color: inherit;
 
     &:hover:not(:disabled) {
-      background-color: #F3F4F6;
+      background-color: #f3f4f6;
     }
   }
 
@@ -94,10 +94,10 @@
     text-align: left;
     font-size: 14px;
     background-color: transparent;
-    color: #EF4444;
+    color: #ef4444;
 
     &:hover:not(:disabled) {
-      background-color: #FEF2F2;
+      background-color: #fef2f2;
     }
   }
 

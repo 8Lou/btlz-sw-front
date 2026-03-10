@@ -45,18 +45,20 @@ const CopyButton = ({
     } catch {
       console.error('Failed to copy to clipboard');
     }
-  }
+  };
 
   const tooltipText = copied ? copiedLabel : copyLabel;
 
-  const Icon = <CopyIcon
-    width="100%"
-    height="100%"
-    className='p-0.5 text-gray-600 hover:fill-(--color-primary)'
-  />
+  const Icon = (
+    <CopyIcon
+      width="100%"
+      height="100%"
+      className="p-0.5 text-gray-600 hover:fill-(--color-primary)"
+    />
+  );
 
   return (
-    <InfoTooltip text={tooltipText} position="top" parentClassName='!flex'>
+    <InfoTooltip text={tooltipText} position="top" parentClassName="!flex">
       <Button
         type="button"
         variant={variant}

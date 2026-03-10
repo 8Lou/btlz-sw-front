@@ -12,8 +12,10 @@ interface SizeConfig {
   postfixIcon: string;
 }
 
-const DISABLED_CLASSES = 'disabled:bg-gray-100 disabled:text-gray-500 disabled:cursor-not-allowed disabled:border-gray-200';
-const FOCUS_CLASSES = 'focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20';
+const DISABLED_CLASSES =
+  'disabled:bg-gray-100 disabled:text-gray-500 disabled:cursor-not-allowed disabled:border-gray-200';
+const FOCUS_CLASSES =
+  'focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20';
 const TRANSITION_CLASSES = 'transition-all duration-200 ease-in-out';
 
 const BASE_INPUT_CLASSES = [
@@ -94,7 +96,8 @@ const Input: React.FC<InputProps> = ({
   const isError = error || Boolean(errorMessage);
   const sizeConfig = SIZE_CLASSES[size];
   const hasIcons = Boolean(prefixIcon || postfixIcon);
-  const inputType = type === 'password' && postfixIcon ? (showPassword ? 'text' : 'password') : type;
+  const inputType =
+    type === 'password' && postfixIcon ? (showPassword ? 'text' : 'password') : type;
 
   const renderedPostfixIcon = useMemo(() => {
     if (!postfixIcon) return null;
@@ -109,8 +112,13 @@ const Input: React.FC<InputProps> = ({
     }
     if (onPostfixIconClick) {
       return (
-        <button type="button" onClick={onPostfixIconClick} disabled={disabled} tabIndex={-1}
-          className="flex items-center p-0 bg-transparent border-none cursor-pointer hover:opacity-70 disabled:cursor-not-allowed">
+        <button
+          type="button"
+          onClick={onPostfixIconClick}
+          disabled={disabled}
+          tabIndex={-1}
+          className="flex items-center p-0 bg-transparent border-none cursor-pointer hover:opacity-70 disabled:cursor-not-allowed"
+        >
           {postfixIcon}
         </button>
       );
@@ -130,7 +138,9 @@ const Input: React.FC<InputProps> = ({
       {hasIcons ? (
         <div className={clsx(CONTAINER_CLASSES, isError && ERROR_CLASSES, className)}>
           {prefixIcon && (
-            <div className={clsx('flex items-center shrink-0 text-gray-500', sizeConfig.prefixIcon)}>
+            <div
+              className={clsx('flex items-center shrink-0 text-gray-500', sizeConfig.prefixIcon)}
+            >
               {prefixIcon}
             </div>
           )}
@@ -142,7 +152,7 @@ const Input: React.FC<InputProps> = ({
             aria-describedby={errorMessageId}
             className={clsx(
               'flex-1 bg-transparent border-none outline-none text-gray-900 placeholder-gray-500',
-              prefixIcon ? sizeConfig.inputWithPrefix : sizeConfig.input
+              prefixIcon ? sizeConfig.inputWithPrefix : sizeConfig.input,
             )}
             {...props}
           />
@@ -163,7 +173,7 @@ const Input: React.FC<InputProps> = ({
             BASE_INPUT_CLASSES,
             sizeConfig.input,
             isError && 'border-red-500 focus:border-red-500 focus:ring-red-500/20',
-            className
+            className,
           )}
           {...props}
         />

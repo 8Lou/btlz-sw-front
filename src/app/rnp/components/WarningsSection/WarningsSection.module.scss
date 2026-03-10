@@ -6,14 +6,15 @@
   flex-direction: column;
   width: 100%;
   height: 190px;
-  box-shadow: inset 1px 5px 4px 0 rgba(0, 0, 0, 0.30);
+  box-shadow: inset 1px 5px 4px 0 rgba(0, 0, 0, 0.3);
 }
 
-.header, .warningRow {
+.header,
+.warningRow {
   display: grid;
   grid-template-columns: 160px 1fr;
 
-  @media (max-width:1919px) {
+  @media (max-width: 1919px) {
     grid-template-columns: 140px 1fr;
   }
 }
@@ -22,8 +23,8 @@
   flex-shrink: 0;
   align-items: center;
   background-color: rgba(248, 40, 90, 0.2);
-  border-top: 1px solid #DBDFE9;
-  border-bottom: 1px solid #DBDFE9;
+  border-top: 1px solid #dbdfe9;
+  border-bottom: 1px solid #dbdfe9;
   height: 40px;
   @include typography(headings, h3);
   overflow-y: auto;
@@ -42,7 +43,7 @@
 }
 
 .warningRow {
-  border-bottom: 1px solid #DBDFE9;
+  border-bottom: 1px solid #dbdfe9;
 
   &:last-child {
     border-bottom: none;
@@ -51,7 +52,7 @@
 
 .warningIndicator {
   @include typography(headings, h3);
-  border-right: 1px solid #DBDFE9;
+  border-right: 1px solid #dbdfe9;
 }
 
 .warningCell {
@@ -66,7 +67,7 @@
   padding-right: 16px;
   padding-top: 8px;
   padding-bottom: 8px;
-  border-color: #DBDFE9;
+  border-color: #dbdfe9;
   flex-direction: column;
   justify-content: space-between;
   box-sizing: border-box;

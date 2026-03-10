@@ -45,7 +45,7 @@
 .title {
   font-size: 24px;
   font-weight: 600;
-  color: #1F2937;
+  color: #1f2937;
   margin-bottom: 24px;
   text-align: center;
 }
@@ -61,12 +61,12 @@
   border-radius: 50%;
   height: 48px;
   width: 48px;
-  border-bottom: 2px solid #3B82F6;
+  border-bottom: 2px solid #3b82f6;
   margin-bottom: 16px;
 }
 
 .verifyingText {
-  color: #6B7280;
+  color: #6b7280;
   text-align: center;
   font-size: 14px;
 }
@@ -76,7 +76,7 @@
 }
 
 .errorText {
-  color: #DC2626;
+  color: #dc2626;
   margin-bottom: 16px;
   font-size: 14px;
 }
@@ -87,14 +87,14 @@
   border: none;
   cursor: pointer;
   font-size: 14px;
-  
+
   &:hover {
     text-decoration: underline;
   }
 }
 
 .successText {
-  color: #6B7280;
+  color: #6b7280;
   margin-bottom: 16px;
   text-align: center;
   font-size: 14px;
@@ -105,7 +105,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #F3F4F6;
+  background-color: #f3f4f6;
 }
 
 .suspenseSpinner {
@@ -113,7 +113,7 @@
   border-radius: 50%;
   height: 48px;
   width: 48px;
-  border-bottom: 2px solid #3B82F6;
+  border-bottom: 2px solid #3b82f6;
 }
 
 @keyframes spin {

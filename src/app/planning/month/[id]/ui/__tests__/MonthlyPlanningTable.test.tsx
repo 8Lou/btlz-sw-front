@@ -1,9 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import {
-  createColumnHelper,
-  getCoreRowModel,
-  useReactTable,
-} from '@tanstack/react-table';
+import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import MonthlyPlanningTable from '../MonthlyPlanningTable';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 

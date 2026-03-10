@@ -7,7 +7,9 @@ export function getActorRole(params: {
   currentUserId?: number | null;
 }): Role {
   const { workspaceOwnerId, currentUserId } = params;
-  return workspaceOwnerId && currentUserId && workspaceOwnerId === currentUserId ? Role.Owner : Role.Admin;
+  return workspaceOwnerId && currentUserId && workspaceOwnerId === currentUserId
+    ? Role.Owner
+    : Role.Admin;
 }
 
 export function canInviteUsers(actorRole: Role): boolean {
@@ -56,5 +58,3 @@ export function hasCabinetAccess(params: {
   const { cabinetId } = params;
   return getAccessibleCabinetIds(params).includes(cabinetId);
 }
-
-

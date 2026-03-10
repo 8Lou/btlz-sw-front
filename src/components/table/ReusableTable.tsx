@@ -5,11 +5,7 @@ import { useTableEditing } from '@/components/table/hooks/useTableEditing';
 import { useTableSelection } from '@/components/table/hooks/useTableSelection';
 import { TableBody } from '@/components/table/TableBody';
 import { TableHeader } from '@/components/table/TableHeader';
-import {
-  LocalChange,
-  ReusableTableProps,
-  SortDirection,
-} from '@/components/table/types/types';
+import { LocalChange, ReusableTableProps, SortDirection } from '@/components/table/types/types';
 import { getSelectOptions } from '@/components/table/utils/getSelectOptions';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
@@ -58,7 +54,10 @@ export function ReusableTable<TRow extends Row>({
   const [tableData, setTableData] = useState<TRow[]>(data);
   const [hoveredCol, setHoveredCol] = useState<number | null>(null);
   const [selectedCell, setSelectedCell] = useState<{ row: number; col: number } | null>(null);
-  const [sortConfig, setSortConfig] = useState<{ key: ColumnName<TRow> | ''; direction: SortDirection }>({
+  const [sortConfig, setSortConfig] = useState<{
+    key: ColumnName<TRow> | '';
+    direction: SortDirection;
+  }>({
     key: '',
     direction: null,
   });
@@ -341,7 +340,7 @@ export function ReusableTable<TRow extends Row>({
 
     setSelectedCell({ row: rowIdx, col: colIdx });
 
-    const column = visibleColumns[colIdx] as (ColumnName<TRow>); // TODO: Make visible columns strict typed as ColumnName<TRow> 
+    const column = visibleColumns[colIdx] as ColumnName<TRow>; // TODO: Make visible columns strict typed as ColumnName<TRow>
     const row = currentData[rowIdx];
 
     if (editMode && isEditing && editingCell) {

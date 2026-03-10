@@ -74,7 +74,12 @@ export default function StrategyCell({ row }: { row: Row<MonthlyPlanningRow> }) 
         aria-label={`Текущая стратегия: ${value || 'Не выбрано'}`}
         className="flex items-center justify-between w-full h-full px-2 py-1 cursor-pointer"
       >
-        <span className={clsx('text-sm font-medium text-nowrap font-normal shrink-0', getStrategyTextColor(value))}>
+        <span
+          className={clsx(
+            'text-sm font-medium text-nowrap font-normal shrink-0',
+            getStrategyTextColor(value),
+          )}
+        >
           {value || 'Не выбрано'}
         </span>
         <DownIcon className="w-3 h-3 shrink-0 text-gray-400" aria-hidden="true" />

@@ -11,23 +11,25 @@ interface MiniLineChartProps {
   height?: number;
 }
 
-export default function MiniLineChart({ 
+export default function MiniLineChart({
   data,
   metricName = 'Значение',
   color = '#8884d8',
   width = 150,
-  height = 50 
+  height = 50,
 }: MiniLineChartProps) {
   const chartData = data.map((value, index) => ({
     index,
-    [metricName]: value
+    [metricName]: value,
   }));
 
   return (
     <ResponsiveContainer width={width} height={height}>
       <LineChart data={chartData}>
-        <Tooltip 
-          formatter={(value) => typeof value === 'number' ? value.toLocaleString() : String(value ?? '')}
+        <Tooltip
+          formatter={(value) =>
+            typeof value === 'number' ? value.toLocaleString() : String(value ?? '')
+          }
           contentStyle={{
             fontSize: '12px',
             padding: '4px 8px',
@@ -45,15 +47,8 @@ export default function MiniLineChart({
           allowEscapeViewBox={{ x: true, y: true }}
           isAnimationActive={false}
         />
-        <Line 
-          type="monotone" 
-          dataKey={metricName}
-          stroke={color} 
-          strokeWidth={2}
-          dot={false}
-        />
+        <Line type="monotone" dataKey={metricName} stroke={color} strokeWidth={2} dot={false} />
       </LineChart>
     </ResponsiveContainer>
   );
 }
-

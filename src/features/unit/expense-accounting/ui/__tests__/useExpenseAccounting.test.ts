@@ -1,6 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { act, renderHook } from '@testing-library/react';
-import { useCreateExpenseAccounting, useDeleteExpenseAccounting, useExpenseAccountingDetail } from '../../api/barcodes.hooks';
+import {
+  useCreateExpenseAccounting,
+  useDeleteExpenseAccounting,
+  useExpenseAccountingDetail,
+} from '../../api/barcodes.hooks';
 import type { ProductOption } from '../../model/types';
 import { useExpenseAccounting } from '../useExpenseAccounting';
 
@@ -12,13 +16,19 @@ const mockOptions: ProductOption[] = [
 ];
 
 describe('useExpenseAccounting', () => {
-  const mockUseExpenseAccountingDetail = useExpenseAccountingDetail as jest.MockedFunction<typeof useExpenseAccountingDetail>;
-  const mockUseCreateExpenseAccounting = useCreateExpenseAccounting as jest.MockedFunction<typeof useCreateExpenseAccounting>;
-  const mockUseDeleteExpenseAccounting = useDeleteExpenseAccounting as jest.MockedFunction<typeof useDeleteExpenseAccounting>;
+  const mockUseExpenseAccountingDetail = useExpenseAccountingDetail as jest.MockedFunction<
+    typeof useExpenseAccountingDetail
+  >;
+  const mockUseCreateExpenseAccounting = useCreateExpenseAccounting as jest.MockedFunction<
+    typeof useCreateExpenseAccounting
+  >;
+  const mockUseDeleteExpenseAccounting = useDeleteExpenseAccounting as jest.MockedFunction<
+    typeof useDeleteExpenseAccounting
+  >;
 
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     mockUseExpenseAccountingDetail.mockReturnValue({
       data: null,
       isLoading: false,
@@ -34,9 +44,7 @@ describe('useExpenseAccounting', () => {
   });
 
   it('returns initial data structure', () => {
-    const { result } = renderHook(() => 
-      useExpenseAccounting(1, 12345, mockOptions)
-    );
+    const { result } = renderHook(() => useExpenseAccounting(1, 12345, mockOptions));
 
     expect(result.current.data).toEqual({
       options: mockOptions,
@@ -49,19 +57,17 @@ describe('useExpenseAccounting', () => {
   });
 
   it('adds draft record with empty values', () => {
-    const { result } = renderHook(() => 
-      useExpenseAccounting(1, 12345, mockOptions)
-    );
+    const { result } = renderHook(() => useExpenseAccounting(1, 12345, mockOptions));
 
     const testDate = new Date('2024-01-16');
-    
+
     act(() => {
       result.current.handleAddRecord(testDate);
     });
 
     expect(result.current.data.records).toHaveLength(1);
     expect(result.current.hasDraftChanges).toBe(true);
-    
+
     const draftRecord = result.current.data.records[0];
     expect(draftRecord.isSaved).toBe(false);
     expect(draftRecord.items).toHaveLength(2);
@@ -71,12 +77,10 @@ describe('useExpenseAccounting', () => {
   });
 
   it('updates cost in draft record', () => {
-    const { result } = renderHook(() => 
-      useExpenseAccounting(1, 12345, mockOptions)
-    );
+    const { result } = renderHook(() => useExpenseAccounting(1, 12345, mockOptions));
 
     const testDate = new Date('2024-01-16');
-    
+
     act(() => {
       result.current.handleAddRecord(testDate);
     });
@@ -86,7 +90,7 @@ describe('useExpenseAccounting', () => {
     });
 
     const draftRecord = result.current.data.records[0];
-    const updatedItem = draftRecord.items.find(item => item.barcode === '1234567890');
+    const updatedItem = draftRecord.items.find((item) => item.barcode === '1234567890');
     expect(updatedItem?.sebesRub).toBe(150);
   });
 
@@ -96,12 +100,10 @@ describe('useExpenseAccounting', () => {
       mutateAsync: mockMutateAsync,
     } as any);
 
-    const { result } = renderHook(() => 
-      useExpenseAccounting(1, 12345, mockOptions)
-    );
+    const { result } = renderHook(() => useExpenseAccounting(1, 12345, mockOptions));
 
     const testDate = new Date('2024-01-16');
-    
+
     act(() => {
       result.current.handleAddRecord(testDate);
     });
@@ -110,23 +112,23 @@ describe('useExpenseAccounting', () => {
       await result.current.handleCreateRecord(testDate);
     });
 
-    expect(result.current.errors[testDate.getTime()]).toContain('Нужно заполнить хотя бы одно поле');
+    expect(result.current.errors[testDate.getTime()]).toContain(
+      'Нужно заполнить хотя бы одно поле',
+    );
     expect(mockMutateAsync).not.toHaveBeenCalled();
   });
 
   it('cancels draft record', () => {
-    const { result } = renderHook(() => 
-      useExpenseAccounting(1, 12345, mockOptions)
-    );
+    const { result } = renderHook(() => useExpenseAccounting(1, 12345, mockOptions));
 
     const testDate = new Date('2024-01-16');
-    
+
     act(() => {
       result.current.handleAddRecord(testDate);
     });
 
     expect(result.current.data.records).toHaveLength(1);
-    
+
     act(() => {
       result.current.handleCancelAddingRecord(testDate);
     });
@@ -137,7 +139,7 @@ describe('useExpenseAccounting', () => {
   it('handles occupied dates from server data', () => {
     const serverData = {
       occupiedDates: ['2024-01-15', '2024-01-16'],
-      items: []
+      items: [],
     };
 
     mockUseExpenseAccountingDetail.mockReturnValue({
@@ -145,9 +147,7 @@ describe('useExpenseAccounting', () => {
       isLoading: false,
     } as any);
 
-    const { result } = renderHook(() => 
-      useExpenseAccounting(1, 12345, mockOptions)
-    );
+    const { result } = renderHook(() => useExpenseAccounting(1, 12345, mockOptions));
 
     expect(result.current.occupiedDates).toHaveLength(2);
   });

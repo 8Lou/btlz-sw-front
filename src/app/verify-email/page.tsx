@@ -7,7 +7,7 @@ import { verifyEmail } from '@/api/api';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { routes } from '@/routes/routes';
 import Logo10X from '@/icons/Logo10X';
-import {ToastType} from "@/contexts/ToastContext/types";
+import { ToastType } from '@/contexts/ToastContext/types';
 import styles from './VerifyEmail.module.scss';
 
 function VerifyEmailContent() {
@@ -68,9 +68,7 @@ function VerifyEmailContent() {
 
       <div className={styles.rightPanel}>
         <div className={styles.content}>
-          <h1 className={styles.title}>
-            Подтверждение email
-          </h1>
+          <h1 className={styles.title}>Подтверждение email</h1>
           {isVerifying ? (
             <div className={styles.verifyingContainer}>
               <div className={styles.spinner}></div>
@@ -79,10 +77,7 @@ function VerifyEmailContent() {
           ) : hasError ? (
             <div className={styles.errorContainer}>
               <p className={styles.errorText}>Ошибка при подтверждении email</p>
-              <button
-                onClick={() => router.push(routes.LOGIN)}
-                className={styles.backButton}
-              >
+              <button onClick={() => router.push(routes.LOGIN)} className={styles.backButton}>
                 Вернуться на страницу входа
               </button>
             </div>

@@ -1,4 +1,4 @@
-import { Row } from "@/components/baseTable/types";
+import { Row } from '@/components/baseTable/types';
 
 const NUMERIC_FIELDS = [
   'sebes_rub',
@@ -18,7 +18,7 @@ const NUMERIC_FIELDS = [
   'buyout_percent',
 ];
 
-type NumericField = typeof NUMERIC_FIELDS[number];
+type NumericField = (typeof NUMERIC_FIELDS)[number];
 
 export function normalizeRows<TRow extends Row>(rows: TRow[]): TRow[] {
   return rows.map((row) => {

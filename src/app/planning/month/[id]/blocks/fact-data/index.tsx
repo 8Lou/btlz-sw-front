@@ -14,8 +14,7 @@ const STYLES = {
     'h-15 flex items-center justify-center !font-sans !font-medium leading-[120%] text-center text-gray-900 whitespace-pre-line',
   headerSub:
     'h-7.5 flex items-center justify-center !font-sans !font-medium leading-[120%] text-center text-gray-900 !border-t-1 !border-gray-300',
-  thBase:
-    '!bg-lavender !font-sans !p-0 [&::before]:hidden flex flex-col',
+  thBase: '!bg-lavender !font-sans !p-0 [&::before]:hidden flex flex-col',
   tdBase: '!p-0 !text-center !font-sans !text-sm !bg-gray-100',
   borderRight: '!border-r-1 !border-r-gray-600',
   borderBottom: '!border-b-1 !border-b-gray-600',
@@ -44,9 +43,7 @@ const createFactHeader = (title: ReactNode, subValue: string) => (
     <div className={clsx(STYLES.thBase, STYLES.headerMain, '!border-b !border-gray-200')}>
       {title}
     </div>
-    <div className={clsx(STYLES.thBase, STYLES.headerSub, STYLES.borderBottom)}>
-      {subValue}
-    </div>
+    <div className={clsx(STYLES.thBase, STYLES.headerSub, STYLES.borderBottom)}>{subValue}</div>
   </div>
 );
 
@@ -85,7 +82,7 @@ const factDataBlockColumns = [
     enableSorting: false,
     meta: {
       thClassName: `${STYLES.borderRight} ${STYLES.thBase}`,
-      tdClassName: `${factDataTdClassName} ${STYLES.borderRight}` ,
+      tdClassName: `${factDataTdClassName} ${STYLES.borderRight}`,
       headerLabel: 'ДРР актуальный',
     },
     cell: renderPercentCell,
@@ -165,7 +162,10 @@ const factDataBlockColumns = [
   columnHelper.accessor('planProfit', {
     id: 'fact_plan_profit',
     header: ({ table }) =>
-      createFactHeader('План прибыли', formatCurrencyRub(table.options.meta?.totals?.planProfit ?? 0)),
+      createFactHeader(
+        'План прибыли',
+        formatCurrencyRub(table.options.meta?.totals?.planProfit ?? 0),
+      ),
     size: WIDTHS.SM,
     enableSorting: false,
     meta: {
@@ -201,8 +201,7 @@ const factDataBlockColumns = [
           const plan = row.planProfit;
           if (!plan) return factDataTdClassName;
           const profit = row.profitWithAdvFact ?? 0;
-          const percent =
-            value != null ? value : (profit / plan) * 100;
+          const percent = value != null ? value : (profit / plan) * 100;
           return clsx(factDataTdClassName, fillBgClass(percent));
         },
       },
@@ -214,21 +213,22 @@ const factDataBlockColumns = [
         if (value == null && plan && plan > 0) {
           value = (profit ?? 0) / plan;
         }
-        return (
-          <span className={CENTER_CELL_CLASS}>{formatPercent(value ?? 0)}</span>
-        );
+        return <span className={CENTER_CELL_CLASS}>{formatPercent(value ?? 0)}</span>;
       },
     },
   ),
   columnHelper.display({
     id: 'fact_plan_completed',
     header: ({ table }) =>
-      createFactHeader('План выпол\nнен', formatPercent(table.options.meta?.totals?.isPlanCompleted ?? 0)),
+      createFactHeader(
+        'План выпол\nнен',
+        formatPercent(table.options.meta?.totals?.isPlanCompleted ?? 0),
+      ),
     size: WIDTHS.XXSM,
     enableSorting: false,
     meta: {
-      thClassName:  `${STYLES.thBase} ${STYLES.borderRight}`,
-      tdClassName:  `${STYLES.borderRight} bg-white`,
+      thClassName: `${STYLES.thBase} ${STYLES.borderRight}`,
+      tdClassName: `${STYLES.borderRight} bg-white`,
       disableCellSelection: true,
       headerLabel: 'План выполнен',
     },

@@ -3,7 +3,10 @@
 
 import { getWbRnpCards } from '@/api/api';
 import { PeriodMetricsTable, PeriodTableHeader, RnpProductItem } from '@/app/rnp/components';
-import { buildProductData, fillDatesDataToEndOfMonth } from '@/app/rnp/components/PeriodMetricsTable/transform';
+import {
+  buildProductData,
+  fillDatesDataToEndOfMonth,
+} from '@/app/rnp/components/PeriodMetricsTable/transform';
 import { DEFAULT_FILTERS } from '@/app/rnp/consts/consts';
 import { useRnpFiltersStore } from '@/app/rnp/model/rnpFiltersStore';
 import { DateData, ProductApiData, Tag } from '@/app/rnp/types';
@@ -107,7 +110,6 @@ export default function RnpPage() {
     }
   }, []);
 
-
   const flushScrollbarSync = useCallback(() => {
     const left = pendingScrollLeftRef.current;
     pendingScrollLeftRef.current = null;
@@ -137,7 +139,7 @@ export default function RnpPage() {
       }
     };
   }, []);
-  
+
   useEffect(() => {
     if (!currentFiltersData) return;
 
@@ -212,12 +214,12 @@ export default function RnpPage() {
           {
             ...DEFAULT_FILTERS,
             ...currentFiltersData,
-          }
+          },
         );
         if (productsRequestIdRef.current !== requestId) return;
         const productsData = response?.data || [];
         const prevCount = isAppend ? productsCountRef.current : 0;
-        
+
         if (isAppend && productsData.length <= prevCount) {
           setIsPrefetching(false);
           setHasMore(false);
@@ -227,10 +229,12 @@ export default function RnpPage() {
         startTransition(() => {
           if (isAppend && prevCount > 0) {
             setProductsApiData((prev) => {
-              const existingNmIds = new Set(prev.map(p => p.nmId));
-              const newItems = productsData.slice(prevCount).filter(p => !existingNmIds.has(p.nmId));
+              const existingNmIds = new Set(prev.map((p) => p.nmId));
+              const newItems = productsData
+                .slice(prevCount)
+                .filter((p) => !existingNmIds.has(p.nmId));
               const updated = [...prev, ...newItems];
-              
+
               startTransition(() => {
                 setComputedMetrics((prevMetrics) => {
                   const next = new Map(prevMetrics);
@@ -245,12 +249,12 @@ export default function RnpPage() {
                   return next;
                 });
               });
-              
+
               return updated;
             });
           } else {
             setProductsApiData(productsData);
-            
+
             try {
               const initialCount = Math.min(6, productsData.length);
               startTransition(() =>
@@ -292,8 +296,10 @@ export default function RnpPage() {
           startTransition(() => {
             if (isAppend && prevCount > 0) {
               setProducts((prev) => {
-                const existingIds = new Set(prev.map(p => p.id));
-                const newItems = transformedProducts.slice(prevCount).filter(p => !existingIds.has(p.id));
+                const existingIds = new Set(prev.map((p) => p.id));
+                const newItems = transformedProducts
+                  .slice(prevCount)
+                  .filter((p) => !existingIds.has(p.id));
                 const newProducts = [...prev, ...newItems];
                 productsCountRef.current = newProducts.length;
                 return newProducts;
@@ -348,11 +354,14 @@ export default function RnpPage() {
     setCheckboxState(key, checked);
   };
 
-  const handleHorizontalScroll = useCallback((e: UIEvent<HTMLDivElement>) => {
-    const element = e.currentTarget as HTMLDivElement;
-    const left = element.scrollLeft;
-    scheduleScrollbarSync(left);
-  }, [scheduleScrollbarSync]);
+  const handleHorizontalScroll = useCallback(
+    (e: UIEvent<HTMLDivElement>) => {
+      const element = e.currentTarget as HTMLDivElement;
+      const left = element.scrollLeft;
+      scheduleScrollbarSync(left);
+    },
+    [scheduleScrollbarSync],
+  );
 
   useEffect(() => {
     const initializeScrollbar = () => {
@@ -429,10 +438,7 @@ export default function RnpPage() {
         indicesToCompute.forEach((index) => {
           const productApiData = productsApiData[index];
           if (productApiData && !newMap.has(index)) {
-            newMap.set(
-              index,
-              buildProductData(productApiData),
-            );
+            newMap.set(index, buildProductData(productApiData));
           }
         });
         return newMap;
@@ -467,10 +473,14 @@ export default function RnpPage() {
           productMetrics,
         };
       })
-      .filter((item): item is {
-        product: ProductData;
-        productMetrics: ReturnType<typeof buildProductData>;
-      } => item !== null);
+      .filter(
+        (
+          item,
+        ): item is {
+          product: ProductData;
+          productMetrics: ReturnType<typeof buildProductData>;
+        } => item !== null,
+      );
   }, [products, productsApiData, computedMetrics]);
 
   const productsActionLogs = useMemo(() => {
@@ -565,10 +575,7 @@ export default function RnpPage() {
           indicesToCompute.forEach((index) => {
             const productApiData = productsApiData[index];
             if (productApiData && !newMap.has(index)) {
-              newMap.set(
-                index,
-                buildProductData(productApiData),
-              );
+              newMap.set(index, buildProductData(productApiData));
             }
           });
           return newMap;
@@ -591,11 +598,7 @@ export default function RnpPage() {
 
       computeChunk();
     }
-  }, [
-    visibleProductIndices,
-    computedMetrics,
-    productsApiData,
-  ]);
+  }, [visibleProductIndices, computedMetrics, productsApiData]);
 
   const intersectionObserverRef = useRef<IntersectionObserver | null>(null);
 
@@ -733,11 +736,8 @@ export default function RnpPage() {
             <div ref={sentinelRef} />
 
             {!hasMore && !isLoadingMore && !isPrefetching && products.length > 0 && (
-              <div className="w-full text-center mb-8">
-                Нет данных
-              </div>
+              <div className="w-full text-center mb-8">Нет данных</div>
             )}
-
           </div>
         </div>
       </div>

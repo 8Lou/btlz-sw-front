@@ -1,9 +1,6 @@
 import type { RnpFiltersData } from '@/app/rnp/components';
 
-export function isSameRequestPayload(
-  a: RnpFiltersData | null,
-  b: RnpFiltersData
-): boolean {
+export function isSameRequestPayload(a: RnpFiltersData | null, b: RnpFiltersData): boolean {
   if (!a) return false;
   if (a.month !== b.month || a.sort !== b.sort) return false;
   if ((a.year ?? undefined) !== (b.year ?? undefined)) return false;

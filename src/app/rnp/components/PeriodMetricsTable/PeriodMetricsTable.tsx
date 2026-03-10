@@ -21,7 +21,13 @@ import {
   DrrType,
 } from '../../types';
 import { getActiveFilterValue } from '../ProductMetricsTable/ProductMetricsTable';
-import { mockChartFor30days, mockClicksData, mockMetricsData, mockMonthlyForecastData, mockMonthPlanData } from "@/app/rnp/mocks/mocks";
+import {
+  mockChartFor30days,
+  mockClicksData,
+  mockMetricsData,
+  mockMonthlyForecastData,
+  mockMonthPlanData,
+} from '@/app/rnp/mocks/mocks';
 import { buildPeriodData, fillDatesDataToEndOfMonth } from './transform';
 import { useTableCellSelection } from '@/hooks/useTableCellSelection';
 import useChartAdaptiveResize from '@/hooks/useChartAdaptiveResize';
@@ -40,7 +46,8 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
   const [chartsData, setChartsData] = useState<ChartData[]>(mockClicksData);
   const [dayPlanData, setDayPlanData] = useState<MetricData[]>(mockMetricsData);
   const [monthPlanData, setMonthPlanData] = useState<MonthData[]>(mockMonthPlanData);
-  const [monthlyForecastData, setMonthlyForecastData] = useState<MonthlyForecastData[]>(mockMonthlyForecastData);
+  const [monthlyForecastData, setMonthlyForecastData] =
+    useState<MonthlyForecastData[]>(mockMonthlyForecastData);
   const [factMonthData, setFactMonthData] = useState<MonthData[]>(mockMonthPlanData);
   const [chartFor30days, setChartFor30days] = useState<DualChartData[]>(mockChartFor30days);
   const [chartDates30, setChartDates30] = useState<string[] | undefined>(undefined);
@@ -48,7 +55,7 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
   const [week2Data, setWeek2Data] = useState<MetricData[]>(mockMetricsData);
   const [week3Data, setWeek3Data] = useState<MetricData[]>(mockMetricsData);
   const [dynamicsData, setDynamicsData] = useState<DynamicsData[]>(
-    mockMonthlyForecastData.map((f) => ({ values: f.values, colors: f.colors }))
+    mockMonthlyForecastData.map((f) => ({ values: f.values, colors: f.colors })),
   );
   const [datesData, setDatesData] = useState<DateData[]>(fillDatesDataToEndOfMonth());
   const chartDimensions = useChartAdaptiveResize();
@@ -71,7 +78,7 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
           { workspaceId, sid },
           {
             ...DEFAULT_FILTERS,
-            ...currentFiltersData
+            ...currentFiltersData,
           },
         );
         const built = buildPeriodData(response);
@@ -100,18 +107,25 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
     <div ref={containerRef} className={styles.container}>
       <div className={styles.scrollContainer}>
         <div className={styles.flexContainer}>
-          <div className={clsx(styles.stickyColumn, checkboxStates.showActualDataCharts && styles.withCharts)}>
+          <div
+            className={clsx(
+              styles.stickyColumn,
+              checkboxStates.showActualDataCharts && styles.withCharts,
+            )}
+          >
             <div className={styles.stickyColumnContent}>
               <div className={styles.stickyColumnInner}>
                 <FilterPanel />
                 <ChartSection chartsData={chartsData} checkboxStates={checkboxStates} />
                 <div className={styles.metricsSection}>
                   {dayPlanData.map((item, index) => {
-                    const filterKey = (item.title.toLowerCase().includes('дрр')
-                      ? 'drrType'
-                      : item.title.toLowerCase().includes('выкуп')
-                        ? 'buyoutType'
-                        : undefined) as 'buyoutType' | 'drrType' | undefined;
+                    const filterKey = (
+                      item.title.toLowerCase().includes('дрр')
+                        ? 'drrType'
+                        : item.title.toLowerCase().includes('выкуп')
+                          ? 'buyoutType'
+                          : undefined
+                    ) as 'buyoutType' | 'drrType' | undefined;
                     const filterValues: [BuyoutType | DrrType, BuyoutType | DrrType] | undefined =
                       item.title.toLowerCase().includes('дрр')
                         ? [DrrType.ORDERS, DrrType.BUYOUTS]
@@ -151,10 +165,14 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                   >
                     <div className={styles.metricCell}>
                       <div className={styles.metricCellTop}>
-                        <div className={styles.metricValue} data-cell-value>{item.values[0]}</div>
+                        <div className={styles.metricValue} data-cell-value>
+                          {item.values[0]}
+                        </div>
                       </div>
                       <div className={styles.metricCellBottom}>
-                        <div className={styles.metricValue} data-cell-value>{item.values[1]}</div>
+                        <div className={styles.metricValue} data-cell-value>
+                          {item.values[1]}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -173,10 +191,14 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                   >
                     <div className={styles.metricCell}>
                       <div className={styles.metricCellTop}>
-                        <div className={styles.metricValue} data-cell-value>{item.values[0]}</div>
+                        <div className={styles.metricValue} data-cell-value>
+                          {item.values[0]}
+                        </div>
                       </div>
                       <div className={styles.metricCellBottom}>
-                        <div className={styles.metricValue} data-cell-value>{item.values[1]}</div>
+                        <div className={styles.metricValue} data-cell-value>
+                          {item.values[1]}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -215,10 +237,14 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                   >
                     <div className={styles.metricCell}>
                       <div className={styles.metricCellTop}>
-                        <div className={styles.metricValue} data-cell-value>{item.values[0]}</div>
+                        <div className={styles.metricValue} data-cell-value>
+                          {item.values[0]}
+                        </div>
                       </div>
                       <div className={styles.metricCellBottom}>
-                        <div className={styles.metricValue} data-cell-value>{item.values[1]}</div>
+                        <div className={styles.metricValue} data-cell-value>
+                          {item.values[1]}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -234,10 +260,14 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                   >
                     <div className={styles.metricCell}>
                       <div className={styles.metricCellTop}>
-                        <div className={styles.metricValue} data-cell-value>{item.values[0]}</div>
+                        <div className={styles.metricValue} data-cell-value>
+                          {item.values[0]}
+                        </div>
                       </div>
                       <div className={styles.metricCellBottom}>
-                        <div className={styles.metricValue} data-cell-value>{item.values[1]}</div>
+                        <div className={styles.metricValue} data-cell-value>
+                          {item.values[1]}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -253,10 +283,14 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                   >
                     <div className={styles.metricCell}>
                       <div className={styles.metricCellTop}>
-                        <div className={styles.metricValue} data-cell-value>{item.values[0]}</div>
+                        <div className={styles.metricValue} data-cell-value>
+                          {item.values[0]}
+                        </div>
                       </div>
                       <div className={styles.metricCellBottom}>
-                        <div className={styles.metricValue} data-cell-value>{item.values[1]}</div>
+                        <div className={styles.metricValue} data-cell-value>
+                          {item.values[1]}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -265,7 +299,11 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
             </div>
             <div>
               <div
-                className={clsx(styles.dynamicWeekColumn, styles.lastColumn, styles.lastColumnWithBorder)}
+                className={clsx(
+                  styles.dynamicWeekColumn,
+                  styles.lastColumn,
+                  styles.lastColumnWithBorder,
+                )}
               >
                 {dynamicsData.map((item, index) => (
                   <div
@@ -274,12 +312,20 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                   >
                     <div className={styles.metricCell}>
                       <div className={styles.metricCellTop}>
-                        <div className={styles.metricValue} style={{ color: item.colors[0] }} data-cell-value>
+                        <div
+                          className={styles.metricValue}
+                          style={{ color: item.colors[0] }}
+                          data-cell-value
+                        >
                           {item.values[0]}
                         </div>
                       </div>
                       <div className={styles.metricCellBottom}>
-                        <div className={styles.metricValue} style={{ color: item.colors[1] }} data-cell-value>
+                        <div
+                          className={styles.metricValue}
+                          style={{ color: item.colors[1] }}
+                          data-cell-value
+                        >
                           {item.values[1]}
                         </div>
                       </div>
@@ -292,15 +338,15 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
               <div className={styles.daysSection}>
                 <div className={styles.daysSpacer}></div>
                 {datesData.map((dateItem, dateIndex) => {
-                  const isLastColumn = dateIndex === datesData.length - 1
+                  const isLastColumn = dateIndex === datesData.length - 1;
                   return (
                     <div key={dateIndex}>
                       <div
                         className={clsx(styles.dateColumn, isLastColumn && styles.dateColumnLast)}
                       >
                         {dateItem.values.map((valuePair, index) => {
-                          const isLastRow = index === dateItem.values.length - 1
-                          const colorPair = dateItem.colors?.[index]
+                          const isLastRow = index === dateItem.values.length - 1;
+                          const colorPair = dateItem.colors?.[index];
                           return (
                             <div
                               key={index}
@@ -308,8 +354,8 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                             >
                               <div className={styles.dateCell}>
                                 <div className={styles.dateCellTop}>
-                                  <div 
-                                    className={styles.dateValue} 
+                                  <div
+                                    className={styles.dateValue}
                                     style={{ backgroundColor: colorPair?.[0] || undefined }}
                                     data-cell-value
                                   >
@@ -317,8 +363,8 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                                   </div>
                                 </div>
                                 <div className={styles.dateCellBottom}>
-                                  <div 
-                                    className={styles.dateValue} 
+                                  <div
+                                    className={styles.dateValue}
                                     style={{ backgroundColor: colorPair?.[1] || undefined }}
                                     data-cell-value
                                   >
@@ -327,11 +373,11 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                                 </div>
                               </div>
                             </div>
-                            )
+                          );
                         })}
                       </div>
                     </div>
-                    )
+                  );
                 })}
               </div>
             </div>

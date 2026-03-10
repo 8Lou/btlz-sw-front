@@ -355,7 +355,7 @@ describe('EditableInput', () => {
       await user.click(saveButton);
 
       await waitFor(() => {
-        expect(mockOnSave).toHaveBeenCalledWith("New & < > \" '");
+        expect(mockOnSave).toHaveBeenCalledWith('New & < > " \'');
       });
     });
   });

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
 const DEFAULT_DIMENSIONS = { width: 150, height: 58 };
 
@@ -6,7 +6,7 @@ const getChartDimensions = () => {
   if (typeof window === 'undefined') {
     return DEFAULT_DIMENSIONS;
   }
-  
+
   const width = window.innerWidth;
   if (width <= 1439) {
     return { width: 138, height: 48 };

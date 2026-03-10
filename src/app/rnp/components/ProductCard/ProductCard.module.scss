@@ -6,8 +6,8 @@
   @include rnp-width(special, left-panel);
   flex-shrink: 0;
   height: 300px;
-  background-color: #F9F9F9;
-  border-right: 1px solid #78829D;
+  background-color: #f9f9f9;
+  border-right: 1px solid #78829d;
   @include rnp-height(special, table);
 }
 
@@ -20,9 +20,9 @@
   flex-direction: column;
   width: 160px;
   flex-shrink: 0;
-  border-right: 1px solid #C4CADA;
+  border-right: 1px solid #c4cada;
 
-  @media (max-width:1919px) {
+  @media (max-width: 1919px) {
     width: 140px;
   }
 }
@@ -35,7 +35,7 @@
   flex-shrink: 0;
   padding: 4px;
   height: 60px;
-  border-bottom: 1px solid #C4CADA;
+  border-bottom: 1px solid #c4cada;
   color: var(--color-primary-500);
 
   a:hover {
@@ -44,7 +44,7 @@
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  
+
   @media (max-width: 1919px) {
     height: 30px;
   }
@@ -102,8 +102,8 @@
   height: 30px;
   padding: 0px;
   overflow: hidden;
-  border-bottom: 1px solid #C4CADA;
-  
+  border-bottom: 1px solid #c4cada;
+
   @media (max-width: 1919px) {
     height: 25px;
   }
@@ -119,20 +119,20 @@
 .titleRow {
   @include rnp-height(row, default);
   padding: 4px 16px;
-  border-bottom: 1px solid #C4CADA;
+  border-bottom: 1px solid #c4cada;
   text-align: center;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  
+
   > div {
     width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
   }
-  
+
   span {
     display: -webkit-box;
     -webkit-box-orient: vertical;

@@ -1,6 +1,6 @@
 import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 
-export const extractUniqueValues = <T,>(
+export const extractUniqueValues = <T>(
   rows: { original: MonthlyPlanningRow }[],
   extractor: (row: MonthlyPlanningRow) => T,
   transform?: (value: T) => string,

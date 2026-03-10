@@ -59,9 +59,13 @@ export function SelectableTableCell(props: TableCellProps) {
   const overlayBorderStyle: React.CSSProperties | undefined =
     showSelectionOverlay && edges
       ? {
-          borderTop: edges.top ? `${GRID_BORDER_WIDTH}px solid var(--color-cell-selection-border)` : 'none',
+          borderTop: edges.top
+            ? `${GRID_BORDER_WIDTH}px solid var(--color-cell-selection-border)`
+            : 'none',
           borderBottom: `${GRID_BORDER_WIDTH}px solid var(--color-cell-selection-border)`,
-          borderLeft: edges.left ? `${GRID_BORDER_WIDTH}px solid var(--color-cell-selection-border)` : 'none',
+          borderLeft: edges.left
+            ? `${GRID_BORDER_WIDTH}px solid var(--color-cell-selection-border)`
+            : 'none',
           borderRight: `${GRID_BORDER_WIDTH}px solid var(--color-cell-selection-border)`,
         }
       : undefined;

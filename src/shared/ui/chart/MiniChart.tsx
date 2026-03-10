@@ -24,7 +24,7 @@ if (typeof window !== 'undefined') {
 
 export enum ChartType {
   BAR = 'bar',
-  LINE = 'line'
+  LINE = 'line',
 }
 
 interface ChartDataPoint {
@@ -65,7 +65,7 @@ interface MiniChartProps {
   valueType?: ChartValueType;
 }
 
-const MiniChart = React.memo(function MiniChart({ 
+const MiniChart = React.memo(function MiniChart({
   data,
   dates,
   metricName = 'Значение',
@@ -76,7 +76,7 @@ const MiniChart = React.memo(function MiniChart({
   secondaryData,
   secondaryMetricName = 'Значение 2',
   secondaryColor = '#ff6b6b',
-  valueType = ChartValueType.DEFAULT
+  valueType = ChartValueType.DEFAULT,
 }: MiniChartProps) {
   const chartHeight = height;
   const effectiveColor = color || '#8884d8';
@@ -103,55 +103,58 @@ const MiniChart = React.memo(function MiniChart({
   const DOMAIN_PADDING_FOR_SAME_VALUES = 0.1;
   const MIN_DOMAIN_PADDING = 1;
 
-  const getMinBarValue = useCallback((
-    values: number[], 
-    maxValue: number, 
-    maxOriginalValue: number, 
-    minOriginalValue: number
-  ): number => {
-    const nonZeroValues = values.filter(v => v > 0);
-    if (nonZeroValues.length === 0) {
-      return 1;
-    }
-    if (maxValue === 0 || !isFinite(maxValue)) {
-      return 1;
-    }
+  const getMinBarValue = useCallback(
+    (
+      values: number[],
+      maxValue: number,
+      maxOriginalValue: number,
+      minOriginalValue: number,
+    ): number => {
+      const nonZeroValues = values.filter((v) => v > 0);
+      if (nonZeroValues.length === 0) {
+        return 1;
+      }
+      if (maxValue === 0 || !isFinite(maxValue)) {
+        return 1;
+      }
 
-    const percentageBased = maxValue * MIN_BAR_VALUE_RATIO;
-    
-    const hasNegativeValues = minOriginalValue < 0;
-    const hasPositiveValues = maxOriginalValue > 0;
-    let expectedDomainMax: number;
-    
-    if (hasNegativeValues || hasPositiveValues) {
-      const range = maxOriginalValue - minOriginalValue;
-      const padding = range * 0.1 || 1;
-      expectedDomainMax = hasPositiveValues ? maxOriginalValue + padding : 0;
-    } else {
-      const padding = maxOriginalValue > 0 ? maxOriginalValue * 0.1 : 1;
-      expectedDomainMax = maxOriginalValue + padding;
-    }
-    
-    const pixelBased = (MIN_BAR_HEIGHT_PX / chartHeight) * expectedDomainMax;
-    
-    const minValue = Math.min(percentageBased, pixelBased);
-    
-    if (maxValue < 10) {
-      return Math.max(maxValue * 0.005, minValue);
-    }
-    
-    return Math.max(minValue, maxValue * 0.001);
-  }, [chartHeight]);
+      const percentageBased = maxValue * MIN_BAR_VALUE_RATIO;
+
+      const hasNegativeValues = minOriginalValue < 0;
+      const hasPositiveValues = maxOriginalValue > 0;
+      let expectedDomainMax: number;
+
+      if (hasNegativeValues || hasPositiveValues) {
+        const range = maxOriginalValue - minOriginalValue;
+        const padding = range * 0.1 || 1;
+        expectedDomainMax = hasPositiveValues ? maxOriginalValue + padding : 0;
+      } else {
+        const padding = maxOriginalValue > 0 ? maxOriginalValue * 0.1 : 1;
+        expectedDomainMax = maxOriginalValue + padding;
+      }
+
+      const pixelBased = (MIN_BAR_HEIGHT_PX / chartHeight) * expectedDomainMax;
+
+      const minValue = Math.min(percentageBased, pixelBased);
+
+      if (maxValue < 10) {
+        return Math.max(maxValue * 0.005, minValue);
+      }
+
+      return Math.max(minValue, maxValue * 0.001);
+    },
+    [chartHeight],
+  );
 
   const getLineChartDomain = useCallback((values: number[]): [number, number] | undefined => {
     if (values.length === 0) {
       return undefined;
     }
-    
+
     let minValue = Infinity;
     let maxValue = -Infinity;
     let hasValidValue = false;
-    
+
     for (const value of values) {
       if (typeof value === 'number' && isFinite(value)) {
         hasValidValue = true;
@@ -159,185 +162,205 @@ const MiniChart = React.memo(function MiniChart({
         maxValue = Math.max(maxValue, value);
       }
     }
-    
+
     if (!hasValidValue) {
       return undefined;
     }
-    
+
     if (minValue === maxValue) {
       const padding = Math.abs(minValue) * DOMAIN_PADDING_FOR_SAME_VALUES || MIN_DOMAIN_PADDING;
       return [minValue - padding, maxValue + padding];
     }
-    
+
     const range = maxValue - minValue;
     const padding = range * 0.05;
     return [minValue - padding, maxValue + padding];
   }, []);
 
-  const getBarChartDomain = useCallback((
-    allOriginalValuesAreZero: boolean,
-    hasZeroValues: boolean,
-    maxValue: number,
-    minBarValue: number,
-    maxOriginalValue: number,
-    minOriginalValue: number
-  ): [number, number] | undefined => {
-    if (allOriginalValuesAreZero) {
-      const maxDomainValue = minBarValue * 50;
+  const getBarChartDomain = useCallback(
+    (
+      allOriginalValuesAreZero: boolean,
+      hasZeroValues: boolean,
+      maxValue: number,
+      minBarValue: number,
+      maxOriginalValue: number,
+      minOriginalValue: number,
+    ): [number, number] | undefined => {
+      if (allOriginalValuesAreZero) {
+        const maxDomainValue = minBarValue * 50;
+        return [0, maxDomainValue];
+      }
+
+      const hasNegativeValues = minOriginalValue < 0;
+      const hasPositiveValues = maxOriginalValue > 0;
+
+      if (hasNegativeValues || hasPositiveValues) {
+        const range = maxOriginalValue - minOriginalValue;
+        const padding = range * 0.1 || 1;
+        const minDomainValue = hasNegativeValues ? minOriginalValue : 0;
+        let maxDomainValue = hasPositiveValues ? maxOriginalValue + padding : 0;
+
+        if (!hasPositiveValues && hasZeroValues && maxDomainValue < minBarValue) {
+          maxDomainValue = minBarValue + minBarValue * 0.1;
+        }
+
+        return [minDomainValue, maxDomainValue];
+      }
+
+      const padding = maxOriginalValue > 0 ? maxOriginalValue * 0.1 : 1;
+      const maxDomainValue = maxOriginalValue + padding;
       return [0, maxDomainValue];
-    }
-    
-    const hasNegativeValues = minOriginalValue < 0;
-    const hasPositiveValues = maxOriginalValue > 0;
-    
-    if (hasNegativeValues || hasPositiveValues) {
-      const range = maxOriginalValue - minOriginalValue;
-      const padding = range * 0.1 || 1;
-      const minDomainValue = hasNegativeValues ? minOriginalValue : 0;
-      let maxDomainValue = hasPositiveValues ? maxOriginalValue + padding : 0;
-      
-      if (!hasPositiveValues && hasZeroValues && maxDomainValue < minBarValue) {
-        maxDomainValue = minBarValue + (minBarValue * 0.1);
+    },
+    [],
+  );
+
+  const createBarChartDataWithSecondary = useCallback(
+    (
+      data: number[],
+      secondaryData: number[],
+      dates: string[] | undefined,
+      metricName: string,
+      secondaryMetricName: string,
+      minBarValue: number,
+    ): ChartDataPoint[] => {
+      const result: ChartDataPoint[] = [];
+      const len = Math.min(data.length, secondaryData.length);
+
+      for (let i = 0; i < len; i++) {
+        const date = dates?.[i] ?? '';
+        const primaryValue = data[i] === 0 ? minBarValue : data[i];
+        const secondaryValue = secondaryData[i] === 0 ? minBarValue : secondaryData[i];
+
+        result.push({
+          index: i * 2,
+          [metricName]: primaryValue,
+          date: date,
+          isSecondary: false,
+          originalValue: data[i],
+        });
+        result.push({
+          index: i * 2 + 1,
+          [secondaryMetricName]: secondaryValue,
+          date: date,
+          isSecondary: true,
+          originalValue: secondaryData[i],
+        });
       }
-      
-      return [minDomainValue, maxDomainValue];
-    }
-    
-    const padding = maxOriginalValue > 0 ? maxOriginalValue * 0.1 : 1;
-    const maxDomainValue = maxOriginalValue + padding;
-    return [0, maxDomainValue];
-  }, []);
 
-  const createBarChartDataWithSecondary = useCallback((
-    data: number[],
-    secondaryData: number[],
-    dates: string[] | undefined,
-    metricName: string,
-    secondaryMetricName: string,
-    minBarValue: number
-  ): ChartDataPoint[] => {
-    const result: ChartDataPoint[] = [];
-    const len = Math.min(data.length, secondaryData.length);
-    
-    for (let i = 0; i < len; i++) {
-      const date = dates?.[i] ?? '';
-      const primaryValue = data[i] === 0 ? minBarValue : data[i];
-      const secondaryValue = secondaryData[i] === 0 ? minBarValue : secondaryData[i];
-      
-      result.push({
-        index: i * 2,
-        [metricName]: primaryValue,
-        date: date,
-        isSecondary: false,
-        originalValue: data[i]
-      });
-      result.push({
-        index: i * 2 + 1,
-        [secondaryMetricName]: secondaryValue,
-        date: date,
-        isSecondary: true,
-        originalValue: secondaryData[i]
-      });
-    }
-    
-    return result;
-  }, []);
+      return result;
+    },
+    [],
+  );
 
-  const createBarChartData = useCallback((
-    data: number[],
-    dates: string[] | undefined,
-    metricName: string,
-    minBarValue: number
-  ): ChartDataPoint[] => {
-    return data.map((value, index) => {   
-      const chartValue = value === 0 ? minBarValue : value;
-      return {
+  const createBarChartData = useCallback(
+    (
+      data: number[],
+      dates: string[] | undefined,
+      metricName: string,
+      minBarValue: number,
+    ): ChartDataPoint[] => {
+      return data.map((value, index) => {
+        const chartValue = value === 0 ? minBarValue : value;
+        return {
+          index,
+          [metricName]: chartValue,
+          date: dates?.[index] ?? '',
+          originalValue: value,
+        };
+      });
+    },
+    [],
+  );
+
+  const getMaxValueFromChartData = useCallback(
+    (chartData: ChartDataPoint[], metricName: string, secondaryMetricName?: string): number => {
+      if (chartData.length === 0) {
+        return 0;
+      }
+
+      let maxValue = -Infinity;
+      for (const d of chartData) {
+        const val = d[metricName] || (secondaryMetricName ? d[secondaryMetricName] : undefined);
+        if (typeof val === 'number' && val > maxValue) {
+          maxValue = val;
+        }
+      }
+
+      return maxValue === -Infinity ? 0 : maxValue;
+    },
+    [],
+  );
+
+  const createLineChartDataWithSecondary = useCallback(
+    (
+      data: number[],
+      secondaryData: number[],
+      dates: string[] | undefined,
+      metricName: string,
+      secondaryMetricName: string,
+    ): ChartDataPoint[] => {
+      const result: ChartDataPoint[] = [];
+      const len = Math.min(data.length, secondaryData.length);
+
+      for (let i = 0; i < len; i++) {
+        const date = dates?.[i] ?? '';
+        result.push({
+          index: i * 2,
+          [metricName]: data[i],
+          date: date,
+          isSecondary: false,
+        });
+        result.push({
+          index: i * 2 + 1,
+          [secondaryMetricName]: secondaryData[i],
+          date: date,
+          isSecondary: true,
+        });
+      }
+
+      return result;
+    },
+    [],
+  );
+
+  const createLineChartData = useCallback(
+    (data: number[], dates: string[] | undefined, metricName: string): ChartDataPoint[] => {
+      return data.map((value, index) => ({
         index,
-        [metricName]: chartValue,
+        [metricName]: value,
         date: dates?.[index] ?? '',
-        originalValue: value
-      };
-    });
-  }, []);
-
-  const getMaxValueFromChartData = useCallback((chartData: ChartDataPoint[], metricName: string, secondaryMetricName?: string): number => {
-    if (chartData.length === 0) {
-      return 0;
-    }
-    
-    let maxValue = -Infinity;
-    for (const d of chartData) {
-      const val = d[metricName] || (secondaryMetricName ? d[secondaryMetricName] : undefined);
-      if (typeof val === 'number' && val > maxValue) {
-        maxValue = val;
-      }
-    }
-    
-    return maxValue === -Infinity ? 0 : maxValue;
-  }, []);
-
-  const createLineChartDataWithSecondary = useCallback((
-    data: number[],
-    secondaryData: number[],
-    dates: string[] | undefined,
-    metricName: string,
-    secondaryMetricName: string
-  ): ChartDataPoint[] => {
-    const result: ChartDataPoint[] = [];
-    const len = Math.min(data.length, secondaryData.length);
-    
-    for (let i = 0; i < len; i++) {
-      const date = dates?.[i] ?? '';
-      result.push({
-        index: i * 2,
-        [metricName]: data[i],
-        date: date,
-        isSecondary: false
-      });
-      result.push({
-        index: i * 2 + 1,
-        [secondaryMetricName]: secondaryData[i],
-        date: date,
-        isSecondary: true
-      });
-    }
-    
-    return result;
-  }, []);
-
-  const createLineChartData = useCallback((
-    data: number[],
-    dates: string[] | undefined,
-    metricName: string
-  ): ChartDataPoint[] => {
-    return data.map((value, index) => ({
-      index,
-      [metricName]: value,
-      date: dates?.[index] ?? ''
-    }));
-  }, []);
+      }));
+    },
+    [],
+  );
 
   const chartDataResult = useMemo(() => {
     if (type === ChartType.BAR) {
       if (data.length === 0) {
         return { chartData: [], yAxisDomain: undefined };
       }
-      
+
       const allValues = [...data, ...(secondaryData || [])];
-      const validValues = allValues.filter(v => typeof v === 'number' && isFinite(v));
+      const validValues = allValues.filter((v) => typeof v === 'number' && isFinite(v));
       const maxOriginalValue = validValues.length > 0 ? Math.max(...validValues) : 0;
       const minOriginalValue = validValues.length > 0 ? Math.min(...validValues) : 0;
-      const maxPositiveValue = validValues.filter(v => v > 0).length > 0 
-        ? Math.max(...validValues.filter(v => v > 0)) 
-        : 0;
-      const minBarValue = getMinBarValue(allValues, maxPositiveValue, maxOriginalValue, minOriginalValue);
-      const allOriginalValuesAreZero = data.every(v => v === 0) && 
-                                       (!secondaryData || secondaryData.every(v => v === 0));
-      
+      const maxPositiveValue =
+        validValues.filter((v) => v > 0).length > 0
+          ? Math.max(...validValues.filter((v) => v > 0))
+          : 0;
+      const minBarValue = getMinBarValue(
+        allValues,
+        maxPositiveValue,
+        maxOriginalValue,
+        minOriginalValue,
+      );
+      const allOriginalValuesAreZero =
+        data.every((v) => v === 0) && (!secondaryData || secondaryData.every((v) => v === 0));
+
       let chartData: ChartDataPoint[];
       let maxValue: number;
       let hasZeroValues: boolean;
-      
+
       if (hasSecondaryData && secondaryData && secondaryMetricName) {
         chartData = createBarChartDataWithSecondary(
           data,
@@ -345,103 +368,130 @@ const MiniChart = React.memo(function MiniChart({
           dates,
           metricName,
           secondaryMetricName,
-          minBarValue
+          minBarValue,
         );
         maxValue = getMaxValueFromChartData(chartData, metricName, secondaryMetricName);
-        hasZeroValues = data.some(v => v === 0) || secondaryData.some(v => v === 0);
+        hasZeroValues = data.some((v) => v === 0) || secondaryData.some((v) => v === 0);
       } else {
         chartData = createBarChartData(data, dates, metricName, minBarValue);
         maxValue = getMaxValueFromChartData(chartData, metricName);
-        hasZeroValues = data.some(v => v === 0);
+        hasZeroValues = data.some((v) => v === 0);
       }
-      
-      const domain = getBarChartDomain(allOriginalValuesAreZero, hasZeroValues, maxValue, minBarValue, maxOriginalValue, minOriginalValue);
+
+      const domain = getBarChartDomain(
+        allOriginalValuesAreZero,
+        hasZeroValues,
+        maxValue,
+        minBarValue,
+        maxOriginalValue,
+        minOriginalValue,
+      );
       return { chartData, yAxisDomain: domain };
     }
-    
+
     if (hasSecondaryData && secondaryData && secondaryMetricName) {
       const chartData = createLineChartDataWithSecondary(
         data,
         secondaryData,
         dates,
         metricName,
-        secondaryMetricName
+        secondaryMetricName,
       );
       const allValues = [...data, ...secondaryData];
       const domain = getLineChartDomain(allValues);
       return { chartData, yAxisDomain: domain };
     }
-    
+
     const chartData = createLineChartData(data, dates, metricName);
     const domain = getLineChartDomain(data);
     return { chartData, yAxisDomain: domain };
   }, [
-    data, 
-    secondaryData, 
-    dates, 
-    metricName, 
-    secondaryMetricName, 
-    hasSecondaryData, 
+    data,
+    secondaryData,
+    dates,
+    metricName,
+    secondaryMetricName,
+    hasSecondaryData,
     type,
-    getMinBarValue, 
+    getMinBarValue,
     getLineChartDomain,
     getBarChartDomain,
     createBarChartDataWithSecondary,
     createBarChartData,
     getMaxValueFromChartData,
     createLineChartDataWithSecondary,
-    createLineChartData
+    createLineChartData,
   ]);
 
-  const chartDataForBar = type === ChartType.BAR && 'chartData' in chartDataResult
-    ? (chartDataResult as { chartData: ChartDataPoint[]; yAxisDomain?: [number, number] | undefined })
-    : null;
-  const chartDataForLine = type === ChartType.LINE && 'chartData' in chartDataResult
-    ? (chartDataResult as { chartData: ChartDataPoint[]; yAxisDomain?: [number, number] | undefined })
-    : null;
+  const chartDataForBar =
+    type === ChartType.BAR && 'chartData' in chartDataResult
+      ? (chartDataResult as {
+          chartData: ChartDataPoint[];
+          yAxisDomain?: [number, number] | undefined;
+        })
+      : null;
+  const chartDataForLine =
+    type === ChartType.LINE && 'chartData' in chartDataResult
+      ? (chartDataResult as {
+          chartData: ChartDataPoint[];
+          yAxisDomain?: [number, number] | undefined;
+        })
+      : null;
 
-  const tooltipContainerStyle = useMemo(() => ({
-    position: 'fixed' as const,
-    fontSize: '10px',
-    padding: '8px',
-    background: '#fff',
-    borderRadius: '8px',
-    boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-    pointerEvents: 'none' as const,
-    zIndex: 999999,
-    outline: 'none' as const,
-    transform: 'translateY(-100%)',
-    whiteSpace: 'nowrap' as const,
-  }), []);
+  const tooltipContainerStyle = useMemo(
+    () => ({
+      position: 'fixed' as const,
+      fontSize: '10px',
+      padding: '8px',
+      background: '#fff',
+      borderRadius: '8px',
+      boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+      pointerEvents: 'none' as const,
+      zIndex: 999999,
+      outline: 'none' as const,
+      transform: 'translateY(-100%)',
+      whiteSpace: 'nowrap' as const,
+    }),
+    [],
+  );
 
-  const tooltipDateStyle = useMemo(() => ({
-    fontSize: '11px',
-    color: '#252F4A',
-    marginBottom: '2px'
-  }), []);
+  const tooltipDateStyle = useMemo(
+    () => ({
+      fontSize: '11px',
+      color: '#252F4A',
+      marginBottom: '2px',
+    }),
+    [],
+  );
 
-  const tooltipValueStyle = useMemo(() => ({
-    fontSize: '12px',
-    color: '#252F4A'
-  }), []);
+  const tooltipValueStyle = useMemo(
+    () => ({
+      fontSize: '12px',
+      color: '#252F4A',
+    }),
+    [],
+  );
 
-  const formatTooltipValue = useCallback((value: number | undefined): string => {
-    if (value === undefined || value === null) {
-      return '0';
-    }
-    
-    if (!isFinite(value) || isNaN(value)) {
-      return '0';
-    }
-    
-    if (valueType === ChartValueType.PERCENTAGE) {
-      return formatPercent(value / 100, 2);
-    } else if (valueType === ChartValueType.CURRENCY) {
-      return formatCurrencyRub(value);
-    }
-    
-    return formatNumber(value, 0);
-  }, [valueType]);
+  const formatTooltipValue = useCallback(
+    (value: number | undefined): string => {
+      if (value === undefined || value === null) {
+        return '0';
+      }
+
+      if (!isFinite(value) || isNaN(value)) {
+        return '0';
+      }
+
+      if (valueType === ChartValueType.PERCENTAGE) {
+        return formatPercent(value / 100, 2);
+      } else if (valueType === ChartValueType.CURRENCY) {
+        return formatCurrencyRub(value);
+      }
+
+      return formatNumber(value, 0);
+    },
+    [valueType],
+  );
 
   const ChartTooltip: React.FC<CustomTooltipProps> = ({ active, payload, coordinate }) => {
     if (!active || !payload || payload.length === 0) {
@@ -458,19 +508,26 @@ const MiniChart = React.memo(function MiniChart({
     for (const p of payload) {
       const point = p.payload as ChartDataPoint;
       if (p.name === metricName) {
-        primaryValue = point?.originalValue ?? (typeof p.value === 'number' ? p.value : (point?.[metricName] as number | undefined));
+        primaryValue =
+          point?.originalValue ??
+          (typeof p.value === 'number' ? p.value : (point?.[metricName] as number | undefined));
       } else if (hasSecondaryData && p.name === secondaryMetricName) {
-        secondaryValue = point?.originalValue ?? (typeof p.value === 'number' ? p.value : (point?.[secondaryMetricName] as number | undefined));
+        secondaryValue =
+          point?.originalValue ??
+          (typeof p.value === 'number'
+            ? p.value
+            : (point?.[secondaryMetricName] as number | undefined));
       }
     }
 
-    const tooltipStyle: React.CSSProperties = coordinate?.x !== undefined && coordinate?.y !== undefined && chartContainerRef.current
-      ? {
-          ...tooltipContainerStyle,
-          left: `${chartContainerRef.current.getBoundingClientRect().left + coordinate.x + 10}px`,
-          top: `${chartContainerRef.current.getBoundingClientRect().top + coordinate.y + 50}px`,
-        }
-      : tooltipContainerStyle;
+    const tooltipStyle: React.CSSProperties =
+      coordinate?.x !== undefined && coordinate?.y !== undefined && chartContainerRef.current
+        ? {
+            ...tooltipContainerStyle,
+            left: `${chartContainerRef.current.getBoundingClientRect().left + coordinate.x + 10}px`,
+            top: `${chartContainerRef.current.getBoundingClientRect().top + coordinate.y + 50}px`,
+          }
+        : tooltipContainerStyle;
 
     return (
       <div style={tooltipStyle} data-testid="custom-tooltip">
@@ -501,13 +558,13 @@ const MiniChart = React.memo(function MiniChart({
   if (type === ChartType.BAR && chartDataForBar) {
     const finalChartData: ChartDataPoint[] = chartDataForBar.chartData;
     const finalYAxisDomain: [number, number] | undefined = chartDataForBar.yAxisDomain;
-    
+
     if (finalChartData.length === 0) {
       return null;
     }
 
     return (
-      <div 
+      <div
         ref={chartContainerRef}
         style={{ width, height: chartHeight, outline: 'none', position: 'relative' }}
         onMouseDown={(e) => e.preventDefault()}
@@ -522,7 +579,7 @@ const MiniChart = React.memo(function MiniChart({
           style={{ outline: 'none' }}
           margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
           barCategoryGap="10%"
-          barGap={hasSecondaryData ? "-50%" : "0%"}
+          barGap={hasSecondaryData ? '-50%' : '0%'}
         >
           <Tooltip
             content={<ChartTooltip />}
@@ -533,7 +590,7 @@ const MiniChart = React.memo(function MiniChart({
             wrapperStyle={{ zIndex: 9999 }}
           />
           {finalYAxisDomain && <YAxis domain={finalYAxisDomain} hide allowDecimals={false} />}
-          <Bar 
+          <Bar
             dataKey={metricName}
             radius={[0, 0, 0, 0]}
             maxBarSize={hasSecondaryData ? 20 : 30}
@@ -542,19 +599,14 @@ const MiniChart = React.memo(function MiniChart({
             {finalChartData.map((entry, index) => {
               const originalValue = entry.originalValue ?? 0;
               const isNegative = originalValue < 0;
-              
+
               const fillColor = isNegative ? '#ff0000' : effectiveColor;
-              
-              return (
-                <Cell 
-                  key={`cell-${index}`} 
-                  fill={fillColor}
-                />
-              );
+
+              return <Cell key={`cell-${index}`} fill={fillColor} />;
             })}
           </Bar>
           {hasSecondaryData && (
-            <Bar 
+            <Bar
               dataKey={secondaryMetricName}
               radius={[0, 0, 0, 0]}
               maxBarSize={20}
@@ -563,15 +615,10 @@ const MiniChart = React.memo(function MiniChart({
               {finalChartData.map((entry, index) => {
                 const originalValue = entry.originalValue ?? 0;
                 const isNegative = originalValue < 0;
-                
-                const fillColor = (isNegative ? '#ff0000' : secondaryColor);
-                
-                return (
-                  <Cell 
-                    key={`secondary-cell-${index}`} 
-                    fill={fillColor}
-                  />
-                );
+
+                const fillColor = isNegative ? '#ff0000' : secondaryColor;
+
+                return <Cell key={`secondary-cell-${index}`} fill={fillColor} />;
               })}
             </Bar>
           )}

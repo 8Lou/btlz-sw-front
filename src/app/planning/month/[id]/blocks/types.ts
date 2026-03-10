@@ -1,9 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import type { SectionConfig } from '@/shared/ui/section-bar-table';
-import {
-  createSectionBarColumnDef,
-  getSectionBarColumnId,
-} from '@/shared/ui/section-bar-table';
+import { createSectionBarColumnDef, getSectionBarColumnId } from '@/shared/ui/section-bar-table';
 
 //  Блок таблицы планирования может быть:
 // - без section — только колонки, всегда видны
@@ -19,10 +16,7 @@ export function composeColumns<TRow>(blocks: PlanningTableBlock<TRow>[]): Column
   return blocks.flatMap((b) => b.columns);
 }
 
-function addBlockIdToColumns<TRow>(
-  columns: ColumnDef<TRow>[],
-  blockId: string,
-): ColumnDef<TRow>[] {
+function addBlockIdToColumns<TRow>(columns: ColumnDef<TRow>[], blockId: string): ColumnDef<TRow>[] {
   return columns.map((col) => {
     const base = { ...col, meta: { ...col.meta, blockId } };
     if ('columns' in col && Array.isArray(col.columns)) {
@@ -65,12 +59,8 @@ export function composeColumnsWithSectionBars<TRow>(
 }
 
 // Собирает секции только из блоков с section(для видимости колонок)
-export function composeSections<TRow>(
-  blocks: PlanningTableBlock<TRow>[],
-): SectionConfig[] {
-  return blocks
-    .map((b) => b.section)
-    .filter((s): s is SectionConfig => s != null);
+export function composeSections<TRow>(blocks: PlanningTableBlock<TRow>[]): SectionConfig[] {
+  return blocks.map((b) => b.section).filter((s): s is SectionConfig => s != null);
 }
 
 //  Блок строк: одна часть таблицы по строкам (например, группа товаров).

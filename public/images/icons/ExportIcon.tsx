@@ -1,4 +1,4 @@
-import * as React from "react";
+import * as React from 'react';
 import { IconProps } from '@/shared/types/types';
 
 const ExportIcon = ({ width = 12, height = 14, color = '#4B5675', className = '' }: IconProps) => (

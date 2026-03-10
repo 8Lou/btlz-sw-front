@@ -20,89 +20,94 @@ const LABEL_LIST = [
     - Удерживать\r
     - Развитие\n
     Рассчитывается за крайние 30 дней
-  `
+  `,
   },
   {
     title: 'abc слив',
     tooltip: `Все товары, которые не имеет смысл развивать и надо вытаскивать из них капитал\n
       Рассчитывается за крайние 30 дней
-    `
+    `,
   },
   {
     title: 'опасностей',
-    tooltip: 'Количество опасностей по карточке товара'
+    tooltip: 'Количество опасностей по карточке товара',
   },
   {
     title: 'abc анализ',
-    tooltip: 'Статус карточки по АВС анализу, за крайние 30Д'
+    tooltip: 'Статус карточки по АВС анализу, за крайние 30Д',
   },
   {
     title: 'локал',
     tooltip: `Средний % локальных заказов (заказ с того же региона, что и склад) за крайние 14 дней.\n
       Чем выше показатель - тем лучше загружены склады и тем легче вам подниматься по ключевым запросам в ТОП
-    `
+    `,
   },
   {
     title: 'остатки',
-    tooltip: 'Фактические остатки, доступные к заказу'
+    tooltip: 'Фактические остатки, доступные к заказу',
   },
   {
     title: 'хватит на',
-    tooltip: `Это оборачиваемость - на сколько дней вам хватит товара. По умолчанию считается с учётом % выкупа по каждому товару`
+    tooltip: `Это оборачиваемость - на сколько дней вам хватит товара. По умолчанию считается с учётом % выкупа по каждому товару`,
   },
   {
     title: 'кррр',
     tooltip: (
       <span>
-        <b>КРРР</b> - Коэффициент рентабельности рекламных расходов<br/><br/>
-        Показывает, какая доля прибыли остаётся после вычета рекламных расходов относительно общей прибыли<br/><br/>
+        <b>КРРР</b> - Коэффициент рентабельности рекламных расходов
+        <br />
+        <br />
+        Показывает, какая доля прибыли остаётся после вычета рекламных расходов относительно общей
+        прибыли
+        <br />
+        <br />
         Прибыль с ДРР / Прибыль до ДРР
       </span>
-    )
+    ),
   },
   {
     title: 'маржа до дрр',
-    tooltip: `Расчетная маржинальность с учетом всех расходов по UNIT экономике, по средней цене до СПП`
+    tooltip: `Расчетная маржинальность с учетом всех расходов по UNIT экономике, по средней цене до СПП`,
   },
   {
     title: 'маржа с дрр',
-    tooltip: `Маржа по UNIT экономике с учетом расходов на рекламу`
+    tooltip: `Маржа по UNIT экономике с учетом расходов на рекламу`,
   },
-]
+];
 
 export const ChartSection: React.FC<ChartSectionProps> = ({
   chartsData,
   checkboxStates,
   isProduct,
 }) => {
-  const displayCharts = checkboxStates.showActualDataCharts
+  const displayCharts = checkboxStates.showActualDataCharts;
   const chartDimensions = useChartAdaptiveResize();
 
   const formatLabel = (label: string): React.ReactNode => {
-    const normalizedLabel = label.trim().toLowerCase()
-    const labelData = LABEL_LIST.find((data) => normalizedLabel.includes(data.title))
-    let content: React.ReactNode = label
-    
+    const normalizedLabel = label.trim().toLowerCase();
+    const labelData = LABEL_LIST.find((data) => normalizedLabel.includes(data.title));
+    let content: React.ReactNode = label;
+
     if (/маржа/i.test(normalizedLabel)) {
-      const [first, ...rest] = label.trim().split(/\s+/)
-      const restText = rest.join(' ')
+      const [first, ...rest] = label.trim().split(/\s+/);
+      const restText = rest.join(' ');
       content = (
         <>
           {first} <span className={styles.labelSubtext}>{restText}</span>
         </>
-      )
+      );
     }
 
     if (!labelData?.tooltip) {
-      return content
+      return content;
     }
 
     return (
-      <InfoTooltip text={labelData.tooltip} position='right' delay={1000} textWrap>
+      <InfoTooltip text={labelData.tooltip} position="right" delay={1000} textWrap>
         {content}
       </InfoTooltip>
-    )
-  }
+    );
+  };
 
   return (
     <div className={clsx(styles.container, displayCharts && styles.withCharts)}>
@@ -113,9 +118,9 @@ export const ChartSection: React.FC<ChartSectionProps> = ({
           styles.labelCell,
           rowHasSecond && styles.halfCell,
           rowHasSecond && styles.borderBottomLight,
-          (index === 0) && styles.firstLabelCell,
+          index === 0 && styles.firstLabelCell,
           !isProduct && 'has-tooltip-indicator',
-        )
+        );
         return (
           <div
             key={index}
@@ -124,9 +129,7 @@ export const ChartSection: React.FC<ChartSectionProps> = ({
             {displayCharts && (
               <>
                 <div className={styles.titleCell}>
-                  <div className={styles.titleText}>
-                    {item.title}
-                  </div>
+                  <div className={styles.titleText}>{item.title}</div>
                 </div>
                 <div className={styles.chartCell}>
                   <MiniChart
@@ -143,18 +146,18 @@ export const ChartSection: React.FC<ChartSectionProps> = ({
               </>
             )}
             <div className={styles.labelsColumn}>
-              <div
-                className={labelCellStyles}
-              >
-                <div className={styles.labelText}>
-                  {formatLabel(item.labels[0])}
-                </div>
+              <div className={labelCellStyles}>
+                <div className={styles.labelText}>{formatLabel(item.labels[0])}</div>
               </div>
               {rowHasSecond && (
-                <div className={clsx(styles.labelCell, styles.halfCell, !isProduct && 'has-tooltip-indicator')}>
-                  <div className={styles.labelText}>
-                    {formatLabel(item.labels[1])}
-                  </div>
+                <div
+                  className={clsx(
+                    styles.labelCell,
+                    styles.halfCell,
+                    !isProduct && 'has-tooltip-indicator',
+                  )}
+                >
+                  <div className={styles.labelText}>{formatLabel(item.labels[1])}</div>
                 </div>
               )}
             </div>
@@ -184,7 +187,9 @@ export const ChartSection: React.FC<ChartSectionProps> = ({
                 >
                   <div
                     className={styles.valueText}
-                    style={item.valueTextColors?.[1] ? { color: item.valueTextColors[1] } : undefined}
+                    style={
+                      item.valueTextColors?.[1] ? { color: item.valueTextColors[1] } : undefined
+                    }
                     data-cell-value
                   >
                     {item.values[1]}

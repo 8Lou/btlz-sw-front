@@ -28,12 +28,12 @@ export default function ToastAnchor() {
     <div
       ref={loginToastWpRef}
       id="login-toast-wp"
-      style={{ 
-        height: hasActiveToasts ? 41 : 0, 
+      style={{
+        height: hasActiveToasts ? 41 : 0,
         overflow: 'hidden',
         width: '100%',
         maxWidth: '100%',
-        position: 'relative'
+        position: 'relative',
       }}
     />
   );

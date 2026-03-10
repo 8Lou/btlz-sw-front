@@ -10,7 +10,12 @@ export default function RequestedPositionCell({ row }: { row: Row<MonthlyPlannin
     const searchPositions = row.original.searchPositions;
     const mainCluster = row.original.mainCluster;
 
-    if (!searchPositions?.length || !clusters?.length || mainCluster == null || mainCluster === '') {
+    if (
+      !searchPositions?.length ||
+      !clusters?.length ||
+      mainCluster == null ||
+      mainCluster === ''
+    ) {
       return null;
     }
 
@@ -27,9 +32,5 @@ export default function RequestedPositionCell({ row }: { row: Row<MonthlyPlannin
     row.original.searchPositions,
   ]);
 
-  return (
-    <div className="px-2 py-1 text-sm">
-      {value != null ? value : ''}
-    </div>
-  );
+  return <div className="px-2 py-1 text-sm">{value != null ? value : ''}</div>;
 }

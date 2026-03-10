@@ -37,7 +37,10 @@ function ConfirmEmailChangeContent() {
         showToast('Email успешно изменен', ToastType.Access);
         router.push(routes.LOGIN);
       } catch (error) {
-        showToast(error instanceof Error ? error.message : 'Ошибка при подтверждении смены email', ToastType.Error);
+        showToast(
+          error instanceof Error ? error.message : 'Ошибка при подтверждении смены email',
+          ToastType.Error,
+        );
         setIsConfirming(false);
         setHasError(true);
       }
@@ -100,4 +103,3 @@ export default function ConfirmEmailChange() {
     </Suspense>
   );
 }
-

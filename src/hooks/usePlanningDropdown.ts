@@ -13,22 +13,20 @@ export function usePlanningDropdown(workspaceId?: string, isCollapsed?: boolean)
   // Check scheduling routes activity
   const isAnyPlanningRouteActive = () => {
     if (!workspaceId) return false;
-    return PLANNING_SECTIONS.some(section => 
-      pathname === routes.PLANNING(section, workspaceId)
-    );
+    return PLANNING_SECTIONS.some((section) => pathname === routes.PLANNING(section, workspaceId));
   };
 
   // Automatically open the list if the scheduling route is active
   useEffect(() => {
-    const isActive = workspaceId && PLANNING_SECTIONS.some(section => 
-      pathname === routes.PLANNING(section, workspaceId)
-    );
+    const isActive =
+      workspaceId &&
+      PLANNING_SECTIONS.some((section) => pathname === routes.PLANNING(section, workspaceId));
     if (isActive && !isCollapsed) {
       setIsPlanningOpen(true);
     }
   }, [pathname, isCollapsed, workspaceId]);
 
-  const togglePlanning = () => setIsPlanningOpen(prev => !prev);
+  const togglePlanning = () => setIsPlanningOpen((prev) => !prev);
 
   return {
     isPlanningOpen,

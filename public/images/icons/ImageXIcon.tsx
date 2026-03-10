@@ -2,7 +2,14 @@ import * as React from 'react';
 import { IconProps } from '@/shared/types/types';
 
 const ImageXIcon = ({ width = 20, height = 20, color = '#DBDFE9', className = '' }: IconProps) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} className={className} fill="none" viewBox="0 0 24 24">
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={width}
+    height={height}
+    className={className}
+    fill="none"
+    viewBox="0 0 24 24"
+  >
     <path
       stroke={color}
       strokeLinecap="round"

@@ -5,12 +5,12 @@ import styles from './Select.module.scss';
 import clsx from 'clsx';
 
 interface SelectTheme {
-  dropdown?: string,
+  dropdown?: string;
 }
 
 interface SelectProps {
   label?: string;
-  theme?: SelectTheme
+  theme?: SelectTheme;
   className?: string;
   value: string;
   onChange: (value: string) => void;
@@ -148,7 +148,12 @@ export function Select({
   const dropdownContent = isOpen && isMounted && (
     <div
       ref={dropdownRef}
-      className={clsx(styles.dropdown, getDropdownVariantClass(), getDropdownTextSizeClass(), classNames?.dropdown)}
+      className={clsx(
+        styles.dropdown,
+        getDropdownVariantClass(),
+        getDropdownTextSizeClass(),
+        classNames?.dropdown,
+      )}
       style={{
         position: 'fixed',
         top: `${position.top}px`,

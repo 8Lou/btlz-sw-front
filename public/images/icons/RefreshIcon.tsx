@@ -1,8 +1,12 @@
-import * as React from "react";
+import * as React from 'react';
 import { IconProps } from '@/shared/types/types';
 
-const RefreshIcon = ({ width = 18, height = 18, color = 'var(--color-primary-500)', className = '' }: IconProps) => (
-
+const RefreshIcon = ({
+  width = 18,
+  height = 18,
+  color = 'var(--color-primary-500)',
+  className = '',
+}: IconProps) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     width={width}

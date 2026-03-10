@@ -1,6 +1,6 @@
 import { BuyoutType, DrrType, CheckType } from '../types';
 
-export const ALL_OPTION = "Все";
+export const ALL_OPTION = 'Все';
 
 export const DEFAULT_SORT_TYPE = 'ordersSumRub';
 

@@ -6,10 +6,10 @@
     flex: 12px;
 
     .text {
-      color: #4B5675;
+      color: #4b5675;
       font-size: 12px;
       margin-bottom: 16px;
-      
+
       a {
         text-decoration: underline;
         color: var(--color-primary-500);
@@ -20,7 +20,7 @@
 
       .title {
         font-size: 12px;
-        color: #78829D;
+        color: #78829d;
         margin-bottom: 10px;
       }
       .buttons {
@@ -28,11 +28,10 @@
         align-items: center;
       }
       .radioButtons {
-
         .radio {
           display: flex;
           align-items: center;
-          color: #252F4A;
+          color: #252f4a;
           font-size: 12px;
           margin-right: 15px;
           cursor: pointer;
@@ -52,7 +51,7 @@
             width: 22px;
             height: 22px;
             border-radius: 100%;
-            box-shadow: inset 0 0 0 1px #DBDFE9;
+            box-shadow: inset 0 0 0 1px #dbdfe9;
             margin-right: 4px;
           }
         }
@@ -60,7 +59,6 @@
     }
 
     .dropDown {
-
     }
   }
 }
@@ -74,7 +72,7 @@
   align-items: center;
   justify-content: end;
   padding-bottom: 15px;
-  border-bottom: 1px solid #F1F1F4;
+  border-bottom: 1px solid #f1f1f4;
 
   .buttons {
     margin-right: 50px;

@@ -19,4 +19,3 @@ export default function InvalidWorkspaceId({ title, message }: InvalidWorkspaceI
     </LayoutTablePage>
   );
 }
-

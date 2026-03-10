@@ -10,5 +10,3 @@ describe('getRoleLabel', () => {
     expect(getRoleLabel(Role.Admin)).toBe('Администратор');
   });
 });
-
-
