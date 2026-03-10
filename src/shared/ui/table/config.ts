@@ -4,8 +4,10 @@ export interface TableConfig {
   columnOverscan?: number;
   headerHeight?: number;
   enableVirtualization?: boolean;
+  enableColumnVirtualization?: boolean;
   enableLeftShadow?: boolean;
   enableStickyColumns?: boolean;
   headerGridRows?: string;
   tableClassName?: string;
+  enableSectionBarRowSpan?: boolean;
 }

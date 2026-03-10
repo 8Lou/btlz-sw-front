@@ -115,7 +115,7 @@ export const baseBlockColumns = [
         className="!flex !items-center !justify-center"
         textWrap
       >
-        <span>Позиция по запросу</span>
+        <span className="whitespace-pre-line">Позиция{'\n'}по{'\n'}запросу</span>
       </InfoTooltip>
     ),
     size: WIDTHS.XSM,

@@ -12,6 +12,7 @@ import {
 } from '@tanstack/react-table';
 import { MonthlyPlanningFilters, PlanType, DrrType } from './model/types';
 import { useMonthlyPlanningData } from './model/tableHooks';
+import { getInitialFilters, filterRow } from './utils/filterHelpers';
 import {
   PLANNING_TABLE_BLOCKS,
   PLANNING_ROW_BLOCKS,
@@ -32,39 +33,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { upsertMonthlyPlanning } from '@/app/planning/month/[id]/api';
 
 const PINNED_COLUMNS = ['product', 'nm_id'] as const;
-
-const getInitialFilters = (): MonthlyPlanningFilters => ({
-  month: new Date().getMonth() + 1,
-  nmId: [],
-  abcCategory: null,
-  strategy: '',
-  fromSeasonPlan: null,
-  mainCluster: '',
-});
-
-const filterRow = (row: MonthlyPlanningRow, filters: MonthlyPlanningFilters): boolean => {
-  const nmIds = filters.nmId?.map(Number);
-
-  if (nmIds?.length && !nmIds.includes(row.nmId)) {
-    return false;
-  }
-  if (filters.abcCategory && row.abcCategory !== filters.abcCategory) {
-    return false;
-  }
-  if (filters.strategy && row.strategy !== filters.strategy) {
-    return false;
-  }
-  if (filters.fromSeasonPlan === true && !row.fromSeasonPlan) {
-    return false;
-  }
-  if (filters.fromSeasonPlan === false && row.fromSeasonPlan) {
-    return false;
-  }
-  if (filters.mainCluster && (row.mainCluster ?? '') !== filters.mainCluster) {
-    return false;
-  }
-  return true;
-};
 
 export default function MonthlyPlanningPage() {
   const { isAuth } = useAuthRedirect();

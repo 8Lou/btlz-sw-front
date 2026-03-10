@@ -10,6 +10,9 @@ const config = {
   headerHeight: 90,
   headerGridRows: 'auto',
   tableClassName: 'border-b border-[#78829D]',
+  enableVirtualization: false,
+  enableColumnVirtualization: false,
+  enableSectionBarRowSpan: true,
 };
 
 export default function MonthlyPlanningTable({

@@ -1,4 +1,5 @@
 import { Row, RowData, Table } from '@tanstack/react-table';
+import { useMemo } from 'react';
 import { TableConfig } from './config';
 import { TableCellProps } from './StyledTable';
 import TableBodyRow, { TableBodyRowProps, TableBodyRowWrapperProps } from './TableBodyRow';
@@ -38,9 +39,22 @@ const VirtualTableBody = <TRowData extends RowData>({
     '-' +
     columnVirtualization.pinnedRightColumns.length.toString();
 
+  const visibleLeafColumns = table.getVisibleLeafColumns();
+
+  const sectionBarGridStyle = useMemo(() => {
+    if (config.enableVirtualization || !config.enableSectionBarRowSpan) return undefined;
+    if (!visibleLeafColumns.some((c) => c.columnDef.meta?.isSectionBar)) return undefined;
+
+    return {
+      display: 'grid' as const,
+      gridTemplateColumns: visibleLeafColumns.map((c) => `${c.getSize()}px`).join(' '),
+      gridTemplateRows: `repeat(${rows.length}, 59px)`,
+    };
+  }, [config.enableVirtualization, config.enableSectionBarRowSpan, visibleLeafColumns, rows.length]);
+
   if (!config.enableVirtualization) {
     return (
-      <tbody>
+      <tbody style={sectionBarGridStyle}>
         {rows.map((row) => (
           <TableBodyRowComp<TRowData>
             key={`${row.id}-${visibleColumnsKey}`}

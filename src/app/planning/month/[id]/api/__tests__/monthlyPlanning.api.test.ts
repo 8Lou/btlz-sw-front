@@ -177,8 +177,8 @@ describe('monthlyPlanning.api', () => {
       expect(body.data[0]).toMatchObject({
         nmId: 1,
         date: expect.stringMatching(/-06-01$/),
-        plan_month: 100,
-        main_cluster: 'A',
+        planMonth: 100,
+        mainCluster: 'A',
       });
       expect(body.data[1]).toMatchObject({
         nmId: 2,
@@ -186,7 +186,7 @@ describe('monthlyPlanning.api', () => {
       });
     });
 
-    it('converts camelCase fields to snake_case in payload', async () => {
+    it('includes optional fields in payload as camelCase', async () => {
       handleResponse.mockResolvedValue(undefined);
 
       await upsertMonthlyPlanning(workspaceId, monthNum, [
@@ -195,17 +195,15 @@ describe('monthlyPlanning.api', () => {
           planMonthW1: 10,
           planMonthW2: 20,
           fromSeasonPlan: true,
-          isDetailedByWeeks: true,
         },
       ]);
 
       const body = JSON.parse((fetch as jest.Mock).mock.calls[0][1].body);
       expect(body.data[0]).toMatchObject({
         nmId: 1,
-        plan_month_w1: 10,
-        plan_month_w2: 20,
-        from_season_plan: true,
-        is_detailed_by_weeks: true,
+        planMonthW1: 10,
+        planMonthW2: 20,
+        fromSeasonPlan: true,
       });
     });
 

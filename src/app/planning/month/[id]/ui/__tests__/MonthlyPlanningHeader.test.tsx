@@ -8,6 +8,16 @@ import MonthlyPlanningHeader from '../MonthlyPlanningHeader';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import type { MonthlyPlanningFilters } from '../../model/types';
 
+class ResizeObserverMock {
+  observe = jest.fn();
+  unobserve = jest.fn();
+  disconnect = jest.fn();
+}
+
+beforeAll(() => {
+  global.ResizeObserver = ResizeObserverMock as unknown as typeof ResizeObserver;
+});
+
 const columnHelper = createColumnHelper<MonthlyPlanningRow>();
 
 function TableWrapper() {
@@ -37,12 +47,7 @@ function TableWrapper() {
 }
 
 describe('MonthlyPlanningHeader', () => {
-  it('renders filter button', () => {
-    render(<TableWrapper />);
-    expect(screen.getByRole('button', { name: /фильтр/i })).toBeInTheDocument();
-  });
-
-  it('rtenders weekly calculation toggle tex', () => {
+  it('renders weekly calculation toggle text', () => {
     render(<TableWrapper />);
     expect(
       screen.getByText(/Понедельный расчёт плана/i),

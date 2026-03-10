@@ -112,6 +112,7 @@ const MemoCell = memo(
 
 const TableBodyRowInner = <TRowData extends RowData>({
   row,
+  table,
   virtualRow,
   rowVirtualizer,
   isSelected,
@@ -125,8 +126,12 @@ const TableBodyRowInner = <TRowData extends RowData>({
 
   const { virtualColumns, virtualColumnPadding } = columnVirtualization;
 
+  const sectionBarGrid =
+    config?.enableSectionBarRowSpan === true && !virtualRow;
+
   const { pinnedLeftCells, unpinnedCells, pinnedRightCells } = useMemo(() => {
     const allVisibleCells = row.getVisibleCells().map((cell, index) => ({ cell, index }));
+    const leafColumns = sectionBarGrid ? table.getVisibleLeafColumns() : [];
 
     const pinnedLeftCellsRaw = allVisibleCells.filter(
       ({ cell }) => cell.column.getIsPinned() === 'left',
@@ -143,9 +148,14 @@ const TableBodyRowInner = <TRowData extends RowData>({
     const buildDescriptors = (
       cells: typeof allVisibleCells,
       isFirstUnpinnedSeen: { value: boolean },
+      extraClassForLast?: string,
     ): TableCellDescriptor<TRowData>[] => {
       const res: TableCellDescriptor<TRowData>[] = [];
       cells.forEach(({ cell, index }) => {
+        const isSectionBar = !!cell.column.columnDef.meta?.isSectionBar;
+
+        if (sectionBarGrid && isSectionBar && row.index > 0) return;
+
         const tdClassName = cell.column.columnDef.meta?.tdClassName;
         const tdStyles = cell.column.columnDef.meta?.tdStyles;
 
@@ -165,17 +175,29 @@ const TableBodyRowInner = <TRowData extends RowData>({
           isFirstUnpinnedSeen.value = true;
         }
 
+        const gridPlacement: CSSProperties | undefined =
+          sectionBarGrid
+            ? {
+                gridColumn: leafColumns.findIndex((c) => c.id === cell.column.id) + 1,
+                ...(isSectionBar ? { gridRow: '1 / -1' } : { gridRow: row.index + 1 }),
+              }
+            : undefined;
+
         const mergedStyle: CSSProperties = {
           ...(tdStyles ? tdStyles(cell.row.original) : undefined),
           ...pinningStyle,
+          ...gridPlacement,
         };
 
+        const isLastPinnedLeft =
+          extraClassForLast && index === cells.length - 1;
         const classNames = clsx(
           'flex',
           cellClassName,
           pinningClass,
           index > 0 && 'border-l',
           isFirstUnpinned && 'first-unpinned-cell-shadow',
+          isLastPinnedLeft && extraClassForLast,
         );
 
         const child = flexRender(cell.column.columnDef.cell, cell.getContext());
@@ -197,11 +219,15 @@ const TableBodyRowInner = <TRowData extends RowData>({
     const isFirstUnpinnedSeen = { value: false };
 
     return {
-      pinnedLeftCells: buildDescriptors(pinnedLeftCellsRaw, isFirstUnpinnedSeen),
+      pinnedLeftCells: buildDescriptors(
+        pinnedLeftCellsRaw,
+        isFirstUnpinnedSeen,
+        'pinned-left-edge-shadow',
+      ),
       unpinnedCells: buildDescriptors(virtualUnpinnedCells, isFirstUnpinnedSeen),
       pinnedRightCells: buildDescriptors(pinnedRightCellsRaw, isFirstUnpinnedSeen),
     };
-  }, [row, virtualColumns, config?.enableLeftShadow]);
+  }, [row, table, virtualColumns, config?.enableLeftShadow, sectionBarGrid]);
 
   const renderCells = (descriptors: TableCellDescriptor<TRowData>[]) =>
     descriptors.map((c) => (
@@ -220,7 +246,7 @@ const TableBodyRowInner = <TRowData extends RowData>({
     ));
 
   const rowClasses = clsx(
-    'flex w-full',
+    sectionBarGrid ? 'contents' : 'flex w-full',
     virtualRow && 'absolute',
     isSelected && 'selected-row',
     isHighlighted && 'highlighted-row',

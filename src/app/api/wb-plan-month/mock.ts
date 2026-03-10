@@ -132,6 +132,8 @@ export function getMonthlyPlanningMockResponse(): MonthlyPlanningResponse {
     MOCK_ROW,
     { ...MOCK_ROW, nmId: 172251762, vendorCode: 'K-N2' },
     { ...MOCK_ROW, nmId: 172251763, vendorCode: 'K-N3' },
+    { ...MOCK_ROW, nmId: 172251762, vendorCode: 'K-N4' },
+    { ...MOCK_ROW, nmId: 172251763, vendorCode: 'K-N5' },
   ];
 
   return {
