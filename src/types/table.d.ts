@@ -19,6 +19,7 @@ declare module '@tanstack/table-core' {
     /** Подсказка для заголовка колонки. Если `tooltipText` равен `true`, то будет отображаться только индикатор подсказки - если необходима создать собственное оформление подсказки. */
     tooltipText?: string | boolean;
     isSeparator?: boolean;
+    isEditable?: boolean;
     fieldName?: string;
     getExportValue?: (cell: Cell<TData, TValue>) => string;
     disableCellSelection?: boolean;

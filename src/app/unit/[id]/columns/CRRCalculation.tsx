@@ -18,6 +18,7 @@ export default columnHelper.group({
       size: WIDTHS.SM,
 
       meta: {
+        isEditable: true,
         thStyles: commonThStyles,
         tooltipText:
           'Подставьте в колонку BL любой желаемый ДРР товара и справа система выведет расчетные показатели для рекламы и рассчитанную маржу',

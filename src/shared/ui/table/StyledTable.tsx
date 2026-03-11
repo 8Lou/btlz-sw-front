@@ -43,6 +43,7 @@ export type TableCellProps = {
   editable?: boolean;
   isActive?: boolean;
   isSeparator?: boolean;
+  isEditable?: boolean;
   width: number;
   rowIndex?: number;
   colIndex?: number;
@@ -56,6 +57,7 @@ export const TableCell = ({
   style,
   className,
   isSeparator,
+  isEditable,
   rowIndex: _rowIndex,
   colIndex: _colIndex,
   ...rest
@@ -67,7 +69,8 @@ export const TableCell = ({
       'border-l-gray-300',
       'border-b-gray-200',
       isSeparator && 'border-l border-r border-l-gray-600 border-r-gray-600',
-      !isSeparator && 'bg-gray-100',
+      !isSeparator && !isEditable && 'bg-gray-100',
+      !isSeparator && isEditable && 'bg-white',
       !isSeparator && 'border-b',
       !isSeparator && 'px-2 text-[14px]',
       'items-center justify-center flex relative',
