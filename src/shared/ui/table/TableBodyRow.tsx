@@ -150,7 +150,7 @@ const TableBodyRowInner = <TRowData extends RowData>({
       extraClassForLast?: string,
     ): TableCellDescriptor<TRowData>[] => {
       const res: TableCellDescriptor<TRowData>[] = [];
-      cells.forEach(({ cell, index }) => {
+      cells.forEach(({ cell, index }, cellIndexInList) => {
         const isSectionBar = !!cell.column.columnDef.meta?.isSectionBar;
 
         if (sectionBarGrid && isSectionBar && row.index > 0) return;
@@ -187,12 +187,17 @@ const TableBodyRowInner = <TRowData extends RowData>({
           ...gridPlacement,
         };
 
-        const isLastPinnedLeft = extraClassForLast && index === cells.length - 1;
+        const isLastPinnedLeft = extraClassForLast && cellIndexInList === cells.length - 1;
+
+        const currentIsSeparator = !!cell.column.columnDef.meta?.isSeparator;
+        const prevCell = cellIndexInList > 0 ? cells[cellIndexInList - 1] : null;
+        const prevIsSeparator = !!prevCell?.cell.column.columnDef.meta?.isSeparator;
+
         const classNames = clsx(
           'flex',
           cellClassName,
           pinningClass,
-          index > 0 && 'border-l',
+          index > 0 && !currentIsSeparator && !prevIsSeparator && 'border-l',
           isFirstUnpinned && 'first-unpinned-cell-shadow',
           isLastPinnedLeft && extraClassForLast,
         );
@@ -204,7 +209,7 @@ const TableBodyRowInner = <TRowData extends RowData>({
           index,
           key: cell.id,
           width: cell.column.getSize(),
-          isSeparator: !!cell.column.columnDef.meta?.isSeparator,
+          isSeparator: currentIsSeparator,
           className: classNames,
           style: mergedStyle,
           child,
