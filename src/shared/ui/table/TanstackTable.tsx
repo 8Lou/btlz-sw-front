@@ -1,6 +1,15 @@
-import { Column, flexRender, Header, Row, RowData, Table } from '@tanstack/react-table';
+import {
+  Column,
+  flexRender,
+  Header,
+  HeaderGroup,
+  Row,
+  RowData,
+  Table,
+} from '@tanstack/react-table';
 import clsx from 'clsx';
 import React from 'react';
+import { InfoTooltip } from '../tooltip';
 import { TableConfig } from './config';
 import {
   getHeaderCellGridStyle,
@@ -14,7 +23,6 @@ import { HeaderCell, HeaderCellProps, TableCellProps } from './StyledTable';
 import { TableBodyRowProps, TableBodyRowWrapperProps } from './TableBodyRow';
 import { useTableColumnVirtualization } from './virtualization';
 import VirtualTableBody, { VirtualTableBodyProps } from './VirtualTableBody';
-import { InfoTooltip } from '../tooltip';
 
 type TableSlots<TRowData extends RowData> = {
   HeaderCell?: React.ComponentType<HeaderCellProps>;
@@ -81,6 +89,23 @@ const HeaderCellContent = <TRowData extends RowData>({
   );
 };
 
+function findLastGroupRowIndex<TRowData extends RowData>(
+  headerGroups: HeaderGroup<TRowData>[],
+): number {
+  if (headerGroups.length <= 1) return -1;
+
+  let lastGroupIdx = -1;
+  for (let i = 0; i < headerGroups.length; i++) {
+    const group = headerGroups[i];
+    const hasGroupHeader = group.headers.some((h) => h.subHeaders.length > 0);
+    if (hasGroupHeader) {
+      lastGroupIdx = i;
+    }
+  }
+
+  return lastGroupIdx;
+}
+
 /**
  * TODO: В этом компоненте нет виртуализации для header, колонки могут быть объединены в группы колонок, что повышает техническую сложность реализации.
  */
@@ -113,6 +138,12 @@ export default function TanstackTable<TRowData extends RowData>({
   const headerGridTemplateColumns = getHeaderGridTemplateColumns(leafHeaderRow.headers);
   const headerGridTemplateRows = getHeaderGridTemplateRows(headerGroups, config.headerGridRows);
 
+  const lastRowIndex = headerGroups.length - 1;
+
+  const lastGroupRowIndex = config.enableHeaderGroupSeparator
+    ? findLastGroupRowIndex(headerGroups)
+    : -1;
+
   return (
     <div className={clsx('relative flex flex-col overflow-hidden', className)}>
       <div
@@ -132,8 +163,12 @@ export default function TanstackTable<TRowData extends RowData>({
               gridTemplateRows: headerGridTemplateRows,
             }}
           >
-            {headerGroups.map((headerGroup) => {
+            {headerGroups.map((headerGroup, groupIndex) => {
               let isFirstUnpinnedSeen = false;
+
+              const isLastRow = groupIndex === lastRowIndex;
+
+              const isLastGroupRow = groupIndex === lastGroupRowIndex;
 
               const renderHeaderCell = (col: Column<TRowData>, extraClassName?: string) => {
                 const header = headerGroup.headers.find((h) => h.column.id === col.id);
@@ -145,11 +180,25 @@ export default function TanstackTable<TRowData extends RowData>({
                 );
 
                 const columnMeta = header.column.columnDef.meta;
+                const isSeparator = !!columnMeta?.isSeparator;
                 const headerClassName = columnMeta?.thClassName;
                 const headerInlineStyles =
                   typeof columnMeta?.thStyles === 'function'
                     ? columnMeta.thStyles()
                     : columnMeta?.thStyles;
+
+                const headerGridStyle = getHeaderCellGridStyle(gridItem, header);
+                const cellGridRowEnd =
+                  typeof headerGridStyle.gridRowEnd === 'number'
+                    ? headerGridStyle.gridRowEnd
+                    : lastRowIndex + 1;
+                const cellReachesBottom = isLastRow || cellGridRowEnd > lastRowIndex + 1;
+
+                const leafRowStart1Based = lastGroupRowIndex >= 0 ? lastGroupRowIndex + 2 : -1;
+                const cellEndsAtGroupBoundary =
+                  lastGroupRowIndex >= 0 &&
+                  !isSeparator &&
+                  (isLastGroupRow || cellGridRowEnd === leafRowStart1Based);
 
                 return (
                   <HeaderCellComp
@@ -160,13 +209,15 @@ export default function TanstackTable<TRowData extends RowData>({
                       headerClassName,
                       extraClassName,
                       header.column.columnDef.meta?.tooltipText && 'has-tooltip-indicator',
+                      cellReachesBottom && !isSeparator && 'border-b border-b-gray-600',
+                      !cellReachesBottom && cellEndsAtGroupBoundary && 'border-b border-b-gray-300',
                     )}
                     style={{
-                      ...getHeaderCellGridStyle(gridItem, header),
+                      ...headerGridStyle,
                       ...pinningStyle,
                       ...headerInlineStyles,
                     }}
-                    isSeparator={header.column.columnDef.meta?.isSeparator}
+                    isSeparator={isSeparator}
                     role="columnheader"
                   >
                     {!header.isPlaceholder && <HeaderCellContent header={header} />}
@@ -180,7 +231,7 @@ export default function TanstackTable<TRowData extends RowData>({
 
               return (
                 <tr key={headerGroup.id} className="contents" role="rowgroup">
-                  {headerGroup.headers.map((header) => {
+                  {headerGroup.headers.map((header, headerIndexInGroup) => {
                     if (header.isPlaceholder) return null;
 
                     const actualIndex = header.index;
@@ -193,10 +244,15 @@ export default function TanstackTable<TRowData extends RowData>({
                       isFirstUnpinnedSeen = true;
                     }
 
+                    const prevHeader =
+                      headerIndexInGroup > 0 ? headerGroup.headers[headerIndexInGroup - 1] : null;
+                    const prevIsSeparator = !!prevHeader?.column.columnDef.meta?.isSeparator;
+                    const currentIsSeparator = !!header.column.columnDef.meta?.isSeparator;
+
                     return renderHeaderCell(
                       header.column,
                       clsx(
-                        actualIndex > 0 && 'border-l',
+                        actualIndex > 0 && !prevIsSeparator && !currentIsSeparator && 'border-l',
                         isFirstUnpinned && 'first-unpinned-cell-shadow',
                         isLastPinnedLeft && 'pinned-left-edge-shadow',
                       ),

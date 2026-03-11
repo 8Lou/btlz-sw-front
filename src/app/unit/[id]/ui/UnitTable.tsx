@@ -22,6 +22,7 @@ const config: TableConfig = {
   enableColumnVirtualization: false,
   rowOverscan: 5,
   columnOverscan: 5,
+  enableHeaderGroupSeparator: true,
 };
 
 const defaultStore = createEditableCellStore<UnitRow, number | null>();
