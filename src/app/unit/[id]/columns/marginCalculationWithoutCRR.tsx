@@ -20,6 +20,7 @@ export default columnHelper.group({
       size: WIDTHS.SM,
 
       meta: {
+        isEditable: true,
         thStyles: commonThStyles,
         tooltipText: 'Укажите желаемую маржинальность для расчета (заполняется вручную)',
         tdClassName: '!px-0',

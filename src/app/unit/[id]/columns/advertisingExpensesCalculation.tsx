@@ -19,6 +19,7 @@ const advertisingExpensesCalculation = [
         size: WIDTHS.SM,
 
         meta: {
+          isEditable: true,
           thStyles: commonThStyles,
           tdClassName: '!px-0',
           tooltipText:

@@ -54,9 +54,10 @@ const defaultColumns = [
       );
     },
     meta: {
-      // TODO: replace font-size to TagList component
+      isEditable: true,
       thStyles: defaultThStyles,
-      tdStyles: () => ({ background: '#ffffff', fontSize: 12 }),
+      // TODO: replace font-size to TagList component
+      tdStyles: () => ({ fontSize: 12 }),
       showSortIcon: true,
     },
   }),
@@ -76,8 +77,8 @@ const defaultColumns = [
       return <SearchCell row={row.original} />;
     },
     meta: {
+      isEditable: true,
       thStyles: defaultThStyles,
-      tdStyles: () => ({ background: '#ffffff' }),
     },
   }),
 

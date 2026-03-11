@@ -36,6 +36,7 @@ type MemoCellProps<TRowData extends RowData> = {
   index: number;
   width: number;
   isSeparator?: boolean;
+  isEditable?: boolean;
   className?: string;
   style?: React.CSSProperties;
   children?: React.ReactNode;
@@ -50,6 +51,7 @@ type TableCellDescriptor<TRowData extends RowData> = {
   key: string;
   width: number;
   isSeparator?: boolean;
+  isEditable?: boolean;
   className?: string;
   style?: CSSProperties;
   child?: React.ReactNode;
@@ -78,6 +80,7 @@ const MemoCell = memo(
     index,
     width,
     isSeparator,
+    isEditable,
     className,
     style,
     children,
@@ -87,6 +90,7 @@ const MemoCell = memo(
       <TableCellComponent
         width={width}
         isSeparator={isSeparator}
+        isEditable={isEditable}
         className={className}
         style={style}
         rowIndex={row.index}
@@ -102,6 +106,7 @@ const MemoCell = memo(
       prev.index === next.index &&
       prev.width === next.width &&
       prev.isSeparator === next.isSeparator &&
+      prev.isEditable === next.isEditable &&
       prev.className === next.className &&
       shallowStyleEqual(prev.style, next.style) &&
       prev.children === next.children &&
@@ -157,6 +162,7 @@ const TableBodyRowInner = <TRowData extends RowData>({
 
         const tdClassName = cell.column.columnDef.meta?.tdClassName;
         const tdStyles = cell.column.columnDef.meta?.tdStyles;
+        const isEditable = !!cell.column.columnDef.meta?.isEditable;
 
         const cellClassName =
           typeof tdClassName === 'string'
@@ -210,6 +216,7 @@ const TableBodyRowInner = <TRowData extends RowData>({
           key: cell.id,
           width: cell.column.getSize(),
           isSeparator: currentIsSeparator,
+          isEditable,
           className: classNames,
           style: mergedStyle,
           child,
@@ -239,6 +246,7 @@ const TableBodyRowInner = <TRowData extends RowData>({
         index={c.index}
         width={c.width}
         isSeparator={c.isSeparator}
+        isEditable={c.isEditable}
         className={c.className}
         style={c.style}
         TableCellComponent={TableCellComp}
