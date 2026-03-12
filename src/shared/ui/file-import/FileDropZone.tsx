@@ -25,6 +25,7 @@ import {
 } from '@/features/file-import';
 import { readExcelFile } from '@/features/file-import/lib/readExcelFile';
 import { Sizes } from '@/shared/types/enums';
+import { formatFileSize } from '@/utils/format';
 
 export interface FileDropZoneProps<T = Record<string, string | number | null>> {
   onImport: (headers: string[], rows: T[]) => Promise<void>;
@@ -223,12 +224,9 @@ function FileDropZoneInner<T>(
           {loading ? (
             <div className="flex flex-col items-center gap-4">
               <div className="w-[351px]">
-                <div className="w-full h-[4px] bg-[#DBDFE9] rounded-[4px] overflow-hidden">
+                <div className="w-full h-1 bg-[#DBDFE9] rounded-1 overflow-hidden">
                   <div
-                    className={clsx(
-                      'h-full w-[30%] bg-[var(--color-primary-500)] rounded-[4px]',
-                      styles.progressBar,
-                    )}
+                    className={clsx('h-full w-[30%] bg-primary-500 rounded-1', styles.progressBar)}
                   />
                 </div>
               </div>
@@ -247,7 +245,7 @@ function FileDropZoneInner<T>(
                     e.stopPropagation();
                     openFileDialog();
                   }}
-                  className="ml-1 bg-transparent border-0 text-[var(--color-primary-500)] cursor-pointer p-0 hover:text-[#5a6f91]"
+                  className="ml-1 bg-transparent border-0 text-primary-500 cursor-pointer p-0 hover:text-[#5a6f91]"
                 >
                   загрузите
                 </button>
@@ -291,7 +289,7 @@ function FileDropZoneInner<T>(
           <div className="text-[#78829D] text-base flex items-center">
             <span>.{fileName.substring(fileName.lastIndexOf('.') + 1)}</span>
             <span className="mx-0.5 text-[#C4CADA]">/</span>
-            <span>{(files[0].size / 1000000).toFixed(1)}Mb</span>
+            <span>{formatFileSize(files[0].size)}</span>
             <div className="ml-2.5 cursor-pointer" onClick={removeFile}>
               <TrashIcon />
             </div>

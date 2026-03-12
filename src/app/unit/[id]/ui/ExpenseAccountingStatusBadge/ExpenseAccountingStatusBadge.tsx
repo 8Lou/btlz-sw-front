@@ -20,7 +20,7 @@ function ExpenseAccountingStatusBadge() {
 
   if (!isConnected) {
     return (
-      <Button size="sm" variant="outline">
+      <Button userEvents={false} size="sm" variant="outline">
         Подключение...
       </Button>
     );
@@ -28,7 +28,7 @@ function ExpenseAccountingStatusBadge() {
 
   if (processingCount > 0) {
     return (
-      <Button size="sm" variant="outline" leftIcon={<LoadingSpinner />}>
+      <Button userEvents={false} size="sm" variant="outline" leftIcon={<LoadingSpinner />}>
         Идет расчёт ({processingCount}) {failedCount > 0 ? `, ${failedCount} с ошибкой` : ''}
       </Button>
     );
@@ -36,7 +36,7 @@ function ExpenseAccountingStatusBadge() {
 
   if (failedCount > 0) {
     return (
-      <Button size="sm" variant="outline" color="destructive">
+      <Button userEvents={false} size="sm" variant="outline" color="destructive">
         Расчёт завершён с ошибкой ({failedCount})
       </Button>
     );
@@ -44,6 +44,7 @@ function ExpenseAccountingStatusBadge() {
 
   return (
     <Button
+      userEvents={false}
       size="sm"
       variant="outline"
       leftIcon={<CheckCircleIcon color="var(--color-primary-500)" />}
