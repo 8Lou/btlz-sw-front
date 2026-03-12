@@ -30,13 +30,7 @@ export function getDynamicsBackgroundClassName(value: number): string {
 
 type RowWithDynamics = Pick<MonthlyPlanningRow, 'ordersDynamicsPrevMonth' | 'nmId'>;
 
-export function getDynamicsPercentValue(row: RowWithDynamics): number | null {
-  const value = row.ordersDynamicsPrevMonth;
-  if (value != null && Number.isFinite(value)) return value;
-  return null;
-}
-
 export function getDynamicsBgStyleForRow(row: RowWithDynamics): { backgroundColor: string } {
-  const value = getDynamicsPercentValue(row);
-  return getDynamicsBackgroundStyle(value ?? 0);
+  const value = row.ordersDynamicsPrevMonth ?? 0;
+  return getDynamicsBackgroundStyle(value);
 }

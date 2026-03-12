@@ -47,7 +47,7 @@ const PROFIT_PLANING_COLUMNS: PlanProfitingColumnConfig[] = [
     extendedFieldName: 'priceBeforeSpp',
     format: 'rub',
   },
-  { id: 'spp', header: 'СПП', fieldName: 'spp', format: 'rub' },
+  { id: 'spp', header: 'СПП', fieldName: 'spp', format: 'percent' },
   {
     id: 'price_with_spp',
     header: 'Цена с СПП',

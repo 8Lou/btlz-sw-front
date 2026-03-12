@@ -1,8 +1,8 @@
 'use client';
 
-import { formatCurrencyRub, formatNumber, formatPercentDynamic } from '@/utils/format';
-import { useTableData } from '../context/TableDataContext';
-import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
+import { formatCurrencyRub, formatNumber, formatPercent } from '@/utils/format';
+import { useTableData } from '@/app/planning/month/[id]/context/TableDataContext';
+import type { MonthlyPlanningRow } from '@/app/planning/month/[id]/model/MonthlyPlanningRow';
 
 function sumColumnValues(rows: MonthlyPlanningRow[], accessor: keyof MonthlyPlanningRow): number {
   return rows.reduce((sum, row) => {
@@ -10,6 +10,24 @@ function sumColumnValues(rows: MonthlyPlanningRow[], accessor: keyof MonthlyPlan
     const n = typeof v === 'number' && Number.isFinite(v) ? v : 0;
     return sum + n;
   }, 0);
+}
+
+function averageColumnValue(
+  rows: MonthlyPlanningRow[],
+  accessor: keyof MonthlyPlanningRow,
+): number {
+  let total = 0;
+  let count = 0;
+
+  for (const row of rows) {
+    const value = row[accessor];
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      total += value;
+      count += 1;
+    }
+  }
+
+  return count > 0 ? total / count : 0;
 }
 
 interface ColumnSumHeaderProps {
@@ -33,7 +51,9 @@ export const ColumnSumHeader = ({
   }
 
   if (format === 'percent') {
-    return <div className={className}>{formatPercentDynamic(sum, fractionDigits ?? 2)}</div>;
+    const average = averageColumnValue(allProducts, accessor);
+
+    return <div className={className}>{formatPercent(average, fractionDigits ?? 2)}</div>;
   }
 
   return <div className={className}>{formatNumber(sum, fractionDigits ?? 0)}</div>;

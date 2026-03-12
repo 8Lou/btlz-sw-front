@@ -4,7 +4,7 @@ import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, WIDTHS } from '../utils';
 import { OrdersSelect } from '@/shared/ui/orders-select';
 import EditableCell from '../../ui/cells/EditableCell';
-import { formatCurrencyRub, formatNumber, formatPercentDynamic } from '@/utils/format';
+import { formatCurrencyRub, formatNumber, formatPercent } from '@/utils/format';
 import { ColumnSumHeader } from '../../ui/ColumnSumHeader';
 import { useTableData } from '../../context/TableDataContext';
 import type { PlanType } from '../../model/types';
@@ -115,7 +115,7 @@ const monthlyForecastColumns = [
         },
         cell: (ctx) => {
           const value = ctx.getValue();
-          return <div>{formatPercentDynamic(value)}</div>;
+          return <div>{formatPercent(value)}</div>;
         },
       }),
       columnHelper.accessor((row) => row.forecastDaysInStock ?? row.daysInStock ?? null, {

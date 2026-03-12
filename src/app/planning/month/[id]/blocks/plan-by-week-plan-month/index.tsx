@@ -1,22 +1,14 @@
-import type { ColumnDef } from '@tanstack/react-table';
+import type { CellContext, ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, WIDTHS } from '../utils';
 import clsx from 'clsx';
-import { formatCurrencyRub, formatPercent } from '@/utils/format';
+import { formatCurrencyRub, formatPercent, parseRubValue } from '@/utils/format';
 import { OrdersSelect } from '@/shared/ui/orders-select';
 import EditableCell from '../../ui/cells/EditableCell';
 import { parsePercentInput } from '../lib/parsers';
 import { useTableData } from '../../context/TableDataContext';
 import type { DrrType } from '../../model/types';
-
-const parseRubValue = (str: string): number | null => {
-  const cleaned = str.replace(/[₽\s]/g, '').trim();
-  if (!cleaned) return null;
-  const normalized = cleaned.replace(',', '.');
-  const num = Number(normalized);
-  return Number.isNaN(num) ? null : num;
-};
 
 const STYLES = {
   headerMain:
@@ -27,7 +19,7 @@ const STYLES = {
   tdBase: '!p-0 !text-center !font-sans !text-sm',
 } as const;
 
-type PlanProfitFieldName = 'advSum' | 'buyoutPercent';
+type PlanProfitFieldName = 'advSum' | 'drrMonth';
 
 interface ProfitColumnConfig {
   id: string;
@@ -79,7 +71,7 @@ const PROFIT_COLUMNS: ProfitColumnConfig[] = [
     id: 'buyout_percent',
     name: '% выкупа',
     sum: '0,00%',
-    fieldName: 'buyoutPercent',
+    fieldName: 'drrMonth',
     format: 'percent',
     header: () => <DrrTypeHeader />,
   },
@@ -92,6 +84,37 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
   const headerClass = `${headerBgClass} ${STYLES.headerSub}`;
   const thClassName = `${STYLES.thBase} ${headerBgClass}`;
 
+  const Cell = ({ ctx }: { ctx: CellContext<MonthlyPlanningRow, number | null> }) => {
+    const { filters } = useTableData();
+    const isWeeklyCalculation = !!filters?.isWeeklyCalculation;
+
+    const value = (ctx.getValue() as number | null) ?? null;
+    const fieldName = config.fieldName;
+
+    const isEditable = !isWeeklyCalculation;
+
+    if (!isEditable) {
+      return (
+        <div className={clsx('!bg-gray-light', STYLES.cell)}>
+          {config.format === 'rub' ? formatCurrencyRub(value) : formatPercent(value, 2)}
+        </div>
+      );
+    }
+
+    return (
+      <div className={clsx('!bg-white', STYLES.cell)}>
+        <EditableCell
+          value={value}
+          nmId={ctx.row.original.nmId}
+          fieldName={fieldName}
+          cellId={ctx.cell.id}
+          formatValue={config.format === 'rub' ? formatCurrencyRub : (v) => formatPercent(v, 2)}
+          parseValue={config.format === 'rub' ? parseRubValue : parsePercentInput}
+        />
+      </div>
+    );
+  };
+
   return columnHelper.accessor((row: MonthlyPlanningRow) => row[config.fieldName], {
     id: `${COLUMN_ID_PREFIX}${config.id}`,
     header: () => (
@@ -99,7 +122,7 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
         <div className={clsx(headerClass, '!border-b !border-gray-300')}>
           {config.header ? config.header() : config.name}
         </div>
-        <div className={clsx(headerClass, '!border-b !border-gray')}>{config.sum}</div>
+        <div className={clsx(headerClass)}>{config.sum}</div>
       </div>
     ),
     size: WIDTHS.MD,
@@ -108,23 +131,7 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
       thClassName,
       tdClassName: STYLES.tdBase,
     },
-    cell: (ctx) => {
-      const value = (ctx.getValue() as number | null) ?? null;
-      const fieldName = config.fieldName;
-
-      return (
-        <div className={clsx('!bg-white', STYLES.cell)}>
-          <EditableCell
-            value={value}
-            nmId={ctx.row.original.nmId}
-            fieldName={fieldName}
-            cellId={ctx.cell.id}
-            formatValue={config.format === 'rub' ? formatCurrencyRub : (v) => formatPercent(v, 2)}
-            parseValue={config.format === 'rub' ? parseRubValue : parsePercentInput}
-          />
-        </div>
-      );
-    },
+    cell: (ctx) => <Cell ctx={ctx} />,
   });
 };
 

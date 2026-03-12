@@ -39,7 +39,7 @@ export default function EditableCell({
 
   const handleDoubleClick = () => {
     startEditing(nmId, fieldName, cellId);
-    setEditValue(value === null ? '' : String(value));
+    setEditValue(value === null ? '' : formatValue(value));
   };
 
   const handleCancel = useCallback(() => {

@@ -1,10 +1,11 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import type { PlanningTableBlock } from '../types';
-import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
-import type { MonthlyPlanningTotals } from '../../model/MonthlyPlanningTotals';
-import { columnHelper, WIDTHS } from '../utils';
-import { CENTER_CELL_CLASS } from '../constants';
+import type { PlanningTableBlock } from '@/app/planning/month/[id]/blocks/types';
+import type { MonthlyPlanningRow } from '@/app/planning/month/[id]/model/MonthlyPlanningRow';
+import type { MonthlyPlanningTotals } from '@/app/planning/month/[id]/model/MonthlyPlanningTotals';
+import { columnHelper, WIDTHS } from '@/app/planning/month/[id]/blocks/utils';
+import { CENTER_CELL_CLASS } from '@/app/planning/month/[id]/blocks/constants';
 import { formatCurrencyRub } from '@/utils/format';
+import { getWeek5Label } from '@/app/planning/month/[id]/lib/get-week-5-label';
 
 const borderBottomLight = 'border-b-1 border-b-gray-300';
 const borderBottomDark = 'border-b-1 border-b-gray-600';
@@ -108,11 +109,15 @@ const buyoutsPlanBlockColumns = [
       }),
       columnHelper.group({
         id: 'buyouts_plan_week_5',
-        header: 'Неделя 5 (4 дня)',
+        header: () => {
+          const year = new Date().getFullYear();
+          const month = new Date().getMonth() + 1;
+          return getWeek5Label(year, month);
+        },
         size: WIDTHS.XL3,
         meta: {
           thClassName: groupThClassName,
-          headerLabel: 'Неделя 5 (4 дня) (выкупы)',
+          headerLabel: 'Неделя 5 (выкупы)',
         },
         columns: buildWeekGroup(5),
       }),

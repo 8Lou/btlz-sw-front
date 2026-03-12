@@ -61,6 +61,12 @@ export function formatNumber(
   }).format(num as number);
 }
 
+export const parseRubValue = (str: string): number | null => {
+  const clean = str.replace(/[₽\s]/g, '').replace(',', '.');
+  const num = Number(clean);
+  return clean && Number.isFinite(num) ? num : null;
+};
+
 export const parseNumberValue = (str: string): number | null => {
   const cleaned = str.replace(/\s/g, '').trim();
   if (!cleaned) return null;

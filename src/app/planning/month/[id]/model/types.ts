@@ -79,6 +79,12 @@ export interface MonthlyPlanningUpsertItem {
   strategy?: string | null;
   fromSeasonPlan?: boolean;
   mainCluster?: string | null;
+  drrRubW1?: number | null;
+  drrRubW2?: number | null;
+  drrRubW3?: number | null;
+  drrRubW4?: number | null;
+  drrRubW5?: number | null;
+  drrRubMonth?: number | null;
   isAgreed?: boolean;
   isPlanCompleted?: boolean;
 }

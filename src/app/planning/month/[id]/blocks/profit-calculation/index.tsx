@@ -62,7 +62,7 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
       header: () => (
         <div className="flex flex-col h-full w-full">
           <div className={clsx(headerClass, '!border-b !border-gray-300')}>{config.name}</div>
-          <div className={clsx(headerClass, '!border-b !border-gray')}>{config.sum}</div>
+          <div className={clsx(headerClass)}>{config.sum}</div>
         </div>
       ),
       size: WIDTHS.SM,
