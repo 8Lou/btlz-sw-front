@@ -32,5 +32,7 @@ export default function RequestedPositionCell({ row }: { row: Row<MonthlyPlannin
     row.original.searchPositions,
   ]);
 
-  return <div className="px-2 py-1 text-sm">{value != null ? value : ''}</div>;
+  const displayValue = value === -1 ? '500+' : value;
+
+  return <div className="px-2 py-1 text-sm">{value != null ? displayValue : ''}</div>;
 }

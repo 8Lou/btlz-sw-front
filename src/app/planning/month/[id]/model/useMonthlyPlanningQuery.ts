@@ -1,8 +1,14 @@
 'use client';
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { getMonthlyPlanningData, toSortField } from '../api/monthlyPlanning.api';
-import { MonthlyPlanningFilters, MonthlyPlanningResponse } from './types';
+import {
+  getMonthlyPlanningData,
+  toSortField,
+} from '@/app/planning/month/[id]/api/monthlyPlanning.api';
+import {
+  MonthlyPlanningFilters,
+  MonthlyPlanningResponse,
+} from '@/app/planning/month/[id]/model/types';
 import type { SortingState } from '@tanstack/react-table';
 
 export const monthlyPlanningQueryKeys = {
@@ -40,7 +46,6 @@ export const useMonthlyPlanningQuery = (
       return getMonthlyPlanningData(workspaceId, filters, sortPayload);
     },
     enabled: !!workspaceId,
-    staleTime: 5 * 60 * 1000,
     placeholderData: keepPreviousData,
   });
 };

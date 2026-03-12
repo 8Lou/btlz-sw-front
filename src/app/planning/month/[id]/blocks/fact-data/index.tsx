@@ -17,7 +17,6 @@ const STYLES = {
   thBase: '!bg-lavender !font-sans !p-0 [&::before]:hidden flex flex-col',
   tdBase: '!p-0 !text-center !font-sans !text-sm !bg-gray-100',
   borderRight: '!border-r-1 !border-r-gray-600',
-  borderBottom: '!border-b-1 !border-b-gray-600',
 } as const;
 
 const factDataTdClassName = STYLES.tdBase;
@@ -43,7 +42,7 @@ const createFactHeader = (title: ReactNode, subValue: string) => (
     <div className={clsx(STYLES.thBase, STYLES.headerMain, '!border-b !border-gray-200')}>
       {title}
     </div>
-    <div className={clsx(STYLES.thBase, STYLES.headerSub, STYLES.borderBottom)}>{subValue}</div>
+    <div className={clsx(STYLES.thBase, STYLES.headerSub)}>{subValue}</div>
   </div>
 );
 
@@ -205,16 +204,11 @@ const factDataBlockColumns = [
           return clsx(factDataTdClassName, fillBgClass(percent));
         },
       },
-      cell: ({ row }) => {
-        const pct = row.original.planCompletionPercent;
-        const profit = row.original.profitWithAdvFact;
-        const plan = row.original.planProfit;
-        let value: number | null = pct != null ? pct / 100 : null;
-        if (value == null && plan && plan > 0) {
-          value = (profit ?? 0) / plan;
-        }
-        return <span className={CENTER_CELL_CLASS}>{formatPercent(value ?? 0)}</span>;
-      },
+      cell: ({ row }) => (
+        <span className={CENTER_CELL_CLASS}>
+          {formatPercent(row.original.planCompletionPercent)}
+        </span>
+      ),
     },
   ),
   columnHelper.display({

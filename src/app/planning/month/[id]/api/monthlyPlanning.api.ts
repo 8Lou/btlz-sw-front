@@ -40,7 +40,7 @@ function buildFiltersArray(filters?: MonthlyPlanningFilters): { type: string; va
 
 // TODO: MONTHLY_PLANNING_API_URL — переключить на реальный API,
 // когда эндпоинт /wb-plan-month будет стабилен.
-const USE_MONTHLY_PLANNING_MOCK = true;
+const USE_MONTHLY_PLANNING_MOCK = false;
 
 const MONTHLY_PLANNING_API_URL = USE_MONTHLY_PLANNING_MOCK
   ? typeof window !== 'undefined'
@@ -117,6 +117,12 @@ const UPSERT_OPTIONAL_KEYS: (keyof Omit<MonthlyPlanningUpsertItem, 'nmId' | 'dat
   'drrW3',
   'drrW4',
   'drrW5',
+  'drrRubW1',
+  'drrRubW2',
+  'drrRubW3',
+  'drrRubW4',
+  'drrRubW5',
+  'drrRubMonth',
   'advSum',
   'buyoutPercent',
   'sebesRub',

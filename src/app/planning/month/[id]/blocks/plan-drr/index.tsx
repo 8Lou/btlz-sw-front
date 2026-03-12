@@ -3,7 +3,7 @@ import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, WIDTHS } from '../utils';
 import clsx from 'clsx';
-import { formatCurrencyRub, formatPercentDynamic } from '@/utils/format';
+import { formatCurrencyRub, formatPercent } from '@/utils/format';
 import { ColumnSumHeader } from '../../ui/ColumnSumHeader';
 
 const STYLES = {
@@ -55,7 +55,7 @@ const createDrrColumn = (config: DrrColumnConfig) => {
     header: () => (
       <div className="flex flex-col h-full w-full">
         <div className={clsx(headerClass, '!border-b !border-gray-300')}>{config.name}</div>
-        <div className={clsx(headerClass, '!border-b !border-gray')}>
+        <div className={clsx(headerClass)}>
           <ColumnSumHeader
             accessor={config.fieldName}
             format={config.format === 'rub' ? 'currency' : 'percent'}
@@ -74,7 +74,7 @@ const createDrrColumn = (config: DrrColumnConfig) => {
     cell: (ctx) => {
       const value = ctx.getValue() as number | null;
       const formattedValue =
-        config.format === 'rub' ? formatCurrencyRub(value ?? 0) : formatPercentDynamic(value);
+        config.format === 'rub' ? formatCurrencyRub(value ?? 0) : formatPercent(value, 2);
 
       return <div className={clsx('!bg-gray-light', STYLES.cell)}>{formattedValue}</div>;
     },

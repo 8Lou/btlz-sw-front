@@ -5,6 +5,7 @@ import type { MonthlyPlanningTotals } from '../../model/MonthlyPlanningTotals';
 import { columnHelper, WIDTHS } from '../utils';
 import { CENTER_CELL_CLASS } from '../constants';
 import { formatCurrencyRub } from '@/utils/format';
+import { getWeek5Label } from '../../lib/get-week-5-label';
 
 const ordersPlanBorderBottomLight = 'border-b-1 border-b-gray-300';
 const ordersPlanBorderBottomDark = 'border-b-1 border-b-gray-600';
@@ -103,7 +104,11 @@ const ordersPlanBlockColumns = [
       }),
       columnHelper.group({
         id: 'orders_plan_week_5',
-        header: 'Неделя 5 (4 дня)',
+        header: () => {
+          const year = new Date().getFullYear();
+          const month = new Date().getMonth() + 1;
+          return getWeek5Label(year, month);
+        },
         size: WIDTHS.XL3,
         meta: {
           thClassName: ordersPlanGroupThClassName,

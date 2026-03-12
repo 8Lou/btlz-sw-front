@@ -1,24 +1,24 @@
 'use client';
 
 import type { CellContext, ColumnDef } from '@tanstack/react-table';
-import type { PlanningTableBlock } from '../types';
-import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
-import { columnHelper } from '../utils';
-import EditableCell from '../../ui/cells/EditableCell';
+import type { PlanningTableBlock } from '@/app/planning/month/[id]/blocks/types';
+import type { MonthlyPlanningRow } from '@/app/planning/month/[id]/model/MonthlyPlanningRow';
+import { columnHelper } from '@/app/planning/month/[id]/blocks/utils';
+import EditableCell from '@/app/planning/month/[id]/ui/cells/EditableCell';
 import {
   formatCurrencyRub,
   formatNumber,
-  formatPercentDynamic,
+  formatPercent,
   parseNumberValue,
+  parseRubValue,
 } from '@/utils/format';
 import {
   getDynamicsBackgroundClassName,
   getDynamicsBgStyleForRow,
-  getDynamicsPercentValue,
-} from '../../lib/dynamics-formatting';
-import { useTableData } from '../../context/TableDataContext';
-import { getMonthPlanningWeekDays } from '../../lib/week-days';
-import { ColumnSumHeader } from '../../ui/ColumnSumHeader';
+} from '@/app/planning/month/[id]/lib/dynamics-formatting';
+import { useTableData } from '@/app/planning/month/[id]/context/TableDataContext';
+import { ColumnSumHeader } from '@/app/planning/month/[id]/ui/ColumnSumHeader';
+import { getWeek5DaysCount } from '@/app/planning/month/[id]/lib/get-week-5-label';
 import clsx from 'clsx';
 
 const WEEK_COLUMN_IDS = {
@@ -33,7 +33,7 @@ const WEEK_CONFIG = {
 const STYLES = {
   headerMain:
     'h-15 flex items-center justify-center font-semibold text-sm !border-b whitespace-pre-line leading-[120%]',
-  headerSub: 'h-7.5 flex items-center justify-center !border-b font-medium text-sm',
+  headerSub: 'h-7.5 flex items-center justify-center font-medium text-sm',
   cell: 'w-full h-full min-h-full flex items-center justify-center',
   thBase: '!h-22.5 !font-sans !p-0 [&::before]:hidden flex flex-col',
   tdBase: '!p-0 !text-center !font-sans !text-sm',
@@ -56,7 +56,7 @@ const WEEK_HEADER_LABELS: Record<number, string> = {
   2: 'Неделя 2 (понедельный)',
   3: 'Неделя 3 (понедельный)',
   4: 'Неделя 4 (понедельный)',
-  5: 'Неделя 5 (4 дня) (понедельный)',
+  5: 'Неделя 5 (понедельный)',
   [WEEK_COLUMN_IDS.ALL_WEEKS]: 'План месяц (понедельный)',
   [WEEK_COLUMN_IDS.ORDERS_DYNAMICS]: 'Дин. заказов от пред. мес. (понедельный)',
 };
@@ -71,7 +71,7 @@ const WEEKS: WeekColumnConfig[] = [
     id: WEEK_COLUMN_IDS.ALL_WEEKS,
     name: 'План месяц',
     fieldName: 'planMonth',
-    editMode: false,
+    editMode: 'byMonth',
     formatType: 'rub',
   },
   {
@@ -83,28 +83,20 @@ const WEEKS: WeekColumnConfig[] = [
   },
 ];
 
-const parseRubValue = (str: string): number | null => {
-  const cleaned = str.replace(/[₽\s]/g, '').trim();
-  if (!cleaned) return null;
-  const num = Number(cleaned.replace(',', '.'));
-  return Number.isNaN(num) ? null : num;
-};
-
 const WeekHeader = ({ week }: { week: WeekColumnConfig }) => {
   const { filters } = useTableData();
 
   const isDynamics = week.id === WEEK_COLUMN_IDS.ORDERS_DYNAMICS;
-  const format = isDynamics ? 'percent' : 'currency';
+  const planType = filters?.planType;
+  const isRubMode = !planType || planType.endsWith('_sum');
+  const format = isDynamics ? 'percent' : isRubMode ? 'currency' : 'number';
 
   if (week.id === 5) {
     // месяц берём из фильтров; если его нет — используем текущий календарный месяц
     const month = filters?.month ?? new Date().getMonth() + 1;
     // год всегда берём текущий, так как план помесячный в рамках текущего года
     const year = new Date().getFullYear();
-    // массив количества дней по неделям для выбранного месяца
-    const weekDays = getMonthPlanningWeekDays(year, month);
-    // индекс 4 — это пятая неделя (нумерация с нуля); если её нет — считаем 7 дней по умолчанию
-    const days = weekDays[4] ?? 7;
+    const days = getWeek5DaysCount(year, month);
 
     return (
       <div className="flex flex-col h-full w-full">
@@ -159,7 +151,8 @@ const WeekCell = ({ ctx, week, isDynamics }: WeekCellProps) => {
   }
 
   if (week.formatType === 'percent') {
-    const formattedValue = formatPercentDynamic(getDynamicsPercentValue(ctx.row.original), 1);
+    const raw = ctx.row.original.ordersDynamicsPrevMonth;
+    const formattedValue = formatPercent(raw, 1);
 
     return (
       <div className={clsx(STYLES.cell, isDynamics && getDynamicsBackgroundClassName(value ?? 0))}>
@@ -205,7 +198,7 @@ const createWeekColumns = (week: WeekColumnConfig) => {
 
   return columnHelper.accessor(
     (row: MonthlyPlanningRow) => {
-      if (isDynamics) return getDynamicsPercentValue(row);
+      if (isDynamics) return row.ordersDynamicsPrevMonth ?? null;
       return (row[week.fieldName] as number | null | undefined) ?? null;
     },
     {
