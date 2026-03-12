@@ -32,7 +32,7 @@ const InfoTooltip = ({
   height,
   backgroundColor,
   textWrap = false,
-  delay = 0,
+  delay = 1000,
   indicator = false,
   enabled = true,
 }: InfoTooltipProps) => {

@@ -6,7 +6,8 @@ type Props = {
   value: number | '' | null;
   onChange: (value: string) => void;
   disabled?: boolean;
-} & Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>;
+  placeholder?: string;
+} & Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'placeholder'>;
 
 const InnerInput = ({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) => (
   <input
@@ -24,6 +25,7 @@ export const ExpenseInputCell = memo(function ExpenseInput({
   value,
   onChange,
   disabled,
+  placeholder,
   onFocus,
   onKeyDown,
 }: Props) {
@@ -38,6 +40,7 @@ export const ExpenseInputCell = memo(function ExpenseInput({
       fixedDecimalScale={false}
       allowNegative={false}
       suffix=" р."
+      placeholder={placeholder}
       isAllowed={({ floatValue }) => floatValue === undefined || floatValue <= 999_999_999_999}
       customInput={InnerInput}
       onFocus={(e) => {
