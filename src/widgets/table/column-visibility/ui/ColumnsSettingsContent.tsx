@@ -104,6 +104,7 @@ const ColumnsSettingsContent = <TRowData extends RowData>({
               style={{ paddingLeft: column.depth * 12, marginLeft: column.depth * 12 }}
               key={`${column.id}-${i}`}
               onClick={() => {
+                handleToggleVisibility(column);
                 updateColumns(column.id as ColumnName<TRowData>);
               }}
             >

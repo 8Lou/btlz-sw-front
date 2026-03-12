@@ -20,7 +20,6 @@ const BASE_CLASSES = [
   'relative cursor-pointer',
   TRANSITION_CLASSES,
   FOCUS_CLASSES,
-  DISABLED_CLASSES,
 ];
 
 const VARIANT_CLASSES: Record<ButtonVariant, string[]> = {
@@ -28,23 +27,17 @@ const VARIANT_CLASSES: Record<ButtonVariant, string[]> = {
     'border-0 bg-primary-500 text-white',
     'hover:bg-primary-600',
     'active:bg-primary-700 active:translate-y-px',
-    'disabled:bg-gray-200 disabled:text-gray-500',
-    'aria-disabled:bg-gray-200 aria-disabled:text-gray-500',
   ],
   secondary: [
     'border-0 bg-gray-200 text-gray-700',
     'hover:bg-gray-300 hover:text-gray-800',
     'active:bg-gray-300 active:translate-y-px',
-    'disabled:bg-gray-100 disabled:text-gray-400',
-    'aria-disabled:bg-gray-100 aria-disabled:text-gray-400',
   ],
   'primary-disabled': ['border-0 bg-gray-200 text-gray-500', 'cursor-not-allowed'],
   outline: [
     'bg-transparent border-2 border-gray-300 text-gray-700',
     'hover:bg-gray-50 hover:border-gray-400',
     'active:bg-gray-100 active:translate-y-px',
-    'disabled:border-gray-200 disabled:text-gray-400 disabled:bg-gray-50',
-    'aria-disabled:border-gray-200 aria-disabled:text-gray-400 aria-disabled:bg-gray-50',
   ],
   ghost: ['border-0 bg-transparent text-current', 'hover:bg-gray-100', 'active:bg-gray-200'],
   'ghost-danger': [
@@ -57,6 +50,25 @@ const VARIANT_CLASSES: Record<ButtonVariant, string[]> = {
     'hover:text-primary-600',
     'active:text-primary-700',
   ],
+};
+
+const VARIANT_DISABLED_CLASSES: Record<ButtonVariant, string[]> = {
+  primary: [
+    'disabled:bg-gray-200 disabled:text-gray-500',
+    'aria-disabled:bg-gray-200 aria-disabled:text-gray-500',
+  ],
+  secondary: [
+    'disabled:bg-gray-100 disabled:text-gray-400',
+    'aria-disabled:bg-gray-100 aria-disabled:text-gray-400',
+  ],
+  'primary-disabled': [],
+  outline: [
+    'disabled:border-gray-200 disabled:text-gray-400 disabled:bg-gray-50',
+    'aria-disabled:border-gray-200 aria-disabled:text-gray-400 aria-disabled:bg-gray-50',
+  ],
+  ghost: [],
+  'ghost-danger': [],
+  link: [],
 };
 
 const SIZE_GAP: Record<ButtonSize, string> = {
@@ -90,6 +102,8 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
   _contentAlign?: 'left' | 'center';
+  /** При userEvents={false} кнопка не интерактивна (по факту disabled) но не отображается как disabled.  */
+  userEvents?: boolean;
 }
 
 interface IconOnlyButtonProps extends ButtonProps {
@@ -116,21 +130,29 @@ const Button: React.FC<ButtonComponentProps> = ({
   disabled,
   type = 'button',
   _contentAlign = 'center',
+  userEvents = true,
   ...props
 }) => {
   const isIconOnly = !children && (leftIcon || rightIcon);
   const spinnerSize = SPINNER_SIZE_MAP[size];
   const spinnerColorClass = SPINNER_COLOR_MAP[variant];
 
+  const isDisabledByUserEvents = !userEvents && !disabled;
+  const isActuallyDisabled = disabled || !userEvents;
+
   return (
     <button
       {...props}
       type={type}
-      disabled={disabled}
+      disabled={isActuallyDisabled}
+      aria-disabled={isActuallyDisabled || undefined}
       onClick={loading ? (e) => e.preventDefault() : props.onClick}
       className={clsx(
         ...BASE_CLASSES,
         VARIANT_CLASSES[variant],
+        !isDisabledByUserEvents && DISABLED_CLASSES,
+        !isDisabledByUserEvents && VARIANT_DISABLED_CLASSES[variant],
+        isDisabledByUserEvents && 'pointer-events-none',
         isIconOnly ? ICON_ONLY_SIZE_CLASSES[size] : SIZE_CLASSES[size],
         {
           'w-full': fullWidth && !isIconOnly,
