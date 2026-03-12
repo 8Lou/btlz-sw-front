@@ -10,7 +10,7 @@ import { useMeasure } from '@/shared/lib/use-measure';
 import { FloatingFocusManager, FloatingPortal, useTransitionStyles } from '@floating-ui/react';
 import clsx from 'clsx';
 import { RefObject, useCallback, useEffect, useState } from 'react';
-import useExpenseAccountingStore from '../../model/useExpenseAccounting';
+import useExpenseAccountingStore from '../../model/useExpenseAccountingStore';
 import { UnitStatusType } from '@/features/unit/expense-accounting/socket-processing/types';
 
 type Props = {

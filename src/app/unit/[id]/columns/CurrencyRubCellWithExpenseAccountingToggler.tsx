@@ -1,7 +1,7 @@
 import TableCell from '@/components/table/TableCell';
 import { ChevronDownIcon } from '@/public/images/icons';
 import { formatCurrencyRub } from '@/utils/format';
-import useExpenseAccountingStore from '../model/useExpenseAccounting';
+import useExpenseAccountingStore from '../model/useExpenseAccountingStore';
 
 export default function CurrencyRubCellWithExpenseAccountingToggler({
   nmId,

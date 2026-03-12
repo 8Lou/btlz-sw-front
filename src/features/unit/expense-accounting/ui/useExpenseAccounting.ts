@@ -1,12 +1,60 @@
-import { format, isSameDay } from 'date-fns';
+import { format, isBefore, isSameDay } from 'date-fns';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   useCreateExpenseAccounting,
   useDeleteExpenseAccounting,
   useExpenseAccountingDetail,
 } from '../api/barcodes.hooks';
-import type { ExpenseAccountingData, ExpenseRecord, ProductOption } from '../model/types';
+import type {
+  ExpenseAccountingData,
+  ExpenseItem,
+  ExpenseRecord,
+  ProductOption,
+} from '../model/types';
 import { CostChangeType } from './ExpenseRecordForm';
+
+function findPreviousRecord(
+  allRecords: ExpenseRecord[],
+  targetDate: Date,
+): ExpenseRecord | undefined {
+  let best: ExpenseRecord | undefined;
+
+  for (const record of allRecords) {
+    if (!record.isSaved) continue;
+    if (!isBefore(record.dateFrom, targetDate)) continue;
+    if (isSameDay(record.dateFrom, targetDate)) continue;
+
+    if (!best || isBefore(best.dateFrom, record.dateFrom)) {
+      best = record;
+    }
+  }
+
+  return best;
+}
+
+function applyInheritedValues(
+  items: ExpenseItem[],
+  inheritedItems: ExpenseItem[] | undefined,
+): ExpenseItem[] {
+  if (!inheritedItems || inheritedItems.length === 0) return items;
+
+  const inheritedMap = new Map<string, ExpenseItem>();
+  for (const item of inheritedItems) {
+    inheritedMap.set(item.barcode, item);
+  }
+
+  return items.map((item) => {
+    const inherited = inheritedMap.get(item.barcode);
+    if (!inherited) return item;
+
+    return {
+      ...item,
+      sebesRub: item.sebesRub ?? inherited.sebesRub,
+      markirovkaRub: item.markirovkaRub ?? inherited.markirovkaRub,
+      additionalCosts: item.additionalCosts ?? inherited.additionalCosts,
+    };
+  });
+}
 
 export const useExpenseAccounting = (
   workspaceId: number,
@@ -108,10 +156,14 @@ export const useExpenseAccounting = (
       const recordToCreate = draftRecords.find((r) => isSameDay(r.dateFrom, recordDateFrom));
       if (!recordToCreate || recordToCreate.isSaved) return;
 
+      const allRecords = mergedRecords;
+      const previousRecord = findPreviousRecord(allRecords, recordDateFrom);
+      const itemsWithInherited = applyInheritedValues(recordToCreate.items, previousRecord?.items);
+
       const recordErrors: string[] = [];
 
       if (
-        !recordToCreate.items.some(
+        !itemsWithInherited.some(
           (item) => item.additionalCosts || item.markirovkaRub || item.sebesRub,
         )
       ) {
@@ -134,7 +186,7 @@ export const useExpenseAccounting = (
         await createMutation.mutateAsync({
           nmId,
           dateFrom: format(recordToCreate.dateFrom, 'yyyy-MM-dd'),
-          items: recordToCreate.items,
+          items: itemsWithInherited,
         });
 
         setErrors((prev) => {
@@ -153,7 +205,7 @@ export const useExpenseAccounting = (
         }));
       }
     },
-    [nmId, draftRecords, createMutation],
+    [nmId, draftRecords, mergedRecords, createMutation],
   );
 
   const handleRemoveRecord = useCallback(

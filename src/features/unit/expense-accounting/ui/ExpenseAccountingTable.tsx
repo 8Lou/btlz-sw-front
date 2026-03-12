@@ -1,4 +1,9 @@
-import { ExpenseAccountingData } from '@/features/unit/expense-accounting/model/types';
+import {
+  ExpenseAccountingData,
+  ExpenseItem,
+  ExpenseRecord,
+} from '@/features/unit/expense-accounting/model/types';
+import { isBefore, isSameDay } from 'date-fns';
 import { useCallback, useMemo } from 'react';
 import CloseButton from './CloseButton';
 import ExpenseRecordForm, { CostChangeParams, CostChangeType } from './ExpenseRecordForm';
@@ -21,6 +26,27 @@ interface Props {
   onCreateRecord?: (date: Date) => void;
   onRemoveRecord?: (date: Date) => void;
   validationErrors?: Record<string, string[]>;
+}
+
+function findInheritedItems(
+  records: ExpenseRecord[],
+  currentDate: Date,
+): ExpenseItem[] | undefined {
+  let bestRecord: ExpenseRecord | undefined;
+  let bestDate: Date | undefined;
+
+  for (const record of records) {
+    if (!record.isSaved) continue;
+    if (!isBefore(record.dateFrom, currentDate)) continue;
+    if (isSameDay(record.dateFrom, currentDate)) continue;
+
+    if (!bestDate || isBefore(bestDate, record.dateFrom)) {
+      bestDate = record.dateFrom;
+      bestRecord = record;
+    }
+  }
+
+  return bestRecord?.items;
 }
 
 export default function ExpenseAccountingTable({
@@ -53,6 +79,16 @@ export default function ExpenseAccountingTable({
 
   const emptyErrors = useMemo(() => [] as string[], []);
 
+  const inheritedItemsMap = useMemo(() => {
+    const map = new Map<number, ExpenseItem[] | undefined>();
+    for (const record of records) {
+      if (!record.isSaved) {
+        map.set(record.dateFrom.getTime(), findInheritedItems(records, record.dateFrom));
+      }
+    }
+    return map;
+  }, [records]);
+
   return (
     <div className="flex gap-6 bg-white min-h-82">
       <div className="min-w-59 w-59 py-3 px-3 flex flex-col items-center bg-gray-100 border border-gray-300">
@@ -73,6 +109,7 @@ export default function ExpenseAccountingTable({
           {records.map((record) => {
             const timeKey = record.dateFrom.getTime();
             const errors = validationErrors[timeKey] ?? emptyErrors;
+            const inheritedItems = inheritedItemsMap.get(timeKey);
 
             return (
               <ExpenseRecordForm
@@ -84,6 +121,7 @@ export default function ExpenseAccountingTable({
                 onCancel={onCancelAddingRecord}
                 onRemove={onRemoveRecord}
                 errors={errors}
+                inheritedItems={inheritedItems}
               />
             );
           })}

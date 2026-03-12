@@ -1,10 +1,11 @@
-import { ExpenseRecord } from '../model/types';
+import { ExpenseItem, ExpenseRecord } from '../model/types';
 import clsx from 'clsx';
 import { format } from 'date-fns';
 import { CheckIcon2, TrashIcon, CrossIcon } from '@/icons';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import Confirmation from './Confirmation';
 import ExpenseInputCell from './ExpenseInputCell';
+import { InfoTooltip } from '@/shared/ui/tooltip';
 
 export type CostChangeType = 'sebesRub' | 'markirovkaRub' | 'additionalCosts';
 
@@ -22,6 +23,16 @@ interface Props {
   onCancel?: (dateFrom: Date) => void;
   onRemove?: (dateFrom: Date) => void;
   errors?: string[];
+  inheritedItems?: ExpenseItem[];
+}
+
+function formatInheritedValue(value: number | null): string {
+  if (value === null || value === undefined) return '';
+
+  const parts = value.toFixed(2).split('.');
+  const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const decPart = parts[1] === '00' ? '' : `,${parts[1]}`;
+  return `${intPart}${decPart} р.`;
 }
 
 function ExpenseRecordFormComponent({
@@ -32,9 +43,19 @@ function ExpenseRecordFormComponent({
   onCancel,
   onRemove,
   errors = [],
+  inheritedItems,
 }: Props) {
   const date = format(record.dateFrom, 'dd.MM.yyyy');
   const isSaved = record.isSaved || false;
+
+  const inheritedMap = useMemo(() => {
+    if (!inheritedItems) return null;
+    const map = new Map<string, ExpenseItem>();
+    for (const item of inheritedItems) {
+      map.set(item.barcode, item);
+    }
+    return map;
+  }, [inheritedItems]);
 
   const handleCostChange = useCallback(
     (params: CostChangeParams) => {
@@ -141,44 +162,85 @@ function ExpenseRecordFormComponent({
             </tr>
           </thead>
           <tbody>
-            {record.items.map((item) => (
-              <tr key={item.barcode} className="bg-neutral-primary">
-                <td className="px-1.5 py-1.5 h-11">
-                  <ExpenseInputCell
-                    value={item.sebesRub ?? ''}
-                    onChange={(value) =>
-                      handleCostChange({ barcode: item.barcode, field: 'sebesRub', value })
-                    }
-                    aria-label={`Стоимость закупки для ${item.barcode}`}
-                    disabled={isSaved}
-                  />
-                </td>
-                <td className="px-1.5 py-1.5 h-11">
-                  <ExpenseInputCell
-                    value={item.markirovkaRub ?? ''}
-                    onChange={(value) =>
-                      handleCostChange({ barcode: item.barcode, field: 'markirovkaRub', value })
-                    }
-                    aria-label={`Стоимость маркировки для ${item.barcode}`}
-                    disabled={isSaved}
-                  />
-                </td>
-                <td className="px-1.5 py-1.5 h-11">
-                  <ExpenseInputCell
-                    value={item.additionalCosts ?? ''}
-                    onChange={(value) =>
-                      handleCostChange({ barcode: item.barcode, field: 'additionalCosts', value })
-                    }
-                    aria-label={`Дополнительные расходы для ${item.barcode}`}
-                    disabled={isSaved}
-                  />
-                </td>
-              </tr>
-            ))}
+            {record.items.map((item) => {
+              const inherited = inheritedMap?.get(item.barcode) ?? null;
+              const showInherited = !isSaved && inherited !== null;
+
+              return (
+                <tr key={item.barcode} className="bg-neutral-primary">
+                  <td className="px-1.5 py-1.5 h-11">
+                    <InheritedInputCell
+                      value={item.sebesRub ?? ''}
+                      onChange={(value) =>
+                        handleCostChange({ barcode: item.barcode, field: 'sebesRub', value })
+                      }
+                      aria-label={`Стоимость закупки для ${item.barcode}`}
+                      disabled={isSaved}
+                      inheritedValue={showInherited ? inherited.sebesRub : null}
+                    />
+                  </td>
+                  <td className="px-1.5 py-1.5 h-11">
+                    <InheritedInputCell
+                      value={item.markirovkaRub ?? ''}
+                      onChange={(value) =>
+                        handleCostChange({ barcode: item.barcode, field: 'markirovkaRub', value })
+                      }
+                      aria-label={`Стоимость маркировки для ${item.barcode}`}
+                      disabled={isSaved}
+                      inheritedValue={showInherited ? inherited.markirovkaRub : null}
+                    />
+                  </td>
+                  <td className="px-1.5 py-1.5 h-11">
+                    <InheritedInputCell
+                      value={item.additionalCosts ?? ''}
+                      onChange={(value) =>
+                        handleCostChange({
+                          barcode: item.barcode,
+                          field: 'additionalCosts',
+                          value,
+                        })
+                      }
+                      aria-label={`Дополнительные расходы для ${item.barcode}`}
+                      disabled={isSaved}
+                      inheritedValue={showInherited ? inherited.additionalCosts : null}
+                    />
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
     </div>
+  );
+}
+
+function InheritedInputCell({
+  inheritedValue,
+  ...inputProps
+}: {
+  value: number | '' | null;
+  onChange: (value: string) => void;
+  disabled?: boolean;
+  inheritedValue: number | null;
+  'aria-label'?: string;
+}) {
+  const hasInherited = inheritedValue !== null && inheritedValue !== undefined;
+  const isEmpty = inputProps.value === '' || inputProps.value === null;
+  const showTooltip = hasInherited && isEmpty;
+  const placeholder = hasInherited ? formatInheritedValue(inheritedValue) : undefined;
+
+  const input = <ExpenseInputCell {...inputProps} placeholder={placeholder} />;
+
+  return (
+    <InfoTooltip
+      text="Если не заполнять, будет унаследовано значение с предыдущей даты"
+      position="right"
+      textWrap
+      enabled={showTooltip}
+    >
+      {input}
+    </InfoTooltip>
   );
 }
 
@@ -210,6 +272,24 @@ function areEqual(prev: Props, next: Props) {
   if (prevErrors.length !== nextErrors.length) return false;
   for (let i = 0; i < prevErrors.length; i++) {
     if (prevErrors[i] !== nextErrors[i]) return false;
+  }
+
+  const prevInherited = prev.inheritedItems;
+  const nextInherited = next.inheritedItems;
+  if (prevInherited === nextInherited) return true;
+  if (!prevInherited || !nextInherited) return false;
+  if (prevInherited.length !== nextInherited.length) return false;
+  for (let i = 0; i < prevInherited.length; i++) {
+    const a = prevInherited[i];
+    const b = nextInherited[i];
+    if (
+      a.barcode !== b.barcode ||
+      a.sebesRub !== b.sebesRub ||
+      a.markirovkaRub !== b.markirovkaRub ||
+      a.additionalCosts !== b.additionalCosts
+    ) {
+      return false;
+    }
   }
 
   return true;
