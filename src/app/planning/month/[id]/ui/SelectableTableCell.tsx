@@ -2,24 +2,41 @@
 
 import React from 'react';
 import type { Row } from '@tanstack/react-table';
+import { useShallow } from 'zustand/react/shallow';
 import { TableCell, TableCellProps } from '@/shared/ui/table/StyledTable';
-import { useCellSelection } from '../context/CellSelectionContext';
+import { useCellSelectionStore, getCellSelectionVisualFlat } from '../store/cellSelectionStore';
 import { useTableData } from '../context/TableDataContext';
 import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 import clsx from 'clsx';
 
 const GRID_BORDER_WIDTH = 1;
 
+const EMPTY_VISUAL_FLAT = {
+  selected: false,
+  edgeTop: false,
+  edgeBottom: false,
+  edgeLeft: false,
+  edgeRight: false,
+} as const;
+
 export function SelectableTableCell(props: TableCellProps) {
   const { rowIndex, colIndex, className, children, ...rest } = props;
-  const selection = useCellSelection();
+  const table = useCellSelectionStore((s) => s.table);
+  const startSelection = useCellSelectionStore((s) => s.startSelection);
+  const extendSelection = useCellSelectionStore((s) => s.extendSelection);
+  const flat = useCellSelectionStore(
+    useShallow((s) =>
+      rowIndex != null && colIndex != null
+        ? getCellSelectionVisualFlat(s, rowIndex, colIndex)
+        : EMPTY_VISUAL_FLAT,
+    ),
+  );
   const { editingCell } = useTableData();
 
-  if (selection == null || rowIndex == null || colIndex == null) {
+  if (table == null || rowIndex == null || colIndex == null) {
     return <TableCell {...props} />;
   }
 
-  const { table } = selection;
   const rows = table.getRowModel().rows;
   const row = rows[rowIndex] as Row<MonthlyPlanningRow> | undefined;
   const cell = row?.getVisibleCells()[colIndex];
@@ -29,17 +46,17 @@ export function SelectableTableCell(props: TableCellProps) {
     return <TableCell {...props} />;
   }
 
-  const { isCellSelected, getSelectionEdges, startSelection, extendSelection, isPointerDown } =
-    selection;
-  const selected = isCellSelected(rowIndex, colIndex);
-  const edges = getSelectionEdges(rowIndex, colIndex);
+  const { selected, edgeTop, edgeBottom, edgeLeft, edgeRight } = flat;
+  const edges = selected
+    ? { top: edgeTop, bottom: edgeBottom, left: edgeLeft, right: edgeRight }
+    : null;
 
   const isThisCellEditing =
     editingCell != null &&
     (() => {
       const cells = row?.getVisibleCells() ?? [];
-      const cell = cells[colIndex];
-      return cell != null && editingCell.cellId === cell.id;
+      const visibleCell = cells[colIndex];
+      return visibleCell != null && editingCell.cellId === visibleCell.id;
     })();
 
   const showSelectionOverlay = selected && !isThisCellEditing;
@@ -51,7 +68,7 @@ export function SelectableTableCell(props: TableCellProps) {
   };
 
   const handleMouseEnter = () => {
-    if (isPointerDown) {
+    if (useCellSelectionStore.getState().isPointerDown) {
       extendSelection(rowIndex, colIndex);
     }
   };

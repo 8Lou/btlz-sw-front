@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import { TanstackTable } from '@/shared/ui/table';
 import { Table } from '@tanstack/react-table';
 import { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
-import { CellSelectionProvider } from '../context/CellSelectionContext';
+import { CellSelectionStoreBridge } from '../store/cellSelectionStore';
 import { SelectableTableCell } from './SelectableTableCell';
 
 const config = {
@@ -23,13 +23,13 @@ export default function MonthlyPlanningTable({
   className?: string;
 }) {
   return (
-    <CellSelectionProvider table={table}>
+    <CellSelectionStoreBridge table={table}>
       <TanstackTable
         config={config}
         table={table}
         className={clsx(className, 'select-none')}
         slots={{ TableCell: SelectableTableCell }}
       />
-    </CellSelectionProvider>
+    </CellSelectionStoreBridge>
   );
 }
