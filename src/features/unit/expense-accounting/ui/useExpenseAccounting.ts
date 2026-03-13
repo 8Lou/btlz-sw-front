@@ -179,7 +179,11 @@ export const useExpenseAccounting = (
       }
 
       setDraftRecords((prev) =>
-        prev.map((r) => (isSameDay(r.dateFrom, recordDateFrom) ? { ...r, isSaved: true } : r)),
+        prev.map((r) =>
+          isSameDay(r.dateFrom, recordDateFrom)
+            ? { ...r, items: itemsWithInherited, isSaved: true }
+            : r,
+        ),
       );
 
       try {
