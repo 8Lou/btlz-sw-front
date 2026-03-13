@@ -1,7 +1,6 @@
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import WbWelcome from './WbWelcome';
 import { createMockUser } from '@/shared/lib/testing/roleTestHelpers';
 import * as api from '@/api/api';
 
@@ -20,6 +19,17 @@ jest.mock('@/contexts/AuthContext', () => ({
   useAuth: jest.fn(),
 }));
 
+jest.mock('@/contexts/WorkspaceContext', () => ({
+  useWorkspace: () => ({
+    workspace: null,
+    allWorkspaces: [],
+    loading: false,
+    error: null,
+    refresh: jest.fn(),
+    loadAllWorkspaces: jest.fn(),
+  }),
+}));
+
 jest.mock('next/navigation', () => ({
   useRouter: () => ({
     push: jest.fn(),
@@ -33,6 +43,7 @@ jest.mock('@/contexts/ToastContext/ToastContext', () => ({
 }));
 
 import { useAuth } from '@/contexts/AuthContext';
+import WbWelcome from './WbWelcome';
 
 const mockUseAuth = useAuth as jest.MockedFunction<typeof useAuth>;
 

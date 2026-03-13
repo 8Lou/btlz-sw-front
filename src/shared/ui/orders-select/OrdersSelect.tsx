@@ -157,7 +157,7 @@ export const OrdersSelect = <T extends string>({
               setIsOpen(!isOpen);
             }}
           >
-            <span className="whitespace-nowrap">
+            <span className="block max-w-[80px] truncate">
               {renderLabel ? renderLabel(selectedValue) : selectedValue}
             </span>
             <DownIcon
