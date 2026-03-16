@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import type { Table } from '@tanstack/react-table';
 import type { RowData } from '@tanstack/react-table';
 import { create } from 'zustand';
@@ -229,18 +229,30 @@ export function CellSelectionStoreBridge<TRow extends RowData>({
   table: Table<TRow>;
   children: React.ReactNode;
 }) {
-  React.useEffect(() => {
+  useEffect(() => {
     useCellSelectionStore.getState().setTable(table as Table<RowData>);
     return () => useCellSelectionStore.getState().setTable(null);
   }, [table]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const onPointerUp = () => useCellSelectionStore.getState().releasePointer();
     window.addEventListener('pointerup', onPointerUp);
     return () => window.removeEventListener('pointerup', onPointerUp);
   }, []);
 
-  React.useEffect(() => {
+  useEffect(() => {
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target;
+      if (!(target instanceof HTMLElement)) return;
+      if (target.closest('td')) return;
+      const { selection, clearSelection } = useCellSelectionStore.getState();
+      if (selection != null) clearSelection();
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, []);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (isEditableElement(document.activeElement)) return;
       const { selection, table: t, clearSelection } = useCellSelectionStore.getState();

@@ -35,7 +35,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string[]> = {
   ],
   'primary-disabled': ['border-0 bg-gray-200 text-gray-500', 'cursor-not-allowed'],
   outline: [
-    'bg-transparent border-2 border-gray-300 text-gray-700',
+    'bg-transparent border border-gray-300 text-gray-700',
     'hover:bg-gray-50 hover:border-gray-400',
     'active:bg-gray-100 active:translate-y-px',
   ],

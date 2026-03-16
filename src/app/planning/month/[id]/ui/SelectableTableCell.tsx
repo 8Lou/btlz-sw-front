@@ -5,7 +5,7 @@ import type { Row } from '@tanstack/react-table';
 import { useShallow } from 'zustand/react/shallow';
 import { TableCell, TableCellProps } from '@/shared/ui/table/StyledTable';
 import { useCellSelectionStore, getCellSelectionVisualFlat } from '../store/cellSelectionStore';
-import { useTableData } from '../context/TableDataContext';
+import { useTableData } from '@/app/planning/month/[id]/context/TableDataContext';
 import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 import clsx from 'clsx';
 
@@ -34,7 +34,7 @@ export function SelectableTableCell(props: TableCellProps) {
   const { editingCell } = useTableData();
 
   if (table == null || rowIndex == null || colIndex == null) {
-    return <TableCell {...props} />;
+    return <TableCell {...props} className={clsx(props.className, 'cursor-pointer')} />;
   }
 
   const rows = table.getRowModel().rows;
@@ -43,7 +43,7 @@ export function SelectableTableCell(props: TableCellProps) {
   const disableSelection = cell?.column.columnDef.meta?.disableCellSelection === true;
 
   if (disableSelection) {
-    return <TableCell {...props} />;
+    return <TableCell {...props} className={clsx(props.className, 'cursor-pointer')} />;
   }
 
   const { selected, edgeTop, edgeBottom, edgeLeft, edgeRight } = flat;
@@ -104,7 +104,7 @@ export function SelectableTableCell(props: TableCellProps) {
       style={cellStyle}
       rowIndex={rowIndex}
       colIndex={colIndex}
-      className={clsx(className, 'cursor-cell')}
+      className={clsx(className, 'cursor-pointer')}
       onMouseDown={handleMouseDown}
       onMouseEnter={handleMouseEnter}
     >

@@ -3,7 +3,11 @@ import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, WIDTHS } from '../utils';
 import { CENTER_CELL_CLASS } from '../constants';
-import { formatCurrencyRub, formatPercent } from '@/utils/format';
+import {
+  formatCurrencyRub,
+  formatCurrencyRubNullable,
+  formatFractionPercentNullable,
+} from '@/utils/format';
 
 const commonThClassName =
   '!bg-peach !font-medium !font-sans border-b border-gray-300 leading-[120%] text-gray-900';
@@ -26,7 +30,7 @@ const revenuePlanBlockColumns = [
           thClassName: `${revenuePlanThClassName} !border-b-1 !border-b-gray-600`,
           tdClassName: revenuePlanTdClassName,
         },
-        cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>,
+        cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? ''}</span>,
       }),
       columnHelper.group({
         id: 'revenue_orders_group',
@@ -48,7 +52,7 @@ const revenuePlanBlockColumns = [
               headerLabel: 'Сумма заказов',
             },
             cell: ({ getValue }) => (
-              <span className={CENTER_CELL_CLASS}>{formatCurrencyRub(getValue())}</span>
+              <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(getValue())}</span>
             ),
           }),
           columnHelper.accessor('checklistOrdersCount', {
@@ -61,7 +65,7 @@ const revenuePlanBlockColumns = [
               tdClassName: revenuePlanTdClassName,
               headerLabel: 'Кол-во заказов',
             },
-            cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>,
+            cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? ''}</span>,
           }),
         ],
       }),
@@ -85,7 +89,7 @@ const revenuePlanBlockColumns = [
               headerLabel: 'Сумма выкупов',
             },
             cell: ({ getValue }) => (
-              <span className={CENTER_CELL_CLASS}>{formatCurrencyRub(getValue())}</span>
+              <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(getValue())}</span>
             ),
           }),
           columnHelper.accessor('checklistBuyoutsCount', {
@@ -98,7 +102,7 @@ const revenuePlanBlockColumns = [
               tdClassName: revenuePlanTdClassName,
               headerLabel: 'Кол-во выкупов',
             },
-            cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>,
+            cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? ''}</span>,
           }),
         ],
       }),
@@ -112,7 +116,7 @@ const revenuePlanBlockColumns = [
         },
         enableSorting: false,
         cell: ({ getValue }) => (
-          <span className={CENTER_CELL_CLASS}>{formatPercent(getValue())}</span>
+          <span className={CENTER_CELL_CLASS}>{formatFractionPercentNullable(getValue())}</span>
         ),
       }),
       columnHelper.accessor('ordersWithoutExternal', {
@@ -125,7 +129,7 @@ const revenuePlanBlockColumns = [
         },
         enableSorting: false,
         cell: ({ getValue }) => (
-          <span className={CENTER_CELL_CLASS}>{formatCurrencyRub(getValue())}</span>
+          <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(getValue())}</span>
         ),
       }),
     ],

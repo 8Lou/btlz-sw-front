@@ -2,8 +2,9 @@ import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, WIDTHS } from '../utils';
+import { CELL_FORMAT, type CellFormat } from '../constants';
 import clsx from 'clsx';
-import { formatCurrencyRub, formatPercent } from '@/utils/format';
+import { formatCurrencyRubNullable, formatFractionPercentNullable } from '@/utils/format';
 import { ColumnSumHeader } from '../../ui/ColumnSumHeader';
 
 const STYLES = {
@@ -21,7 +22,7 @@ interface DrrColumnConfig {
   id: string;
   name: string;
   fieldName: DrrFieldName;
-  format: 'rub' | 'percent';
+  format: CellFormat;
 }
 
 const DRR_COLUMNS: DrrColumnConfig[] = [
@@ -29,19 +30,19 @@ const DRR_COLUMNS: DrrColumnConfig[] = [
     id: 'drr_prev30_rub',
     name: 'ДРР, р.',
     fieldName: 'advSumAutoSearch',
-    format: 'rub',
+    format: CELL_FORMAT.RUB,
   },
   {
     id: 'drr_prev30_from_orders',
     name: 'ДРР от заказов',
     fieldName: 'drrFromOrdersPrev',
-    format: 'percent',
+    format: CELL_FORMAT.PERCENT,
   },
   {
     id: 'drr_prev30_from_buyouts',
     name: 'ДРР от выкупов',
     fieldName: 'drrFromBuyoutsPrev',
-    format: 'percent',
+    format: CELL_FORMAT.PERCENT,
   },
 ] as const;
 
@@ -58,8 +59,8 @@ const createDrrColumn = (config: DrrColumnConfig) => {
         <div className={clsx(headerClass)}>
           <ColumnSumHeader
             accessor={config.fieldName}
-            format={config.format === 'rub' ? 'currency' : 'percent'}
-            fractionDigits={config.format === 'percent' ? 2 : undefined}
+            format={config.format === CELL_FORMAT.RUB ? 'currency' : 'fractionPercent'}
+            fractionDigits={config.format === CELL_FORMAT.PERCENT ? 2 : undefined}
             className="w-full text-center"
           />
         </div>
@@ -74,7 +75,9 @@ const createDrrColumn = (config: DrrColumnConfig) => {
     cell: (ctx) => {
       const value = ctx.getValue() as number | null;
       const formattedValue =
-        config.format === 'rub' ? formatCurrencyRub(value ?? 0) : formatPercent(value, 2);
+        config.format === CELL_FORMAT.RUB
+          ? formatCurrencyRubNullable(value)
+          : formatFractionPercentNullable(value);
 
       return <div className={clsx('!bg-gray-light', STYLES.cell)}>{formattedValue}</div>;
     },
@@ -97,7 +100,7 @@ export const planDrrBlock: PlanningTableBlock<MonthlyPlanningRow> = {
   id: 'drr_prev_30',
   section: {
     id: 'drr_prev_30',
-    label: 'План по ДРР',
+    label: 'План ДРР',
     barColor: 'var(--color-peach)',
     defaultExpanded: true,
     barMarginLeft: 12,

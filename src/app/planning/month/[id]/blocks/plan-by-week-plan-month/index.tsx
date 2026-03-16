@@ -2,8 +2,9 @@ import type { CellContext, ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, WIDTHS } from '../utils';
+import { CELL_FORMAT, type CellFormat } from '../constants';
 import clsx from 'clsx';
-import { formatCurrencyRub, formatPercent, parseRubValue } from '@/utils/format';
+import { formatCurrencyRub, formatFractionPercent, parseRubValue } from '@/utils/format';
 import { OrdersSelect } from '@/shared/ui/orders-select';
 import EditableCell from '../../ui/cells/EditableCell';
 import { parsePercentInput } from '../lib/parsers';
@@ -26,7 +27,7 @@ interface ProfitColumnConfig {
   name: string;
   sum: string;
   fieldName: PlanProfitFieldName;
-  format: 'rub' | 'percent';
+  format: CellFormat;
   header?: () => React.ReactNode;
 }
 
@@ -65,14 +66,14 @@ const PROFIT_COLUMNS: ProfitColumnConfig[] = [
     name: 'Расходы на РК',
     sum: '0 ₽',
     fieldName: 'advSum',
-    format: 'rub',
+    format: CELL_FORMAT.RUB,
   },
   {
     id: 'buyout_percent',
     name: '% выкупа',
     sum: '0,00%',
     fieldName: 'drrMonth',
-    format: 'percent',
+    format: CELL_FORMAT.PERCENT,
     header: () => <DrrTypeHeader />,
   },
 ];
@@ -96,7 +97,9 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
     if (!isEditable) {
       return (
         <div className={clsx('!bg-gray-light', STYLES.cell)}>
-          {config.format === 'rub' ? formatCurrencyRub(value) : formatPercent(value, 2)}
+          {config.format === CELL_FORMAT.RUB
+            ? formatCurrencyRub(value)
+            : formatFractionPercent(value, 2)}
         </div>
       );
     }
@@ -108,8 +111,12 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
           nmId={ctx.row.original.nmId}
           fieldName={fieldName}
           cellId={ctx.cell.id}
-          formatValue={config.format === 'rub' ? formatCurrencyRub : (v) => formatPercent(v, 2)}
-          parseValue={config.format === 'rub' ? parseRubValue : parsePercentInput}
+          formatValue={
+            config.format === CELL_FORMAT.RUB
+              ? formatCurrencyRub
+              : (v) => formatFractionPercent(v, 2)
+          }
+          parseValue={config.format === CELL_FORMAT.RUB ? parseRubValue : parsePercentInput}
         />
       </div>
     );

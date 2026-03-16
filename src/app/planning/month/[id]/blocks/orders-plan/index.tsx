@@ -1,11 +1,13 @@
+'use client';
+
 import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import type { MonthlyPlanningTotals } from '../../model/MonthlyPlanningTotals';
 import { columnHelper, WIDTHS } from '../utils';
 import { CENTER_CELL_CLASS } from '../constants';
-import { formatCurrencyRub } from '@/utils/format';
-import { getWeek5Label } from '../../lib/get-week-5-label';
+import { formatCurrencyRub, formatCurrencyRubNullable } from '@/utils/format';
+import { useWeek5Days } from '@/app/planning/month/[id]/lib/week-days';
 
 const ordersPlanBorderBottomLight = 'border-b-1 border-b-gray-300';
 const ordersPlanBorderBottomDark = 'border-b-1 border-b-gray-600';
@@ -26,6 +28,11 @@ const WEEK_NAMES: Record<number, string> = {
   5: 'Неделя 5',
 };
 
+const Week5GroupHeader = () => {
+  const days = useWeek5Days();
+  return <>{`Неделя 5 (${days} дн.)`}</>;
+};
+
 function weekGroup(weekKey: number): ColumnDef<MonthlyPlanningRow, number>[] {
   const sumKey = `ordersSumW${weekKey}` as keyof MonthlyPlanningRow;
   const countKey = `ordersCountW${weekKey}` as keyof MonthlyPlanningRow;
@@ -44,7 +51,7 @@ function weekGroup(weekKey: number): ColumnDef<MonthlyPlanningRow, number>[] {
         headerLabel: `Сумма (${weekName})`,
       },
       cell: ({ getValue }) => (
-        <span className={CENTER_CELL_CLASS}>{formatCurrencyRub(getValue())}</span>
+        <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(getValue())}</span>
       ),
     }),
     columnHelper.accessor((row) => row[countKey] as number, {
@@ -57,7 +64,7 @@ function weekGroup(weekKey: number): ColumnDef<MonthlyPlanningRow, number>[] {
         tdClassName: ordersPlanTdClassName,
         headerLabel: `Кол-во (${weekName})`,
       },
-      cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>,
+      cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? ''}</span>,
     }),
   ];
 }
@@ -104,11 +111,7 @@ const ordersPlanBlockColumns = [
       }),
       columnHelper.group({
         id: 'orders_plan_week_5',
-        header: () => {
-          const year = new Date().getFullYear();
-          const month = new Date().getMonth() + 1;
-          return getWeek5Label(year, month);
-        },
+        header: () => <Week5GroupHeader />,
         size: WIDTHS.XL3,
         meta: {
           thClassName: ordersPlanGroupThClassName,
@@ -133,7 +136,7 @@ const ordersPlanBlockColumns = [
               headerLabel: 'Сумма (Месяц)',
             },
             cell: ({ getValue }) => (
-              <span className={CENTER_CELL_CLASS}>{formatCurrencyRub(getValue())}</span>
+              <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(getValue())}</span>
             ),
           }),
           columnHelper.accessor('ordersCount', {
@@ -146,7 +149,7 @@ const ordersPlanBlockColumns = [
               tdClassName: `${ordersPlanTdClassName}`,
               headerLabel: 'Кол-во (Месяц)',
             },
-            cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>,
+            cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? ''}</span>,
           }),
         ],
       }),

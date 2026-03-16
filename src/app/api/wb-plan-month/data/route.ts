@@ -4,7 +4,8 @@ import { USE_WB_PLAN_MONTH_MOCK, getMonthlyPlanningMockResponse } from '../mock'
 
 export async function POST(req: Request): Promise<Response> {
   if (USE_WB_PLAN_MONTH_MOCK) {
-    const mock = getMonthlyPlanningMockResponse();
+    const body = await req.json().catch(() => ({}));
+    const mock = getMonthlyPlanningMockResponse(body.isDetailedByWeeks ?? false);
     return NextResponse.json(mock);
   }
 

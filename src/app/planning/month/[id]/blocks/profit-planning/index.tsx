@@ -3,12 +3,12 @@ import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, WIDTHS } from '../utils';
-import { formatCurrencyRub, formatPercent } from '@/utils/format';
+import { CELL_FORMAT, type CellFormat } from '../constants';
+import { formatCurrencyRubNullable, formatFractionPercentNullable } from '@/utils/format';
 import { parsePercentInput } from '../lib/parsers';
 import EditableCell from '../../ui/cells/EditableCell';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import { getMarginBackgroundColor, getColumnMinMax, headerWithBreak } from './lib';
-import { getMockPlanningValue } from '@/app/planning/month/mocks/getMockPlanningValue';
 
 const STYLES = {
   cell: 'w-full h-full flex items-center justify-center !bg-gray-light',
@@ -31,12 +31,18 @@ type PlanProfitingFieldName =
   | 'additionalCosts'
   | 'spp';
 
+type PlanProfitingExtendedFieldName =
+  | 'priceBeforeSpp'
+  | 'priceWithSpp'
+  | 'marginBeforeDrr'
+  | 'marginWithDrr';
+
 interface PlanProfitingColumnConfig {
   id: string;
   header: string | (() => ReactNode);
   fieldName?: PlanProfitingFieldName;
-  extendedFieldName?: string;
-  format: 'rub' | 'percent';
+  extendedFieldName?: PlanProfitingExtendedFieldName;
+  format: CellFormat;
   editable?: boolean;
 }
 
@@ -45,64 +51,64 @@ const PROFIT_PLANING_COLUMNS: PlanProfitingColumnConfig[] = [
     id: 'price_before_spp',
     header: headerWithBreak('Цена до', 'СПП'),
     extendedFieldName: 'priceBeforeSpp',
-    format: 'rub',
+    format: CELL_FORMAT.RUB,
   },
-  { id: 'spp', header: 'СПП', fieldName: 'spp', format: 'percent' },
+  { id: 'spp', header: 'СПП', fieldName: 'spp', format: CELL_FORMAT.PERCENT },
   {
     id: 'price_with_spp',
     header: 'Цена с СПП',
     extendedFieldName: 'priceWithSpp',
-    format: 'rub',
+    format: CELL_FORMAT.RUB,
   },
   {
     id: 'buyout_percent',
     header: 'Процент выкупа',
     fieldName: 'buyoutPercent',
-    format: 'percent',
+    format: CELL_FORMAT.PERCENT,
   },
   {
     id: 'sebes_rub',
     header: headerWithBreak('Себестоим', 'ость'),
     fieldName: 'sebesRub',
-    format: 'rub',
+    format: CELL_FORMAT.RUB,
   },
   {
     id: 'markirovka_rub',
     header: headerWithBreak('Маркиро', 'вка'),
     fieldName: 'markirovkaRub',
-    format: 'rub',
+    format: CELL_FORMAT.RUB,
   },
   {
     id: 'perc_mp',
     header: headerWithBreak('Комиссия', 'МП'),
     fieldName: 'percMp',
-    format: 'percent',
+    format: CELL_FORMAT.PERCENT,
   },
   {
     id: 'delivery_mp',
     header: 'Логистика',
     fieldName: 'deliveryMpWithBuyoutRub',
-    format: 'rub',
+    format: CELL_FORMAT.RUB,
   },
-  { id: 'hranenie_rub', header: 'Хранение', fieldName: 'hranenieRub', format: 'rub' },
+  { id: 'hranenie_rub', header: 'Хранение', fieldName: 'hranenieRub', format: CELL_FORMAT.RUB },
   {
     id: 'acquiring_perc',
     header: 'Эквайринг',
     fieldName: 'acquiringPerc',
-    format: 'percent',
+    format: CELL_FORMAT.PERCENT,
   },
   {
     id: 'tax_total_perc',
     header: 'Общий процент налога',
     fieldName: 'taxTotalPerc',
-    format: 'percent',
+    format: CELL_FORMAT.PERCENT,
   },
-  { id: 'priemka_rub', header: 'Приемка', fieldName: 'priemkaRub', format: 'rub' },
+  { id: 'priemka_rub', header: 'Приемка', fieldName: 'priemkaRub', format: CELL_FORMAT.RUB },
   {
     id: 'additional_costs',
     header: headerWithBreak('Доп.', 'Расходы'),
     fieldName: 'additionalCosts',
-    format: 'rub',
+    format: CELL_FORMAT.RUB,
   },
   {
     id: 'margin_before_drr',
@@ -118,7 +124,7 @@ const PROFIT_PLANING_COLUMNS: PlanProfitingColumnConfig[] = [
       </InfoTooltip>
     ),
     extendedFieldName: 'marginBeforeDrr',
-    format: 'percent',
+    format: CELL_FORMAT.PERCENT,
     editable: false,
   },
   {
@@ -135,7 +141,7 @@ const PROFIT_PLANING_COLUMNS: PlanProfitingColumnConfig[] = [
       </InfoTooltip>
     ),
     extendedFieldName: 'marginWithDrr',
-    format: 'percent',
+    format: CELL_FORMAT.PERCENT,
     editable: false,
   },
 ];
@@ -144,14 +150,13 @@ function getRowValue(
   row: MonthlyPlanningRow,
   config: PlanProfitingColumnConfig,
 ): number | null | undefined {
-  let value: number | null | undefined;
   if (config.fieldName) {
-    value = row[config.fieldName];
-  } else if (config.extendedFieldName) {
-    value = (row as unknown as Record<string, number | null | undefined>)[config.extendedFieldName];
+    return row[config.fieldName];
   }
-  if (value == null) return getMockPlanningValue(config.id, row.nmId);
-  return value;
+  if (config.extendedFieldName) {
+    return row[config.extendedFieldName];
+  }
+  return null;
 }
 
 const createPlanProfitingColumn = (config: PlanProfitingColumnConfig) =>
@@ -166,7 +171,6 @@ const createPlanProfitingColumn = (config: PlanProfitingColumnConfig) =>
     },
     cell: (ctx) => {
       const rawValue = ctx.getValue() as number | null | undefined;
-      const value = rawValue ?? 0;
 
       const isMarginColumn = config.id === 'margin_before_drr' || config.id === 'margin_with_drr';
 
@@ -181,7 +185,9 @@ const createPlanProfitingColumn = (config: PlanProfitingColumnConfig) =>
 
       if (config.editable === false) {
         const formatted =
-          config.format === 'rub' ? formatCurrencyRub(value) : formatPercent(value, 2);
+          config.format === CELL_FORMAT.RUB
+            ? formatCurrencyRubNullable(rawValue)
+            : formatFractionPercentNullable(rawValue, 2);
         return (
           <div
             className={
@@ -194,14 +200,20 @@ const createPlanProfitingColumn = (config: PlanProfitingColumnConfig) =>
         );
       }
       const fieldName = (config.fieldName ?? config.extendedFieldName) as keyof MonthlyPlanningRow;
+      const formatValue =
+        config.format === CELL_FORMAT.RUB
+          ? formatCurrencyRubNullable
+          : (v?: string | number | null) => formatFractionPercentNullable(v, 2);
+      const parseValue = config.format === CELL_FORMAT.PERCENT ? parsePercentInput : undefined;
+
       return (
         <EditableCell
-          value={value ?? null}
+          value={rawValue ?? null}
           nmId={ctx.row.original.nmId}
           fieldName={fieldName}
           cellId={ctx.cell.id}
-          formatValue={config.format === 'rub' ? formatCurrencyRub : (v) => formatPercent(v, 2)}
-          parseValue={config.format === 'percent' ? parsePercentInput : undefined}
+          formatValue={formatValue}
+          parseValue={parseValue}
         />
       );
     },

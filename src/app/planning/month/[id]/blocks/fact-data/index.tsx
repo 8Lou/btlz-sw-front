@@ -4,7 +4,12 @@ import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, WIDTHS } from '../utils';
 import { CENTER_CELL_CLASS } from '../constants';
-import { formatCurrencyRub, formatPercent } from '@/utils/format';
+import {
+  formatCurrencyRub,
+  formatCurrencyRubNullable,
+  formatFractionPercent,
+  formatFractionPercentNullable,
+} from '@/utils/format';
 import clsx from 'clsx';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import PlanningCheckboxCell from '../../ui/cells/PlanningCheckboxCell';
@@ -22,12 +27,26 @@ const STYLES = {
 const factDataTdClassName = STYLES.tdBase;
 
 const renderCurrencyCell = ({ getValue }: { getValue: () => number | null }) => (
-  <span className={CENTER_CELL_CLASS}>{formatCurrencyRub(getValue())}</span>
+  <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(getValue())}</span>
 );
 
 const renderPercentCell = ({ getValue }: { getValue: () => number | null }) => (
-  <span className={CENTER_CELL_CLASS}>{formatPercent(getValue() ?? 0)}</span>
+  <span className={CENTER_CELL_CLASS}>{formatFractionPercentNullable(getValue())}</span>
 );
+
+const getPlanCompletionFraction = (
+  pct: number | null | undefined,
+  profit: number | null | undefined,
+  plan: number | null | undefined,
+): number | null => {
+  if (pct != null) {
+    return pct / 100;
+  }
+  if (plan == null || plan <= 0) {
+    return null;
+  }
+  return (profit ?? 0) / plan;
+};
 
 const fillBgClass = (percent: number): string => {
   if (percent < 20) return '';
@@ -76,7 +95,10 @@ const factDataBlockColumns = [
   columnHelper.accessor('drrFact', {
     id: 'fact_drr',
     header: ({ table }) =>
-      createFactHeader('ДРР актуальный', formatPercent(table.options.meta?.totals?.drrFact ?? 0)),
+      createFactHeader(
+        'ДРР актуальный',
+        formatFractionPercent(table.options.meta?.totals?.drrFact ?? 0),
+      ),
     size: WIDTHS.SM,
     enableSorting: false,
     meta: {
@@ -107,7 +129,7 @@ const factDataBlockColumns = [
     header: ({ table }) =>
       createFactHeader(
         '% заказов\nс внешки',
-        formatPercent(table.options.meta?.totals?.ordersExtPercFact ?? 0),
+        formatFractionPercent(table.options.meta?.totals?.ordersExtPercFact ?? 0),
       ),
     size: WIDTHS.SM,
     enableSorting: false,
@@ -175,20 +197,14 @@ const factDataBlockColumns = [
     cell: renderCurrencyCell,
   }),
   columnHelper.accessor(
-    (row) => {
-      const pct = row.planCompletionPercent;
-      if (pct != null) return pct / 100;
-      const profit = row.profitWithAdvFact ?? 0;
-      const plan = row.planProfit;
-      if (!plan || plan <= 0) return null;
-      return profit / plan;
-    },
+    (row) =>
+      getPlanCompletionFraction(row.planCompletionPercent, row.profitWithAdvFact, row.planProfit),
     {
       id: 'fact_plan_fulfillment',
       header: ({ table }) =>
         createFactHeader(
           'Вып. плана',
-          formatPercent(table.options.meta?.totals?.planCompletionPercent ?? 0),
+          formatFractionPercent(table.options.meta?.totals?.planCompletionPercent ?? 0),
         ),
       size: WIDTHS.SM,
       enableSorting: false,
@@ -196,19 +212,23 @@ const factDataBlockColumns = [
         thClassName: STYLES.thBase,
         headerLabel: 'Вып. плана',
         tdClassName: (row: MonthlyPlanningRow) => {
-          const value = row.planCompletionPercent;
-          const plan = row.planProfit;
-          if (!plan) return factDataTdClassName;
-          const profit = row.profitWithAdvFact ?? 0;
-          const percent = value != null ? value : (profit / plan) * 100;
-          return clsx(factDataTdClassName, fillBgClass(percent));
+          const fraction = getPlanCompletionFraction(
+            row.planCompletionPercent,
+            row.profitWithAdvFact,
+            row.planProfit,
+          );
+          if (fraction == null) return factDataTdClassName;
+          return clsx(factDataTdClassName, fillBgClass(fraction * 100));
         },
       },
-      cell: ({ row }) => (
-        <span className={CENTER_CELL_CLASS}>
-          {formatPercent(row.original.planCompletionPercent)}
-        </span>
-      ),
+      cell: ({ row }) => {
+        const value = getPlanCompletionFraction(
+          row.original.planCompletionPercent,
+          row.original.profitWithAdvFact,
+          row.original.planProfit,
+        );
+        return <span className={CENTER_CELL_CLASS}>{formatFractionPercentNullable(value)}</span>;
+      },
     },
   ),
   columnHelper.display({
@@ -216,7 +236,7 @@ const factDataBlockColumns = [
     header: ({ table }) =>
       createFactHeader(
         'План выпол\nнен',
-        formatPercent(table.options.meta?.totals?.isPlanCompleted ?? 0),
+        formatFractionPercent(table.options.meta?.totals?.isPlanCompleted ?? 0),
       ),
     size: WIDTHS.XXSM,
     enableSorting: false,

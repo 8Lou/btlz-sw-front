@@ -2,7 +2,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper } from '../utils';
-import { formatCurrencyRub, formatPercent } from '@/utils/format';
+import { formatCurrencyRubNullable, formatFractionPercentNullable } from '@/utils/format';
 import { getDynamicsBgStyleForRow } from '../../lib/dynamics-formatting';
 
 const STYLES = {
@@ -78,12 +78,17 @@ const createWeekColumn = (week: WeekColumnConfig): ColumnDef<MonthlyPlanningRow>
           const percentValue = row.drrPrevMonth;
           return (
             <div className="flex h-full min-h-full w-full items-center justify-center">
-              {formatPercent(percentValue, 1)}
+              {formatFractionPercentNullable(
+                percentValue == null ? null : Math.abs(percentValue),
+                0,
+              )}
             </div>
           );
         }
         return (
-          <div className="flex h-full items-center justify-center">{formatCurrencyRub(sum)}</div>
+          <div className="flex h-full items-center justify-center">
+            {formatCurrencyRubNullable(sum)}
+          </div>
         );
       }
 
@@ -91,9 +96,9 @@ const createWeekColumn = (week: WeekColumnConfig): ColumnDef<MonthlyPlanningRow>
       return (
         <div className="flex h-full">
           <div className="w-25 flex items-center justify-center border-r border-gray-20">
-            {formatCurrencyRub(sum)}
+            {formatCurrencyRubNullable(sum)}
           </div>
-          <div className="w-20 flex items-center justify-center">{count ?? 0}</div>
+          <div className="w-20 flex items-center justify-center">{count ?? ''}</div>
         </div>
       );
     },

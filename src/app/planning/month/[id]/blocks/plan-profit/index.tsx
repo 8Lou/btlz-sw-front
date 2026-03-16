@@ -2,8 +2,9 @@ import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, WIDTHS } from '../utils';
+import { CELL_FORMAT, type CellFormat } from '../constants';
 import clsx from 'clsx';
-import { formatCurrencyRub, formatPercentDynamic } from '@/utils/format';
+import { formatCurrencyRubNullable, formatFractionPercentNullable } from '@/utils/format';
 
 const STYLES = {
   headerMain:
@@ -21,7 +22,7 @@ interface ProfitColumnConfig {
   name: string;
   sum: string;
   fieldName: PlanProfitFieldName;
-  format: 'rub' | 'percent';
+  format: CellFormat;
 }
 
 const PROFIT_COLUMNS: ProfitColumnConfig[] = [
@@ -30,14 +31,14 @@ const PROFIT_COLUMNS: ProfitColumnConfig[] = [
     name: 'Средний чек',
     sum: '0 ₽',
     fieldName: 'avgPrice',
-    format: 'rub',
+    format: CELL_FORMAT.RUB,
   },
   {
     id: 'percent_buyout',
     name: '% выкупа',
     sum: '0,00%',
     fieldName: 'buyoutPercent',
-    format: 'percent',
+    format: CELL_FORMAT.PERCENT,
   },
 ];
 
@@ -61,9 +62,11 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
       tdClassName: STYLES.tdBase,
     },
     cell: (ctx) => {
-      const value = (ctx.getValue() as number | null) ?? 0;
+      const value = ctx.getValue() as number | null;
       const formattedValue =
-        config.format === 'rub' ? formatCurrencyRub(value) : formatPercentDynamic(value, 1);
+        config.format === CELL_FORMAT.RUB
+          ? formatCurrencyRubNullable(value)
+          : formatFractionPercentNullable(value, 2);
 
       return <div className={clsx('!bg-gray-light', STYLES.cell)}>{formattedValue}</div>;
     },
@@ -86,7 +89,7 @@ export const planProfitBlock: PlanningTableBlock<MonthlyPlanningRow> = {
   id: 'profit_plan',
   section: {
     id: 'profit_plan',
-    label: 'План прибыли',
+    label: 'План прибыль',
     barColor: 'var(--color-peach)',
     defaultExpanded: true,
     barMarginLeft: 12,

@@ -1,11 +1,13 @@
+'use client';
+
 import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '@/app/planning/month/[id]/blocks/types';
 import type { MonthlyPlanningRow } from '@/app/planning/month/[id]/model/MonthlyPlanningRow';
 import type { MonthlyPlanningTotals } from '@/app/planning/month/[id]/model/MonthlyPlanningTotals';
 import { columnHelper, WIDTHS } from '@/app/planning/month/[id]/blocks/utils';
 import { CENTER_CELL_CLASS } from '@/app/planning/month/[id]/blocks/constants';
-import { formatCurrencyRub } from '@/utils/format';
-import { getWeek5Label } from '@/app/planning/month/[id]/lib/get-week-5-label';
+import { formatCurrencyRub, formatCurrencyRubNullable } from '@/utils/format';
+import { useWeek5Days } from '@/app/planning/month/[id]/lib/week-days';
 
 const borderBottomLight = 'border-b-1 border-b-gray-300';
 const borderBottomDark = 'border-b-1 border-b-gray-600';
@@ -27,6 +29,11 @@ const BUYOUTS_WEEK_NAMES: Record<number, string> = {
   5: 'Неделя 5',
 };
 
+const Week5GroupHeader = () => {
+  const days = useWeek5Days();
+  return <>{`Неделя 5 (${days} дн.)`}</>;
+};
+
 function buildWeekGroup(weekKey: number) {
   const sumKey = `buyoutsSumW${weekKey}` as keyof MonthlyPlanningRow;
   const countKey = `buyoutsCountW${weekKey}` as keyof MonthlyPlanningRow;
@@ -45,7 +52,7 @@ function buildWeekGroup(weekKey: number) {
         headerLabel: `Сумма (${weekName})`,
       },
       cell: ({ getValue }) => (
-        <span className={CENTER_CELL_CLASS}>{formatCurrencyRub(getValue())}</span>
+        <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(getValue())}</span>
       ),
     }),
     columnHelper.accessor((row) => row[countKey] as number, {
@@ -58,7 +65,7 @@ function buildWeekGroup(weekKey: number) {
         tdClassName: tdClassName,
         headerLabel: `Кол-во (${weekName})`,
       },
-      cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>,
+      cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? ''}</span>,
     }),
   ];
 }
@@ -109,11 +116,7 @@ const buyoutsPlanBlockColumns = [
       }),
       columnHelper.group({
         id: 'buyouts_plan_week_5',
-        header: () => {
-          const year = new Date().getFullYear();
-          const month = new Date().getMonth() + 1;
-          return getWeek5Label(year, month);
-        },
+        header: () => <Week5GroupHeader />,
         size: WIDTHS.XL3,
         meta: {
           thClassName: groupThClassName,
@@ -140,7 +143,7 @@ const buyoutsPlanBlockColumns = [
               headerLabel: 'Сумма (Месяц)',
             },
             cell: ({ getValue }) => (
-              <span className={CENTER_CELL_CLASS}>{formatCurrencyRub(getValue())}</span>
+              <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(getValue())}</span>
             ),
           }),
           columnHelper.accessor('buyoutsCount', {
@@ -153,7 +156,7 @@ const buyoutsPlanBlockColumns = [
               tdClassName: `${tdClassName} ${buyoutsPlanBorderRight}`,
               headerLabel: 'Кол-во (Месяц)',
             },
-            cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? '0'}</span>,
+            cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? ''}</span>,
           }),
         ],
       }),

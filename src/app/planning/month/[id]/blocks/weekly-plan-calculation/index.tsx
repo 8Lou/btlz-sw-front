@@ -6,9 +6,9 @@ import type { MonthlyPlanningRow } from '@/app/planning/month/[id]/model/Monthly
 import { columnHelper } from '@/app/planning/month/[id]/blocks/utils';
 import EditableCell from '@/app/planning/month/[id]/ui/cells/EditableCell';
 import {
-  formatCurrencyRub,
-  formatNumber,
-  formatPercent,
+  formatCurrencyRubNullable,
+  formatNumberNullable,
+  formatSignedFractionPercentDelta,
   parseNumberValue,
   parseRubValue,
 } from '@/utils/format';
@@ -18,7 +18,8 @@ import {
 } from '@/app/planning/month/[id]/lib/dynamics-formatting';
 import { useTableData } from '@/app/planning/month/[id]/context/TableDataContext';
 import { ColumnSumHeader } from '@/app/planning/month/[id]/ui/ColumnSumHeader';
-import { getWeek5DaysCount } from '@/app/planning/month/[id]/lib/get-week-5-label';
+import { CELL_FORMAT, type CellFormat } from '@/app/planning/month/[id]/blocks/constants';
+import { useWeek5Days } from '@/app/planning/month/[id]/lib/week-days';
 import clsx from 'clsx';
 
 const WEEK_COLUMN_IDS = {
@@ -49,7 +50,7 @@ interface WeekColumnConfig {
   name: string;
   fieldName: keyof MonthlyPlanningRow;
   editMode: EditMode;
-  formatType: 'rub' | 'percent';
+  formatType: CellFormat;
 }
 const WEEK_HEADER_LABELS: Record<number, string> = {
   1: 'Неделя 1 (понедельный)',
@@ -62,59 +63,77 @@ const WEEK_HEADER_LABELS: Record<number, string> = {
 };
 
 const WEEKS: WeekColumnConfig[] = [
-  { id: 1, name: 'Неделя 1', fieldName: 'planMonthW1', editMode: 'byWeeks', formatType: 'rub' },
-  { id: 2, name: 'Неделя 2', fieldName: 'planMonthW2', editMode: 'byWeeks', formatType: 'rub' },
-  { id: 3, name: 'Неделя 3', fieldName: 'planMonthW3', editMode: 'byWeeks', formatType: 'rub' },
-  { id: 4, name: 'Неделя 4', fieldName: 'planMonthW4', editMode: 'byWeeks', formatType: 'rub' },
-  { id: 5, name: 'Неделя 5', fieldName: 'planMonthW5', editMode: 'byWeeks', formatType: 'rub' },
+  {
+    id: 1,
+    name: 'Неделя 1',
+    fieldName: 'planMonthW1',
+    editMode: 'byWeeks',
+    formatType: CELL_FORMAT.RUB,
+  },
+  {
+    id: 2,
+    name: 'Неделя 2',
+    fieldName: 'planMonthW2',
+    editMode: 'byWeeks',
+    formatType: CELL_FORMAT.RUB,
+  },
+  {
+    id: 3,
+    name: 'Неделя 3',
+    fieldName: 'planMonthW3',
+    editMode: 'byWeeks',
+    formatType: CELL_FORMAT.RUB,
+  },
+  {
+    id: 4,
+    name: 'Неделя 4',
+    fieldName: 'planMonthW4',
+    editMode: 'byWeeks',
+    formatType: CELL_FORMAT.RUB,
+  },
+  {
+    id: 5,
+    name: 'Неделя 5',
+    fieldName: 'planMonthW5',
+    editMode: 'byWeeks',
+    formatType: CELL_FORMAT.RUB,
+  },
   {
     id: WEEK_COLUMN_IDS.ALL_WEEKS,
     name: 'План месяц',
     fieldName: 'planMonth',
     editMode: 'byMonth',
-    formatType: 'rub',
+    formatType: CELL_FORMAT.RUB,
   },
   {
     id: WEEK_COLUMN_IDS.ORDERS_DYNAMICS,
     name: 'Дин. заказов от пред. мес.',
     fieldName: 'ordersDynamicsPrevMonth',
     editMode: false,
-    formatType: 'percent',
+    formatType: CELL_FORMAT.PERCENT,
   },
 ];
 
 const WeekHeader = ({ week }: { week: WeekColumnConfig }) => {
   const { filters } = useTableData();
-
   const isDynamics = week.id === WEEK_COLUMN_IDS.ORDERS_DYNAMICS;
   const planType = filters?.planType;
   const isRubMode = !planType || planType.endsWith('_sum');
-  const format = isDynamics ? 'percent' : isRubMode ? 'currency' : 'number';
+  const format = isDynamics ? 'signedFractionPercentDelta' : isRubMode ? 'currency' : 'number';
+  const week5Days = useWeek5Days();
 
-  if (week.id === 5) {
-    // месяц берём из фильтров; если его нет — используем текущий календарный месяц
-    const month = filters?.month ?? new Date().getMonth() + 1;
-    // год всегда берём текущий, так как план помесячный в рамках текущего года
-    const year = new Date().getFullYear();
-    const days = getWeek5DaysCount(year, month);
-
-    return (
-      <div className="flex flex-col h-full w-full">
-        <div
-          className={`${STYLES.headerMain} ${STYLES.headerMainWeekly}`}
-        >{`Неделя 5\n(${days} дн.)`}</div>
-        <div className={`${STYLES.headerSub} ${STYLES.headerSubWeekly}`}>
-          <ColumnSumHeader accessor={week.fieldName} format={format} className="w-full" />
-        </div>
-      </div>
-    );
-  }
+  const headerName = week.id === 5 ? `Неделя 5\n(${week5Days} дн.)` : week.name;
 
   return (
     <div className="flex flex-col h-full w-full">
-      <div className={`${STYLES.headerMain} ${STYLES.headerMainWeekly}`}>{week.name}</div>
+      <div className={`${STYLES.headerMain} ${STYLES.headerMainWeekly}`}>{headerName}</div>
       <div className={`${STYLES.headerSub} ${STYLES.headerSubWeekly}`}>
-        <ColumnSumHeader accessor={week.fieldName} format={format} className="w-full" />
+        <ColumnSumHeader
+          accessor={week.fieldName}
+          format={format}
+          fractionDigits={isDynamics ? 1 : undefined}
+          className="w-full"
+        />
       </div>
     </div>
   );
@@ -143,16 +162,18 @@ const WeekCell = ({ ctx, week, isDynamics }: WeekCellProps) => {
           nmId={ctx.row.original.nmId}
           fieldName={week.fieldName}
           cellId={ctx.cell.id}
-          formatValue={(val) => (isRubMode ? formatCurrencyRub(val) : formatNumber(val))}
+          formatValue={(val) =>
+            isRubMode ? formatCurrencyRubNullable(val) : formatNumberNullable(val)
+          }
           parseValue={isRubMode ? parseRubValue : parseNumberValue}
         />
       );
     }
   }
 
-  if (week.formatType === 'percent') {
+  if (week.formatType === CELL_FORMAT.PERCENT) {
     const raw = ctx.row.original.ordersDynamicsPrevMonth;
-    const formattedValue = formatPercent(raw, 1);
+    const formattedValue = formatSignedFractionPercentDelta(raw, 1);
 
     return (
       <div className={clsx(STYLES.cell, isDynamics && getDynamicsBackgroundClassName(value ?? 0))}>
@@ -161,7 +182,7 @@ const WeekCell = ({ ctx, week, isDynamics }: WeekCellProps) => {
     );
   }
 
-  const formattedValue = isRubMode ? formatCurrencyRub(value) : formatNumber(value);
+  const formattedValue = isRubMode ? formatCurrencyRubNullable(value) : formatNumberNullable(value);
 
   return (
     <div className={clsx(STYLES.cell, isDynamics && getDynamicsBackgroundClassName(value ?? 0))}>

@@ -127,13 +127,14 @@ const MOCK_ROW: MonthlyPlanningRow = {
   middleBill: null,
 };
 
-export function getMonthlyPlanningMockResponse(): MonthlyPlanningResponse {
+export function getMonthlyPlanningMockResponse(isDetailedByWeeks = false): MonthlyPlanningResponse {
+  const row = { ...MOCK_ROW, isDetailedByWeeks };
   const mockData: MonthlyPlanningRow[] = [
-    MOCK_ROW,
-    { ...MOCK_ROW, nmId: 172251762, vendorCode: 'K-N2' },
-    { ...MOCK_ROW, nmId: 172251763, vendorCode: 'K-N3' },
-    { ...MOCK_ROW, nmId: 172251764, vendorCode: 'K-N4' },
-    { ...MOCK_ROW, nmId: 172251765, vendorCode: 'K-N5' },
+    row,
+    { ...row, nmId: 172251762, vendorCode: 'K-N2' },
+    { ...row, nmId: 172251763, vendorCode: 'K-N3' },
+    { ...row, nmId: 172251764, vendorCode: 'K-N4' },
+    { ...row, nmId: 172251765, vendorCode: 'K-N5' },
   ];
 
   return {
