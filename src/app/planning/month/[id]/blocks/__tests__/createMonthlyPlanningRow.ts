@@ -124,4 +124,3 @@ describe('createMonthlyPlanningRow helper', () => {
     expect(row.avgPrice).toBe(0);
   });
 });
-

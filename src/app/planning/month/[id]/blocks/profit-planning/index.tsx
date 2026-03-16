@@ -168,19 +168,27 @@ const createPlanProfitingColumn = (config: PlanProfitingColumnConfig) =>
     meta: {
       thClassName: `${STYLES.thBase} !border-b !border-b-gray`,
       tdClassName: `${STYLES.tdBase}`,
+      getExportValue: (cell) => {
+        const raw = cell.getValue();
+        if (typeof raw !== 'number') return '';
+        return config.format === CELL_FORMAT.RUB
+          ? (formatCurrencyRubNullable(raw) ?? '')
+          : (formatFractionPercentNullable(raw, 2) ?? '');
+      },
     },
     cell: (ctx) => {
-      const rawValue = ctx.getValue() as number | null | undefined;
+      const rawAny = ctx.getValue();
+      const rawValue = typeof rawAny === 'number' ? rawAny : null;
 
       const isMarginColumn = config.id === 'margin_before_drr' || config.id === 'margin_with_drr';
 
       let marginBgColor: string | null = null;
 
-      if (isMarginColumn) {
+      if (isMarginColumn && rawValue != null) {
         const range = getColumnMinMax(ctx);
         const min = range?.min ?? 0;
         const max = range?.max ?? 1;
-        marginBgColor = getMarginBackgroundColor(rawValue ?? 0, min, max);
+        marginBgColor = getMarginBackgroundColor(rawValue, min, max);
       }
 
       if (config.editable === false) {

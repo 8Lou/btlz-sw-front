@@ -9,6 +9,7 @@ import PlanningIcon from '@/icons/PlanningIcon';
 import MinusIcon from '@/icons/MinusIcon';
 import PlusIcon from '@/icons/PlusIcon';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
+import { isDevEnvironment } from '@/shared/consts/environment';
 import { handleKeyboardActivation } from '@/shared/utils/keyboardUtils';
 import styles from './Sidebar.module.scss';
 import clsx from 'clsx';
@@ -138,7 +139,9 @@ export const PlanningGroup: React.FC<PlanningGroupProps> = ({
       {isPlanningOpen && !disabled && (
         <div className={styles.planningSubmenu}>
           <div className={styles.planningSubmenuLine} />
-          {PLANNING_SUB_ITEMS.map(({ section, label }) => {
+          {PLANNING_SUB_ITEMS.filter(({ section }) =>
+            isDevEnvironment ? true : !['season', 'summary', 'actions', 'giveaways'].includes(section),
+          ).map(({ section, label }) => {
             const subHref = getPlanningRoute(section);
             const isSubActive = isActiveRoute(subHref);
 

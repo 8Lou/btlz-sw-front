@@ -29,6 +29,10 @@ const revenuePlanBlockColumns = [
         meta: {
           thClassName: `${revenuePlanThClassName} !border-b-1 !border-b-gray-600`,
           tdClassName: revenuePlanTdClassName,
+          getExportValue: (cell) => {
+            const raw = cell.getValue();
+            return raw == null ? '' : String(raw);
+          },
         },
         cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? ''}</span>,
       }),
@@ -50,6 +54,10 @@ const revenuePlanBlockColumns = [
               thClassName: `${revenuePlanThClassName} !border-b-1 !border-b-gray-600`,
               tdClassName: revenuePlanTdClassName,
               headerLabel: 'Сумма заказов',
+              getExportValue: (cell) => {
+                const raw = cell.getValue();
+                return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
+              },
             },
             cell: ({ getValue }) => (
               <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(getValue())}</span>
@@ -64,6 +72,10 @@ const revenuePlanBlockColumns = [
               thClassName: `${revenuePlanThClassName} !border-b-1 !border-b-gray-600`,
               tdClassName: revenuePlanTdClassName,
               headerLabel: 'Кол-во заказов',
+              getExportValue: (cell) => {
+                const raw = cell.getValue();
+                return raw == null ? '' : String(raw);
+              },
             },
             cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? ''}</span>,
           }),
@@ -87,6 +99,10 @@ const revenuePlanBlockColumns = [
               thClassName: `${revenuePlanThClassName} !border-b-1 !border-b-gray-600`,
               tdClassName: revenuePlanTdClassName,
               headerLabel: 'Сумма выкупов',
+              getExportValue: (cell) => {
+                const raw = cell.getValue();
+                return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
+              },
             },
             cell: ({ getValue }) => (
               <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(getValue())}</span>
@@ -101,6 +117,10 @@ const revenuePlanBlockColumns = [
               thClassName: `${revenuePlanThClassName} !border-b-1 !border-b-gray-600`,
               tdClassName: revenuePlanTdClassName,
               headerLabel: 'Кол-во выкупов',
+              getExportValue: (cell) => {
+                const raw = cell.getValue();
+                return raw == null ? '' : String(raw);
+              },
             },
             cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? ''}</span>,
           }),
@@ -113,6 +133,10 @@ const revenuePlanBlockColumns = [
         meta: {
           thClassName: `${revenuePlanThClassName} !border-b-1 !border-b-gray-600 [&_.flex-1]:min-w-21`,
           tdClassName: revenuePlanTdClassName,
+          getExportValue: (cell) => {
+            const raw = cell.getValue();
+            return typeof raw === 'number' ? (formatFractionPercentNullable(raw) ?? '') : '';
+          },
         },
         enableSorting: false,
         cell: ({ getValue }) => (
@@ -126,6 +150,10 @@ const revenuePlanBlockColumns = [
         meta: {
           thClassName: `${revenuePlanThClassName} !border-r-1 !border-r-gray-600 !border-b-1 !border-b-gray-600 [&_.flex-1]:[&_.flex-1]:min-w-20.5`,
           tdClassName: `${revenuePlanTdClassName} !border-r-1 !border-r-gray-600`,
+          getExportValue: (cell) => {
+            const raw = cell.getValue();
+            return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
+          },
         },
         enableSorting: false,
         cell: ({ getValue }) => (

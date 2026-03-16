@@ -76,6 +76,10 @@ const factDataBlockColumns = [
       thClassName: STYLES.thBase,
       tdClassName: factDataTdClassName,
       headerLabel: 'Заказы',
+      getExportValue: (cell) => {
+        const raw = cell.getValue();
+        return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
+      },
     },
     cell: renderCurrencyCell,
   }),
@@ -89,6 +93,10 @@ const factDataBlockColumns = [
       thClassName: STYLES.thBase,
       tdClassName: factDataTdClassName,
       headerLabel: 'Потрачено',
+      getExportValue: (cell) => {
+        const raw = cell.getValue();
+        return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
+      },
     },
     cell: renderCurrencyCell,
   }),
@@ -105,6 +113,10 @@ const factDataBlockColumns = [
       thClassName: `${STYLES.borderRight} ${STYLES.thBase}`,
       tdClassName: `${factDataTdClassName} ${STYLES.borderRight}`,
       headerLabel: 'ДРР актуальный',
+      getExportValue: (cell) => {
+        const raw = cell.getValue();
+        return typeof raw === 'number' ? (formatFractionPercentNullable(raw) ?? '') : '';
+      },
     },
     cell: renderPercentCell,
   }),
@@ -121,6 +133,10 @@ const factDataBlockColumns = [
       thClassName: STYLES.thBase,
       tdClassName: factDataTdClassName,
       headerLabel: 'Раздачи, р.',
+      getExportValue: (cell) => {
+        const raw = cell.getValue();
+        return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
+      },
     },
     cell: renderCurrencyCell,
   }),
@@ -137,6 +153,10 @@ const factDataBlockColumns = [
       thClassName: STYLES.thBase,
       tdClassName: factDataTdClassName,
       headerLabel: '% заказов с внешки',
+      getExportValue: (cell) => {
+        const raw = cell.getValue();
+        return typeof raw === 'number' ? (formatFractionPercentNullable(raw) ?? '') : '';
+      },
     },
     cell: renderPercentCell,
   }),
@@ -153,6 +173,10 @@ const factDataBlockColumns = [
       thClassName: STYLES.thBase,
       tdClassName: factDataTdClassName,
       headerLabel: 'без раздач и без внешки',
+      getExportValue: (cell) => {
+        const raw = cell.getValue();
+        return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
+      },
     },
     cell: renderCurrencyCell,
   }),
@@ -177,6 +201,10 @@ const factDataBlockColumns = [
       thClassName: STYLES.thBase,
       tdClassName: factDataTdClassName,
       headerLabel: 'Прибыль расчетная',
+      getExportValue: (cell) => {
+        const raw = cell.getValue();
+        return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
+      },
     },
     cell: renderCurrencyCell,
   }),
@@ -193,6 +221,10 @@ const factDataBlockColumns = [
       thClassName: STYLES.thBase,
       tdClassName: factDataTdClassName,
       headerLabel: 'План прибыли',
+      getExportValue: (cell) => {
+        const raw = cell.getValue();
+        return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
+      },
     },
     cell: renderCurrencyCell,
   }),
@@ -219,6 +251,15 @@ const factDataBlockColumns = [
           );
           if (fraction == null) return factDataTdClassName;
           return clsx(factDataTdClassName, fillBgClass(fraction * 100));
+        },
+        getExportValue: (cell) => {
+          const row = cell.row.original as MonthlyPlanningRow;
+          const value = getPlanCompletionFraction(
+            row.planCompletionPercent,
+            row.profitWithAdvFact,
+            row.planProfit,
+          );
+          return formatFractionPercentNullable(value) ?? '';
         },
       },
       cell: ({ row }) => {

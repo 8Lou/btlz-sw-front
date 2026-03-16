@@ -76,6 +76,7 @@ const monthlyForecastColumns = [
           thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
           tdClassName: periodSharedStyles,
           fieldName: 'marketPeriod1',
+          getExportValue: (cell) => String(cell.getValue() ?? ''),
         },
         cell: (ctx) => (
           <EditableCell
@@ -95,6 +96,7 @@ const monthlyForecastColumns = [
           thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
           tdClassName: periodSharedStyles,
           fieldName: 'marketPeriod2',
+          getExportValue: (cell) => String(cell.getValue() ?? ''),
         },
         cell: (ctx) => (
           <EditableCell
@@ -116,6 +118,7 @@ const monthlyForecastColumns = [
             const value = row.forecastMarketPercent ?? 0;
             return value > 0 ? '!bg-success-light' : '!bg-gray-light';
           },
+          getExportValue: (cell) => formatSignedPercentDelta(cell.getValue()),
         },
         cell: (ctx) => {
           const value = ctx.getValue();
@@ -131,6 +134,7 @@ const monthlyForecastColumns = [
           thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
           tdClassName: periodSharedStyles,
           fieldName: 'forecastDaysInStock',
+          getExportValue: (cell) => String(cell.getValue() ?? ''),
         },
         cell: (ctx) => (
           <EditableCell
@@ -162,6 +166,8 @@ const monthlyForecastColumns = [
             meta: {
               thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
               tdClassName: 'bg-gray-light flex items-center justify-center',
+              getExportValue: (cell) =>
+                formatCurrencyRubNullable(cell.getValue() as number | null) ?? '',
             },
             cell: (ctx) => <div>{formatCurrencyRubNullable(ctx.getValue())}</div>,
           }),
@@ -179,6 +185,7 @@ const monthlyForecastColumns = [
             meta: {
               thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
               tdClassName: 'bg-gray-light flex items-center justify-center',
+              getExportValue: (cell) => formatNumberNullable(cell.getValue()) ?? '',
             },
             cell: (ctx) => <div>{formatNumberNullable(ctx.getValue())}</div>,
           }),

@@ -50,7 +50,12 @@ const PROFIT_COLUMNS: ProfitColumnConfig[] = [
 const createProfitColumn = (config: ProfitColumnConfig) => {
   const headerBgClass = '!bg-green-100';
   const headerClass = `${headerBgClass} ${STYLES.headerSub}`;
-  const thClassName = `${STYLES.thBase} ${headerBgClass}`;
+  const hasRightBorder = config.id === 'buyout_after_drr';
+  const thClassName = clsx(
+    STYLES.thBase,
+    headerBgClass,
+    hasRightBorder && '!border-r !border-r-gray-300',
+  );
 
   return columnHelper.accessor((row: MonthlyPlanningRow) => row[config.fieldName], {
     id: config.id,
@@ -64,10 +69,22 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
     enableSorting: false,
     meta: {
       thClassName,
-      tdClassName: STYLES.tdBase,
+      tdClassName: clsx(STYLES.tdBase, hasRightBorder && '!border-r !border-r-gray-300'),
+      getExportValue: (cell) => {
+        const raw = cell.getValue();
+        const value = typeof raw === 'number' ? raw : null;
+        const absValue = value == null ? null : Math.abs(value);
+        const formatted =
+          config.format === CELL_FORMAT.RUB
+            ? formatCurrencyRubNullable(absValue)
+            : formatSignedPercentDelta(absValue, 1);
+        if (formatted == null) return '';
+        return value != null && value < 0 ? `-${formatted}` : formatted;
+      },
     },
     cell: (ctx) => {
-      const value = ctx.getValue() as number | null;
+      const raw = ctx.getValue();
+      const value = typeof raw === 'number' ? raw : null;
       const absValue = value == null ? null : Math.abs(value);
       const formattedValue =
         config.format === CELL_FORMAT.RUB
@@ -82,7 +99,10 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
             : undefined;
 
       return (
-        <div className={STYLES.cell} style={backgroundColor ? { backgroundColor } : undefined}>
+        <div
+          className={clsx(STYLES.cell, hasRightBorder && 'border-r border-r-gray-300')}
+          style={backgroundColor ? { backgroundColor } : undefined}
+        >
           {displayValue}
         </div>
       );
@@ -105,7 +125,7 @@ const agreedColumn = columnHelper.display({
   enableSorting: false,
   meta: {
     thClassName: `${STYLES.thBase} !bg-lavender !border-l-0 !border-t-0 !border-b !border-r border-gray-60`,
-    tdClassName: `${STYLES.tdBase} !border-l-0 !border-t-0 !border-b-0 !border-r border-r-gray-60`,
+    tdClassName: `${STYLES.tdBase} !border-l-0 !border-t-0 !border-b-0 !border-r border-r-gray-60 `,
     disableCellSelection: true,
     headerLabel: 'План прибыли согласован',
   },
@@ -117,7 +137,7 @@ const profitCalculationGroupColumn = columnHelper.group({
   header: 'Расчет прибыли',
   meta: {
     thClassName:
-      '!bg-green-100 [&::before]:hidden !border-b !border-gray-300 !max-h-15 !min-h-7.5 !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0',
+      '!bg-green-100 [&::before]:hidden !border-b !border-gray-300 !max-h-15 !min-h-7.5 !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0 !border-r !border-r-gray-300',
   },
   columns: PROFIT_COLUMNS.map((column) => createProfitColumn(column)),
 });

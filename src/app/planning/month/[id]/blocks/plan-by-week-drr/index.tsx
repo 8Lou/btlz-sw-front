@@ -28,6 +28,27 @@ const ORDERS_DYNAMICS_COLUMN: WeekColumnConfig = {
   countFieldName: null,
 };
 
+const getWeekExportValue = (row: MonthlyPlanningRow, week: WeekColumnConfig): string => {
+  const isDynamicsField = week.sumFieldName === 'drrPrevMonth';
+  const sum = isDynamicsField
+    ? null
+    : (row[week.sumFieldName as keyof MonthlyPlanningRow] as number | null | undefined);
+
+  if (week.countFieldName == null) {
+    if (isDynamicsField) {
+      const percentValue = row.drrPrevMonth;
+      return formatFractionPercentNullable(
+        percentValue == null ? null : Math.abs(percentValue),
+        0,
+      ) as string;
+    }
+    return (formatCurrencyRubNullable(sum) ?? '') as string;
+  }
+
+  const count = row[week.countFieldName] as number | null | undefined;
+  return `${formatCurrencyRubNullable(sum) ?? ''}\t${count ?? ''}`;
+};
+
 const createWeekColumn = (week: WeekColumnConfig): ColumnDef<MonthlyPlanningRow> => {
   const headerBgClass = '!bg-lavender';
   const headerMainClass = `${headerBgClass} ${STYLES.headerMain} !border-gray-20`;
@@ -61,6 +82,7 @@ const createWeekColumn = (week: WeekColumnConfig): ColumnDef<MonthlyPlanningRow>
     meta: {
       thClassName,
       tdClassName: STYLES.tdBase,
+      getExportValue: (cell) => getWeekExportValue(cell.getValue() as MonthlyPlanningRow, week),
       headerLabel: week.name.replace(/\s+/g, ' ').trim(),
       ...(week.sumFieldName === 'drrPrevMonth' && {
         tdStyles: (row: MonthlyPlanningRow) => getDynamicsBgStyleForRow(row),
