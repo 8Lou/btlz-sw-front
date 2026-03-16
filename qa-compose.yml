@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-      target: dev
+      target: production
     image: repo-docker.btlz-api.ru/repository/front:${CI_COMMIT_SHORT_SHA}
     container_name: nextjs-dev
     ports:
@@ -17,7 +17,6 @@ services:
       - NODE_ENV=development
       - WATCHPACK_POLLING=true
       - CHOKIDAR_USEPOLLING=true
-    command: npm run start:dev
     networks:
       - nextjs-network
     develop:
