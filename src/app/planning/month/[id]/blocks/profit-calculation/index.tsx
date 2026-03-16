@@ -2,9 +2,9 @@ import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, WIDTHS } from '../utils';
+import { CELL_FORMAT, type CellFormat } from '../constants';
 import clsx from 'clsx';
-import { formatCurrencyRub, formatPercentDynamic } from '@/utils/format';
-import { getMockPlanningValue } from '@/app/planning/month/mocks/getMockPlanningValue';
+import { formatCurrencyRubNullable, formatSignedPercentDelta } from '@/utils/format';
 import ProfitCalculationAgreedCell from '../../ui/cells/ProfitCalculationAgreedCell';
 import { headerWithBreak } from '@/app/planning/month/[id]/blocks/profit-planning/lib';
 
@@ -27,7 +27,7 @@ interface ProfitColumnConfig {
   name: string;
   sum: string;
   fieldName: ProfitCalculationFieldName;
-  format: 'rub' | 'percent';
+  format: CellFormat;
 }
 
 const PROFIT_COLUMNS: ProfitColumnConfig[] = [
@@ -36,14 +36,14 @@ const PROFIT_COLUMNS: ProfitColumnConfig[] = [
     name: 'Прибыль до ДРР',
     sum: '10 ₽',
     fieldName: 'profitBeforeDrr',
-    format: 'rub',
+    format: CELL_FORMAT.RUB,
   },
   {
     id: 'buyout_after_drr',
     name: 'Прибыль с ДРР',
     sum: '10 ₽',
     fieldName: 'profitWithDrr',
-    format: 'rub',
+    format: CELL_FORMAT.RUB,
   },
 ];
 
@@ -52,43 +52,42 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
   const headerClass = `${headerBgClass} ${STYLES.headerSub}`;
   const thClassName = `${STYLES.thBase} ${headerBgClass}`;
 
-  return columnHelper.accessor(
-    (row: MonthlyPlanningRow) => {
-      const raw = row[config.fieldName];
-      return raw ?? getMockPlanningValue(config.id, row.nmId);
+  return columnHelper.accessor((row: MonthlyPlanningRow) => row[config.fieldName], {
+    id: config.id,
+    header: () => (
+      <div className="flex flex-col h-full w-full">
+        <div className={clsx(headerClass, '!border-b !border-gray-300')}>{config.name}</div>
+        <div className={clsx(headerClass, '!border-gray')}>{config.sum}</div>
+      </div>
+    ),
+    size: WIDTHS.SM,
+    enableSorting: false,
+    meta: {
+      thClassName,
+      tdClassName: STYLES.tdBase,
     },
-    {
-      id: config.id,
-      header: () => (
-        <div className="flex flex-col h-full w-full">
-          <div className={clsx(headerClass, '!border-b !border-gray-300')}>{config.name}</div>
-          <div className={clsx(headerClass)}>{config.sum}</div>
-        </div>
-      ),
-      size: WIDTHS.SM,
-      enableSorting: false,
-      meta: {
-        thClassName,
-        tdClassName: STYLES.tdBase,
-      },
-      cell: (ctx) => {
-        const value = (ctx.getValue() as number | null) ?? 0;
-        const formattedValue =
-          config.format === 'rub'
-            ? formatCurrencyRub(Math.abs(value))
-            : formatPercentDynamic(Math.abs(value), 1);
-        const displayValue = value < 0 ? `-${formattedValue}` : formattedValue;
-        const backgroundColor =
-          value > 0 ? CELL_BG_POSITIVE : value < 0 ? CELL_BG_NEGATIVE : undefined;
+    cell: (ctx) => {
+      const value = ctx.getValue() as number | null;
+      const absValue = value == null ? null : Math.abs(value);
+      const formattedValue =
+        config.format === CELL_FORMAT.RUB
+          ? formatCurrencyRubNullable(absValue)
+          : formatSignedPercentDelta(absValue, 1);
+      const displayValue = value != null && value < 0 ? `-${formattedValue}` : formattedValue;
+      const backgroundColor =
+        value != null && value > 0
+          ? CELL_BG_POSITIVE
+          : value != null && value < 0
+            ? CELL_BG_NEGATIVE
+            : undefined;
 
-        return (
-          <div className={STYLES.cell} style={backgroundColor ? { backgroundColor } : undefined}>
-            {displayValue}
-          </div>
-        );
-      },
+      return (
+        <div className={STYLES.cell} style={backgroundColor ? { backgroundColor } : undefined}>
+          {displayValue}
+        </div>
+      );
     },
-  );
+  });
 };
 
 const AGREED_COLUMN_ID = 'profit_calculation_agreed';

@@ -196,9 +196,12 @@ body {
 
 .pageHeader {
   margin-bottom: 23px;
-  font-size: 1.5rem;
-  line-height: calc(2 / 1.5);
-  font-weight: 500;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 130%;
+  letter-spacing: 0;
+  color: var(--color-primary-600);
 }
 
 .cursorPointer {

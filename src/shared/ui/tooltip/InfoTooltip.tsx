@@ -19,6 +19,7 @@ export interface InfoTooltipProps {
   delay?: number;
   indicator?: boolean;
   enabled?: boolean;
+  hasShadow?: boolean;
 }
 
 const InfoTooltip = ({
@@ -35,6 +36,7 @@ const InfoTooltip = ({
   delay = 1000,
   indicator = false,
   enabled = true,
+  hasShadow = true,
 }: InfoTooltipProps) => {
   const [showTooltip, setShowTooltip] = useState(persistentlyVisible ?? false);
   const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 });
@@ -144,7 +146,12 @@ const InfoTooltip = ({
         typeof window !== 'undefined' &&
         createPortal(
           <div
-            className={`${styles.tooltip} ${positionClass} ${className}`}
+            className={clsx(
+              styles.tooltip,
+              positionClass,
+              !hasShadow && styles.noShadow,
+              className,
+            )}
             style={{
               top: `${tooltipPosition.top}px`,
               left: `${tooltipPosition.left}px`,

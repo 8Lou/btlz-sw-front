@@ -39,6 +39,7 @@ export default function MonthPicker({ month, onMonthChange }: MonthPickerProps) 
       persistentlyVisible
       height={TOOLTIP_HEIGHT}
       backgroundColor={TOOLTIP_BG_COLOR}
+      hasShadow={false}
       className="flex items-center min-w-fit"
     >
       <DatePicker

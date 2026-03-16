@@ -1,4 +1,5 @@
 import { Cabinet } from '@/app/settings/types/types';
+import { Currency } from '@/shared/types/enums';
 
 export function formatPieces(value?: number | null): string {
   if (value === null || value === undefined) return '0 шт.';
@@ -11,42 +12,116 @@ export function formatCurrencyRub(value: number | string | null | undefined): st
   if (!isFinite(num as number)) return '0 ₽';
   return new Intl.NumberFormat('ru-RU', {
     style: 'currency',
-    currency: 'RUB',
+    currency: Currency.RUB,
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(num as number);
 }
 
-//TODO согласовать единый формат процентов
-export const formatPercentDynamic = (
-  val: number | null | undefined,
-  fractionDigits?: number,
-): string => {
-  const digits = fractionDigits ?? 0;
-  if (val === null || val === undefined || !Number.isFinite(val)) return '';
-  if (val === 0) return '0%';
-  const sign = val > 0 ? '+' : '';
-  return `${sign}${val.toLocaleString('ru-RU', {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  })}%`;
-};
+export function formatCurrencyRubNullable(value: number | string | null | undefined): string {
+  if (value === null || value === undefined) return '';
+  const num = typeof value === 'string' ? Number(value) : value;
+  if (!isFinite(num as number)) return '';
+  return formatCurrencyRub(num as number);
+}
+
+function formatPercentWithOptions(
+  value: number | string | null | undefined,
+  {
+    fractionDigits,
+    multiplier,
+    emptyValue,
+    showPositiveSign = false,
+    zeroValue,
+  }: {
+    fractionDigits: number;
+    multiplier: number;
+    emptyValue: string;
+    showPositiveSign?: boolean;
+    zeroValue?: string;
+  },
+): string {
+  if (value === null || value === undefined) return emptyValue;
+  const num = typeof value === 'string' ? Number(value) : value;
+  if (!isFinite(num as number)) return emptyValue;
+
+  const percentValue = (num as number) * multiplier;
+  if (percentValue === 0 && zeroValue !== undefined) return zeroValue;
+
+  const formatted = new Intl.NumberFormat('ru-RU', {
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(percentValue);
+  const sign = showPositiveSign && percentValue > 0 ? '+' : '';
+
+  return `${sign}${formatted}%`;
+}
+
+export function formatFractionPercent(
+  value: number | string | null | undefined,
+  fractionDigits: number = 2,
+): string {
+  const emptyValue = `${new Intl.NumberFormat('ru-RU', {
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(0)}%`;
+
+  return formatPercentWithOptions(value, {
+    fractionDigits,
+    multiplier: 100,
+    emptyValue,
+  });
+}
+
+export function formatFractionPercentNullable(
+  value: number | string | null | undefined,
+  fractionDigits: number = 2,
+): string {
+  if (value === null || value === undefined) return '';
+  const num = typeof value === 'string' ? Number(value) : value;
+  if (!isFinite(num as number)) return '';
+  return formatFractionPercent(num as number, fractionDigits);
+}
+
+export function formatSignedPercentDelta(
+  value: number | string | null | undefined,
+  fractionDigits: number = 0,
+): string {
+  return formatPercentWithOptions(value, {
+    fractionDigits,
+    multiplier: 1,
+    emptyValue: '',
+    showPositiveSign: true,
+    zeroValue: '0%',
+  });
+}
+
+export function formatSignedFractionPercentDelta(
+  value: number | string | null | undefined,
+  fractionDigits: number = 1,
+): string {
+  return formatPercentWithOptions(value, {
+    fractionDigits,
+    multiplier: 100,
+    emptyValue: '',
+    showPositiveSign: true,
+    zeroValue: `0,${'0'.repeat(fractionDigits)}%`,
+  });
+}
 
 export function formatPercent(
   value: number | string | null | undefined,
   fractionDigits: number = 2,
 ): string {
-  if (value === null || value === undefined) return '0,00%';
-  const num = typeof value === 'string' ? Number(value) : value;
-  if (!isFinite(num as number)) return '0%';
-  const raw = num as number;
-  const percentValue = raw * 100;
-  const formatted = new Intl.NumberFormat('ru-RU', {
-    minimumFractionDigits: fractionDigits,
-    maximumFractionDigits: fractionDigits,
-  }).format(percentValue);
-  return `${formatted}%`;
+  return formatFractionPercent(value, fractionDigits);
 }
+
+export const formatPercentDynamic = (
+  value: number | string | null | undefined,
+  fractionDigits?: number,
+): string => {
+  return formatSignedPercentDelta(value, fractionDigits ?? 0);
+};
 
 export function formatNumber(
   value: number | string | null | undefined,
@@ -66,6 +141,16 @@ export const parseRubValue = (str: string): number | null => {
   const num = Number(clean);
   return clean && Number.isFinite(num) ? num : null;
 };
+
+export function formatNumberNullable(
+  value: number | string | null | undefined,
+  fractionDigits = 0,
+): string {
+  if (value === null || value === undefined) return '';
+  const num = typeof value === 'string' ? Number(value) : value;
+  if (!isFinite(num as number)) return '';
+  return formatNumber(num as number, fractionDigits);
+}
 
 export const parseNumberValue = (str: string): number | null => {
   const cleaned = str.replace(/\s/g, '').trim();

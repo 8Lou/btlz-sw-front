@@ -31,12 +31,20 @@ export const useMonthlyPlanningQuery = (
         }
       : null;
 
-  const { isWeeklyCalculation: _excluded, ...filtersForKey } = filters;
+  const {
+    isWeeklyCalculation: _excluded,
+    nmId: _nmId,
+    abcCategory: _abc,
+    strategy: _strategy,
+    fromSeasonPlan: _season,
+    mainCluster: _cluster,
+    ...serverFilters
+  } = filters;
 
   return useQuery<MonthlyPlanningResponse>({
     queryKey: monthlyPlanningQueryKeys.list(
       workspaceId || 0,
-      filtersForKey as MonthlyPlanningFilters,
+      serverFilters as MonthlyPlanningFilters,
       sorting,
     ),
     queryFn: async () => {

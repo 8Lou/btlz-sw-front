@@ -1,3 +1,8 @@
+/** ISO 4217 коды валют */
+export enum Currency {
+  RUB = 'RUB',
+}
+
 export enum Sizes {
   Sm = 'sm',
   Md = 'md',

@@ -29,7 +29,7 @@ import MonthlyPlanningHeader from './ui/MonthlyPlanningHeader';
 
 import './styles.module.scss';
 import { useParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { upsertMonthlyPlanning } from '@/app/planning/month/[id]/api';
 
 const PINNED_COLUMNS = ['product', 'nm_id'] as const;
@@ -121,9 +121,11 @@ export default function MonthlyPlanningPage() {
     [workspaceId, filters.month, queryClient],
   );
 
+  const deferredFilters = useDeferredValue(filters);
+
   const filteredData = useMemo(
-    () => localData.filter((row) => filterRow(row, filters)),
-    [localData, filters],
+    () => localData.filter((row) => filterRow(row, deferredFilters)),
+    [localData, deferredFilters],
   );
 
   const tableData = useMemo(
@@ -206,6 +208,7 @@ export default function MonthlyPlanningPage() {
                 table={table}
                 filters={filters}
                 setFilters={setFilters}
+                allProducts={localData}
                 allDataLength={monthlyPlanningData.length}
                 curDataLength={filteredData.length}
                 onEditClick={handleRevalidate}

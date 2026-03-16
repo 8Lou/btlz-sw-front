@@ -7,8 +7,13 @@ import ImageXIcon from '@/icons/ImageXIcon';
 import { ImageCell } from '@/components/table/TableBody';
 import { useProductSelect } from '../hooks/useProductSelect';
 import styles from './ProductSelectModal.module.scss';
-import { PRODUCT_IMAGE_URL_SUFFIX } from '@/shared/consts/productImage';
 import { MonthlyPlanningRow } from '@/app/planning/month/[id]/model';
+
+function getProductImageUrl(
+  product: MonthlyPlanningRow & { imageUrl?: string; product_image_url?: string },
+): string {
+  return product.productImageUrl || product.imageUrl || product.product_image_url || '';
+}
 
 interface ProductSelectModalProps {
   isOpen: boolean;
@@ -78,7 +83,7 @@ export default function ProductSelectModal({
         ) : (
           filteredProducts.map((product) => {
             const isSelected = selectedProductIds.includes(product.nmId);
-            const imageUrl = product.productImageUrl || '';
+            const imageUrl = getProductImageUrl(product);
             const productCode = product.vendorCode || `${product.nmId}`;
 
             return (
@@ -89,11 +94,7 @@ export default function ProductSelectModal({
               >
                 <div className={styles.productImage}>
                   {imageUrl ? (
-                    <ImageCell
-                      imageUrl={imageUrl + PRODUCT_IMAGE_URL_SUFFIX}
-                      width={30}
-                      height={40}
-                    />
+                    <ImageCell imageUrl={imageUrl} width={30} height={40} />
                   ) : (
                     <div className={styles.noImage}>
                       <ImageXIcon />

@@ -48,23 +48,41 @@ const MONTHLY_PLANNING_API_URL = USE_MONTHLY_PLANNING_MOCK
     : '/api-mock'
   : API_URL;
 
+function normalizeRowImage(row: Record<string, unknown>): Record<string, unknown> {
+  const productImageUrl =
+    (row.productImageUrl as string) ||
+    (row.imageUrl as string) ||
+    (row.product_image_url as string);
+
+  if (!productImageUrl) return row;
+  return { ...row, productImageUrl };
+}
+
 function normalizeMonthlyPlanningResponse(
   raw: MonthlyPlanningResponse | MonthlyPlanningRow[],
 ): MonthlyPlanningResponse {
+  const normalizeData = (data: MonthlyPlanningRow[]) =>
+    data.map(
+      (row) =>
+        normalizeRowImage(
+          row as unknown as Record<string, unknown>,
+        ) as unknown as MonthlyPlanningRow,
+    );
+
   if (Array.isArray(raw)) {
-    return { data: raw } as MonthlyPlanningResponse;
+    return { data: normalizeData(raw) } as MonthlyPlanningResponse;
   }
   const clusterOptions = raw.clusters ?? raw.cluster_options;
   if (clusterOptions?.length && raw.data) {
     return {
       ...raw,
-      data: raw.data.map((row) => ({
+      data: normalizeData(raw.data).map((row) => ({
         ...row,
         clusters: clusterOptions,
       })),
     };
   }
-  return raw;
+  return { ...raw, data: raw.data ? normalizeData(raw.data) : raw.data };
 }
 
 export async function getMonthlyPlanningData(

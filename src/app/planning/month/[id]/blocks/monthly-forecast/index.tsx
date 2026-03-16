@@ -4,7 +4,11 @@ import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, WIDTHS } from '../utils';
 import { OrdersSelect } from '@/shared/ui/orders-select';
 import EditableCell from '../../ui/cells/EditableCell';
-import { formatCurrencyRub, formatNumber, formatPercent } from '@/utils/format';
+import {
+  formatCurrencyRubNullable,
+  formatNumberNullable,
+  formatSignedPercentDelta,
+} from '@/utils/format';
 import { ColumnSumHeader } from '../../ui/ColumnSumHeader';
 import { useTableData } from '../../context/TableDataContext';
 import type { PlanType } from '../../model/types';
@@ -115,7 +119,7 @@ const monthlyForecastColumns = [
         },
         cell: (ctx) => {
           const value = ctx.getValue();
-          return <div>{formatPercent(value)}</div>;
+          return <div>{formatSignedPercentDelta(value)}</div>;
         },
       }),
       columnHelper.accessor((row) => row.forecastDaysInStock ?? row.daysInStock ?? null, {
@@ -159,7 +163,7 @@ const monthlyForecastColumns = [
               thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
               tdClassName: 'bg-gray-light flex items-center justify-center',
             },
-            cell: (ctx) => <div>{formatCurrencyRub(ctx.getValue())}</div>,
+            cell: (ctx) => <div>{formatCurrencyRubNullable(ctx.getValue())}</div>,
           }),
           columnHelper.accessor((row) => row.forecastPlanMonthCount ?? null, {
             id: 'forecast_plan_month_count',
@@ -176,7 +180,7 @@ const monthlyForecastColumns = [
               thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
               tdClassName: 'bg-gray-light flex items-center justify-center',
             },
-            cell: (ctx) => <div>{formatNumber(ctx.getValue())}</div>,
+            cell: (ctx) => <div>{formatNumberNullable(ctx.getValue())}</div>,
           }),
         ],
       }),

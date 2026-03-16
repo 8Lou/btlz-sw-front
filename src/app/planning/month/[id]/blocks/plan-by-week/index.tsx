@@ -1,87 +1,36 @@
-import type { CellContext, ColumnDef } from '@tanstack/react-table';
+'use client';
+
+import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '@/app/planning/month/[id]/blocks/types';
 import type { MonthlyPlanningRow } from '@/app/planning/month/[id]/model/MonthlyPlanningRow';
 import { columnHelper, WIDTHS } from '@/app/planning/month/[id]/blocks/utils';
 import { CENTER_CELL_CLASS } from '@/app/planning/month/[id]/blocks/constants';
-import { formatCurrencyRub, formatPercent, parseRubValue } from '@/utils/format';
+import {
+  formatCurrencyRubNullable,
+  formatFractionPercentNullable,
+  parseRubValue,
+} from '@/utils/format';
+import { parsePercentInput } from '@/app/planning/month/[id]/blocks/lib/parsers';
 import EditableCell from '@/app/planning/month/[id]/ui/cells/EditableCell';
-import { useTableData } from '@/app/planning/month/[id]/context/TableDataContext';
+import { useWeek5Days } from '@/app/planning/month/[id]/lib/week-days';
 import clsx from 'clsx';
 import { ColumnSumHeader } from '@/app/planning/month/[id]/ui/ColumnSumHeader';
-import { getWeek5Label } from '@/app/planning/month/[id]/lib/get-week-5-label';
-import { parsePercentInput } from '@/app/planning/month/[id]/blocks/lib/parsers';
 
 const STYLES = {
   groupTh:
     '!bg-lavender [&::before]:hidden !font-sans !font-medium border-b-1 border-b-gray-300 !row-end-3',
   leafTh:
     '!bg-lavender !font-sans !font-medium border-b-1 border-b-gray-600 !row-start-3 !row-end-4',
-  td: 'text-center !p-0',
-  cell: 'w-full h-full flex items-center justify-center',
+  td: '!p-0 !text-center !font-sans !text-sm',
 } as const;
 
 const PLAN2_SUM_KEYS = ['drrRubW1', 'drrRubW2', 'drrRubW3', 'drrRubW4', 'drrRubW5'] as const;
 
 const PLAN2_COUNT_KEYS = ['drrW1', 'drrW2', 'drrW3', 'drrW4', 'drrW5'] as const;
 
-const PlanByWeekRubCell = ({
-  ctx,
-  fieldName,
-}: {
-  ctx: CellContext<MonthlyPlanningRow, number | null>;
-  fieldName: keyof MonthlyPlanningRow;
-}) => {
-  const { filters } = useTableData();
-  const isWeeklyCalculation = !!filters?.isWeeklyCalculation;
-  const value = ctx.getValue();
-
-  if (!isWeeklyCalculation) {
-    return (
-      <span className={clsx(CENTER_CELL_CLASS, 'bg-gray-100')}>{formatCurrencyRub(value)}</span>
-    );
-  }
-
-  return (
-    <div className={clsx('!bg-white', STYLES.cell)}>
-      <EditableCell
-        value={value}
-        nmId={ctx.row.original.nmId}
-        fieldName={fieldName}
-        cellId={ctx.cell.id}
-        formatValue={formatCurrencyRub}
-        parseValue={parseRubValue}
-      />
-    </div>
-  );
-};
-
-const PlanByWeekPercentCell = ({
-  ctx,
-  fieldName,
-}: {
-  ctx: CellContext<MonthlyPlanningRow, number | null>;
-  fieldName: keyof MonthlyPlanningRow;
-}) => {
-  const { filters } = useTableData();
-  const isWeeklyCalculation = !!filters?.isWeeklyCalculation;
-  const value = (ctx.getValue() as number | null) ?? null;
-
-  if (!isWeeklyCalculation) {
-    return <span className={clsx(CENTER_CELL_CLASS, 'bg-gray-100')}>{formatPercent(value)}</span>;
-  }
-
-  return (
-    <div className={clsx('!bg-white', STYLES.cell)}>
-      <EditableCell
-        value={value}
-        nmId={ctx.row.original.nmId}
-        fieldName={fieldName}
-        cellId={ctx.cell.id}
-        formatValue={(v) => formatPercent(v, 2)}
-        parseValue={parsePercentInput}
-      />
-    </div>
-  );
+const Week5GroupHeader = () => {
+  const days = useWeek5Days();
+  return <>{`Неделя 5 (${days} дн.)`}</>;
 };
 
 function buildWeekGroup(weekKey: number) {
@@ -97,20 +46,60 @@ function buildWeekGroup(weekKey: number) {
       size: WIDTHS.SM,
       meta: {
         thClassName: STYLES.leafTh,
-        tdClassName: STYLES.td,
+        tdClassName: (row: MonthlyPlanningRow) =>
+          clsx(STYLES.td, row.isDetailedByWeeks ? 'bg-white' : 'bg-gray-100'),
+        fieldName: sumKey,
       },
-      cell: (ctx) => <PlanByWeekRubCell ctx={ctx} fieldName={sumKey} />,
+      cell: (ctx) => {
+        const value = ctx.getValue() as number | null;
+        const { isDetailedByWeeks } = ctx.row.original;
+
+        if (isDetailedByWeeks) {
+          return (
+            <EditableCell
+              value={value}
+              nmId={ctx.row.original.nmId}
+              fieldName={sumKey}
+              cellId={ctx.cell.id}
+              formatValue={formatCurrencyRubNullable}
+              parseValue={parseRubValue}
+            />
+          );
+        }
+
+        return <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(value)}</span>;
+      },
     }),
     columnHelper.accessor((row) => row[countKey] as number | null, {
       id: `plan_by_week2_w${weekKey}_count`,
-      header: () => <ColumnSumHeader accessor={countKey} format="percent" />,
+      header: () => <ColumnSumHeader accessor={countKey} format="fractionPercent" />,
       enableSorting: false,
       size: WIDTHS.XSM,
       meta: {
         thClassName: STYLES.leafTh,
-        tdClassName: STYLES.td,
+        tdClassName: (row: MonthlyPlanningRow) =>
+          clsx(STYLES.td, row.isDetailedByWeeks ? 'bg-white' : 'bg-gray-100'),
+        fieldName: countKey,
       },
-      cell: (ctx) => <PlanByWeekPercentCell ctx={ctx} fieldName={countKey} />,
+      cell: (ctx) => {
+        const value = ctx.getValue() as number | null;
+        const { isDetailedByWeeks } = ctx.row.original;
+
+        if (isDetailedByWeeks) {
+          return (
+            <EditableCell
+              value={value}
+              nmId={ctx.row.original.nmId}
+              fieldName={countKey}
+              cellId={ctx.cell.id}
+              formatValue={(v) => formatFractionPercentNullable(v, 2)}
+              parseValue={parsePercentInput}
+            />
+          );
+        }
+
+        return <span className={CENTER_CELL_CLASS}>{formatFractionPercentNullable(value, 2)}</span>;
+      },
     }),
   ];
 }
@@ -150,11 +139,7 @@ const planByWeekBlockColumns = [
   }),
   columnHelper.group({
     id: 'plan_by_week2_week_5',
-    header: () => {
-      const year = new Date().getFullYear();
-      const month = new Date().getMonth() + 1;
-      return getWeek5Label(year, month);
-    },
+    header: () => <Week5GroupHeader />,
     size: WIDTHS.XL3,
     meta: {
       thClassName: STYLES.groupTh,

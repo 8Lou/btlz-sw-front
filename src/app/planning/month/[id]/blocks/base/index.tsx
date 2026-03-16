@@ -39,6 +39,7 @@ export const baseBlockColumns = [
     meta: {
       thClassName: commonThClassName,
       tdClassName: 'bg-white',
+      showSortIcon: true,
     },
   }),
   columnHelper.accessor('abcCategory', {
@@ -49,6 +50,7 @@ export const baseBlockColumns = [
     meta: {
       thClassName: abcAnalysisThClassName,
       tdClassName: (row: MonthlyPlanningRow) => getAbcColor(row.abcCategory),
+      showSortIcon: true,
     },
   }),
   columnHelper.accessor('strategy', {
@@ -70,6 +72,7 @@ export const baseBlockColumns = [
     meta: {
       thClassName: commonThClassNameWithRightBorder,
       tdClassName: 'bg-white border-r border-gray-600',
+      disableCellSelection: true,
     },
   }),
   columnHelper.accessor('mainCluster', {

@@ -14,12 +14,11 @@ import { useMonthlyPlanningFilters } from '../hooks/useMonthlyPlanningFilters';
 import { useFilterFields } from '../hooks/useFilterFields';
 import { getCurrentMonth } from '@/shared/utils/dateUtils';
 
-const FILTER_ICON_SIZE_PX = 14;
-
 interface MonthlyPlanningHeaderProps {
   table: Table<MonthlyPlanningRow>;
   filters: MonthlyPlanningFilters;
   setFilters: React.Dispatch<React.SetStateAction<MonthlyPlanningFilters>>;
+  allProducts: MonthlyPlanningRow[];
   allDataLength?: number;
   curDataLength?: number;
   onEditClick?: () => void;
@@ -29,10 +28,11 @@ const MonthlyPlanningHeader = ({
   table,
   filters,
   setFilters,
+  allProducts,
   allDataLength,
   curDataLength,
 }: MonthlyPlanningHeaderProps) => {
-  const filterFields = useFilterFields(table);
+  const filterFields = useFilterFields(allProducts);
   const {
     handleUpdateFilter,
     handleResetFilters,
@@ -51,20 +51,14 @@ const MonthlyPlanningHeader = ({
   const currentMonth = Number(filters.month) || getCurrentMonth();
 
   return (
-    <div className="py-2 px-4 flex items-center justify-between border-b border-b-gray-600 row">
-      <div className="flex items-center gap-4 flex-row">
+    <div className="py-3 px-4 flex items-center justify-between border-b border-b-gray-600 row">
+      <div className="flex items-center gap-8 flex-row">
         <FilterPopover
           placement="bottomLeft"
           buttonVariant="outline"
           buttonSize="sm"
           buttonClassName="flex items-center gap-2"
-          iconLeft={
-            <FilterIcon
-              width={FILTER_ICON_SIZE_PX}
-              height={FILTER_ICON_SIZE_PX}
-              color="var(--color-gray-700)"
-            />
-          }
+          iconLeft={<FilterIcon />}
           content={
             <MonthlyPlanningFiltersPopover
               filters={filters}

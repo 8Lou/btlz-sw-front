@@ -1,3 +1,13 @@
+import { useTableData } from '@/app/planning/month/[id]/context/TableDataContext';
+
+export function useWeek5Days(): number {
+  const { filters } = useTableData();
+  const month = filters?.month ?? new Date().getMonth() + 1;
+  const year = new Date().getFullYear();
+  const weekDays = getMonthPlanningWeekDays(year, month);
+  return weekDays[4] ?? 7;
+}
+
 export function getMonthPlanningWeekDays(year: number, month: number): number[] {
   const firstDay = new Date(year, month - 1, 1);
   const lastDay = new Date(year, month, 0);
@@ -20,6 +30,11 @@ export function getMonthPlanningWeekDays(year: number, month: number): number[] 
     weeks.push(days);
 
     cursor.setDate(cursor.getDate() + 7);
+  }
+
+  if (weeks.length > 1 && weeks[0] < 4) {
+    weeks[1] += weeks[0];
+    weeks.shift();
   }
 
   const result = weeks.slice(0, 4);

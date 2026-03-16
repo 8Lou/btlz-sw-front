@@ -68,7 +68,7 @@ const Checkbox = ({
   return (
     <div
       onClick={handleClick}
-      className={`${sizeClasses[size]} rounded-[6px] border flex items-center justify-center transition-colors opacity-100 ${checkboxStyles} ${className}`}
+      className={`${sizeClasses[size]} rounded-md border flex items-center justify-center transition-colors opacity-100 ${checkboxStyles} ${className}`}
     >
       {!disabled && checked && !indeterminate && (
         <svg

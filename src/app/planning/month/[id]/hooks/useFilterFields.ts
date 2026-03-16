@@ -1,12 +1,10 @@
 import { useMemo } from 'react';
-import type { Table } from '@tanstack/react-table';
 import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 import { extractUniqueValues, extractSelectOptions } from '../utils/tableDataUtils';
 
-// for extracting filter fields from the table
-export const useFilterFields = (table: Table<MonthlyPlanningRow>) => {
+export const useFilterFields = (data: MonthlyPlanningRow[]) => {
   return useMemo(() => {
-    const rows = table.getCoreRowModel().rows;
+    const rows = data.map((d) => ({ original: d }));
 
     return {
       nmId: extractUniqueValues(rows, (r) => r.nmId, String).sort((a, b) => Number(a) - Number(b)),
@@ -14,5 +12,5 @@ export const useFilterFields = (table: Table<MonthlyPlanningRow>) => {
       strategy: extractSelectOptions(rows, (r) => r.strategy),
       mainCluster: extractSelectOptions(rows, (r) => r.mainCluster ?? null),
     };
-  }, [table]);
+  }, [data]);
 };
