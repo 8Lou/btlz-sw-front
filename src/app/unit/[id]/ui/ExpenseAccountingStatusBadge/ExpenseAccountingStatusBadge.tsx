@@ -3,7 +3,7 @@ import { UnitStatusType } from '@/features/unit/expense-accounting/socket-proces
 import { CheckCircleIcon } from '@/public/images/icons';
 import { Button } from '@/shared/ui/button';
 import { useParams } from 'next/navigation';
-import LoadingSpinner from './LoadingSpinner';
+import LoadingSpinner from '@/shared/ui/loading-spinner';
 
 function ExpenseAccountingStatusBadge() {
   const params = useParams();

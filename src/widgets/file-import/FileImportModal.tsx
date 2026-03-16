@@ -8,6 +8,7 @@ import Button from '@/shared/ui/button/Button';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
 import Radio from '@/shared/ui/radio/Radio';
+import LoadingSpinner from '@/shared/ui/loading-spinner';
 
 export interface FileImportModalProps<T = Record<string, string | number | null>> {
   isOpen: boolean;
@@ -60,6 +61,7 @@ export function FileImportModal<T = Record<string, string | number | null>>({
     }
 
     setIsImporting(true);
+    setError('');
     try {
       await childRef.current.submitImport();
 
@@ -111,13 +113,23 @@ export function FileImportModal<T = Record<string, string | number | null>>({
       forceStyles={forceStyles}
       title={title}
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={currentIsImporting ? undefined : onClose}
       additionalButtonsTop={modalheader}
     >
       <div className="relative p-6 h-full overflow-y-auto">
+        {currentIsImporting && (
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center rounded-lg bg-background/85">
+            <LoadingSpinner size={48} />
+            <p className="mt-4 text-sm font-medium text-gray-800">Импорт данных...</p>
+            <p className="mt-1 text-xs text-gray-600">
+              Это может занять некоторое время, пожалуйста, не закрывайте окно
+            </p>
+          </div>
+        )}
+
         <div>
           {(excelTemplateUrl || googleTemplateUrl) && (
-            <div className="text-[#4B5675] text-sm mb-4 w-101.5 mx-auto">
+            <div className="text-gray-700 text-sm mb-4 w-101.5 mx-auto">
               <p>
                 Для успешного импорта данных из Excel или Google Таблиц, используйте наш
                 {googleTemplateUrl && (
@@ -126,7 +138,7 @@ export function FileImportModal<T = Record<string, string | number | null>>({
                       href={googleTemplateUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="underline text-[var(--color-primary-500)] mx-1"
+                      className="underline text-primary-500 mx-1"
                     >
                       шаблон Google Таблиц
                     </a>
@@ -134,11 +146,7 @@ export function FileImportModal<T = Record<string, string | number | null>>({
                   </>
                 )}
                 {excelTemplateUrl && (
-                  <a
-                    href={excelTemplateUrl}
-                    download
-                    className="ml-1 underline text-[var(--color-primary-500)]"
-                  >
+                  <a href={excelTemplateUrl} download className="ml-1 underline text-primary-500">
                     скачайте шаблон Excel
                   </a>
                 )}
@@ -150,26 +158,26 @@ export function FileImportModal<T = Record<string, string | number | null>>({
 
           <div className="mb-8" style={{ opacity: isLoading ? 0.7 : 1 }}>
             <div>
-              <div className="text-sm text-[#78829D] mb-4">Выберите тип файла</div>
+              <div className="text-sm text-gray-600 mb-4">Выберите тип файла</div>
               <div className="flex items-center">
-                <div className="mr-3.75 text-xs text-[#252F4A]">
+                <div className="mr-3.75 text-xs text-gray-800">
                   <Radio
                     id="file-import-excel"
                     name="file-import-type"
                     label="Excel"
                     checked={curType === 'excel'}
                     onChange={() => handleTypeChange('excel')}
-                    disabled={isLoading}
+                    disabled={isLoading || currentIsImporting}
                   />
                 </div>
-                <div className="mr-3.75 text-xs text-[#252F4A]">
+                <div className="mr-3.75 text-xs text-gray-800">
                   <Radio
                     id="file-import-google"
                     name="file-import-type"
                     label="Google Sheets"
                     checked={curType === 'google'}
                     onChange={() => handleTypeChange('google')}
-                    disabled={isLoading}
+                    disabled={isLoading || currentIsImporting}
                   />
                 </div>
               </div>
