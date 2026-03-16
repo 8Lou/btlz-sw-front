@@ -89,7 +89,8 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
     const { filters } = useTableData();
     const isWeeklyCalculation = !!filters?.isWeeklyCalculation;
 
-    const value = (ctx.getValue() as number | null) ?? null;
+    const rawAny = ctx.getValue();
+    const value = typeof rawAny === 'number' ? rawAny : null;
     const fieldName = config.fieldName;
 
     const isEditable = !isWeeklyCalculation;
@@ -137,6 +138,14 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
     meta: {
       thClassName,
       tdClassName: STYLES.tdBase,
+      getExportValue: (cell) => {
+        const rawAny = cell.getValue();
+        const value = typeof rawAny === 'number' ? rawAny : null;
+        if (config.format === CELL_FORMAT.RUB) {
+          return formatCurrencyRub(value);
+        }
+        return formatFractionPercent(value, 2);
+      },
     },
     cell: (ctx) => <Cell ctx={ctx} />,
   });

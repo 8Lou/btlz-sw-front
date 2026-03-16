@@ -40,6 +40,10 @@ export const baseBlockColumns = [
       thClassName: commonThClassName,
       tdClassName: 'bg-white',
       showSortIcon: true,
+      getExportValue: (cell) => {
+        const row = cell.row.original as MonthlyPlanningRow;
+        return `${row.productTitle || ''} ${row.vendorCode || ''}`.trim();
+      },
     },
   }),
   columnHelper.accessor('abcCategory', {
@@ -51,6 +55,10 @@ export const baseBlockColumns = [
       thClassName: abcAnalysisThClassName,
       tdClassName: (row: MonthlyPlanningRow) => getAbcColor(row.abcCategory),
       showSortIcon: true,
+      getExportValue: (cell) => {
+        const row = cell.row.original as MonthlyPlanningRow;
+        return row.abcCategory ?? '';
+      },
     },
   }),
   columnHelper.accessor('strategy', {
@@ -62,6 +70,10 @@ export const baseBlockColumns = [
     meta: {
       thClassName: commonThClassName,
       tdClassName: 'bg-white',
+      getExportValue: (cell) => {
+        const row = cell.row.original as MonthlyPlanningRow;
+        return row.strategy ?? '';
+      },
     },
   }),
   columnHelper.accessor('fromSeasonPlan', {
@@ -73,6 +85,10 @@ export const baseBlockColumns = [
       thClassName: commonThClassNameWithRightBorder,
       tdClassName: 'bg-white border-r border-gray-600',
       disableCellSelection: true,
+      getExportValue: (cell) => {
+        const row = cell.row.original as MonthlyPlanningRow;
+        return row.fromSeasonPlan ? '1' : '0';
+      },
     },
   }),
   columnHelper.accessor('mainCluster', {
@@ -94,6 +110,10 @@ export const baseBlockColumns = [
       thClassName: commonThClassName,
       tdClassName: 'bg-white',
       headerLabel: 'Главный кластер',
+      getExportValue: (cell) => {
+        const row = cell.row.original as MonthlyPlanningRow;
+        return row.mainCluster ?? '';
+      },
     },
     cell: (ctx) => <ClusterCell row={ctx.row} table={ctx.table} />,
   }),
@@ -126,6 +146,10 @@ export const baseBlockColumns = [
         thClassName: commonThClassNameWithRightBorder,
         tdClassName: 'bg-gray-light border-r border-gray-600',
         headerLabel: 'Позиция по запросу',
+        getExportValue: (cell) => {
+          const raw = cell.getValue();
+          return raw == null ? '' : String(raw);
+        },
       },
       cell: (ctx) => <RequestedPositionCell row={ctx.row} />,
     },

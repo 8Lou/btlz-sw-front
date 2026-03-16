@@ -2,9 +2,10 @@ import { useMemo } from 'react';
 import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 import { extractUniqueValues, extractSelectOptions } from '../utils/tableDataUtils';
 
-export const useFilterFields = (data: MonthlyPlanningRow[]) => {
+export const useFilterFields = (data?: MonthlyPlanningRow[]) => {
   return useMemo(() => {
-    const rows = data.map((d) => ({ original: d }));
+    const source = data ?? [];
+    const rows = source.map((d) => ({ original: d }));
 
     return {
       nmId: extractUniqueValues(rows, (r) => r.nmId, String).sort((a, b) => Number(a) - Number(b)),

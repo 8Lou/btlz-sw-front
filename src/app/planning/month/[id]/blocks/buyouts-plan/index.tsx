@@ -50,6 +50,10 @@ function buildWeekGroup(weekKey: number) {
         thClassName: leafThClassName,
         tdClassName: tdClassName,
         headerLabel: `Сумма (${weekName})`,
+        getExportValue: (cell) => {
+          const raw = cell.getValue();
+          return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
+        },
       },
       cell: ({ getValue }) => (
         <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(getValue())}</span>
@@ -64,6 +68,7 @@ function buildWeekGroup(weekKey: number) {
         thClassName: leafThClassName,
         tdClassName: tdClassName,
         headerLabel: `Кол-во (${weekName})`,
+        getExportValue: (cell) => String(cell.getValue() ?? ''),
       },
       cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? ''}</span>,
     }),
@@ -141,6 +146,10 @@ const buyoutsPlanBlockColumns = [
               thClassName: leafThClassName,
               tdClassName: tdClassName,
               headerLabel: 'Сумма (Месяц)',
+              getExportValue: (cell) => {
+                const raw = cell.getValue();
+                return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
+              },
             },
             cell: ({ getValue }) => (
               <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(getValue())}</span>
@@ -155,6 +164,7 @@ const buyoutsPlanBlockColumns = [
               thClassName: leafThWithRightBorder,
               tdClassName: `${tdClassName} ${buyoutsPlanBorderRight}`,
               headerLabel: 'Кол-во (Месяц)',
+              getExportValue: (cell) => String(cell.getValue() ?? ''),
             },
             cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? ''}</span>,
           }),

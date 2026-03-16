@@ -73,10 +73,9 @@ describe('useMonthlyPlanningQuery', () => {
   it('does not execute query function when workspaceId is undefined', async () => {
     const sorting: SortingState = [];
 
-    const { result } = renderHook(
-      () => useMonthlyPlanningQuery(undefined, baseFilters, sorting),
-      { wrapper: createWrapper() },
-    );
+    const { result } = renderHook(() => useMonthlyPlanningQuery(undefined, baseFilters, sorting), {
+      wrapper: createWrapper(),
+    });
 
     expect(result.current.isLoading).toBe(false);
   });

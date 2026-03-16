@@ -71,9 +71,17 @@ const createDrrColumn = (config: DrrColumnConfig) => {
     meta: {
       thClassName,
       tdClassName: STYLES.tdBase,
+      getExportValue: (cell) => {
+        const raw = cell.getValue();
+        if (typeof raw !== 'number') return '';
+        return config.format === CELL_FORMAT.RUB
+          ? (formatCurrencyRubNullable(raw) ?? '')
+          : (formatFractionPercentNullable(raw) ?? '');
+      },
     },
     cell: (ctx) => {
-      const value = ctx.getValue() as number | null;
+      const raw = ctx.getValue();
+      const value = typeof raw === 'number' ? raw : null;
       const formattedValue =
         config.format === CELL_FORMAT.RUB
           ? formatCurrencyRubNullable(value)

@@ -19,14 +19,25 @@ const remainsLeafThWithRightBorder = `${remainsLeafThClassName} ${remainsBorderR
 const remainsTdClassName = 'bg-gray-100 text-center';
 
 const getRemainsRequiredTdClassName = (row: MonthlyPlanningRow): string => {
-  const value = row.requiredCount ?? 0;
-  const stocksFbo = row.stocksFbo ?? 0;
-  const isHighlighted = value >= stocksFbo;
+  const requiredToSupply = row.requiredCount;
+  const stocksFbo = row.stocksFbo;
+
+  if (requiredToSupply == null || stocksFbo == null) {
+    return 'text-center bg-gray-100';
+  }
+
+  const isHighlighted = requiredToSupply > stocksFbo;
+
   return `text-center ${isHighlighted ? 'bg-rose-light' : 'bg-gray-100'}`;
 };
 
 const getRemainsToDeliveryTdClassName = (row: MonthlyPlanningRow): string => {
-  const value = row.toSupply ?? 0;
+  const value = row.toSupply;
+
+  if (value == null) {
+    return `text-center ${remainsBorderRight} bg-gray-100`;
+  }
+
   const isHighlighted = value > 0;
   return `text-center ${remainsBorderRight} ${isHighlighted ? 'bg-rose-light' : 'bg-gray-100'}`;
 };
@@ -67,6 +78,7 @@ const remainsCalculationBlockColumns = [
               thClassName: remainsLeafThClassName,
               tdClassName: remainsTdClassName,
               headerLabel: 'Остатки FBO',
+              getExportValue: (cell) => String(cell.getValue() ?? ''),
             },
             cell: ({ getValue }) => (
               <span className={CENTER_CELL_CLASS}>{formatPieces(getValue())}</span>
@@ -101,6 +113,7 @@ const remainsCalculationBlockColumns = [
               thClassName: remainsLeafThClassName,
               tdClassName: remainsTdClassName,
               headerLabel: 'Остатки FBS',
+              getExportValue: (cell) => String(cell.getValue() ?? ''),
             },
             cell: ({ getValue }) => (
               <span className={CENTER_CELL_CLASS}>{formatPieces(getValue())}</span>
@@ -135,6 +148,7 @@ const remainsCalculationBlockColumns = [
               thClassName: remainsLeafThClassName,
               tdClassName: getRemainsRequiredTdClassName,
               headerLabel: 'Необходимо',
+              getExportValue: (cell) => String(cell.getValue() ?? ''),
             },
             cell: ({ getValue }) => (
               <span className={CENTER_CELL_CLASS}>{formatPieces(getValue())}</span>
@@ -171,6 +185,7 @@ const remainsCalculationBlockColumns = [
               thClassName: remainsLeafThWithRightBorder,
               tdClassName: getRemainsToDeliveryTdClassName,
               headerLabel: 'К поставке',
+              getExportValue: (cell) => String(cell.getValue() ?? ''),
             },
             cell: ({ getValue }) => (
               <span className={CENTER_CELL_CLASS}>{formatPieces(getValue())}</span>

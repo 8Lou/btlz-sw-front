@@ -212,6 +212,25 @@ const getWeekMeta = (week: WeekColumnConfig, isDynamics: boolean) => ({
   }),
   fieldName: week.fieldName,
   headerLabel: WEEK_HEADER_LABELS[week.id],
+  getExportValue: (cell: {
+    row: { original: MonthlyPlanningRow };
+    getValue: () => number | null;
+  }) => {
+    const row = cell.row.original;
+
+    if (week.formatType === CELL_FORMAT.PERCENT || isDynamics) {
+      return formatSignedFractionPercentDelta(row.ordersDynamicsPrevMonth, 1);
+    }
+
+    const rawValue = cell.getValue();
+    const value = typeof rawValue === 'number' ? rawValue : null;
+    const planType = row.planType;
+    const isRubMode = !planType || planType.endsWith('_sum');
+
+    return isRubMode
+      ? (formatCurrencyRubNullable(value) ?? '')
+      : (formatNumberNullable(value) ?? '');
+  },
 });
 
 const createWeekColumns = (week: WeekColumnConfig) => {
@@ -220,7 +239,8 @@ const createWeekColumns = (week: WeekColumnConfig) => {
   return columnHelper.accessor(
     (row: MonthlyPlanningRow) => {
       if (isDynamics) return row.ordersDynamicsPrevMonth ?? null;
-      return (row[week.fieldName] as number | null | undefined) ?? null;
+      const raw = row[week.fieldName];
+      return typeof raw === 'number' ? raw : null;
     },
     {
       id: `week_${week.id}_plan`,
