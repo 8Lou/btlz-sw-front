@@ -127,10 +127,10 @@ export default function Sidebar() {
       enabled: ENABLED_PAGES.TelegramReport,
     },
     {
-      href: '',
+      href: getRoute(routes.EXTERNAL_COSTS, workspaceId),
       label: 'Внешние расходы',
       icon: ExternalCostsIcon,
-      requiresWorkspace: false,
+      requiresWorkspace: true,
       enabled: ENABLED_PAGES.ExternalCosts,
     },
   ];
