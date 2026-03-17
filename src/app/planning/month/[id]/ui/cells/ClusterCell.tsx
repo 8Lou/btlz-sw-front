@@ -6,6 +6,8 @@ import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { DropdownCell } from '@/shared/ui/dropdown-cell/DropdownCell';
 import DownIcon from '@/icons/DownIcon';
 import clsx from 'clsx';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
+import { ToastType } from '@/contexts/ToastContext/types';
 import { useTableData } from '../../context/TableDataContext';
 
 export default function ClusterCell({
@@ -18,6 +20,7 @@ export default function ClusterCell({
   const [isOpen, setIsOpen] = useState(false);
   const value = row.original.mainCluster;
   const { updateRowData, onUpsertAndRefetch } = useTableData();
+  const { showToast } = useToast();
 
   // Options from row.clusters (from API) or fallback: unique values from table rows
   const clusterOptions = useMemo(() => {
@@ -31,19 +34,28 @@ export default function ClusterCell({
   }, [table, row.original.clusters]);
 
   const handleSelect = async (newValue: string | null) => {
+    if (!onUpsertAndRefetch) return;
+
+    const prevValue = row.original.mainCluster;
+    updateRowData(row.original.nmId, { mainCluster: newValue });
     setIsOpen(false);
+
     try {
-      updateRowData(row.original.nmId, { mainCluster: newValue });
-      await onUpsertAndRefetch?.([{ nmId: row.original.nmId, mainCluster: newValue }]);
-    } catch (error) {
-      console.error('Failed to update main cluster:', error);
+      await onUpsertAndRefetch([{ nmId: row.original.nmId, mainCluster: newValue }]);
+    } catch {
+      updateRowData(row.original.nmId, { mainCluster: prevValue });
+      showToast('Не удалось сохранить главный кластер', ToastType.Error);
     }
   };
 
   const content = (
-    <div className="bg-white border border-gray-200 rounded-md shadow-lg p-2 min-w-50 max-h-75 overflow-y-auto">
+    <div
+      className="bg-white border border-gray-200 rounded-md shadow-lg p-2 min-w-50 max-h-75 overflow-y-auto"
+      onPointerDown={(e) => e.stopPropagation()}
+    >
       {!clusterOptions.length && (
         <button
+          type="button"
           onClick={() => setIsOpen(false)}
           className={clsx(
             'w-full text-left px-3 py-2 rounded text-sm hover:bg-gray-50 transition-colors',
@@ -56,6 +68,7 @@ export default function ClusterCell({
       {clusterOptions.map((option) => (
         <button
           key={option}
+          type="button"
           onClick={() => handleSelect(option)}
           className={clsx(
             'w-full text-left px-3 py-2 rounded text-sm hover:bg-gray-50 transition-colors',

@@ -52,13 +52,44 @@ describe('useFilterFields', () => {
     );
   });
 
-  it('excludes null and empty values', () => {
+  it('excludes null and empty values for abcCategory', () => {
     const data: MonthlyPlanningRow[] = [
       { ...defaultRowData, nmId: 1, abcCategory: 'A', strategy: null, mainCluster: null },
       { ...defaultRowData, nmId: 2, abcCategory: null, strategy: '', mainCluster: null },
     ];
     const { result } = renderHook(() => useFilterFields(data));
     expect(result.current.abcCategory).toEqual([{ title: 'A', value: 'A' }]);
-    expect(result.current.strategy).toEqual([]);
+  });
+
+  it('uses STRATEGY_OPTIONS fallback when no strategy in data', () => {
+    const data: MonthlyPlanningRow[] = [
+      { ...defaultRowData, nmId: 1, abcCategory: 'A', strategy: null, mainCluster: null },
+    ];
+    const { result } = renderHook(() => useFilterFields(data));
+    expect(result.current.strategy).toEqual(
+      expect.arrayContaining([
+        { title: 'В ТОП', value: 'В ТОП' },
+        { title: 'Распродажа', value: 'Распродажа' },
+      ]),
+    );
+    expect(result.current.strategy).toHaveLength(2);
+  });
+
+  it('extracts mainCluster options from clusters when mainCluster is null', () => {
+    const data: MonthlyPlanningRow[] = [
+      {
+        ...defaultRowData,
+        nmId: 1,
+        abcCategory: 'A',
+        strategy: null,
+        mainCluster: null,
+        clusters: ['трусы женские', 'трусы набор'],
+      },
+    ];
+    const { result } = renderHook(() => useFilterFields(data));
+    expect(result.current.mainCluster.map((c) => c.value)).toEqual(
+      expect.arrayContaining(['трусы женские', 'трусы набор']),
+    );
+    expect(result.current.mainCluster).toHaveLength(2);
   });
 });
