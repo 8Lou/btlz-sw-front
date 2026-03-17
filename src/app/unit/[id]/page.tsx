@@ -1,16 +1,12 @@
 'use client';
 
-import { deleteUnitData } from '@/api/api';
 import { BaseTableProvider } from '@/components/baseTable/BaseTableContext';
-import { useToast } from '@/contexts/ToastContext/ToastContext';
-import { ToastType } from '@/contexts/ToastContext/types';
-import { TableContext } from '@/features/unit/expense-accounting';
-import { importUnitData as apiImportUnitData } from '@/features/unit/import';
+import { Button } from '@/shared/ui/button';
+import { TableContext, useUnitCalcSignal } from '@/features/unit/expense-accounting';
 import { useAuthRedirect } from '@/hooks/useAuthRedirect';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import ConfirmDeleteModal from '@/shared/ui/modal/ConfirmDeleteModal';
 import Spinner from '@/shared/ui/spinner/Spinner';
-import { normalizeRows } from '@/utils/normalizeRows';
 import { FileImportModal } from '@/widgets/file-import';
 import {
   ColumnVisibilitySettings,
@@ -25,38 +21,33 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import { useParams } from 'next/navigation';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import columnDefs from './columns';
 import type { frontFilters, UnitRow } from './model';
 import { UseUnitTableData } from './model/tableHooks';
+import { useUnitCalcWatch } from './model/useUnitCalcWatch';
+import { useUnitDelete } from './model/useUnitDelete';
+import { useUnitImport } from './model/useUnitImport';
 import { UnitFilterSettings } from './ui/filters/UnitFilterSettings';
 import UnitExportButton from './ui/import-export/UnitExportButton';
 import { UnitImportButton } from './ui/import-export/UnitImportButton';
 import UnitTable from './ui/UnitTable';
 import ExpenseAccountingStatusBadge from './ui/ExpenseAccountingStatusBadge/ExpenseAccountingStatusBadge';
 import { UnitDataContext } from './model/dataContext';
+import { ImportErrorsModal } from './ui/ImportErrorsModal';
+import { CalcErrorsModal } from './ui/CalcErrorsModal';
 
 export default function UnitMain() {
   const params = useParams();
-  const { showToast } = useToast();
   const id = Number(params?.id);
-  const isFetchingRef = useRef(false);
   const { isAuth, isLoading } = useAuthRedirect();
-  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [selectedCabinetSid, setSelectedCabinetSid] = useState<string>('');
-  const [isImporting, setIsImporting] = useState(false);
-  const fetchTableDataRef = useRef<(() => void) | null>(null);
-  const [selectedItems, setSelectedItems] = useState<UnitRow[]>([]);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
 
-  const [isInitializing, setIsInitializing] = useState(false);
-  const hasInitializedRef = useRef(false);
   const [revalidationFlag, setRevalidationFlag] = React.useState(false);
   const [filterFieldsRevalidationFlag, setFilterFieldsRevalidationFlag] = React.useState(false);
-  const revalidateTable = () => {
-    setRevalidationFlag(!revalidationFlag);
-  };
+  const revalidateTable = useCallback(() => {
+    setRevalidationFlag((r) => !r);
+  }, []);
   const handleTagsChange = React.useCallback(() => {
     setRevalidationFlag((r) => !r);
     setFilterFieldsRevalidationFlag((f) => !f);
@@ -64,7 +55,7 @@ export default function UnitMain() {
 
   const tableRef = useRef<HTMLDivElement | null>(null);
 
-  const [filters, , updateFilter, resetFilters] = useTableFilters<frontFilters>({
+  const [filters, setFilters, updateFilter, resetFilters] = useTableFilters<frontFilters>({
     nmId: [] as string[],
     vendorCode: '',
     brand: '',
@@ -73,43 +64,57 @@ export default function UnitMain() {
     gluing: '',
   });
 
-  const fetchAllData = React.useCallback(async () => {
-    if (!id || isNaN(id)) {
-      return;
-    }
-
-    if (isFetchingRef.current) {
-      return;
-    }
-  }, [id]);
-
-  useEffect(() => {
-    if (hasInitializedRef.current && selectedCabinetSid && id) {
-      fetchAllData();
-    }
-  }, [fetchAllData, filters, selectedCabinetSid, id]);
-
-  useEffect(() => {
-    if (isInitializing && selectedCabinetSid && id) {
-      fetchAllData();
-      setIsInitializing(false);
-    }
-  }, [fetchAllData, isInitializing, selectedCabinetSid, id]);
-
-  useEffect(() => {
-    fetchTableDataRef.current = fetchAllData;
-  }, [fetchAllData]);
+  const handleFiltersLoaded = useCallback(
+    (fields: typeof filterFields) => {
+      setFilters({
+        nmId: fields.nmId.map((i) => i.value),
+        vendorCode: '',
+        brand: '',
+        subjectName: '',
+        tags: '',
+        gluing: '',
+      });
+    },
+    [setFilters],
+  );
 
   const [sorting, handleSortingChange] = useSingleSorting({ id: 'nmId', desc: false });
 
-  const { unitData, filterFields, totalData, updateRow } = UseUnitTableData(
+  const { unitData, filterFields, totalData, updateRow, patchRow } = UseUnitTableData(
     revalidationFlag,
     filters,
     sorting[0].id,
     sorting[0].desc,
+    handleFiltersLoaded,
     selectedCabinetSid,
     filterFieldsRevalidationFlag,
   );
+
+  const { statuses, errors: calcSignalErrors } = useUnitCalcSignal(id && !isNaN(id) ? [id] : []);
+
+  const { calcErrors, isCalcErrorsOpen, setIsCalcErrorsOpen } = useUnitCalcWatch({
+    statuses,
+    calcSignalErrors,
+    patchRow,
+  });
+
+  const {
+    isImportModalOpen,
+    setIsImportModalOpen,
+    isImporting,
+    importErrors,
+    isImportErrorsOpen,
+    setIsImportErrorsOpen,
+    importUnitData,
+  } = useUnitImport({ workspaceId: id, onSuccess: revalidateTable });
+
+  const {
+    selectedItems,
+    isDeleteModalOpen,
+    setIsDeleteModalOpen,
+    isDeleting,
+    handleDeleteConfirmed,
+  } = useUnitDelete({ workspaceId: id, onSuccess: revalidateTable });
 
   const [columnVisibility, setColumnVisibility] = useTableColumnsVisibility<UnitRow>(
     'unit',
@@ -138,59 +143,6 @@ export default function UnitMain() {
       onTagsChange: handleTagsChange,
     },
   });
-
-  const importUnitData = async (headers: string[], rows: UnitRow[]) => {
-    setIsImporting(true);
-    try {
-      const normalizedRows = normalizeRows(rows);
-      const response = await apiImportUnitData({
-        workspaceId: id,
-        headers,
-        rows: normalizedRows as unknown as Record<string, string | number | null>[],
-      });
-      showToast(response.message || 'Данные успешно импортированы', ToastType.Access);
-      setIsImportModalOpen(false);
-      fetchAllData();
-    } catch (e: unknown) {
-      setIsImporting(false);
-      throw e;
-    }
-  };
-
-  const normalizeWorkspaceId = (value: number, fallback: number): number => {
-    if (typeof value === 'number') return value;
-    if (typeof value === 'string') {
-      const parsed = Number(value);
-      return isNaN(parsed) ? fallback : parsed;
-    }
-    return fallback;
-  };
-
-  const createDeleteItem = (item: UnitRow) => ({
-    workspaceId: normalizeWorkspaceId(item.workspaceId, id),
-    sid: String(item.sid ?? ''),
-    date: String(item.date ?? ''),
-    nmId: String(item.nmId ?? ''),
-  });
-
-  const handleDeleteConfirmed = async () => {
-    setIsDeleting(true);
-    try {
-      const body =
-        selectedItems.length === 1
-          ? createDeleteItem(selectedItems[0])
-          : { items: selectedItems.map(createDeleteItem) };
-      await deleteUnitData(body);
-      showToast('Удаление успешно', ToastType.Access);
-      setIsDeleteModalOpen(false);
-      setSelectedItems([]);
-      fetchAllData();
-    } catch (e) {
-      showToast(e instanceof Error ? e.message : 'Ошибка удаления', ToastType.Error);
-    } finally {
-      setIsDeleting(false);
-    }
-  };
 
   if (isLoading) {
     return (
@@ -225,6 +177,16 @@ export default function UnitMain() {
           isLoading={isDeleting}
           count={selectedItems.length}
         />
+        <ImportErrorsModal
+          isOpen={isImportErrorsOpen}
+          onClose={() => setIsImportErrorsOpen(false)}
+          errors={importErrors}
+        />
+        <CalcErrorsModal
+          isOpen={isCalcErrorsOpen}
+          onClose={() => setIsCalcErrorsOpen(false)}
+          errors={calcErrors}
+        />
         <div className="flex-1 h-full flex flex-col">
           <BaseTableProvider
             value={{
@@ -250,7 +212,22 @@ export default function UnitMain() {
                         onUpdateFilter={updateFilter}
                         onResetFilters={resetFilters}
                       />
-                      <ExpenseAccountingStatusBadge />
+                      <ExpenseAccountingStatusBadge
+                        statuses={statuses}
+                        errors={calcSignalErrors}
+                        isConnected={true}
+                        onOpenErrors={() => setIsCalcErrorsOpen(true)}
+                      />
+                      {importErrors.length > 0 && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          color="destructive"
+                          onClick={() => setIsImportErrorsOpen(true)}
+                        >
+                          Ошибки импорта ({importErrors.length})
+                        </Button>
+                      )}
                     </div>
                     <div className="flex gap-4">
                       <UnitImportButton />

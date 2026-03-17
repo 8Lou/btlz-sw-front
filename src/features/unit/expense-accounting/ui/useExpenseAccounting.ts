@@ -98,14 +98,12 @@ export const useExpenseAccounting = (
     (date: Date) => {
       const newRecord: ExpenseRecord = {
         dateFrom: date,
-        items: options.map((option) => {
-          return {
-            barcode: option.barcode,
-            additionalCosts: null,
-            markirovkaRub: null,
-            sebesRub: null,
-          };
-        }),
+        items: options.map((option) => ({
+          barcode: option.barcode,
+          additionalCosts: null,
+          markirovkaRub: null,
+          sebesRub: null,
+        })),
         isSaved: false,
       };
 

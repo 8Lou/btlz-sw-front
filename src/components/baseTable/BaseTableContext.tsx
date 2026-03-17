@@ -1,10 +1,6 @@
 import { UnitRow } from '@/app/unit/[id]/model';
 import React, { createContext, ReactNode, useContext } from 'react';
 
-/**
- * Контекст для тех данных которых не должно быть в BaseTable
- * */
-
 function createGenericContext<T>() {
   const context = createContext<T | undefined>(undefined);
 

@@ -1,14 +1,24 @@
 import { API_URL, getAuthHeaders, handleResponse } from '@/api/api';
+import { UnitRow } from '@/app/unit/[id]/model';
 
 export interface ImportUnitDataParams {
   workspaceId: number;
   headers: string[];
-  rows: Record<string, string | number | null>[];
+  rows: UnitRow[];
+}
+
+export interface ImportFieldError {
+  row?: number;
+  field?: string;
+  message: string;
 }
 
 export interface ImportUnitDataResponse {
   message?: string;
   success?: boolean;
+  importedCount?: number;
+  errorCount?: number;
+  errors?: ImportFieldError[];
 }
 
 export async function importUnitData(
