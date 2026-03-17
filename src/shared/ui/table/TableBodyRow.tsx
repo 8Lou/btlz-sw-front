@@ -339,7 +339,7 @@ const TableBodyRowInner = <TRowData extends RowData>({
       {renderCells(pinnedRightCells)}
       {isExpanded && renderExpandedRow && (
         <td
-          className="absolute bottom-0 top-0 left-0 right-0"
+          className="absolute bottom-0 left-0 right-0"
           style={{
             height: accordionHeight,
           }}
