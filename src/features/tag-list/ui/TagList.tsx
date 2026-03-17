@@ -5,9 +5,12 @@ import SelectableItemsModal, {
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
-import { ChipList } from '@/shared/ui/chips';
+import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
+import chipsStyles from '@/shared/ui/chips/ChipList.module.scss';
 import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
 import { PopoverRef } from '@/shared/ui/popover/types';
+import clsx from 'clsx';
+import { OverflowList } from 'react-responsive-overflow-list';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import useTags from './useTags';
 
@@ -16,7 +19,6 @@ interface TagListProps {
   nmId: number;
   sid: string;
   onTagsChange?: () => void;
-  chipClassName?: string;
 }
 
 type Tag = {
@@ -24,45 +26,21 @@ type Tag = {
   name: string;
 };
 
-const TagList = ({ list, nmId, sid, onTagsChange, chipClassName }: TagListProps) => {
-  const { deleteTagFromCard } = useTags();
+function sortTagsForDisplay(tags: Tag[]) {
+  return [...tags].sort((a, b) => a.name.length - b.name.length || a.name.localeCompare(b.name));
+}
 
-  const { workspace } = useWorkspace();
-  const { showToast } = useToast();
+const TagList = ({ list, nmId, sid, onTagsChange }: TagListProps) => {
   const popoverRef = useRef<PopoverRef>(null);
-  const [localTags, setLocalTags] = useState(
-    list.slice().sort((a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1)) || [],
-  );
+  const [localTags, setLocalTags] = useState(sortTagsForDisplay(list || []));
+
+  function updateLocalTags(tags: Tag[]) {
+    setLocalTags(sortTagsForDisplay(tags));
+  }
 
   useEffect(() => {
-    setLocalTags(
-      list.slice().sort((a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1)) || [],
-    );
+    updateLocalTags(list || []);
   }, [list]);
-
-  function getTagKey(tag: Tag) {
-    return tag.id;
-  }
-
-  function handleRemoveTag(tag: Tag) {
-    const tagId = Number(tag.id);
-    if (!workspace || !tagId || isNaN(tagId)) {
-      return;
-    }
-
-    deleteTagFromCard({ sid, nmId, tagId })
-      .then(() => {
-        setLocalTags((prev) => prev?.filter((t) => t.id !== tag.id));
-        onTagsChange?.();
-      })
-      .catch((error: Error) => {
-        showToast(error.message, ToastType.Error);
-      });
-  }
-
-  function getTagContent(tag: Tag) {
-    return tag.name;
-  }
 
   return (
     <Popover
@@ -76,20 +54,46 @@ const TagList = ({ list, nmId, sid, onTagsChange, chipClassName }: TagListProps)
           list={localTags}
           sid={sid}
           nmId={nmId}
-          onTagsUpdate={setLocalTags}
+          onTagsUpdate={updateLocalTags}
           onTagsChange={onTagsChange}
           onClose={() => popoverRef.current?.hide()}
         />
       }
     >
-      <ChipList
-        chips={localTags}
-        maxLength={3}
-        getKey={getTagKey}
-        removeChip={handleRemoveTag}
-        content={getTagContent}
-        chipClassName={chipClassName}
-      />
+      <div className={chipsStyles.cellWrapper}>
+        <OverflowList
+          className={clsx(chipsStyles.chipsCell, 'items-center', 'gap-0.75')}
+          items={localTags}
+          maxRows={2}
+          renderItem={({ name }) => (
+            <div className={clsx(chipsStyles.chipItem, 'mb-0!', 'mr-0!', 'py-0.75!', 'px-1.5!')}>
+              <InfoTooltip
+                text={name ?? ''}
+                position="top"
+                enabled={name != null}
+                delay={500}
+                parentClassName={chipsStyles.chipTooltipWrap}
+              >
+                <div className={chipsStyles.chipContent}>{name}</div>
+              </InfoTooltip>
+            </div>
+          )}
+          renderOverflow={(overflowItems) => (
+            <div
+              className={clsx(
+                chipsStyles.chipItem,
+                chipsStyles.infoChip,
+                'mb-0!',
+                'mr-0!',
+                'py-0.75!',
+                'px-1.5!',
+              )}
+            >
+              <div>+{overflowItems.length}</div>
+            </div>
+          )}
+        />
+      </div>
     </Popover>
   );
 };
