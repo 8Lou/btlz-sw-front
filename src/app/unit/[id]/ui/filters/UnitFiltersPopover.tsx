@@ -4,11 +4,12 @@ import Button from '@/shared/ui/button/Button';
 import { useMemo } from 'react';
 import type { filterFields, frontFilters } from '../../model';
 
+// TODO: Вернуть Select по nmId, когда он будет исправлен
 export const UnitFiltersPopover = ({
   filters,
   filterFields,
-  allDataLength,
-  curDataLength,
+  // allDataLength,
+  // curDataLength,
   onUpdateFilter,
   onResetFilters,
 }: {
@@ -19,7 +20,7 @@ export const UnitFiltersPopover = ({
   onUpdateFilter: (key: keyof typeof filters, value: string | string[]) => void;
   onResetFilters: () => void;
 }) => {
-  const nmIdOptions = filterFields.nmId;
+  // const nmIdOptions = filterFields.nmId;
   const vendorCodeOptions = useMemo(
     () => [{ title: 'Все', value: '' }, ...filterFields.vendorCode],
     [filterFields],
@@ -43,7 +44,7 @@ export const UnitFiltersPopover = ({
 
   return (
     <div className={styles.columnSettingsFilter}>
-      <div className={styles.row}>
+      {/* <div className={styles.row}>
         <div className={styles.title}>SKU</div>
         <div className={styles.chosenCount}>
           Выбрано из {curDataLength} из {allDataLength}
@@ -63,7 +64,7 @@ export const UnitFiltersPopover = ({
           options={nmIdOptions}
           placeholder="Все"
         />
-      </div>
+      </div> */}
       <div className={styles.row}>
         <div className={styles.title}>Артикулы</div>
         <Select
