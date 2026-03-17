@@ -50,7 +50,7 @@ export const operationalCostsLogistics = [
     size: WIDTHS.LG,
 
     meta: {
-      tooltipText: '',
+      tooltipText: 'Размеры упаковки в сантиметрах, Длина х Ширина х Высота',
       thStyles: defaultThStyles,
     },
   }),

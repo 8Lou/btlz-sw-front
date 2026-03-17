@@ -7,12 +7,11 @@ import {
 import { TableConfig } from '@/shared/ui/table/config';
 import { rowSelectionOverlayClassName } from '@/shared/ui/table/rowSelectionOverlay';
 import { TableBodyRowWrapperProps } from '@/shared/ui/table/TableBodyRow';
-import { Table } from '@tanstack/react-table';
+import { Row, Table } from '@tanstack/react-table';
 import clsx from 'clsx';
-import { useCallback, useRef } from 'react';
-import { mergeRefs } from 'react-merge-refs';
-import { UnitRow } from '../model';
-import ExpenseAccountingPopover from './ExpenseAccountingPopover/ExpenseAccountingPopover';
+import { UnitRow } from '@/app/unit/[id]/model';
+import useExpenseAccountingStore from '@/app/unit/[id]/model/useExpenseAccountingStore';
+import ExpenseAccountingRow from '@/app/unit/[id]/ui/ExpenseAccountingRow';
 
 const config: TableConfig = {
   enableLeftShadow: true,
@@ -30,38 +29,18 @@ export const UnitEditingContext = createEditableCellContext<UnitRow, number | nu
 
 function RowWrapper({ row, children, rowProps, isSelected }: TableBodyRowWrapperProps<UnitRow>) {
   const { className: rowClassName, ...restRowProps } = rowProps;
-
-  const getReferencePropsRef = useRef<
-    ((userProps?: React.HTMLProps<Element>) => React.HTMLProps<Element>) | null
-  >(null);
-  const ref = useRef<HTMLTableRowElement>(null);
-
-  const handleReferenceProps = useCallback(
-    (getReferenceProps: (userProps?: React.HTMLProps<Element>) => React.HTMLProps<Element>) => {
-      getReferencePropsRef.current = getReferenceProps;
-    },
-    [],
-  );
-
-  const referenceProps = getReferencePropsRef.current?.({}) ?? {};
-
   return (
     <tr
       className={clsx(isSelected && rowSelectionOverlayClassName(row.index), rowClassName)}
       {...restRowProps}
-      {...referenceProps}
-      ref={mergeRefs([rowProps.ref, ref])}
     >
       {children}
-      <ExpenseAccountingPopover
-        index={row.index}
-        reference={ref}
-        nmId={row.original.nmId}
-        productOptions={row.original.barcodes || []}
-        onReferenceProps={handleReferenceProps}
-      />
     </tr>
   );
+}
+
+function renderExpandedRow(row: Row<UnitRow>) {
+  return <ExpenseAccountingRow row={row} />;
 }
 
 export default function UnitTable({
@@ -72,9 +51,19 @@ export default function UnitTable({
   className?: string;
 }) {
   const editableCellStore = useCreateEditableCellStore<UnitRow, number | null>();
+  const { activeNmId } = useExpenseAccountingStore();
+
   return (
     <UnitEditingContext value={editableCellStore}>
-      <TanstackTable config={config} table={table} className={className} slots={{ RowWrapper }} />
+      <TanstackTable
+        config={config}
+        table={table}
+        className={className}
+        slots={{ RowWrapper }}
+        renderExpandedRow={renderExpandedRow}
+        getIsRowExpanded={(row) => row.original.nmId === activeNmId}
+        accordionHeight={328}
+      />
     </UnitEditingContext>
   );
 }

@@ -38,6 +38,9 @@ interface TanstackTableProps<TRowData extends RowData> {
   config?: TableConfig;
   slots?: TableSlots<TRowData>;
   getIsHighlighted?: (row: Row<TRowData>) => boolean;
+  renderExpandedRow?: (row: Row<TRowData>) => React.ReactNode;
+  getIsRowExpanded?: (row: Row<TRowData>) => boolean;
+  accordionHeight?: number;
 }
 
 const HeaderCellContent = <TRowData extends RowData>({
@@ -119,6 +122,9 @@ export default function TanstackTable<TRowData extends RowData>({
   },
   slots,
   getIsHighlighted,
+  renderExpandedRow,
+  getIsRowExpanded,
+  accordionHeight,
 }: TanstackTableProps<TRowData>) {
   const HeaderCellComp = slots?.HeaderCell ?? HeaderCell;
   const VirtualTableBodyComp = slots?.VirtualTableBody ?? VirtualTableBody;
@@ -269,6 +275,9 @@ export default function TanstackTable<TRowData extends RowData>({
             tableContainerRef={tableContainerRef}
             getIsHighlighted={getIsHighlighted}
             columnVirtualization={columnVirtualization}
+            renderExpandedRow={renderExpandedRow}
+            getIsRowExpanded={getIsRowExpanded}
+            accordionHeight={accordionHeight}
           />
         </table>
       </div>
