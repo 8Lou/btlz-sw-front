@@ -4,7 +4,7 @@ export const ENABLED_PAGES = {
   RNP: true,
   Checklist: isDevEnvironment,
   ConsolidatedChecklist: isDevEnvironment,
-  Unit: isDevEnvironment,
+  Unit: true,
   Promotions: isDevEnvironment,
   OPIU: isDevEnvironment,
   FinReportSKU: isDevEnvironment,

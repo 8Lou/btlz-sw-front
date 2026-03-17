@@ -69,22 +69,21 @@ export const useUnitSocketStore = create<UnitSocketState>((set, get) => ({
       set({ isConnected: false });
     });
 
-    // TODO: Надо бы, чтобы бэк возвращал сразу payload: StatusData, без вложенности в { data }
     socket.on('status_changed', (payload: { data: StatusData }) => {
       const data = payload.data;
 
       const currentSubscribedIds = get().subscribedClientIds;
-      if (!currentSubscribedIds.includes(data.client_id)) return;
+      if (!currentSubscribedIds.includes(data.clientId)) return;
 
       set((state) => {
-        const key = `${data.client_id}-${data.sku}`;
+        const key = `${data.clientId}-${data.sku}`;
         const prev = state.statuses[key];
 
         const isDifferent =
           !prev ||
           prev.status !== data.status ||
-          prev.calcId !== data.calc_id ||
-          JSON.stringify(prev.params) !== JSON.stringify(data.params);
+          prev.calcId !== data.calcId ||
+          prev.date !== data.date;
 
         if (!isDifferent) {
           return {};
@@ -95,8 +94,10 @@ export const useUnitSocketStore = create<UnitSocketState>((set, get) => ({
             ...state.statuses,
             [key]: {
               status: data.status,
-              calcId: data.calc_id,
-              params: data.params,
+              calcId: data.calcId,
+              date: data.date,
+              unitData: data.unitData ?? null,
+              errors: data.errors ?? [],
             },
           },
         };

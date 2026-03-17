@@ -7,6 +7,7 @@ import Select, {
   Props,
 } from 'react-select';
 import Checkbox from '../../checkbox/Checkbox';
+import clsx from 'clsx';
 
 export interface SelectOption {
   value: string;
@@ -83,7 +84,7 @@ const CustomSelect = <TSelectOption extends SelectOption, IsMulti extends boolea
   }
 
   return (
-    <div className={widthClass}>
+    <div className={clsx(widthClass)}>
       {label && <label className="mb-1 block text-sm text-gray-500">{label}</label>}
 
       <Select<TSelectOption, IsMulti, GroupBase<TSelectOption>>

@@ -4,20 +4,32 @@ export enum UnitStatusType {
   COMPLETED = 'completed',
   DONE = 'done',
   FAILED = 'failed',
+  SKIPPED = 'skipped',
 }
 
 export interface StatusData {
-  client_id: number;
+  clientId: number;
   sku: string;
   status: UnitStatusType;
-  calc_id?: string;
-  params?: Record<string, unknown>;
+  calcId?: string;
+  date?: string;
+  unitData?: Record<string, unknown> | null;
+  errors?: UnitCalcError[];
+}
+
+export interface UnitCalcError {
+  message: string;
+  code?: string;
+  date?: string;
+  field?: string;
 }
 
 export interface UnitStatus {
   status: UnitStatusType;
   calcId?: string;
-  params?: Record<string, unknown>;
+  date?: string;
+  unitData?: Record<string, unknown> | null;
+  errors?: UnitCalcError[];
 }
 
 export interface QueueStatus {

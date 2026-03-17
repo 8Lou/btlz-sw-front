@@ -1,7 +1,7 @@
 import { getFilterFields, getUnitData } from '@/api/api';
 import { useWorkspace, Workspace } from '@/contexts/WorkspaceContext';
 import { Sort } from '@/shared/types/enums';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { UnitRow } from './UnitRow';
 import type { filterFields, frontFilters, frontSort } from './filter.types';
 
@@ -33,6 +33,7 @@ export function UseUnitTableData(
   curFilters: frontFilters,
   curSortValue: string,
   curSort: boolean,
+  onFiltersLoaded: (filters: filterFields) => void,
   selectedCabinetSid?: string,
   filterFieldsRevalidationFlag?: boolean,
 ) {
@@ -128,14 +129,16 @@ export function UseUnitTableData(
       if (!res || !res.filters.length) {
         return;
       }
-      setFilterFields({
+      const newFilterFields = {
         nmId: filters.find((filter) => filter.type === 'nmId')!.values,
         vendorCode: filters.find((filter) => filter.type === 'vendorCode')!.values,
         brand: filters.find((filter) => filter.type === 'tradeMark')!.values,
         subjectName: filters.find((filter) => filter.type === 'category')!.values,
         tags: filters.find((filter) => filter.type === 'tag')!.values,
         gluing: filters.find((filter) => filter.type === 'splice')!.values,
-      });
+      };
+      setFilterFields(newFilterFields);
+      onFiltersLoaded(newFilterFields);
     };
     getFilters();
   }, [workspace, filterFieldsRevalidationFlag]);
@@ -152,6 +155,19 @@ export function UseUnitTableData(
     });
   };
 
+  const patchRow = useCallback((nmId: string | number, patch: Record<string, unknown>) => {
+    setUnitData((prev) => {
+      const nmIdStr = String(nmId);
+      const index = prev.findIndex((row) => String(row.nmId) === nmIdStr);
+      if (index === -1) return prev;
+
+      const updated = { ...prev[index], ...patch } as UnitRow;
+      const newData = [...prev];
+      newData[index] = updated;
+      return newData;
+    });
+  }, []);
+
   return {
     unitData,
     setUnitData,
@@ -161,6 +177,7 @@ export function UseUnitTableData(
     setIsLoadingUnit,
     setCurIndex,
     updateRow,
+    patchRow,
     filterFields,
     totalData,
   };
