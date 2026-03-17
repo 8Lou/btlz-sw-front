@@ -140,7 +140,9 @@ export const PlanningGroup: React.FC<PlanningGroupProps> = ({
         <div className={styles.planningSubmenu}>
           <div className={styles.planningSubmenuLine} />
           {PLANNING_SUB_ITEMS.filter(({ section }) =>
-            isDevEnvironment ? true : !['season', 'summary', 'actions', 'giveaways'].includes(section),
+            isDevEnvironment
+              ? true
+              : !['season', 'summary', 'actions', 'giveaways'].includes(section),
           ).map(({ section, label }) => {
             const subHref = getPlanningRoute(section);
             const isSubActive = isActiveRoute(subHref);
