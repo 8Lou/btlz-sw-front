@@ -117,13 +117,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             className="!z-20"
           >
             <div className={styles.tagsRow}>
-              <TagList
-                sid={sid}
-                nmId={Number(productId)}
-                list={tags}
-                onTagsChange={onTagsChange}
-                chipClassName={styles.chipItem}
-              />
+              <TagList sid={sid} nmId={Number(productId)} list={tags} onTagsChange={onTagsChange} />
             </div>
           </InfoTooltip>
         </div>

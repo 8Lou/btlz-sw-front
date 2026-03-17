@@ -42,15 +42,7 @@ const defaultColumns = [
           .map((tag) => ({ id: tag.id as number | string, name: tag.name })) || [];
       const onTagsChange = (table.options.meta as { onTagsChange?: () => void } | undefined)
         ?.onTagsChange;
-      return (
-        <TagList
-          sid={sid}
-          nmId={nmId}
-          list={safeTags}
-          onTagsChange={onTagsChange}
-          chipClassName="!max-w-18"
-        />
-      );
+      return <TagList sid={sid} nmId={nmId} list={safeTags} onTagsChange={onTagsChange} />;
     },
     meta: {
       isEditable: true,
