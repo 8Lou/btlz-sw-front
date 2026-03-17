@@ -16,6 +16,9 @@ export interface VirtualTableBodyProps<TRowData extends RowData> {
   columnVirtualization: ReturnType<typeof useTableColumnVirtualization<TRowData>>;
   tableContainerRef: React.RefObject<HTMLDivElement | null>;
   getIsHighlighted?: (row: Row<TRowData>) => boolean;
+  renderExpandedRow?: (row: Row<TRowData>) => React.ReactNode;
+  getIsRowExpanded?: (row: Row<TRowData>) => boolean;
+  accordionHeight?: number;
 }
 
 const VirtualTableBody = <TRowData extends RowData>({
@@ -25,6 +28,9 @@ const VirtualTableBody = <TRowData extends RowData>({
   tableContainerRef,
   getIsHighlighted,
   columnVirtualization,
+  renderExpandedRow,
+  getIsRowExpanded,
+  accordionHeight,
 }: VirtualTableBodyProps<TRowData>) => {
   const TableBodyRowComp = slots?.TableBodyRow ?? TableBodyRow;
 
@@ -70,6 +76,9 @@ const VirtualTableBody = <TRowData extends RowData>({
             config={config}
             isHighlighted={getIsHighlighted?.(row) ?? false}
             columnVirtualization={columnVirtualization}
+            renderExpandedRow={renderExpandedRow}
+            getIsRowExpanded={getIsRowExpanded}
+            accordionHeight={accordionHeight}
           />
         ))}
       </tbody>
@@ -97,6 +106,9 @@ const VirtualTableBody = <TRowData extends RowData>({
             config={config}
             isHighlighted={getIsHighlighted?.(row) ?? false}
             columnVirtualization={columnVirtualization}
+            renderExpandedRow={renderExpandedRow}
+            getIsRowExpanded={getIsRowExpanded}
+            accordionHeight={accordionHeight}
           />
         );
       })}

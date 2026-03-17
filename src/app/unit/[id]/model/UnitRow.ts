@@ -63,7 +63,6 @@ export interface UnitRow {
   maxCartPrice: number | null;
   maxOrderPrice: number | null;
   maxDrr: number | null;
-  ctrClickToCart?: number | null;
   barcodes?: ProductOption[];
 
   // ------ Поля калькуляторов - не приходят с бэка ------

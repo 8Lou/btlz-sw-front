@@ -38,7 +38,7 @@ export default columnHelper.group({
           };
         },
       },
-      cell: ({ row }) => formatPercent(row.original.ctrClickToCart),
+      cell: ({ row }) => formatPercent(row.original.clickToCart),
     }),
     columnHelper.accessor('cartToOrder', {
       header: 'Конв. в заказ, %',

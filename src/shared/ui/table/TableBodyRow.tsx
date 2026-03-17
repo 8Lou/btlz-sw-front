@@ -20,6 +20,9 @@ export interface TableBodyRowProps<TRowData extends RowData> {
   };
   isHighlighted?: boolean;
   config?: TableConfig;
+  renderExpandedRow?: (row: Row<TRowData>) => React.ReactNode;
+  getIsRowExpanded?: (row: Row<TRowData>) => boolean;
+  accordionHeight?: number;
 }
 
 export interface TableBodyRowWrapperProps<TRowData extends RowData> {
@@ -125,6 +128,9 @@ const TableBodyRowInner = <TRowData extends RowData>({
   slots,
   columnVirtualization,
   config,
+  renderExpandedRow,
+  getIsRowExpanded,
+  accordionHeight = 328,
 }: TableBodyRowProps<TRowData>) => {
   const TableCellComp = slots?.TableCell ?? TableCell;
   const RowWrapperComp = slots?.RowWrapper ?? DefaultRowWrapper;
@@ -255,6 +261,8 @@ const TableBodyRowInner = <TRowData extends RowData>({
       </MemoCell>
     ));
 
+  const isExpanded = getIsRowExpanded?.(row) ?? false;
+
   const rowClasses = clsx(
     sectionBarGrid ? 'contents' : 'flex w-full',
     virtualRow && 'absolute',
@@ -268,8 +276,12 @@ const TableBodyRowInner = <TRowData extends RowData>({
         top: 0,
         transform: `translateY(${virtualRow.start}px)`,
         width: '100%',
+        paddingBottom: isExpanded ? accordionHeight : undefined,
       }
-    : {};
+    : {
+        position: isExpanded ? 'relative' : undefined,
+        paddingBottom: isExpanded ? accordionHeight : undefined,
+      };
 
   const measuredHeights = useRef(new WeakMap<Element, number>());
 
@@ -325,6 +337,16 @@ const TableBodyRowInner = <TRowData extends RowData>({
         />
       ) : null}
       {renderCells(pinnedRightCells)}
+      {isExpanded && renderExpandedRow && (
+        <td
+          className="absolute bottom-0 top-0 left-0 right-0"
+          style={{
+            height: accordionHeight,
+          }}
+        >
+          {renderExpandedRow(row)}
+        </td>
+      )}
     </RowWrapperComp>
   );
 };
@@ -354,6 +376,8 @@ const TableBodyRow = memo(TableBodyRowInner, (prev, next) => {
   const sameHighlighted = prev.isHighlighted === next.isHighlighted;
   const sameRow = prev.row.id === next.row.id;
   const sameData = prev.row.original === next.row.original;
+  const sameExpanded =
+    (prev.getIsRowExpanded?.(prev.row) ?? false) === (next.getIsRowExpanded?.(next.row) ?? false);
 
   return (
     sameVirtual &&
@@ -362,7 +386,8 @@ const TableBodyRow = memo(TableBodyRowInner, (prev, next) => {
     sameSelected &&
     sameHighlighted &&
     sameRow &&
-    sameData
+    sameData &&
+    sameExpanded
   );
 }) as typeof TableBodyRowInner;
 

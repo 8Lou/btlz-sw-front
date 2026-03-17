@@ -1,7 +1,6 @@
 import { TagList } from '@/features/tag-list';
 import { formatPercent } from '@/utils/format';
 import ItemColumn from '../ui/ItemColumn/ItemColumn';
-import SearchCell from '../ui/SearchCell/SearchCell';
 import advertisingExpensesCalculation from './advertisingExpensesCalculation';
 import cardConversions14d from './cardConversions14d';
 import { defaultThStyles } from './consts';
@@ -69,18 +68,19 @@ const defaultColumns = [
       thStyles: defaultThStyles,
     },
   }),
-  columnHelper.accessor('searchKeys', {
-    header: 'Запросы для отслеживания',
-    id: 'searchKeys',
-    size: WIDTHS.XL4,
-    cell: ({ row }) => {
-      return <SearchCell row={row.original} />;
-    },
-    meta: {
-      isEditable: true,
-      thStyles: defaultThStyles,
-    },
-  }),
+  // TODO: Вернуть, когда бэк будет готов
+  // columnHelper.accessor('searchKeys', {
+  //   header: 'Запросы для отслеживания',
+  //   id: 'searchKeys',
+  //   size: WIDTHS.XL4,
+  //   cell: ({ row }) => {
+  //     return <SearchCell row={row.original} />;
+  //   },
+  //   meta: {
+  //     isEditable: true,
+  //     thStyles: defaultThStyles,
+  //   },
+  // }),
 
   separator('separator-1'),
 
