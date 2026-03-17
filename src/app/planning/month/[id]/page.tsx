@@ -30,7 +30,7 @@ import MonthlyPlanningHeader from './ui/MonthlyPlanningHeader';
 import './styles.module.scss';
 import { useParams } from 'next/navigation';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { upsertMonthlyPlanning } from '@/app/planning/month/[id]/api';
+import { upsertMonthlyPlanning, USE_MONTHLY_PLANNING_MOCK } from '@/app/planning/month/[id]/api';
 
 const PINNED_COLUMNS = ['product', 'nm_id'] as const;
 
@@ -116,7 +116,10 @@ export default function MonthlyPlanningPage() {
       if (!workspaceId || items.length === 0) return;
       const monthNum = filters.month ?? new Date().getMonth() + 1;
       await upsertMonthlyPlanning(workspaceId, monthNum, items);
-      queryClient.invalidateQueries({ queryKey: monthlyPlanningQueryKeys.lists() });
+      // При использовании мока не инвалидируем — мок не сохраняет данные, refetch перезапишет локальные изменения
+      if (!USE_MONTHLY_PLANNING_MOCK) {
+        queryClient.invalidateQueries({ queryKey: monthlyPlanningQueryKeys.lists() });
+      }
     },
     [workspaceId, filters.month, queryClient],
   );

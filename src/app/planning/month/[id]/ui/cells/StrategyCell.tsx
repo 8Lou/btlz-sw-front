@@ -6,6 +6,8 @@ import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { DropdownCell } from '@/shared/ui/dropdown-cell/DropdownCell';
 import DownIcon from '@/icons/DownIcon';
 import clsx from 'clsx';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
+import { ToastType } from '@/contexts/ToastContext/types';
 import { useTableData } from '../../context/TableDataContext';
 import { Strategy, STRATEGY_OPTIONS, getStrategyTextColor } from '../../model/Strategy';
 
@@ -13,19 +15,24 @@ export default function StrategyCell({ row }: { row: Row<MonthlyPlanningRow> }) 
   const [isOpen, setIsOpen] = useState(false);
   const value = (row.original.strategy as Strategy) || '';
   const { updateRowData, onUpsertAndRefetch } = useTableData();
+  const { showToast } = useToast();
 
   const handleSelect = async (newValue: Strategy) => {
     if (!STRATEGY_OPTIONS.includes(newValue)) {
       console.error('Invalid strategy:', newValue);
       return;
     }
+    if (!onUpsertAndRefetch) return;
+
+    const prevValue = row.original.strategy;
+    updateRowData(row.original.nmId, { strategy: newValue });
+    setIsOpen(false);
 
     try {
-      updateRowData(row.original.nmId, { strategy: newValue });
-      await onUpsertAndRefetch?.([{ nmId: row.original.nmId, strategy: newValue }]);
-      setIsOpen(false);
-    } catch (error) {
-      console.error('Failed to update strategy:', error);
+      await onUpsertAndRefetch([{ nmId: row.original.nmId, strategy: newValue }]);
+    } catch {
+      updateRowData(row.original.nmId, { strategy: prevValue });
+      showToast('Не удалось сохранить стратегию', ToastType.Error);
     }
   };
 
@@ -38,10 +45,12 @@ export default function StrategyCell({ row }: { row: Row<MonthlyPlanningRow> }) 
       className="bg-white border border-gray-200 rounded-md shadow-lg p-2 min-w-[150px]"
       role="listbox"
       aria-label="Стратегия"
+      onPointerDown={(e) => e.stopPropagation()}
     >
       {memoizedOptions.map((option) => (
         <button
           key={option}
+          type="button"
           role="option"
           aria-selected={value === option}
           onClick={() => handleSelect(option)}
