@@ -73,7 +73,7 @@ export const operationalCostsLogistics = [
         'Расчет логистики с учетом % выкупа на основе тарифов трёх основных складов:\n- Тула;\n- Казань;\n- Коледино.',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatCurrencyRub(row.original.logisticPlanWithBuyoutPerc),
+    cell: ({ row }) => formatCurrencyRub(row.original.logisticPlanWithBuyoutPerc, 2),
   }),
   columnHelper.accessor('deliveryMpWithBuyoutRub', {
     header: 'Логистика МП с % выкупа (финотчет)',
@@ -84,7 +84,7 @@ export const operationalCostsLogistics = [
         'Фактические затраты на логистику с учетом возвратов. Расчет производится на основе еженедельных Фин.отчетов ВБ за крайние 30Д в пересчете на 1 ед. товара',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatCurrencyRub(row.original.deliveryMpWithBuyoutRub),
+    cell: ({ row }) => formatCurrencyRub(row.original.deliveryMpWithBuyoutRub, 2),
   }),
   columnHelper.accessor('perDayStorageFeeCalc', {
     header: 'Хранение в день (расчетное)',
@@ -95,7 +95,7 @@ export const operationalCostsLogistics = [
         'Расчет стоимости хранения в день на основе тарифов трёх основных складов:\n- Тула;\n- Казань;\n- Коледино.',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatCurrencyRub(row.original.perDayStorageFeeCalc),
+    cell: ({ row }) => formatCurrencyRub(row.original.perDayStorageFeeCalc, 2),
   }),
   columnHelper.accessor('perDayStorageFeeReport', {
     header: 'Хранение в день (финотчет)',
@@ -106,7 +106,7 @@ export const operationalCostsLogistics = [
         'Фактические затраты на хранение с учетом ежедневного остатка на складах по тарифам соответствующих складов. Расчет производится на основе АПИ ВБ за крайние 30Д в пересчете на 1 ед. товара, руб',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatCurrencyRub(row.original.perDayStorageFeeReport),
+    cell: ({ row }) => formatCurrencyRub(row.original.perDayStorageFeeReport, 2),
   }),
   columnHelper.accessor('turnover', {
     header: 'Оборач., дней',
@@ -140,7 +140,7 @@ export const operationalCostsLogistics = [
       tooltipText: 'Стоимость хранения с учетом оборачиваемости, руб',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatCurrencyRub(row.original.hranenieRub),
+    cell: ({ row }) => formatCurrencyRub(row.original.hranenieRub, 2),
   }),
   columnHelper.accessor('acquiringPerc', {
     header: 'Эквайринг, %',
@@ -151,7 +151,7 @@ export const operationalCostsLogistics = [
         'Средний процент эквайринга. Рассчитывается на основе еженедельных Фин.отчетов ВБ за крайние 30Д. \nЕсли продаж за этот период не было, то устанавливается стандартное значение 1,5%.',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatPercent(row.original.acquiringPerc),
+    cell: ({ row }) => formatPercent(row.original.acquiringPerc, 1),
   }),
   columnHelper.accessor('acquiringRub', {
     header: 'Эквайринг, средний 30Д',
@@ -162,7 +162,7 @@ export const operationalCostsLogistics = [
         'Стоимость эквайринга на 1 ед. товара в руб. \nРассчитывается на основе еженедельных Фин.отчетов ВБ за крайние 30Д. \nЕсли продаж за этот период не было, то рассчитывается в размере 1,5% от "Цены с СПП".',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatCurrencyRub(row.original.acquiringRub),
+    cell: ({ row }) => formatCurrencyRub(row.original.acquiringRub, 2),
   }),
   columnHelper.accessor('priemkaCoefficient', {
     header: 'Приёмка, средний коэфф. 90Д',
@@ -177,7 +177,7 @@ export const operationalCostsLogistics = [
   columnHelper.accessor('priemkaBaseL', {
     header: 'Базовая приёмка 1 л',
     size: WIDTHS.LG,
-    cell: ({ row }) => formatDecimalValueRender(row.original.priemkaBaseL),
+    cell: ({ row }) => formatCurrencyRub(row.original.priemkaBaseL, 2),
     meta: {
       tooltipText:
         'Базовая стоимость приемки 1л товара, указывается вручную.\nНа текущий момент тариф равен 1,7 руб',
@@ -193,7 +193,7 @@ export const operationalCostsLogistics = [
         'Фактическая стоимость приемки 1 ед. товара за крайние 90Д.\nРассчитывается как средневзвешенное значение стоимости приемки одного товара на основе данных API WB о платной приемке.',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatCurrencyRub(row.original.priemkaRub),
+    cell: ({ row }) => formatCurrencyRub(row.original.priemkaRub, 2),
   }),
 ];
 

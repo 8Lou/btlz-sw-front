@@ -80,10 +80,13 @@ function ExpenseRecordFormComponent({
 
   return (
     <div
-      className={clsx('bg-primary-500/5 border px-5 py-3.5 rounded-lg', {
+      className={clsx('border px-5 py-3.5 rounded-lg', {
         'border-red-300': errors.length > 0,
         'border-[#0E84E31A]': errors.length === 0,
         'opacity-50 pointer-events-none': disabled,
+        'bg-primary-500/7': !isSaved,
+        'border-primary': !isSaved && errors.length === 0,
+        'bg-primary-500/5': isSaved,
       })}
       aria-labelledby={`record-${date}-title`}
     >
@@ -156,9 +159,9 @@ function ExpenseRecordFormComponent({
         <table className="w-full text-sm text-center text-body">
           <thead className="bg-neutral-secondary-medium">
             <tr>
-              <th className="px-1.5 py-3 font-medium whitespace-nowrap">Закупка</th>
-              <th className="px-1.5 py-3 font-medium whitespace-nowrap">Маркировка</th>
-              <th className="px-1.5 py-3 font-medium whitespace-nowrap">Доп. расходы</th>
+              <th className="px-1.5 py-1 font-medium whitespace-nowrap">Закупка</th>
+              <th className="px-1.5 py-1 font-medium whitespace-nowrap">Маркировка</th>
+              <th className="px-1.5 py-1 font-medium whitespace-nowrap">Доп. расходы</th>
             </tr>
           </thead>
           <tbody>
@@ -168,7 +171,7 @@ function ExpenseRecordFormComponent({
 
               return (
                 <tr key={item.barcode} className="bg-neutral-primary">
-                  <td className="px-1.5 py-1.5 h-11">
+                  <td className="px-1.5 py-0.5 h-9">
                     <InheritedInputCell
                       value={item.sebesRub ?? ''}
                       onChange={(value) =>
@@ -179,7 +182,7 @@ function ExpenseRecordFormComponent({
                       inheritedValue={showInherited ? inherited.sebesRub : null}
                     />
                   </td>
-                  <td className="px-1.5 py-1.5 h-11">
+                  <td className="px-1.5 py-0.5 h-9">
                     <InheritedInputCell
                       value={item.markirovkaRub ?? ''}
                       onChange={(value) =>
@@ -190,7 +193,7 @@ function ExpenseRecordFormComponent({
                       inheritedValue={showInherited ? inherited.markirovkaRub : null}
                     />
                   </td>
-                  <td className="px-1.5 py-1.5 h-11">
+                  <td className="px-1.5 py-0.5 h-9">
                     <InheritedInputCell
                       value={item.additionalCosts ?? ''}
                       onChange={(value) =>

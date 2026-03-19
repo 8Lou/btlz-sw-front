@@ -98,7 +98,7 @@ export default function EditableCell<TRowData, TValue extends number | null>({
         ref={containerRef}
         className={clsx(
           'flex items-center justify-center gap-1 px-2 py-1 w-full h-full',
-          'border-2 border-[color:var(--color-primary)] bg-[color:var(--color-primary-clarity)]',
+          'border-2 border-primary-500',
         )}
       >
         <input
@@ -114,7 +114,7 @@ export default function EditableCell<TRowData, TValue extends number | null>({
           <button
             onClick={handleSave}
             disabled={isSaving}
-            className="transition-opacity disabled:opacity-50 text-[color:var(--color-success)]"
+            className="transition-opacity disabled:opacity-50 text-success"
             aria-label="Сохранить"
             type="button"
           >
@@ -123,7 +123,7 @@ export default function EditableCell<TRowData, TValue extends number | null>({
           <button
             onClick={handleCancel}
             disabled={isSaving}
-            className="transition-opacity disabled:opacity-50 text-[color:var(--color-danger)]"
+            className="transition-opacity disabled:opacity-50 text-danger"
             aria-label="Отменить"
             type="button"
           >
