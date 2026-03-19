@@ -18,7 +18,7 @@ const defaultColumns = [
     id: 'title',
     header: 'Товар',
     size: 236,
-    cell: ({ row }) => <ItemColumn row={row} />,
+    cell: ({ row, table }) => <ItemColumn table={table} row={row} />,
     meta: {
       thStyles: defaultThStyles,
       tdClassName: 'bg-[#f8f8f8]',

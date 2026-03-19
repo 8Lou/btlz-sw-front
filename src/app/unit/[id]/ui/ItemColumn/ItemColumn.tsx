@@ -1,10 +1,10 @@
 import { ImageCell } from '@/components/table/TableBody';
 import ImageXIcon from '@/icons/ImageXIcon';
-import { Row } from '@tanstack/react-table';
+import { Row, Table } from '@tanstack/react-table';
 import type { UnitRow } from '../../model/UnitRow';
 import styles from './item.styles.module.scss';
 
-const ItemColumn = ({ row }: { row: Row<UnitRow> }) => {
+const ItemColumn = ({ row, table }: { row: Row<UnitRow>; table: Table<UnitRow> }) => {
   const data = row.original;
   const imageUrl =
     typeof data.imageUrl === 'string'
@@ -13,8 +13,17 @@ const ItemColumn = ({ row }: { row: Row<UnitRow> }) => {
         ? data.basket
         : '';
 
-  function handleClick(): void {
-    row.toggleSelected();
+  function handleClick(e: React.MouseEvent): void {
+    if (e.shiftKey) {
+      row.toggleSelected();
+      return;
+    }
+
+    const isSelected = row.getIsSelected();
+    table.resetRowSelection();
+    if (!isSelected) {
+      row.toggleSelected(true);
+    }
   }
 
   return (
