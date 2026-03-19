@@ -27,5 +27,7 @@ declare module '@tanstack/table-core' {
     headerLabel?: string;
     /** Отображать ли иконку сортировки. Сортировка доступа даже если иконка скрыта. TODO: скорее всего, нужно будет отказаться от такого подхода */
     showSortIcon?: boolean;
+    /** Делает колонку "резиновой" в grid-таблице (minmax(0, 1fr)) */
+    isFluid?: boolean;
   }
 }

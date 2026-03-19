@@ -160,7 +160,7 @@ export default function TanstackTable<TRowData extends RowData>({
         )}
         role="grid"
       >
-        <table className={clsx('grid', config.tableClassName)} role="presentation">
+        <table className={clsx('grid min-w-full', config.tableClassName)} role="presentation">
           <thead
             className="grid sticky top-0 z-20"
             style={{
@@ -188,6 +188,7 @@ export default function TanstackTable<TRowData extends RowData>({
                 const columnMeta = header.column.columnDef.meta;
                 const isSeparator = !!columnMeta?.isSeparator;
                 const headerClassName = columnMeta?.thClassName;
+                const isFluid = !!columnMeta?.isFluid;
                 const headerInlineStyles =
                   typeof columnMeta?.thStyles === 'function'
                     ? columnMeta.thStyles()
@@ -209,7 +210,7 @@ export default function TanstackTable<TRowData extends RowData>({
                 return (
                   <HeaderCellComp
                     key={header.id}
-                    width={header.getSize()}
+                    width={isFluid ? undefined : header.getSize()}
                     className={clsx(
                       pinningClass,
                       headerClassName,
@@ -220,7 +221,8 @@ export default function TanstackTable<TRowData extends RowData>({
                     )}
                     style={{
                       ...headerGridStyle,
-                      ...pinningStyle,
+                      ...(isFluid ? { ...pinningStyle, width: undefined } : pinningStyle),
+                      ...(isFluid ? { justifySelf: 'stretch', minWidth: 0 } : undefined),
                       ...headerInlineStyles,
                     }}
                     isSeparator={isSeparator}

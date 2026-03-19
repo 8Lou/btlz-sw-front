@@ -31,11 +31,7 @@ function UnitEditableCell({ cell, onSave }: Props) {
     });
   };
   return (
-    <EditableCell<UnitRow, number | null>
-      cell={cell}
-      onSave={onSave ?? handleSave}
-      editableCellStore={context}
-    />
+    <EditableCell<UnitRow> cell={cell} onSave={onSave ?? handleSave} editableCellStore={context} />
   );
 }
 

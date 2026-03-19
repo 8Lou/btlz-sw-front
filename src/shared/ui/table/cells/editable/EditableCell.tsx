@@ -9,21 +9,44 @@ import { StoreApi, useStore } from 'zustand';
 import { EditableCellStore } from './useCreateEditableCellStore';
 import { formatNumber, parseNumberValue } from '@/utils/format';
 
-export interface EditableCellProps<TRowData, TValue extends number | null = number | null> {
+type NumericEditableValue = number | null;
+
+interface EditableCellBaseProps<TRowData, TValue> {
   cell: Cell<TRowData, TValue>;
   editableCellStore: StoreApi<EditableCellStore<TRowData, TValue>>;
   onSave: (value: TValue) => Promise<void>;
-  formatValue?: (val: TValue) => string;
-  parseValue?: (str: string) => TValue;
 }
 
-export default function EditableCell<TRowData, TValue extends number | null>({
-  cell,
-  editableCellStore,
-  onSave,
-  formatValue = formatNumber,
-  parseValue = parseNumberValue as (str: string) => TValue,
-}: EditableCellProps<TRowData, TValue>): React.JSX.Element {
+interface EditableCellNumericProps<TRowData>
+  extends EditableCellBaseProps<TRowData, NumericEditableValue> {
+  formatValue?: (val: NumericEditableValue) => string;
+  parseValue?: (str: string) => NumericEditableValue;
+}
+
+interface EditableCellCustomProps<TRowData, TValue>
+  extends EditableCellBaseProps<TRowData, TValue> {
+  formatValue: (val: TValue) => string;
+  parseValue: (str: string) => TValue;
+}
+
+export default function EditableCell<TRowData>(
+  props: EditableCellNumericProps<TRowData>,
+): React.JSX.Element;
+export default function EditableCell<TRowData, TValue>(
+  props: EditableCellCustomProps<TRowData, TValue>,
+): React.JSX.Element;
+export default function EditableCell<TRowData>(
+  props:
+    | EditableCellNumericProps<TRowData>
+    | EditableCellCustomProps<TRowData, NumericEditableValue>,
+): React.JSX.Element {
+  const {
+    cell,
+    editableCellStore,
+    onSave,
+    formatValue = formatNumber,
+    parseValue = parseNumberValue,
+  } = props;
   const editingCell = useStore(editableCellStore, (s) => s.editingCell);
   const startEditing = useStore(editableCellStore, (s) => s.startEditing);
   const stopEditing = useStore(editableCellStore, (s) => s.stopEditing);
@@ -49,10 +72,9 @@ export default function EditableCell<TRowData, TValue extends number | null>({
   }, [stopEditing]);
 
   const handleSave = useCallback(async () => {
-    const parsedValue = parseValue(editValue);
     try {
       setIsSaving(true);
-      await onSave(parsedValue);
+      await onSave(parseValue(editValue));
       stopEditing();
       setEditValue('');
     } catch (error) {

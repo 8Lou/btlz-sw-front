@@ -357,17 +357,6 @@ export async function getUnitData(
   return handleResponse(res);
 }
 
-export async function getExternalCostsData<T>(workspaceId: number): Promise<T> {
-  const url = new URL(`${API_URL}/wb-external-costs`);
-  url.searchParams.append('workspaceId', workspaceId.toString());
-
-  const res = await fetch(url.toString(), {
-    method: 'GET',
-    headers: getAuthHeaders(),
-  });
-  return handleResponse<T>(res);
-}
-
 export async function getPromotionData<T>(workspaceId: number): Promise<T> {
   const url = new URL(`${API_URL}/wb-promotion`);
   url.searchParams.append('workspaceId', workspaceId.toString());
@@ -464,102 +453,6 @@ export async function updatePromotions<T>(
     method: 'PATCH',
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
-  });
-  return handleResponse<T>(res);
-}
-
-export async function importExternalCostsData<T>(
-  workspaceId: number,
-  sid: string,
-  date: string,
-  headers: string[],
-  rows: Record<string, string | number | null>[],
-): Promise<T> {
-  const url = new URL(`${API_URL}/wb-external-costs/bulk`);
-  url.searchParams.append('workspaceId', workspaceId.toString());
-  url.searchParams.append('sid', sid);
-
-  const res = await fetch(url.toString(), {
-    method: 'POST',
-    headers: getAuthHeaders(),
-    body: JSON.stringify({
-      date,
-      headers,
-      rows,
-    }),
-  });
-  return handleResponse<T>(res);
-}
-
-export async function deleteExternalCost<T>({
-  workspaceId,
-  sid,
-  nmId,
-  dateIntegration,
-  source,
-  costs,
-  comment,
-}: {
-  workspaceId: number;
-  sid: string;
-  nmId: string | number;
-  dateIntegration: string;
-  source: string;
-  costs: number;
-  comment: string;
-}): Promise<T> {
-  const url = new URL(`${API_URL}/wb-external-costs/single`);
-  url.searchParams.append('workspaceId', workspaceId.toString());
-  url.searchParams.append('sid', sid);
-
-  const res = await fetch(url.toString(), {
-    method: 'DELETE',
-    headers: getAuthHeaders(),
-    body: JSON.stringify({
-      source,
-      nmId,
-      dateIntegration,
-      costs,
-      comment,
-    }),
-  });
-  return handleResponse<T>(res);
-}
-
-export async function addExternalCost<T>({
-  workspaceId,
-  sid,
-  nmId,
-  source,
-  dateIntegration,
-  dateEnd,
-  costs,
-  comment,
-}: {
-  workspaceId: number;
-  sid: string;
-  nmId: string | number;
-  source: string;
-  dateIntegration: string;
-  dateEnd: string;
-  costs: number;
-  comment: string;
-}): Promise<T> {
-  const url = new URL(`${API_URL}/wb-external-costs/single`);
-  url.searchParams.append('workspaceId', workspaceId.toString());
-  url.searchParams.append('sid', sid);
-
-  const res = await fetch(url.toString(), {
-    method: 'POST',
-    headers: getAuthHeaders(),
-    body: JSON.stringify({
-      nmId,
-      source,
-      dateIntegration,
-      dateEnd,
-      costs,
-      comment,
-    }),
   });
   return handleResponse<T>(res);
 }

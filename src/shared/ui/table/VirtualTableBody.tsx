@@ -51,9 +51,14 @@ const VirtualTableBody = <TRowData extends RowData>({
     if (config.enableVirtualization || !config.enableSectionBarRowSpan) return undefined;
     if (!visibleLeafColumns.some((c) => c.columnDef.meta?.isSectionBar)) return undefined;
 
+    const gridTemplateColumns = visibleLeafColumns.reduce((acc, c, index) => {
+      const columnValue = c.columnDef.meta?.isFluid ? 'minmax(0, 1fr)' : `${c.getSize()}px`;
+      return index === 0 ? columnValue : `${acc} ${columnValue}`;
+    }, '');
+
     return {
       display: 'grid' as const,
-      gridTemplateColumns: visibleLeafColumns.map((c) => `${c.getSize()}px`).join(' '),
+      gridTemplateColumns,
       gridTemplateRows: `repeat(${rows.length}, 59px)`,
     };
   }, [
