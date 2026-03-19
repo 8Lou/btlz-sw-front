@@ -23,12 +23,7 @@ function Button(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
       type="button"
       data-testid="plus-button"
     >
-      <PlusCircleIcon
-        color="var(--color-primary-500)"
-        className="opacity-20"
-        width={20}
-        height={20}
-      />
+      <PlusCircleIcon color="var(--color-primary-300)" width={20} height={20} />
     </button>
   );
 }

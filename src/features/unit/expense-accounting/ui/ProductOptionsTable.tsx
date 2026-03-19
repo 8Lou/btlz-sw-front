@@ -15,10 +15,10 @@ export default function ProductOptionsTable({ options }: Props) {
       >
         <thead className="text-sm text-body bg-neutral-secondary-medium">
           <tr>
-            <th scope="col" className="w-30 px-2 py-3 h-11 font-medium">
+            <th scope="col" className="w-30 px-2 py-1 h-9 font-medium">
               Бар-код
             </th>
-            <th scope="col" className="px-2 py-3 h-11 font-medium">
+            <th scope="col" className="px-2 py-1 h-9 font-medium">
               Размер
             </th>
           </tr>
@@ -30,8 +30,8 @@ export default function ProductOptionsTable({ options }: Props) {
               className="bg-neutral-primary"
               data-testid={`product-option-row-${option.barcode}`}
             >
-              <td className="px-2 py-3 whitespace-nowrap font-medium">{option.barcode}</td>
-              <td className="px-2 py-3 whitespace-nowrap font-medium">
+              <td className="px-2 py-1 h-9 whitespace-nowrap font-medium">{option.barcode}</td>
+              <td className="px-2 py-1 h-9 whitespace-nowrap font-medium">
                 <TruncatedTooltip text={option.techSize}>{option.techSize}</TruncatedTooltip>
               </td>
             </tr>

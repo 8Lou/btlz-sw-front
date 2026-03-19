@@ -20,7 +20,7 @@ const coreFinancialMetrics = [
         return getCalcBg('bad');
       },
     },
-    cell: ({ row }) => formatPercent(row.original.buyoutPercent),
+    cell: ({ row }) => formatPercent(row.original.buyoutPercent, 1),
   }),
   columnHelper.accessor('buyoutPercentSpecial', {
     header: '% выкупа ниша',
@@ -30,7 +30,7 @@ const coreFinancialMetrics = [
     meta: {
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatPercent(row.original.buyoutPercentSpecial),
+    cell: ({ row }) => formatPercent(row.original.buyoutPercentSpecial, 1),
   }),
   columnHelper.accessor('tax', {
     header: () => (
@@ -81,7 +81,7 @@ const coreFinancialMetrics = [
       tooltipText: 'Стоимость налога на 1 ед. товара, руб',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatPercent(row.original.taxTotalPerc),
+    cell: ({ row }) => formatPercent(row.original.taxTotalPerc, 1),
   }),
   columnHelper.accessor('taxTotalRub', {
     header: 'Налог, руб',
@@ -91,7 +91,7 @@ const coreFinancialMetrics = [
       tooltipText: 'Стоимость налога на 1 ед. товара, руб',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatCurrencyRub(row.original.taxTotalRub),
+    cell: ({ row }) => formatCurrencyRub(row.original.taxTotalRub, 2),
   }),
   columnHelper.accessor('additionalCosts', {
     header: 'Доп. расходы',
@@ -130,7 +130,7 @@ const coreFinancialMetrics = [
         'Скидка постоянного покупателя\n\nНа неё влияют десятки показателей:\n• размеры упаковки\n• категория\n• склад хранения\n• оборачиваемость\n• участие в акциях и т.п.',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatPercent(row.original.spp),
+    cell: ({ row }) => formatPercent(row.original.spp, 1),
   }),
   columnHelper.accessor('discountedPriceWithSpp', {
     header: 'Цена с СПП',

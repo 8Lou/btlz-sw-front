@@ -6,15 +6,19 @@ export function formatPieces(value?: number | null): string {
   return `${value} шт.`;
 }
 
-export function formatCurrencyRub(value: number | string | null | undefined): string {
+export function formatCurrencyRub(
+  value: number | string | null | undefined,
+  minimumFraction: number = 0,
+  maximumFraction: number | undefined = undefined,
+): string {
   if (value === null || value === undefined) return '0 ₽';
   const num = typeof value === 'string' ? Number(value) : value;
   if (!isFinite(num as number)) return '0 ₽';
   return new Intl.NumberFormat('ru-RU', {
     style: 'currency',
     currency: Currency.RUB,
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
+    minimumFractionDigits: minimumFraction,
+    maximumFractionDigits: maximumFraction ?? minimumFraction,
   }).format(num as number);
 }
 

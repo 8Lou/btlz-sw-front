@@ -54,7 +54,7 @@ const advertisingExpensesCalculation = [
   columnHelper.group({
     id: 'crr-total-calculation',
     header: 'Расчет итоговых финансов c ДРР',
-    meta: { thStyles: commonThStyles },
+    meta: { thStyles: commonThStyles, thClassName: 'border-l-gray-600 ' },
     columns: [
       columnHelper.accessor('expensesWithAdv', {
         header: 'Расходы',
@@ -63,6 +63,8 @@ const advertisingExpensesCalculation = [
 
         meta: {
           thStyles: commonThStyles,
+          thClassName: 'border-l-gray-600',
+          tdClassName: 'border-l-gray-600',
           tooltipText: 'Стоимость всех расходов на 1 ед. товара с учетом рекламных расходов',
         },
         cell: ({ row }) => formatCurrencyRub(row.original.expensesWithAdv),
