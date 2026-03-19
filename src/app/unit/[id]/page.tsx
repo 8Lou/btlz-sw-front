@@ -64,19 +64,16 @@ export default function UnitMain() {
     gluing: '',
   });
 
-  const handleFiltersLoaded = useCallback(
-    (fields: typeof filterFields) => {
-      setFilters({
-        nmId: fields.nmId.map((i) => i.value),
-        vendorCode: '',
-        brand: '',
-        subjectName: '',
-        tags: '',
-        gluing: '',
-      });
-    },
-    [setFilters],
-  );
+  const handleFiltersLoaded = useCallback(() => {
+    setFilters({
+      nmId: [],
+      vendorCode: '',
+      brand: '',
+      subjectName: '',
+      tags: '',
+      gluing: '',
+    });
+  }, [setFilters]);
 
   const [sorting, handleSortingChange] = useSingleSorting({ id: 'nmId', desc: false });
 

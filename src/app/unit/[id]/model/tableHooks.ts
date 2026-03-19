@@ -23,7 +23,6 @@ const getDataRq = async (
   }
   const updatedFilters = {
     ...curFilters,
-    nmId: filterFields.nmId.map((el) => el.value).filter((el) => !curFilters.nmId.includes(el)),
   };
   return await getUnitData(workspace.id, sid ? [sid] : [], from, to, updatedFilters, sort);
 };
@@ -33,7 +32,7 @@ export function UseUnitTableData(
   curFilters: frontFilters,
   curSortValue: string,
   curSort: boolean,
-  onFiltersLoaded: (filters: filterFields) => void,
+  onFiltersLoaded: () => void,
   selectedCabinetSid?: string,
   filterFieldsRevalidationFlag?: boolean,
 ) {
@@ -138,7 +137,7 @@ export function UseUnitTableData(
         gluing: filters.find((filter) => filter.type === 'splice')!.values,
       };
       setFilterFields(newFilterFields);
-      onFiltersLoaded(newFilterFields);
+      onFiltersLoaded();
     };
     getFilters();
   }, [workspace, filterFieldsRevalidationFlag]);
