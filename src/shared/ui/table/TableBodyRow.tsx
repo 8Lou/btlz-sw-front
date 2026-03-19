@@ -37,7 +37,7 @@ export interface TableBodyRowWrapperProps<TRowData extends RowData> {
 type MemoCellProps<TRowData extends RowData> = {
   row: Row<TRowData>;
   index: number;
-  width: number;
+  width?: number;
   isSeparator?: boolean;
   isEditable?: boolean;
   className?: string;
@@ -52,7 +52,7 @@ type TableCellDescriptor<TRowData extends RowData> = {
   row: Row<TRowData>;
   index: number;
   key: string;
-  width: number;
+  width?: number;
   isSeparator?: boolean;
   isEditable?: boolean;
   className?: string;
@@ -215,12 +215,19 @@ const TableBodyRowInner = <TRowData extends RowData>({
         );
 
         const child = flexRender(cell.column.columnDef.cell, cell.getContext());
+        const isFluid = !!cell.column.columnDef.meta?.isFluid;
+
+        if (isFluid) {
+          mergedStyle.flex = '1 1 0%';
+          mergedStyle.minWidth = 0;
+          mergedStyle.width = undefined;
+        }
 
         res.push({
           row: cell.row,
           index,
           key: cell.id,
-          width: cell.column.getSize(),
+          width: isFluid ? undefined : cell.column.getSize(),
           isSeparator: currentIsSeparator,
           isEditable,
           className: classNames,

@@ -146,6 +146,24 @@ export const parseRubValue = (str: string): number | null => {
   return clean && Number.isFinite(num) ? num : null;
 };
 
+export const parseRubInput = (raw: string): number | null => {
+  const s = raw.trim();
+  if (!s) return null;
+
+  const normalized = s.replaceAll(',', '.').replace(/р\.|[^\d.-]/g, '');
+
+  if (!normalized) return null;
+  const num = Number(normalized);
+  return Number.isNaN(num) ? null : num;
+};
+
+export const formatDateRu = (value: string | null | undefined): string => {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return value;
+  return d.toLocaleDateString('ru-RU');
+};
+
 export function formatNumberNullable(
   value: number | string | null | undefined,
   fractionDigits = 0,

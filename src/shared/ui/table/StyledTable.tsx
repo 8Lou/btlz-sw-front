@@ -4,7 +4,7 @@ import { ThHTMLAttributes } from 'react';
 export type HeaderCellProps = {
   isGroup?: boolean;
   isSeparator?: boolean;
-  width: number;
+  width?: number;
 } & ThHTMLAttributes<unknown>;
 
 export const HeaderCell = ({
@@ -16,27 +16,31 @@ export const HeaderCell = ({
   className,
   isSeparator,
   ...rest
-}: HeaderCellProps) => (
-  <th
-    {...rest}
-    className={clsx(
-      'flex w-full h-full px-0',
-      isSeparator && 'border-l border-r border-l-gray-600 border-r-gray-600',
-      !isSeparator && 'text-gray-900 text-[14px] font-medium',
-      !isSeparator && 'border-l-gray-300',
-      !isSeparator && 'bg-[rgb(241_241_244)]',
-      !isSeparator && 'p-[8px_17px] overflow-hidden text-ellipsis',
-      !isSeparator && 'cursor-pointer text-[12px] leading-[117%] h-[60px] flex items-center',
-      !isSeparator && 'text-sm font-medium text-[#4b5675]',
-      isGroup && '[&_.inner]:mt-6',
-      className,
-    )}
-    style={{ ...style, width }}
-    onClick={onClick}
-  >
-    {children}
-  </th>
-);
+}: HeaderCellProps) => {
+  const mergedStyle = width !== undefined ? { ...style, width } : style;
+
+  return (
+    <th
+      {...rest}
+      className={clsx(
+        'flex w-full h-full px-0',
+        isSeparator && 'border-l border-r border-l-gray-600 border-r-gray-600',
+        !isSeparator && 'text-gray-900 text-[14px] font-medium',
+        !isSeparator && 'border-l-gray-300',
+        !isSeparator && 'bg-[rgb(241_241_244)]',
+        !isSeparator && 'p-[8px_17px] overflow-hidden text-ellipsis',
+        !isSeparator && 'cursor-pointer text-[12px] leading-[117%] h-[60px] flex items-center',
+        !isSeparator && 'text-sm font-medium text-[#4b5675]',
+        isGroup && '[&_.inner]:mt-6',
+        className,
+      )}
+      style={mergedStyle}
+      onClick={onClick}
+    >
+      {children}
+    </th>
+  );
+};
 
 export type TableCellProps = {
   isGroup?: boolean;
@@ -44,7 +48,7 @@ export type TableCellProps = {
   isActive?: boolean;
   isSeparator?: boolean;
   isEditable?: boolean;
-  width: number;
+  width?: number;
   rowIndex?: number;
   colIndex?: number;
 } & ThHTMLAttributes<unknown>;
@@ -61,26 +65,30 @@ export const TableCell = ({
   rowIndex: _rowIndex,
   colIndex: _colIndex,
   ...rest
-}: TableCellProps) => (
-  <td
-    {...rest}
-    className={clsx(
-      'flex-[0_0_auto] h-[59px]',
-      'border-l-gray-300',
-      'border-b-gray-200',
-      isSeparator && 'border-l border-r border-l-gray-600 border-r-gray-600',
-      !isSeparator && !isEditable && 'bg-gray-100',
-      !isSeparator && isEditable && 'bg-white',
-      !isSeparator && 'border-b',
-      !isSeparator && 'px-2 text-[14px]',
-      'items-center justify-center flex relative',
-      className,
-      editable && 'cursor-pointer',
-      isActive &&
-        'shadow-[inset_1px_0_0_0_var(--color-primary-500),inset_-2px_0_0_0_var(--color-primary-500),inset_0_1px_0_0_var(--color-primary-500),inset_0_-1px_0_0_var(--color-primary-500)]',
-    )}
-    style={{ ...style, width }}
-  >
-    {children}
-  </td>
-);
+}: TableCellProps) => {
+  const mergedStyle = width !== undefined ? { ...style, width } : style;
+
+  return (
+    <td
+      {...rest}
+      className={clsx(
+        'flex-[0_0_auto] h-[59px]',
+        'border-l-gray-300',
+        'border-b-gray-200',
+        isSeparator && 'border-l border-r border-l-gray-600 border-r-gray-600',
+        !isSeparator && !isEditable && 'bg-gray-100',
+        !isSeparator && isEditable && 'bg-white',
+        !isSeparator && 'border-b',
+        !isSeparator && 'px-2 text-[14px]',
+        'items-center justify-center flex relative',
+        className,
+        editable && 'cursor-pointer',
+        isActive &&
+          'shadow-[inset_1px_0_0_0_var(--color-primary-500),inset_-2px_0_0_0_var(--color-primary-500),inset_0_1px_0_0_var(--color-primary-500),inset_0_-1px_0_0_var(--color-primary-500)]',
+      )}
+      style={mergedStyle}
+    >
+      {children}
+    </td>
+  );
+};
