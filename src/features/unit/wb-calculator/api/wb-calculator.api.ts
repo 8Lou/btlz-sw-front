@@ -1,4 +1,4 @@
-import { getAuthHeaders, handleResponse } from '@/api/api';
+import { API_URL, getAuthHeaders, handleResponse } from '@/api/api';
 import {
   DrrCalculatorRequest,
   DrrCalculatorResponse,
@@ -10,60 +10,78 @@ import {
   WithAdvCalculatorResponse,
 } from '../model/wb-calculator.types';
 
-// TODO: заменить на реальный URL API
-// import { API_URL } from '@/api/api';
-const API_URL = typeof window !== 'undefined' ? window.origin + '/api-mock' : '/api-mock'; // + (process.env.NEXT_PUBLIC_API_URL?.replace('api', 'api-mock') || '');
+const BASE_URL = `${API_URL}/wb-unit/calculators`;
 
+// TODO: Придумать более адекватный способ проброса workspaceId (проблема повсеместна во всем проекте)
+// Специально оставил проблемы с DRY, чтобы при рефакторинге не надо было удалять лишние функции, а только убрать workspaceId из аргументов
 export class WbCalculatorApi {
-  async calcDrr(data: DrrCalculatorRequest): Promise<DrrCalculatorResponse> {
-    const res = await fetch(`${API_URL}/wb-calculator/drr`, {
-      method: 'POST',
-      headers: {
-        ...getAuthHeaders(),
-        'Content-Type': 'application/json',
+  async calcDrr(workspaceId: number, data: DrrCalculatorRequest): Promise<DrrCalculatorResponse> {
+    const res = await fetch(
+      `${BASE_URL}/drr?` + new URLSearchParams({ workspaceId: workspaceId.toString() }),
+      {
+        method: 'POST',
+        headers: {
+          ...getAuthHeaders(),
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
       },
-      body: JSON.stringify(data),
-    });
+    );
     return handleResponse<DrrCalculatorResponse>(res);
   }
 
-  async calcWithAdv(data: WithAdvCalculatorRequest): Promise<WithAdvCalculatorResponse> {
-    const res = await fetch(`${API_URL}/wb-calculator/with-adv`, {
-      method: 'POST',
-      headers: {
-        ...getAuthHeaders(),
-        'Content-Type': 'application/json',
+  async calcWithAdv(
+    workspaceId: number,
+    data: WithAdvCalculatorRequest,
+  ): Promise<WithAdvCalculatorResponse> {
+    const res = await fetch(
+      `${BASE_URL}/with-adv?` + new URLSearchParams({ workspaceId: workspaceId.toString() }),
+      {
+        method: 'POST',
+        headers: {
+          ...getAuthHeaders(),
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
       },
-      body: JSON.stringify(data),
-    });
+    );
     return handleResponse<WithAdvCalculatorResponse>(res);
   }
 
   async calcMargWithoutDrr(
+    workspaceId: number,
     data: MargWithoutDrrCalculatorRequest,
   ): Promise<MargWithoutDrrCalculatorResponse> {
-    const res = await fetch(`${API_URL}/wb-calculator/marg-without-drr`, {
-      method: 'POST',
-      headers: {
-        ...getAuthHeaders(),
-        'Content-Type': 'application/json',
+    const res = await fetch(
+      `${BASE_URL}/marg-without-drr?` +
+        new URLSearchParams({ workspaceId: workspaceId.toString() }),
+      {
+        method: 'POST',
+        headers: {
+          ...getAuthHeaders(),
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
       },
-      body: JSON.stringify(data),
-    });
+    );
     return handleResponse<MargWithoutDrrCalculatorResponse>(res);
   }
 
   async calcMargWithDrr(
+    workspaceId: number,
     data: MargWithDrrCalculatorRequest,
   ): Promise<MargWithDrrCalculatorResponse> {
-    const res = await fetch(`${API_URL}/wb-calculator/marg-with-drr`, {
-      method: 'POST',
-      headers: {
-        ...getAuthHeaders(),
-        'Content-Type': 'application/json',
+    const res = await fetch(
+      `${BASE_URL}/marg-with-drr?` + new URLSearchParams({ workspaceId: workspaceId.toString() }),
+      {
+        method: 'POST',
+        headers: {
+          ...getAuthHeaders(),
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
       },
-      body: JSON.stringify(data),
-    });
+    );
     return handleResponse<MargWithDrrCalculatorResponse>(res);
   }
 }
