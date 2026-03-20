@@ -1,8 +1,12 @@
-import { Row, RowData, Table } from '@tanstack/react-table';
+import { Row, RowData, RowPinningPosition, Table } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { TableConfig } from './config';
 import { TableCellProps } from './StyledTable';
-import TableBodyRow, { TableBodyRowProps, TableBodyRowWrapperProps } from './TableBodyRow';
+import TableBodyRow, {
+  PinnedRowRenderProps,
+  TableBodyRowProps,
+  TableBodyRowWrapperProps,
+} from './TableBodyRow';
 import { useTableColumnVirtualization, useTableVirtualizer } from './virtualization';
 
 export interface VirtualTableBodyProps<TRowData extends RowData> {
@@ -19,6 +23,7 @@ export interface VirtualTableBodyProps<TRowData extends RowData> {
   renderExpandedRow?: (row: Row<TRowData>) => React.ReactNode;
   getIsRowExpanded?: (row: Row<TRowData>) => boolean;
   accordionHeight?: number;
+  renderPinnedRow?: (props: PinnedRowRenderProps<TRowData>) => React.ReactNode;
 }
 
 const VirtualTableBody = <TRowData extends RowData>({
@@ -31,13 +36,15 @@ const VirtualTableBody = <TRowData extends RowData>({
   renderExpandedRow,
   getIsRowExpanded,
   accordionHeight,
+  renderPinnedRow,
 }: VirtualTableBodyProps<TRowData>) => {
   const TableBodyRowComp = slots?.TableBodyRow ?? TableBodyRow;
-
-  const rowVirtualizer = useTableVirtualizer(table, tableContainerRef, config);
+  const topRows = table.getTopRows();
+  const centerRows = table.getCenterRows();
+  const bottomRows = table.getBottomRows();
+  const hasPinnedRows = topRows.length > 0 || bottomRows.length > 0;
+  const rowVirtualizer = useTableVirtualizer(centerRows, tableContainerRef, config);
   const tbodyHeight = `${rowVirtualizer.getTotalSize()}px`;
-
-  const { rows } = table.getRowModel();
   const visibleColumnsKey =
     columnVirtualization.pinnedLeftColumns.length.toString() +
     '-' +
@@ -48,6 +55,7 @@ const VirtualTableBody = <TRowData extends RowData>({
   const visibleLeafColumns = table.getVisibleLeafColumns();
 
   const sectionBarGridStyle = useMemo(() => {
+    if (hasPinnedRows) return undefined;
     if (config.enableVirtualization || !config.enableSectionBarRowSpan) return undefined;
     if (!visibleLeafColumns.some((c) => c.columnDef.meta?.isSectionBar)) return undefined;
 
@@ -59,18 +67,25 @@ const VirtualTableBody = <TRowData extends RowData>({
     return {
       display: 'grid' as const,
       gridTemplateColumns,
-      gridTemplateRows: `repeat(${rows.length}, 59px)`,
+      gridTemplateRows: `repeat(${centerRows.length}, 59px)`,
     };
   }, [
+    hasPinnedRows,
     config.enableVirtualization,
     config.enableSectionBarRowSpan,
     visibleLeafColumns,
-    rows.length,
+    centerRows.length,
   ]);
 
-  if (!config.enableVirtualization) {
+  const renderStaticRows = (
+    rows: Row<TRowData>[],
+    pinnedPosition: RowPinningPosition = false,
+    tbodyStyle?: React.CSSProperties,
+  ) => {
+    if (rows.length === 0) return null;
+
     return (
-      <tbody style={sectionBarGridStyle}>
+      <tbody style={tbodyStyle} role="rowgroup">
         {rows.map((row) => (
           <TableBodyRowComp<TRowData>
             key={`${row.id}-${visibleColumnsKey}`}
@@ -84,40 +99,58 @@ const VirtualTableBody = <TRowData extends RowData>({
             renderExpandedRow={renderExpandedRow}
             getIsRowExpanded={getIsRowExpanded}
             accordionHeight={accordionHeight}
+            pinnedPosition={pinnedPosition}
+            renderPinnedRow={renderPinnedRow}
           />
         ))}
       </tbody>
+    );
+  };
+
+  if (!config.enableVirtualization) {
+    return (
+      <>
+        {renderStaticRows(topRows, 'top')}
+        {renderStaticRows(centerRows, false, sectionBarGridStyle)}
+        {renderStaticRows(bottomRows, 'bottom')}
+      </>
     );
   }
 
   const virtualRows = rowVirtualizer.getVirtualItems();
 
   return (
-    <tbody className="grid relative" style={{ height: tbodyHeight }} role="rowgroup">
-      {virtualRows.map((virtualRow) => {
-        const row = rows[virtualRow.index];
-        // Guard against out-of-bounds (can happen during rapid data changes)
-        if (!row) return null;
+    <>
+      {renderStaticRows(topRows, 'top')}
+      <tbody className="grid relative" style={{ height: tbodyHeight }} role="rowgroup">
+        {virtualRows.map((virtualRow) => {
+          const row = centerRows[virtualRow.index];
+          // Guard against out-of-bounds (can happen during rapid data changes)
+          if (!row) return null;
 
-        return (
-          <TableBodyRowComp
-            key={`${row.id}-${visibleColumnsKey}`}
-            isSelected={row.getIsSelected()}
-            row={row}
-            table={table}
-            virtualRow={virtualRow}
-            rowVirtualizer={rowVirtualizer}
-            slots={slots}
-            config={config}
-            isHighlighted={getIsHighlighted?.(row) ?? false}
-            columnVirtualization={columnVirtualization}
-            renderExpandedRow={renderExpandedRow}
-            getIsRowExpanded={getIsRowExpanded}
-            accordionHeight={accordionHeight}
-          />
-        );
-      })}
-    </tbody>
+          return (
+            <TableBodyRowComp
+              key={`${row.id}-${visibleColumnsKey}`}
+              isSelected={row.getIsSelected()}
+              row={row}
+              table={table}
+              virtualRow={virtualRow}
+              rowVirtualizer={rowVirtualizer}
+              slots={slots}
+              config={config}
+              isHighlighted={getIsHighlighted?.(row) ?? false}
+              columnVirtualization={columnVirtualization}
+              renderExpandedRow={renderExpandedRow}
+              getIsRowExpanded={getIsRowExpanded}
+              accordionHeight={accordionHeight}
+              pinnedPosition={false}
+              renderPinnedRow={renderPinnedRow}
+            />
+          );
+        })}
+      </tbody>
+      {renderStaticRows(bottomRows, 'bottom')}
+    </>
   );
 };
 

@@ -1,4 +1,4 @@
-import { Row, RowData, Table, flexRender } from '@tanstack/react-table';
+import { Cell, Row, RowData, Table, flexRender, RowPinningPosition } from '@tanstack/react-table';
 import { VirtualItem, Virtualizer } from '@tanstack/react-virtual';
 import clsx from 'clsx';
 import { CSSProperties, JSX, memo, useMemo, useRef } from 'react';
@@ -23,6 +23,8 @@ export interface TableBodyRowProps<TRowData extends RowData> {
   renderExpandedRow?: (row: Row<TRowData>) => React.ReactNode;
   getIsRowExpanded?: (row: Row<TRowData>) => boolean;
   accordionHeight?: number;
+  pinnedPosition?: RowPinningPosition;
+  renderPinnedRow?: (props: PinnedRowRenderProps<TRowData>) => React.ReactNode;
 }
 
 export interface TableBodyRowWrapperProps<TRowData extends RowData> {
@@ -48,7 +50,8 @@ type MemoCellProps<TRowData extends RowData> = {
 
 type GenericMemoCell = <TRowData extends RowData>(props: MemoCellProps<TRowData>) => JSX.Element;
 
-type TableCellDescriptor<TRowData extends RowData> = {
+export type TableCellDescriptor<TRowData extends RowData> = {
+  cell: Cell<TRowData, unknown>;
   row: Row<TRowData>;
   index: number;
   key: string;
@@ -59,6 +62,21 @@ type TableCellDescriptor<TRowData extends RowData> = {
   style?: CSSProperties;
   child?: React.ReactNode;
 };
+
+export interface PinnedRowRenderProps<TRowData extends RowData> {
+  row: Row<TRowData>;
+  table: Table<TRowData>;
+  pinnedPosition: 'top' | 'bottom';
+  TableCellComponent: React.ComponentType<TableCellProps>;
+  pinnedLeftCells: TableCellDescriptor<TRowData>[];
+  unpinnedCells: TableCellDescriptor<TRowData>[];
+  pinnedRightCells: TableCellDescriptor<TRowData>[];
+  virtualColumnPadding: ReturnType<
+    typeof useTableColumnVirtualization<TRowData>
+  >['virtualColumnPadding'];
+  renderCells: (descriptors: TableCellDescriptor<TRowData>[]) => React.ReactNode;
+  renderDefaultCells: () => React.ReactNode;
+}
 
 const DefaultRowWrapper = <TRowData extends RowData>({
   children,
@@ -131,6 +149,8 @@ const TableBodyRowInner = <TRowData extends RowData>({
   renderExpandedRow,
   getIsRowExpanded,
   accordionHeight = 328,
+  pinnedPosition = false,
+  renderPinnedRow,
 }: TableBodyRowProps<TRowData>) => {
   const TableCellComp = slots?.TableCell ?? TableCell;
   const RowWrapperComp = slots?.RowWrapper ?? DefaultRowWrapper;
@@ -224,6 +244,7 @@ const TableBodyRowInner = <TRowData extends RowData>({
         }
 
         res.push({
+          cell,
           row: cell.row,
           index,
           key: cell.id,
@@ -270,6 +291,32 @@ const TableBodyRowInner = <TRowData extends RowData>({
 
   const isExpanded = getIsRowExpanded?.(row) ?? false;
 
+  const renderDefaultCells = () => (
+    <>
+      {renderCells(pinnedLeftCells)}
+      {!!virtualColumnPadding.left && (
+        <td
+          style={{
+            display: 'flex',
+            minWidth: virtualColumnPadding.left,
+            width: virtualColumnPadding.left,
+          }}
+        />
+      )}
+      {renderCells(unpinnedCells)}
+      {!!virtualColumnPadding.right && (
+        <td
+          style={{
+            display: 'flex',
+            minWidth: virtualColumnPadding.right,
+            width: virtualColumnPadding.right,
+          }}
+        />
+      )}
+      {renderCells(pinnedRightCells)}
+    </>
+  );
+
   const rowClasses = clsx(
     sectionBarGrid ? 'contents' : 'flex w-full',
     virtualRow && 'absolute',
@@ -307,6 +354,22 @@ const TableBodyRowInner = <TRowData extends RowData>({
       }
     : undefined;
 
+  const pinnedRowContent =
+    pinnedPosition && renderPinnedRow
+      ? renderPinnedRow({
+          row,
+          table,
+          pinnedPosition,
+          TableCellComponent: TableCellComp,
+          pinnedLeftCells,
+          unpinnedCells,
+          pinnedRightCells,
+          virtualColumnPadding,
+          renderCells,
+          renderDefaultCells,
+        })
+      : null;
+
   return (
     <RowWrapperComp
       row={row}
@@ -323,27 +386,7 @@ const TableBodyRowInner = <TRowData extends RowData>({
         'data-index': virtualRow?.index ?? row.index,
       }}
     >
-      {renderCells(pinnedLeftCells)}
-      {virtualColumnPadding.left ? (
-        <td
-          style={{
-            display: 'flex',
-            minWidth: virtualColumnPadding.left,
-            width: virtualColumnPadding.left,
-          }}
-        />
-      ) : null}
-      {renderCells(unpinnedCells)}
-      {virtualColumnPadding.right ? (
-        <td
-          style={{
-            display: 'flex',
-            minWidth: virtualColumnPadding.right,
-            width: virtualColumnPadding.right,
-          }}
-        />
-      ) : null}
-      {renderCells(pinnedRightCells)}
+      {pinnedRowContent ?? renderDefaultCells()}
       {isExpanded && renderExpandedRow && (
         <td
           className="absolute bottom-0 left-0 right-0"
@@ -383,6 +426,9 @@ const TableBodyRow = memo(TableBodyRowInner, (prev, next) => {
   const sameHighlighted = prev.isHighlighted === next.isHighlighted;
   const sameRow = prev.row.id === next.row.id;
   const sameData = prev.row.original === next.row.original;
+  const samePinnedPosition = prev.pinnedPosition === next.pinnedPosition;
+  const isPinnedRow = Boolean(prev.pinnedPosition || next.pinnedPosition);
+  const samePinnedRenderer = !isPinnedRow || prev.renderPinnedRow === next.renderPinnedRow;
   const sameExpanded =
     (prev.getIsRowExpanded?.(prev.row) ?? false) === (next.getIsRowExpanded?.(next.row) ?? false);
 
@@ -394,6 +440,8 @@ const TableBodyRow = memo(TableBodyRowInner, (prev, next) => {
     sameHighlighted &&
     sameRow &&
     sameData &&
+    samePinnedPosition &&
+    samePinnedRenderer &&
     sameExpanded
   );
 }) as typeof TableBodyRowInner;
