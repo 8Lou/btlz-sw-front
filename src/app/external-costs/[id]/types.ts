@@ -1,13 +1,14 @@
 export type ExternalCostRow = {
   id: string;
-  nmId: number;
+  isDraft?: boolean;
+  nmId: number | null;
   /** Иногда бэк отдает title; если нет — используем nmId */
   title?: string | null;
   vendorCode?: string | null;
   source: string;
   dateIntegration: string;
   dateEnd: string;
-  costs: number;
+  costs: number | null;
   comment?: string | null;
   /** Может присутствовать в ответе, нужен для delete */
   sid?: string | null;

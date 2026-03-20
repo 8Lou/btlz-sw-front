@@ -13,11 +13,12 @@ import {
   getSortedRowModel,
   type ColumnDef,
   type PaginationState,
+  type RowPinningState,
   type SortingState,
   useReactTable,
 } from '@tanstack/react-table';
 import { useParams } from 'next/navigation';
-import React from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getExternalCostsColumns } from '@/app/external-costs/[id]/columns';
 import type { ExternalCostRow } from '@/app/external-costs/[id]/types';
 import ExternalCostsTable from '@/app/external-costs/[id]/ui/ExternalCostsTable';
@@ -25,27 +26,31 @@ import { parseRouteParam } from '@/utils/webUtils';
 import type { ExternalCostUpdatePayload } from '@/app/external-costs/[id]/api/externalCosts.api';
 import { preserveRowsOrder } from '@/app/external-costs/[id]/utils/preserveRowsOrder';
 
+const DRAFT_ROW_ID = 'draft-external-cost-row';
+
 export default function ExternalCostsPage() {
   const params = useParams();
   const workspaceId = parseRouteParam(params?.id) ?? null;
 
-  const [rows, setRows] = React.useState<ExternalCostRow[]>([]);
-  const [isLoading, setIsLoading] = React.useState(true);
-  const rowsRef = React.useRef(rows);
+  const [rows, setRows] = useState<ExternalCostRow[]>([]);
+  const [draftRow, setDraftRow] = useState<ExternalCostRow | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const rowsRef = useRef(rows);
   rowsRef.current = rows;
 
-  const [pagination, setPagination] = React.useState<PaginationState>({
+  const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: 20,
   });
-  const [total, setTotal] = React.useState<number | null>(null);
+  const [total, setTotal] = useState<number | null>(null);
 
-  const [sorting, setSorting] = React.useState<SortingState>([]);
-  const sortingRef = React.useRef(sorting);
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [rowPinning, setRowPinning] = useState<RowPinningState>({});
+  const sortingRef = useRef(sorting);
   sortingRef.current = sorting;
-  const lastKnownOrderRef = React.useRef<Record<string, number>>({});
+  const lastKnownOrderRef = useRef<Record<string, number>>({});
 
-  const fetchData = React.useCallback(async () => {
+  const fetchData = useCallback(async () => {
     if (!workspaceId || Number.isNaN(workspaceId)) {
       setIsLoading(false);
       return;
@@ -85,11 +90,11 @@ export default function ExternalCostsPage() {
     }
   }, [workspaceId]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     fetchData();
   }, [fetchData]);
 
-  const handleDeleteRow = React.useCallback(
+  const handleDeleteRow = useCallback(
     async (_row: ExternalCostRow) => {
       if (!workspaceId || Number.isNaN(workspaceId)) return;
 
@@ -105,7 +110,7 @@ export default function ExternalCostsPage() {
     [workspaceId, fetchData],
   );
 
-  const handleUpsertRow = React.useCallback(
+  const handleUpsertRow = useCallback(
     async (row: ExternalCostRow, updates: Partial<ExternalCostRow>) => {
       if (!workspaceId || Number.isNaN(workspaceId)) return;
 
@@ -130,7 +135,35 @@ export default function ExternalCostsPage() {
     [workspaceId, fetchData],
   );
 
-  const columns = React.useMemo<ColumnDef<ExternalCostRow>[]>(
+  const handleCreateDraftRow = useCallback(() => {
+    setDraftRow((current) => {
+      if (current) return current;
+
+      return {
+        id: DRAFT_ROW_ID,
+        isDraft: true,
+        nmId: null,
+        title: null,
+        vendorCode: null,
+        source: '',
+        dateIntegration: '',
+        dateEnd: '',
+        costs: null,
+        comment: null,
+        sid: null,
+      };
+    });
+    setRowPinning({ top: [DRAFT_ROW_ID] });
+  }, []);
+
+  const handleDraftClose = useCallback(() => {
+    setDraftRow(null);
+    setRowPinning({});
+  }, []);
+
+  const tableData = useMemo(() => (draftRow ? [draftRow, ...rows] : rows), [draftRow, rows]);
+
+  const columns = useMemo<ColumnDef<ExternalCostRow>[]>(
     () =>
       getExternalCostsColumns({
         workspaceId,
@@ -141,13 +174,16 @@ export default function ExternalCostsPage() {
   );
 
   const table = useReactTable({
-    data: rows,
+    data: tableData,
     columns,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    state: { pagination, sorting },
+    getRowId: (row) => row.id,
+    enableRowPinning: (row) => !!row.original.isDraft,
+    state: { pagination, sorting, rowPinning },
     onPaginationChange: setPagination,
     onSortingChange: setSorting,
+    onRowPinningChange: setRowPinning,
     manualPagination: true,
     pageCount: total && pagination.pageSize ? Math.ceil(total / pagination.pageSize) : undefined,
   });
@@ -160,7 +196,12 @@ export default function ExternalCostsPage() {
         <div className="flex-1 h-full flex flex-col min-h-0">
           <div className="relative mt-1.25 border border-gray-600 rounded-[9px] h-full overflow-hidden flex flex-col min-h-0">
             <div className="py-3 px-4 flex justify-between border-b border-b-gray-300">
-              <Button className="w-38" size="sm">
+              <Button
+                className="w-38"
+                size="sm"
+                onClick={handleCreateDraftRow}
+                disabled={Boolean(draftRow)}
+              >
                 <PlusIcon />
                 <span className="ml-1.5 text-xs font-medium">Добавить расходы</span>
               </Button>
@@ -172,7 +213,12 @@ export default function ExternalCostsPage() {
                   <Spinner />
                 </div>
               ) : (
-                <ExternalCostsTable table={table} className="flex-1 min-h-0" />
+                <ExternalCostsTable
+                  table={table}
+                  className="flex-1 min-h-0"
+                  onDraftConfirm={handleDraftClose}
+                  onDraftCancel={handleDraftClose}
+                />
               )}
             </div>
           </div>

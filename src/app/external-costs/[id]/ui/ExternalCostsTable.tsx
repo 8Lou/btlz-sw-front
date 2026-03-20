@@ -1,7 +1,9 @@
 import clsx from 'clsx';
 import { TanstackTable } from '@/shared/ui/table';
 import type { Table } from '@tanstack/react-table';
+import { useCallback } from 'react';
 import type { ExternalCostRow } from '../types';
+import ExternalCostsDraft from './ExternalCostsDraft';
 
 const config = {
   enableLeftShadow: true,
@@ -17,8 +19,37 @@ const config = {
 interface Props {
   table: Table<ExternalCostRow>;
   className?: string;
+  onDraftConfirm: () => void;
+  onDraftCancel: () => void;
 }
 
-export default function ExternalCostsTable({ table, className }: Props) {
-  return <TanstackTable config={config} table={table} className={clsx(className, 'select-none')} />;
+export default function ExternalCostsTable({
+  table,
+  className,
+  onDraftConfirm,
+  onDraftCancel,
+}: Props) {
+  const renderPinnedRow = useCallback(
+    (
+      props: Parameters<
+        NonNullable<React.ComponentProps<typeof TanstackTable<ExternalCostRow>>['renderPinnedRow']>
+      >[0],
+    ) => (
+      <ExternalCostsDraft
+        {...props}
+        onDraftConfirm={onDraftConfirm}
+        onDraftCancel={onDraftCancel}
+      />
+    ),
+    [onDraftConfirm, onDraftCancel],
+  );
+
+  return (
+    <TanstackTable
+      config={config}
+      table={table}
+      className={clsx(className, 'select-none')}
+      renderPinnedRow={renderPinnedRow}
+    />
+  );
 }

@@ -1,15 +1,13 @@
-import { RowData, Table } from '@tanstack/react-table';
+import { Row, RowData, Table } from '@tanstack/react-table';
 import { useVirtualizer, VirtualItem, Virtualizer } from '@tanstack/react-virtual';
 import { RefObject } from 'react';
 import { TableConfig } from './config';
 
 export const useTableVirtualizer = <TRowData extends RowData>(
-  table: Table<TRowData>,
+  rows: Row<TRowData>[],
   containerRef: React.RefObject<HTMLDivElement | null>,
   config: TableConfig,
 ) => {
-  const { rows } = table?.getRowModel();
-
   return useVirtualizer<HTMLDivElement, Element>({
     count: rows.length,
     estimateSize: () => config.estimateRowHeight ?? 33,

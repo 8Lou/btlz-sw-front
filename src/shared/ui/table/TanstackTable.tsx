@@ -20,7 +20,7 @@ import { decorateGridToHeaderGroups } from './gridUtils';
 import { getPinningClassesAndStyles } from './pinning';
 import SortIcon from './SortIcon';
 import { HeaderCell, HeaderCellProps, TableCellProps } from './StyledTable';
-import { TableBodyRowProps, TableBodyRowWrapperProps } from './TableBodyRow';
+import { PinnedRowRenderProps, TableBodyRowProps, TableBodyRowWrapperProps } from './TableBodyRow';
 import { useTableColumnVirtualization } from './virtualization';
 import VirtualTableBody, { VirtualTableBodyProps } from './VirtualTableBody';
 
@@ -41,6 +41,7 @@ interface TanstackTableProps<TRowData extends RowData> {
   renderExpandedRow?: (row: Row<TRowData>) => React.ReactNode;
   getIsRowExpanded?: (row: Row<TRowData>) => boolean;
   accordionHeight?: number;
+  renderPinnedRow?: (props: PinnedRowRenderProps<TRowData>) => React.ReactNode;
 }
 
 const HeaderCellContent = <TRowData extends RowData>({
@@ -81,7 +82,7 @@ const HeaderCellContent = <TRowData extends RowData>({
         position="bottom"
         delay={1000}
         parentClassName="w-full h-full"
-        className="!flex !items-center !justify-center"
+        className="flex! items-center! justify-center!"
         textWrap
       >
         {content}
@@ -125,6 +126,7 @@ export default function TanstackTable<TRowData extends RowData>({
   renderExpandedRow,
   getIsRowExpanded,
   accordionHeight,
+  renderPinnedRow,
 }: TanstackTableProps<TRowData>) {
   const HeaderCellComp = slots?.HeaderCell ?? HeaderCell;
   const VirtualTableBodyComp = slots?.VirtualTableBody ?? VirtualTableBody;
@@ -280,6 +282,7 @@ export default function TanstackTable<TRowData extends RowData>({
             renderExpandedRow={renderExpandedRow}
             getIsRowExpanded={getIsRowExpanded}
             accordionHeight={accordionHeight}
+            renderPinnedRow={renderPinnedRow}
           />
         </table>
       </div>
