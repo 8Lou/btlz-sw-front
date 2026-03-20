@@ -181,6 +181,11 @@ export const parseNumberValue = (str: string): number | null => {
   return Number.isNaN(num) ? null : num;
 };
 
+export function roundTo(value: number, fractionDigits: number, numSystem: number = 10): number {
+  const factor = Math.pow(numSystem, fractionDigits);
+  return Math.round(value * factor) / factor;
+}
+
 //TODO refactor, duplicate logic with formatNumber
 export function formatDecimalValueRender(value?: string | null | number, toFixed: number = 2) {
   if (!value && value !== 0 && value !== '') {

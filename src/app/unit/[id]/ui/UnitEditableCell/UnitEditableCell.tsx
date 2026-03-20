@@ -31,7 +31,14 @@ function UnitEditableCell({ cell, onSave }: Props) {
     });
   };
   return (
-    <EditableCell<UnitRow> cell={cell} onSave={onSave ?? handleSave} editableCellStore={context} />
+    <EditableCell<UnitRow>
+      cell={cell}
+      onSave={onSave ?? handleSave}
+      editableCellStore={context}
+      format="percent"
+      min={0}
+      max={1}
+    />
   );
 }
 

@@ -5,11 +5,14 @@ import CrossIcon from '@/icons/CrossIcon';
 import { Cell } from '@tanstack/react-table';
 import clsx from 'clsx';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { NumericFormat } from 'react-number-format';
 import { StoreApi, useStore } from 'zustand';
+import { type CellFormat, DEFAULT_FD, resolveFormatConfig } from './editableCellFormat';
 import { EditableCellStore } from './useCreateEditableCellStore';
-import { formatNumber, parseNumberValue } from '@/utils/format';
 
-type NumericEditableValue = number | null;
+export type { CellFormat };
+
+type NumericValue = number | null;
 
 interface EditableCellBaseProps<TRowData, TValue> {
   cell: Cell<TRowData, TValue>;
@@ -17,10 +20,13 @@ interface EditableCellBaseProps<TRowData, TValue> {
   onSave: (value: TValue) => Promise<void>;
 }
 
-interface EditableCellNumericProps<TRowData>
-  extends EditableCellBaseProps<TRowData, NumericEditableValue> {
-  formatValue?: (val: NumericEditableValue) => string;
-  parseValue?: (str: string) => NumericEditableValue;
+interface EditableCellNumericProps<TRowData> extends EditableCellBaseProps<TRowData, NumericValue> {
+  format?: CellFormat;
+  fractionDigits?: number;
+  min?: number;
+  max?: number;
+  formatValue?: (val: NumericValue) => string;
+  parseValue?: (str: string) => NumericValue;
 }
 
 interface EditableCellCustomProps<TRowData, TValue>
@@ -35,18 +41,17 @@ export default function EditableCell<TRowData>(
 export default function EditableCell<TRowData, TValue>(
   props: EditableCellCustomProps<TRowData, TValue>,
 ): React.JSX.Element;
-export default function EditableCell<TRowData>(
-  props:
-    | EditableCellNumericProps<TRowData>
-    | EditableCellCustomProps<TRowData, NumericEditableValue>,
-): React.JSX.Element {
-  const {
-    cell,
-    editableCellStore,
-    onSave,
-    formatValue = formatNumber,
-    parseValue = parseNumberValue,
-  } = props;
+export default function EditableCell<TRowData>({
+  cell,
+  editableCellStore,
+  onSave,
+  format,
+  fractionDigits,
+  min,
+  max,
+  formatValue,
+  parseValue,
+}: EditableCellNumericProps<TRowData>) {
   const editingCell = useStore(editableCellStore, (s) => s.editingCell);
   const startEditing = useStore(editableCellStore, (s) => s.startEditing);
   const stopEditing = useStore(editableCellStore, (s) => s.stopEditing);
@@ -61,9 +66,20 @@ export default function EditableCell<TRowData>(
 
   const value = cell.getValue();
 
+  const fd = fractionDigits ?? (format !== undefined ? DEFAULT_FD[format] : 0);
+
+  const { displayFn, toEditStr, parseSave, suffix, numericInputConfig } = resolveFormatConfig({
+    format,
+    fractionDigits: fd,
+    min,
+    max,
+    customFormatValue: formatValue,
+    customParseValue: parseValue,
+  });
+
   const handleDoubleClick = () => {
     startEditing(cell);
-    setEditValue(value === null || value === undefined ? '' : String(value));
+    setEditValue(toEditStr(value));
   };
 
   const handleCancel = useCallback(() => {
@@ -74,7 +90,7 @@ export default function EditableCell<TRowData>(
   const handleSave = useCallback(async () => {
     try {
       setIsSaving(true);
-      await onSave(parseValue(editValue));
+      await onSave(parseSave(editValue));
       stopEditing();
       setEditValue('');
     } catch (error) {
@@ -82,7 +98,7 @@ export default function EditableCell<TRowData>(
     } finally {
       setIsSaving(false);
     }
-  }, [onSave, editValue, parseValue, stopEditing]);
+  }, [onSave, editValue, parseSave, stopEditing]);
 
   useEffect(() => {
     if (isEditing && inputRef.current) {
@@ -123,15 +139,36 @@ export default function EditableCell<TRowData>(
           'border-2 border-primary-500',
         )}
       >
-        <input
-          ref={inputRef}
-          type="text"
-          value={editValue}
-          onChange={(e) => setEditValue(e.target.value)}
-          onKeyDown={handleKeyDown}
-          disabled={isSaving}
-          className="flex-1 min-w-0 bg-transparent outline-none text-sm text-left"
-        />
+        <div className="flex items-center flex-1 min-w-0">
+          {numericInputConfig ? (
+            <NumericFormat
+              getInputRef={inputRef}
+              value={editValue}
+              onValueChange={({ value }) => setEditValue(value)}
+              onKeyDown={handleKeyDown}
+              disabled={isSaving}
+              decimalSeparator=","
+              decimalScale={numericInputConfig.decimalScale}
+              fixedDecimalScale={false}
+              allowNegative={numericInputConfig.allowNegative}
+              suffix={suffix || undefined}
+              className="flex-1 min-w-0 bg-transparent outline-none text-sm text-left"
+            />
+          ) : (
+            <>
+              <input
+                ref={inputRef}
+                type="text"
+                value={editValue}
+                onChange={(e) => setEditValue(e.target.value)}
+                onKeyDown={handleKeyDown}
+                disabled={isSaving}
+                className="flex-1 min-w-0 bg-transparent outline-none text-sm text-left"
+              />
+              {suffix && <span className="text-sm text-gray-400 shrink-0 ml-0.5">{suffix}</span>}
+            </>
+          )}
+        </div>
         <div className="flex flex-col gap-1 shrink-0">
           <button
             onClick={handleSave}
@@ -162,7 +199,7 @@ export default function EditableCell<TRowData>(
       className="flex items-center justify-center px-2 py-1 text-sm cursor-pointer transition-colors w-full h-full"
       title="Двойной клик для редактирования"
     >
-      {formatValue(value)}
+      {displayFn(value)}
     </div>
   );
 }
