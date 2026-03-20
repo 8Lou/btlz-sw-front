@@ -1,1 +1,1 @@
-export { default as EditableCell } from './EditableCell';
+export { default as EditableCell, type CellFormat } from './EditableCell';
