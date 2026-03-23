@@ -19,7 +19,7 @@ const FOCUS_CLASSES =
 const TRANSITION_CLASSES = 'transition-all duration-200 ease-in-out';
 
 const BASE_INPUT_CLASSES = [
-  'w-full border border-gray-300 rounded-md bg-gray-50',
+  'w-full border border-gray-300 rounded-md bg-white',
   'text-sm text-gray-900 placeholder-gray-500',
   'outline-none',
   TRANSITION_CLASSES,
@@ -29,7 +29,7 @@ const BASE_INPUT_CLASSES = [
 
 const CONTAINER_CLASSES = [
   'relative flex items-center w-full',
-  'border border-gray-300 rounded-md bg-gray-50',
+  'border border-gray-300 rounded-md',
   TRANSITION_CLASSES,
   'focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/20',
   'has-[:disabled]:bg-gray-100 has-[:disabled]:border-gray-200',
@@ -139,7 +139,10 @@ const Input: React.FC<InputProps> = ({
         <div className={clsx(CONTAINER_CLASSES, isError && ERROR_CLASSES, className)}>
           {prefixIcon && (
             <div
-              className={clsx('flex items-center shrink-0 text-gray-500', sizeConfig.prefixIcon)}
+              className={clsx(
+                'flex items-center shrink-0 text-gray-500 mr-2.5',
+                sizeConfig.prefixIcon,
+              )}
             >
               {prefixIcon}
             </div>
@@ -151,7 +154,7 @@ const Input: React.FC<InputProps> = ({
             aria-invalid={isError}
             aria-describedby={errorMessageId}
             className={clsx(
-              'flex-1 bg-transparent border-none outline-none text-gray-900 placeholder-gray-500',
+              'flex-1 bg-transparent border-none outline-none text-gray-900 placeholder-gray-700',
               prefixIcon ? sizeConfig.inputWithPrefix : sizeConfig.input,
             )}
             {...props}

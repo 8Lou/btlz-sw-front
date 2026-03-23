@@ -64,7 +64,7 @@ export default function Sidebar() {
       enabled: ENABLED_PAGES.RNP,
     },
     {
-      href: '',
+      href: getRoute(routes.CHECKLIST, workspaceId),
       label: 'Чек-лист',
       icon: ChecklistIcon,
       requiresWorkspace: false,
