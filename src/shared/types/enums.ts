@@ -1,3 +1,7 @@
+export enum DateFormat {
+  Date = 'dd.MM.yyyy',
+}
+
 /** ISO 4217 коды валют */
 export enum Currency {
   RUB = 'RUB',
