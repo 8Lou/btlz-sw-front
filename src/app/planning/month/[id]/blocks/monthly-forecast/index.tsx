@@ -4,11 +4,7 @@ import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, WIDTHS } from '../utils';
 import { OrdersSelect } from '@/shared/ui/orders-select';
 import EditableCell from '../../ui/cells/EditableCell';
-import {
-  formatCurrencyRubNullable,
-  formatNumberNullable,
-  formatSignedPercentDelta,
-} from '@/utils/format';
+import { formatCurrencyRubNullable, formatNumber, formatNumberNullable } from '@/utils/format';
 import { ColumnSumHeader } from '../../ui/ColumnSumHeader';
 import { useTableData } from '../../context/TableDataContext';
 import type { PlanType } from '../../model/types';
@@ -59,6 +55,14 @@ const monthlyForecastSharedStyles =
 const periodSharedStyles =
   '!bg-white !p-0 !text-center !font-sans !font-medium !text-sm !leading-[120%] flex items-center justify-center';
 
+function formatForecastMarketPercentLabel(value: unknown): string {
+  if (value == null || !Number.isFinite(Number(value))) return '';
+  const num = Number(value) * 100;
+  if (num === 0) return '0%';
+  const sign = num > 0 ? '+' : '';
+  return `${sign}${formatNumber(Math.abs(num), 2)}%`;
+}
+
 const monthlyForecastColumns = [
   columnHelper.group({
     id: 'forecast_group',
@@ -76,6 +80,7 @@ const monthlyForecastColumns = [
           thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
           tdClassName: periodSharedStyles,
           fieldName: 'marketPeriod1',
+          disableCellSelection: true,
           getExportValue: (cell) => String(cell.getValue() ?? ''),
         },
         cell: (ctx) => (
@@ -96,6 +101,7 @@ const monthlyForecastColumns = [
           thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
           tdClassName: periodSharedStyles,
           fieldName: 'marketPeriod2',
+          disableCellSelection: true,
           getExportValue: (cell) => String(cell.getValue() ?? ''),
         },
         cell: (ctx) => (
@@ -107,24 +113,33 @@ const monthlyForecastColumns = [
           />
         ),
       }),
-      columnHelper.accessor((row) => row.forecastMarketPercent ?? null, {
-        id: 'market_forecast',
-        header: 'Прогноз рынка, %',
-        size: WIDTHS.XSM,
-        enableSorting: false,
-        meta: {
-          thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
-          tdClassName: (row: MonthlyPlanningRow) => {
-            const value = row.forecastMarketPercent ?? 0;
-            return value > 0 ? '!bg-success-light' : '!bg-gray-light';
+      columnHelper.accessor(
+        (row) =>
+          row.forecastMarketPercent ??
+          (row as { forecast_market_percent?: number }).forecast_market_percent ??
+          null,
+        {
+          id: 'market_forecast',
+          header: 'Прогноз рынка, %',
+          size: WIDTHS.XSM,
+          enableSorting: false,
+          meta: {
+            thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
+            tdClassName: (row: MonthlyPlanningRow) => {
+              const value =
+                row.forecastMarketPercent ??
+                (row as { forecast_market_percent?: number }).forecast_market_percent ??
+                0;
+              return value > 0 ? '!bg-success-light' : '!bg-gray-light';
+            },
+            getExportValue: (cell) => formatForecastMarketPercentLabel(cell.getValue()),
           },
-          getExportValue: (cell) => formatSignedPercentDelta(cell.getValue()),
+          cell: (ctx) => {
+            const label = formatForecastMarketPercentLabel(ctx.getValue());
+            return <div>{label}</div>;
+          },
         },
-        cell: (ctx) => {
-          const value = ctx.getValue();
-          return <div>{formatSignedPercentDelta(value)}</div>;
-        },
-      }),
+      ),
       columnHelper.accessor((row) => row.forecastDaysInStock ?? row.daysInStock ?? null, {
         id: 'forecast_days_available',
         header: 'Прогноз дней в наличии',
@@ -134,6 +149,7 @@ const monthlyForecastColumns = [
           thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
           tdClassName: periodSharedStyles,
           fieldName: 'forecastDaysInStock',
+          disableCellSelection: true,
           getExportValue: (cell) => String(cell.getValue() ?? ''),
         },
         cell: (ctx) => (

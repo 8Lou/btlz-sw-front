@@ -43,7 +43,8 @@ interface PlanProfitingColumnConfig {
   fieldName?: PlanProfitingFieldName;
   extendedFieldName?: PlanProfitingExtendedFieldName;
   format: CellFormat;
-  editable?: boolean;
+  /** false — только расчётные ячейки (маржа); иначе клик и EditableCell */
+  editable: boolean;
 }
 
 const PROFIT_PLANING_COLUMNS: PlanProfitingColumnConfig[] = [
@@ -52,63 +53,91 @@ const PROFIT_PLANING_COLUMNS: PlanProfitingColumnConfig[] = [
     header: headerWithBreak('Цена до', 'СПП'),
     extendedFieldName: 'priceBeforeSpp',
     format: CELL_FORMAT.RUB,
+    editable: true,
   },
-  { id: 'spp', header: 'СПП', fieldName: 'spp', format: CELL_FORMAT.PERCENT },
+  {
+    id: 'spp',
+    header: 'СПП',
+    fieldName: 'spp',
+    format: CELL_FORMAT.PERCENT,
+    editable: true,
+  },
   {
     id: 'price_with_spp',
     header: 'Цена с СПП',
     extendedFieldName: 'priceWithSpp',
     format: CELL_FORMAT.RUB,
+    editable: true,
   },
   {
     id: 'buyout_percent',
     header: 'Процент выкупа',
     fieldName: 'buyoutPercent',
     format: CELL_FORMAT.PERCENT,
+    editable: true,
   },
   {
     id: 'sebes_rub',
     header: headerWithBreak('Себестоим', 'ость'),
     fieldName: 'sebesRub',
     format: CELL_FORMAT.RUB,
+    editable: true,
   },
   {
     id: 'markirovka_rub',
     header: headerWithBreak('Маркиро', 'вка'),
     fieldName: 'markirovkaRub',
     format: CELL_FORMAT.RUB,
+    editable: true,
   },
   {
     id: 'perc_mp',
     header: headerWithBreak('Комиссия', 'МП'),
     fieldName: 'percMp',
     format: CELL_FORMAT.PERCENT,
+    editable: true,
   },
   {
     id: 'delivery_mp',
     header: 'Логистика',
     fieldName: 'deliveryMpWithBuyoutRub',
     format: CELL_FORMAT.RUB,
+    editable: true,
   },
-  { id: 'hranenie_rub', header: 'Хранение', fieldName: 'hranenieRub', format: CELL_FORMAT.RUB },
+  {
+    id: 'hranenie_rub',
+    header: 'Хранение',
+    fieldName: 'hranenieRub',
+    format: CELL_FORMAT.RUB,
+    editable: true,
+  },
   {
     id: 'acquiring_perc',
     header: 'Эквайринг',
     fieldName: 'acquiringPerc',
     format: CELL_FORMAT.PERCENT,
+    editable: true,
   },
   {
     id: 'tax_total_perc',
     header: 'Общий процент налога',
     fieldName: 'taxTotalPerc',
     format: CELL_FORMAT.PERCENT,
+    editable: true,
   },
-  { id: 'priemka_rub', header: 'Приемка', fieldName: 'priemkaRub', format: CELL_FORMAT.RUB },
+  {
+    id: 'priemka_rub',
+    header: 'Приемка',
+    fieldName: 'priemkaRub',
+    format: CELL_FORMAT.RUB,
+    editable: true,
+  },
   {
     id: 'additional_costs',
     header: headerWithBreak('Доп.', 'Расходы'),
     fieldName: 'additionalCosts',
     format: CELL_FORMAT.RUB,
+    editable: true,
   },
   {
     id: 'margin_before_drr',
@@ -168,6 +197,7 @@ const createPlanProfitingColumn = (config: PlanProfitingColumnConfig) =>
     meta: {
       thClassName: `${STYLES.thBase} !border-b !border-b-gray`,
       tdClassName: `${STYLES.tdBase}`,
+      ...(config.editable && { disableCellSelection: true }),
       getExportValue: (cell) => {
         const raw = cell.getValue();
         if (typeof raw !== 'number') return '';
@@ -191,7 +221,7 @@ const createPlanProfitingColumn = (config: PlanProfitingColumnConfig) =>
         marginBgColor = getMarginBackgroundColor(rawValue, min, max);
       }
 
-      if (config.editable === false) {
+      if (!config.editable) {
         const formatted =
           config.format === CELL_FORMAT.RUB
             ? formatCurrencyRubNullable(rawValue)

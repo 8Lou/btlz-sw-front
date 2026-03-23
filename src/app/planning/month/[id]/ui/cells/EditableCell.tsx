@@ -1,11 +1,9 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import CrossIcon from '@/icons/CrossIcon';
 import { useTableData } from '../../context/TableDataContext';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import clsx from 'clsx';
-import CheckIcon2 from '@/icons/CheckIcon2';
 
 interface EditableCellProps {
   value: number | null;
@@ -37,7 +35,7 @@ export default function EditableCell({
 
   const isEditing = editingCell != null && editingCell.cellId === cellId;
 
-  const handleDoubleClick = () => {
+  const handleClick = () => {
     startEditing(nmId, fieldName, cellId);
     setEditValue(value === null ? '' : formatValue(value));
   };
@@ -108,8 +106,9 @@ export default function EditableCell({
       <div
         ref={containerRef}
         className={clsx(
-          'flex items-center justify-center gap-1 px-2 py-1 w-full h-full',
-          'border-2 border-[color:var(--color-primary)] bg-[color:var(--color-primary-clarity)]',
+          'flex items-center justify-center px-2 py-1 w-full h-full',
+          'border-2 border-primary-500',
+          'bg-primary-clarity-light',
         )}
       >
         <input
@@ -121,33 +120,15 @@ export default function EditableCell({
           disabled={isSaving}
           className="flex-1 min-w-0 bg-transparent outline-none text-sm text-left"
         />
-        <div className="flex flex-col gap-1 shrink-0">
-          <button
-            onClick={handleSave}
-            disabled={isSaving}
-            className="transition-opacity disabled:opacity-50 text-[color:var(--color-success)]"
-            aria-label="Сохранить"
-          >
-            <CheckIcon2 width={16} height={16} className="cursor-pointer" />
-          </button>
-          <button
-            onClick={handleCancel}
-            disabled={isSaving}
-            className="transition-opacity disabled:opacity-50 text-[color:var(--color-danger)]"
-            aria-label="Отменить"
-          >
-            <CrossIcon width={16} height={16} className="cursor-pointer" />
-          </button>
-        </div>
       </div>
     );
   }
 
   return (
     <div
-      onDoubleClick={handleDoubleClick}
+      onClick={handleClick}
       className="flex items-center justify-center px-2 py-1 text-sm cursor-pointer transition-colors w-full h-full"
-      title="Двойной клик для редактирования"
+      title="Клик для редактирования"
     >
       {formatValue(value)}
     </div>

@@ -138,6 +138,7 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
     meta: {
       thClassName,
       tdClassName: STYLES.tdBase,
+      disableCellSelection: true,
       getExportValue: (cell) => {
         const rawAny = cell.getValue();
         const value = typeof rawAny === 'number' ? rawAny : null;

@@ -104,7 +104,7 @@ export function SelectableTableCell(props: TableCellProps) {
       style={cellStyle}
       rowIndex={rowIndex}
       colIndex={colIndex}
-      className={clsx(className, 'cursor-pointer')}
+      className={clsx(className, 'cursor-pointer', showSelectionOverlay && '!bg-transparent')}
       onMouseDown={handleMouseDown}
       onMouseEnter={handleMouseEnter}
     >

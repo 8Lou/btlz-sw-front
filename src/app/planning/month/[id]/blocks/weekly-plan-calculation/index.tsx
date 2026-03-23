@@ -51,6 +51,8 @@ interface WeekColumnConfig {
   fieldName: keyof MonthlyPlanningRow;
   editMode: EditMode;
   formatType: CellFormat;
+  /** false — только read-only (дин. заказов); иначе колонки плана с EditableCell по режиму editMode */
+  editable: boolean;
 }
 const WEEK_HEADER_LABELS: Record<number, string> = {
   1: 'Неделя 1 (понедельный)',
@@ -69,6 +71,7 @@ const WEEKS: WeekColumnConfig[] = [
     fieldName: 'planMonthW1',
     editMode: 'byWeeks',
     formatType: CELL_FORMAT.RUB,
+    editable: true,
   },
   {
     id: 2,
@@ -76,6 +79,7 @@ const WEEKS: WeekColumnConfig[] = [
     fieldName: 'planMonthW2',
     editMode: 'byWeeks',
     formatType: CELL_FORMAT.RUB,
+    editable: true,
   },
   {
     id: 3,
@@ -83,6 +87,7 @@ const WEEKS: WeekColumnConfig[] = [
     fieldName: 'planMonthW3',
     editMode: 'byWeeks',
     formatType: CELL_FORMAT.RUB,
+    editable: true,
   },
   {
     id: 4,
@@ -90,6 +95,7 @@ const WEEKS: WeekColumnConfig[] = [
     fieldName: 'planMonthW4',
     editMode: 'byWeeks',
     formatType: CELL_FORMAT.RUB,
+    editable: true,
   },
   {
     id: 5,
@@ -97,6 +103,7 @@ const WEEKS: WeekColumnConfig[] = [
     fieldName: 'planMonthW5',
     editMode: 'byWeeks',
     formatType: CELL_FORMAT.RUB,
+    editable: true,
   },
   {
     id: WEEK_COLUMN_IDS.ALL_WEEKS,
@@ -104,6 +111,7 @@ const WEEKS: WeekColumnConfig[] = [
     fieldName: 'planMonth',
     editMode: 'byMonth',
     formatType: CELL_FORMAT.RUB,
+    editable: true,
   },
   {
     id: WEEK_COLUMN_IDS.ORDERS_DYNAMICS,
@@ -111,6 +119,7 @@ const WEEKS: WeekColumnConfig[] = [
     fieldName: 'ordersDynamicsPrevMonth',
     editMode: false,
     formatType: CELL_FORMAT.PERCENT,
+    editable: false,
   },
 ];
 
@@ -152,7 +161,7 @@ const WeekCell = ({ ctx, week, isDynamics }: WeekCellProps) => {
   const planType = filters?.planType;
   const isRubMode = !planType || planType.endsWith('_sum');
 
-  if (week.editMode !== false) {
+  if (week.editable) {
     const isEditable = week.editMode === 'byWeeks' ? isDetailedByWeeks : !isDetailedByWeeks;
 
     if (isEditable) {
@@ -194,7 +203,7 @@ const WeekCell = ({ ctx, week, isDynamics }: WeekCellProps) => {
 const getWeekTdClassName = (week: WeekColumnConfig, isDynamics: boolean) => {
   if (isDynamics) return STYLES.tdBase;
 
-  if (week.editMode === false) {
+  if (!week.editable) {
     return clsx(STYLES.tdBase, 'bg-gray-light');
   }
 
@@ -207,6 +216,7 @@ const getWeekTdClassName = (week: WeekColumnConfig, isDynamics: boolean) => {
 const getWeekMeta = (week: WeekColumnConfig, isDynamics: boolean) => ({
   thClassName: `${STYLES.thBase} ${STYLES.thWeekly}`,
   tdClassName: getWeekTdClassName(week, isDynamics),
+  ...(week.editable && { disableCellSelection: true }),
   ...(isDynamics && {
     tdStyles: (row: MonthlyPlanningRow) => getDynamicsBgStyleForRow(row),
   }),
