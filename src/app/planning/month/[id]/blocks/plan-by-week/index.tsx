@@ -49,6 +49,7 @@ function buildWeekGroup(weekKey: number) {
         tdClassName: (row: MonthlyPlanningRow) =>
           clsx(STYLES.td, row.isDetailedByWeeks ? 'bg-white' : 'bg-gray-100'),
         fieldName: sumKey,
+        disableCellSelection: true,
         getExportValue: (cell) => formatCurrencyRubNullable(cell.getValue()) ?? '',
       },
       cell: (ctx) => {
@@ -81,6 +82,7 @@ function buildWeekGroup(weekKey: number) {
         tdClassName: (row: MonthlyPlanningRow) =>
           clsx(STYLES.td, row.isDetailedByWeeks ? 'bg-white' : 'bg-gray-100'),
         fieldName: countKey,
+        disableCellSelection: true,
         getExportValue: (cell) =>
           formatFractionPercentNullable(cell.getValue() as number | null, 2) ?? '',
       },

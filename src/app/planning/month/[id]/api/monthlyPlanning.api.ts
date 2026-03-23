@@ -54,8 +54,15 @@ function normalizeRowImage(row: Record<string, unknown>): Record<string, unknown
     (row.imageUrl as string) ||
     (row.product_image_url as string);
 
-  if (!productImageUrl) return row;
-  return { ...row, productImageUrl };
+  const forecastMarketPercent =
+    row.forecastMarketPercent ?? row.forecast_market_percent ?? undefined;
+
+  const updates: Record<string, unknown> = {};
+  if (productImageUrl) updates.productImageUrl = productImageUrl;
+  if (forecastMarketPercent !== undefined) updates.forecastMarketPercent = forecastMarketPercent;
+
+  if (Object.keys(updates).length === 0) return row;
+  return { ...row, ...updates };
 }
 
 function normalizeMonthlyPlanningResponse(

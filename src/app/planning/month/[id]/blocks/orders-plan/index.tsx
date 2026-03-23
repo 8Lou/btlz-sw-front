@@ -6,12 +6,14 @@ import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import type { MonthlyPlanningTotals } from '../../model/MonthlyPlanningTotals';
 import { columnHelper, WIDTHS } from '../utils';
 import { CENTER_CELL_CLASS } from '../constants';
+import clsx from 'clsx';
 import { formatCurrencyRub, formatCurrencyRubNullable } from '@/utils/format';
 import { useWeek5Days } from '@/app/planning/month/[id]/lib/week-days';
 
 const ordersPlanBorderBottomLight = 'border-b-1 border-b-gray-300';
 const ordersPlanBorderBottomDark = 'border-b-1 border-b-gray-600';
 const fontStyle = '!font-sans !font-medium';
+const weekSeparatorBorder = 'border-r border-r-gray-600';
 
 const ordersPlanGroupThClassName = `${ordersPlanBorderBottomLight} !bg-coral-light [&::before]:hidden ${fontStyle}`;
 const ordersPlanGroupThWithRightBorder = `${ordersPlanGroupThClassName}`;
@@ -19,6 +21,7 @@ const ordersPlanLeafThClassName = `${ordersPlanBorderBottomDark} ${fontStyle} !b
 const ordersPlanLeafThWithRightBorder = `${ordersPlanLeafThClassName}`;
 
 const ordersPlanTdClassName = 'bg-gray-100 text-center';
+const ordersPlanTdWithRightBorder = clsx(ordersPlanTdClassName, weekSeparatorBorder);
 
 const WEEK_NAMES: Record<number, string> = {
   1: 'Неделя 1',
@@ -39,6 +42,7 @@ function weekGroup(weekKey: number): ColumnDef<MonthlyPlanningRow, number>[] {
   const totalsSumKey = `ordersSumW${weekKey}` as keyof MonthlyPlanningTotals;
   const totalsCountKey = `ordersCountW${weekKey}` as keyof MonthlyPlanningTotals;
   const weekName = WEEK_NAMES[weekKey] ?? `Неделя ${weekKey}`;
+
   return [
     columnHelper.accessor((row) => row[sumKey] as number, {
       id: `orders_plan_w${weekKey}_sum`,
@@ -64,8 +68,8 @@ function weekGroup(weekKey: number): ColumnDef<MonthlyPlanningRow, number>[] {
       enableSorting: false,
       size: WIDTHS.XSM,
       meta: {
-        thClassName: ordersPlanLeafThClassName,
-        tdClassName: ordersPlanTdClassName,
+        thClassName: ordersPlanLeafThWithRightBorder,
+        tdClassName: ordersPlanTdWithRightBorder,
         headerLabel: `Кол-во (${weekName})`,
         getExportValue: (cell) => String(cell.getValue() ?? ''),
       },
@@ -155,7 +159,7 @@ const ordersPlanBlockColumns = [
             size: WIDTHS.XSM,
             meta: {
               thClassName: ordersPlanLeafThWithRightBorder,
-              tdClassName: `${ordersPlanTdClassName}`,
+              tdClassName: ordersPlanTdWithRightBorder,
               headerLabel: 'Кол-во (Месяц)',
               getExportValue: (cell) => String(cell.getValue() ?? ''),
             },

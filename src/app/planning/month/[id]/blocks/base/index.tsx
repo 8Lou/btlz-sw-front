@@ -39,6 +39,7 @@ export const baseBlockColumns = [
     meta: {
       thClassName: commonThClassName,
       tdClassName: 'bg-white',
+      disableCellSelection: true,
       showSortIcon: true,
       getExportValue: (cell) => {
         const row = cell.row.original as MonthlyPlanningRow;
@@ -70,6 +71,7 @@ export const baseBlockColumns = [
     meta: {
       thClassName: commonThClassName,
       tdClassName: 'bg-white',
+      disableCellSelection: true,
       getExportValue: (cell) => {
         const row = cell.row.original as MonthlyPlanningRow;
         return row.strategy ?? '';
@@ -109,6 +111,7 @@ export const baseBlockColumns = [
     meta: {
       thClassName: commonThClassName,
       tdClassName: 'bg-white',
+      disableCellSelection: true,
       headerLabel: 'Главный кластер',
       getExportValue: (cell) => {
         const row = cell.row.original as MonthlyPlanningRow;

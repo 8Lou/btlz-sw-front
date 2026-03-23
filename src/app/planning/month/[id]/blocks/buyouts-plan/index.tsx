@@ -6,18 +6,18 @@ import type { MonthlyPlanningRow } from '@/app/planning/month/[id]/model/Monthly
 import type { MonthlyPlanningTotals } from '@/app/planning/month/[id]/model/MonthlyPlanningTotals';
 import { columnHelper, WIDTHS } from '@/app/planning/month/[id]/blocks/utils';
 import { CENTER_CELL_CLASS } from '@/app/planning/month/[id]/blocks/constants';
+import clsx from 'clsx';
 import { formatCurrencyRub, formatCurrencyRubNullable } from '@/utils/format';
 import { useWeek5Days } from '@/app/planning/month/[id]/lib/week-days';
 
 const borderBottomLight = 'border-b-1 border-b-gray-300';
 const borderBottomDark = 'border-b-1 border-b-gray-600';
-const buyoutsPlanBorderRight = 'border-r border-r-gray-600';
+const weekSeparatorBorder = 'border-r border-r-gray-600';
 const fontStyle = '!font-sans !font-medium';
 
 const groupThClassName = `${borderBottomLight} !bg-lavender [&::before]:hidden ${fontStyle}`;
-const groupThWithRightBorder = `${groupThClassName} ${buyoutsPlanBorderRight}`;
+const groupThWithRightBorder = groupThClassName;
 const leafThClassName = `${borderBottomDark} ${fontStyle} !bg-lavender`;
-const leafThWithRightBorder = `${leafThClassName} ${buyoutsPlanBorderRight}`;
 
 const tdClassName = 'bg-gray-100 text-center';
 
@@ -66,7 +66,7 @@ function buildWeekGroup(weekKey: number) {
       size: WIDTHS.XSM,
       meta: {
         thClassName: leafThClassName,
-        tdClassName: tdClassName,
+        tdClassName: `${tdClassName} ${weekSeparatorBorder}`,
         headerLabel: `Кол-во (${weekName})`,
         getExportValue: (cell) => String(cell.getValue() ?? ''),
       },
@@ -74,6 +74,8 @@ function buildWeekGroup(weekKey: number) {
     }),
   ];
 }
+
+const tdWithRightBorder = clsx(tdClassName, weekSeparatorBorder);
 
 const buyoutsPlanBlockColumns = [
   columnHelper.group({
@@ -161,8 +163,8 @@ const buyoutsPlanBlockColumns = [
             enableSorting: false,
             size: WIDTHS.XSM,
             meta: {
-              thClassName: leafThWithRightBorder,
-              tdClassName: `${tdClassName} ${buyoutsPlanBorderRight}`,
+              thClassName: leafThClassName,
+              tdClassName: tdWithRightBorder,
               headerLabel: 'Кол-во (Месяц)',
               getExportValue: (cell) => String(cell.getValue() ?? ''),
             },
