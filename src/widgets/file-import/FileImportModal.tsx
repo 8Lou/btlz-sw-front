@@ -95,13 +95,7 @@ export function FileImportModal<T = Record<string, string | number | null>>({
       >
         Отмена
       </Button>
-      <Button
-        size="md"
-        onClick={handleClick}
-        variant="primary"
-        disabled={!isReady || currentIsImporting}
-        className="!w-26.5"
-      >
+      <Button size="md" onClick={handleClick} variant="primary" className="!w-26.5">
         Сохранить
       </Button>
     </div>
