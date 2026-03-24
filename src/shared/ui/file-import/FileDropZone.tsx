@@ -96,7 +96,7 @@ function FileDropZoneInner<T>(
     if (e.target.files && e.target.files.length > 0) {
       const selectedFile = e.target.files[0];
       if (!validateFileType(selectedFile.name)) {
-        setError('Не верный формат файла. Допустимый формат:');
+        setError('Не верный формат файла. Допустимый формат: .xlsx, .xls');
         return;
       }
       setLoading(true);
@@ -140,6 +140,10 @@ function FileDropZoneInner<T>(
       setError(errorMessage);
     }
   }, [errorMessage]);
+
+  useEffect(() => {
+    setError('');
+  }, [importType]);
 
   const handleFileImport = async () => {
     if (!parsedData) return;
@@ -214,7 +218,7 @@ function FileDropZoneInner<T>(
             'border border-dashed rounded-xl border-gray-400 bg-gray-200 select-none transition-colors w-full h-[300px] flex items-center justify-center text-sm text-gray-700',
             !loading && 'cursor-pointer',
             isDragging && !loading && 'bg-dropzone-hover',
-            parsedData && 'hidden',
+            (parsedData || files[0]) && 'hidden',
           )}
           onDragOver={loading ? undefined : handleDragOver}
           onDragLeave={loading ? undefined : handleDragLeave}
@@ -281,7 +285,7 @@ function FileDropZoneInner<T>(
           </div>
         </InfoTooltip>
       )}
-      {importType === 'excel' && parsedData && files[0] && (
+      {importType === 'excel' && files[0] && (
         <div className="flex rounded-lg items-center px-4 h-13 w-full border border-[#F1F1F4] shadow-xs mb-2 justify-between">
           <div className="max-w-[200px] truncate text-[#090E1C] font-medium text-base">
             {fileName.substring(0, fileName.lastIndexOf('.'))}
