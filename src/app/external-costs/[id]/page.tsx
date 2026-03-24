@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  createExternalCost,
   getExternalCostsData,
   updateExternalCost,
 } from '@/app/external-costs/[id]/api/externalCosts.api';
@@ -161,6 +162,50 @@ export default function ExternalCostsPage() {
     setRowPinning({});
   }, []);
 
+  const handleDraftChange = useCallback((updates: Partial<ExternalCostRow>) => {
+    setDraftRow((current) => (current ? { ...current, ...updates } : current));
+  }, []);
+
+  const handleDraftConfirm = useCallback(async () => {
+    if (!workspaceId || Number.isNaN(workspaceId) || !draftRow) return;
+
+    const hasValidDateRange =
+      !draftRow.dateIntegration ||
+      !draftRow.dateEnd ||
+      draftRow.dateEnd >= draftRow.dateIntegration;
+
+    const isDraftValid =
+      typeof draftRow.nmId === 'number' &&
+      !Number.isNaN(draftRow.nmId) &&
+      Boolean(draftRow.source?.trim()) &&
+      Boolean(draftRow.dateIntegration) &&
+      Boolean(draftRow.dateEnd) &&
+      hasValidDateRange &&
+      typeof draftRow.costs === 'number' &&
+      !Number.isNaN(draftRow.costs);
+
+    if (!isDraftValid) return;
+
+    try {
+      setIsLoading(true);
+
+      await createExternalCost(workspaceId, {
+        nmId: draftRow.nmId,
+        source: draftRow.source,
+        dateIntegration: draftRow.dateIntegration,
+        dateEnd: draftRow.dateEnd,
+        costs: draftRow.costs,
+      });
+
+      handleDraftClose();
+      await fetchData();
+    } catch (e) {
+      console.error(e instanceof Error ? e.message : 'Ошибка создания');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [workspaceId, draftRow, handleDraftClose, fetchData]);
+
   const tableData = useMemo(() => (draftRow ? [draftRow, ...rows] : rows), [draftRow, rows]);
 
   const columns = useMemo<ColumnDef<ExternalCostRow>[]>(
@@ -216,7 +261,10 @@ export default function ExternalCostsPage() {
                 <ExternalCostsTable
                   table={table}
                   className="flex-1 min-h-0"
-                  onDraftConfirm={handleDraftClose}
+                  draftRow={draftRow}
+                  workspaceId={workspaceId}
+                  onDraftChange={handleDraftChange}
+                  onDraftConfirm={handleDraftConfirm}
                   onDraftCancel={handleDraftClose}
                 />
               )}

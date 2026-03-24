@@ -1,24 +1,26 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
+import type { ProductSelectItem, ProductSelectMode } from '@/shared/ui/product-select/types';
 
 function filterProductsBySearch(
-  products: MonthlyPlanningRow[],
+  products: ProductSelectItem[],
   searchValue: string,
-): MonthlyPlanningRow[] {
+): ProductSelectItem[] {
   if (!searchValue.trim()) return products;
   const searchLower = searchValue.toLowerCase();
   return products.filter(
     (product) =>
-      product.productTitle?.toLowerCase().includes(searchLower) ||
-      product.vendorCode?.toLowerCase().includes(searchLower) ||
-      product.nmId.toString().includes(searchLower),
+      product.title.toLowerCase().includes(searchLower) ||
+      product.vendorCode.toLowerCase().includes(searchLower) ||
+      product.nmId.toLowerCase().includes(searchLower) ||
+      product.brand.toLowerCase().includes(searchLower),
   );
 }
 
 interface UseProductSelectParams {
-  products: MonthlyPlanningRow[];
+  products: ProductSelectItem[];
   initialSelectedIds: number[];
   isOpen: boolean;
+  mode?: ProductSelectMode;
   onApply: (selectedIds: number[]) => void;
   onClose: () => void;
 }
@@ -27,6 +29,7 @@ export function useProductSelect({
   products,
   initialSelectedIds,
   isOpen,
+  mode = 'multi',
   onApply,
   onClose,
 }: UseProductSelectParams) {
@@ -43,35 +46,61 @@ export function useProductSelect({
     [products, searchValue],
   );
 
-  const handleToggleProduct = useCallback((productId: number) => {
-    setSelectedProductIds((prev) =>
-      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId],
-    );
-  }, []);
+  const handleToggleProduct = useCallback(
+    (productId: number) => {
+      if (mode === 'single') {
+        const nextSelectedIds = [productId];
+        setSelectedProductIds(nextSelectedIds);
+        onApply(nextSelectedIds);
+        onClose();
+        return;
+      }
+
+      setSelectedProductIds((prev) =>
+        prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId],
+      );
+    },
+    [mode, onApply, onClose, selectedProductIds],
+  );
 
   const handleSelectAll = useCallback(() => {
-    const allIds = filteredProducts.map((p) => p.nmId);
+    if (mode === 'single') return;
+
+    const allIds = filteredProducts.map((p) => Number(p.nmId));
     const allSelected = allIds.every((id) => selectedProductIds.includes(id));
 
     setSelectedProductIds((prev) =>
       allSelected ? prev.filter((id) => !allIds.includes(id)) : [...new Set([...prev, ...allIds])],
     );
-  }, [filteredProducts, selectedProductIds]);
+  }, [filteredProducts, mode, selectedProductIds]);
 
   const handleApply = useCallback(() => {
     onApply(selectedProductIds);
     onClose();
   }, [selectedProductIds, onApply, onClose]);
 
-  const handleReset = useCallback(() => setSelectedProductIds([]), []);
+  const handleReset = useCallback(() => {
+    if (mode === 'single') {
+      setSelectedProductIds([]);
+      onApply([]);
+      onClose();
+      return;
+    }
+
+    setSelectedProductIds([]);
+  }, [mode, onApply, onClose]);
 
   const isAllSelected = useMemo(() => {
+    if (mode === 'single') return false;
     if (filteredProducts.length === 0) return false;
-    return filteredProducts.every((product) => selectedProductIds.includes(product.nmId));
-  }, [filteredProducts, selectedProductIds]);
+    return filteredProducts.every((product) => selectedProductIds.includes(Number(product.nmId)));
+  }, [filteredProducts, mode, selectedProductIds]);
 
-  const selectedCount = filteredProducts.filter((p) => selectedProductIds.includes(p.nmId)).length;
-  const isIndeterminate = selectedCount > 0 && selectedCount < filteredProducts.length;
+  const selectedCount = filteredProducts.filter((p) =>
+    selectedProductIds.includes(Number(p.nmId)),
+  ).length;
+  const isIndeterminate =
+    mode === 'multi' && selectedCount > 0 && selectedCount < filteredProducts.length;
 
   return {
     searchValue,

@@ -1,16 +1,19 @@
 import { renderHook, act } from '@testing-library/react';
 import { useProductSelect } from './useProductSelect';
-import { defaultRowData } from '../ui/cells/__tests__/monthlyPlanningRowFixtures';
-import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
+import type { ProductSelectItem } from '@/shared/ui/product-select/types';
 
-const createProduct = (overrides: Partial<MonthlyPlanningRow>): MonthlyPlanningRow => ({
-  ...defaultRowData,
+const createProduct = (overrides: Partial<ProductSelectItem>): ProductSelectItem => ({
+  nmId: '1',
+  title: 'Default product',
+  vendorCode: 'DEFAULT',
+  brand: 'Default brand',
+  basket: '',
   ...overrides,
 });
 
 const products = [
-  createProduct({ nmId: 1, productTitle: 'Apple', vendorCode: 'V1' }),
-  createProduct({ nmId: 2, productTitle: 'Banana', vendorCode: 'V2' }),
+  createProduct({ nmId: '1', title: 'Apple', vendorCode: 'V1' }),
+  createProduct({ nmId: '2', title: 'Banana', vendorCode: 'V2' }),
 ];
 
 describe('useProductSelect', () => {

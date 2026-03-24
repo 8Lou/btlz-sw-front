@@ -269,6 +269,29 @@ export async function deleteWbCabinetToken<T>(
   return handleResponse<T>(res);
 }
 
+export interface WbCardItem {
+  nmId: string;
+  title: string;
+  vendorCode: string;
+  brand: string;
+  basket: string;
+}
+
+export interface WbCardsResponse {
+  items: WbCardItem[];
+}
+
+export async function getWbCards<T = WbCardsResponse>(workspaceId: number): Promise<T> {
+  const url = new URL(`${API_URL}/wb-cards`);
+  url.searchParams.append('workspaceId', workspaceId.toString());
+
+  const res = await fetch(url.toString(), {
+    method: 'GET',
+    headers: getAuthHeaders(),
+  });
+  return handleResponse<T>(res);
+}
+
 export async function importUnitData<T>(
   workspaceId: number,
   sid: string,

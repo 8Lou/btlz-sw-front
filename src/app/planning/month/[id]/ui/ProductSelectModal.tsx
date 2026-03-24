@@ -7,27 +7,23 @@ import ImageXIcon from '@/icons/ImageXIcon';
 import { ImageCell } from '@/components/table/TableBody';
 import { useProductSelect } from '../hooks/useProductSelect';
 import styles from './ProductSelectModal.module.scss';
-import { MonthlyPlanningRow } from '@/app/planning/month/[id]/model';
-
-function getProductImageUrl(
-  product: MonthlyPlanningRow & { imageUrl?: string; product_image_url?: string },
-): string {
-  return product.productImageUrl || product.imageUrl || product.product_image_url || '';
-}
+import type { ProductSelectItem, ProductSelectMode } from '@/shared/ui/product-select/types';
 
 interface ProductSelectModalProps {
   isOpen: boolean;
   onClose: () => void;
-  products: MonthlyPlanningRow[];
+  items: ProductSelectItem[];
   selectedProductIds: number[];
+  mode?: ProductSelectMode;
   onApply: (selectedIds: number[]) => void;
 }
 
 export default function ProductSelectModal({
   isOpen,
   onClose,
-  products,
+  items,
   selectedProductIds: initialSelectedIds,
+  mode = 'multi',
   onApply,
 }: ProductSelectModalProps) {
   const productsListRef = useRef<HTMLDivElement>(null);
@@ -43,7 +39,9 @@ export default function ProductSelectModal({
     handleSelectAll,
     handleApply,
     handleReset,
-  } = useProductSelect({ products, initialSelectedIds, isOpen, onApply, onClose });
+  } = useProductSelect({ products: items, initialSelectedIds, isOpen, mode, onApply, onClose });
+
+  const isMultiSelect = mode === 'multi';
 
   useEffect(() => {
     if (isOpen && productsListRef.current) {
@@ -82,19 +80,18 @@ export default function ProductSelectModal({
           </div>
         ) : (
           filteredProducts.map((product) => {
-            const isSelected = selectedProductIds.includes(product.nmId);
-            const imageUrl = getProductImageUrl(product);
-            const productCode = product.vendorCode || `${product.nmId}`;
+            const productId = Number(product.nmId);
+            const isSelected = selectedProductIds.includes(productId);
 
             return (
               <div
                 key={product.nmId}
                 className={`${styles.productItem} ${isSelected ? styles.selected : ''}`}
-                onClick={() => handleToggleProduct(product.nmId)}
+                onClick={() => handleToggleProduct(productId)}
               >
                 <div className={styles.productImage}>
-                  {imageUrl ? (
-                    <ImageCell imageUrl={imageUrl} width={30} height={40} />
+                  {product.basket ? (
+                    <ImageCell imageUrl={product.basket} width={30} height={40} />
                   ) : (
                     <div className={styles.noImage}>
                       <ImageXIcon />
@@ -102,26 +99,28 @@ export default function ProductSelectModal({
                   )}
                 </div>
                 <div className={styles.productInfo}>
-                  <div className={styles.productTitle}>{product.productTitle || ''}</div>
+                  <div className={styles.productTitle}>{product.title}</div>
                   <div className={styles.productCode}>
-                    {product.nmId} / {productCode}
+                    {product.nmId} / {product.vendorCode}
                   </div>
                 </div>
-                <div className={styles.checkbox} onClick={(e) => e.stopPropagation()}>
-                  <Checkbox
-                    size="md"
-                    checked={isSelected}
-                    onChange={() => handleToggleProduct(product.nmId)}
-                    variant="light"
-                  />
-                </div>
+                {isMultiSelect && (
+                  <div className={styles.checkbox} onClick={(e) => e.stopPropagation()}>
+                    <Checkbox
+                      size="md"
+                      checked={isSelected}
+                      onChange={() => handleToggleProduct(productId)}
+                      variant="light"
+                    />
+                  </div>
+                )}
               </div>
             );
           })
         )}
       </div>
 
-      {filteredProducts.length > 0 && (
+      {isMultiSelect && filteredProducts.length > 0 && (
         <div className={styles.selectAllWrapper}>
           <div className={styles.selectAll} onClick={handleSelectAll}>
             <div className={styles.selectAllCheckbox}>
@@ -137,16 +136,18 @@ export default function ProductSelectModal({
         </div>
       )}
 
-      <div className={styles.actions}>
-        <div className={styles.actionsButtons}>
-          <button className={styles.applyButton} onClick={handleApply}>
-            <span className={styles.applyButtonText}>Применить</span>
-          </button>
-          <button className={styles.resetButton} onClick={handleReset}>
-            <span className={styles.resetButtonText}>Сбросить</span>
-          </button>
+      {isMultiSelect && (
+        <div className={styles.actions}>
+          <div className={styles.actionsButtons}>
+            <button className={styles.applyButton} onClick={handleApply}>
+              <span className={styles.applyButtonText}>Применить</span>
+            </button>
+            <button className={styles.resetButton} onClick={handleReset}>
+              <span className={styles.resetButtonText}>Сбросить</span>
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
