@@ -11,6 +11,7 @@ import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
 import ProductSelectModal from '@/app/planning/month/[id]/ui/ProductSelectModal';
 import productCellStyles from '@/app/planning/month/[id]/ui/cells/ProductCell.module.scss';
 import { useWbCards } from '@/hooks/useWbCards';
+import styles from './ExternalCostsDraft.module.scss';
 
 interface Props extends PinnedRowRenderProps<ExternalCostRow> {
   draftRow: ExternalCostRow | null;
@@ -32,7 +33,7 @@ function DraftCell({ descriptor, TableCellComponent, children }: DraftCellProps)
       width={descriptor.width}
       isSeparator={descriptor.isSeparator}
       isEditable={descriptor.isEditable}
-      className={clsx('bg-primary/5!', 'p-2')}
+      className={clsx('bg-primary/5!', 'p-2', styles.draftCellAppear)}
       style={descriptor.style}
       rowIndex={descriptor.row.index}
       colIndex={descriptor.index}
@@ -116,16 +117,21 @@ export default function ExternalCostsDraft({
         <Button
           size="xs"
           variant="ghost"
-          className="text-primary-600"
           aria-label="Подтвердить черновик"
           disabled={!isDraftValid}
           onClick={onDraftConfirm}
-          leftIcon={<CheckIcon2 width={24} height={24} />}
+          leftIcon={
+            <CheckIcon2
+              width={24}
+              height={24}
+              className={clsx(isDraftValid ? 'fill-success' : 'fill-success/20')}
+              color="current"
+            />
+          }
         />
         <Button
           size="xs"
           variant="ghost"
-          className="text-gray-700"
           aria-label="Отменить черновик"
           onClick={onDraftCancel}
           leftIcon={<CrossIcon width={24} height={24} />}
@@ -146,8 +152,8 @@ export default function ExternalCostsDraft({
             <Popover
               ref={productPopoverRef}
               trigger="click"
-              placement="bottomLeft"
-              offset={8}
+              placement="bottom"
+              offset={4}
               visible={isProductModalOpen}
               onVisibleChange={setIsProductModalOpen}
               className={productCellStyles.popoverWrapper}

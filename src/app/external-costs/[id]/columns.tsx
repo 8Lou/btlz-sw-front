@@ -3,7 +3,7 @@
 import type { Cell, ColumnDef } from '@tanstack/react-table';
 import React, { useCallback, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { formatAsRubles } from '@/components/table/shared/configs/rubleFields';
+import { formatCurrencyRub } from '@/utils/format';
 import { parseRubInput } from '@/utils/format';
 import { API_URL, getAuthHeaders, handleResponse } from '@/api/api';
 import Button from '@/shared/ui/button/Button';
@@ -187,6 +187,7 @@ export function getExternalCostsColumns({
         <EditableCell<ExternalCostRow, string | null>
           cell={cell as Cell<ExternalCostRow, string | null>}
           editableCellStore={sourceCellStore}
+          displayClassName="justify-start text-left"
           formatValue={(v) => String(v ?? '')}
           parseValue={(s) => s}
           onSave={async (parsedValue) => {
@@ -234,7 +235,7 @@ export function getExternalCostsColumns({
           <EditableCell<ExternalCostRow, number | null>
             cell={cell as Cell<ExternalCostRow, number | null>}
             editableCellStore={costsCellStore}
-            formatValue={(v) => formatAsRubles(v)}
+            formatValue={formatCurrencyRub}
             parseValue={parseRubInput}
             onSave={handleCostsSave}
           />

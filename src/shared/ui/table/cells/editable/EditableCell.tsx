@@ -18,6 +18,7 @@ interface EditableCellBaseProps<TRowData, TValue> {
   cell: Cell<TRowData, TValue>;
   editableCellStore: StoreApi<EditableCellStore<TRowData, TValue>>;
   onSave: (value: TValue) => Promise<void>;
+  displayClassName?: string;
 }
 
 interface EditableCellNumericProps<TRowData> extends EditableCellBaseProps<TRowData, NumericValue> {
@@ -45,6 +46,7 @@ export default function EditableCell<TRowData>({
   cell,
   editableCellStore,
   onSave,
+  displayClassName,
   format,
   fractionDigits,
   min,
@@ -196,7 +198,10 @@ export default function EditableCell<TRowData>({
   return (
     <div
       onDoubleClick={handleDoubleClick}
-      className="flex items-center justify-center px-2 py-1 text-sm cursor-pointer transition-colors w-full h-full"
+      className={clsx(
+        'flex items-center justify-center px-4 py-1 text-sm cursor-pointer transition-colors w-full h-full',
+        displayClassName,
+      )}
       title="Двойной клик для редактирования"
     >
       {displayFn(value)}
