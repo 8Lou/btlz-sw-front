@@ -4,21 +4,17 @@ import type { Cell, ColumnDef } from '@tanstack/react-table';
 import React, { useCallback, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { formatAsRubles } from '@/components/table/shared/configs/rubleFields';
-import { formatDateRu, parseRubInput } from '@/utils/format';
+import { parseRubInput } from '@/utils/format';
 import { API_URL, getAuthHeaders, handleResponse } from '@/api/api';
 import Button from '@/shared/ui/button/Button';
 import type { ExternalCostRow } from './types';
 import ExternalCostsProductCell from './table/ui/ExternalCostsProductCell';
 import { EditableCell } from '@/shared/ui/table/cells/editable';
 import { createEditableCellStore } from '@/shared/ui/table/cells/editable/useCreateEditableCellStore';
-import DatePicker from '@/shared/ui/date-picker';
-import { ru } from 'date-fns/locale/ru';
-import { createPortal } from 'react-dom';
 import { TrashIcon } from '@/icons';
 import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
 import type { PopoverRef } from '@/shared/ui/popover/types';
-import useClickOutside from '@/hooks/useClickOutside';
-import { CalendarIcon } from '@/icons/CalendarIcon';
+import ExternalCostsDateField from './ui/ExternalCostsDateField';
 
 const commonThClassName =
   '!bg-gray-70 !font-medium !font-sans !border-b !border-b-gray-300 leading-[120%] !h-10';
@@ -109,162 +105,42 @@ function DeleteActionCell({ row, workspaceId, onDelete }: DeleteActionCellProps)
   );
 }
 
-type DateCellInputProps = { value: string } & React.ComponentPropsWithRef<'button'>;
-
-function DateCellInput({ value, className, ref, ...props }: DateCellInputProps) {
-  return (
-    <button
-      ref={ref}
-      type="button"
-      className={clsx(
-        'w-38 h-full flex items-center justify-between text-center px-0 py-0 bg-transparent text-sm',
-        '!cursor-pointer',
-        className,
-      )}
-      {...props}
-    >
-      {value || '—'} <CalendarIcon />
-    </button>
-  );
-}
-
-function DatePickerPopperPortal({
-  children,
-  popperKey,
-}: {
-  children?: React.ReactNode;
-  popperKey: string;
-}) {
-  if (!children) return null;
-  if (typeof document === 'undefined') return <>{children}</>;
-  return createPortal(
-    <div className="!z-[9999]" data-external-costs-datepicker-popper={popperKey}>
-      {children}
-    </div>,
-    document.body,
-  );
-}
-
 interface UpsertCellProps {
   row: ExternalCostRow;
   onUpsert: (row: ExternalCostRow, updates: Partial<ExternalCostRow>) => void | Promise<void>;
 }
 
 function DateIntegrationCell({ row, onUpsert }: UpsertCellProps) {
-  const selected = row.dateIntegration ? new Date(row.dateIntegration) : null;
-  const safeSelected = selected && !Number.isNaN(selected.getTime()) ? selected : null;
-  const [isOpen, setIsOpen] = useState(false);
-  const wrapperRef = useRef<HTMLDivElement | null>(null);
-  const popperKey = `external-costs-${String(row.id ?? 'na')}-dateIntegration`;
-  const renderPopperContainer = useCallback(
-    ({ children }: { children?: React.ReactNode }) => (
-      <DatePickerPopperPortal popperKey={popperKey}>{children}</DatePickerPopperPortal>
-    ),
-    [popperKey],
-  );
-
-  useClickOutside(wrapperRef, (event) => {
-    const target = event.target as HTMLElement | null;
-    const popper = target?.closest(`[data-external-costs-datepicker-popper="${popperKey}"]`);
-    if (popper) return;
-    setIsOpen(false);
-  });
-
-  const handleOpen = useCallback(() => setIsOpen(true), []);
-
   const handleDateIntegrationChange = useCallback(
-    (date: Date | null) => {
-      const d = date ?? null;
-      if (!d) return;
-      void (async () => {
-        await onUpsert(row, { dateIntegration: d.toISOString().slice(0, 10) });
-        setIsOpen(false);
-      })();
+    async (value: string) => {
+      await onUpsert(row, { dateIntegration: value });
     },
     [onUpsert, row],
   );
 
   return (
-    <div
-      ref={wrapperRef}
-      className="w-full h-full flex items-center justify-center text-center"
-      onMouseDown={handleOpen}
-      onClick={handleOpen}
-    >
-      <DatePicker
-        selected={safeSelected}
-        onChange={(date) => handleDateIntegrationChange((date as Date | null) ?? null)}
-        open={isOpen}
-        onCalendarClose={() => setIsOpen(false)}
-        dateFormat="dd.MM.yyyy"
-        locale={ru}
-        showPopperArrow={false}
-        popperPlacement="bottom-start"
-        popperClassName="!z-[9999]"
-        popperContainer={renderPopperContainer}
-        wrapperClassName="react-datepicker--input-h-full w-full"
-        customInput={<DateCellInput value={formatDateRu(row.dateIntegration)} />}
-      />
-    </div>
+    <ExternalCostsDateField
+      value={row.dateIntegration}
+      onChange={handleDateIntegrationChange}
+      maxDate={row.dateEnd || undefined}
+    />
   );
 }
 
 function DateEndCell({ row, onUpsert }: UpsertCellProps) {
-  const selected = row.dateEnd ? new Date(row.dateEnd) : null;
-  const safeSelected = selected && !Number.isNaN(selected.getTime()) ? selected : null;
-  const [isOpen, setIsOpen] = useState(false);
-  const wrapperRef = useRef<HTMLDivElement | null>(null);
-  const popperKey = `external-costs-${String(row.id ?? 'na')}-dateEnd`;
-  const renderPopperContainer = useCallback(
-    ({ children }: { children?: React.ReactNode }) => (
-      <DatePickerPopperPortal popperKey={popperKey}>{children}</DatePickerPopperPortal>
-    ),
-    [popperKey],
-  );
-
-  useClickOutside(wrapperRef, (event) => {
-    const target = event.target as HTMLElement | null;
-    const popper = target?.closest(`[data-external-costs-datepicker-popper="${popperKey}"]`);
-    if (popper) return;
-    setIsOpen(false);
-  });
-
-  const handleOpen = useCallback(() => setIsOpen(true), []);
-
   const handleDateEndChange = useCallback(
-    (date: Date | null) => {
-      const d = date ?? null;
-      if (!d) return;
-      void (async () => {
-        await onUpsert(row, { dateEnd: d.toISOString().slice(0, 10) });
-        setIsOpen(false);
-      })();
+    async (value: string) => {
+      await onUpsert(row, { dateEnd: value });
     },
     [onUpsert, row],
   );
 
   return (
-    <div
-      ref={wrapperRef}
-      className="w-full h-full flex items-center justify-center text-center"
-      onMouseDown={handleOpen}
-      onClick={handleOpen}
-    >
-      <DatePicker
-        selected={safeSelected}
-        onChange={(date) => handleDateEndChange((date as Date | null) ?? null)}
-        open={isOpen}
-        onCalendarClose={() => setIsOpen(false)}
-        dateFormat="dd.MM.yyyy"
-        locale={ru}
-        showPopperArrow={false}
-        popperPlacement="bottom-start"
-        popperClassName="!z-[9999]"
-        popperContainer={renderPopperContainer}
-        wrapperClassName="react-datepicker--input-h-full w-full"
-        customInput={<DateCellInput value={formatDateRu(row.dateEnd)} />}
-      />
-    </div>
+    <ExternalCostsDateField
+      value={row.dateEnd}
+      onChange={handleDateEndChange}
+      minDate={row.dateIntegration || undefined}
+    />
   );
 }
 

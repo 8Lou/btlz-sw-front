@@ -1,10 +1,21 @@
 import clsx from 'clsx';
-import { CheckIcon2, CrossIcon } from '@/icons';
+import { CheckIcon2, CrossIcon, PlusIcon } from '@/icons';
 import { Button } from '@/shared/ui/button';
 import type { PinnedRowRenderProps, TableCellDescriptor } from '@/shared/ui/table/TableBodyRow';
 import type { ExternalCostRow } from '../types';
+import ExternalCostsDateField from './ExternalCostsDateField';
+import Input from '@/shared/ui/input/Input';
+import React, { useCallback, useRef, useState } from 'react';
+import type { PopoverRef } from '@/shared/ui/popover/types';
+import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
+import ProductSelectModal from '@/app/planning/month/[id]/ui/ProductSelectModal';
+import productCellStyles from '@/app/planning/month/[id]/ui/cells/ProductCell.module.scss';
+import { useWbCards } from '@/hooks/useWbCards';
 
 interface Props extends PinnedRowRenderProps<ExternalCostRow> {
+  draftRow: ExternalCostRow | null;
+  workspaceId: number | null;
+  onDraftChange: (updates: Partial<ExternalCostRow>) => void;
   onDraftConfirm: () => void;
   onDraftCancel: () => void;
 }
@@ -21,7 +32,7 @@ function DraftCell({ descriptor, TableCellComponent, children }: DraftCellProps)
       width={descriptor.width}
       isSeparator={descriptor.isSeparator}
       isEditable={descriptor.isEditable}
-      className={clsx(descriptor.className, 'bg-primary-50')}
+      className={clsx('bg-primary/5!', 'p-2')}
       style={descriptor.style}
       rowIndex={descriptor.row.index}
       colIndex={descriptor.index}
@@ -31,14 +42,74 @@ function DraftCell({ descriptor, TableCellComponent, children }: DraftCellProps)
   );
 }
 
+const datePickerClassName = `bg-background 
+  rounded-md border border-gray-300
+  transition-all duration-200 ease-in-out
+  focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/20`;
+
 export default function ExternalCostsDraft({
   TableCellComponent,
+  draftRow,
+  workspaceId,
   pinnedLeftCells,
   unpinnedCells,
   pinnedRightCells,
+  onDraftChange,
   onDraftConfirm,
   onDraftCancel,
 }: Props) {
+  const [isProductModalOpen, setIsProductModalOpen] = useState(false);
+  const productPopoverRef = useRef<PopoverRef>(null);
+  const { items: productOptions } = useWbCards(workspaceId, isProductModalOpen);
+
+  const selectedProduct =
+    productOptions.find((product) => Number(product.nmId) === draftRow?.nmId) ?? null;
+
+  const hasValidDateRange =
+    !draftRow?.dateIntegration ||
+    !draftRow?.dateEnd ||
+    draftRow.dateEnd >= draftRow.dateIntegration;
+
+  const isDraftValid =
+    typeof draftRow?.nmId === 'number' &&
+    !Number.isNaN(draftRow.nmId) &&
+    Boolean(draftRow?.source?.trim()) &&
+    Boolean(draftRow?.dateIntegration) &&
+    Boolean(draftRow?.dateEnd) &&
+    hasValidDateRange &&
+    typeof draftRow?.costs === 'number' &&
+    !Number.isNaN(draftRow.costs);
+
+  const handleCostsChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const nextValue = event.target.value;
+
+    onDraftChange({
+      costs: nextValue === '' ? null : Number(nextValue),
+    });
+  };
+
+  const handleProductModalClose = useCallback(() => {
+    setIsProductModalOpen(false);
+    productPopoverRef.current?.hide();
+  }, []);
+
+  const handleProductApply = useCallback(
+    (selectedIds: number[]) => {
+      const nextNmId = selectedIds[0];
+
+      if (typeof nextNmId !== 'number' || Number.isNaN(nextNmId)) {
+        handleProductModalClose();
+        return;
+      }
+
+      onDraftChange({
+        nmId: nextNmId,
+      });
+      handleProductModalClose();
+    },
+    [handleProductModalClose, onDraftChange],
+  );
+
   const renderActionCell = (descriptor: TableCellDescriptor<ExternalCostRow>) => (
     <DraftCell key={descriptor.key} descriptor={descriptor} TableCellComponent={TableCellComponent}>
       <div className="w-full px-2 flex items-center justify-center gap-2">
@@ -47,8 +118,9 @@ export default function ExternalCostsDraft({
           variant="ghost"
           className="text-primary-600"
           aria-label="Подтвердить черновик"
+          disabled={!isDraftValid}
           onClick={onDraftConfirm}
-          leftIcon={<CheckIcon2 />}
+          leftIcon={<CheckIcon2 width={24} height={24} />}
         />
         <Button
           size="xs"
@@ -56,26 +128,140 @@ export default function ExternalCostsDraft({
           className="text-gray-700"
           aria-label="Отменить черновик"
           onClick={onDraftCancel}
-          leftIcon={<CrossIcon />}
+          leftIcon={<CrossIcon width={24} height={24} />}
         />
       </div>
     </DraftCell>
   );
 
   const renderDescriptor = (descriptor: TableCellDescriptor<ExternalCostRow>) => {
-    if (descriptor.cell.column.id === 'actions') {
-      return renderActionCell(descriptor);
-    }
+    switch (descriptor.cell.column.id) {
+      case 'product':
+        return (
+          <DraftCell
+            key={descriptor.key}
+            descriptor={descriptor}
+            TableCellComponent={TableCellComponent}
+          >
+            <Popover
+              ref={productPopoverRef}
+              trigger="click"
+              placement="bottomLeft"
+              offset={8}
+              visible={isProductModalOpen}
+              onVisibleChange={setIsProductModalOpen}
+              className={productCellStyles.popoverWrapper}
+              clickOutSideClb={handleProductModalClose}
+              content={
+                <ProductSelectModal
+                  isOpen={isProductModalOpen}
+                  onClose={handleProductModalClose}
+                  items={productOptions}
+                  selectedProductIds={typeof draftRow?.nmId === 'number' ? [draftRow.nmId] : []}
+                  mode="single"
+                  onApply={handleProductApply}
+                />
+              }
+            >
+              <div
+                className={clsx(
+                  'flex items-center justify-center w-full h-full',
+                  'bg-background border-2 border-dashed rounded-md border-primary/20',
+                  'cursor-pointer',
+                )}
+              >
+                {selectedProduct ? (
+                  <div>{selectedProduct.nmId}</div>
+                ) : (
+                  <PlusIcon width={20} height={20} color="var(--color-primary-500)" />
+                )}
+              </div>
+            </Popover>
+          </DraftCell>
+        );
 
-    return (
-      <DraftCell
-        key={descriptor.key}
-        descriptor={descriptor}
-        TableCellComponent={TableCellComponent}
-      >
-        <div className="w-full h-full" />
-      </DraftCell>
-    );
+      case 'source':
+        return (
+          <DraftCell
+            key={descriptor.key}
+            descriptor={descriptor}
+            TableCellComponent={TableCellComponent}
+          >
+            <div className="w-full">
+              <Input
+                type="text"
+                placeholder="Введите"
+                className="bg-background!"
+                value={draftRow?.source ?? ''}
+                onChange={(event) => onDraftChange({ source: event.target.value })}
+              />
+            </div>
+          </DraftCell>
+        );
+
+      case 'dateIntegration':
+        return (
+          <DraftCell
+            key={descriptor.key}
+            descriptor={descriptor}
+            TableCellComponent={TableCellComponent}
+          >
+            <ExternalCostsDateField
+              value={draftRow?.dateIntegration ?? ''}
+              onChange={(value) => onDraftChange({ dateIntegration: value })}
+              maxDate={draftRow?.dateEnd ?? undefined}
+              containerClassName={datePickerClassName}
+            />
+          </DraftCell>
+        );
+
+      case 'dateEnd':
+        return (
+          <DraftCell
+            key={descriptor.key}
+            descriptor={descriptor}
+            TableCellComponent={TableCellComponent}
+          >
+            <ExternalCostsDateField
+              value={draftRow?.dateEnd ?? ''}
+              onChange={(value) => onDraftChange({ dateEnd: value })}
+              minDate={draftRow?.dateIntegration ?? undefined}
+              containerClassName={datePickerClassName}
+            />
+          </DraftCell>
+        );
+
+      case 'costs':
+        return (
+          <DraftCell
+            key={descriptor.key}
+            descriptor={descriptor}
+            TableCellComponent={TableCellComponent}
+          >
+            <Input
+              type="number"
+              placeholder="0"
+              className="bg-background!"
+              value={draftRow?.costs ?? ''}
+              onChange={handleCostsChange}
+            />
+          </DraftCell>
+        );
+
+      case 'actions':
+        return renderActionCell(descriptor);
+
+      default:
+        return (
+          <DraftCell
+            key={descriptor.key}
+            descriptor={descriptor}
+            TableCellComponent={TableCellComponent}
+          >
+            <div className="w-full h-full" />
+          </DraftCell>
+        );
+    }
   };
 
   return (

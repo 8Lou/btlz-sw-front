@@ -19,6 +19,9 @@ const config = {
 interface Props {
   table: Table<ExternalCostRow>;
   className?: string;
+  draftRow: ExternalCostRow | null;
+  workspaceId: number | null;
+  onDraftChange: (updates: Partial<ExternalCostRow>) => void;
   onDraftConfirm: () => void;
   onDraftCancel: () => void;
 }
@@ -26,6 +29,9 @@ interface Props {
 export default function ExternalCostsTable({
   table,
   className,
+  draftRow,
+  workspaceId,
+  onDraftChange,
   onDraftConfirm,
   onDraftCancel,
 }: Props) {
@@ -37,11 +43,14 @@ export default function ExternalCostsTable({
     ) => (
       <ExternalCostsDraft
         {...props}
+        draftRow={draftRow}
+        workspaceId={workspaceId}
+        onDraftChange={onDraftChange}
         onDraftConfirm={onDraftConfirm}
         onDraftCancel={onDraftCancel}
       />
     ),
-    [onDraftConfirm, onDraftCancel],
+    [draftRow, workspaceId, onDraftChange, onDraftConfirm, onDraftCancel],
   );
 
   return (

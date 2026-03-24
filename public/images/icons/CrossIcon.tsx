@@ -6,7 +6,7 @@ const CrossIcon = ({ width = 16, height = 16, color = '#F8285A', className }: Ic
     <svg
       width={width}
       height={height}
-      viewBox={`0 0 ${width} ${height}`}
+      viewBox="0 0 16 16"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}

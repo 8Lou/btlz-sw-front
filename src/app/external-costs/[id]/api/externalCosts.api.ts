@@ -5,6 +5,15 @@ export type ExternalCostUpdatePayload = Partial<
   Pick<ExternalCostRow, 'source' | 'dateIntegration' | 'dateEnd' | 'costs' | 'comment'>
 >;
 
+export type CreateExternalCostPayload = Pick<
+  ExternalCostRow,
+  'nmId' | 'source' | 'dateIntegration' | 'dateEnd' | 'costs' | 'comment'
+>;
+
+export type CreateExternalCostResponse = {
+  item: ExternalCostRow;
+};
+
 export async function getExternalCostsData(workspaceId: number): Promise<ExternalCostsResponse> {
   const url = new URL(`${API_URL}/wb-external-costs`);
   url.searchParams.append('workspaceId', workspaceId.toString());
@@ -32,6 +41,22 @@ export async function deleteExternalCostById(id: string, workspaceId: number): P
   });
 
   await handleResponse<unknown>(res);
+}
+
+export async function createExternalCost(
+  workspaceId: number,
+  payload: CreateExternalCostPayload,
+): Promise<CreateExternalCostResponse> {
+  const url = new URL(`${API_URL}/wb-external-costs`);
+  url.searchParams.append('workspaceId', workspaceId.toString());
+
+  const res = await fetch(url.toString(), {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(payload),
+  });
+
+  return handleResponse<CreateExternalCostResponse>(res);
 }
 
 export async function updateExternalCost(

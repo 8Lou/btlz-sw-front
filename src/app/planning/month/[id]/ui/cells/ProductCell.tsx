@@ -10,6 +10,13 @@ import ProductSelectModal from '../ProductSelectModal';
 import { useTableData } from '../../context/TableDataContext';
 import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
 import { PopoverRef } from '@/shared/ui/popover/types';
+import type { ProductSelectItem } from '@/shared/ui/product-select/types';
+
+function getProductImageUrl(
+  product: MonthlyPlanningRow & { imageUrl?: string; product_image_url?: string },
+): string {
+  return product.productImageUrl || product.imageUrl || product.product_image_url || '';
+}
 
 export default function ProductCell({ row }: { row: Row<MonthlyPlanningRow> }) {
   const data = row.original;
@@ -37,7 +44,13 @@ export default function ProductCell({ row }: { row: Row<MonthlyPlanningRow> }) {
   );
 
   const availableProducts = useMemo(() => {
-    return allProducts;
+    return allProducts.map<ProductSelectItem>((product) => ({
+      nmId: String(product.nmId),
+      title: product.productTitle || '',
+      vendorCode: product.vendorCode || String(product.nmId),
+      brand: '',
+      basket: getProductImageUrl(product),
+    }));
   }, [allProducts]);
 
   const handleVisibleChange = useCallback((visible: boolean) => {
@@ -65,7 +78,7 @@ export default function ProductCell({ row }: { row: Row<MonthlyPlanningRow> }) {
         <ProductSelectModal
           isOpen={isModalOpen}
           onClose={handleClose}
-          products={availableProducts}
+          items={availableProducts}
           selectedProductIds={currentSelectedIds}
           onApply={handleApply}
         />
