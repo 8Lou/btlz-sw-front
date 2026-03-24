@@ -4,6 +4,7 @@ import type { Table } from '@tanstack/react-table';
 import { useCallback } from 'react';
 import type { ExternalCostRow } from '../types';
 import ExternalCostsDraft from './ExternalCostsDraft';
+import styles from './ExternalCostsDraft.module.scss';
 
 const config = {
   enableLeftShadow: true,
@@ -57,7 +58,7 @@ export default function ExternalCostsTable({
     <TanstackTable
       config={config}
       table={table}
-      className={clsx(className, 'select-none')}
+      className={clsx(className, 'select-none', styles.tableWithDraftRowShadow)}
       renderPinnedRow={renderPinnedRow}
     />
   );

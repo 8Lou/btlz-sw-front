@@ -258,6 +258,16 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
             ),
           };
           break;
+        case 'bottom':
+          calculatedStyle = {
+            ...baseStyle,
+            top: Math.min(viewportHeight - popoverHeight - offset, triggerRect.bottom + offset),
+            left: Math.max(
+              offset,
+              Math.min(viewportWidth - popoverWidth - offset, calculateHorizontalCenter()),
+            ),
+          };
+          break;
         case 'right':
           calculatedStyle = {
             ...baseStyle,

@@ -51,8 +51,6 @@ export function useProductSelect({
       if (mode === 'single') {
         const nextSelectedIds = [productId];
         setSelectedProductIds(nextSelectedIds);
-        onApply(nextSelectedIds);
-        onClose();
         return;
       }
 
@@ -60,7 +58,7 @@ export function useProductSelect({
         prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId],
       );
     },
-    [mode, onApply, onClose, selectedProductIds],
+    [mode, selectedProductIds],
   );
 
   const handleSelectAll = useCallback(() => {

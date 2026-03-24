@@ -136,18 +136,16 @@ export default function ProductSelectModal({
         </div>
       )}
 
-      {isMultiSelect && (
-        <div className={styles.actions}>
-          <div className={styles.actionsButtons}>
-            <button className={styles.applyButton} onClick={handleApply}>
-              <span className={styles.applyButtonText}>Применить</span>
-            </button>
-            <button className={styles.resetButton} onClick={handleReset}>
-              <span className={styles.resetButtonText}>Сбросить</span>
-            </button>
-          </div>
+      <div className={styles.actions}>
+        <div className={styles.actionsButtons}>
+          <button className={styles.applyButton} onClick={handleApply}>
+            <span className={styles.applyButtonText}>Применить</span>
+          </button>
+          <button className={styles.resetButton} onClick={handleReset}>
+            <span className={styles.resetButtonText}>Сбросить</span>
+          </button>
         </div>
-      )}
+      </div>
     </div>
   );
 }
