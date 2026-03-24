@@ -11,6 +11,6 @@ export const ENABLED_PAGES = {
   Jam: isDevEnvironment,
   Stock: isDevEnvironment,
   TelegramReport: isDevEnvironment,
-  ExternalCosts: isDevEnvironment,
+  ExternalCosts: true,
   Planning: true,
 };
