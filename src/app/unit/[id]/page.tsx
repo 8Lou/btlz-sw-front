@@ -24,7 +24,7 @@ import { useParams } from 'next/navigation';
 import React, { useCallback, useRef, useState } from 'react';
 import columnDefs from './columns';
 import type { frontFilters, UnitRow } from './model';
-import { UseUnitTableData } from './model/tableHooks';
+import { useUnitTableData } from './model/tableHooks';
 import { useUnitCalcWatch } from './model/useUnitCalcWatch';
 import { useUnitDelete } from './model/useUnitDelete';
 import { useUnitImport } from './model/useUnitImport';
@@ -36,6 +36,15 @@ import ExpenseAccountingStatusBadge from './ui/ExpenseAccountingStatusBadge/Expe
 import { UnitDataContext } from './model/dataContext';
 import { ImportErrorsModal } from './ui/ImportErrorsModal';
 import { CalcErrorsModal } from './ui/CalcErrorsModal';
+
+const initialFilters: frontFilters = {
+  nmId: [],
+  vendorCode: '',
+  brand: '',
+  subjectName: '',
+  tags: '',
+  gluing: '',
+};
 
 export default function UnitMain() {
   const params = useParams();
@@ -65,27 +74,21 @@ export default function UnitMain() {
   });
 
   const handleFiltersLoaded = useCallback(() => {
-    setFilters({
-      nmId: [],
-      vendorCode: '',
-      brand: '',
-      subjectName: '',
-      tags: '',
-      gluing: '',
-    });
+    setFilters(initialFilters);
   }, [setFilters]);
 
   const [sorting, handleSortingChange] = useSingleSorting({ id: 'nmId', desc: false });
 
-  const { unitData, filterFields, totalData, updateRow, patchRow } = UseUnitTableData(
-    revalidationFlag,
-    filters,
-    sorting[0].id,
-    sorting[0].desc,
-    handleFiltersLoaded,
-    selectedCabinetSid,
-    filterFieldsRevalidationFlag,
-  );
+  const { unitData, filterFields, totalData, updateRow, patchRow, isLoadingFilters } =
+    useUnitTableData(
+      revalidationFlag,
+      filters,
+      sorting[0].id,
+      sorting[0].desc,
+      handleFiltersLoaded,
+      selectedCabinetSid,
+      filterFieldsRevalidationFlag,
+    );
 
   const { statuses, errors: calcSignalErrors } = useUnitCalcSignal(id && !isNaN(id) ? [id] : []);
 
@@ -204,6 +207,7 @@ export default function UnitMain() {
                       <UnitFilterSettings
                         filters={filters}
                         filterFields={filterFields}
+                        isLoading={isLoadingFilters}
                         allDataLength={totalData}
                         curDataLength={unitData.length}
                         onUpdateFilter={updateFilter}

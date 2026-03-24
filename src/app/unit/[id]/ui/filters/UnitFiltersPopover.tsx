@@ -8,6 +8,7 @@ import type { filterFields, frontFilters } from '../../model';
 export const UnitFiltersPopover = ({
   filters,
   filterFields,
+  isLoading,
   // allDataLength,
   // curDataLength,
   onUpdateFilter,
@@ -15,6 +16,7 @@ export const UnitFiltersPopover = ({
 }: {
   filters: frontFilters;
   filterFields: filterFields;
+  isLoading?: boolean;
   allDataLength?: number;
   curDataLength?: number;
   onUpdateFilter: (key: keyof typeof filters, value: string | string[]) => void;
@@ -75,6 +77,7 @@ export const UnitFiltersPopover = ({
           onChange={(value) => onUpdateFilter('vendorCode', value!.value)}
           options={vendorCodeOptions}
           placeholder="Все"
+          isDisabled={isLoading}
         />
       </div>
       <div className={styles.row}>
@@ -87,6 +90,7 @@ export const UnitFiltersPopover = ({
           isMulti={false}
           options={brandOptions}
           placeholder="Все"
+          isDisabled={isLoading}
         />
       </div>
       <div className={styles.row}>
@@ -99,6 +103,7 @@ export const UnitFiltersPopover = ({
           onChange={(value) => onUpdateFilter('subjectName', value!.value)}
           options={subjectNameOptions}
           placeholder="Все"
+          isDisabled={isLoading}
         />
       </div>
       <div className={styles.row}>
@@ -111,6 +116,7 @@ export const UnitFiltersPopover = ({
           onChange={(value) => onUpdateFilter('tags', value!.value)}
           options={tagsOptions}
           placeholder="Все"
+          isDisabled={isLoading}
         />
       </div>
       <div className={styles.row}>
@@ -132,6 +138,7 @@ export const UnitFiltersPopover = ({
           isMulti={false}
           options={gluingOptions}
           placeholder="Все"
+          isDisabled={isLoading}
         />
       </div>
       <div className={styles.delim} />

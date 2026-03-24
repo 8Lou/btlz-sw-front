@@ -8,6 +8,7 @@ import UnitFiltersPopover from './UnitFiltersPopover';
 export const UnitFilterSettings = ({
   filters,
   filterFields,
+  isLoading,
   allDataLength,
   curDataLength,
   onUpdateFilter,
@@ -15,6 +16,7 @@ export const UnitFilterSettings = ({
 }: {
   filters: frontFilters;
   filterFields: filterFields;
+  isLoading?: boolean;
   allDataLength?: number;
   curDataLength?: number;
   onUpdateFilter: (key: keyof typeof filters, value: string | string[]) => void;
@@ -32,6 +34,7 @@ export const UnitFilterSettings = ({
         <UnitFiltersPopover
           filters={filters}
           filterFields={filterFields}
+          isLoading={isLoading}
           allDataLength={allDataLength}
           curDataLength={curDataLength}
           onUpdateFilter={onUpdateFilter}
@@ -45,6 +48,7 @@ export const UnitFilterSettings = ({
         size="sm"
         variant="outline"
         leftIcon={<SecondFilterIcon />}
+        disabled={isLoading}
       >
         Фильтр
       </Button>

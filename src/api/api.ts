@@ -321,6 +321,27 @@ export async function getFilterFields(workspaceId: number): Promise<{ filters: f
   return apiRequest(`${API_URL}/wb-filters/wb-unit?workspaceId=${workspaceId}`, 'GET');
 }
 
+interface FacetedOption {
+  value: string | number;
+  title: string;
+  count: number;
+}
+
+export async function getUnitFilterOptions(
+  workspaceId: number,
+  filters: Record<string, Array<string | number>>,
+): Promise<{ options: Record<string, FacetedOption[]> }> {
+  const url = new URL(`${API_URL}/wb-filters/wb-unit`);
+  url.searchParams.append('workspaceId', workspaceId.toString());
+
+  const res = await fetch(url.toString(), {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ filters }),
+  });
+  return handleResponse(res);
+}
+
 interface UnitDataResponse {
   data: UnitRow[];
   pagination: { total: number };
