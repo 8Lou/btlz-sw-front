@@ -35,8 +35,6 @@ export function useUnitImport({ workspaceId, onSuccess }: UseUnitImportOptions) 
       if (hasErrors) {
         setImportErrors(response.errors!);
         showToast(`Импорт завершён: ${response.errors!.length} ошибок`, ToastType.Warning);
-      } else {
-        showToast(response.message || 'Данные успешно импортированы', ToastType.Access);
       }
 
       setIsImportModalOpen(false);

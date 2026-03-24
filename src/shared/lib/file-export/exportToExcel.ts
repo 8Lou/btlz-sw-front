@@ -63,6 +63,10 @@ export function exportToExcel<Row>(data: Row[], config: ExportConfig<Row>) {
     }
   });
 
+  if (hasTechKeys) {
+    worksheet['!rows'] = [{ hidden: true }];
+  }
+
   const workbook = XLSX.utils.book_new();
 
   XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
