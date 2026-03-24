@@ -231,7 +231,7 @@ export default function ExternalCostsPage() {
 
   return (
     <LayoutTablePage>
-      <div className="py-page-padding-y px-4 h-full flex flex-col">
+      <div className="py-page-padding-y px-4 pb-2.5 h-full flex flex-col">
         <h1 className="pageHeader mt-5">Внешние расходы</h1>
 
         <div className="flex-1 h-full flex flex-col min-h-0">
