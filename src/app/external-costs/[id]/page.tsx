@@ -24,8 +24,11 @@ import { getExternalCostsColumns } from '@/app/external-costs/[id]/columns';
 import type { ExternalCostRow } from '@/app/external-costs/[id]/types';
 import ExternalCostsTable from '@/app/external-costs/[id]/ui/ExternalCostsTable';
 import { parseRouteParam } from '@/utils/webUtils';
-import type { ExternalCostUpdatePayload } from '@/app/external-costs/[id]/api/externalCosts.api';
 import { preserveRowsOrder } from '@/app/external-costs/[id]/utils/preserveRowsOrder';
+import {
+  buildExternalCostUpdatePayload,
+  mergeExternalCostRowById,
+} from '@/app/external-costs/[id]/utils/upsertRow';
 
 const DRAFT_ROW_ID = 'draft-external-cost-row';
 
@@ -114,22 +117,15 @@ export default function ExternalCostsPage() {
   const handleUpsertRow = useCallback(
     async (row: ExternalCostRow, updates: Partial<ExternalCostRow>) => {
       if (!workspaceId || Number.isNaN(workspaceId)) return;
+      const applyRowPatch = (patch: Partial<ExternalCostRow>) =>
+        setRows((currentRows) => mergeExternalCostRowById(currentRows, row.id, patch));
 
       try {
-        const payload: ExternalCostUpdatePayload = {};
-        if (Object.prototype.hasOwnProperty.call(updates, 'source'))
-          payload.source = updates.source;
-        if (Object.prototype.hasOwnProperty.call(updates, 'dateIntegration'))
-          payload.dateIntegration = updates.dateIntegration;
-        if (Object.prototype.hasOwnProperty.call(updates, 'dateEnd'))
-          payload.dateEnd = updates.dateEnd;
-        if (Object.prototype.hasOwnProperty.call(updates, 'costs')) payload.costs = updates.costs;
-        if (Object.prototype.hasOwnProperty.call(updates, 'comment'))
-          payload.comment = updates.comment;
-
-        await updateExternalCost(row.id, workspaceId, payload);
-        await fetchData();
+        const payload = buildExternalCostUpdatePayload(updates);
+        const updatedRow = await updateExternalCost(row.id, workspaceId, payload);
+        applyRowPatch({ ...updatedRow, ...updates });
       } catch (e) {
+        await fetchData();
         console.error(e instanceof Error ? e.message : 'Ошибка сохранения');
       }
     },
