@@ -1,9 +1,10 @@
-import { getFilterFields, getUnitData } from '@/api/api';
+import { getUnitData } from '@/api';
 import { useWorkspace, Workspace } from '@/contexts/WorkspaceContext';
 import { Sort } from '@/shared/types/enums';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { UnitRow } from './UnitRow';
 import type { filterFields, frontFilters, frontSort } from './filter.types';
+import { useUnitFilterOptions } from './useUnitFilterOptions';
 
 export const defaultItemsLength = 10;
 export const initialLoadItems = 20;
@@ -27,7 +28,7 @@ const getDataRq = async (
   return await getUnitData(workspace.id, sid ? [sid] : [], from, to, updatedFilters, sort);
 };
 
-export function UseUnitTableData(
+export function useUnitTableData(
   revalidationFlag: boolean,
   curFilters: frontFilters,
   curSortValue: string,
@@ -42,13 +43,12 @@ export function UseUnitTableData(
   const [curIndex, setCurIndex] = useState(0);
   const [totalData, setTotalData] = useState(0);
   const currentPageRef = useRef<number>(1);
-  const [filterFields, setFilterFields] = useState<filterFields>({
-    nmId: [],
-    vendorCode: [],
-    brand: [],
-    subjectName: [],
-    tags: [],
-    gluing: [],
+  const { workspace } = useWorkspace();
+  const { filterFields, isLoadingFilters } = useUnitFilterOptions({
+    workspace,
+    curFilters,
+    onFiltersLoaded,
+    filterFieldsRevalidationFlag,
   });
   const filterFieldsRef = useRef<filterFields>(filterFields);
 
@@ -56,12 +56,11 @@ export function UseUnitTableData(
     filterFieldsRef.current = filterFields;
   }, [filterFields]);
 
-  const { workspace } = useWorkspace();
-
   useEffect(() => {
     if (!workspace) {
       return;
     }
+
     setIsLoadingUnit(true);
     currentPageRef.current = 1;
     const getData = async () => {
@@ -118,30 +117,6 @@ export function UseUnitTableData(
     }
   };
 
-  useEffect(() => {
-    const getFilters = async () => {
-      if (!workspace) {
-        return;
-      }
-      const res = await getFilterFields(workspace.id);
-      const filters = res.filters;
-      if (!res || !res.filters.length) {
-        return;
-      }
-      const newFilterFields = {
-        nmId: filters.find((filter) => filter.type === 'nmId')!.values,
-        vendorCode: filters.find((filter) => filter.type === 'vendorCode')!.values,
-        brand: filters.find((filter) => filter.type === 'tradeMark')!.values,
-        subjectName: filters.find((filter) => filter.type === 'category')!.values,
-        tags: filters.find((filter) => filter.type === 'tag')!.values,
-        gluing: filters.find((filter) => filter.type === 'splice')!.values,
-      };
-      setFilterFields(newFilterFields);
-      onFiltersLoaded();
-    };
-    getFilters();
-  }, [workspace, filterFieldsRevalidationFlag]);
-
   const updateRow = (updatedRow: UnitRow) => {
     setUnitData((prev) => {
       const index = prev.findIndex((row) => row.nmId === updatedRow.nmId);
@@ -179,5 +154,6 @@ export function UseUnitTableData(
     patchRow,
     filterFields,
     totalData,
+    isLoadingFilters,
   };
 }
