@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useRef, useCallback } from 'react';
 import { ImageCell } from '@/components/table/TableBody';
 import ImageXIcon from '@/icons/ImageXIcon';
+import DownIcon from '@/icons/DownIcon';
 import { Row } from '@tanstack/react-table';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import styles from './ProductCell.module.scss';
@@ -64,6 +65,9 @@ export default function ProductCell({ row }: { row: Row<MonthlyPlanningRow> }) {
     return filters.nmId.map(Number).filter((id) => !isNaN(id));
   }, [filters]);
 
+  const productTitle = data.productTitle || '';
+  const skuLine = `${data.nmId ?? ''} / ${data.vendorCode ?? ''}`;
+
   return (
     <Popover
       ref={popoverRef}
@@ -85,19 +89,26 @@ export default function ProductCell({ row }: { row: Row<MonthlyPlanningRow> }) {
       }
     >
       <div className={`${styles.item} ${isModalOpen ? styles.highlighted : ''}`}>
-        <div className={styles.left}>
-          {imageUrl ? (
-            <ImageCell imageUrl={imageUrl} width={32} height={32} />
-          ) : (
-            <div className={styles.noImage}>
-              <ImageXIcon />
+        <div className={styles.main}>
+          <div className={styles.left}>
+            {imageUrl ? (
+              <ImageCell imageUrl={imageUrl} width={32} height={32} />
+            ) : (
+              <div className={styles.noImage}>
+                <ImageXIcon />
+              </div>
+            )}
+          </div>
+          <div className={styles.right}>
+            <div className={styles.title} title={productTitle || undefined}>
+              {productTitle}
             </div>
-          )}
+            <div className={styles.text} title={skuLine.trim() ? skuLine : undefined}>
+              {skuLine}
+            </div>
+          </div>
         </div>
-        <div className={styles.right}>
-          <div className={styles.title}>{data.productTitle || ''}</div>
-          <div className={styles.text}>{`${data.nmId ?? ''} / ${data.vendorCode ?? ''}`}</div>
-        </div>
+        <DownIcon className="w-3 h-3 shrink-0 text-gray-400" aria-hidden="true" />
       </div>
     </Popover>
   );

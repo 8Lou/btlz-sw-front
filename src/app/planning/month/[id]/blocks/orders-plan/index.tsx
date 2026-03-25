@@ -7,7 +7,7 @@ import type { MonthlyPlanningTotals } from '../../model/MonthlyPlanningTotals';
 import { columnHelper, WIDTHS } from '../utils';
 import { CENTER_CELL_CLASS } from '../constants';
 import clsx from 'clsx';
-import { formatCurrencyRub, formatCurrencyRubNullable } from '@/utils/format';
+import { formatCurrencyRub, formatCurrencyRubNullable, formatNumber } from '@/utils/format';
 import { useWeek5Days } from '@/app/planning/month/[id]/lib/week-days';
 
 const ordersPlanBorderBottomLight = 'border-b-1 border-b-gray-300';
@@ -64,7 +64,7 @@ function weekGroup(weekKey: number): ColumnDef<MonthlyPlanningRow, number>[] {
     }),
     columnHelper.accessor((row) => row[countKey] as number, {
       id: `orders_plan_w${weekKey}_count`,
-      header: ({ table }) => String(table.options.meta?.totals?.[totalsCountKey] ?? 0),
+      header: ({ table }) => formatNumber(table.options.meta?.totals?.[totalsCountKey] ?? 0),
       enableSorting: false,
       size: WIDTHS.XSM,
       meta: {
@@ -73,7 +73,9 @@ function weekGroup(weekKey: number): ColumnDef<MonthlyPlanningRow, number>[] {
         headerLabel: `Кол-во (${weekName})`,
         getExportValue: (cell) => String(cell.getValue() ?? ''),
       },
-      cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? ''}</span>,
+      cell: ({ getValue }) => (
+        <span className={CENTER_CELL_CLASS}>{formatNumber(getValue() ?? 0)}</span>
+      ),
     }),
   ];
 }
@@ -154,7 +156,7 @@ const ordersPlanBlockColumns = [
           }),
           columnHelper.accessor('ordersCount', {
             id: 'orders_plan_month_count',
-            header: ({ table }) => String(table.options.meta?.totals?.ordersCount ?? 0),
+            header: ({ table }) => formatNumber(table.options.meta?.totals?.ordersCount ?? 0),
             enableSorting: false,
             size: WIDTHS.XSM,
             meta: {
@@ -163,7 +165,9 @@ const ordersPlanBlockColumns = [
               headerLabel: 'Кол-во (Месяц)',
               getExportValue: (cell) => String(cell.getValue() ?? ''),
             },
-            cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? ''}</span>,
+            cell: ({ getValue }) => (
+              <span className={CENTER_CELL_CLASS}>{formatNumber(getValue() ?? 0)}</span>
+            ),
           }),
         ],
       }),
