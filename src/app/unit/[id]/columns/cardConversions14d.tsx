@@ -6,7 +6,7 @@ const commonThStyles = () => ({
   backgroundColor: BACKGROUND_COLOR,
 });
 
-export default columnHelper.group({
+const cardConversions14dGroup = columnHelper.group({
   id: 'expenses-14d',
   header: 'Конверсии карточки 14Д',
   meta: { thStyles: commonThStyles },
@@ -117,17 +117,20 @@ export default columnHelper.group({
       },
       cell: ({ row }) => formatNumber(row.original.showsPerBuyout),
     }),
-    columnHelper.accessor('promoPerc', {
-      header: '% рекламы',
-      id: 'promoPerc',
-      size: WIDTHS.SM,
-
-      meta: {
-        thStyles: commonThStyles,
-        tooltipText:
-          'Доля рекламных кликов в общем количестве кликов на карточку товара, где общее кол-во = Реклама + Органика',
-      },
-      cell: ({ row }) => formatPercent(row.original.promoPerc),
-    }),
   ],
 });
+
+const promoPerc = columnHelper.accessor('promoPerc', {
+  header: 'Процент рекламы',
+  id: 'promoPerc',
+  size: WIDTHS.SM,
+
+  meta: {
+    thStyles: commonThStyles,
+    tooltipText:
+      'Доля рекламных кликов в общем количестве кликов на карточку товара, где общее кол-во = Реклама + Органика',
+  },
+  cell: ({ row }) => formatPercent(row.original.promoPerc),
+});
+
+export default [cardConversions14dGroup, promoPerc];

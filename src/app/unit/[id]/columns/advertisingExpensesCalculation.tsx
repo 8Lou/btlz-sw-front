@@ -117,6 +117,8 @@ const advertisingExpensesCalculation = [
           thStyles: commonThStyles,
           tooltipText:
             'Расчет ожидаемой суммы поступления на расчетный счет с продажи 1 ед. товара',
+          tdStyles: (row) =>
+            Number(row.forPayWithAdv) > 0 ? { background: 'var(--color-cell-positive)' } : {},
         },
         cell: ({ row }) => formatCurrencyRub(row.original.forPayWithAdv),
       }),

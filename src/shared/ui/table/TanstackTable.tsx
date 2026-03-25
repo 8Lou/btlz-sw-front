@@ -189,14 +189,16 @@ const TanstackTable = <TRowData extends RowData>({
                 const isSeparator = !!columnMeta?.isSeparator;
                 const headerClassName = columnMeta?.thClassName;
                 const isFluid = !!columnMeta?.isFluid;
+                const isSpanAllRows = !!columnMeta?.spanAllRows;
                 const headerInlineStyles =
                   typeof columnMeta?.thStyles === 'function'
                     ? columnMeta.thStyles()
                     : columnMeta?.thStyles;
 
                 const headerGridStyle = getHeaderCellGridStyle(gridItem, header);
-                const cellGridRowEnd =
-                  typeof headerGridStyle.gridRowEnd === 'number'
+                const cellGridRowEnd = isSpanAllRows
+                  ? lastRowIndex + 2 // CSS grid lines 1-based: lastRowIndex=1 → line 3 = span all rows
+                  : typeof headerGridStyle.gridRowEnd === 'number'
                     ? headerGridStyle.gridRowEnd
                     : lastRowIndex + 1;
                 const cellReachesBottom = isLastRow || cellGridRowEnd > lastRowIndex + 1;
@@ -221,6 +223,7 @@ const TanstackTable = <TRowData extends RowData>({
                     )}
                     style={{
                       ...headerGridStyle,
+                      ...(isSpanAllRows ? { gridRowEnd: lastRowIndex + 2 } : {}),
                       ...(isFluid ? { ...pinningStyle, width: undefined } : pinningStyle),
                       ...(isFluid ? { justifySelf: 'stretch', minWidth: 0 } : undefined),
                       ...headerInlineStyles,
@@ -240,7 +243,8 @@ const TanstackTable = <TRowData extends RowData>({
               return (
                 <tr key={headerGroup.id} className="contents" role="rowgroup">
                   {headerGroup.headers.map((header, headerIndexInGroup) => {
-                    if (header.isPlaceholder) return null;
+                    if (header.isPlaceholder || header.column.columnDef.meta?.hideHeader)
+                      return null;
 
                     const actualIndex = header.index;
                     const isLastPinnedLeft = header.id === lastPinnedLeftId;

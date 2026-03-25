@@ -29,5 +29,9 @@ declare module '@tanstack/table-core' {
     showSortIcon?: boolean;
     /** Делает колонку "резиновой" в grid-таблице (minmax(0, 1fr)) */
     isFluid?: boolean;
+    /** Скрыть ячейку заголовка этой колонки (не рендерить th) */
+    hideHeader?: boolean;
+    /** Растянуть ячейку заголовка на все grid-строки thead (для групп со скрытыми подзаголовками) */
+    spanAllRows?: boolean;
   }
 }
