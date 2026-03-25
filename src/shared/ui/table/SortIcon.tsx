@@ -1,7 +1,7 @@
 import { IconProps } from '@/shared/types/types';
 import clsx from 'clsx';
 
-interface SortIconProps extends IconProps {
+interface Props extends IconProps {
   sortState?: 'none' | 'asc' | 'desc';
   primaryColor?: string;
   onClick?: () => void;
@@ -19,7 +19,7 @@ const SortIcon = ({
   primaryColor = 'var(--color-primary-500)',
   className,
   onClick,
-}: SortIconProps & { className?: string }) => {
+}: Props & { className?: string }) => {
   const strokeColor = sortState === 'none' ? color : primaryColor;
   const currentPath = sortState === 'desc' ? descPath : sortState === 'asc' ? ascPath : nonePath;
 

@@ -1,6 +1,7 @@
 import { Row, RowData, RowPinningPosition, Table } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { TableConfig } from './config';
+import type { ExpandedRowPluginProps } from './plugins/ExpandedTableRow.types';
 import { TableCellProps } from './StyledTable';
 import TableBodyRow, {
   PinnedRowRenderProps,
@@ -9,7 +10,8 @@ import TableBodyRow, {
 } from './TableBodyRow';
 import { useTableColumnVirtualization, useTableVirtualizer } from './virtualization';
 
-export interface VirtualTableBodyProps<TRowData extends RowData> {
+export interface VirtualTableBodyProps<TRowData extends RowData>
+  extends ExpandedRowPluginProps<TRowData> {
   table: Table<TRowData>;
   config: TableConfig;
   slots?: {
@@ -20,9 +22,6 @@ export interface VirtualTableBodyProps<TRowData extends RowData> {
   columnVirtualization: ReturnType<typeof useTableColumnVirtualization<TRowData>>;
   tableContainerRef: React.RefObject<HTMLDivElement | null>;
   getIsHighlighted?: (row: Row<TRowData>) => boolean;
-  renderExpandedRow?: (row: Row<TRowData>) => React.ReactNode;
-  getIsRowExpanded?: (row: Row<TRowData>) => boolean;
-  accordionHeight?: number;
   renderPinnedRow?: (props: PinnedRowRenderProps<TRowData>) => React.ReactNode;
 }
 
@@ -101,6 +100,7 @@ const VirtualTableBody = <TRowData extends RowData>({
             accordionHeight={accordionHeight}
             pinnedPosition={pinnedPosition}
             renderPinnedRow={renderPinnedRow}
+            tableContainerRef={tableContainerRef}
           />
         ))}
       </tbody>
@@ -145,6 +145,7 @@ const VirtualTableBody = <TRowData extends RowData>({
               accordionHeight={accordionHeight}
               pinnedPosition={false}
               renderPinnedRow={renderPinnedRow}
+              tableContainerRef={tableContainerRef}
             />
           );
         })}
