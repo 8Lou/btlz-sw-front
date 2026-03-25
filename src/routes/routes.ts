@@ -11,7 +11,7 @@ export const routes = {
   SETTINGS_TAB: (id: string, tab: SettingsTabParam) => `/settings/${id}?tab=${tab}`,
   CHECKLIST: (id: string) => `/checklist/${id}`,
   UNIT: (id: string) => `/unit/${id}`,
-  // PROMOTIONS: (id: string) => `/promotions/${id}`,
+  PROMOTIONS: (id: string) => `/promotions/${id}`,
   EXTERNAL_COSTS: (id: string) => `/external-costs/${id}`,
   RNP: (id: string) => `/rnp/${id}`,
   PLANNING: (section: 'month' | 'season' | 'summary' | 'actions' | 'giveaways', id: string) =>
