@@ -18,6 +18,7 @@ import {
 } from './gridLayout';
 import { decorateGridToHeaderGroups } from './gridUtils';
 import { getPinningClassesAndStyles } from './pinning';
+import type { ExpandedRowPluginProps } from './plugins/ExpandedTableRow.types';
 import SortIcon from './SortIcon';
 import { HeaderCell, HeaderCellProps, TableCellProps } from './StyledTable';
 import { PinnedRowRenderProps, TableBodyRowProps, TableBodyRowWrapperProps } from './TableBodyRow';
@@ -32,15 +33,12 @@ type TableSlots<TRowData extends RowData> = {
   RowWrapper?: React.ComponentType<TableBodyRowWrapperProps<TRowData>>;
 };
 
-interface TanstackTableProps<TRowData extends RowData> {
+interface Props<TRowData extends RowData> extends ExpandedRowPluginProps<TRowData> {
   table: Table<TRowData>;
   className?: string;
   config?: TableConfig;
   slots?: TableSlots<TRowData>;
   getIsHighlighted?: (row: Row<TRowData>) => boolean;
-  renderExpandedRow?: (row: Row<TRowData>) => React.ReactNode;
-  getIsRowExpanded?: (row: Row<TRowData>) => boolean;
-  accordionHeight?: number;
   renderPinnedRow?: (props: PinnedRowRenderProps<TRowData>) => React.ReactNode;
 }
 
@@ -113,7 +111,7 @@ function findLastGroupRowIndex<TRowData extends RowData>(
 /**
  * TODO: В этом компоненте нет виртуализации для header, колонки могут быть объединены в группы колонок, что повышает техническую сложность реализации.
  */
-export default function TanstackTable<TRowData extends RowData>({
+const TanstackTable = <TRowData extends RowData>({
   table,
   className,
   config = {
@@ -127,7 +125,7 @@ export default function TanstackTable<TRowData extends RowData>({
   getIsRowExpanded,
   accordionHeight,
   renderPinnedRow,
-}: TanstackTableProps<TRowData>) {
+}: Props<TRowData>) => {
   const HeaderCellComp = slots?.HeaderCell ?? HeaderCell;
   const VirtualTableBodyComp = slots?.VirtualTableBody ?? VirtualTableBody;
 
@@ -288,4 +286,6 @@ export default function TanstackTable<TRowData extends RowData>({
       </div>
     </div>
   );
-}
+};
+
+export default TanstackTable;

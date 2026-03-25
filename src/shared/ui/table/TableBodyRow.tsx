@@ -1,13 +1,16 @@
-import { Cell, Row, RowData, Table, flexRender, RowPinningPosition } from '@tanstack/react-table';
+import { Cell, flexRender, Row, RowData, RowPinningPosition, Table } from '@tanstack/react-table';
 import { VirtualItem, Virtualizer } from '@tanstack/react-virtual';
 import clsx from 'clsx';
 import { CSSProperties, JSX, memo, useMemo, useRef } from 'react';
 import { TableConfig } from './config';
 import { getPinningClassesAndStyles } from './pinning';
+import { ExpandedTableRow } from './plugins/ExpandedTableRow';
+import type { ExpandedRowPluginProps } from './plugins/ExpandedTableRow.types';
 import { TableCell, TableCellProps } from './StyledTable';
 import { useTableColumnVirtualization } from './virtualization';
 
-export interface TableBodyRowProps<TRowData extends RowData> {
+export interface TableBodyRowProps<TRowData extends RowData>
+  extends ExpandedRowPluginProps<TRowData> {
   row: Row<TRowData>;
   table: Table<TRowData>;
   virtualRow?: VirtualItem;
@@ -20,11 +23,9 @@ export interface TableBodyRowProps<TRowData extends RowData> {
   };
   isHighlighted?: boolean;
   config?: TableConfig;
-  renderExpandedRow?: (row: Row<TRowData>) => React.ReactNode;
-  getIsRowExpanded?: (row: Row<TRowData>) => boolean;
-  accordionHeight?: number;
   pinnedPosition?: RowPinningPosition;
   renderPinnedRow?: (props: PinnedRowRenderProps<TRowData>) => React.ReactNode;
+  tableContainerRef: React.RefObject<HTMLDivElement | null>;
 }
 
 export interface TableBodyRowWrapperProps<TRowData extends RowData> {
@@ -151,6 +152,7 @@ const TableBodyRowInner = <TRowData extends RowData>({
   accordionHeight = 328,
   pinnedPosition = false,
   renderPinnedRow,
+  tableContainerRef,
 }: TableBodyRowProps<TRowData>) => {
   const TableCellComp = slots?.TableCell ?? TableCell;
   const RowWrapperComp = slots?.RowWrapper ?? DefaultRowWrapper;
@@ -388,14 +390,12 @@ const TableBodyRowInner = <TRowData extends RowData>({
     >
       {pinnedRowContent ?? renderDefaultCells()}
       {isExpanded && renderExpandedRow && (
-        <td
-          className="absolute bottom-0 left-0 right-0"
-          style={{
-            height: accordionHeight,
-          }}
-        >
-          {renderExpandedRow(row)}
-        </td>
+        <ExpandedTableRow
+          row={row}
+          tableContainerRef={tableContainerRef}
+          accordionHeight={accordionHeight}
+          renderExpandedRow={renderExpandedRow}
+        />
       )}
     </RowWrapperComp>
   );
