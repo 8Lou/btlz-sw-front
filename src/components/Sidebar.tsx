@@ -85,7 +85,7 @@ export default function Sidebar() {
       enabled: ENABLED_PAGES.Unit,
     },
     {
-      href: '',
+      href: getRoute(routes.PROMOTIONS, workspaceId),
       label: 'Раздачи',
       icon: PromotionsIcon,
       requiresWorkspace: false,
