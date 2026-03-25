@@ -1,5 +1,4 @@
 import { TagList } from '@/features/tag-list';
-import { formatPercent } from '@/utils/format';
 import ItemColumn from '../ui/ItemColumn/ItemColumn';
 import advertisingExpensesCalculation from './advertisingExpensesCalculation';
 import cardConversions14d from './cardConversions14d';
@@ -52,14 +51,15 @@ const defaultColumns = [
       showSortIcon: true,
     },
   }),
-  columnHelper.accessor('searchPercent', {
-    header: '% поиска',
-    size: WIDTHS.SM,
-    cell: ({ getValue }) => formatPercent(getValue()),
-    meta: {
-      thStyles: defaultThStyles,
-    },
-  }),
+  //TODO перенести в новый блок когда появится поле для колонки % полок
+  // columnHelper.accessor('searchPercent', {
+  //   header: '% поиска',
+  //   size: WIDTHS.SM,
+  //   cell: ({ getValue }) => formatPercent(getValue()),
+  //   meta: {
+  //     thStyles: defaultThStyles,
+  //   },
+  // }),
   // TODO: Вернуть, когда бэк будет готов
   // columnHelper.accessor('searchKeys', {
   //   header: 'Запросы для отслеживания',
@@ -91,7 +91,7 @@ const defaultColumns = [
 
   separator('finances_rk'),
 
-  cardConversions14d,
+  ...cardConversions14d,
 
   separator('promoPerc-separator'),
 

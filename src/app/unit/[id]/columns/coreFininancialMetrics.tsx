@@ -6,7 +6,7 @@ import { columnHelper, getCalcBg, WIDTHS } from './utils';
 
 const coreFinancialMetrics = [
   columnHelper.accessor('buyoutPercent', {
-    header: '% выкупа 30Д',
+    header: 'Процент выкупа 30Д',
     id: 'buyoutPercent',
     size: WIDTHS.SM,
     meta: {
@@ -23,7 +23,7 @@ const coreFinancialMetrics = [
     cell: ({ row }) => formatPercent(row.original.buyoutPercent, 1),
   }),
   columnHelper.accessor('buyoutPercentSpecial', {
-    header: '% выкупа ниша',
+    header: 'Процент выкупа ниша',
     id: 'buyoutPercentSpecial',
     size: WIDTHS.SM,
 
@@ -73,25 +73,38 @@ const coreFinancialMetrics = [
     },
     cell: ({ row }) => formatPercent(row.original?.vatPerc),
   }),
-  columnHelper.accessor('taxTotalPerc', {
-    header: 'Налог итого, %',
-    id: 'taxTotalPerc',
-    size: WIDTHS.SM,
+  columnHelper.group({
+    id: 'taxTotal',
+    header: 'Налог, итого',
     meta: {
-      tooltipText: 'Стоимость налога на 1 ед. товара, руб',
       thStyles: defaultThStyles,
+      spanAllRows: true,
+      tooltipText: 'Стоимость налога на 1 ед. товара (% + руб)',
     },
-    cell: ({ row }) => formatPercent(row.original.taxTotalPerc, 1),
-  }),
-  columnHelper.accessor('taxTotalRub', {
-    header: 'Налог, руб',
-    id: 'taxTotalRub',
-    size: WIDTHS.LG,
-    meta: {
-      tooltipText: 'Стоимость налога на 1 ед. товара, руб',
-      thStyles: defaultThStyles,
-    },
-    cell: ({ row }) => formatCurrencyRub(row.original.taxTotalRub, 2),
+    columns: [
+      columnHelper.accessor('taxTotalPerc', {
+        header: '',
+        id: 'taxTotalPerc',
+        size: WIDTHS.SM,
+        meta: {
+          tooltipText: 'Стоимость налога на 1 ед. товара, %',
+          thStyles: defaultThStyles,
+          hideHeader: true,
+        },
+        cell: ({ row }) => formatPercent(row.original.taxTotalPerc, 1),
+      }),
+      columnHelper.accessor('taxTotalRub', {
+        header: '',
+        id: 'taxTotalRub',
+        size: WIDTHS.LG,
+        meta: {
+          tooltipText: 'Стоимость налога на 1 ед. товара, руб',
+          thStyles: defaultThStyles,
+          hideHeader: true,
+        },
+        cell: ({ row }) => formatCurrencyRub(row.original.taxTotalRub, 2),
+      }),
+    ],
   }),
   columnHelper.accessor('additionalCosts', {
     header: 'Доп. расходы',

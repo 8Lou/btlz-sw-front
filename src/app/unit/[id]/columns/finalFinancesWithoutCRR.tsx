@@ -23,6 +23,8 @@ const finalFinancesWithoutCRR = [
         meta: {
           tooltipText: 'Стоимость всех расходов на 1 ед. товара',
           thStyles: financesThStyles,
+          tdStyles: (row) =>
+            Number(row.expenses) > 0 ? { background: 'var(--color-cell-positive)' } : {},
         },
         cell: ({ row }) => formatCurrencyRub(row.original.expenses),
       }),
@@ -33,6 +35,8 @@ const finalFinancesWithoutCRR = [
         meta: {
           tooltipText: 'Расчетная прибыль на 1 ед. товара',
           thStyles: financesThStyles,
+          tdStyles: (row) =>
+            Number(row.profitWithoutAdv) > 0 ? { background: 'var(--color-cell-positive)' } : {},
         },
         cell: ({ row }) => formatCurrencyRub(row.original.profitWithoutAdv),
       }),
@@ -75,6 +79,8 @@ const finalFinancesWithoutCRR = [
           tooltipText:
             'Расчет ожидаемой суммы поступления на расчетный счет с продажи 1 ед. товара',
           thStyles: financesThStyles,
+          tdStyles: (row) =>
+            Number(row.forPayWithoutAdv) > 0 ? { background: 'var(--color-cell-positive)' } : {},
         },
         cell: ({ row }) => formatCurrencyRub(row.original.forPayWithoutAdv),
       }),

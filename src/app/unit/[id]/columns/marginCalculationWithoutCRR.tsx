@@ -2,7 +2,7 @@ import { formatCurrencyRub, formatPercent } from '@/utils/format';
 import { columnHelper, WIDTHS } from './utils';
 import UnitEditableCell from '../ui/UnitEditableCell/UnitEditableCell';
 
-const BACKGROUND_COLOR = '#FFFAEC';
+const BACKGROUND_COLOR = '#DEF0FF';
 const commonThStyles = () => ({
   backgroundColor: BACKGROUND_COLOR,
 });
@@ -15,7 +15,7 @@ export default columnHelper.group({
   },
   columns: [
     columnHelper.accessor('margWithoutDrrTargetMarg', {
-      header: 'Жел. марж. до ДРР',
+      header: 'Жел. маржа до ДРР',
       id: 'margWithoutDrrTargetMarg',
       size: WIDTHS.SM,
 

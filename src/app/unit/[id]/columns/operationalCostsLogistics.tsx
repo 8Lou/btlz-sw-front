@@ -35,7 +35,7 @@ export const operationalCostsLogistics = [
     ),
   }),
   columnHelper.accessor('percMp', {
-    header: 'Итог. % МП',
+    header: '% МП (финотчет)',
     size: WIDTHS.SM,
 
     meta: {
@@ -65,7 +65,7 @@ export const operationalCostsLogistics = [
     cell: ({ row }) => formatDecimalValueRender(row.original.volume),
   }),
   columnHelper.accessor('logisticPlanWithBuyoutPerc', {
-    header: 'Логистика МП с % выкупа',
+    header: 'Логистика МП с % выкупа (расчетная)',
     size: WIDTHS.LG,
 
     meta: {
