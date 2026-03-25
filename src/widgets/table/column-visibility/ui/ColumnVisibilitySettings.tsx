@@ -7,19 +7,27 @@ import { RowData, Table } from '@tanstack/react-table';
 import { useState } from 'react';
 import ColumnsSettingsContent from './ColumnsSettingsContent';
 
-function ColumnVisibilitySettings<TRowData extends RowData>({ table }: { table: Table<TRowData> }) {
-  const [settingsVisible, setSettingsVisible] = useState<boolean>(false);
+interface Props<TRowData extends RowData> {
+  table: Table<TRowData>;
+}
+
+const ColumnVisibilitySettings = <TRowData extends RowData>({ table }: Props<TRowData>) => {
+  const [isSettingsVisible, setIsSettingsVisible] = useState(false);
+
+  const handleOpen = () => setIsSettingsVisible(true);
+  const handleClose = () => setIsSettingsVisible(false);
+
   return (
     <Popover
       trigger="click"
-      visible={settingsVisible}
-      clickOutSideClb={() => setSettingsVisible(false)}
+      visible={isSettingsVisible}
+      clickOutSideClb={handleClose}
       placement="bottom"
-      content={<ColumnsSettingsContent<TRowData> table={table} />}
+      content={<ColumnsSettingsContent<TRowData> table={table} onClose={handleClose} />}
     >
       <Button
-        onClick={() => setSettingsVisible(true)}
-        className={settingsVisible ? 'border-black' : ''}
+        onClick={handleOpen}
+        className={isSettingsVisible ? 'border-black' : ''}
         size="sm"
         variant="outline"
         leftIcon={<GearSixIcon width={14} height={16} />}
@@ -27,6 +35,6 @@ function ColumnVisibilitySettings<TRowData extends RowData>({ table }: { table: 
       />
     </Popover>
   );
-}
+};
 
 export default ColumnVisibilitySettings;
