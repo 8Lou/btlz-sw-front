@@ -2,7 +2,8 @@
   display: flex;
   overflow: hidden;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
+  gap: 8px;
   position: relative;
   cursor: pointer;
   width: 100%;
@@ -11,7 +12,16 @@
   padding: 8px;
   box-sizing: border-box;
 
+  .main {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+  }
+
   .left {
+    flex-shrink: 0;
     width: 32px;
     height: 32px;
     margin: 0px 10px 0 0;
@@ -35,22 +45,26 @@
     }
   }
   .right {
-    max-width: 174px;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+
+    .title,
+    .text {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
 
     .title {
       font-size: 14px;
       color: black;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-      width: 180px;
     }
+
     .text {
       font-size: 12px;
       color: #4b5675;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
     }
   }
 }

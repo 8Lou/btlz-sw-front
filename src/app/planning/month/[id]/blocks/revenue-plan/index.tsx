@@ -7,6 +7,7 @@ import {
   formatCurrencyRub,
   formatCurrencyRubNullable,
   formatFractionPercentNullable,
+  formatNumber,
 } from '@/utils/format';
 
 const commonThClassName =
@@ -34,7 +35,9 @@ const revenuePlanBlockColumns = [
             return raw == null ? '' : String(raw);
           },
         },
-        cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? ''}</span>,
+        cell: ({ getValue }) => (
+          <span className={CENTER_CELL_CLASS}>{formatNumber(getValue() ?? 0)}</span>
+        ),
       }),
       columnHelper.group({
         id: 'revenue_orders_group',
@@ -65,7 +68,8 @@ const revenuePlanBlockColumns = [
           }),
           columnHelper.accessor('checklistOrdersCount', {
             id: 'revenue_orders_count',
-            header: ({ table }) => String(table.options.meta?.totals?.checklistOrdersCount ?? 0),
+            header: ({ table }) =>
+              formatNumber(table.options.meta?.totals?.checklistOrdersCount ?? 0),
             size: WIDTHS.XSM,
             enableSorting: false,
             meta: {
@@ -77,7 +81,9 @@ const revenuePlanBlockColumns = [
                 return raw == null ? '' : String(raw);
               },
             },
-            cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? ''}</span>,
+            cell: ({ getValue }) => (
+              <span className={CENTER_CELL_CLASS}>{formatNumber(getValue() ?? 0)}</span>
+            ),
           }),
         ],
       }),
@@ -110,7 +116,8 @@ const revenuePlanBlockColumns = [
           }),
           columnHelper.accessor('checklistBuyoutsCount', {
             id: 'revenue_buyouts_count',
-            header: ({ table }) => String(table.options.meta?.totals?.checklistBuyoutsCount ?? 0),
+            header: ({ table }) =>
+              formatNumber(table.options.meta?.totals?.checklistBuyoutsCount ?? 0),
             enableSorting: false,
             size: WIDTHS.XSM,
             meta: {
@@ -122,7 +129,9 @@ const revenuePlanBlockColumns = [
                 return raw == null ? '' : String(raw);
               },
             },
-            cell: (ctx) => <span className={CENTER_CELL_CLASS}>{ctx.getValue() ?? ''}</span>,
+            cell: ({ getValue }) => (
+              <span className={CENTER_CELL_CLASS}>{formatNumber(getValue() ?? 0)}</span>
+            ),
           }),
         ],
       }),

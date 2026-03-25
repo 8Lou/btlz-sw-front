@@ -30,7 +30,7 @@ interface ImageCellProps {
   height?: number;
 }
 
-export function ImageCell({ imageUrl, width, height }: ImageCellProps) {
+export function ImageCell({ imageUrl, width = 40, height = 40 }: ImageCellProps) {
   const [imageError] = useState(false);
 
   if (!imageUrl || imageUrl === '') {
@@ -42,13 +42,16 @@ export function ImageCell({ imageUrl, width, height }: ImageCellProps) {
   }
 
   return (
-    <div className="flex items-center justify-center">
+    <div
+      className="flex shrink-0 items-center justify-center overflow-hidden rounded border border-gray-200"
+      style={{ width, height }}
+    >
       <Image
         src={imageUrl + PRODUCT_IMAGE_URL_SUFFIX}
         alt="Товар"
-        className="w-10 h-10 object-cover rounded border border-gray-200"
-        width={width ?? 40}
-        height={height ?? 40}
+        className="size-full object-cover"
+        width={width}
+        height={height}
         unoptimized
       />
     </div>

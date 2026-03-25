@@ -5,7 +5,7 @@ import { columnHelper, WIDTHS } from '../utils';
 import { CELL_FORMAT, type CellFormat } from '../constants';
 import clsx from 'clsx';
 import { formatCurrencyRubNullable, formatFractionPercentNullable } from '@/utils/format';
-import { ColumnSumHeader } from '../../ui/ColumnSumHeader';
+import { ColumnSumHeader } from '@/app/planning/month/[id]/ui/ColumnSumHeader';
 
 const STYLES = {
   headerMain:

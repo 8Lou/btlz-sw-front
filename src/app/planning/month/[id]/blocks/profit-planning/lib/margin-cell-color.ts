@@ -11,6 +11,8 @@ export function getMarginBackgroundColor(
   min: number,
   max: number,
 ): string | null {
+  if (value == null || !Number.isFinite(value)) return null;
+  if (value < 0) return MARGIN_COLOR_RED;
   return getDivergingColor(value, min, max, {
     midColor: MARGIN_COLOR_YELLOW,
     lowColor: MARGIN_COLOR_RED,

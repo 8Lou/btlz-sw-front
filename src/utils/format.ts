@@ -2,8 +2,7 @@ import { Cabinet } from '@/app/settings/types/types';
 import { Currency } from '@/shared/types/enums';
 
 export function formatPieces(value?: number | null): string {
-  if (value === null || value === undefined) return '0 шт.';
-  return `${value} шт.`;
+  return `${formatNumber(value, 0)} шт.`;
 }
 
 export function formatCurrencyRub(
@@ -19,6 +18,7 @@ export function formatCurrencyRub(
     currency: Currency.RUB,
     minimumFractionDigits: minimumFraction,
     maximumFractionDigits: maximumFraction ?? minimumFraction,
+    useGrouping: true,
   }).format(num as number);
 }
 
@@ -55,6 +55,7 @@ function formatPercentWithOptions(
   const formatted = new Intl.NumberFormat('ru-RU', {
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
+    useGrouping: true,
   }).format(percentValue);
   const sign = showPositiveSign && percentValue > 0 ? '+' : '';
 
@@ -68,6 +69,7 @@ export function formatFractionPercent(
   const emptyValue = `${new Intl.NumberFormat('ru-RU', {
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
+    useGrouping: true,
   }).format(0)}%`;
 
   return formatPercentWithOptions(value, {
@@ -137,6 +139,7 @@ export function formatNumber(
   return new Intl.NumberFormat('ru-RU', {
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
+    useGrouping: true,
   }).format(num as number);
 }
 

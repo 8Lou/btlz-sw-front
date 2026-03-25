@@ -10,6 +10,7 @@ import EditableCell from '../../ui/cells/EditableCell';
 import { parsePercentInput } from '../lib/parsers';
 import { useTableData } from '../../context/TableDataContext';
 import type { DrrType } from '../../model/types';
+import { ColumnSumHeader } from '@/app/planning/month/[id]/ui/ColumnSumHeader';
 
 const STYLES = {
   headerMain:
@@ -25,10 +26,10 @@ type PlanProfitFieldName = 'advSum' | 'drrMonth';
 interface ProfitColumnConfig {
   id: string;
   name: string;
-  sum: string;
   fieldName: PlanProfitFieldName;
   format: CellFormat;
   header?: () => React.ReactNode;
+  headerFormat: 'currency' | 'fractionPercent';
 }
 
 const DrrTypeHeader = () => {
@@ -64,17 +65,17 @@ const PROFIT_COLUMNS: ProfitColumnConfig[] = [
   {
     id: 'adv_sum',
     name: 'Расходы на РК',
-    sum: '0 ₽',
     fieldName: 'advSum',
     format: CELL_FORMAT.RUB,
+    headerFormat: 'currency',
   },
   {
     id: 'buyout_percent',
     name: '% выкупа',
-    sum: '0,00%',
     fieldName: 'drrMonth',
     format: CELL_FORMAT.PERCENT,
     header: () => <DrrTypeHeader />,
+    headerFormat: 'fractionPercent',
   },
 ];
 
@@ -130,7 +131,13 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
         <div className={clsx(headerClass, '!border-b !border-gray-300')}>
           {config.header ? config.header() : config.name}
         </div>
-        <div className={clsx(headerClass)}>{config.sum}</div>
+        <div className={clsx(headerClass)}>
+          <ColumnSumHeader
+            accessor={config.fieldName}
+            format={config.headerFormat}
+            fractionDigits={2}
+          />
+        </div>
       </div>
     ),
     size: WIDTHS.MD,
