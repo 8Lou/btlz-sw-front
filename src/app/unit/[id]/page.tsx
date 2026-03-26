@@ -29,6 +29,7 @@ import { useUnitCalcWatch } from './model/useUnitCalcWatch';
 import { useUnitDelete } from './model/useUnitDelete';
 import { useUnitImport } from './model/useUnitImport';
 import { UnitFilterSettings } from './ui/filters/UnitFilterSettings';
+import { useSkuItems } from './model/useSkuItems';
 import { ExportButton } from '@/shared/ui/import-export/ExportButton';
 import { ImportButton } from '@/shared/ui/import-export/ImportButton';
 import UnitTable from './ui/UnitTable';
@@ -95,6 +96,8 @@ export default function UnitMain() {
       selectedCabinetSid,
       filterFieldsRevalidationFlag,
     );
+
+  const skuItems = useSkuItems(filterFields, unitData);
 
   const { statuses, errors: calcSignalErrors } = useUnitCalcSignal(id && !isNaN(id) ? [id] : []);
 
@@ -229,8 +232,7 @@ export default function UnitMain() {
                         filters={filters}
                         filterFields={filterFields}
                         isLoading={isLoadingFilters}
-                        allDataLength={totalData}
-                        curDataLength={unitData.length}
+                        skuItems={skuItems}
                         onUpdateFilter={updateFilter}
                         onResetFilters={resetFilters}
                       />

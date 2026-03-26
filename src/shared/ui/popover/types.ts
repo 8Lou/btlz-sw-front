@@ -43,6 +43,7 @@ export interface PopoverProps {
   zIndex?: number;
   forceInnerStyles?: CSSProperties;
   clickOutSideClb?: () => void;
+  triggerBlock?: boolean;
 }
 
 export interface PopoverState {
