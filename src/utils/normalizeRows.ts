@@ -25,14 +25,9 @@ export function normalizeRows<TRow extends Row>(rows: TRow[]): TRow[] {
     const newRow = { ...row } as Record<NumericField, unknown>;
     NUMERIC_FIELDS.forEach((field) => {
       if (newRow[field] !== undefined && newRow[field] !== null && newRow[field] !== '') {
-        const value = String(newRow[field])
-          .replace(/[^0-9,.-]/g, '')
-          .replace(',', '.');
-        if (value === '' || value === '-' || value === '.' || value === ',') {
-          newRow[field] = null;
-        } else {
-          const num = Number(value);
-          newRow[field] = isNaN(num) ? null : num;
+        const num = Number(String(newRow[field]).replace(',', '.'));
+        if (!isNaN(num)) {
+          newRow[field] = num;
         }
       }
     });
