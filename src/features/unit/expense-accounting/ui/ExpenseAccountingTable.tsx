@@ -116,6 +116,7 @@ export default function ExpenseAccountingTable({
                 key={timeKey}
                 record={record}
                 disabled={disabled}
+                isLast={records.length === 1}
                 onCostChange={handleCostChange}
                 onSave={onCreateRecord}
                 onCancel={onCancelAddingRecord}

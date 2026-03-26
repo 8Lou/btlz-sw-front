@@ -18,6 +18,7 @@ export type CostChangeParams = {
 interface Props {
   record: ExpenseRecord;
   disabled?: boolean;
+  isLast?: boolean;
   onCostChange?: (dateFrom: Date, params: CostChangeParams) => void;
   onSave?: (dateFrom: Date) => void;
   onCancel?: (dateFrom: Date) => void;
@@ -38,6 +39,7 @@ function formatInheritedValue(value: number | null): string {
 function ExpenseRecordFormComponent({
   record,
   disabled,
+  isLast,
   onCostChange,
   onSave,
   onCancel,
@@ -122,6 +124,17 @@ function ExpenseRecordFormComponent({
                 </button>
               </Confirmation>
             </>
+          ) : isLast ? (
+            <InfoTooltip text="Нельзя удалить последнюю запись" position="left">
+              <button
+                aria-label="Удалить запись"
+                data-testid="expense-record-form-delete-btn"
+                className="p-1 rounded cursor-not-allowed opacity-30"
+                disabled
+              >
+                <TrashIcon />
+              </button>
+            </InfoTooltip>
           ) : (
             <Confirmation
               title="Удалить запись?"
@@ -253,6 +266,7 @@ function areEqual(prev: Props, next: Props) {
   if (prev.record.dateFrom.getTime() !== next.record.dateFrom.getTime()) return false;
   if (prev.record.isSaved !== next.record.isSaved) return false;
   if (prev.disabled !== next.disabled) return false;
+  if (prev.isLast !== next.isLast) return false;
 
   const prevItems = prev.record.items;
   const nextItems = next.record.items;
