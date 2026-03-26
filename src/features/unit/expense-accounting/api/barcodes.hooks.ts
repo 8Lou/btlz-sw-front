@@ -35,10 +35,16 @@ export const useCreateExpenseAccounting = (workspaceId: number) => {
 
   return useMutation({
     mutationFn: (data: WbBarcodeCreateDTO) => wbUnitBarcodesApi.create(workspaceId, data),
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({
-        queryKey: expenseQueryKeys.detail(workspaceId, data.nmId),
-      });
+    onSuccess: (data, variables) => {
+      const queryKey = expenseQueryKeys.detail(workspaceId, variables.nmId);
+      if (data?.dates) {
+        queryClient.setQueryData(queryKey, {
+          items: ExpenseMapperService.apiToRecords(data.dates),
+          occupiedDates: data.occupiedDates ?? [],
+        });
+      } else {
+        queryClient.invalidateQueries({ queryKey });
+      }
     },
   });
 };
