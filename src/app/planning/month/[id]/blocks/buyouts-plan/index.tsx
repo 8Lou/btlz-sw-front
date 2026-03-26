@@ -15,9 +15,9 @@ const borderBottomDark = 'border-b-1 border-b-gray-600';
 const weekSeparatorBorder = 'border-r border-r-gray-600';
 const fontStyle = '!font-sans !font-medium';
 
-const groupThClassName = `${borderBottomLight} !bg-lavender [&::before]:hidden ${fontStyle}`;
-const groupThWithRightBorder = groupThClassName;
-const leafThClassName = `${borderBottomDark} ${fontStyle} !bg-lavender`;
+const groupThClassName = clsx(borderBottomLight, fontStyle, '!bg-lavender', '[&::before]:hidden');
+const groupThWithRightBorder = clsx(groupThClassName, weekSeparatorBorder);
+const leafThClassName = clsx(borderBottomDark, fontStyle, '!bg-lavender');
 
 const tdClassName = 'bg-gray-100 text-center';
 
@@ -165,7 +165,7 @@ const buyoutsPlanBlockColumns = [
             enableSorting: false,
             size: WIDTHS.XSM,
             meta: {
-              thClassName: leafThClassName,
+              thClassName: clsx(leafThClassName, weekSeparatorBorder),
               tdClassName: tdWithRightBorder,
               headerLabel: 'Кол-во (Месяц)',
               getExportValue: (cell) => String(cell.getValue() ?? ''),

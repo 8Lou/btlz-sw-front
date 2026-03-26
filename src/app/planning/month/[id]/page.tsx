@@ -29,8 +29,21 @@ import MonthlyPlanningHeader from './ui/MonthlyPlanningHeader';
 
 import './styles.module.scss';
 import { useParams } from 'next/navigation';
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { upsertMonthlyPlanning, USE_MONTHLY_PLANNING_MOCK } from '@/app/planning/month/[id]/api';
+import {
+  getDefaultExpandedSections,
+  loadExpandedSections,
+  saveExpandedSections,
+} from './model/expandedSectionsStorage';
 
 const PINNED_COLUMNS = ['product', 'nm_id'] as const;
 
@@ -44,7 +57,7 @@ export default function MonthlyPlanningPage() {
   const [sorting, handleSortingChange] = useSingleSorting({ id: 'nm_id', desc: false });
   const sectionConfigs = useMemo(() => composeSections(PLANNING_TABLE_BLOCKS), []);
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(sectionConfigs.map((s) => [s.id, s.defaultExpanded ?? true])),
+    getDefaultExpandedSections(sectionConfigs),
   );
 
   const workspaceId = useMemo(() => {
@@ -52,6 +65,24 @@ export default function MonthlyPlanningPage() {
     const parsedId = Number(id);
     return isNaN(parsedId) ? undefined : parsedId;
   }, [id]);
+
+  const [storageReadyWorkspaceId, setStorageReadyWorkspaceId] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    if (workspaceId === undefined) {
+      setStorageReadyWorkspaceId(null);
+      return;
+    }
+
+    const loaded = loadExpandedSections(workspaceId, sectionConfigs);
+    if (loaded) setExpandedSections(loaded);
+    setStorageReadyWorkspaceId(workspaceId);
+  }, [workspaceId, sectionConfigs]);
+
+  useEffect(() => {
+    if (workspaceId === undefined || storageReadyWorkspaceId !== workspaceId) return;
+    saveExpandedSections(workspaceId, expandedSections);
+  }, [expandedSections, storageReadyWorkspaceId, workspaceId]);
 
   const { monthlyPlanningData, isPlaceholderData, totals } = useMonthlyPlanningData(
     revalidationFlag,
