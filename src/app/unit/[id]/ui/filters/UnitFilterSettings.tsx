@@ -4,21 +4,20 @@ import Popover from '@/shared/ui/popover/PopoverWithTrigger';
 import { useState } from 'react';
 import type { filterFields, frontFilters } from '../../model';
 import UnitFiltersPopover from './UnitFiltersPopover';
+import { SkuItem } from '@/features/sku-select';
 
 export const UnitFilterSettings = ({
   filters,
   filterFields,
   isLoading,
-  allDataLength,
-  curDataLength,
+  skuItems,
   onUpdateFilter,
   onResetFilters,
 }: {
   filters: frontFilters;
   filterFields: filterFields;
   isLoading?: boolean;
-  allDataLength?: number;
-  curDataLength?: number;
+  skuItems: SkuItem[];
   onUpdateFilter: (key: keyof typeof filters, value: string | string[]) => void;
   onResetFilters: () => void;
 }) => {
@@ -35,8 +34,7 @@ export const UnitFilterSettings = ({
           filters={filters}
           filterFields={filterFields}
           isLoading={isLoading}
-          allDataLength={allDataLength}
-          curDataLength={curDataLength}
+          skuItems={skuItems}
           onUpdateFilter={onUpdateFilter}
           onResetFilters={onResetFilters}
         />

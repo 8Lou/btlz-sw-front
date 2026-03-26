@@ -6,7 +6,18 @@ import React, { useState } from 'react';
 import { Select } from '@/shared/ui/select/Select';
 import { ALL_OPTION } from '@/app/rnp/consts/consts';
 import Popover from '@/shared/ui/popover/PopoverWithTrigger';
-import { SkuSelectModal } from './SkuSelectModal';
+import { SkuSelectModal } from '@/features/sku-select';
+
+//TODO заменить на реальные данные
+const MOCK_SKU_ITEMS = [
+  { id: 1, title: 'Костюм купальный женский', nmId: '219065263', vendorCode: 'р-001-81' },
+  { id: 2, title: 'Ремень мужской кожаный', nmId: '318274651', vendorCode: 'р-002-14' },
+  { id: 3, title: 'Платье летнее льняное', nmId: '421853920', vendorCode: 'р-003-55' },
+  { id: 4, title: 'Футболка базовая белая', nmId: '512947302', vendorCode: 'р-004-22' },
+  { id: 5, title: 'Джинсы прямые синие', nmId: '637182049', vendorCode: 'р-005-77' },
+  { id: 6, title: 'Кроссовки беговые', nmId: '748391025', vendorCode: 'р-006-33' },
+  { id: 7, title: 'Куртка зимняя пуховая', nmId: '859204716', vendorCode: 'р-007-89' },
+];
 
 export const FilterPopover = () => {
   const [skuModalOpen, setSkuModalOpen] = useState(false);
@@ -101,11 +112,14 @@ export const FilterPopover = () => {
             visible={skuModalOpen}
             clickOutSideClb={() => setSkuModalOpen(false)}
             content={
-              <SkuSelectModal
-                isOpen={skuModalOpen}
-                onClose={() => setSkuModalOpen(false)}
-                onApply={(ids) => setSelectedSkuIds(ids)}
-              />
+              skuModalOpen && (
+                <SkuSelectModal
+                  onClose={() => setSkuModalOpen(false)}
+                  onApply={setSelectedSkuIds}
+                  items={MOCK_SKU_ITEMS}
+                  value={selectedSkuIds}
+                />
+              )
             }
           >
             <button

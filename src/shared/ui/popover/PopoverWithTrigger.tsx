@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import React, { CSSProperties, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import './Popover.scss';
 import { PopoverProps, PopoverRef } from './types';
@@ -19,6 +20,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
       zIndex = 1060,
       forceInnerStyles = {},
       clickOutSideClb,
+      triggerBlock = false,
       ...props
     },
     ref,
@@ -349,14 +351,13 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
       <div ref={containerRef} className={`popover-container ${className}`} {...props}>
         <div
           ref={triggerRef}
-          className="popover-trigger"
+          className={clsx('popover-trigger', triggerBlock ? 'block' : 'inline-block')}
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
           onClick={handleClick}
           onFocus={handleFocus}
           onBlur={handleBlur}
           tabIndex={trigger === 'focus' ? 0 : undefined}
-          style={{ display: 'inline-block' }}
         >
           {children}
         </div>
