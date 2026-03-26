@@ -29,13 +29,16 @@ import { useUnitCalcWatch } from './model/useUnitCalcWatch';
 import { useUnitDelete } from './model/useUnitDelete';
 import { useUnitImport } from './model/useUnitImport';
 import { UnitFilterSettings } from './ui/filters/UnitFilterSettings';
-import UnitExportButton from './ui/import-export/UnitExportButton';
-import { UnitImportButton } from './ui/import-export/UnitImportButton';
+import { ExportButton } from '@/shared/ui/import-export/ExportButton';
+import { ImportButton } from '@/shared/ui/import-export/ImportButton';
 import UnitTable from './ui/UnitTable';
 import ExpenseAccountingStatusBadge from './ui/ExpenseAccountingStatusBadge/ExpenseAccountingStatusBadge';
 import { UnitDataContext } from './model/dataContext';
-import { ImportErrorsModal } from './ui/ImportErrorsModal';
+import { ImportErrorsModal } from '@/shared/ui/import-export/ImportErrorsModal';
 import { CalcErrorsModal } from './ui/CalcErrorsModal';
+import { useExpenseAccountingHistory } from '@/features/unit/expense-accounting-export';
+import { exportToExcel } from '@/shared/lib/file-export/exportToExcel';
+import { unitExportColumns } from '@/app/unit/table-configs/exportConfig';
 
 const initialFilters: frontFilters = {
   nmId: [],
@@ -45,6 +48,9 @@ const initialFilters: frontFilters = {
   tags: '',
   gluing: '',
 };
+
+const excelTemplateUrl = process.env.NEXT_PUBLIC_EXAMPLE_UNIT_IMPORT_EXPORT_FILE;
+const googleTemplateUrl = process.env.NEXT_PUBLIC_EXAMPLE_UNIT_IMPORT_EXPORT_URL;
 
 export default function UnitMain() {
   const params = useParams();
@@ -120,6 +126,21 @@ export default function UnitMain() {
     'unit',
     columnDefs as ColumnDef<UnitRow>[],
   );
+
+  const { data } = useExpenseAccountingHistory(id);
+
+  const isExportDisabled = !data || data.length === 0;
+
+  const handleExport = () => {
+    if (isExportDisabled) {
+      return;
+    }
+    exportToExcel(data, {
+      columns: unitExportColumns,
+      fileName: 'unit-data.xlsx',
+      sheetName: 'Unit',
+    });
+  };
 
   const table = useReactTable({
     data: unitData,
@@ -231,8 +252,13 @@ export default function UnitMain() {
                       )}
                     </div>
                     <div className="flex gap-4">
-                      <UnitImportButton />
-                      <UnitExportButton />
+                      <ImportButton
+                        title="Добавление товара"
+                        excelTemplateUrl={excelTemplateUrl}
+                        googleTemplateUrl={googleTemplateUrl}
+                        onImport={importUnitData}
+                      />
+                      <ExportButton onExport={handleExport} disabled={isExportDisabled} />
                     </div>
                   </div>
                   <div className="overflow-hidden flex-1 flex flex-col">

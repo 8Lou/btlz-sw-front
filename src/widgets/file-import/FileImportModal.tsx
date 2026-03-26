@@ -19,6 +19,7 @@ export interface FileImportModalProps<T = Record<string, string | number | null>
   googleTemplateUrl?: string;
   importType?: ImportType;
   forceStyles?: CSSProperties;
+  сlassName?: string;
   revalidateTable?: () => void;
   isImporting?: boolean;
 }
@@ -32,6 +33,7 @@ export function FileImportModal<T = Record<string, string | number | null>>({
   googleTemplateUrl,
   importType: initialImportType = 'excel',
   forceStyles,
+  сlassName,
   revalidateTable,
   isImporting: externalIsImporting = false,
 }: FileImportModalProps<T>) {
@@ -105,6 +107,7 @@ export function FileImportModal<T = Record<string, string | number | null>>({
     <Modal
       size="sm"
       forceStyles={forceStyles}
+      className={сlassName}
       title={title}
       isOpen={isOpen}
       onClose={currentIsImporting ? undefined : onClose}

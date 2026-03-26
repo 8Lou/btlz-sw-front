@@ -1,6 +1,7 @@
 'use client';
 
 import React, { CSSProperties, useEffect } from 'react';
+import clsx from 'clsx';
 import { LucideX } from '@/icons';
 import styles from './Modal.module.scss';
 
@@ -11,6 +12,7 @@ interface ModalProps {
   children: React.ReactNode;
   size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
   forceStyles?: CSSProperties;
+  className?: string;
   additionalButtonsTop?: React.ReactNode;
   contentClassName?: string;
   closeOnOverlayClick?: boolean;
@@ -26,6 +28,7 @@ const Modal = ({
   children,
   size = 'md',
   forceStyles,
+  className,
   contentClassName,
   additionalButtonsTop,
   closeOnOverlayClick = false,
@@ -95,7 +98,7 @@ const Modal = ({
             maxWidth: typeof customWidth === 'number' ? `${customWidth}px` : customWidth,
           }),
         }}
-        className={`${styles.modal} ${getSizeClass()}`}
+        className={clsx(styles.modal, getSizeClass(), className)}
       >
         {title && (
           <div className={styles.header}>
