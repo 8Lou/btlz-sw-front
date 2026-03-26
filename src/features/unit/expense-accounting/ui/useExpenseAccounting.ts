@@ -60,6 +60,7 @@ export const useExpenseAccounting = (
   workspaceId: number,
   nmId: number,
   options: ProductOption[],
+  onMutationSuccess?: (nmId: number) => void,
 ) => {
   const [serverRecords, setServerRecords] = useState<ExpenseRecord[]>([]);
   const [draftRecords, setDraftRecords] = useState<ExpenseRecord[]>([]);
@@ -196,6 +197,8 @@ export const useExpenseAccounting = (
           delete newErrors[recordDateFrom.getTime()];
           return newErrors;
         });
+
+        onMutationSuccess?.(nmId);
       } catch (error: unknown) {
         setDraftRecords((prev) =>
           prev.map((r) => (isSameDay(r.dateFrom, recordDateFrom) ? { ...r, isSaved: false } : r)),
@@ -222,6 +225,7 @@ export const useExpenseAccounting = (
             setDraftRecords((prev) =>
               prev.filter((draft) => !isSameDay(draft.dateFrom, recordDateFrom)),
             );
+            onMutationSuccess?.(nmId);
           },
         },
       );

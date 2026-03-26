@@ -216,7 +216,7 @@ export default function UnitMain() {
               setSelectedCabinetSid,
             }}
           >
-            <UnitDataContext value={{ unitData, filterFields, totalData, updateRow }}>
+            <UnitDataContext value={{ unitData, filterFields, totalData, updateRow, patchRow }}>
               <TableContext value={{ tableRef }}>
                 <div
                   ref={tableRef}

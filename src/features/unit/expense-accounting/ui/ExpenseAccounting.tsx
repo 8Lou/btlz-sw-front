@@ -11,6 +11,7 @@ interface Props {
   disabled?: boolean;
   onClose?: () => void;
   onHasDraftChanges?: (hasDraftChange: boolean) => void;
+  onMutationSuccess?: (nmId: number) => void;
 }
 
 export default function ExpenseAccounting({
@@ -20,6 +21,7 @@ export default function ExpenseAccounting({
   disabled,
   onHasDraftChanges,
   onClose,
+  onMutationSuccess,
 }: Props) {
   const {
     data,
@@ -32,7 +34,7 @@ export default function ExpenseAccounting({
     handleUpdateCost,
     handleCreateRecord,
     handleRemoveRecord,
-  } = useExpenseAccounting(workspaceId, nmId, productOptions);
+  } = useExpenseAccounting(workspaceId, nmId, productOptions, onMutationSuccess);
 
   useEffect(() => {
     onHasDraftChanges?.(hasDraftChanges);

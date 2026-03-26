@@ -7,4 +7,5 @@ export const UnitDataContext = createContext({
   filterFields: {} as filterFields,
   totalData: 0,
   updateRow: (_updatedRow: UnitRow) => {},
+  patchRow: (_nmId: string | number, _patch: Record<string, unknown>) => {},
 });
