@@ -1,5 +1,10 @@
-import type { ImportFieldError } from '@/features/unit/import';
 import Modal from '@/shared/ui/modal/Modal';
+
+export interface ImportFieldError {
+  row?: number;
+  field?: string;
+  message: string;
+}
 
 interface ImportErrorsModalProps {
   isOpen: boolean;
