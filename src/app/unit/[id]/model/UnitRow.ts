@@ -33,6 +33,7 @@ export interface UnitRow {
   priemkaRub: number | null;
   buyoutPercent: number | null;
   buyoutPercentSpecial: number | null;
+  taxType: string | null;
   tax: number | null;
   vatPerc: number | null;
   taxTotalPerc: number | null;
