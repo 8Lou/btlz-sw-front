@@ -7,7 +7,7 @@ import type { filterFields, frontFilters, frontSort } from './filter.types';
 import { useUnitFilterOptions } from './useUnitFilterOptions';
 
 export const defaultItemsLength = 10;
-export const initialLoadItems = 20;
+export const initialLoadItems = 2000;
 export const loadMoreItems = 5;
 
 const getDataRq = async (
