@@ -63,11 +63,13 @@ export const UnitFiltersPopover = ({
           triggerBlock
           content={
             skuModalOpen && (
+              // TODO: Убрать isSingleSelect и вернуть мультиселект когда бэкенд поддержит множественный выбор SKU
               <SkuSelectModal
                 onClose={() => setSkuModalOpen(false)}
                 onApply={(ids) => onUpdateFilter('nmId', ids.map(String))}
                 items={skuItems}
                 value={selectedSkuIds}
+                isSingleSelect
               />
             )
           }
