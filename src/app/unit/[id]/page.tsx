@@ -86,11 +86,14 @@ export default function UnitMain() {
 
   const [sorting, handleSortingChange] = useSingleSorting({ id: 'nmId', desc: false });
 
+  const sortFieldMap: Record<string, string> = { title: 'nmId' };
+  const apiSortField = sortFieldMap[sorting[0].id] ?? sorting[0].id;
+
   const { unitData, filterFields, totalData, updateRow, patchRow, isLoadingFilters } =
     useUnitTableData(
       revalidationFlag,
       filters,
-      sorting[0].id,
+      apiSortField,
       sorting[0].desc,
       handleFiltersLoaded,
       selectedCabinetSid,
@@ -152,6 +155,7 @@ export default function UnitMain() {
     getSortedRowModel: getSortedRowModel(),
     debugTable: true,
     manualSorting: true,
+    defaultColumn: { enableSorting: false },
     state: {
       columnVisibility: columnVisibility,
       sorting: sorting,
