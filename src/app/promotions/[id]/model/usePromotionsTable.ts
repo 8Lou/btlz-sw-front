@@ -1,0 +1,121 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { RowPinningState } from '@tanstack/react-table';
+import { getPromotions, updatePromotion } from '@/app/promotions/[id]/api/promotions.api';
+import type { PromotionRow, UpdateWbPromotionRequestDto } from '@/app/promotions/[id]/types';
+import {
+  buildPromotionUpdatePayload,
+  mergePromotionRowById,
+} from '@/app/promotions/[id]/utils/upsertRow';
+
+const DRAFT_ROW_ID = 'draft-promotion-row';
+
+export function usePromotionsTable(workspaceId: number | null) {
+  const [rows, setRows] = useState<PromotionRow[]>([]);
+  const [draftRow, setDraftRow] = useState<PromotionRow | null>(null);
+  const [rowPinning, setRowPinning] = useState<RowPinningState>({});
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  const fetchPromotions = useCallback(async () => {
+    if (!workspaceId || Number.isNaN(workspaceId)) {
+      setRows([]);
+      setIsLoading(false);
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+      const response = await getPromotions(workspaceId);
+      setRows(response.items ?? []);
+    } catch {
+      setRows([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [workspaceId]);
+
+  useEffect(() => {
+    fetchPromotions();
+  }, [fetchPromotions]);
+
+  const createDraftRow = useCallback(() => {
+    setDraftRow((current) => {
+      if (current) return current;
+
+      return {
+        id: DRAFT_ROW_ID,
+        barcode: null,
+        vendorCode: null,
+        title: null,
+        brand: null,
+        subjectName: null,
+        date: null,
+        nmId: null,
+        count: null,
+        priceWithSpp: null,
+        sid: DRAFT_ROW_ID,
+        srid: '',
+        promosType: null,
+        promoProductCost: null,
+        promoBuyoutCost: null,
+        promoTotalCost: null,
+        comment: '',
+        contractor: '',
+        review: false,
+        cashback: false,
+        isReturned: null,
+        spp: null,
+        priceWithoutSpp: null,
+        sum: null,
+      };
+    });
+    setRowPinning({ top: [DRAFT_ROW_ID] });
+  }, []);
+
+  const changeDraftRow = useCallback((updates: Partial<PromotionRow>) => {
+    setDraftRow((current) => (current ? { ...current, ...updates } : current));
+  }, []);
+
+  const closeDraftRow = useCallback(() => {
+    setDraftRow(null);
+    setRowPinning({});
+  }, []);
+
+  const confirmDraftRow = useCallback(() => {
+    if (!draftRow) return;
+    setRows((current) => [draftRow, ...current]);
+    closeDraftRow();
+  }, [closeDraftRow, draftRow]);
+
+  const updateRow = useCallback((rowId: string, updates: Partial<PromotionRow>) => {
+    setRows((current) => mergePromotionRowById(current, rowId, updates));
+  }, []);
+
+  const upsertRow = useCallback(
+    async (row: PromotionRow, updates: Partial<PromotionRow>) => {
+      if (!workspaceId || Number.isNaN(workspaceId)) return;
+
+      const payload: UpdateWbPromotionRequestDto = buildPromotionUpdatePayload(updates);
+      const response = await updatePromotion(row.id, workspaceId, payload);
+      updateRow(row.id, response.item);
+    },
+    [workspaceId, updateRow],
+  );
+
+  const tableData = useMemo(() => (draftRow ? [draftRow, ...rows] : rows), [draftRow, rows]);
+
+  return {
+    tableData,
+    draftRow,
+    rowPinning,
+    isLoading,
+    createDraftRow,
+    changeDraftRow,
+    closeDraftRow,
+    confirmDraftRow,
+    upsertRow,
+    updateRow,
+    setRowPinning,
+  };
+}
