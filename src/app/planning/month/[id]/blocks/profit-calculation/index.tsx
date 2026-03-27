@@ -12,12 +12,14 @@ const CELL_BG_POSITIVE = 'var(--color-green-100)';
 const CELL_BG_NEGATIVE = '#F4CCCC';
 
 const STYLES = {
-  headerMain:
-    'h-15 flex items-center justify-center font-semibold text-sm whitespace-pre-line leading-0.3',
-  headerSub: 'h-7.5 flex items-center justify-center font-medium text-sm leading-[100%]',
-  cell: 'w-full h-full flex items-center justify-center',
-  thBase: '!font-sans !p-0 [&::before]:hidden flex flex-col',
-  tdBase: '!p-0 !text-center !font-sans !text-sm',
+  headerMain: clsx(
+    'h-15 flex items-center justify-center font-semibold text-sm whitespace-pre-line',
+    'leading-0.3',
+  ),
+  headerSub: clsx('h-7.5 flex items-center justify-center font-medium text-sm', 'leading-[100%]'),
+  cell: clsx('w-full h-full flex items-center justify-center'),
+  thBase: clsx('!font-sans !p-0 [&::before]:hidden', 'flex flex-col'),
+  tdBase: clsx('!p-0 !text-center !font-sans !text-sm'),
 } as const;
 
 type ProfitCalculationFieldName = 'profitBeforeDrr' | 'profitWithDrr';
@@ -49,7 +51,7 @@ const PROFIT_COLUMNS: ProfitColumnConfig[] = [
 
 const createProfitColumn = (config: ProfitColumnConfig) => {
   const headerBgClass = '!bg-green-100';
-  const headerClass = `${headerBgClass} ${STYLES.headerSub}`;
+  const headerClass = clsx(headerBgClass, STYLES.headerSub);
   const hasRightBorder = config.id === 'buyout_after_drr';
   const thClassName = clsx(
     STYLES.thBase,
@@ -124,8 +126,14 @@ const agreedColumn = columnHelper.display({
   size: WIDTHS.XXSM,
   enableSorting: false,
   meta: {
-    thClassName: `${STYLES.thBase} !bg-lavender !border-l-0 !border-t-0 !border-b !border-r border-gray-60`,
-    tdClassName: `${STYLES.tdBase} !border-l-0 !border-t-0 !border-b-0 !border-r border-r-gray-60 `,
+    thClassName: clsx(
+      STYLES.thBase,
+      '!bg-lavender !border-l-0 !border-t-0 !border-b !border-r border-gray-60',
+    ),
+    tdClassName: clsx(
+      STYLES.tdBase,
+      '!border-l-0 !border-t-0 !border-b-0 !border-r border-r-gray-60',
+    ),
     disableCellSelection: true,
     headerLabel: 'План прибыли согласован',
   },
@@ -136,8 +144,11 @@ const profitCalculationGroupColumn = columnHelper.group({
   id: 'profit_calculation_prev_30_days',
   header: 'Расчет прибыли',
   meta: {
-    thClassName:
-      '!bg-green-100 [&::before]:hidden !border-b !border-gray-300 !max-h-15 !min-h-7.5 !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0 !border-r !border-r-gray-300',
+    thClassName: clsx(
+      '!bg-green-100 [&::before]:hidden !border-b !border-gray-300',
+      '!max-h-15 !min-h-7.5 !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0',
+      '!border-r !border-r-gray-300',
+    ),
   },
   columns: PROFIT_COLUMNS.map((column) => createProfitColumn(column)),
 });

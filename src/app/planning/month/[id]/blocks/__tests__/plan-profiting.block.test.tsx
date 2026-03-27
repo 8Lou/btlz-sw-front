@@ -1,8 +1,12 @@
-import { planProfitingBlock } from '../profit-planning';
-import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
+import {
+  planProfitingExpensesBlock,
+  planProfitingMainBlock,
+  planProfitingMarginsBlock,
+} from '@/app/planning/month/[id]/blocks/profit-planning';
+import type { MonthlyPlanningRow } from '@/app/planning/month/[id]/model/MonthlyPlanningRow';
 import { createMonthlyPlanningRow } from './createMonthlyPlanningRow';
 
-describe('planProfitingBlock', () => {
+describe('planProfiting blocks', () => {
   const createRow = (partial: Partial<MonthlyPlanningRow>): MonthlyPlanningRow =>
     createMonthlyPlanningRow({
       avgPrice: 100,
@@ -24,8 +28,13 @@ describe('planProfitingBlock', () => {
       ...partial,
     });
 
-  it('has correct id', () => {
-    expect(planProfitingBlock.id).toBe('profit_planing');
+  it('main block has expected id', () => {
+    expect(planProfitingMainBlock.id).toBe('profit_planing_main');
+  });
+
+  it('expenses section starts collapsed by default', () => {
+    expect(planProfitingExpensesBlock.section?.defaultExpanded).toBe(false);
+    expect(planProfitingExpensesBlock.section?.id).toBe('profit_planing_per_unit_expenses');
   });
 
   it('accessors use mocked planning values when field is null', () => {
@@ -33,12 +42,19 @@ describe('planProfitingBlock', () => {
       avgPrice: null as unknown as number,
     });
 
-    const [group] = planProfitingBlock.columns as {
+    const [group] = planProfitingMainBlock.columns as {
       columns: { accessorFn: (r: MonthlyPlanningRow) => unknown }[];
     }[];
     const someColumn = group.columns[0];
 
     const value = someColumn.accessorFn(row);
     expect(value).not.toBeNull();
+  });
+
+  it('margins block exposes margin columns', () => {
+    const [group] = planProfitingMarginsBlock.columns as {
+      columns: { id: string }[];
+    }[];
+    expect(group.columns.map((c) => c.id)).toEqual(['margin_before_drr', 'margin_with_drr']);
   });
 });

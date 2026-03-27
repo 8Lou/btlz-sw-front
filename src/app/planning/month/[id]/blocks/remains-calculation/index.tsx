@@ -1,4 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table';
+import clsx from 'clsx';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, WIDTHS } from '../utils';
@@ -11,35 +12,41 @@ const remainsBorderBottomDark = 'border-b-1 border-b-gray-600';
 const remainsBorderRight = 'border-r-1 border-r-gray-600';
 const fontStyle = '!font-sans !font-medium';
 
-const remainsGroupThClassName = `${fontStyle} ${remainsBorderBottomLight} !bg-light-blue [&::before]:hidden whitespace-nowrap`;
-const remainsGroupThWithRightBorder = `${remainsGroupThClassName} ${remainsBorderRight}`;
-const remainsLeafThClassName = `${remainsBorderBottomDark} ${fontStyle} !bg-light-blue`;
-const remainsLeafThWithRightBorder = `${remainsLeafThClassName} ${remainsBorderRight}`;
+const remainsGroupThClassName = clsx(
+  fontStyle,
+  remainsBorderBottomLight,
+  '!bg-light-blue',
+  '[&::before]:hidden',
+  'whitespace-nowrap',
+);
+const remainsGroupThWithRightBorder = clsx(remainsGroupThClassName, remainsBorderRight);
+const remainsLeafThClassName = clsx(remainsBorderBottomDark, fontStyle, '!bg-light-blue');
+const remainsLeafThWithRightBorder = clsx(remainsLeafThClassName, remainsBorderRight);
 
-const remainsTdClassName = 'bg-gray-100 text-center';
+const remainsTdClassName = clsx('bg-gray-100', 'text-center');
 
 const getRemainsRequiredTdClassName = (row: MonthlyPlanningRow): string => {
   const requiredToSupply = row.requiredCount;
   const stocksFbo = row.stocksFbo;
 
   if (requiredToSupply == null || stocksFbo == null) {
-    return 'text-center bg-gray-100';
+    return clsx('text-center', 'bg-gray-100');
   }
 
   const isHighlighted = requiredToSupply > stocksFbo;
 
-  return `text-center ${isHighlighted ? 'bg-rose-light' : 'bg-gray-100'}`;
+  return clsx('text-center', isHighlighted ? 'bg-rose-light' : 'bg-gray-100');
 };
 
 const getRemainsToDeliveryTdClassName = (row: MonthlyPlanningRow): string => {
   const value = row.toSupply;
 
   if (value == null) {
-    return `text-center ${remainsBorderRight} bg-gray-100`;
+    return clsx('text-center', remainsBorderRight, 'bg-gray-100');
   }
 
   const isHighlighted = value > 0;
-  return `text-center ${remainsBorderRight} ${isHighlighted ? 'bg-rose-light' : 'bg-gray-100'}`;
+  return clsx('text-center', remainsBorderRight, isHighlighted ? 'bg-rose-light' : 'bg-gray-100');
 };
 
 const remainsCalculationBlockColumns = [

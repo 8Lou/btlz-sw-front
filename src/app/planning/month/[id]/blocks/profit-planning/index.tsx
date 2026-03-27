@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import clsx from 'clsx';
 import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
@@ -11,10 +12,12 @@ import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import { getMarginBackgroundColor, getColumnMinMax, headerWithBreak } from './lib';
 
 const STYLES = {
-  cell: 'w-full h-full flex items-center justify-center !bg-gray-light',
-  thBase:
-    '!bg-lavender !font-sans !p-0 [&::before]:hidden !font-medium !text-sm !text-center !whitespace-normal !break-words !leading-[120%] !overflow-visible !min-w-0',
-  tdBase: '!p-0 !text-center !font-sans !text-sm !bg-white',
+  cell: clsx('w-full h-full flex items-center justify-center', '!bg-gray-light'),
+  thBase: clsx(
+    '!bg-lavender !font-sans !p-0 [&::before]:hidden !font-medium !text-sm !text-center',
+    '!whitespace-normal !break-words !leading-[120%] !overflow-visible !min-w-0',
+  ),
+  tdBase: clsx('!p-0 !text-center !font-sans !text-sm', '!bg-white'),
 } as const;
 
 type PlanProfitingFieldName =
@@ -47,7 +50,7 @@ interface PlanProfitingColumnConfig {
   editable: boolean;
 }
 
-const PROFIT_PLANING_COLUMNS: PlanProfitingColumnConfig[] = [
+const PROFIT_PLANNING_MAIN_COLUMNS: PlanProfitingColumnConfig[] = [
   {
     id: 'price_before_spp',
     header: headerWithBreak('Цена до', 'СПП'),
@@ -76,6 +79,9 @@ const PROFIT_PLANING_COLUMNS: PlanProfitingColumnConfig[] = [
     format: CELL_FORMAT.PERCENT,
     editable: true,
   },
+];
+
+const PROFIT_PLANNING_EXPENSE_COLUMNS: PlanProfitingColumnConfig[] = [
   {
     id: 'sebes_rub',
     header: headerWithBreak('Себестоим', 'ость'),
@@ -139,6 +145,9 @@ const PROFIT_PLANING_COLUMNS: PlanProfitingColumnConfig[] = [
     format: CELL_FORMAT.RUB,
     editable: true,
   },
+];
+
+const PROFIT_PLANNING_MARGIN_COLUMNS: PlanProfitingColumnConfig[] = [
   {
     id: 'margin_before_drr',
     header: () => (
@@ -195,8 +204,11 @@ const createPlanProfitingColumn = (config: PlanProfitingColumnConfig) =>
     size: WIDTHS.SM,
     enableSorting: false,
     meta: {
-      thClassName: `${STYLES.thBase} !border-b !border-b-gray`,
-      tdClassName: `${STYLES.tdBase}`,
+      thClassName: clsx(STYLES.thBase, '!border-b !border-b-gray'),
+      tdClassName: clsx(
+        STYLES.tdBase,
+        config.id === 'additional_costs' && '!border-r !border-r-[var(--color-gray-600)]',
+      ),
       ...(config.editable && { disableCellSelection: true }),
       getExportValue: (cell) => {
         const raw = cell.getValue();
@@ -257,18 +269,53 @@ const createPlanProfitingColumn = (config: PlanProfitingColumnConfig) =>
     },
   });
 
-const planProfitingBlockColumns = PROFIT_PLANING_COLUMNS.map((c) => createPlanProfitingColumn(c));
-
-const planProfitingGroupColumn = columnHelper.group({
-  id: 'profit_planing_section',
+const planProfitingMainGroupColumn = columnHelper.group({
+  id: 'profit_planing_main_section',
   header: 'Планирование Прибыли',
   meta: {
-    thClassName: `${STYLES.thBase} !border-b !border-gray-300`,
+    thClassName: clsx(STYLES.thBase, '!border-b !border-gray-300'),
   },
-  columns: planProfitingBlockColumns,
+  columns: PROFIT_PLANNING_MAIN_COLUMNS.map(createPlanProfitingColumn),
 });
 
-export const planProfitingBlock: PlanningTableBlock<MonthlyPlanningRow> = {
-  id: 'profit_planing',
-  columns: [planProfitingGroupColumn] as ColumnDef<MonthlyPlanningRow>[],
+const PROFIT_PLANNING_EXPENSE_COLUMN_IDS = PROFIT_PLANNING_EXPENSE_COLUMNS.map((c) => c.id);
+
+const planProfitingExpensesGroupColumn = columnHelper.group({
+  id: 'profit_planing_expenses_section',
+  header: 'Расходы на 1 шт.',
+  meta: {
+    thClassName: clsx(STYLES.thBase, '!border-b !border-gray-300'),
+  },
+  columns: PROFIT_PLANNING_EXPENSE_COLUMNS.map(createPlanProfitingColumn),
+});
+
+const planProfitingMarginsGroupColumn = columnHelper.group({
+  id: 'profit_planing_margins_section',
+  header: 'Планирование Прибыли',
+  meta: {
+    thClassName: clsx(STYLES.thBase, '!border-b !border-gray-300'),
+  },
+  columns: PROFIT_PLANNING_MARGIN_COLUMNS.map(createPlanProfitingColumn),
+});
+
+export const planProfitingMainBlock: PlanningTableBlock<MonthlyPlanningRow> = {
+  id: 'profit_planing_main',
+  columns: [planProfitingMainGroupColumn] as ColumnDef<MonthlyPlanningRow>[],
+};
+
+export const planProfitingExpensesBlock: PlanningTableBlock<MonthlyPlanningRow> = {
+  id: 'profit_planing_expenses',
+  section: {
+    id: 'profit_planing_per_unit_expenses',
+    label: 'Расходы на 1 шт.',
+    barColor: 'var(--color-lavender)',
+    defaultExpanded: false,
+    columnIds: PROFIT_PLANNING_EXPENSE_COLUMN_IDS,
+  },
+  columns: [planProfitingExpensesGroupColumn] as ColumnDef<MonthlyPlanningRow>[],
+};
+
+export const planProfitingMarginsBlock: PlanningTableBlock<MonthlyPlanningRow> = {
+  id: 'profit_planing_margins',
+  columns: [planProfitingMarginsGroupColumn] as ColumnDef<MonthlyPlanningRow>[],
 };

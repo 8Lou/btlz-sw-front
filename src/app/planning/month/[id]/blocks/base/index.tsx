@@ -1,4 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table';
+import clsx from 'clsx';
 import ProductCell from '../../ui/cells/ProductCell';
 import AbcAnalysisCell from '../../ui/cells/AbcAnalysisCell';
 import StrategyCell from '../../ui/cells/StrategyCell';
@@ -11,12 +12,16 @@ import { getAbcColor } from '../../model/AbcCategory';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import type { PlanningTableBlock } from '../types';
 
-const commonThClassName =
-  '!bg-lavender !font-medium !font-sans border-b border-gray-600 leading-[120%]';
-const commonThClassNameWithRightBorder =
-  '!bg-lavender !font-medium !font-sans border-b border-r border-gray-600 leading-[120%]';
-const abcAnalysisThClassName =
-  '!bg-lavender !font-medium !font-sans border-b border-gray-600 leading-[120%] font-medium text-sm text-center tracking-normal [&_.flex-1]:max-w-17.25';
+const thLavenderBase = clsx(
+  '!bg-lavender !font-medium !font-sans border-b border-gray-600 leading-[120%]',
+);
+
+const commonThClassNameWithRightBorder = clsx(thLavenderBase, 'border-r border-gray-600');
+
+const abcAnalysisThClassName = clsx(
+  thLavenderBase,
+  'text-sm text-center tracking-normal [&_.flex-1]:max-w-17.25',
+);
 
 export const baseBlockColumns = [
   columnHelper.accessor('nmId', {
@@ -37,8 +42,8 @@ export const baseBlockColumns = [
     enableHiding: true,
     cell: ({ row }) => <ProductCell row={row} />,
     meta: {
-      thClassName: commonThClassName,
-      tdClassName: 'bg-white',
+      thClassName: clsx(thLavenderBase),
+      tdClassName: clsx('bg-white'),
       disableCellSelection: true,
       showSortIcon: true,
       getExportValue: (cell) => {
@@ -69,8 +74,8 @@ export const baseBlockColumns = [
     cell: (ctx) => <StrategyCell row={ctx.row} />,
     enableSorting: false,
     meta: {
-      thClassName: commonThClassName,
-      tdClassName: 'bg-white',
+      thClassName: clsx(thLavenderBase),
+      tdClassName: clsx('bg-white'),
       disableCellSelection: true,
       getExportValue: (cell) => {
         const row = cell.row.original as MonthlyPlanningRow;
@@ -85,7 +90,7 @@ export const baseBlockColumns = [
     cell: (ctx) => <SeasonPlanCheckboxCell row={ctx.row} />,
     meta: {
       thClassName: commonThClassNameWithRightBorder,
-      tdClassName: 'bg-white border-r border-gray-600',
+      tdClassName: clsx('bg-white border-r border-gray-600'),
       disableCellSelection: true,
       getExportValue: (cell) => {
         const row = cell.row.original as MonthlyPlanningRow;
@@ -109,8 +114,8 @@ export const baseBlockColumns = [
     size: WIDTHS.XL5,
     enableSorting: false,
     meta: {
-      thClassName: commonThClassName,
-      tdClassName: 'bg-white',
+      thClassName: clsx(thLavenderBase),
+      tdClassName: clsx('bg-white'),
       disableCellSelection: true,
       headerLabel: 'Главный кластер',
       getExportValue: (cell) => {
@@ -147,7 +152,7 @@ export const baseBlockColumns = [
       size: WIDTHS.XSM,
       meta: {
         thClassName: commonThClassNameWithRightBorder,
-        tdClassName: 'bg-gray-light border-r border-gray-600',
+        tdClassName: clsx('bg-gray-light', 'border-r border-gray-600'),
         headerLabel: 'Позиция по запросу',
         getExportValue: (cell) => {
           const raw = cell.getValue();

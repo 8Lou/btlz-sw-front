@@ -7,12 +7,14 @@ import clsx from 'clsx';
 import { formatCurrencyRubNullable, formatFractionPercentNullable } from '@/utils/format';
 
 const STYLES = {
-  headerMain:
-    'h-15 flex items-center justify-center font-semibold text-sm whitespace-pre-line leading-0.3',
-  headerSub: 'h-7.5 flex items-center justify-center font-medium text-sm leading-[100%]',
-  cell: 'w-full h-full flex items-center justify-center',
-  thBase: '!bg-peach !font-sans !p-0 [&::before]:hidden flex flex-col',
-  tdBase: '!p-0 !text-center !font-sans !text-sm',
+  headerMain: clsx(
+    'h-15 flex items-center justify-center font-semibold text-sm whitespace-pre-line',
+    'leading-0.3',
+  ),
+  headerSub: clsx('h-7.5 flex items-center justify-center font-medium text-sm', 'leading-[100%]'),
+  cell: clsx('w-full h-full flex items-center justify-center'),
+  thBase: clsx('!bg-peach !font-sans !p-0 [&::before]:hidden', 'flex flex-col'),
+  tdBase: clsx('!p-0 !text-center !font-sans !text-sm'),
 } as const;
 
 type PlanProfitFieldName = 'avgPrice' | 'buyoutPercent';
@@ -44,8 +46,8 @@ const PROFIT_COLUMNS: ProfitColumnConfig[] = [
 
 const createProfitColumn = (config: ProfitColumnConfig) => {
   const headerBgClass = '!bg-peach';
-  const headerClass = `${headerBgClass} ${STYLES.headerSub}`;
-  const thClassName = `${STYLES.thBase} ${headerBgClass}`;
+  const headerClass = clsx(headerBgClass, STYLES.headerSub);
+  const thClassName = clsx(STYLES.thBase, headerBgClass);
 
   return columnHelper.accessor((row: MonthlyPlanningRow) => row[config.fieldName], {
     id: config.id,

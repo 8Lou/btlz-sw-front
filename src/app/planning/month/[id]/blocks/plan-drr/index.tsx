@@ -8,12 +8,14 @@ import { formatCurrencyRubNullable, formatFractionPercentNullable } from '@/util
 import { ColumnSumHeader } from '@/app/planning/month/[id]/ui/ColumnSumHeader';
 
 const STYLES = {
-  headerMain:
-    'h-15 flex items-center justify-center font-semibold text-sm whitespace-pre-line leading-[120%]',
-  headerSub: 'h-7.5 flex items-center justify-center font-medium text-sm leading-[100%]',
-  cell: 'w-full h-full flex items-center justify-center',
-  thBase: '!bg-peach !font-sans !p-0 [&::before]:hidden flex flex-col',
-  tdBase: '!p-0 !text-center !font-sans !text-sm',
+  headerMain: clsx(
+    'h-15 flex items-center justify-center font-semibold text-sm whitespace-pre-line',
+    'leading-[120%]',
+  ),
+  headerSub: clsx('h-7.5 flex items-center justify-center font-medium text-sm', 'leading-[100%]'),
+  cell: clsx('w-full h-full flex items-center justify-center'),
+  thBase: clsx('!bg-peach !font-sans !p-0 [&::before]:hidden', 'flex flex-col'),
+  tdBase: clsx('!p-0 !text-center !font-sans !text-sm'),
 } as const;
 
 type DrrFieldName = 'advSumAutoSearch' | 'drrFromOrdersPrev' | 'drrFromBuyoutsPrev';
@@ -48,8 +50,8 @@ const DRR_COLUMNS: DrrColumnConfig[] = [
 
 const createDrrColumn = (config: DrrColumnConfig) => {
   const headerBgClass = '!bg-peach';
-  const headerClass = `${headerBgClass} ${STYLES.headerSub}`;
-  const thClassName = `${STYLES.thBase} ${headerBgClass}`;
+  const headerClass = clsx(headerBgClass, STYLES.headerSub);
+  const thClassName = clsx(STYLES.thBase, headerBgClass);
 
   return columnHelper.accessor((row: MonthlyPlanningRow) => row[config.fieldName], {
     id: config.id,

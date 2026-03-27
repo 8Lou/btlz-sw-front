@@ -13,12 +13,14 @@ import type { DrrType } from '../../model/types';
 import { ColumnSumHeader } from '@/app/planning/month/[id]/ui/ColumnSumHeader';
 
 const STYLES = {
-  headerMain:
-    'h-15 flex items-center justify-center font-semibold text-sm whitespace-pre-line leading-[120%]',
-  headerSub: 'h-7.5 flex items-center justify-center font-medium text-sm leading-[100%]',
-  cell: 'w-full h-full flex items-center justify-center',
-  thBase: '!bg-lavender !font-sans !p-0 [&::before]:hidden flex flex-col',
-  tdBase: '!p-0 !text-center !font-sans !text-sm',
+  headerMain: clsx(
+    'h-15 flex items-center justify-center font-semibold text-sm whitespace-pre-line',
+    'leading-[120%]',
+  ),
+  headerSub: clsx('h-7.5 flex items-center justify-center font-medium text-sm', 'leading-[100%]'),
+  cell: clsx('w-full h-full flex items-center justify-center'),
+  thBase: clsx('!bg-lavender !font-sans !p-0 [&::before]:hidden', 'flex flex-col'),
+  tdBase: clsx('!p-0 !text-center !font-sans !text-sm'),
 } as const;
 
 type PlanProfitFieldName = 'advSum' | 'drrMonth';
@@ -83,8 +85,8 @@ const COLUMN_ID_PREFIX = 'plan_by_week_plan_month_';
 
 const createProfitColumn = (config: ProfitColumnConfig) => {
   const headerBgClass = '!bg-lavender';
-  const headerClass = `${headerBgClass} ${STYLES.headerSub}`;
-  const thClassName = `${STYLES.thBase} ${headerBgClass}`;
+  const headerClass = clsx(headerBgClass, STYLES.headerSub);
+  const thClassName = clsx(STYLES.thBase, headerBgClass);
 
   const Cell = ({ ctx }: { ctx: CellContext<MonthlyPlanningRow, number | null> }) => {
     const { filters } = useTableData();

@@ -1,4 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table';
+import clsx from 'clsx';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper } from '../utils';
@@ -6,12 +7,17 @@ import { formatCurrencyRubNullable, formatFractionPercentNullable } from '@/util
 import { getDynamicsBgStyleForRow } from '../../lib/dynamics-formatting';
 
 const STYLES = {
-  headerMain:
-    'h-15 flex items-center justify-center font-semibold text-sm !border-b whitespace-pre-line !leading-[120%]',
-  headerSub: 'h-7.5 flex items-center justify-center font-medium text-sm',
-  cell: 'w-full h-full flex items-center justify-center',
-  thBase: '!h-22.5 !font-sans !p-0 [&::before]:hidden flex flex-col border-r border-r-gray-600',
-  tdBase: '!p-0 !text-center !font-sans !text-sm border-r border-r-gray-600',
+  headerMain: clsx(
+    'h-15 flex items-center justify-center font-semibold text-sm whitespace-pre-line',
+    '!border-b !leading-[120%]',
+  ),
+  headerSub: clsx('h-7.5 flex items-center justify-center font-medium text-sm'),
+  cell: clsx('w-full h-full flex items-center justify-center'),
+  thBase: clsx(
+    '!h-22.5 !font-sans !p-0 [&::before]:hidden flex flex-col',
+    'border-r border-r-gray-600',
+  ),
+  tdBase: clsx('!p-0 !text-center !font-sans !text-sm', 'border-r border-r-gray-600'),
 } as const;
 
 interface WeekColumnConfig {
@@ -51,9 +57,9 @@ const getWeekExportValue = (row: MonthlyPlanningRow, week: WeekColumnConfig): st
 
 const createWeekColumn = (week: WeekColumnConfig): ColumnDef<MonthlyPlanningRow> => {
   const headerBgClass = '!bg-lavender';
-  const headerMainClass = `${headerBgClass} ${STYLES.headerMain} !border-gray-20`;
-  const headerSubClass = `${headerBgClass} ${STYLES.headerSub} !border-gray-60`;
-  const thClassName = `${STYLES.thBase} ${headerBgClass}`;
+  const headerMainClass = clsx(headerBgClass, STYLES.headerMain, '!border-gray-20');
+  const headerSubClass = clsx(headerBgClass, STYLES.headerSub, '!border-gray-60');
+  const thClassName = clsx(STYLES.thBase, headerBgClass);
   const isSingleColumn = week.countFieldName == null;
 
   return columnHelper.accessor((row: MonthlyPlanningRow) => row, {

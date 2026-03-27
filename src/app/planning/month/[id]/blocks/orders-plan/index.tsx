@@ -15,12 +15,14 @@ const ordersPlanBorderBottomDark = 'border-b-1 border-b-gray-600';
 const fontStyle = '!font-sans !font-medium';
 const weekSeparatorBorder = 'border-r border-r-gray-600';
 
-const ordersPlanGroupThClassName = `${ordersPlanBorderBottomLight} !bg-coral-light [&::before]:hidden ${fontStyle}`;
-const ordersPlanGroupThWithRightBorder = `${ordersPlanGroupThClassName}`;
-const ordersPlanLeafThClassName = `${ordersPlanBorderBottomDark} ${fontStyle} !bg-coral-light `;
-const ordersPlanLeafThWithRightBorder = `${ordersPlanLeafThClassName}`;
-
-const ordersPlanTdClassName = 'bg-gray-100 text-center';
+const ordersPlanGroupThClassName = clsx(
+  ordersPlanBorderBottomLight,
+  '!bg-coral-light',
+  '[&::before]:hidden',
+  fontStyle,
+);
+const ordersPlanLeafThClassName = clsx(ordersPlanBorderBottomDark, fontStyle, '!bg-coral-light');
+const ordersPlanTdClassName = clsx('bg-gray-100', 'text-center');
 const ordersPlanTdWithRightBorder = clsx(ordersPlanTdClassName, weekSeparatorBorder);
 
 const WEEK_NAMES: Record<number, string> = {
@@ -68,7 +70,7 @@ function weekGroup(weekKey: number): ColumnDef<MonthlyPlanningRow, number>[] {
       enableSorting: false,
       size: WIDTHS.XSM,
       meta: {
-        thClassName: ordersPlanLeafThWithRightBorder,
+        thClassName: ordersPlanLeafThClassName,
         tdClassName: ordersPlanTdWithRightBorder,
         headerLabel: `Кол-во (${weekName})`,
         getExportValue: (cell) => String(cell.getValue() ?? ''),
@@ -85,7 +87,7 @@ const ordersPlanBlockColumns = [
     id: 'orders_plan_section',
     header: 'План по Заказам',
     meta: {
-      thClassName: ordersPlanGroupThWithRightBorder,
+      thClassName: ordersPlanGroupThClassName,
     },
     columns: [
       columnHelper.group({
@@ -133,7 +135,7 @@ const ordersPlanBlockColumns = [
         id: 'orders_plan_month',
         header: 'Месяц',
         meta: {
-          thClassName: ordersPlanGroupThWithRightBorder,
+          thClassName: ordersPlanGroupThClassName,
         },
         columns: [
           columnHelper.accessor('ordersSum', {
@@ -160,7 +162,7 @@ const ordersPlanBlockColumns = [
             enableSorting: false,
             size: WIDTHS.XSM,
             meta: {
-              thClassName: ordersPlanLeafThWithRightBorder,
+              thClassName: ordersPlanLeafThClassName,
               tdClassName: ordersPlanTdWithRightBorder,
               headerLabel: 'Кол-во (Месяц)',
               getExportValue: (cell) => String(cell.getValue() ?? ''),

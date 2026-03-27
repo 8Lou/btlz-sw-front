@@ -24,7 +24,11 @@ import { monthlyForecastBlock } from '@/app/planning/month/[id]/blocks/monthly-f
 import { weeklyPlanCalcBlock } from '@/app/planning/month/[id]/blocks/weekly-plan-calculation';
 import { planProfitBlock } from '@/app/planning/month/[id]/blocks/plan-profit';
 import { profitCalculationBlock } from '@/app/planning/month/[id]/blocks/profit-calculation';
-import { planProfitingBlock } from '@/app/planning/month/[id]/blocks/profit-planning';
+import {
+  planProfitingExpensesBlock,
+  planProfitingMainBlock,
+  planProfitingMarginsBlock,
+} from '@/app/planning/month/[id]/blocks/profit-planning';
 import { planByWeekDrrBlock } from '@/app/planning/month/[id]/blocks/plan-by-week-drr';
 import { planByWeekPlanMonthBlock } from '@/app/planning/month/[id]/blocks/plan-by-week-plan-month';
 import { planByWeekBlock } from '@/app/planning/month/[id]/blocks/plan-by-week';
@@ -42,7 +46,9 @@ export const PLANNING_TABLE_BLOCKS: PlanningTableBlock<MonthlyPlanningRow>[] = [
   planByWeekDrrBlock,
   remainsCalculationBlock,
   planProfitBlock,
-  planProfitingBlock,
+  planProfitingMainBlock,
+  planProfitingExpensesBlock,
+  planProfitingMarginsBlock,
   profitCalculationBlock,
   factDataBlock,
 ];
