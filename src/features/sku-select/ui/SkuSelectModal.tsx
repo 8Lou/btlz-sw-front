@@ -2,20 +2,30 @@
 
 import SearchIcon from '@/icons/SearchIcon';
 import Input from '@/shared/ui/input/Input';
-import { useRef, useState } from 'react';
+import { ChangeEvent, useRef, useState } from 'react';
 import { SkuActions } from './SkuActions';
 import { SkuList } from './SkuList';
 import { SkuSelectAll } from './SkuSelectAll';
 import { SkuItem } from './types';
 
-export interface SkuSelectModalProps {
+interface Props {
   onClose: () => void;
   onApply: (selectedIds: number[]) => void;
   items: SkuItem[];
   value?: number[];
+  // TODO: Убрать этот проп и вернуть мультиселект когда бэкенд поддержит множественный выбор SKU
+  isSingleSelect?: boolean;
 }
 
-export const SkuSelectModal = ({ onClose, onApply, items, value = [] }: SkuSelectModalProps) => {
+export type SkuSelectModalProps = Props;
+
+export const SkuSelectModal = ({
+  onClose,
+  onApply,
+  items,
+  value = [],
+  isSingleSelect = false,
+}: Props) => {
   const [search, setSearch] = useState('');
   const [selectedIds, setSelectedIds] = useState<number[]>(value);
   const initialIds = useRef<number[]>(value);
@@ -33,7 +43,11 @@ export const SkuSelectModal = ({ onClose, onApply, items, value = [] }: SkuSelec
   const isIndeterminate = filtered.some((item) => selectedIds.includes(item.id)) && !isAllSelected;
 
   const toggle = (id: number) => {
-    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
+    if (isSingleSelect) {
+      setSelectedIds((prev) => (prev.includes(id) ? [] : [id]));
+    } else {
+      setSelectedIds((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
+    }
   };
 
   const toggleAll = () => {
@@ -45,6 +59,8 @@ export const SkuSelectModal = ({ onClose, onApply, items, value = [] }: SkuSelec
     setSelectedIds((prev) => [...new Set([...prev, ...filteredIds])]);
   };
 
+  const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => setSearch(e.target.value);
+  const handleReset = () => setSelectedIds(initialIds.current);
   const handleApply = () => {
     onApply(selectedIds);
     onClose();
@@ -58,8 +74,8 @@ export const SkuSelectModal = ({ onClose, onApply, items, value = [] }: SkuSelec
           placeholder="Поиск"
           prefixIcon={<SearchIcon width={16} height={16} color="var(--color-gray-600)" />}
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="!text-sm"
+          onChange={handleSearchChange}
+          className="text-sm!"
         />
       </div>
 
@@ -71,7 +87,7 @@ export const SkuSelectModal = ({ onClose, onApply, items, value = [] }: SkuSelec
         listRef={listRef}
       />
 
-      {filtered.length > 0 && (
+      {filtered.length > 0 && !isSingleSelect && (
         <SkuSelectAll
           isAllSelected={isAllSelected}
           isIndeterminate={isIndeterminate}
@@ -79,7 +95,7 @@ export const SkuSelectModal = ({ onClose, onApply, items, value = [] }: SkuSelec
         />
       )}
 
-      <SkuActions onApply={handleApply} onReset={() => setSelectedIds(initialIds.current)} />
+      <SkuActions onApply={handleApply} onReset={handleReset} />
     </div>
   );
 };
