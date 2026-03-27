@@ -17,6 +17,7 @@ const defaultColumns = [
     id: 'title',
     header: 'Товар',
     size: 236,
+    enableSorting: true,
     cell: ({ row, table }) => <ItemColumn table={table} row={row} />,
     meta: {
       thStyles: defaultThStyles,
@@ -33,6 +34,7 @@ const defaultColumns = [
   columnHelper.accessor('tags', {
     header: 'Теги',
     size: WIDTHS.XL2,
+    enableSorting: true,
     cell: ({ row, table }) => {
       const { sid, nmId, tags } = row.original;
       const safeTags =
