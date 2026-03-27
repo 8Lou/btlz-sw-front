@@ -32,6 +32,18 @@ const coreFinancialMetrics = [
     },
     cell: ({ row }) => formatPercent(row.original.buyoutPercentSpecial, 1),
   }),
+  columnHelper.accessor('taxType', {
+    header: 'Тип\nналого\nобложе\nния',
+    id: 'taxType',
+    size: WIDTHS.SM,
+
+    meta: {
+      headerText: 'Тип налогообложения',
+      thStyles: defaultThStyles,
+      thClassName: 'whitespace-pre-line',
+    },
+    cell: ({ row }) => row.original.taxType ?? '—',
+  }),
   columnHelper.accessor('tax', {
     header: () => (
       <div className="flex flex-col items-center h-full w-full">
