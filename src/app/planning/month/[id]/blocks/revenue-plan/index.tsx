@@ -1,4 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table';
+import clsx from 'clsx';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, WIDTHS } from '../utils';
@@ -10,17 +11,22 @@ import {
   formatNumber,
 } from '@/utils/format';
 
-const commonThClassName =
-  '!bg-peach !font-medium !font-sans border-b border-gray-300 leading-[120%] text-gray-900';
-const revenuePlanThClassName = `${commonThClassName} !text-center leading-[120%]`;
-const revenuePlanTdClassName = 'flex items-center justify-center bg-gray-100';
+const commonThClassName = clsx(
+  '!bg-peach !font-medium !font-sans',
+  'border-b border-gray-300 leading-[120%] text-gray-900',
+);
+const revenuePlanThClassName = clsx(commonThClassName, '!text-center', 'leading-[120%]');
+const revenuePlanTdClassName = clsx('flex items-center justify-center', 'bg-gray-100');
 
 const revenuePlanBlockColumns = [
   columnHelper.group({
     id: 'revenue_prev_30_days',
     header: 'Предыдущие 30 дней',
     meta: {
-      thClassName: `${revenuePlanThClassName} !border-r-1 !border-r-gray-600 [&::before]:hidden`,
+      thClassName: clsx(
+        revenuePlanThClassName,
+        '!border-r-1 !border-r-gray-600 [&::before]:hidden',
+      ),
     },
     columns: [
       columnHelper.accessor('daysInStock', {
@@ -28,7 +34,7 @@ const revenuePlanBlockColumns = [
         header: 'Дней в наличии',
         size: WIDTHS.XSM,
         meta: {
-          thClassName: `${revenuePlanThClassName} !border-b-1 !border-b-gray-600`,
+          thClassName: clsx(revenuePlanThClassName, '!border-b-1 !border-b-gray-600'),
           tdClassName: revenuePlanTdClassName,
           getExportValue: (cell) => {
             const raw = cell.getValue();
@@ -44,7 +50,7 @@ const revenuePlanBlockColumns = [
         header: 'Заказы',
         size: WIDTHS.XL3,
         meta: {
-          thClassName: `${revenuePlanThClassName} [&::before]:hidden`,
+          thClassName: clsx(revenuePlanThClassName, '[&::before]:hidden'),
         },
         columns: [
           columnHelper.accessor('checklistOrdersSum', {
@@ -54,7 +60,7 @@ const revenuePlanBlockColumns = [
             size: 100,
             enableSorting: false,
             meta: {
-              thClassName: `${revenuePlanThClassName} !border-b-1 !border-b-gray-600`,
+              thClassName: clsx(revenuePlanThClassName, '!border-b-1 !border-b-gray-600'),
               tdClassName: revenuePlanTdClassName,
               headerLabel: 'Сумма заказов',
               getExportValue: (cell) => {
@@ -73,7 +79,7 @@ const revenuePlanBlockColumns = [
             size: WIDTHS.XSM,
             enableSorting: false,
             meta: {
-              thClassName: `${revenuePlanThClassName} !border-b-1 !border-b-gray-600`,
+              thClassName: clsx(revenuePlanThClassName, '!border-b-1 !border-b-gray-600'),
               tdClassName: revenuePlanTdClassName,
               headerLabel: 'Кол-во заказов',
               getExportValue: (cell) => {
@@ -102,7 +108,7 @@ const revenuePlanBlockColumns = [
             enableSorting: false,
             size: 100,
             meta: {
-              thClassName: `${revenuePlanThClassName} !border-b-1 !border-b-gray-600`,
+              thClassName: clsx(revenuePlanThClassName, '!border-b-1 !border-b-gray-600'),
               tdClassName: revenuePlanTdClassName,
               headerLabel: 'Сумма выкупов',
               getExportValue: (cell) => {
@@ -121,7 +127,7 @@ const revenuePlanBlockColumns = [
             enableSorting: false,
             size: WIDTHS.XSM,
             meta: {
-              thClassName: `${revenuePlanThClassName} !border-b-1 !border-b-gray-600`,
+              thClassName: clsx(revenuePlanThClassName, '!border-b-1 !border-b-gray-600'),
               tdClassName: revenuePlanTdClassName,
               headerLabel: 'Кол-во выкупов',
               getExportValue: (cell) => {
@@ -140,7 +146,10 @@ const revenuePlanBlockColumns = [
         header: '% заказов с внешки',
         size: 100,
         meta: {
-          thClassName: `${revenuePlanThClassName} !border-b-1 !border-b-gray-600 [&_.flex-1]:min-w-21`,
+          thClassName: clsx(
+            revenuePlanThClassName,
+            '!border-b-1 !border-b-gray-600 [&_.flex-1]:min-w-21',
+          ),
           tdClassName: revenuePlanTdClassName,
           getExportValue: (cell) => {
             const raw = cell.getValue();
@@ -157,8 +166,11 @@ const revenuePlanBlockColumns = [
         header: 'Заказов без внешки',
         size: 100,
         meta: {
-          thClassName: `${revenuePlanThClassName} !border-r-1 !border-r-gray-600 !border-b-1 !border-b-gray-600 [&_.flex-1]:[&_.flex-1]:min-w-20.5`,
-          tdClassName: `${revenuePlanTdClassName} !border-r-1 !border-r-gray-600`,
+          thClassName: clsx(
+            revenuePlanThClassName,
+            '!border-r-1 !border-r-gray-600 !border-b-1 !border-b-gray-600 [&_.flex-1]:[&_.flex-1]:min-w-20.5',
+          ),
+          tdClassName: clsx(revenuePlanTdClassName, '!border-r-1 !border-r-gray-600'),
           getExportValue: (cell) => {
             const raw = cell.getValue();
             return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';

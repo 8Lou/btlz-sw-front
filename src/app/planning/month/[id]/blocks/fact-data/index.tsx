@@ -15,13 +15,17 @@ import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import PlanningCheckboxCell from '../../ui/cells/PlanningCheckboxCell';
 
 const STYLES = {
-  headerMain:
-    'h-15 flex items-center justify-center !font-sans !font-medium leading-[120%] text-center text-gray-900 whitespace-pre-line',
-  headerSub:
-    'h-7.5 flex items-center justify-center !font-sans !font-medium leading-[120%] text-center text-gray-900 !border-t-1 !border-gray-300',
-  thBase: '!bg-lavender !font-sans !p-0 [&::before]:hidden flex flex-col',
-  tdBase: '!p-0 !text-center !font-sans !text-sm !bg-gray-100',
-  borderRight: '!border-r-1 !border-r-gray-600',
+  headerMain: clsx(
+    'h-15 flex items-center justify-center',
+    '!font-sans !font-medium leading-[120%] text-center text-gray-900 whitespace-pre-line',
+  ),
+  headerSub: clsx(
+    'h-7.5 flex items-center justify-center',
+    '!font-sans !font-medium leading-[120%] text-center text-gray-900 !border-t-1 !border-gray-300',
+  ),
+  thBase: clsx('!bg-lavender !font-sans !p-0 [&::before]:hidden', 'flex flex-col'),
+  tdBase: clsx('!p-0 !text-center !font-sans !text-sm', '!bg-gray-100'),
+  borderRight: clsx('!border-r-1 !border-r-gray-600'),
 } as const;
 
 const factDataTdClassName = STYLES.tdBase;
@@ -110,8 +114,8 @@ const factDataBlockColumns = [
     size: WIDTHS.SM,
     enableSorting: false,
     meta: {
-      thClassName: `${STYLES.borderRight} ${STYLES.thBase}`,
-      tdClassName: `${factDataTdClassName} ${STYLES.borderRight}`,
+      thClassName: clsx(STYLES.borderRight, STYLES.thBase),
+      tdClassName: clsx(factDataTdClassName, STYLES.borderRight),
       headerLabel: 'ДРР актуальный',
       getExportValue: (cell) => {
         const raw = cell.getValue();
@@ -282,8 +286,8 @@ const factDataBlockColumns = [
     size: WIDTHS.XXSM,
     enableSorting: false,
     meta: {
-      thClassName: `${STYLES.thBase} ${STYLES.borderRight}`,
-      tdClassName: `${STYLES.borderRight} bg-white`,
+      thClassName: clsx(STYLES.thBase, STYLES.borderRight),
+      tdClassName: clsx(STYLES.borderRight, 'bg-white'),
       disableCellSelection: true,
       headerLabel: 'План выполнен',
     },

@@ -32,15 +32,17 @@ const WEEK_CONFIG = {
 } as const;
 
 const STYLES = {
-  headerMain:
-    'h-15 flex items-center justify-center font-semibold text-sm !border-b whitespace-pre-line leading-[120%]',
-  headerSub: 'h-7.5 flex items-center justify-center font-medium text-sm',
-  cell: 'w-full h-full min-h-full flex items-center justify-center',
-  thBase: '!h-22.5 !font-sans !p-0 [&::before]:hidden flex flex-col',
-  tdBase: '!p-0 !text-center !font-sans !text-sm',
-  headerMainWeekly: '!bg-weekly-header !border-gray-20',
-  headerSubWeekly: '!bg-weekly-header !border-gray-60',
-  thWeekly: '!bg-weekly-header',
+  headerMain: clsx(
+    'h-15 flex items-center justify-center font-semibold text-sm whitespace-pre-line',
+    '!border-b leading-[120%]',
+  ),
+  headerSub: clsx('h-7.5 flex items-center justify-center font-medium text-sm'),
+  cell: clsx('w-full h-full min-h-full flex items-center justify-center'),
+  thBase: clsx('!h-22.5 !font-sans !p-0 [&::before]:hidden', 'flex flex-col'),
+  tdBase: clsx('!p-0 !text-center !font-sans !text-sm'),
+  headerMainWeekly: clsx('!bg-weekly-header !border-gray-20'),
+  headerSubWeekly: clsx('!bg-weekly-header !border-gray-60'),
+  thWeekly: clsx('!bg-weekly-header'),
 } as const;
 
 type EditMode = 'byWeeks' | 'byMonth' | false;
@@ -135,8 +137,8 @@ const WeekHeader = ({ week }: { week: WeekColumnConfig }) => {
 
   return (
     <div className="flex flex-col h-full w-full">
-      <div className={`${STYLES.headerMain} ${STYLES.headerMainWeekly}`}>{headerName}</div>
-      <div className={`${STYLES.headerSub} ${STYLES.headerSubWeekly}`}>
+      <div className={clsx(STYLES.headerMain, STYLES.headerMainWeekly)}>{headerName}</div>
+      <div className={clsx(STYLES.headerSub, STYLES.headerSubWeekly)}>
         <ColumnSumHeader
           accessor={week.fieldName}
           format={format}
@@ -214,7 +216,7 @@ const getWeekTdClassName = (week: WeekColumnConfig, isDynamics: boolean) => {
 };
 
 const getWeekMeta = (week: WeekColumnConfig, isDynamics: boolean) => ({
-  thClassName: `${STYLES.thBase} ${STYLES.thWeekly}`,
+  thClassName: clsx(STYLES.thBase, STYLES.thWeekly),
   tdClassName: getWeekTdClassName(week, isDynamics),
   ...(week.editable && { disableCellSelection: true }),
   ...(isDynamics && {

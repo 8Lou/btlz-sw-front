@@ -1,4 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table';
+import clsx from 'clsx';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, WIDTHS } from '../utils';
@@ -55,17 +56,24 @@ const MonthlyForecastOrdersHeader = () => {
   );
 };
 
-const monthlyForecastSharedStyles =
-  '!max-h-15 !min-h-7.5 !bg-weekly-header !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0';
-const periodSharedStyles =
-  '!bg-white !p-0 !text-center !font-sans !font-medium !text-sm !leading-[120%] flex items-center justify-center';
+const monthlyForecastSharedStyles = clsx(
+  '!max-h-15 !min-h-7.5 !p-0 !text-center',
+  '!bg-weekly-header !font-sans !font-medium !text-sm !leading-[120%]',
+);
+const periodSharedStyles = clsx(
+  '!bg-white !p-0 !text-center !font-sans !font-medium !text-sm !leading-[120%]',
+  'flex items-center justify-center',
+);
 
 const monthlyForecastColumns = [
   columnHelper.group({
     id: 'forecast_group',
     header: 'Прогноз плана месяц',
     meta: {
-      thClassName: `[&::before]:hidden !border-b !border-gray-300 ${monthlyForecastSharedStyles}`,
+      thClassName: clsx(
+        '[&::before]:hidden !border-b !border-gray-300',
+        monthlyForecastSharedStyles,
+      ),
     },
     columns: [
       columnHelper.accessor((row) => row.marketPeriod1 ?? null, {
@@ -74,7 +82,7 @@ const monthlyForecastColumns = [
         size: WIDTHS.XSM,
         enableSorting: false,
         meta: {
-          thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
+          thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),
           tdClassName: periodSharedStyles,
           fieldName: 'marketPeriod1',
           disableCellSelection: true,
@@ -97,8 +105,8 @@ const monthlyForecastColumns = [
         size: WIDTHS.XSM,
         enableSorting: false,
         meta: {
-          thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
-          tdClassName: periodSharedStyles,
+          thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),
+          tdClassName: clsx(periodSharedStyles),
           fieldName: 'marketPeriod2',
           disableCellSelection: true,
           getExportValue: (cell) => String(cell.getValue() ?? ''),
@@ -120,7 +128,7 @@ const monthlyForecastColumns = [
         size: WIDTHS.XSM,
         enableSorting: false,
         meta: {
-          thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
+          thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),
           tdClassName: (row: MonthlyPlanningRow) =>
             getForecastMarketPercentTdClassName(row, periodSharedStyles),
           getExportValue: (cell) => formatForecastMarketPercentLabel(cell.getValue()),
@@ -133,7 +141,7 @@ const monthlyForecastColumns = [
         size: WIDTHS.XSM,
         enableSorting: false,
         meta: {
-          thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
+          thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),
           tdClassName: periodSharedStyles,
           fieldName: 'forecastDaysInStock',
           disableCellSelection: true,
@@ -154,7 +162,10 @@ const monthlyForecastColumns = [
         id: 'orders',
         header: () => <MonthlyForecastOrdersHeader />,
         meta: {
-          thClassName: `!h-7.25 [&::before]:hidden !border-b !border-gray-300 ${monthlyForecastSharedStyles}`,
+          thClassName: clsx(
+            '!h-7.25 [&::before]:hidden !border-b !border-gray-300',
+            monthlyForecastSharedStyles,
+          ),
         },
         columns: [
           columnHelper.accessor((row) => row.forecastPlanMonthSum ?? null, {
@@ -169,8 +180,8 @@ const monthlyForecastColumns = [
             size: WIDTHS.SM,
             enableSorting: false,
             meta: {
-              thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
-              tdClassName: 'bg-gray-light flex items-center justify-center',
+              thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),
+              tdClassName: clsx('bg-gray-light', 'flex items-center justify-center'),
               getExportValue: (cell) => formatCurrencyRubNullable(cell.getValue()) ?? '',
             },
             cell: (ctx) => <div>{formatCurrencyRubNullable(ctx.getValue())}</div>,
@@ -187,8 +198,8 @@ const monthlyForecastColumns = [
             size: WIDTHS.XSM,
             enableSorting: false,
             meta: {
-              thClassName: `border-b border-gray-600 ${monthlyForecastSharedStyles}`,
-              tdClassName: 'bg-gray-light flex items-center justify-center',
+              thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),
+              tdClassName: clsx('bg-gray-light', 'flex items-center justify-center'),
               getExportValue: (cell) => formatNumberNullable(cell.getValue()) ?? '',
             },
             cell: (ctx) => <div>{formatNumberNullable(ctx.getValue())}</div>,

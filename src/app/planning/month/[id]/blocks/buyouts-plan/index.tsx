@@ -19,7 +19,8 @@ const groupThClassName = clsx(borderBottomLight, fontStyle, '!bg-lavender', '[&:
 const groupThWithRightBorder = clsx(groupThClassName, weekSeparatorBorder);
 const leafThClassName = clsx(borderBottomDark, fontStyle, '!bg-lavender');
 
-const tdClassName = 'bg-gray-100 text-center';
+const tdClassName = clsx('bg-gray-100', 'text-center');
+const tdWithRightBorder = clsx(tdClassName, weekSeparatorBorder);
 
 const BUYOUTS_WEEK_NAMES: Record<number, string> = {
   1: 'Неделя 1',
@@ -66,7 +67,7 @@ function buildWeekGroup(weekKey: number) {
       size: WIDTHS.XSM,
       meta: {
         thClassName: leafThClassName,
-        tdClassName: `${tdClassName} ${weekSeparatorBorder}`,
+        tdClassName: tdWithRightBorder,
         headerLabel: `Кол-во (${weekName})`,
         getExportValue: (cell) => String(cell.getValue() ?? ''),
       },
@@ -76,8 +77,6 @@ function buildWeekGroup(weekKey: number) {
     }),
   ];
 }
-
-const tdWithRightBorder = clsx(tdClassName, weekSeparatorBorder);
 
 const buyoutsPlanBlockColumns = [
   columnHelper.group({

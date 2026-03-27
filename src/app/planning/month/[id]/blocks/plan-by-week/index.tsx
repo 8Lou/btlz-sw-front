@@ -17,11 +17,15 @@ import clsx from 'clsx';
 import { ColumnSumHeader } from '@/app/planning/month/[id]/ui/ColumnSumHeader';
 
 const STYLES = {
-  groupTh:
-    '!bg-lavender [&::before]:hidden !font-sans !font-medium border-b-1 border-b-gray-300 !row-end-3',
-  leafTh:
-    '!bg-lavender !font-sans !font-medium border-b-1 border-b-gray-600 !row-start-3 !row-end-4',
-  td: '!p-0 !text-center !font-sans !text-sm',
+  groupTh: clsx(
+    '!bg-lavender [&::before]:hidden !font-sans !font-medium',
+    'border-b-1 border-b-gray-300 !row-end-3',
+  ),
+  leafTh: clsx(
+    '!bg-lavender !font-sans !font-medium',
+    'border-b-1 border-b-gray-600 !row-start-3 !row-end-4',
+  ),
+  td: clsx('!p-0 !text-center !font-sans !text-sm'),
 } as const;
 
 const PLAN2_SUM_KEYS = ['drrRubW1', 'drrRubW2', 'drrRubW3', 'drrRubW4', 'drrRubW5'] as const;
