@@ -12,6 +12,9 @@ import ProductSelectModal from '@/app/planning/month/[id]/ui/ProductSelectModal'
 import productCellStyles from '@/app/planning/month/[id]/ui/cells/ProductCell.module.scss';
 import { useWbCards } from '@/hooks/useWbCards';
 import styles from './ExternalCostsDraft.module.scss';
+const MAX_COST_INPUT_LENGTH = 15;
+const sanitizeCostsInput = (value: string): string =>
+  value.replace(/\D/g, '').slice(0, MAX_COST_INPUT_LENGTH);
 
 interface Props extends PinnedRowRenderProps<ExternalCostRow> {
   draftRow: ExternalCostRow | null;
@@ -82,7 +85,7 @@ export default function ExternalCostsDraft({
     !Number.isNaN(draftRow.costs);
 
   const handleCostsChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const nextValue = event.target.value;
+    const nextValue = sanitizeCostsInput(event.target.value);
 
     onDraftChange({
       costs: nextValue === '' ? null : Number(nextValue),
@@ -249,6 +252,7 @@ export default function ExternalCostsDraft({
               placeholder="0"
               className="bg-background!"
               value={draftRow?.costs ?? ''}
+              maxLength={MAX_COST_INPUT_LENGTH}
               onChange={handleCostsChange}
             />
           </DraftCell>
