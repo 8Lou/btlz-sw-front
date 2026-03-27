@@ -6,7 +6,7 @@ import clsx from 'clsx';
 import { API_URL, getAuthHeaders, handleResponse } from '@/api/api';
 import Button from '@/shared/ui/button/Button';
 import type { ExternalCostRow } from './types';
-import ExternalCostsProductCell from './table/ui/ExternalCostsProductCell';
+import { ProductInfoCell } from '@/shared/ui/table/cells/ProductInfoCell';
 import { EditableCell } from '@/shared/ui/table/cells/editable';
 import { createEditableCellStore } from '@/shared/ui/table/cells/editable/useCreateEditableCellStore';
 import { TrashIcon } from '@/icons';
@@ -162,7 +162,14 @@ export function getExternalCostsColumns({
       accessorFn: (row): string => `${row.title || ''} ${row.nmId || ''}`.trim(),
       size: 250,
       enableHiding: true,
-      cell: ({ row }) => <ExternalCostsProductCell row={row} />,
+      cell: ({ row }) => (
+        <ProductInfoCell
+          photoUrl={row.original.photoUrl}
+          title={row.original.title}
+          nmId={row.original.nmId}
+          vendorCode={row.original.vendorCode}
+        />
+      ),
       meta: {
         thClassName: commonThClassName,
         tdClassName: '!bg-white !p-0',
