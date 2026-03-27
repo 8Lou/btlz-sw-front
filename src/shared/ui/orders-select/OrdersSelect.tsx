@@ -189,10 +189,9 @@ export const OrdersSelect = <T extends string>({
                   aria-selected={selectedValue === option}
                   className={clsx(
                     'px-4 py-2 cursor-pointer transition-colors rounded-lg',
-                    selectedValue === option && 'text-[color:var(--color-primary-active)]',
-                    selectedValue !== option &&
-                      'text-black hover:bg-[color:var(--color-primary-clarity)]',
-                    highlightedIndex === index && 'bg-[color:var(--color-primary-clarity)]',
+                    selectedValue === option && 'text-primary-active',
+                    selectedValue !== option && 'text-black hover:bg-primary-500/20',
+                    highlightedIndex === index && 'bg-primary-500/20',
                   )}
                   onClick={() => handleSelect(option)}
                   onMouseEnter={() => setHighlightedIndex(index)}

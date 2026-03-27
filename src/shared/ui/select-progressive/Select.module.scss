@@ -175,6 +175,14 @@
     border-color: var(--color-primary-500);
     background: #f9f9f9;
   }
+
+  &.dropdownAccentEmphasized {
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    box-shadow:
+      0 10px 15px -3px rgba(0, 0, 0, 0.1),
+      0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  }
 }
 
 .dropdownList {
@@ -186,6 +194,11 @@
 
   &.dropdownDefaultActive {
     color: #252f4a;
+  }
+
+  &.dropdownListAccentEmphasized {
+    padding: 8px;
+    color: #000;
   }
 }
 
@@ -214,6 +227,34 @@
   &:focus {
     outline: none;
     background: #f9f9f9;
+  }
+}
+
+.optionAccentEmphasized {
+  border-radius: 8px;
+  color: #000;
+
+  &:hover {
+    color: #000;
+    background: color-mix(in srgb, var(--color-primary-500) 20%, transparent);
+  }
+
+  &:focus {
+    background: color-mix(in srgb, var(--color-primary-500) 20%, transparent);
+  }
+}
+
+.optionAccentEmphasizedSelected {
+  color: var(--color-primary-active);
+
+  &:hover {
+    color: var(--color-primary-active);
+    background: color-mix(in srgb, var(--color-primary-500) 20%, transparent);
+  }
+
+  &:focus {
+    color: var(--color-primary-active);
+    background: color-mix(in srgb, var(--color-primary-500) 20%, transparent);
   }
 }
 
