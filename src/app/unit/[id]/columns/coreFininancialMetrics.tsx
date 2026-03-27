@@ -41,6 +41,8 @@ const coreFinancialMetrics = [
       headerText: 'Тип налогообложения',
       thStyles: defaultThStyles,
       thClassName: 'whitespace-pre-line',
+      tooltipText:
+        'УСН - % налога от цены с СПП\n\nДоходы минус Расходы - цена с СПП минус комиссия МП минус себестоимость и минус доп расходы, умноженная на % налога\n\nОСН - Цена с СПП * 20% налога - цена закупки / 120 * 20 (учитывается входящий НДС)',
     },
     cell: ({ row }) => row.original.taxType ?? '—',
   }),
