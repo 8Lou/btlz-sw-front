@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Row } from '@tanstack/react-table';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { DropdownCell } from '@/shared/ui/dropdown-cell/DropdownCell';
@@ -13,6 +13,7 @@ import { Strategy, STRATEGY_OPTIONS, getStrategyTextColor } from '../../model/St
 
 export default function StrategyCell({ row }: { row: Row<MonthlyPlanningRow> }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const value = (row.original.strategy as Strategy) || '';
   const { updateRowData, onUpsertAndRefetch } = useTableData();
   const { showToast } = useToast();
@@ -38,25 +39,37 @@ export default function StrategyCell({ row }: { row: Row<MonthlyPlanningRow> }) 
 
   const memoizedOptions = useMemo(() => STRATEGY_OPTIONS, []);
 
+  useEffect(() => {
+    if (isOpen) {
+      const index = value ? memoizedOptions.indexOf(value as Strategy) : -1;
+      setHighlightedIndex(index >= 0 ? index : -1);
+    } else {
+      setHighlightedIndex(-1);
+    }
+  }, [isOpen, value, memoizedOptions]);
+
   const listboxId = `strategy-listbox-${row.original.nmId}`;
   const content = (
     <div
       id={listboxId}
-      className="bg-white border border-gray-200 rounded-md shadow-lg p-2 min-w-[150px]"
+      className="p-2 min-w-37.5 font-sans text-sm font-normal leading-[120%]"
       role="listbox"
       aria-label="Стратегия"
       onPointerDown={(e) => e.stopPropagation()}
     >
-      {memoizedOptions.map((option) => (
+      {memoizedOptions.map((option, index) => (
         <button
           key={option}
           type="button"
           role="option"
           aria-selected={value === option}
+          onMouseEnter={() => setHighlightedIndex(index)}
           onClick={() => handleSelect(option)}
           className={clsx(
-            'w-full text-left px-3 py-2 rounded text-sm hover:bg-gray-50 transition-colors',
-            value === option && 'bg-purple-50 text-purple-700',
+            'w-full text-left px-4 py-2 rounded-lg text-sm cursor-pointer transition-colors font-sans font-normal leading-[120%]',
+            value === option && 'text-primary-active',
+            value !== option && 'text-black hover:bg-primary-500/20',
+            highlightedIndex === index && 'bg-primary-500/20',
           )}
         >
           {option}

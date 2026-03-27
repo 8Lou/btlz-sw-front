@@ -4,13 +4,14 @@ import selectStyles from '../select/Select.module.scss';
 import multiSelectStyles from './MultiSelect.module.scss';
 import Checkbox from '@/shared/ui/checkbox/Checkbox';
 import Button from '@/shared/ui/button/Button';
+import { SelectVariant } from '@/shared/ui/select-progressive/selectVariant';
 
 interface SelectProps {
   className?: string;
   options: string[];
   placeholder?: string;
   renderOption?: (value: string) => string;
-  variant?: 'default' | 'default-active';
+  variant?: SelectVariant;
   size?: 'lg' | 'md' | 'sm';
   disabled?: boolean;
   width?: number | string;
@@ -24,7 +25,7 @@ export function MultiSelect({
   options,
   placeholder = 'Выбрать',
   renderOption = (val) => val,
-  variant = 'default-active',
+  variant = SelectVariant.DefaultActive,
   size = 'md',
   disabled = false,
   width,
@@ -61,9 +62,9 @@ export function MultiSelect({
 
   const getVariantClass = () => {
     switch (variant) {
-      case 'default-active':
+      case SelectVariant.DefaultActive:
         return selectStyles.defaultActive;
-      case 'default':
+      case SelectVariant.Default:
       default:
         return selectStyles.default;
     }
@@ -71,12 +72,22 @@ export function MultiSelect({
 
   const getDropdownVariantClass = () => {
     switch (variant) {
-      case 'default-active':
+      case SelectVariant.AccentEmphasized:
+        return multiSelectStyles.dropdownAccentEmphasized;
+      case SelectVariant.DefaultActive:
         return selectStyles.dropdownDefaultActive;
-      case 'default':
+      case SelectVariant.Default:
       default:
         return selectStyles.dropdownDefault;
     }
+  };
+
+  const getDropdownListClassName = () => {
+    const base = `${multiSelectStyles.dropdownList} ${getDropdownTextSizeClass()}`;
+    if (variant === SelectVariant.AccentEmphasized) {
+      return `${base} ${multiSelectStyles.dropdownListAccentEmphasized}`;
+    }
+    return `${base} ${getDropdownVariantClass()}`;
   };
 
   const getSizeClass = () => {
@@ -190,9 +201,7 @@ export function MultiSelect({
         <div
           className={`${multiSelectStyles.dropdown} ${getDropdownVariantClass()} ${getDropdownTextSizeClass()}`}
         >
-          <ul
-            className={`${multiSelectStyles.dropdownList} ${getDropdownVariantClass()} ${getDropdownTextSizeClass()}`}
-          >
+          <ul className={getDropdownListClassName()}>
             <li
               className={`${getOptionSizeClass()} ${selectedItems.length === 0 ? multiSelectStyles.active : ''}`}
               onClick={selectAll}

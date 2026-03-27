@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import clsx from 'clsx';
 import DownIcon from '@/icons/DownIcon';
 import styles from './Select.module.scss';
+import { SelectVariant } from './selectVariant';
 import { Property } from 'csstype';
 import TextAlign = Property.TextAlign;
 
@@ -17,7 +19,7 @@ interface SelectProps<T> {
   options: T[];
   renderOption?: (option: T) => string;
   placeholder?: string;
-  variant?: 'default' | 'default-active';
+  variant?: SelectVariant;
   size?: 'lg' | 'md' | 'sm';
   disabled?: boolean;
   width?: number | string;
@@ -28,7 +30,8 @@ interface SelectProps<T> {
   isObject?: boolean;
   textAlign?: TextAlign;
 }
-
+// момент для улучшения:  если isObject уже true, то и opt должен по типу обязательно быть объектом
+// - то есть проверка isOptionObject(opt) окажется лишней. Вероятно можно будет убрать эту проверку и упростить код.
 function isOptionObject(option: unknown): option is OptionObject {
   return !!option && typeof option === 'object' && 'value' in option && 'title' in option;
 }
@@ -40,7 +43,7 @@ export function Select<T>(props: SelectProps<T>) {
     options,
     placeholder = 'Выбрать',
     renderOption,
-    variant = 'default-active',
+    variant = SelectVariant.DefaultActive,
     size = 'md',
     disabled = false,
     width,
@@ -109,9 +112,9 @@ export function Select<T>(props: SelectProps<T>) {
 
   const getVariantClass = () => {
     switch (variant) {
-      case 'default-active':
+      case SelectVariant.DefaultActive:
         return styles.defaultActive;
-      case 'default':
+      case SelectVariant.Default:
       default:
         return styles.default;
     }
@@ -119,12 +122,28 @@ export function Select<T>(props: SelectProps<T>) {
 
   const getDropdownVariantClass = () => {
     switch (variant) {
-      case 'default-active':
+      case SelectVariant.AccentEmphasized:
+        return styles.dropdownAccentEmphasized;
+      case SelectVariant.DefaultActive:
         return styles.dropdownDefaultActive;
-      case 'default':
+      case SelectVariant.Default:
       default:
         return styles.dropdownDefault;
     }
+  };
+
+  const getDropdownListClass = () => {
+    if (variant === SelectVariant.AccentEmphasized) {
+      return `${styles.dropdownList} ${styles.dropdownListAccentEmphasized}`;
+    }
+    return `${styles.dropdownList} ${getDropdownVariantClass()}`;
+  };
+
+  const isOptionSelected = (opt: T): boolean => {
+    if (isObject) {
+      return isOptionObject(opt) && opt.value === value;
+    }
+    return opt === value;
   };
 
   const getSizeClass = () => {
@@ -209,9 +228,7 @@ export function Select<T>(props: SelectProps<T>) {
       ) : options.length === 0 ? (
         <div className={`${styles.emptyState} ${getOptionSizeClass()}`}>Нет данных</div>
       ) : (
-        <ul
-          className={`${styles.dropdownList} ${getDropdownVariantClass()} ${getDropdownTextSizeClass()}`}
-        >
+        <ul className={`${getDropdownListClass()} ${getDropdownTextSizeClass()}`}>
           {options.map((opt, index) => {
             const key = isOptionObject(opt) ? opt.value : (opt as unknown as string);
             return (
@@ -219,7 +236,14 @@ export function Select<T>(props: SelectProps<T>) {
                 <button
                   type="button"
                   disabled={disabled}
-                  className={`${styles.option} ${getOptionSizeClass()}`}
+                  className={clsx(
+                    styles.option,
+                    getOptionSizeClass(),
+                    variant === SelectVariant.AccentEmphasized && [
+                      styles.optionAccentEmphasized,
+                      isOptionSelected(opt) && styles.optionAccentEmphasizedSelected,
+                    ],
+                  )}
                   onClick={(e) => {
                     e.stopPropagation();
                     if (!disabled) handleSelect(opt);
@@ -272,3 +296,5 @@ export function Select<T>(props: SelectProps<T>) {
     </div>
   );
 }
+
+export { SelectVariant };

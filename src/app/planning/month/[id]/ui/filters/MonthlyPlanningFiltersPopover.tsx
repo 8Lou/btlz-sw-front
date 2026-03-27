@@ -3,7 +3,7 @@
 import styles from '@/components/baseTable/components/baseTable.styles.module.scss';
 import Button from '@/shared/ui/button/Button';
 import { MultiSelect } from '@/shared/ui/MultiSelect/MultiSelect';
-import { Select } from '@/shared/ui/select-progressive/SelectProgressive';
+import { Select, SelectVariant } from '@/shared/ui/select-progressive/SelectProgressive';
 import React, { useMemo } from 'react';
 import type { MonthlyPlanningFilters } from '../../model/types';
 
@@ -44,7 +44,7 @@ export function MonthlyPlanningFiltersPopover({
         </div>
         <MultiSelect
           size="sm"
-          variant="default"
+          variant={SelectVariant.AccentEmphasized}
           options={filterFields.nmId}
           placeholder="Все"
           onSave={(values) => onUpdateFilter('nmId', values)}
@@ -57,7 +57,7 @@ export function MonthlyPlanningFiltersPopover({
         <Select
           noPortal={true}
           size="sm"
-          variant="default"
+          variant={SelectVariant.AccentEmphasized}
           textAlign="left"
           value={filters.abcCategory ?? ''}
           isObject
@@ -72,7 +72,7 @@ export function MonthlyPlanningFiltersPopover({
         <Select
           noPortal={true}
           size="sm"
-          variant="default"
+          variant={SelectVariant.AccentEmphasized}
           textAlign="left"
           value={filters.strategy ?? ''}
           isObject
@@ -87,7 +87,7 @@ export function MonthlyPlanningFiltersPopover({
         <Select
           noPortal={true}
           size="sm"
-          variant="default"
+          variant={SelectVariant.AccentEmphasized}
           textAlign="left"
           value={fromSeasonPlanValue}
           onChange={(value: string) => {
@@ -104,7 +104,7 @@ export function MonthlyPlanningFiltersPopover({
         <Select
           noPortal={true}
           size="sm"
-          variant="default"
+          variant={SelectVariant.AccentEmphasized}
           textAlign="left"
           value={filters.mainCluster ?? ''}
           isObject

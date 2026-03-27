@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Row, Table } from '@tanstack/react-table';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { DropdownCell } from '@/shared/ui/dropdown-cell/DropdownCell';
@@ -18,6 +18,7 @@ export default function ClusterCell({
   table: Table<MonthlyPlanningRow>;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const value = row.original.mainCluster;
   const { updateRowData, onUpsertAndRefetch } = useTableData();
   const { showToast } = useToast();
@@ -32,6 +33,15 @@ export default function ClusterCell({
     });
     return Array.from(set).sort();
   }, [table, row.original.clusters]);
+
+  useEffect(() => {
+    if (isOpen && clusterOptions.length) {
+      const index = value ? clusterOptions.indexOf(value) : -1;
+      setHighlightedIndex(index >= 0 ? index : -1);
+    } else {
+      setHighlightedIndex(-1);
+    }
+  }, [isOpen, value, clusterOptions]);
 
   const handleSelect = async (newValue: string | null) => {
     if (!onUpsertAndRefetch) return;
@@ -50,29 +60,33 @@ export default function ClusterCell({
 
   const content = (
     <div
-      className="bg-white border border-gray-200 rounded-md shadow-lg p-2 min-w-50 max-h-75 overflow-y-auto"
+      className="p-2 min-w-50 max-h-75 overflow-y-auto font-sans text-sm font-normal leading-[120%]"
+      role="listbox"
+      aria-label="Главный кластер"
       onPointerDown={(e) => e.stopPropagation()}
     >
       {!clusterOptions.length && (
         <button
           type="button"
           onClick={() => setIsOpen(false)}
-          className={clsx(
-            'w-full text-left px-3 py-2 rounded text-sm hover:bg-gray-50 transition-colors',
-            !value && 'bg-purple-50 text-purple-700',
-          )}
+          className="w-full text-left px-4 py-2 rounded-lg text-sm text-gray-600 transition-colors cursor-pointer hover:bg-primary-500/20"
         >
           Нет кластеров
         </button>
       )}
-      {clusterOptions.map((option) => (
+      {clusterOptions.map((option, index) => (
         <button
           key={option}
           type="button"
+          role="option"
+          aria-selected={value === option}
+          onMouseEnter={() => setHighlightedIndex(index)}
           onClick={() => handleSelect(option)}
           className={clsx(
-            'w-full text-left px-3 py-2 rounded text-sm hover:bg-gray-50 transition-colors',
-            value === option && 'bg-purple-50 text-purple-700',
+            'w-full text-left px-4 py-2 rounded-lg text-sm cursor-pointer transition-colors font-sans font-normal leading-[120%]',
+            value === option && 'text-primary-active',
+            value !== option && 'text-black hover:bg-primary-500/20',
+            highlightedIndex === index && 'bg-primary-500/20',
           )}
         >
           {option}

@@ -49,6 +49,14 @@
     border-color: var(--color-primary-500);
     background: #f9f9f9;
   }
+
+  &.dropdownAccentEmphasized {
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    box-shadow:
+      0 10px 15px -3px rgba(0, 0, 0, 0.1),
+      0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  }
 }
 
 .dropdownList {
@@ -62,6 +70,26 @@
 
   &.dropdownDefaultActive {
     color: #252f4a;
+  }
+
+  &.dropdownListAccentEmphasized {
+    padding: 8px;
+
+    li {
+      border-radius: 8px;
+
+      &:hover {
+        background: color-mix(in srgb, var(--color-primary-500) 20%, transparent) !important;
+      }
+
+      &.active {
+        background: transparent;
+      }
+
+      &.option .optionText {
+        color: var(--color-primary-active);
+      }
+    }
   }
 
   li {

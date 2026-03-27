@@ -60,7 +60,8 @@
   --color-primary-800: #4c1d95;
   --color-primary-900: #3b0764;
   --color-primary-active: #5911b7;
-  --color-primary-clarity: #762ada33;
+  // Не использовать `--color-primary-clarity` в новом коде. Он устарел
+  --color-primary-clarity: color-mix(in srgb, var(--color-primary-500) 20%, transparent);
   --color-primary-clarity-light: #762ada1a;
   --color-primary-light: #f8f3ff;
 
