@@ -19,6 +19,7 @@ interface EditableCellBaseProps<TRowData, TValue> {
   editableCellStore: StoreApi<EditableCellStore<TRowData, TValue>>;
   onSave: (value: TValue) => Promise<void>;
   displayClassName?: string;
+  maxLength?: number;
 }
 
 interface EditableCellNumericProps<TRowData> extends EditableCellBaseProps<TRowData, NumericValue> {
@@ -47,6 +48,7 @@ export default function EditableCell<TRowData>({
   editableCellStore,
   onSave,
   displayClassName,
+  maxLength,
   format,
   fractionDigits,
   min,
@@ -148,12 +150,12 @@ export default function EditableCell<TRowData>({
               value={editValue}
               onValueChange={({ value }) => setEditValue(value)}
               onKeyDown={handleKeyDown}
+              maxLength={maxLength}
               disabled={isSaving}
               decimalSeparator=","
               decimalScale={numericInputConfig.decimalScale}
               fixedDecimalScale={false}
               allowNegative={numericInputConfig.allowNegative}
-              suffix={suffix || undefined}
               className="flex-1 min-w-0 bg-transparent outline-none text-sm text-left"
             />
           ) : (
@@ -163,6 +165,7 @@ export default function EditableCell<TRowData>({
                 type="text"
                 value={editValue}
                 onChange={(e) => setEditValue(e.target.value)}
+                maxLength={maxLength}
                 onKeyDown={handleKeyDown}
                 disabled={isSaving}
                 className="flex-1 min-w-0 bg-transparent outline-none text-sm text-left"

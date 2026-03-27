@@ -3,8 +3,6 @@
 import type { Cell, ColumnDef } from '@tanstack/react-table';
 import React, { useCallback, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { formatCurrencyRub } from '@/utils/format';
-import { parseRubInput } from '@/utils/format';
 import { API_URL, getAuthHeaders, handleResponse } from '@/api/api';
 import Button from '@/shared/ui/button/Button';
 import type { ExternalCostRow } from './types';
@@ -18,6 +16,7 @@ import ExternalCostsDateField from './ui/ExternalCostsDateField';
 
 const commonThClassName =
   '!bg-gray-70 !font-medium !font-sans !border-b !border-b-gray-300 leading-[120%] !h-10';
+const MAX_COST_INPUT_LENGTH = 15;
 
 interface DeleteActionCellProps {
   row: ExternalCostRow;
@@ -232,12 +231,13 @@ export function getExternalCostsColumns({
         };
 
         return (
-          <EditableCell<ExternalCostRow, number | null>
+          <EditableCell<ExternalCostRow>
             cell={cell as Cell<ExternalCostRow, number | null>}
             editableCellStore={costsCellStore}
-            formatValue={formatCurrencyRub}
-            parseValue={parseRubInput}
+            format="rub"
+            fractionDigits={0}
             onSave={handleCostsSave}
+            maxLength={MAX_COST_INPUT_LENGTH}
           />
         );
       },
