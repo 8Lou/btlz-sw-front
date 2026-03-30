@@ -174,6 +174,10 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
             ? pathname.replace(`/${currentId}`, `/${groupId}`)
             : routes.RNP(groupId);
         router.push(targetRoute);
+
+        // TODO: Перезагружаем страницу, т.к. иначе у нас возникает гонка
+        // с выбранным workspaceId, из-за чего на странице грузиться информация по предудыщему workspaceId.
+        location.reload();
       } catch (error) {
         console.error('Failed to navigate to settings:', error);
       }

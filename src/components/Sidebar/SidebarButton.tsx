@@ -5,7 +5,7 @@ import clsx from 'clsx';
 import { handleKeyboardActivation } from '@/shared/utils/keyboardUtils';
 
 type SidebarButtonProps = {
-  handleClick: (e: React.MouseEvent) => void;
+  onClick: (e: React.MouseEvent) => void;
   requiresWorkspace: boolean;
   Icon: React.ComponentType<{ color: string }>;
   label: string;
@@ -16,7 +16,7 @@ type SidebarButtonProps = {
 };
 
 export const SidebarButton: React.FC<SidebarButtonProps> = ({
-  handleClick,
+  onClick,
   requiresWorkspace,
   Icon,
   href,
@@ -26,6 +26,13 @@ export const SidebarButton: React.FC<SidebarButtonProps> = ({
   isCollapsed,
 }) => {
   const isAble = !isDisabled && (href || requiresWorkspace);
+
+  const handleClick = (e: React.MouseEvent) => {
+    if (!isAble) return;
+
+    onClick(e);
+  };
+
   return (
     <div
       className={clsx('flex cursor-pointer', {
