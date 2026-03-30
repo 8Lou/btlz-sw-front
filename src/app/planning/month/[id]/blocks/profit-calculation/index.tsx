@@ -5,7 +5,7 @@ import { columnHelper, WIDTHS } from '../utils';
 import { CELL_FORMAT, type CellFormat } from '../constants';
 import clsx from 'clsx';
 import { formatCurrencyRubNullable, formatSignedPercentDelta } from '@/utils/format';
-import ProfitCalculationAgreedCell from '../../ui/cells/ProfitCalculationAgreedCell';
+import PlanningCheckboxCell from '@/app/planning/month/[id]/ui/cells/PlanningCheckboxCell';
 import { headerWithBreak } from '@/app/planning/month/[id]/blocks/profit-planning/lib';
 
 const CELL_BG_POSITIVE = 'var(--color-green-100)';
@@ -132,12 +132,12 @@ const agreedColumn = columnHelper.display({
     ),
     tdClassName: clsx(
       STYLES.tdBase,
-      '!border-l-0 !border-t-0 !border-b-0 !border-r border-r-gray-60',
+      'bg-color-background! border-l-0! border-t-0! border-b! border-b-gray-200! border-r! border-r-gray-60',
     ),
     disableCellSelection: true,
     headerLabel: 'План прибыли согласован',
   },
-  cell: (ctx) => <ProfitCalculationAgreedCell row={ctx.row} />,
+  cell: (ctx) => <PlanningCheckboxCell row={ctx.row} field="isAgreed" />,
 });
 
 const profitCalculationGroupColumn = columnHelper.group({

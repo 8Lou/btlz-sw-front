@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTableData } from '../../context/TableDataContext';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import clsx from 'clsx';
+import { plainTextOverrideForInputCopy } from '@/utils/format';
 
 interface EditableCellProps {
   value: number | null;
@@ -101,6 +102,14 @@ export default function EditableCell({
     }
   };
 
+  const handleCopy = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const el = e.currentTarget;
+    const plain = plainTextOverrideForInputCopy(el.value, el.selectionStart, el.selectionEnd);
+    if (plain == null) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', plain);
+  };
+
   if (isEditing) {
     return (
       <div
@@ -116,6 +125,7 @@ export default function EditableCell({
           type="text"
           value={editValue}
           onChange={(e) => setEditValue(e.target.value)}
+          onCopy={handleCopy}
           onKeyDown={handleKeyDown}
           disabled={isSaving}
           className="flex-1 min-w-0 bg-transparent outline-none text-sm text-left"

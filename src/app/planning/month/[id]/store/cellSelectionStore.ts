@@ -4,6 +4,7 @@ import React, { useEffect } from 'react';
 import type { Table } from '@tanstack/react-table';
 import type { RowData } from '@tanstack/react-table';
 import { create } from 'zustand';
+import { formatDigitForCopyBuffer } from '@/utils/format';
 
 function escapeTSVField(value: string): string {
   const needsQuotes = /[\t\r\n"]/.test(value);
@@ -29,7 +30,9 @@ export function buildTSV<TRow extends RowData>(
       const meta = cell?.column.columnDef.meta;
       const text =
         meta?.getExportValue && cell ? meta.getExportValue(cell) : raw != null ? String(raw) : '';
-      values.push(escapeTSVField(text));
+      const formattedText = formatDigitForCopyBuffer(text);
+
+      values.push(escapeTSVField(formattedText));
     }
     lines.push(values.join('\t'));
   }

@@ -1,6 +1,14 @@
 import { Cabinet } from '@/app/settings/types/types';
 import { Currency } from '@/shared/types/enums';
 
+// Убирает разделители групп разрядов при копировании в буфер обмена
+const DIGIT_GROUP_SEP_BETWEEN_DIGITS = /(?<=\d)\p{Zs}+(?=\d)/gu;
+
+function stripDigitGroupSeparatorsIfChanged(s: string): string | null {
+  const next = s.replace(DIGIT_GROUP_SEP_BETWEEN_DIGITS, '');
+  return next === s ? null : next;
+}
+
 export function formatPieces(value?: number | null): string {
   return `${formatNumber(value, 0)} шт.`;
 }
@@ -183,6 +191,23 @@ export const parseNumberValue = (str: string): number | null => {
   const num = Number(cleaned.replace(',', '.'));
   return Number.isNaN(num) ? null : num;
 };
+
+export function formatDigitForCopyBuffer(value: string): string {
+  if (!value) return value;
+  return stripDigitGroupSeparatorsIfChanged(value) ?? value;
+}
+
+/** Текст для text/plain при копировании выделения в числовом поле */
+export function plainTextOverrideForInputCopy(
+  value: string,
+  selectionStart: number | null,
+  selectionEnd: number | null,
+): string | null {
+  const a = selectionStart ?? 0;
+  const b = selectionEnd ?? 0;
+  if (a === b) return null;
+  return stripDigitGroupSeparatorsIfChanged(value.slice(a, b));
+}
 
 export function roundTo(value: number, fractionDigits: number, numSystem: number = 10): number {
   const factor = Math.pow(numSystem, fractionDigits);

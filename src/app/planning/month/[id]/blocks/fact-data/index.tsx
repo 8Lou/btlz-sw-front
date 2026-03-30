@@ -12,7 +12,7 @@ import {
 } from '@/utils/format';
 import clsx from 'clsx';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
-import PlanningCheckboxCell from '../../ui/cells/PlanningCheckboxCell';
+import PlanningCheckboxCell from '@/app/planning/month/[id]/ui/cells/PlanningCheckboxCell';
 
 const STYLES = {
   headerMain: clsx(
