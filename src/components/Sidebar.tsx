@@ -17,7 +17,7 @@ import TelegramReportIcon from '@/icons/TelegramReportIcon';
 import TgIcon from '@/icons/TgIcon';
 import UnitIcon from '@/icons/UnitIcon';
 import { routes } from '@/routes/routes';
-import { ENABLED_PAGES } from '@/shared/guards/enabledPages';
+import { ENABLED_PAGES, isPageEnabled } from '@/shared/guards/enabledPages';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import { getRoute } from '@/shared/utils/getRoute';
 import clsx from 'clsx';
@@ -82,7 +82,7 @@ export default function Sidebar() {
       label: 'Unit',
       icon: UnitIcon,
       requiresWorkspace: false,
-      enabled: ENABLED_PAGES.Unit,
+      enabled: isPageEnabled(ENABLED_PAGES.Unit, workspaceId ? Number(workspaceId) : undefined),
     },
     {
       href: getRoute(routes.PROMOTIONS, workspaceId),
@@ -190,7 +190,7 @@ export default function Sidebar() {
               <SidebarButton
                 key={key}
                 requiresWorkspace={requiresWorkspace}
-                handleClick={handleClick}
+                onClick={handleClick}
                 href={href}
                 label={label}
                 Icon={Icon}

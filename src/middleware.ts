@@ -1,5 +1,5 @@
 import { routes } from '@/routes/routes';
-import { ENABLED_PAGES } from '@/shared/guards/enabledPages';
+import { ENABLED_PAGES, isPageEnabled } from '@/shared/guards/enabledPages';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 
@@ -20,13 +20,17 @@ const PROTECTED_ROUTES: Record<keyof typeof ENABLED_PAGES, string[]> = {
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const workspaceId = parseInt(pathname.split('/')[2] ?? '') || undefined;
 
   for (const [pageName, patterns] of Object.entries(PROTECTED_ROUTES)) {
-    if (!ENABLED_PAGES[pageName as keyof typeof ENABLED_PAGES]) {
+    if (!isPageEnabled(ENABLED_PAGES[pageName as keyof typeof ENABLED_PAGES], workspaceId)) {
       for (const pattern of patterns) {
         const matcher = new RegExp(`^${pattern.replace(/\/:path\*$/, '/.*')}$`);
         if (matcher.test(pathname)) {
-          return NextResponse.redirect(new URL(routes.HOME, request.url));
+          if (!workspaceId) return NextResponse.redirect(new URL(routes.HOME, request.url));
+          return NextResponse.redirect(
+            new URL(routes.SETTINGS(workspaceId.toString()), request.url),
+          );
         }
       }
     }
