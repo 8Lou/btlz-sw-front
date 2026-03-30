@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { useRouter, useParams } from 'next/navigation';
+import { useRouter, useParams, usePathname } from 'next/navigation';
 import clsx from 'clsx';
 import DownIcon from '@/icons/DownIcon';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
@@ -44,6 +44,7 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
 }) => {
   const router = useRouter();
   const params = useParams();
+  const pathname = usePathname();
   const { allWorkspaces, workspace, refresh, loadAllWorkspaces } = useWorkspace();
   const { showToast } = useToast();
   const { isLoading: isAuthLoading, user, refreshUser } = useAuth();
@@ -167,7 +168,12 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
       externalOnGroupSelect(groupId);
     } else {
       try {
-        router.push(routes.RNP(groupId));
+        const currentId = typeof params?.id === 'string' ? params.id : null;
+        const targetRoute =
+          currentId && pathname
+            ? pathname.replace(`/${currentId}`, `/${groupId}`)
+            : routes.RNP(groupId);
+        router.push(targetRoute);
       } catch (error) {
         console.error('Failed to navigate to settings:', error);
       }
