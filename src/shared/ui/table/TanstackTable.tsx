@@ -62,7 +62,7 @@ const HeaderCellContent = <TRowData extends RowData>({
       onClick={sortHandler}
       role="button"
       tabIndex={0}
-      aria-label={`Sort by ${header.column.columnDef.header}`}
+      aria-label={`Sort by ${typeof header.column.columnDef.header === 'string' ? header.column.columnDef.header : header.column.id}`}
     >
       <div className="flex-1 h-full flex items-center justify-center">{headerLabel}</div>
       {canSort && header.column.columnDef.meta?.showSortIcon && (

@@ -1,13 +1,75 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useWorkspaceId } from '@/contexts/WorkspaceContext';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
+import ImageXIcon from '@/icons/ImageXIcon';
 import ProductCard from './ui/product-card/ProductCard';
 import { DayPicker } from '@/shared/ui/date-picker';
 import { FilterButton } from './ui/filters/FilterButton';
+import { getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
+import {
+  CHECKLIST_TABLE_BLOCKS,
+  CHECKLIST_ROW_BLOCKS,
+  composeColumns,
+  composeRowsByBlocks,
+  composePinnedColumns,
+} from './blocks';
+import type { ChecklistRow } from './model/ChecklistRow';
+import ChecklistTable from './ui/ChecklistTable';
+import Image from 'next/image';
+import { getWbChecklist, getDateFrom } from './api';
+import type { ChecklistResponse } from './model/checklist.types';
+import { PRODUCT_IMAGE_URL_SUFFIX } from '@/shared/consts/productImage';
+const PINNED_COLUMNS = composePinnedColumns(CHECKLIST_TABLE_BLOCKS);
+
+function formatDate(isoDate: string): string {
+  const [year, month, day] = isoDate.split('-');
+  return `${day}.${month}.${year}`;
+}
 
 export default function ChecklistPage() {
-  const [date, setDate] = useState<Date | null>(null);
+  //TODO хардкод товара пока не будет подключен cards
+  const nmId = 481872972;
+  const workspaceId = useWorkspaceId();
+
+  const [data, setData] = useState<ChecklistResponse | undefined>();
+
+  useEffect(() => {
+    if (!nmId || !workspaceId) return;
+    getWbChecklist(nmId, workspaceId).then(setData);
+  }, [nmId, workspaceId]);
+
+  const [date, setDate] = useState<Date | null>(() => {
+    const [year, month, day] = getDateFrom().split('-').map(Number);
+    return new Date(year, month - 1, day);
+  });
+
+  const columns = useMemo(() => composeColumns(CHECKLIST_TABLE_BLOCKS), []);
+
+  const tableData = useMemo<ChecklistRow[]>(() => {
+    if (data?.days?.length) {
+      return data.days.map((day) => ({ date: formatDate(day.date) }));
+    }
+    return [];
+  }, [data]);
+
+  const rows = useMemo(() => composeRowsByBlocks(CHECKLIST_ROW_BLOCKS, tableData), [tableData]);
+
+  const table = useReactTable({
+    data: rows,
+    columns,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    initialState: {
+      columnPinning: { left: PINNED_COLUMNS },
+    },
+  });
+
+  const general = data?.general;
+  const imageUrl = general?.imageUrl;
+
+  console.log(imageUrl);
 
   return (
     <LayoutTablePage>
@@ -15,16 +77,37 @@ export default function ChecklistPage() {
         <h1 className="pageHeader mt-5">Чек-лист</h1>
 
         <div className="flex-1 h-full flex flex-col min-h-0">
-          <div className="relative mt-1.25 border border-gray-600 rounded-[10px] h-full overflow-hidden flex flex-col min-h-0">
-            <div className="py-3 px-4 flex justify-start items-center gap-6">
+          <div className="relative border border-gray-600 rounded-[10px] h-full overflow-hidden flex flex-col">
+            <div className="fixed w-30 h-39.75 bg-white z-1 rounded-tl-lg pinned-left-edge-shadow">
+              <div className="relative w-26.25 h-34.75 mt-2.5 ml-1.5 flex rounded-lg items-center justify-center px-1.5 py-2.5 bg-white border overflow-hidden">
+                {imageUrl ? (
+                  <Image
+                    src={imageUrl + PRODUCT_IMAGE_URL_SUFFIX}
+                    alt={general?.title ?? ''}
+                    fill
+                    className="object-contain"
+                  />
+                ) : (
+                  <ImageXIcon width={50} height={50} />
+                )}
+              </div>
+            </div>
+            <div className="h-14 px-38 flex justify-start items-center gap-6 border-b border-gray-600">
               <FilterButton />
-              {/*TODO мок данные*/}
-              <ProductCard title="Костюмы купальные" nmId="219065263" vendorCode="р-001-81" />
+              <ProductCard
+                title={general?.title ?? '—'}
+                nmId={general?.nmId ?? '—'}
+                vendorCode={general?.vendorCode ?? '—'}
+              />
               <DayPicker date={date} onDateChange={setDate} />
               <div className="w-36 h-8 bg-primary-light py-1.5 px-4 text-sm rounded-md truncate">
-                ООО “Юр. лицо”
+                {general?.cabinetName ?? '—'}
               </div>
-              <div className="text-sm font-medium">Мужской кожаный ремень</div>
+              <div className="text-sm font-medium">{general?.title ?? '—'}</div>
+            </div>
+
+            <div className="overflow-hidden flex-1 flex flex-col">
+              <ChecklistTable table={table} className="flex-1" />
             </div>
           </div>
         </div>
