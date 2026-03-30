@@ -1,0 +1,133 @@
+export interface ChecklistGeneral {
+  imageUrl: string;
+  nmId: string;
+  title: string;
+  category: string;
+  vendorCode: string;
+  brand: string;
+  cabinetName: string;
+}
+
+export interface ChecklistConversion {
+  ctrAutoSubject: number;
+  clickToCartAutoSubject: number;
+  ctrSearchSubject: number;
+  clickToCartSearchSubject: number;
+  clickToCartSubject: number;
+  cartToOrderSubject: number;
+  clickToOrderSubject: number;
+  buyoutPercentSubject: number;
+  cardRatingSubject: number;
+}
+
+export interface ChecklistMaxValues {
+  maxDrr: number;
+  maxCpc: number;
+  maxCpm: number;
+  maxOrderPrice: number;
+  maxCartPrice: number;
+}
+
+export interface ChecklistSummary {
+  viewsAuto: number;
+  clicksAuto: number;
+  ctrAuto: number;
+  cpcAuto: number;
+  cpmAuto: number;
+  advSumAuto: number;
+  viewsRsAuto: number;
+  clicksRsAuto: number;
+  ctrRsAuto: number;
+  cpcRsAuto: number;
+  cpmRsAuto: number;
+  advSumRsAuto: number;
+  viewsSearchAuto: number;
+  clicksSearchAuto: number;
+  ctrSearchAuto: number;
+  cpcSearchAuto: number;
+  cpmSearchAuto: number;
+  advSumSearchAuto: number;
+  viewsManual: number;
+  clicksManual: number;
+  ctrManual: number;
+  cpcManual: number;
+  cpmManual: number;
+  advSumManual: number;
+  viewsRsManual: number;
+  clicksRsManual: number;
+  ctrRsManual: number;
+  cpcRsManual: number | null;
+  cpmRsManual: number;
+  advSumRsManual: number;
+  viewsSearchManual: number;
+  clicksSearchManual: number;
+  ctrSearchManual: number;
+  cpcSearchManual: number;
+  cpmSearchManual: number;
+  advSumSearchManual: number;
+  viewsPpc: number;
+  clicksPpc: number;
+  ctrPpc: number | null;
+  cpcPpc: number | null;
+  cpmPpc: number | null;
+  advSumPpc: number;
+}
+
+export interface GradientValue {
+  value: number;
+  gradientValue: number;
+}
+
+export interface ChecklistDay {
+  date: string;
+  viewsAuto: number;
+  clicksAuto: GradientValue;
+  advSumAuto: number;
+  ctrAuto: number;
+  cpcAuto: GradientValue;
+  cpmAuto: GradientValue;
+  viewsManual: number;
+  clicksManual: GradientValue;
+  advSumManual: number;
+  ctrManual: number;
+  cpcManual: GradientValue;
+  cpmManual: GradientValue;
+  viewsPpc: number;
+  clicksPpc: GradientValue;
+  advSumPpc: number;
+  ctrPpc: number;
+  cpcPpc: GradientValue;
+  cpmPpc: GradientValue;
+  viewsRsAuto: number;
+  viewsSearchAuto: number;
+  clicksRsAuto: GradientValue;
+  clicksSearchAuto: GradientValue;
+  advSumSearchAuto: number;
+  cpcSearchAuto: GradientValue;
+  ctrSearchAuto: number;
+  cpmSearchAuto: GradientValue;
+  viewsRsManual: number;
+  viewsSearchManual: number;
+  clicksRsManual: GradientValue;
+  clicksSearchManual: GradientValue;
+  advSumSearchManual: number;
+  cpcSearchManual: GradientValue;
+  ctrSearchManual: number;
+  cpmSearchManual: GradientValue;
+  advSumRsAuto: number;
+  cpcRsAuto: GradientValue;
+  ctrRsAuto: number;
+  cpmRsAuto: GradientValue;
+  advSumRsManual: number;
+  cpcRsManual: GradientValue;
+  ctrRsManual: number;
+  cpmRsManual: GradientValue;
+}
+
+export interface ChecklistResponse {
+  general: ChecklistGeneral;
+  conversion: ChecklistConversion;
+  maxValues: ChecklistMaxValues;
+  summary: ChecklistSummary;
+  days: ChecklistDay[];
+}
