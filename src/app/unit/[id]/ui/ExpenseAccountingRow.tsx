@@ -1,10 +1,12 @@
+//TODO: 945295310106e7ffda6b8caf0fe021487a7d0b6b - hotfix rewrite after demo
+
 import { getUnitData } from '@/api';
 import { useWorkspaceId } from '@/contexts/WorkspaceContext';
 import { ExpenseAccounting } from '@/features/unit/expense-accounting';
 import { useUnitCalcSignal } from '@/features/unit/expense-accounting/socket-processing';
 import { UnitStatusType } from '@/features/unit/expense-accounting/socket-processing/types';
 import { Row } from '@tanstack/react-table';
-import { useCallback, useContext, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { UnitRow } from '@/app/unit/[id]/model';
 import useExpenseAccountingStore from '@/app/unit/[id]/model/useExpenseAccountingStore';
 import { UnitDataContext } from '@/app/unit/[id]/model/dataContext';
@@ -14,7 +16,12 @@ export default function ExpenseAccountingRow({ row }: { row: Row<UnitRow> }) {
   const workspaceId = useWorkspaceId();
   const { statuses, isConnected } = useUnitCalcSignal([workspaceId].filter(Boolean) as number[]);
   const [hasDraftChanges, setHasDraftChanges] = useState(false);
+  const [pendingRefreshMarker, setPendingRefreshMarker] = useState<string | null>(null);
+  const [hasSeenRecalcStart, setHasSeenRecalcStart] = useState(false);
   const { patchRow } = useContext(UnitDataContext);
+  const statusKey = workspaceId ? `${workspaceId}-${row.original.nmId}` : '';
+  const currentStatus = statusKey ? statuses[statusKey] : undefined;
+  const currentStatusMarker = `${currentStatus?.calcId ?? ''}|${currentStatus?.date ?? ''}`;
 
   const handleClose = useCallback(() => {
     if (hasDraftChanges) {
@@ -23,7 +30,7 @@ export default function ExpenseAccountingRow({ row }: { row: Row<UnitRow> }) {
     close();
   }, [close, hasDraftChanges]);
 
-  const handleMutationSuccess = useCallback(
+  const refetchRow = useCallback(
     async (nmId: number) => {
       if (!workspaceId) return;
       try {
@@ -40,11 +47,62 @@ export default function ExpenseAccountingRow({ row }: { row: Row<UnitRow> }) {
           patchRow(nmId, updatedRow as unknown as Record<string, unknown>);
         }
       } catch (error) {
-        console.warn('[ExpenseAccountingRow] Failed to refetch row after mutation:', error);
+        console.warn('[ExpenseAccountingRow] Failed to refetch row after recalculation:', error);
       }
     },
     [workspaceId, patchRow],
   );
+
+  const handleMutationSuccess = useCallback(
+    (nmId: number) => {
+      if (nmId !== row.original.nmId) return;
+      setPendingRefreshMarker(currentStatusMarker);
+      setHasSeenRecalcStart(false);
+    },
+    [currentStatusMarker, row.original.nmId],
+  );
+
+  useEffect(() => {
+    if (pendingRefreshMarker === null) return;
+
+    const hasNewMarker = currentStatusMarker !== pendingRefreshMarker;
+
+    const startedRecalc =
+      hasSeenRecalcStart ||
+      hasNewMarker ||
+      currentStatus?.status === UnitStatusType.QUEUE ||
+      currentStatus?.status === UnitStatusType.PROCESSING ||
+      currentStatus?.status === UnitStatusType.COMPLETED;
+
+    if (startedRecalc && !hasSeenRecalcStart) {
+      setHasSeenRecalcStart(true);
+    }
+
+    if (!startedRecalc) return;
+
+    if (currentStatus?.status === UnitStatusType.DONE) {
+      void refetchRow(row.original.nmId);
+      setPendingRefreshMarker(null);
+      setHasSeenRecalcStart(false);
+
+      return;
+    }
+
+    if (
+      currentStatus?.status === UnitStatusType.FAILED ||
+      currentStatus?.status === UnitStatusType.SKIPPED
+    ) {
+      setPendingRefreshMarker(null);
+      setHasSeenRecalcStart(false);
+    }
+  }, [
+    currentStatus?.status,
+    currentStatusMarker,
+    hasSeenRecalcStart,
+    pendingRefreshMarker,
+    refetchRow,
+    row.original.nmId,
+  ]);
 
   if (!workspaceId) return null;
 
@@ -57,7 +115,7 @@ export default function ExpenseAccountingRow({ row }: { row: Row<UnitRow> }) {
         onClose={handleClose}
         onHasDraftChanges={setHasDraftChanges}
         onMutationSuccess={handleMutationSuccess}
-        disabled={!isConnected || statuses[row.original.nmId]?.status === UnitStatusType.PROCESSING}
+        disabled={!isConnected || currentStatus?.status === UnitStatusType.PROCESSING}
       />
     </div>
   );
