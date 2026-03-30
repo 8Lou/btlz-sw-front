@@ -1,14 +1,14 @@
 import { getUnitData } from '@/api';
 import { useWorkspace, Workspace } from '@/contexts/WorkspaceContext';
 import { Sort } from '@/shared/types/enums';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import type { UnitRow } from './UnitRow';
 import type { filterFields, frontFilters, frontSort } from './filter.types';
 import { useUnitFilterOptions } from './useUnitFilterOptions';
 
 export const defaultItemsLength = 10;
-export const initialLoadItems = 2000;
-export const loadMoreItems = 5;
+export const initialLoadItems = 20;
+export const loadMoreItems = 20;
 
 const getDataRq = async (
   workspace: Workspace | null,
@@ -36,13 +36,14 @@ export function useUnitTableData(
   onFiltersLoaded: () => void,
   selectedCabinetSid?: string,
   filterFieldsRevalidationFlag?: boolean,
+  scrollContainerRef?: RefObject<HTMLDivElement | null>,
 ) {
   const [unitData, setUnitData] = useState<UnitRow[]>([]);
   const [isLoadingUnit, setIsLoadingUnit] = useState(false);
-  const indexRef = useRef<number>(0);
-  const [curIndex, setCurIndex] = useState(0);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [totalData, setTotalData] = useState(0);
   const currentPageRef = useRef<number>(1);
+  const requestIdRef = useRef(0);
   const { workspace } = useWorkspace();
   const { filterFields, isLoadingFilters } = useUnitFilterOptions({
     workspace,
@@ -61,42 +62,73 @@ export function useUnitTableData(
       return;
     }
 
+    const requestId = ++requestIdRef.current;
     setIsLoadingUnit(true);
+    setIsLoadingMore(false);
     currentPageRef.current = 1;
+    scrollContainerRef?.current?.scrollTo({ top: 0, behavior: 'instant' });
     const getData = async () => {
-      const res = await getDataRq(
-        workspace,
-        selectedCabinetSid || '',
-        1,
-        initialLoadItems,
-        curFilters,
-        filterFieldsRef.current,
-        {
-          field: curSortValue,
-          direction: curSort ? Sort.DESC : Sort.ASC,
-        },
-      );
-      setUnitData(res.data);
-      setTotalData((res as unknown as { pagination: { total: number } }).pagination.total);
-      setIsLoadingUnit(false);
+      try {
+        // TODO: изменить структуру параметров функции на объект
+        const res = await getDataRq(
+          workspace,
+          selectedCabinetSid || '',
+          1,
+          initialLoadItems,
+          curFilters,
+          filterFieldsRef.current,
+          {
+            field: curSortValue,
+            direction: curSort ? Sort.DESC : Sort.ASC,
+          },
+        );
+
+        if (requestId !== requestIdRef.current) {
+          return;
+        }
+
+        setUnitData(res.data);
+        setTotalData(res.pagination.total);
+      } catch (error) {
+        console.error('[useUnitTableData] Error loading initial data:', error);
+        if (requestId === requestIdRef.current) {
+          setUnitData([]);
+          setTotalData(0);
+        }
+      } finally {
+        if (requestId === requestIdRef.current) {
+          setIsLoadingUnit(false);
+        }
+      }
     };
     getData();
-  }, [workspace, revalidationFlag, curSort, curSortValue, curFilters, selectedCabinetSid]);
+  }, [
+    workspace,
+    revalidationFlag,
+    curSort,
+    curSortValue,
+    curFilters,
+    selectedCabinetSid,
+    scrollContainerRef,
+  ]);
 
-  const enrichPageData = async (idx: number) => {
-    if (!workspace) {
+  const hasMore = unitData.length < totalData;
+
+  const enrichPageData = useCallback(async () => {
+    if (!workspace || isLoadingUnit || isLoadingMore || unitData.length >= totalData) {
       return;
     }
-    setIsLoadingUnit(true);
-    setCurIndex(idx);
-    indexRef.current = idx;
 
-    currentPageRef.current += 1;
+    const requestId = requestIdRef.current;
+    setIsLoadingMore(true);
+
+    const nextPage = currentPageRef.current + 1;
     try {
+      // TODO: изменить структуру параметров функции на объект
       const res = await getDataRq(
         workspace,
         selectedCabinetSid || '',
-        currentPageRef.current,
+        nextPage,
         loadMoreItems,
         curFilters,
         filterFieldsRef.current,
@@ -106,16 +138,35 @@ export function useUnitTableData(
         },
       );
 
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
+
       setUnitData((prev) => {
-        const newData = [...prev, ...res.data];
-        return newData;
+        const existingIds = new Set(prev.map((row) => String(row.nmId)));
+        const newRows = res.data.filter((row) => !existingIds.has(String(row.nmId)));
+        return [...prev, ...newRows];
       });
+      setTotalData(res.pagination.total);
+      currentPageRef.current = nextPage;
     } catch (error) {
       console.error('[enrichPageData] Error loading data:', error);
     } finally {
-      setIsLoadingUnit(false);
+      if (requestId === requestIdRef.current) {
+        setIsLoadingMore(false);
+      }
     }
-  };
+  }, [
+    workspace,
+    isLoadingUnit,
+    isLoadingMore,
+    unitData.length,
+    totalData,
+    selectedCabinetSid,
+    curFilters,
+    curSortValue,
+    curSort,
+  ]);
 
   const updateRow = (updatedRow: UnitRow) => {
     setUnitData((prev) => {
@@ -147,9 +198,9 @@ export function useUnitTableData(
     setUnitData,
     enrichPageData,
     isLoadingUnit,
-    curIndex,
+    isLoadingMore,
+    hasMore,
     setIsLoadingUnit,
-    setCurIndex,
     updateRow,
     patchRow,
     filterFields,
