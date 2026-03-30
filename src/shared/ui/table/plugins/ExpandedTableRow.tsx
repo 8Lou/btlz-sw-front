@@ -15,22 +15,19 @@ export const ExpandedTableRow = <TRowData extends RowData>({
   renderExpandedRow,
 }: Props<TRowData>) => {
   const refCallback = useCallback(
-    (td: HTMLTableCellElement) => {
+    (div: HTMLDivElement | null) => {
       const container = tableContainerRef.current;
-      if (!container) return;
+      if (!container || !div) return;
 
-      const sync = () => {
-        td.style.width = `${container.clientWidth}px`;
-        td.style.transform = `translateX(${container.scrollLeft}px)`;
+      const updateWidth = () => {
+        div.style.width = `${container.clientWidth}px`;
       };
 
-      sync();
-      container.addEventListener('scroll', sync, { passive: true });
-      const resizeObserver = new ResizeObserver(sync);
+      updateWidth();
+      const resizeObserver = new ResizeObserver(updateWidth);
       resizeObserver.observe(container);
 
       return () => {
-        container.removeEventListener('scroll', sync);
         resizeObserver.disconnect();
       };
     },
@@ -38,12 +35,10 @@ export const ExpandedTableRow = <TRowData extends RowData>({
   );
 
   return (
-    <td
-      ref={refCallback}
-      className="absolute bottom-0 left-0 overflow-hidden"
-      style={{ height: accordionHeight }}
-    >
-      <div className="w-full h-full overflow-x-auto">{renderExpandedRow(row)}</div>
+    <td className="absolute bottom-0 left-0 w-full" style={{ height: accordionHeight }}>
+      <div ref={refCallback} className="sticky left-0 h-full">
+        <div className="w-full h-full overflow-x-auto">{renderExpandedRow(row)}</div>
+      </div>
     </td>
   );
 };

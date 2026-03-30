@@ -97,14 +97,19 @@ export const useExpenseAccounting = (
 
   const handleAddRecord = useCallback(
     (date: Date) => {
+      const existingRecord = serverRecords.find((r) => isSameDay(r.dateFrom, date));
+
       const newRecord: ExpenseRecord = {
         dateFrom: date,
-        items: options.map((option) => ({
-          barcode: option.barcode,
-          additionalCosts: null,
-          markirovkaRub: null,
-          sebesRub: null,
-        })),
+        items: options.map((option) => {
+          const existingItem = existingRecord?.items.find((i) => i.barcode === option.barcode);
+          return {
+            barcode: option.barcode,
+            additionalCosts: existingItem?.additionalCosts ?? null,
+            markirovkaRub: existingItem?.markirovkaRub ?? null,
+            sebesRub: existingItem?.sebesRub ?? null,
+          };
+        }),
         isSaved: false,
       };
 
@@ -113,7 +118,7 @@ export const useExpenseAccounting = (
         return [newRecord, ...filtered];
       });
     },
-    [options],
+    [options, serverRecords],
   );
 
   const handleCancelAddingRecord = useCallback((dateFrom: Date) => {
