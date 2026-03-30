@@ -88,17 +88,29 @@ export default function UnitMain() {
 
   const sortFieldMap: Record<string, string> = { title: 'nmId' };
   const apiSortField = sortFieldMap[sorting[0].id] ?? sorting[0].id;
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
-  const { unitData, filterFields, totalData, updateRow, patchRow, isLoadingFilters } =
-    useUnitTableData(
-      revalidationFlag,
-      filters,
-      apiSortField,
-      sorting[0].desc,
-      handleFiltersLoaded,
-      selectedCabinetSid,
-      filterFieldsRevalidationFlag,
-    );
+  const {
+    unitData,
+    filterFields,
+    totalData,
+    updateRow,
+    patchRow,
+    isLoadingUnit,
+    isLoadingFilters,
+    hasMore,
+    isLoadingMore,
+    enrichPageData,
+  } = useUnitTableData(
+    revalidationFlag,
+    filters,
+    apiSortField,
+    sorting[0].desc,
+    handleFiltersLoaded,
+    selectedCabinetSid,
+    filterFieldsRevalidationFlag,
+    scrollContainerRef,
+  );
 
   const skuItems = useSkuItems(filterFields, unitData);
 
@@ -268,7 +280,15 @@ export default function UnitMain() {
                     </div>
                   </div>
                   <div className="overflow-hidden flex-1 flex flex-col">
-                    <UnitTable table={table} className="flex-1" />
+                    <UnitTable
+                      table={table}
+                      className="flex-1"
+                      hasMore={hasMore}
+                      isLoading={isLoadingUnit}
+                      isLoadingMore={isLoadingMore}
+                      onLoadMore={enrichPageData}
+                      scrollContainerRef={scrollContainerRef}
+                    />
                   </div>
                 </div>
               </TableContext>
