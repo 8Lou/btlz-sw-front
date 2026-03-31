@@ -25,6 +25,6 @@ export const ENABLED_PAGES = {
   Jam: isDevEnvironment,
   Stock: isDevEnvironment,
   TelegramReport: isDevEnvironment,
-  ExternalCosts: true,
-  Planning: true,
+  ExternalCosts: isDevEnvironment,
+  Planning: isDevEnvironment,
 } satisfies Record<string, PageEnabled>;
