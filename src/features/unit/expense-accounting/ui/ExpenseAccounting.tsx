@@ -46,11 +46,6 @@ export default function ExpenseAccounting({
 
   return (
     <div className="relative min-h-82">
-      {disabled && (
-        <div className="absolute right-10 bottom-2 bg-gray-100 px-4 text-center py-4 text-gray-500">
-          Идёт перерасчёт...
-        </div>
-      )}
       <ExpenseAccountingTable
         data={data}
         occupiedDates={occupiedDates}
