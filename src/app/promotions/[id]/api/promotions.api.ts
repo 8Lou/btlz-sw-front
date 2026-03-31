@@ -1,12 +1,14 @@
 import {
+  CreateWbPromotionRequestDto,
+  CreateWbPromotionResponseDto,
+  DeleteWbPromotionResponseDto,
   PromotionData,
   UpdateWbPromotionRequestDto,
   UpdateWbPromotionResponseDto,
 } from '@/app/promotions/[id]/types';
 import { API_URL, getAuthHeaders, handleResponse } from '@/api/api';
 
-// TODO: когда бэкенд /wb-promotion будет доступен переключить USE_PROMOTIONS_MOCK на false
-export const USE_PROMOTIONS_MOCK = true;
+export const USE_PROMOTIONS_MOCK = false;
 
 const PROMOTIONS_API_URL = USE_PROMOTIONS_MOCK
   ? typeof window !== 'undefined'
@@ -26,6 +28,22 @@ export async function getPromotions(workspaceId: number): Promise<PromotionData>
   return handleResponse<PromotionData>(res);
 }
 
+export async function createPromotion(
+  workspaceId: number,
+  payload: CreateWbPromotionRequestDto,
+): Promise<CreateWbPromotionResponseDto> {
+  const url = new URL(`${PROMOTIONS_API_URL}/wb-promotion`);
+  url.searchParams.append('workspaceId', workspaceId.toString());
+
+  const res = await fetch(url.toString(), {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(payload),
+  });
+
+  return handleResponse<CreateWbPromotionResponseDto>(res);
+}
+
 export async function updatePromotion(
   id: string,
   workspaceId: number,
@@ -41,4 +59,19 @@ export async function updatePromotion(
   });
 
   return handleResponse<UpdateWbPromotionResponseDto>(res);
+}
+
+export async function deletePromotion(
+  workspaceId: number,
+  id: string,
+): Promise<DeleteWbPromotionResponseDto> {
+  const url = new URL(`${PROMOTIONS_API_URL}/wb-promotion/${id}`);
+  url.searchParams.append('workspaceId', workspaceId.toString());
+
+  const res = await fetch(url.toString(), {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  });
+
+  return handleResponse<DeleteWbPromotionResponseDto>(res);
 }

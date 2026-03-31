@@ -8,7 +8,9 @@ export function getHeaderGridTemplateColumns<TRowData extends RowData>(
   leafHeaders: HeaderGroup<TRowData>['headers'],
 ): string {
   return leafHeaders.reduce((acc, h, index) => {
-    const columnValue = h.column.columnDef.meta?.isFluid ? 'minmax(0, 1fr)' : `${h.getSize()}px`;
+    const columnValue = h.column.columnDef.meta?.isFluid
+      ? `minmax(${h.column.columnDef.minSize ?? 0}px, 1fr)`
+      : `${h.getSize()}px`;
     return index === 0 ? columnValue : `${acc} ${columnValue}`;
   }, '');
 }

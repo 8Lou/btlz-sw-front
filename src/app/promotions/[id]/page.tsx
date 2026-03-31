@@ -25,6 +25,7 @@ export default function PromotionsPage() {
     closeDraftRow,
     confirmDraftRow,
     upsertRow,
+    deleteRow,
     setRowPinning,
   } = usePromotionsTable(workspaceId);
 
@@ -38,7 +39,10 @@ export default function PromotionsPage() {
 
   const table = useReactTable({
     data: tableData,
-    columns: getPromotionColumns({ onUpsert: upsertRow }),
+    columns: getPromotionColumns({
+      onUpsert: upsertRow,
+      onDelete: deleteRow,
+    }),
     getCoreRowModel: getCoreRowModel(),
     getRowId: (row: PromotionRow) => row.id ?? row.sid ?? 'promotion-row',
     enableRowPinning: (row) => row.original.sid === 'draft-promotion-row',

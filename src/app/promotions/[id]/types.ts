@@ -47,6 +47,14 @@ export interface UpdateWbPromotionResponseDto {
   item: WbPromotionItemResponseDto;
 }
 
+export interface DeleteWbPromotionResponseDto {
+  success: boolean;
+}
+
+export interface CreateWbPromotionResponseDto {
+  item: WbPromotionItemResponseDto;
+}
+
 export interface WbPromotionItemResponseDto {
   id: string;
   srid: string | null;
@@ -58,6 +66,7 @@ export interface WbPromotionItemResponseDto {
   date: string | null;
   nmId: number | null;
   count: number | null;
+  photoUrl: string | null;
   priceWithSpp: number | null;
   promosType: number | null;
   promoProductCost: number | null;

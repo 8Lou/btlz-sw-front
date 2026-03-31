@@ -2,7 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { RowPinningState } from '@tanstack/react-table';
-import { getPromotions, updatePromotion } from '@/app/promotions/[id]/api/promotions.api';
+import {
+  deletePromotion,
+  getPromotions,
+  updatePromotion,
+} from '@/app/promotions/[id]/api/promotions.api';
 import type { PromotionRow, UpdateWbPromotionRequestDto } from '@/app/promotions/[id]/types';
 import {
   buildPromotionUpdatePayload,
@@ -56,6 +60,7 @@ export function usePromotionsTable(workspaceId: number | null) {
         priceWithSpp: null,
         sid: DRAFT_ROW_ID,
         srid: '',
+        photoUrl: '',
         promosType: null,
         promoProductCost: null,
         promoBuyoutCost: null,
@@ -103,6 +108,21 @@ export function usePromotionsTable(workspaceId: number | null) {
     [workspaceId, updateRow],
   );
 
+  const deleteRow = useCallback(
+    async (row: PromotionRow) => {
+      if (!workspaceId || Number.isNaN(workspaceId)) return;
+      if (row.id === DRAFT_ROW_ID) return;
+
+      const response = await deletePromotion(workspaceId, row.id);
+      if (!response.success) {
+        console.error('Ошибка удаления');
+        return;
+      }
+      setRows((current) => current.filter((r) => r.id !== row.id));
+    },
+    [workspaceId],
+  );
+
   const tableData = useMemo(() => (draftRow ? [draftRow, ...rows] : rows), [draftRow, rows]);
 
   return {
@@ -115,6 +135,7 @@ export function usePromotionsTable(workspaceId: number | null) {
     closeDraftRow,
     confirmDraftRow,
     upsertRow,
+    deleteRow,
     updateRow,
     setRowPinning,
   };
