@@ -1,4 +1,7 @@
 import type {
+  CreateWbPromotionRequestDto,
+  CreateWbPromotionResponseDto,
+  DeleteWbPromotionResponseDto,
   PromotionData,
   UpdateWbPromotionRequestDto,
   UpdateWbPromotionResponseDto,
@@ -129,4 +132,51 @@ export function getUpdatedPromotionMockResponse(
       sid: `SID-${workspaceId}-UPDATED`,
     },
   };
+}
+
+export function getCreatedPromotionMockResponse(
+  workspaceId: number,
+  payload: CreateWbPromotionRequestDto,
+): CreateWbPromotionResponseDto {
+  const promoProductCost = payload.promoProductCost ?? 0;
+  const promoBuyoutCost = payload.promoBuyoutCost ?? 0;
+  const count = 'count' in payload && typeof payload.count === 'number' ? payload.count : 1;
+  const priceWithSpp =
+    'priceWithSpp' in payload && typeof payload.priceWithSpp === 'number'
+      ? payload.priceWithSpp
+      : 1500;
+
+  return {
+    item: {
+      id: `promo-${workspaceId}-created`,
+      srid: 'srid' in payload ? (payload.srid ?? null) : null,
+      barcode: '2000999888777',
+      vendorCode: 'ART-CREATED-001',
+      title: 'Новая тестовая раздача',
+      brand: 'MockBrand',
+      subjectName: 'Тестовая категория',
+      date: 'date' in payload ? (payload.date ?? '2026-03-10') : null,
+      nmId: 'nmId' in payload ? (payload.nmId ?? null) : null,
+      count,
+      photoUrl: null,
+      priceWithSpp,
+      promosType: payload.promosType ?? 0,
+      promoProductCost,
+      promoBuyoutCost,
+      promoTotalCost: promoProductCost + promoBuyoutCost,
+      comment: payload.comment ?? 'Создано из мока',
+      contractor: payload.contractor ?? 'Тестовый подрядчик',
+      review: payload.review ?? false,
+      cashback: payload.cashback ?? false,
+      isReturned: false,
+      spp: 10,
+      priceWithoutSpp: 1667,
+      sum: count * priceWithSpp,
+      sid: payload.sid ?? `SID-${workspaceId}-CREATED`,
+    },
+  };
+}
+
+export function getDeletedPromotionMockResponse(): DeleteWbPromotionResponseDto {
+  return { success: true };
 }
