@@ -2,6 +2,7 @@
 
 import {
   createExternalCost,
+  deleteExternalCostById,
   getExternalCostsData,
   updateExternalCost,
 } from '@/app/external-costs/[id]/api/externalCosts.api';
@@ -99,11 +100,12 @@ export default function ExternalCostsPage() {
   }, [fetchData]);
 
   const handleDeleteRow = useCallback(
-    async (_row: ExternalCostRow) => {
+    async (row: ExternalCostRow) => {
       if (!workspaceId || Number.isNaN(workspaceId)) return;
 
       try {
         setIsLoading(true);
+        await deleteExternalCostById(row.id, workspaceId);
         await fetchData();
       } catch (e) {
         console.error(e instanceof Error ? e.message : 'Ошибка загрузки');
@@ -207,11 +209,10 @@ export default function ExternalCostsPage() {
   const columns = useMemo<ColumnDef<ExternalCostRow>[]>(
     () =>
       getExternalCostsColumns({
-        workspaceId,
         onDelete: handleDeleteRow,
         onUpsert: handleUpsertRow,
       }),
-    [workspaceId, handleDeleteRow, handleUpsertRow],
+    [handleDeleteRow, handleUpsertRow],
   );
 
   const table = useReactTable({

@@ -1,108 +1,20 @@
 'use client';
 
 import type { Cell, ColumnDef } from '@tanstack/react-table';
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback } from 'react';
 import clsx from 'clsx';
-import { API_URL, getAuthHeaders, handleResponse } from '@/api/api';
-import Button from '@/shared/ui/button/Button';
 import type { ExternalCostRow } from './types';
 import { ProductInfoCell } from '@/shared/ui/table/cells/ProductInfoCell';
 import { EditableCell } from '@/shared/ui/table/cells/editable';
 import { createEditableCellStore } from '@/shared/ui/table/cells/editable/useCreateEditableCellStore';
-import { TrashIcon } from '@/icons';
-import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
-import type { PopoverRef } from '@/shared/ui/popover/types';
-import ExternalCostsDateField from './ui/ExternalCostsDateField';
+import { DeleteTableRowActionCell } from '@/shared/ui/table/cells/DeleteTableRowActionCell';
+import TableDateField from '@/shared/ui/table/cells/TableDateField';
 
 const commonThClassName =
   '!bg-gray-70 !font-medium !font-sans !border-b !border-b-gray-300 leading-[120%] !h-10';
 const MAX_COST_INPUT_LENGTH = 15;
-
-interface DeleteActionCellProps {
-  row: ExternalCostRow;
-  workspaceId: number | null;
-  onDelete: (row: ExternalCostRow) => void | Promise<void>;
-}
-
-function DeleteActionCell({ row, workspaceId, onDelete }: DeleteActionCellProps) {
-  const popoverRef = useRef<PopoverRef>(null);
-  const [isDeletePopoverOpen, setIsDeletePopoverOpen] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  const canDelete = Boolean(row.id) && workspaceId !== null && !Number.isNaN(workspaceId);
-
-  const handleClose = useCallback(() => {
-    setIsDeletePopoverOpen(false);
-    popoverRef.current?.hide();
-  }, []);
-
-  const handleVisibleChange = useCallback((visible: boolean) => {
-    setIsDeletePopoverOpen(visible);
-  }, []);
-
-  const handleDelete = useCallback(async () => {
-    setIsDeleting(true);
-    try {
-      const url = `${API_URL}/wb-external-costs/${row.id}?workspaceId=${workspaceId!}`;
-      const res = await fetch(url, {
-        method: 'DELETE',
-        headers: getAuthHeaders(),
-      });
-
-      await handleResponse<unknown>(res);
-      await onDelete(row);
-      handleClose();
-    } catch (e) {
-      console.error(e instanceof Error ? e.message : 'Ошибка удаления');
-    } finally {
-      setIsDeleting(false);
-    }
-  }, [handleClose, onDelete, row, workspaceId]);
-
-  if (!canDelete) return null;
-
-  return (
-    <Popover
-      ref={popoverRef}
-      trigger="click"
-      placement="top"
-      offset={8}
-      visible={isDeletePopoverOpen}
-      onVisibleChange={handleVisibleChange}
-      clickOutSideClb={handleClose}
-      zIndex={2000}
-      content={
-        <div className="w-39.75 h-30 p-4">
-          <div className="text-xs text-gray-700 pb-2.25 border-b border-b-gray-20 mb-2">
-            Удалить эту запись?
-          </div>
-          <div className="flex flex-col justify-center gap-1.5">
-            <Button
-              size="xs"
-              variant="ghost"
-              className="cursor-pointer font-medium text-red-600"
-              disabled={isDeleting}
-              onClick={handleDelete}
-            >
-              Удалить
-            </Button>
-            <Button
-              variant="ghost"
-              size="xs"
-              onClick={handleClose}
-              className="cursor-pointer font-medium text-gray-700"
-              disabled={isDeleting}
-            >
-              Отменить
-            </Button>
-          </div>
-        </div>
-      }
-    >
-      <TrashIcon className="text-gray-600 hover:text-primary-500" />
-    </Popover>
-  );
-}
+const DATE_PICKER_PORTAL_ID = 'external-costs-datepicker-portal';
+const DATE_PICKER_POPPER_CLASS = 'external-costs-date-popper';
 
 interface UpsertCellProps {
   row: ExternalCostRow;
@@ -118,10 +30,12 @@ function DateIntegrationCell({ row, onUpsert }: UpsertCellProps) {
   );
 
   return (
-    <ExternalCostsDateField
+    <TableDateField
       value={row.dateIntegration}
       onChange={handleDateIntegrationChange}
       maxDate={row.dateEnd || undefined}
+      portalId={DATE_PICKER_PORTAL_ID}
+      popperClassName={DATE_PICKER_POPPER_CLASS}
     />
   );
 }
@@ -135,20 +49,20 @@ function DateEndCell({ row, onUpsert }: UpsertCellProps) {
   );
 
   return (
-    <ExternalCostsDateField
+    <TableDateField
       value={row.dateEnd}
       onChange={handleDateEndChange}
       minDate={row.dateIntegration || undefined}
+      portalId={DATE_PICKER_PORTAL_ID}
+      popperClassName={DATE_PICKER_POPPER_CLASS}
     />
   );
 }
 
 export function getExternalCostsColumns({
-  workspaceId,
   onDelete,
   onUpsert,
 }: {
-  workspaceId: number | null;
   onDelete: (row: ExternalCostRow) => void | Promise<void>;
   onUpsert: (row: ExternalCostRow, updates: Partial<ExternalCostRow>) => void | Promise<void>;
 }): ColumnDef<ExternalCostRow>[] {
@@ -265,7 +179,7 @@ export function getExternalCostsColumns({
       },
       cell: ({ row }) => (
         <div className="w-full px-2 flex items-center justify-center gap-2">
-          <DeleteActionCell row={row.original} workspaceId={workspaceId} onDelete={onDelete} />
+          <DeleteTableRowActionCell onDelete={async () => onDelete(row.original)} />
         </div>
       ),
     },

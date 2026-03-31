@@ -13,63 +13,76 @@ import {
 
 interface DateFieldInputProps extends React.ComponentPropsWithRef<'button'> {
   value: string;
+  readonly?: boolean;
   className?: string;
 }
 
-function DateFieldInput({ value, className, ref, ...props }: DateFieldInputProps) {
+function DateFieldInput({ value, readonly, className, ref, ...props }: DateFieldInputProps) {
   return (
     <button
       ref={ref}
       type="button"
       className={clsx(
         'group w-38 h-full flex items-center justify-between text-center px-0 py-0 bg-transparent text-sm',
-        'cursor-pointer',
+        !readonly && 'cursor-pointer',
         className,
       )}
       {...props}
     >
       <span className={clsx(!value && 'text-gray-500')}>{value || 'Выберите дату'}</span>
-      <span className="text-gray-500 transition-colors group-hover:text-primary-500 group-focus:text-primary-500 group-focus-visible:text-primary-500">
+      <span
+        className={clsx(
+          'text-gray-500 transition-colors',
+          !readonly &&
+            'group-hover:text-primary-500 group-focus:text-primary-500 group-focus-visible:text-primary-500',
+        )}
+      >
         <CalendarIcon color="currentColor" />
       </span>
     </button>
   );
 }
 
-interface Props {
+export interface TableDateFieldProps {
   value: string;
-  onChange: (value: string) => void | Promise<void>;
+  readOnly?: boolean;
+  onChange?: (value: string) => void | Promise<void>;
   minDate?: string;
   maxDate?: string;
   containerClassName?: string;
   inputClassName?: string;
+  portalId?: string;
+  popperClassName?: string;
 }
 
-export default function ExternalCostsDateField({
+export default function TableDateField({
   value,
+  readOnly,
   onChange,
   minDate,
   maxDate,
   containerClassName,
   inputClassName,
-}: Props) {
+  portalId = 'table-date-field-portal',
+  popperClassName = 'table-date-field-popper',
+}: TableDateFieldProps) {
   const selected = value ? parseLocalDate(value) : null;
   const safeSelected = selected && !Number.isNaN(selected.getTime()) ? selected : null;
   const minSelectableDate = minDate ? parseLocalDate(minDate) : null;
   const maxSelectableDate = maxDate ? parseLocalDate(maxDate) : null;
   const [isOpen, setIsOpen] = useState(false);
 
-  const handleOpen = useCallback(() => setIsOpen(true), []);
+  const handleOpen = useCallback(() => !readOnly && setIsOpen(true), [readOnly]);
   const handleClose = useCallback(() => setIsOpen(false), []);
 
   const handleChange = useCallback(
     (date: Date | null) => {
-      if (!date) return;
+      if (!date || readOnly || !onChange) return;
       void Promise.resolve(onChange(formatLocalDate(date))).then(() => {
         setIsOpen(false);
       });
     },
-    [onChange],
+    [onChange, readOnly],
   );
 
   return (
@@ -80,6 +93,7 @@ export default function ExternalCostsDateField({
       )}
     >
       <DatePicker
+        readOnly={readOnly}
         selected={safeSelected}
         onChange={handleChange}
         open={isOpen}
@@ -92,13 +106,14 @@ export default function ExternalCostsDateField({
         locale={ru}
         showPopperArrow={false}
         popperPlacement="bottom-start"
-        portalId="external-costs-datepicker-portal"
+        portalId={portalId}
         popperProps={{ strategy: 'fixed' }}
-        popperClassName="external-costs-date-popper"
+        popperClassName={popperClassName}
         wrapperClassName="react-datepicker--input-h-full w-full"
         customInput={
           <DateFieldInput
             value={formatLocalDateStringForDisplay(value)}
+            readonly={readOnly}
             className={inputClassName}
           />
         }

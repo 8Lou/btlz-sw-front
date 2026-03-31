@@ -1,33 +1,41 @@
 'use client';
 
-import type { Cell, ColumnDef, ColumnMeta } from '@tanstack/react-table';
+import type { Cell, ColumnDef } from '@tanstack/react-table';
 import React from 'react';
+import clsx from 'clsx';
 import type { PromotionRow } from '@/app/promotions/[id]/types';
-import { formatLocalDateStringForDisplay } from '@/shared/utils/dateUtils';
+import { formatCurrencyRubNullable } from '@/utils/format';
 import { ProductInfoCell } from '@/shared/ui/table/cells/ProductInfoCell';
 import { EditableCell } from '@/shared/ui/table/cells/editable';
 import { createEditableCellStore } from '@/shared/ui/table/cells/editable/useCreateEditableCellStore';
+import { PromotionTypeCell } from '@/app/promotions/[id]/ui/PromotionTypeCell';
+import Checkbox from '@/shared/ui/checkbox/Checkbox';
+import { DeleteTableRowActionCell } from '@/shared/ui/table/cells/DeleteTableRowActionCell';
+import TableDateField from '@/shared/ui/table/cells/TableDateField';
 
 const commonThClassName =
   '!bg-header-purp/68 !font-medium !font-sans !border-b !border-b-gray-300 leading-[120%]';
 
 const editableCellClassName = '!bg-white !p-0';
-const nonEditableCellClassName = '!bg-gray-100';
+const nonEditableCellClassName = '!bg-gray-100 !p-0';
+const DATE_PICKER_PORTAL_ID = 'promotions-datepicker-portal';
+const DATE_PICKER_POPPER_CLASS = 'promotions-date-popper';
 
 const hasSrid = (row: PromotionRow) => Boolean(row.srid && String(row.srid).trim());
 
 export function getPromotionColumns({
   onUpsert,
+  onDelete,
 }: {
   onUpsert: (row: PromotionRow, updates: Partial<PromotionRow>) => void | Promise<void>;
+  onDelete: (row: PromotionRow) => Promise<void>;
 }): ColumnDef<PromotionRow>[] {
   const countCellStore = createEditableCellStore<PromotionRow, number | null>();
   const priceWithSppCellStore = createEditableCellStore<PromotionRow, number | null>();
-
-  const meta: ColumnMeta<PromotionRow, unknown> = {
-    thClassName: commonThClassName,
-    tdClassName: editableCellClassName,
-  };
+  const promoProductCostCellStore = createEditableCellStore<PromotionRow, number | null>();
+  const promoBuyoutCostCellStore = createEditableCellStore<PromotionRow, number | null>();
+  const commentCellStore = createEditableCellStore<PromotionRow, string | null>();
+  const contractorCellStore = createEditableCellStore<PromotionRow, string | null>();
 
   const sridLockedTdClassName = (row: PromotionRow) =>
     hasSrid(row) ? nonEditableCellClassName : editableCellClassName;
@@ -38,28 +46,38 @@ export function getPromotionColumns({
       header: 'Дата',
       size: 160,
       meta: {
-        ...meta,
         tooltipText: 'Text',
+        thClassName: commonThClassName,
         tdClassName: sridLockedTdClassName,
       },
-      cell: ({ cell }) => formatLocalDateStringForDisplay(String(cell.getValue() ?? '')),
+      cell: ({ row }) => (
+        <TableDateField
+          value={row.original.date ?? ''}
+          readOnly={hasSrid(row.original)}
+          onChange={async (value) => onUpsert(row.original, { date: value })}
+          containerClassName="px-4"
+          portalId={DATE_PICKER_PORTAL_ID}
+          popperClassName={DATE_PICKER_POPPER_CLASS}
+        />
+      ),
     },
     {
       accessorKey: 'srid',
       header: 'SRID',
-      size: 160,
+      size: 200,
       meta: {
-        ...meta,
+        thClassName: commonThClassName,
         tdClassName: nonEditableCellClassName,
         tooltipText: 'Text',
       },
-      cell: ({ cell }) => String(cell.getValue() ?? ''),
+      cell: ({ cell }) => <span className="truncate">{String(cell.getValue() ?? '')}</span>,
     },
     {
       accessorKey: 'barcode',
       header: 'Баркод',
+      size: 160,
       meta: {
-        ...meta,
+        thClassName: commonThClassName,
         tdClassName: nonEditableCellClassName,
         tooltipText: 'Text',
       },
@@ -71,7 +89,7 @@ export function getPromotionColumns({
       accessorFn: (row): string => `${row.title || ''} ${row.nmId || ''}`.trim(),
       size: 250,
       meta: {
-        ...meta,
+        thClassName: commonThClassName,
         tdClassName: nonEditableCellClassName,
         tooltipText: 'Text',
       },
@@ -79,6 +97,7 @@ export function getPromotionColumns({
         <ProductInfoCell
           title={row.original.title}
           nmId={row.original.nmId}
+          photoUrl={row.original.photoUrl}
           vendorCode={row.original.vendorCode}
         />
       ),
@@ -86,9 +105,9 @@ export function getPromotionColumns({
     {
       accessorKey: 'count',
       header: 'Количество',
-      size: 140,
+      size: 100,
       meta: {
-        ...meta,
+        thClassName: commonThClassName,
         tooltipText: 'Text',
         tdClassName: sridLockedTdClassName,
       },
@@ -101,23 +120,24 @@ export function getPromotionColumns({
             editableCellStore={countCellStore}
             format="number"
             fractionDigits={0}
-            max={999999}
-            onSave={async (parsedValue) => onUpsert(row.original, { count: parsedValue })}
+            maxLength={15}
+            onSave={async (value) => onUpsert(row.original, { count: value })}
           />
         );
       },
     },
     {
       accessorKey: 'priceWithSpp',
-      header: 'Цена с СПП',
-      size: 160,
+      header: 'Цена с СПП за 1 шт',
+      size: 120,
       meta: {
-        ...meta,
+        thClassName: commonThClassName,
         tooltipText: 'Text',
         tdClassName: sridLockedTdClassName,
       },
       cell: ({ cell, row }) => {
-        if (hasSrid(row.original)) return String(cell.getValue() ?? '');
+        if (hasSrid(row.original))
+          return formatCurrencyRubNullable(cell.getValue() as number | null);
 
         return (
           <EditableCell<PromotionRow>
@@ -125,22 +145,229 @@ export function getPromotionColumns({
             editableCellStore={priceWithSppCellStore}
             format="rub"
             fractionDigits={0}
-            max={999999999999999}
-            onSave={async (parsedValue) => onUpsert(row.original, { priceWithSpp: parsedValue })}
+            maxLength={15}
+            onSave={async (value) => onUpsert(row.original, { priceWithSpp: value })}
           />
         );
       },
     },
     {
+      accessorKey: 'promosType',
+      header: 'Тип',
+      size: 160,
+      meta: {
+        thClassName: commonThClassName,
+        tooltipText: 'Text',
+        tdClassName: editableCellClassName,
+      },
+      cell: ({ cell, row }) => (
+        <PromotionTypeCell
+          value={cell.getValue() as number | null}
+          onChange={async (next) => onUpsert(row.original, { promosType: next })}
+        />
+      ),
+    },
+    {
+      accessorKey: 'promoProductCost',
+      header: 'Перевод за товар 1 шт',
+      size: 160,
+      meta: {
+        thClassName: commonThClassName,
+        tooltipText: 'Text',
+        tdClassName: editableCellClassName,
+      },
+      cell: ({ cell, row }) => (
+        <EditableCell<PromotionRow>
+          cell={cell as Cell<PromotionRow, number | null>}
+          editableCellStore={promoProductCostCellStore}
+          format="rub"
+          fractionDigits={0}
+          maxLength={15}
+          onSave={async (value) => onUpsert(row.original, { promoProductCost: value })}
+        />
+      ),
+    },
+    {
+      accessorKey: 'promoBuyoutCost',
+      header: 'Затраты на выкуп 1 шт',
+      size: 160,
+      meta: {
+        thClassName: commonThClassName,
+        tooltipText: 'Text',
+        tdClassName: editableCellClassName,
+      },
+      cell: ({ cell, row }) => (
+        <EditableCell<PromotionRow>
+          cell={cell as Cell<PromotionRow, number | null>}
+          editableCellStore={promoBuyoutCostCellStore}
+          format="rub"
+          fractionDigits={0}
+          maxLength={15}
+          onSave={async (value) => onUpsert(row.original, { promoBuyoutCost: value })}
+        />
+      ),
+    },
+    {
+      accessorKey: 'comment',
+      header: 'Комментарий',
+      minSize: 220,
+      meta: {
+        thClassName: commonThClassName,
+        tooltipText: 'Text',
+        tdClassName: editableCellClassName,
+        isFluid: true,
+      },
+      cell: ({ cell, row }) => (
+        <EditableCell<PromotionRow, string | null>
+          cell={cell as Cell<PromotionRow, string | null>}
+          editableCellStore={commentCellStore}
+          formatValue={(v) => String(v ?? '')}
+          parseValue={(s) => s}
+          displayClassName="content-center text-left line-clamp-[2]! max-h-12"
+          onSave={async (value) => onUpsert(row.original, { comment: value })}
+        />
+      ),
+    },
+    {
+      accessorKey: 'contractor',
+      header: 'Подрядчик',
+      size: 200,
+      meta: {
+        thClassName: commonThClassName,
+        tooltipText: 'Text',
+        tdClassName: editableCellClassName,
+      },
+      cell: ({ cell, row }) => (
+        <EditableCell<PromotionRow, string | null>
+          cell={cell as Cell<PromotionRow, string | null>}
+          editableCellStore={contractorCellStore}
+          formatValue={(v) => String(v ?? '')}
+          parseValue={(s) => s}
+          displayClassName="justify-start text-left"
+          onSave={async (value) => onUpsert(row.original, { contractor: value })}
+        />
+      ),
+    },
+    {
+      accessorKey: 'review',
+      header: 'Отзыв',
+      size: 100,
+      meta: {
+        thClassName: commonThClassName,
+        tooltipText: 'Text',
+        tdClassName: editableCellClassName,
+      },
+      cell: ({ row }) => (
+        <div className="w-full h-full flex items-center justify-center">
+          <Checkbox
+            checked={Boolean(row.original.review)}
+            onChange={async (checked) => onUpsert(row.original, { review: checked })}
+          />
+        </div>
+      ),
+    },
+    {
+      accessorKey: 'cashback',
+      header: () => 'Выплачен кешбэк',
+      size: 100,
+      meta: {
+        thClassName: commonThClassName,
+        tooltipText: 'Text',
+        tdClassName: editableCellClassName,
+      },
+      cell: ({ row }) => (
+        <div className="w-full h-full flex items-center justify-center">
+          <Checkbox
+            checked={Boolean(row.original.cashback)}
+            onChange={async (checked) => onUpsert(row.original, { cashback: checked })}
+          />
+        </div>
+      ),
+    },
+    {
+      accessorKey: 'isReturned',
+      header: 'Возврат',
+      size: 100,
+      meta: {
+        thClassName: commonThClassName,
+        tooltipText: 'Text',
+        tdClassName: (row: PromotionRow) =>
+          row.isReturned ? clsx('!p-0', '!bg-danger-clarity') : nonEditableCellClassName,
+      },
+      cell: ({ row }) => (
+        <div
+          className={clsx(
+            'w-full h-full flex items-center justify-center text-sm',
+            row.original.isReturned && 'text-danger-active font-medium',
+          )}
+        >
+          {row.original.isReturned ? 'Да' : 'Нет'}
+        </div>
+      ),
+    },
+    {
+      accessorKey: 'spp',
+      header: 'СПП',
+      size: 100,
+      meta: {
+        thClassName: commonThClassName,
+        tooltipText: 'Text',
+        tdClassName: nonEditableCellClassName,
+      },
+      cell: ({ cell }) => {
+        const v = cell.getValue() as number;
+        if (v === null || v === undefined) return '';
+        return `${v * 100}%`;
+      },
+    },
+    {
+      accessorKey: 'priceWithoutSpp',
+      header: 'Цена без СПП за шт',
+      size: 160,
+      meta: {
+        thClassName: commonThClassName,
+        tooltipText: 'Text',
+        tdClassName: nonEditableCellClassName,
+      },
+      cell: ({ cell }) => formatCurrencyRubNullable(cell.getValue() as number | null),
+    },
+    {
+      accessorKey: 'sum',
+      header: 'Итого сумма',
+      size: 150,
+      meta: {
+        thClassName: commonThClassName,
+        tooltipText: 'Text',
+        tdClassName: nonEditableCellClassName,
+      },
+      cell: ({ cell }) => formatCurrencyRubNullable(cell.getValue() as number | null),
+    },
+    {
+      accessorKey: 'promoTotalCost',
+      header: 'Итого затраты',
+      size: 150,
+      meta: {
+        thClassName: commonThClassName,
+        tooltipText: 'Text',
+        tdClassName: nonEditableCellClassName,
+      },
+      cell: ({ cell }) => formatCurrencyRubNullable(cell.getValue() as number | null),
+    },
+    {
       id: 'actions',
       header: 'Действия',
       meta: {
-        ...meta,
+        thClassName: commonThClassName,
         tooltipText: 'Text',
+        tdClassName: nonEditableCellClassName,
       },
       size: 182.5,
       enableSorting: false,
-      cell: () => <div>Удалить</div>,
+      cell: ({ row }) => (
+        <div className="w-full px-2 flex items-center justify-center gap-2">
+          <DeleteTableRowActionCell onDelete={async () => onDelete(row.original)} />
+        </div>
+      ),
     },
   ];
 }

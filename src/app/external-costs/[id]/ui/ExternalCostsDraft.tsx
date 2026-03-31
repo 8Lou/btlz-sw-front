@@ -3,7 +3,7 @@ import { CheckIcon2, CrossIcon, PlusIcon } from '@/icons';
 import { Button } from '@/shared/ui/button';
 import type { PinnedRowRenderProps, TableCellDescriptor } from '@/shared/ui/table/TableBodyRow';
 import type { ExternalCostRow } from '../types';
-import ExternalCostsDateField from './ExternalCostsDateField';
+import TableDateField from '@/shared/ui/table/cells/TableDateField';
 import Input from '@/shared/ui/input/Input';
 import React, { useCallback, useRef, useState } from 'react';
 import type { PopoverRef } from '@/shared/ui/popover/types';
@@ -50,6 +50,8 @@ const datePickerClassName = `bg-background
   rounded-md border border-gray-300
   transition-all duration-200 ease-in-out
   focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/20`;
+const DATE_PICKER_PORTAL_ID = 'external-costs-datepicker-portal';
+const DATE_PICKER_POPPER_CLASS = 'external-costs-date-popper';
 
 export default function ExternalCostsDraft({
   TableCellComponent,
@@ -215,11 +217,13 @@ export default function ExternalCostsDraft({
             descriptor={descriptor}
             TableCellComponent={TableCellComponent}
           >
-            <ExternalCostsDateField
+            <TableDateField
               value={draftRow?.dateIntegration ?? ''}
               onChange={(value) => onDraftChange({ dateIntegration: value })}
               maxDate={draftRow?.dateEnd ?? undefined}
               containerClassName={datePickerClassName}
+              portalId={DATE_PICKER_PORTAL_ID}
+              popperClassName={DATE_PICKER_POPPER_CLASS}
             />
           </DraftCell>
         );
@@ -231,11 +235,13 @@ export default function ExternalCostsDraft({
             descriptor={descriptor}
             TableCellComponent={TableCellComponent}
           >
-            <ExternalCostsDateField
+            <TableDateField
               value={draftRow?.dateEnd ?? ''}
               onChange={(value) => onDraftChange({ dateEnd: value })}
               minDate={draftRow?.dateIntegration ?? undefined}
               containerClassName={datePickerClassName}
+              portalId={DATE_PICKER_PORTAL_ID}
+              popperClassName={DATE_PICKER_POPPER_CLASS}
             />
           </DraftCell>
         );

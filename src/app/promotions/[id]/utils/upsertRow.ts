@@ -6,6 +6,30 @@ export function buildPromotionUpdatePayload(
 ): UpdateWbPromotionRequestDto {
   const payload: UpdateWbPromotionRequestDto = {};
 
+  if (Object.prototype.hasOwnProperty.call(updates, 'date')) {
+    payload.date = updates.date ?? undefined;
+  }
+  if (Object.prototype.hasOwnProperty.call(updates, 'promosType')) {
+    payload.promosType = updates.promosType ?? undefined;
+  }
+  if (Object.prototype.hasOwnProperty.call(updates, 'promoProductCost')) {
+    payload.promoProductCost = updates.promoProductCost ?? undefined;
+  }
+  if (Object.prototype.hasOwnProperty.call(updates, 'promoBuyoutCost')) {
+    payload.promoBuyoutCost = updates.promoBuyoutCost ?? undefined;
+  }
+  if (Object.prototype.hasOwnProperty.call(updates, 'comment')) {
+    payload.comment = updates.comment ?? undefined;
+  }
+  if (Object.prototype.hasOwnProperty.call(updates, 'contractor')) {
+    payload.contractor = updates.contractor ?? undefined;
+  }
+  if (Object.prototype.hasOwnProperty.call(updates, 'review')) {
+    payload.review = updates.review ?? undefined;
+  }
+  if (Object.prototype.hasOwnProperty.call(updates, 'cashback')) {
+    payload.cashback = updates.cashback ?? undefined;
+  }
   if (Object.prototype.hasOwnProperty.call(updates, 'count')) {
     payload.count = updates.count ?? undefined;
   }
