@@ -1,5 +1,8 @@
 import type { UpdateWbPromotionRequestDto } from '@/app/promotions/[id]/types';
-import { getUpdatedPromotionMockResponse } from '@/app/api-mock/wb-promotion/mock';
+import {
+  getDeletedPromotionMockResponse,
+  getUpdatedPromotionMockResponse,
+} from '@/app/api-mock/wb-promotion/mock';
 
 export async function PATCH(
   req: Request,
@@ -11,4 +14,8 @@ export async function PATCH(
   const payload = (await req.json().catch(() => ({}))) as UpdateWbPromotionRequestDto;
 
   return Response.json(getUpdatedPromotionMockResponse(id, workspaceId, payload));
+}
+
+export async function DELETE(): Promise<Response> {
+  return Response.json(getDeletedPromotionMockResponse());
 }
