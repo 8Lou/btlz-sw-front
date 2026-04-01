@@ -89,7 +89,7 @@ const advertisingExpensesCalculation = [
           thStyles: commonThStyles,
           tooltipText: 'Маржа по UNIT экономике с учетом расчетных расходов на РК (ДРР, %)',
           tdStyles: (row) => {
-            return getCalcColor(Number(row.margWithoutAdv), 0.1, 0.15, 0.25);
+            return getCalcColor(Number(row.margWithAdv), 0.1, 0.15, 0.25);
           },
         },
         cell: ({ row }) => formatPercent(row.original.margWithAdv),
@@ -103,7 +103,7 @@ const advertisingExpensesCalculation = [
           tooltipText:
             'ROI («Return On Investment», возврат инвестиций) — коэффициент рентабельности инвестиций, который помогает рассчитать окупаемость вложений в проект. Позволяет определить эффективность вложений в товар с учетом ДРР (расходов на рекламу)',
           tdStyles: (row) => {
-            return getCalcColor(Number(row.margWithoutAdv), 0.36, 0.7, 1);
+            return getCalcColor(Number(row.roiWithAdv), 0.35, 0.7, 1.2);
           },
         },
         cell: ({ row }) => formatPercent(row.original.roiWithAdv),

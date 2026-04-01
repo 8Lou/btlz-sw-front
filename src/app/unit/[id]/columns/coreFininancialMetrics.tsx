@@ -64,7 +64,7 @@ const coreFinancialMetrics = [
       </div>
     ),
     id: 'tax',
-    size: WIDTHS.XL,
+    size: WIDTHS.SM,
 
     meta: {
       headerText: 'Налог, %',

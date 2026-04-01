@@ -8,6 +8,13 @@ const financesThStyles = () => ({
   backgroundColor: BACKGROUND_COLOR,
 });
 
+const formatPositiveNegative = (value: string | number | null) => {
+  const numberValue = Number(value);
+  if (numberValue > 0) return { background: 'var(--color-cell-positive)' };
+  if (numberValue < 0) return { background: 'var(--color-cell-negative)' };
+  return {};
+};
+
 const finalFinancesWithoutCRR = [
   columnHelper.group({
     id: 'final-finances-without-crr',
@@ -23,8 +30,7 @@ const finalFinancesWithoutCRR = [
         meta: {
           tooltipText: 'Стоимость всех расходов на 1 ед. товара',
           thStyles: financesThStyles,
-          tdStyles: (row) =>
-            Number(row.expenses) > 0 ? { background: 'var(--color-cell-positive)' } : {},
+          tdStyles: (row) => formatPositiveNegative(row.expenses),
         },
         cell: ({ row }) => formatCurrencyRub(row.original.expenses),
       }),
@@ -35,8 +41,7 @@ const finalFinancesWithoutCRR = [
         meta: {
           tooltipText: 'Расчетная прибыль на 1 ед. товара',
           thStyles: financesThStyles,
-          tdStyles: (row) =>
-            Number(row.profitWithoutAdv) > 0 ? { background: 'var(--color-cell-positive)' } : {},
+          tdStyles: (row) => formatPositiveNegative(row.profitWithoutAdv),
         },
         cell: ({ row }) => formatCurrencyRub(row.original.profitWithoutAdv),
       }),
@@ -65,7 +70,7 @@ const finalFinancesWithoutCRR = [
             'ROI («Return On Investment», возврат инвестиций) — коэффициент рентабельности инвестиций, который помогает рассчитать окупаемость вложений в проект. Позволяет определить эффективность вложений в товар.',
           thStyles: financesThStyles,
           tdStyles: (row) => {
-            return getCalcColor(Number(row.margWithoutAdv), 0.36, 0.7, 1);
+            return getCalcColor(Number(row.roiWithoutAdv), 0.35, 0.7, 1.2);
           },
         },
         cell: ({ row }) => formatPercent(row.original.roiWithoutAdv),
@@ -79,8 +84,7 @@ const finalFinancesWithoutCRR = [
           tooltipText:
             'Расчет ожидаемой суммы поступления на расчетный счет с продажи 1 ед. товара',
           thStyles: financesThStyles,
-          tdStyles: (row) =>
-            Number(row.forPayWithoutAdv) > 0 ? { background: 'var(--color-cell-positive)' } : {},
+          tdStyles: (row) => formatPositiveNegative(row.forPayWithoutAdv),
         },
         cell: ({ row }) => formatCurrencyRub(row.original.forPayWithoutAdv),
       }),

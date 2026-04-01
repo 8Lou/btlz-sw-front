@@ -69,5 +69,5 @@ export function getCalcColor(value: number, a: number, b: number, c: number) {
   if (value < c) {
     return getCalcBg('good');
   }
-  return {};
+  return getCalcBg('good');
 }

@@ -33,6 +33,7 @@ const cardConversions14dGroup = columnHelper.group({
         tooltipText: 'Конверсия из клика в корзину за крайние 14Д',
         tdStyles(data) {
           const percent = data.clickToCartGradientPercent ?? 0;
+          if (percent === 0) return {};
           return {
             background: formattingColors[Math.floor(percent * 10)],
           };
@@ -49,6 +50,7 @@ const cardConversions14dGroup = columnHelper.group({
         tooltipText: 'Конверсия из корзины в заказ за крайние 14Д',
         tdStyles(data) {
           const percent = data.cartToOrderGradientPercent ?? 0;
+          if (percent === 0) return {};
           return {
             background: formattingColors[Math.floor(percent * 10)],
           };
@@ -66,6 +68,7 @@ const cardConversions14dGroup = columnHelper.group({
         tooltipText: 'Конверсия из клика в заказ за крайние 14Д',
         tdStyles(data) {
           const percent = data.clickToOrderGradientPercent ?? 0;
+          if (percent === 0) return {};
           return {
             background: formattingColors[Math.floor(percent * 10)],
           };
