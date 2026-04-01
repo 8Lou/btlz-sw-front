@@ -1,13 +1,12 @@
 'use client';
 
-import CheckIcon2 from '@/icons/CheckIcon2';
-import CrossIcon from '@/icons/CrossIcon';
 import { Cell } from '@tanstack/react-table';
 import clsx from 'clsx';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { NumericFormat } from 'react-number-format';
 import { StoreApi, useStore } from 'zustand';
 import { type CellFormat, DEFAULT_FD, resolveFormatConfig } from './editableCellFormat';
+import { plainTextOverrideForInputCopy } from '@/utils/format';
 import { EditableCellStore } from './useCreateEditableCellStore';
 
 export type { CellFormat };
@@ -81,7 +80,7 @@ export default function EditableCell<TRowData>({
     customParseValue: parseValue,
   });
 
-  const handleDoubleClick = () => {
+  const handleClick = () => {
     startEditing(cell);
     setEditValue(toEditStr(value));
   };
@@ -124,6 +123,14 @@ export default function EditableCell<TRowData>({
     };
   }, [isEditing, handleCancel]);
 
+  const handleCopy = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const el = e.currentTarget;
+    const plain = plainTextOverrideForInputCopy(el.value, el.selectionStart, el.selectionEnd);
+    if (plain == null) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', plain);
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -139,73 +146,53 @@ export default function EditableCell<TRowData>({
       <div
         ref={containerRef}
         className={clsx(
-          'flex items-center justify-center gap-1 px-2 py-1 w-full h-full',
-          'border-2 border-primary-500',
+          'flex items-center justify-center px-2 py-1 w-full h-full',
+          'border border-primary-500',
         )}
       >
-        <div className="flex items-center flex-1 min-w-0">
-          {numericInputConfig ? (
-            <NumericFormat
-              getInputRef={inputRef}
+        {numericInputConfig ? (
+          <NumericFormat
+            getInputRef={inputRef}
+            value={editValue}
+            onValueChange={({ value }) => setEditValue(value)}
+            onCopy={handleCopy}
+            onKeyDown={handleKeyDown}
+            maxLength={maxLength}
+            disabled={isSaving}
+            decimalSeparator=","
+            decimalScale={numericInputConfig.decimalScale}
+            fixedDecimalScale={false}
+            allowNegative={numericInputConfig.allowNegative}
+            className="flex-1 min-w-0 bg-transparent outline-none text-sm text-left"
+          />
+        ) : (
+          <>
+            <input
+              ref={inputRef}
+              type="text"
               value={editValue}
-              onValueChange={({ value }) => setEditValue(value)}
-              onKeyDown={handleKeyDown}
+              onChange={(e) => setEditValue(e.target.value)}
+              onCopy={handleCopy}
               maxLength={maxLength}
+              onKeyDown={handleKeyDown}
               disabled={isSaving}
-              decimalSeparator=","
-              decimalScale={numericInputConfig.decimalScale}
-              fixedDecimalScale={false}
-              allowNegative={numericInputConfig.allowNegative}
               className="flex-1 min-w-0 bg-transparent outline-none text-sm text-left"
             />
-          ) : (
-            <>
-              <input
-                ref={inputRef}
-                type="text"
-                value={editValue}
-                onChange={(e) => setEditValue(e.target.value)}
-                maxLength={maxLength}
-                onKeyDown={handleKeyDown}
-                disabled={isSaving}
-                className="flex-1 min-w-0 bg-transparent outline-none text-sm text-left"
-              />
-              {suffix && <span className="text-sm text-gray-400 shrink-0 ml-0.5">{suffix}</span>}
-            </>
-          )}
-        </div>
-        <div className="flex flex-col gap-1 shrink-0">
-          <button
-            onClick={handleSave}
-            disabled={isSaving}
-            className="transition-opacity disabled:opacity-50 text-success"
-            aria-label="Сохранить"
-            type="button"
-          >
-            <CheckIcon2 width={16} height={16} className="cursor-pointer" />
-          </button>
-          <button
-            onClick={handleCancel}
-            disabled={isSaving}
-            className="transition-opacity disabled:opacity-50 text-danger"
-            aria-label="Отменить"
-            type="button"
-          >
-            <CrossIcon width={16} height={16} className="cursor-pointer" />
-          </button>
-        </div>
+            {suffix && <span className="text-sm text-gray-400 shrink-0 ml-0.5">{suffix}</span>}
+          </>
+        )}
       </div>
     );
   }
 
   return (
     <div
-      onDoubleClick={handleDoubleClick}
+      onClick={handleClick}
       className={clsx(
-        'flex items-center justify-center px-4 py-1 text-sm cursor-pointer transition-colors w-full h-full',
+        'flex items-center justify-center px-2 py-1 text-sm cursor-pointer transition-colors w-full h-full',
         displayClassName,
       )}
-      title="Двойной клик для редактирования"
+      title="Клик для редактирования"
     >
       {displayFn(value)}
     </div>

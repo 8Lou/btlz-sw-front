@@ -32,6 +32,7 @@ export const HeaderCell = ({
         !isSeparator && 'cursor-pointer text-[12px] leading-[117%] h-[60px] flex items-center',
         !isSeparator && 'text-sm font-medium text-[#4b5675]',
         isGroup && '[&_.inner]:mt-6',
+        !isSeparator && !isGroup && 'shadow-[0px_4px_4px_rgba(0,0,0,0.06)]',
         className,
       )}
       style={mergedStyle}
