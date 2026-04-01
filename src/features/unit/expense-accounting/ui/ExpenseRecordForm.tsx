@@ -1,11 +1,12 @@
-import { ExpenseItem, ExpenseRecord } from '../model/types';
+import { CheckIcon2, CrossIcon, TrashIcon } from '@/icons';
+import { InfoTooltip } from '@/shared/ui/tooltip';
 import clsx from 'clsx';
 import { format } from 'date-fns';
-import { CheckIcon2, TrashIcon, CrossIcon } from '@/icons';
-import { useCallback, useMemo } from 'react';
+import { InfoIcon } from 'lucide-react';
+import React, { useCallback, useMemo } from 'react';
+import { ExpenseItem, ExpenseRecord } from '../model/types';
 import Confirmation from './Confirmation';
 import ExpenseInputCell from './ExpenseInputCell';
-import { InfoTooltip } from '@/shared/ui/tooltip';
 
 export type CostChangeType = 'sebesRub' | 'markirovkaRub' | 'additionalCosts';
 
@@ -49,6 +50,7 @@ function ExpenseRecordFormComponent({
 }: Props) {
   const date = format(record.dateFrom, 'dd.MM.yyyy');
   const isSaved = record.isSaved || false;
+  const isFutureDate = record.dateFrom > new Date();
 
   const inheritedMap = useMemo(() => {
     if (!inheritedItems) return null;
@@ -93,6 +95,18 @@ function ExpenseRecordFormComponent({
       aria-labelledby={`record-${date}-title`}
     >
       <div className="flex items-center justify-center relative h-8">
+        {isFutureDate && (
+          <div className="absolute left-0 flex gap-4">
+            <InfoTooltip
+              text="Перерасчет произойдет при наступлении этой даты"
+              position="bottom"
+              textWrap
+            >
+              <InfoIcon color="var(--color-gray-500)" width={16} height={16} />
+            </InfoTooltip>
+          </div>
+        )}
+
         <h3 id={`record-${date}-title`} className="text-sm font-semibold text-primary-700">
           {date}
         </h3>
@@ -259,8 +273,6 @@ function InheritedInputCell({
     </InfoTooltip>
   );
 }
-
-import React from 'react';
 
 function areEqual(prev: Props, next: Props) {
   if (prev.record.dateFrom.getTime() !== next.record.dateFrom.getTime()) return false;

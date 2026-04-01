@@ -36,7 +36,7 @@ export const ExpandedTableRow = <TRowData extends RowData>({
 
   return (
     <td className="absolute bottom-0 left-0 w-full" style={{ height: accordionHeight }}>
-      <div ref={refCallback} className="sticky left-0 h-full">
+      <div ref={refCallback} className="sticky left-0 h-full z-20000">
         <div className="w-full h-full overflow-x-auto">{renderExpandedRow(row)}</div>
       </div>
     </td>
