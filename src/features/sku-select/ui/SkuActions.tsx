@@ -6,7 +6,7 @@ interface SkuActionsProps {
 }
 
 export const SkuActions = ({ onApply, onReset }: SkuActionsProps) => (
-  <div className="flex items-center gap-2 px-6 py-1.5">
+  <div className="flex items-center gap-2 px-6 py-1.5 border-t border-gray-300">
     <Button size="sm" variant="primary" fullWidth onClick={onApply}>
       Применить
     </Button>
