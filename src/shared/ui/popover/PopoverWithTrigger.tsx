@@ -17,6 +17,8 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
       style,
       dark = false,
       offset = 8,
+      shiftX = 0,
+      shiftY = 0,
       zIndex = 1060,
       forceInnerStyles = {},
       clickOutSideClb,
@@ -315,6 +317,13 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
               Math.min(viewportWidth - popoverWidth - offset, calculateHorizontalCenter()),
             ),
           };
+      }
+
+      if (calculatedStyle.left !== undefined) {
+        calculatedStyle.left = (calculatedStyle.left as number) + shiftX;
+      }
+      if (calculatedStyle.top !== undefined) {
+        calculatedStyle.top = (calculatedStyle.top as number) + shiftY;
       }
 
       setPopoverStyle(calculatedStyle);

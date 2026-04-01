@@ -6,7 +6,6 @@ import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import ImageXIcon from '@/icons/ImageXIcon';
 import ProductCard from './ui/product-card/ProductCard';
 import { DayPicker } from '@/shared/ui/date-picker';
-import { FilterButton } from './ui/filters/FilterButton';
 import { getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
 import {
   CHECKLIST_TABLE_BLOCKS,
@@ -18,9 +17,12 @@ import {
 import type { ChecklistRow } from './model/ChecklistRow';
 import ChecklistTable from './ui/ChecklistTable';
 import Image from 'next/image';
-import { getWbChecklist, getDateFrom } from './api';
-import type { ChecklistResponse } from './model/checklist.types';
+import { getWbChecklist, getDateFrom, getWbChecklistFilters } from './api';
+import type { ChecklistFiltersResponse, ChecklistResponse } from './model/checklist.types';
 import { PRODUCT_IMAGE_URL_SUFFIX } from '@/shared/consts/productImage';
+import { FilterPopoverTrigger, FilterPopoverContent } from '@/shared/ui/filter-popover';
+import FilterIcon from '@/icons/FilterIcon';
+import { useFilterController } from '@/features/filter-controller';
 const PINNED_COLUMNS = composePinnedColumns(CHECKLIST_TABLE_BLOCKS);
 
 function formatDate(isoDate: string): string {
@@ -29,21 +31,64 @@ function formatDate(isoDate: string): string {
 }
 
 export default function ChecklistPage() {
-  //TODO хардкод товара пока не будет подключен cards
-  const nmId = 481872972;
   const workspaceId = useWorkspaceId();
+  const [nmId, setNmId] = useState<number | undefined>();
 
   const [data, setData] = useState<ChecklistResponse | undefined>();
-
-  useEffect(() => {
-    if (!nmId || !workspaceId) return;
-    getWbChecklist(nmId, workspaceId).then(setData);
-  }, [nmId, workspaceId]);
+  const [filtersData, setFiltersData] = useState<ChecklistFiltersResponse | undefined>();
+  const [appliedFiltersData, setAppliedFiltersData] = useState<
+    ChecklistFiltersResponse | undefined
+  >();
 
   const [date, setDate] = useState<Date | null>(() => {
     const [year, month, day] = getDateFrom().split('-').map(Number);
     return new Date(year, month - 1, day);
   });
+
+  const handleCategoryFiltersChange = (resolved: Record<string, string[]> | null) => {
+    if (!workspaceId) return;
+    if (!resolved) {
+      setAppliedFiltersData(undefined);
+      return;
+    }
+    getWbChecklistFilters(workspaceId, { filters: resolved }).then(setAppliedFiltersData);
+  };
+
+  useEffect(() => {
+    if (!nmId || !workspaceId || !date) return;
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    getWbChecklist(nmId, workspaceId, `${year}-${month}-${day}`).then(setData);
+  }, [nmId, workspaceId, date]);
+
+  useEffect(() => {
+    if (!workspaceId) return;
+    getWbChecklistFilters(workspaceId, { filters: {} }).then(setFiltersData);
+  }, [workspaceId]);
+
+  const {
+    filterProps,
+    reset: resetFilters,
+    persist: persistFilters,
+    selectedNmId,
+  } = useFilterController({
+    filterSources: filtersData?.filters,
+    skuFilterSources: (appliedFiltersData ?? filtersData)?.filters,
+    onCategoryFiltersChange: handleCategoryFiltersChange,
+    isSingleSelect: true,
+    persistKey: workspaceId ? `filter:checklist:${workspaceId}` : undefined,
+    onRestored: (restoredNmId) => {
+      if (restoredNmId) setNmId(Number(restoredNmId));
+    },
+  });
+
+  const handleApply = () => {
+    persistFilters();
+    if (selectedNmId) {
+      setNmId(Number(selectedNmId));
+    }
+  };
 
   const columns = useMemo(() => composeColumns(CHECKLIST_TABLE_BLOCKS), []);
 
@@ -69,8 +114,6 @@ export default function ChecklistPage() {
   const general = data?.general;
   const imageUrl = general?.imageUrl;
 
-  console.log(imageUrl);
-
   return (
     <LayoutTablePage>
       <div className="py-page-padding-y px-4 h-full flex flex-col">
@@ -79,7 +122,7 @@ export default function ChecklistPage() {
         <div className="flex-1 h-full flex flex-col min-h-0">
           <div className="relative border border-gray-600 rounded-[10px] h-full overflow-hidden flex flex-col">
             <div className="fixed w-30 h-39.75 bg-white z-1 rounded-tl-lg pinned-left-edge-shadow">
-              <div className="relative w-26.25 h-34.75 mt-2.5 ml-1.5 flex rounded-lg items-center justify-center px-1.5 py-2.5 bg-white border overflow-hidden">
+              <div className="relative w-26.25 h-34.75 mt-2.5 ml-1.5 flex rounded-lg items-center justify-center px-1.5 py-2.5 bg-white overflow-hidden">
                 {imageUrl ? (
                   <Image
                     src={imageUrl + PRODUCT_IMAGE_URL_SUFFIX}
@@ -93,17 +136,34 @@ export default function ChecklistPage() {
               </div>
             </div>
             <div className="h-14 px-38 flex justify-start items-center gap-6 border-b border-gray-600">
-              <FilterButton />
+              <FilterPopoverTrigger
+                placement="bottomLeft"
+                buttonVariant="outline"
+                buttonSize="sm"
+                label=""
+                buttonClassName="px-2.75!"
+                iconLeft={<FilterIcon />}
+                content={(ctx) => (
+                  <FilterPopoverContent
+                    {...filterProps}
+                    onApply={() => {
+                      handleApply();
+                      ctx.close();
+                    }}
+                    onReset={resetFilters}
+                  />
+                )}
+              />
               <ProductCard
-                title={general?.title ?? '—'}
-                nmId={general?.nmId ?? '—'}
-                vendorCode={general?.vendorCode ?? '—'}
+                title={general?.title ?? ''}
+                nmId={general?.nmId ?? ''}
+                vendorCode={general?.vendorCode ?? ''}
               />
               <DayPicker date={date} onDateChange={setDate} />
               <div className="w-36 h-8 bg-primary-light py-1.5 px-4 text-sm rounded-md truncate">
-                {general?.cabinetName ?? '—'}
+                {general?.cabinetName ?? ''}
               </div>
-              <div className="text-sm font-medium">{general?.title ?? '—'}</div>
+              <div className="text-sm font-medium">{general?.title ?? ''}</div>
             </div>
 
             <div className="overflow-hidden flex-1 flex flex-col">

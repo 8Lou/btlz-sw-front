@@ -4,7 +4,7 @@ import { useCallback } from 'react';
 import type { Table } from '@tanstack/react-table';
 import FilterIcon from '@/public/images/icons/FilterIcon';
 import BlockHeaderVisibilitySettings from './BlockHeaderVisibilitySettings';
-import FilterPopover from '@/shared/ui/filter-popover/FilterPopover';
+import { FilterPopoverTrigger } from '@/shared/ui/filter-popover';
 import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 import type { MonthlyPlanningFilters } from '../model/types';
 import MonthlyPlanningFiltersPopover from './filters/MonthlyPlanningFiltersPopover';
@@ -53,7 +53,7 @@ const MonthlyPlanningHeader = ({
   return (
     <div className="py-3 px-4 flex items-center justify-between border-b border-b-gray-600 row">
       <div className="flex items-center gap-8 flex-row">
-        <FilterPopover
+        <FilterPopoverTrigger
           placement="bottomLeft"
           buttonVariant="outline"
           buttonSize="sm"
