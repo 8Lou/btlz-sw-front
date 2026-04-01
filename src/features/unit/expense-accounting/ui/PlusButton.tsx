@@ -1,7 +1,9 @@
+import { useToast } from '@/contexts/ToastContext/ToastContext';
+import { ToastType } from '@/contexts/ToastContext/types';
+import { PlusCircleIcon } from '@/icons';
 import DatePicker from '@/shared/ui/date-picker';
 import clsx from 'clsx';
 import { isSameDay } from 'date-fns';
-import { PlusCircleIcon } from '@/icons';
 
 type Props = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   onDate: (date: Date) => void;
@@ -29,6 +31,7 @@ function Button(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
 }
 
 export default function PlusButton(props: Props) {
+  const toast = useToast();
   const { onDate, occupiedDates, disabled, ...rest } = props;
 
   const isOccupiedDate = (date: Date): boolean => {
@@ -42,11 +45,9 @@ export default function PlusButton(props: Props) {
   function handleDate(date: Date | null) {
     if (date) {
       if (isOccupiedDate(date)) {
-        if (confirm('Эта дата уже есть. Перезаписать?')) {
-          onDate(date);
-        } else {
-          return;
-        }
+        // TODO: Бэк пока не поддерживает перезапись
+        toast.showToast('Эта дата уже записана, редактирование невозможно.', ToastType.Warning);
+        return;
       }
 
       onDate(date);
