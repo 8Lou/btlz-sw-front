@@ -1,5 +1,7 @@
 'use client';
 
+import CheckIcon2 from '@/icons/CheckIcon2';
+import CrossIcon from '@/icons/CrossIcon';
 import { Cell } from '@tanstack/react-table';
 import clsx from 'clsx';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -12,13 +14,19 @@ import { EditableCellStore } from './useCreateEditableCellStore';
 export type { CellFormat };
 
 type NumericValue = number | null;
+type EditActivationMode = 'click' | 'doubleClick';
 
 interface EditableCellBaseProps<TRowData, TValue> {
   cell: Cell<TRowData, TValue>;
   editableCellStore: StoreApi<EditableCellStore<TRowData, TValue>>;
   onSave: (value: TValue) => Promise<void>;
   displayClassName?: string;
+  editingClassName?: string;
   maxLength?: number;
+  activationMode?: EditActivationMode;
+  activationTitle?: string;
+  showActionButtons?: boolean;
+  onInputCopy?: (e: React.ClipboardEvent<HTMLInputElement>) => void;
 }
 
 interface EditableCellNumericProps<TRowData> extends EditableCellBaseProps<TRowData, NumericValue> {
@@ -47,6 +55,7 @@ export default function EditableCell<TRowData>({
   editableCellStore,
   onSave,
   displayClassName,
+  editingClassName,
   maxLength,
   format,
   fractionDigits,
@@ -54,6 +63,10 @@ export default function EditableCell<TRowData>({
   max,
   formatValue,
   parseValue,
+  activationMode = 'doubleClick',
+  activationTitle,
+  showActionButtons = true,
+  onInputCopy,
 }: EditableCellNumericProps<TRowData>) {
   const editingCell = useStore(editableCellStore, (s) => s.editingCell);
   const startEditing = useStore(editableCellStore, (s) => s.startEditing);
@@ -80,7 +93,7 @@ export default function EditableCell<TRowData>({
     customParseValue: parseValue,
   });
 
-  const handleClick = () => {
+  const handleStartEditing = () => {
     startEditing(cell);
     setEditValue(toEditStr(value));
   };
@@ -124,6 +137,10 @@ export default function EditableCell<TRowData>({
   }, [isEditing, handleCancel]);
 
   const handleCopy = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    if (onInputCopy) {
+      onInputCopy(e);
+      return;
+    }
     const el = e.currentTarget;
     const plain = plainTextOverrideForInputCopy(el.value, el.selectionStart, el.selectionEnd);
     if (plain == null) return;
@@ -141,45 +158,75 @@ export default function EditableCell<TRowData>({
     }
   };
 
+  const resolvedActivationTitle =
+    activationTitle ??
+    (activationMode === 'click' ? 'Клик для редактирования' : 'Двойной клик для редактирования');
+
   if (isEditing) {
     return (
       <div
         ref={containerRef}
         className={clsx(
           'flex items-center justify-center px-2 py-1 w-full h-full',
-          'border border-primary-500',
+          'border-2 border-primary-500',
+          showActionButtons && 'gap-1',
+          editingClassName,
         )}
       >
-        {numericInputConfig ? (
-          <NumericFormat
-            getInputRef={inputRef}
-            value={editValue}
-            onValueChange={({ value }) => setEditValue(value)}
-            onCopy={handleCopy}
-            onKeyDown={handleKeyDown}
-            maxLength={maxLength}
-            disabled={isSaving}
-            decimalSeparator=","
-            decimalScale={numericInputConfig.decimalScale}
-            fixedDecimalScale={false}
-            allowNegative={numericInputConfig.allowNegative}
-            className="flex-1 min-w-0 bg-transparent outline-none text-sm text-left"
-          />
-        ) : (
-          <>
-            <input
-              ref={inputRef}
-              type="text"
+        <div className={clsx('flex items-center min-w-0', showActionButtons ? 'flex-1' : 'w-full')}>
+          {numericInputConfig ? (
+            <NumericFormat
+              getInputRef={inputRef}
               value={editValue}
-              onChange={(e) => setEditValue(e.target.value)}
+              onValueChange={({ value }) => setEditValue(value)}
+              onKeyDown={handleKeyDown}
               onCopy={handleCopy}
               maxLength={maxLength}
-              onKeyDown={handleKeyDown}
               disabled={isSaving}
+              decimalSeparator=","
+              decimalScale={numericInputConfig.decimalScale}
+              fixedDecimalScale={false}
+              allowNegative={numericInputConfig.allowNegative}
               className="flex-1 min-w-0 bg-transparent outline-none text-sm text-left"
             />
-            {suffix && <span className="text-sm text-gray-400 shrink-0 ml-0.5">{suffix}</span>}
-          </>
+          ) : (
+            <>
+              <input
+                ref={inputRef}
+                type="text"
+                value={editValue}
+                onChange={(e) => setEditValue(e.target.value)}
+                maxLength={maxLength}
+                onKeyDown={handleKeyDown}
+                onCopy={handleCopy}
+                disabled={isSaving}
+                className="flex-1 min-w-0 bg-transparent outline-none text-sm text-left"
+              />
+              {suffix && <span className="text-sm text-gray-400 shrink-0 ml-0.5">{suffix}</span>}
+            </>
+          )}
+        </div>
+        {showActionButtons && (
+          <div className="flex flex-col gap-1 shrink-0">
+            <button
+              onClick={handleSave}
+              disabled={isSaving}
+              className="transition-opacity disabled:opacity-50 text-success"
+              aria-label="Сохранить"
+              type="button"
+            >
+              <CheckIcon2 width={16} height={16} className="cursor-pointer" />
+            </button>
+            <button
+              onClick={handleCancel}
+              disabled={isSaving}
+              className="transition-opacity disabled:opacity-50 text-danger"
+              aria-label="Отменить"
+              type="button"
+            >
+              <CrossIcon width={16} height={16} className="cursor-pointer" />
+            </button>
+          </div>
         )}
       </div>
     );
@@ -187,12 +234,13 @@ export default function EditableCell<TRowData>({
 
   return (
     <div
-      onClick={handleClick}
+      onClick={activationMode === 'click' ? handleStartEditing : void 0}
+      onDoubleClick={activationMode === 'doubleClick' ? handleStartEditing : void 0}
       className={clsx(
-        'flex items-center justify-center px-2 py-1 text-sm cursor-pointer transition-colors w-full h-full',
+        'flex items-center justify-center px-4 py-1 text-sm cursor-pointer transition-colors w-full h-full',
         displayClassName,
       )}
-      title="Клик для редактирования"
+      title={resolvedActivationTitle}
     >
       {displayFn(value)}
     </div>

@@ -169,10 +169,8 @@ const WeekCell = ({ ctx, week, isDynamics }: WeekCellProps) => {
     if (isEditable) {
       return (
         <EditableCell
-          value={value}
-          nmId={ctx.row.original.nmId}
+          cell={ctx.cell}
           fieldName={week.fieldName}
-          cellId={ctx.cell.id}
           formatValue={(val) =>
             isRubMode ? formatCurrencyRubNullable(val) : formatNumberNullable(val)
           }
