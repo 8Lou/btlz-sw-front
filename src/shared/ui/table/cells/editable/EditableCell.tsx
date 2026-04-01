@@ -200,7 +200,7 @@ export default function EditableCell<TRowData>({
                 onKeyDown={handleKeyDown}
                 onCopy={handleCopy}
                 disabled={isSaving}
-                className="flex-1 min-w-0 bg-transparent outline-none text-sm text-left"
+                className="flex-1 w-full min-w-0 bg-transparent outline-none text-sm text-left"
               />
               {suffix && <span className="text-sm text-gray-400 shrink-0 ml-0.5">{suffix}</span>}
             </>

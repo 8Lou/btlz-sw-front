@@ -1,5 +1,5 @@
 export interface CreateWbPromotionBaseRequestDto {
-  sid: string;
+  sid?: string;
   promosType: number;
   promoProductCost: number;
   promoBuyoutCost: number;

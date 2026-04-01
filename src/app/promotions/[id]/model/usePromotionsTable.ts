@@ -3,12 +3,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { RowPinningState } from '@tanstack/react-table';
 import {
+  createPromotion,
   deletePromotion,
   getPromotions,
   updatePromotion,
 } from '@/app/promotions/[id]/api/promotions.api';
 import type { PromotionRow, UpdateWbPromotionRequestDto } from '@/app/promotions/[id]/types';
 import {
+  buildPromotionCreatePayload,
   buildPromotionUpdatePayload,
   mergePromotionRowById,
 } from '@/app/promotions/[id]/utils/upsertRow';
@@ -87,11 +89,23 @@ export function usePromotionsTable(workspaceId: number | null) {
     setRowPinning({});
   }, []);
 
-  const confirmDraftRow = useCallback(() => {
-    if (!draftRow) return;
-    setRows((current) => [draftRow, ...current]);
-    closeDraftRow();
-  }, [closeDraftRow, draftRow]);
+  const confirmDraftRow = useCallback(async () => {
+    if (!workspaceId || Number.isNaN(workspaceId) || !draftRow) return;
+
+    const payload = buildPromotionCreatePayload(draftRow);
+    if (!payload) return;
+
+    try {
+      setIsLoading(true);
+      await createPromotion(workspaceId, payload);
+      closeDraftRow();
+      await fetchPromotions();
+    } catch (e) {
+      console.error(e instanceof Error ? e.message : 'Ошибка создания');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [workspaceId, draftRow, closeDraftRow, fetchPromotions]);
 
   const updateRow = useCallback((rowId: string, updates: Partial<PromotionRow>) => {
     setRows((current) => mergePromotionRowById(current, rowId, updates));

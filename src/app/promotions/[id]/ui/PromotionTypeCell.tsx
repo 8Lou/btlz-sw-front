@@ -5,11 +5,11 @@ import { DropdownCell } from '@/shared/ui/dropdown-cell/DropdownCell';
 import clsx from 'clsx';
 import React, { useCallback, useMemo, useState } from 'react';
 
-const DEFAULT_TYPE = { value: undefined, label: 'Не выбрано', className: '' } as const;
+const DEFAULT_TYPE = { value: undefined, label: 'Выберите', theme: '' } as const;
 
 const PROMOTION_TYPE_OPTIONS = [
-  { value: 0, label: 'Раздача', className: 'text-success' },
-  { value: 1, label: 'Самовыкуп', className: 'text-warning' },
+  { value: 0, label: 'Раздача', theme: 'text-success' },
+  { value: 1, label: 'Самовыкуп', theme: 'text-warning' },
 ] as const;
 
 const getPromotionTypeOption = (value: number | null | undefined) => {
@@ -20,11 +20,12 @@ const getPromotionTypeOption = (value: number | null | undefined) => {
 interface Props {
   value: number | null;
   onChange: (next: number) => Promise<void> | void;
+  className?: string;
 }
 
-export function PromotionTypeCell({ value, onChange }: Props) {
+export function PromotionTypeCell({ value, onChange, className }: Props) {
   const [isOpen, setIsOpen] = useState(false);
-  const { label, className } = getPromotionTypeOption(value);
+  const { label, theme } = getPromotionTypeOption(value);
   const handleOptionClick = useCallback(
     async (next: number) => {
       await onChange(next);
@@ -69,10 +70,12 @@ export function PromotionTypeCell({ value, onChange }: Props) {
       content={content}
       position="bottom"
       offset={8}
-      triggerClassName="w-full h-full min-w-0"
+      triggerClassName={clsx('w-full h-full min-w-0', className)}
     >
       <div className="flex items-center justify-between w-full h-full px-2 py-1 cursor-pointer">
-        <span className={clsx('text-sm font-normal shrink-0', className)}>{label}</span>
+        <span className={clsx('text-sm font-normal shrink-0', !value && 'text-gray-500', theme)}>
+          {label}
+        </span>
         <DownIcon className="w-3 h-3 shrink-0 text-gray-400" aria-hidden="true" />
       </div>
     </DropdownCell>

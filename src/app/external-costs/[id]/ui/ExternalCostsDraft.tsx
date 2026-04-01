@@ -1,16 +1,12 @@
 import clsx from 'clsx';
-import { CheckIcon2, CrossIcon, PlusIcon } from '@/icons';
+import { CheckIcon2, CrossIcon } from '@/icons';
 import { Button } from '@/shared/ui/button';
 import type { PinnedRowRenderProps, TableCellDescriptor } from '@/shared/ui/table/TableBodyRow';
 import type { ExternalCostRow } from '../types';
 import TableDateField from '@/shared/ui/table/cells/TableDateField';
 import Input from '@/shared/ui/input/Input';
-import React, { useCallback, useRef, useState } from 'react';
-import type { PopoverRef } from '@/shared/ui/popover/types';
-import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
-import ProductSelectModal from '@/app/planning/month/[id]/ui/ProductSelectModal';
-import productCellStyles from '@/app/planning/month/[id]/ui/cells/ProductCell.module.scss';
-import { useWbCards } from '@/hooks/useWbCards';
+import React from 'react';
+import { ProductPickerCell } from '@/shared/ui/table/cells/ProductPickerCell';
 import styles from './ExternalCostsDraft.module.scss';
 const MAX_COST_INPUT_LENGTH = 15;
 const sanitizeCostsInput = (value: string): string =>
@@ -64,13 +60,6 @@ export default function ExternalCostsDraft({
   onDraftConfirm,
   onDraftCancel,
 }: Props) {
-  const [isProductModalOpen, setIsProductModalOpen] = useState(false);
-  const productPopoverRef = useRef<PopoverRef>(null);
-  const { items: productOptions } = useWbCards(workspaceId, isProductModalOpen);
-
-  const selectedProduct =
-    productOptions.find((product) => Number(product.nmId) === draftRow?.nmId) ?? null;
-
   const hasValidDateRange =
     !draftRow?.dateIntegration ||
     !draftRow?.dateEnd ||
@@ -93,28 +82,6 @@ export default function ExternalCostsDraft({
       costs: nextValue === '' ? null : Number(nextValue),
     });
   };
-
-  const handleProductModalClose = useCallback(() => {
-    setIsProductModalOpen(false);
-    productPopoverRef.current?.hide();
-  }, []);
-
-  const handleProductApply = useCallback(
-    (selectedIds: number[]) => {
-      const nextNmId = selectedIds[0];
-
-      if (typeof nextNmId !== 'number' || Number.isNaN(nextNmId)) {
-        handleProductModalClose();
-        return;
-      }
-
-      onDraftChange({
-        nmId: nextNmId,
-      });
-      handleProductModalClose();
-    },
-    [handleProductModalClose, onDraftChange],
-  );
 
   const renderActionCell = (descriptor: TableCellDescriptor<ExternalCostRow>) => (
     <DraftCell key={descriptor.key} descriptor={descriptor} TableCellComponent={TableCellComponent}>
@@ -154,40 +121,11 @@ export default function ExternalCostsDraft({
             descriptor={descriptor}
             TableCellComponent={TableCellComponent}
           >
-            <Popover
-              ref={productPopoverRef}
-              trigger="click"
-              placement="bottom"
-              offset={4}
-              visible={isProductModalOpen}
-              onVisibleChange={setIsProductModalOpen}
-              className={productCellStyles.popoverWrapper}
-              clickOutSideClb={handleProductModalClose}
-              content={
-                <ProductSelectModal
-                  isOpen={isProductModalOpen}
-                  onClose={handleProductModalClose}
-                  items={productOptions}
-                  selectedProductIds={typeof draftRow?.nmId === 'number' ? [draftRow.nmId] : []}
-                  mode="single"
-                  onApply={handleProductApply}
-                />
-              }
-            >
-              <div
-                className={clsx(
-                  'flex items-center justify-center w-full h-full',
-                  'bg-background border-2 border-dashed rounded-md border-primary/20',
-                  'cursor-pointer',
-                )}
-              >
-                {selectedProduct ? (
-                  <div>{selectedProduct.nmId}</div>
-                ) : (
-                  <PlusIcon width={20} height={20} color="var(--color-primary-500)" />
-                )}
-              </div>
-            </Popover>
+            <ProductPickerCell
+              workspaceId={workspaceId}
+              selectedNmId={draftRow?.nmId ?? null}
+              onSelect={(nmId) => onDraftChange({ nmId })}
+            />
           </DraftCell>
         );
 

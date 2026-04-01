@@ -5,6 +5,7 @@ import { useCallback } from 'react';
 import type { PromotionRow } from '@/app/promotions/[id]/types';
 import PromotionDraft from '@/app/promotions/[id]/ui/PromotionDraft';
 import { TableConfig } from '@/shared/ui/table/config';
+import styles from './PromotionDraft.module.scss';
 
 const config: TableConfig = {
   enableLeftShadow: true,
@@ -45,6 +46,7 @@ export const PromotionTable = ({
       <PromotionDraft
         {...props}
         draftRow={draftRow}
+        workspaceId={workspaceId}
         onDraftChange={onDraftChange}
         onDraftConfirm={onDraftConfirm}
         onDraftCancel={onDraftCancel}
@@ -57,7 +59,7 @@ export const PromotionTable = ({
     <TanstackTable
       config={config}
       table={table}
-      className={clsx('flex-1 min-h-0 select-none', className)}
+      className={clsx('flex-1 min-h-0 select-none', styles.tableWithDraftRowShadow, className)}
       renderPinnedRow={renderPinnedRow}
     />
   );
