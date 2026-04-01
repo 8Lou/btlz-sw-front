@@ -258,10 +258,8 @@ const createPlanProfitingColumn = (config: PlanProfitingColumnConfig) =>
 
       return (
         <EditableCell
-          value={rawValue ?? null}
-          nmId={ctx.row.original.nmId}
+          cell={ctx.cell}
           fieldName={fieldName}
-          cellId={ctx.cell.id}
           formatValue={formatValue}
           parseValue={parseValue}
         />

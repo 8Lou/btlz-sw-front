@@ -3,6 +3,7 @@
 import React from 'react';
 import type { Row } from '@tanstack/react-table';
 import { useShallow } from 'zustand/react/shallow';
+import { useStore } from 'zustand';
 import { TableCell, TableCellProps } from '@/shared/ui/table/StyledTable';
 import { useCellSelectionStore, getCellSelectionVisualFlat } from '../store/cellSelectionStore';
 import { useTableData } from '@/app/planning/month/[id]/context/TableDataContext';
@@ -31,7 +32,8 @@ export function SelectableTableCell(props: TableCellProps) {
         : EMPTY_VISUAL_FLAT,
     ),
   );
-  const { editingCell } = useTableData();
+  const { editableCellStore } = useTableData();
+  const editingCell = useStore(editableCellStore, (s) => s.editingCell);
 
   if (table == null || rowIndex == null || colIndex == null) {
     return <TableCell {...props} className={clsx(props.className, 'cursor-pointer')} />;
@@ -56,7 +58,7 @@ export function SelectableTableCell(props: TableCellProps) {
     (() => {
       const cells = row?.getVisibleCells() ?? [];
       const visibleCell = cells[colIndex];
-      return visibleCell != null && editingCell.cellId === visibleCell.id;
+      return visibleCell != null && editingCell.id === visibleCell.id;
     })();
 
   const showSelectionOverlay = selected && !isThisCellEditing;

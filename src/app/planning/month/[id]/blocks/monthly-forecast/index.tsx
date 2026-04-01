@@ -90,10 +90,8 @@ const monthlyForecastColumns = [
         },
         cell: (ctx) => (
           <EditableCell
-            value={ctx.getValue()}
-            nmId={ctx.row.original.nmId}
+            cell={ctx.cell}
             fieldName="marketPeriod1"
-            cellId={ctx.cell.id}
             formatValue={formatNumberNullable}
             parseValue={parseNumberValue}
           />
@@ -113,10 +111,8 @@ const monthlyForecastColumns = [
         },
         cell: (ctx) => (
           <EditableCell
-            value={ctx.getValue()}
-            nmId={ctx.row.original.nmId}
+            cell={ctx.cell}
             fieldName="marketPeriod2"
-            cellId={ctx.cell.id}
             formatValue={formatNumberNullable}
             parseValue={parseNumberValue}
           />
@@ -149,10 +145,8 @@ const monthlyForecastColumns = [
         },
         cell: (ctx) => (
           <EditableCell
-            value={ctx.getValue()}
-            nmId={ctx.row.original.nmId}
+            cell={ctx.cell}
             fieldName="forecastDaysInStock"
-            cellId={ctx.cell.id}
             formatValue={formatNumberNullable}
             parseValue={parseNumberValue}
           />

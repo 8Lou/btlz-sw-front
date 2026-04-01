@@ -111,10 +111,8 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
     return (
       <div className={clsx('!bg-white', STYLES.cell)}>
         <EditableCell
-          value={value}
-          nmId={ctx.row.original.nmId}
+          cell={ctx.cell}
           fieldName={fieldName}
-          cellId={ctx.cell.id}
           formatValue={
             config.format === CELL_FORMAT.RUB
               ? formatCurrencyRub

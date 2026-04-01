@@ -1,14 +1,13 @@
 'use client';
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext } from 'react';
 import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 import type { MonthlyPlanningFilters, MonthlyPlanningUpsertItem } from '../model/types';
-
-interface EditingCell {
-  cellId: string;
-  nmId: number;
-  fieldName: keyof MonthlyPlanningRow;
-}
+import { StoreApi } from 'zustand';
+import {
+  EditableCellStore,
+  useCreateEditableCellStore,
+} from '@/shared/ui/table/cells/editable/useCreateEditableCellStore';
 
 interface TableDataContextType {
   updateRowData: (nmId: number, updates: Partial<MonthlyPlanningRow>) => void;
@@ -16,9 +15,7 @@ interface TableDataContextType {
   allProducts?: MonthlyPlanningRow[];
   setFilters?: React.Dispatch<React.SetStateAction<MonthlyPlanningFilters>>;
   filters?: MonthlyPlanningFilters;
-  editingCell: EditingCell | null;
-  startEditing: (nmId: number, fieldName: keyof MonthlyPlanningRow, cellId: string) => void;
-  stopEditing: () => void;
+  editableCellStore: StoreApi<EditableCellStore<MonthlyPlanningRow, number | null>>;
 }
 
 const TableDataContext = createContext<TableDataContextType | null>(null);
@@ -40,15 +37,7 @@ export function TableDataProvider({
   setFilters,
   filters,
 }: TableDataProps) {
-  const [editingCell, setEditingCell] = useState<EditingCell | null>(null);
-
-  const startEditing = (nmId: number, fieldName: keyof MonthlyPlanningRow, cellId: string) => {
-    setEditingCell({ cellId, nmId, fieldName });
-  };
-
-  const stopEditing = () => {
-    setEditingCell(null);
-  };
+  const editableCellStore = useCreateEditableCellStore<MonthlyPlanningRow, number | null>();
 
   return (
     <TableDataContext.Provider
@@ -58,9 +47,7 @@ export function TableDataProvider({
         allProducts,
         setFilters,
         filters,
-        editingCell,
-        startEditing,
-        stopEditing,
+        editableCellStore,
       }}
     >
       {children}
