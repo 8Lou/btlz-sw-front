@@ -131,3 +131,28 @@ export interface ChecklistResponse {
   summary: ChecklistSummary;
   days: ChecklistDay[];
 }
+
+export interface ChecklistFiltersRequest {
+  filters: {
+    category?: string[];
+    tag?: string[];
+    nmId?: string[];
+  };
+}
+
+export interface ChecklistFilterValue {
+  title: string;
+  value: string;
+  vendorCode: string;
+  imageUrl: string;
+}
+
+export interface ChecklistFilter {
+  type: string;
+  label: string;
+  values: ChecklistFilterValue[];
+}
+
+export interface ChecklistFiltersResponse {
+  filters: ChecklistFilter[];
+}

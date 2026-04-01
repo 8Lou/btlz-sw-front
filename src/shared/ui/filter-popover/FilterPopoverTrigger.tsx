@@ -28,7 +28,7 @@ export type FilterPopoverProps = {
   activeButtonClassName?: string;
 };
 
-export function FilterPopover({
+export function FilterPopoverTrigger({
   placement = 'bottom',
   open: controlledOpen,
   defaultOpen = false,
@@ -70,9 +70,9 @@ export function FilterPopover({
       variant={buttonVariant}
       className={clsx(buttonClassName, { [activeButtonClassName]: isOpen })}
     >
-      <span className="flex items-center gap-2">
+      <span className={clsx('flex items-center', label ? 'gap-2' : 'justify-center')}>
         {iconLeft ? <span className="shrink-0">{iconLeft}</span> : null}
-        <span>{label}</span>
+        {label ? <span>{label}</span> : null}
       </span>
     </Button>
   );
@@ -90,5 +90,3 @@ export function FilterPopover({
     </Popover>
   );
 }
-
-export default FilterPopover;

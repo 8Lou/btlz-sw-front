@@ -1,5 +1,9 @@
 import { API_URL, getAuthHeaders, handleResponse } from '@/api/api';
-import type { ChecklistResponse } from '../model/checklist.types';
+import type {
+  ChecklistFiltersRequest,
+  ChecklistFiltersResponse,
+  ChecklistResponse,
+} from '../model/checklist.types';
 
 export const USE_CHECKLIST_MOCK = false;
 
@@ -19,6 +23,7 @@ export function getDateFrom(): string {
 export async function getWbChecklist(
   nmId: number,
   workspaceId: number,
+  dateFrom: string,
 ): Promise<ChecklistResponse> {
   const url = new URL(`${CHECKLIST_API_URL}/wb-checklist/getAll`);
   url.searchParams.append('workspaceId', workspaceId.toString());
@@ -28,9 +33,25 @@ export async function getWbChecklist(
     headers: getAuthHeaders(),
     body: JSON.stringify({
       nmId,
-      dateFrom: getDateFrom(),
+      dateFrom,
     }),
   });
 
   return handleResponse<ChecklistResponse>(res);
+}
+
+export async function getWbChecklistFilters(
+  workspaceId: number,
+  body: ChecklistFiltersRequest,
+): Promise<ChecklistFiltersResponse> {
+  const url = new URL(`${CHECKLIST_API_URL}/wb-checklist/filters`);
+  url.searchParams.append('workspaceId', workspaceId.toString());
+
+  const res = await fetch(url.toString(), {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(body),
+  });
+
+  return handleResponse<ChecklistFiltersResponse>(res);
 }

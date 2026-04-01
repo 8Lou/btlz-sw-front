@@ -163,6 +163,7 @@ export function Select({
         zIndex: 10001,
       }}
       onClick={(e) => e.stopPropagation()}
+      onMouseDown={(e) => e.stopPropagation()}
     >
       {isLoading ? (
         <div className={`${styles.emptyState} ${getOptionSizeClass()}`}>Загрузка...</div>

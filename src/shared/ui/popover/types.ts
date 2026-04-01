@@ -39,6 +39,10 @@ export interface PopoverProps {
   dark?: boolean;
   /** Смещение popover относительно target */
   offset?: number;
+  /** Горизонтальное смещение popover (положительное — вправо, отрицательное — влево) */
+  shiftX?: number;
+  /** Вертикальное смещение popover (положительное — вниз, отрицательное — вверх) */
+  shiftY?: number;
   /** Z-index popover */
   zIndex?: number;
   forceInnerStyles?: CSSProperties;

@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { ApiError, getMe } from '@/api/api';
 import { User } from '@/shared/types/types';
 import { mergeUser } from '@/entities/user/model/mergeUser';
+import { clearPersistedFilters } from '@/features/filter-controller';
 
 interface AuthContextType {
   isAuth: boolean;
@@ -76,6 +77,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           if (error instanceof ApiError && error.statusCode === 401) {
             localStorage.removeItem('token');
             localStorage.removeItem('user');
+            clearPersistedFilters();
             setIsAuth(false);
             setUser(null);
           } else {
@@ -113,6 +115,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     if (typeof window !== 'undefined') {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
+      clearPersistedFilters();
     }
     setIsAuth(false);
     setUser(null);
