@@ -14,10 +14,10 @@ import { DeleteTableRowActionCell } from '@/shared/ui/table/cells/DeleteTableRow
 import TableDateField from '@/shared/ui/table/cells/TableDateField';
 
 const commonThClassName =
-  '!bg-header-purp/68 !font-medium !font-sans !border-b !border-b-gray-300 leading-[120%]';
+  '!bg-header-purp/68 !font-medium !font-sans border-l-0 leading-[120%] [&>div]:whitespace-pre-line';
 
-const editableCellClassName = '!bg-white !p-0';
-const nonEditableCellClassName = '!bg-gray-100 !p-0';
+const editableCellClassName = '!bg-white !p-0 overflow-hidden';
+const nonEditableCellClassName = '!bg-gray-100 !p-0 overflow-hidden';
 const DATE_PICKER_PORTAL_ID = 'promotions-datepicker-portal';
 const DATE_PICKER_POPPER_CLASS = 'promotions-date-popper';
 
@@ -46,7 +46,7 @@ export function getPromotionColumns({
       header: 'Дата',
       size: 160,
       meta: {
-        tooltipText: 'Text',
+        showSortIcon: true,
         thClassName: commonThClassName,
         tdClassName: sridLockedTdClassName,
       },
@@ -55,7 +55,7 @@ export function getPromotionColumns({
           value={row.original.date ?? ''}
           readOnly={hasSrid(row.original)}
           onChange={async (value) => onUpsert(row.original, { date: value })}
-          containerClassName="px-4"
+          containerClassName="px-6"
           portalId={DATE_PICKER_PORTAL_ID}
           popperClassName={DATE_PICKER_POPPER_CLASS}
         />
@@ -68,7 +68,7 @@ export function getPromotionColumns({
       meta: {
         thClassName: commonThClassName,
         tdClassName: nonEditableCellClassName,
-        tooltipText: 'Text',
+        showSortIcon: true,
       },
       cell: ({ cell }) => <span className="truncate">{String(cell.getValue() ?? '')}</span>,
     },
@@ -79,7 +79,7 @@ export function getPromotionColumns({
       meta: {
         thClassName: commonThClassName,
         tdClassName: nonEditableCellClassName,
-        tooltipText: 'Text',
+        showSortIcon: true,
       },
       cell: ({ cell }) => String(cell.getValue() ?? ''),
     },
@@ -91,7 +91,7 @@ export function getPromotionColumns({
       meta: {
         thClassName: commonThClassName,
         tdClassName: nonEditableCellClassName,
-        tooltipText: 'Text',
+        showSortIcon: true,
       },
       cell: ({ row }) => (
         <ProductInfoCell
@@ -104,12 +104,12 @@ export function getPromotionColumns({
     },
     {
       accessorKey: 'count',
-      header: 'Количество',
+      header: 'Кол-во',
       size: 100,
       meta: {
         thClassName: commonThClassName,
-        tooltipText: 'Text',
         tdClassName: sridLockedTdClassName,
+        showSortIcon: true,
       },
       cell: ({ cell, row }) => {
         if (hasSrid(row.original)) return String(cell.getValue() ?? '');
@@ -120,7 +120,7 @@ export function getPromotionColumns({
             editableCellStore={countCellStore}
             format="number"
             fractionDigits={0}
-            maxLength={15}
+            maxLength={9}
             onSave={async (value) => onUpsert(row.original, { count: value })}
           />
         );
@@ -132,8 +132,8 @@ export function getPromotionColumns({
       size: 120,
       meta: {
         thClassName: commonThClassName,
-        tooltipText: 'Text',
         tdClassName: sridLockedTdClassName,
+        showSortIcon: true,
       },
       cell: ({ cell, row }) => {
         if (hasSrid(row.original))
@@ -145,7 +145,7 @@ export function getPromotionColumns({
             editableCellStore={priceWithSppCellStore}
             format="rub"
             fractionDigits={0}
-            maxLength={15}
+            maxLength={10}
             onSave={async (value) => onUpsert(row.original, { priceWithSpp: value })}
           />
         );
@@ -157,8 +157,8 @@ export function getPromotionColumns({
       size: 160,
       meta: {
         thClassName: commonThClassName,
-        tooltipText: 'Text',
         tdClassName: editableCellClassName,
+        showSortIcon: true,
       },
       cell: ({ cell, row }) => (
         <PromotionTypeCell
@@ -169,12 +169,12 @@ export function getPromotionColumns({
     },
     {
       accessorKey: 'promoProductCost',
-      header: 'Перевод за товар 1 шт',
+      header: 'Перевод за\n товар 1 шт',
       size: 160,
       meta: {
         thClassName: commonThClassName,
-        tooltipText: 'Text',
         tdClassName: editableCellClassName,
+        showSortIcon: true,
       },
       cell: ({ cell, row }) => (
         <EditableCell<PromotionRow>
@@ -189,12 +189,12 @@ export function getPromotionColumns({
     },
     {
       accessorKey: 'promoBuyoutCost',
-      header: 'Затраты на выкуп 1 шт',
+      header: 'Затраты на\n выкуп 1 шт',
       size: 160,
       meta: {
         thClassName: commonThClassName,
-        tooltipText: 'Text',
         tdClassName: editableCellClassName,
+        showSortIcon: true,
       },
       cell: ({ cell, row }) => (
         <EditableCell<PromotionRow>
@@ -210,12 +210,12 @@ export function getPromotionColumns({
     {
       accessorKey: 'comment',
       header: 'Комментарий',
-      minSize: 220,
+      minSize: 200,
       meta: {
         thClassName: commonThClassName,
-        tooltipText: 'Text',
         tdClassName: editableCellClassName,
         isFluid: true,
+        showSortIcon: true,
       },
       cell: ({ cell, row }) => (
         <EditableCell<PromotionRow, string | null>
@@ -231,11 +231,11 @@ export function getPromotionColumns({
     {
       accessorKey: 'contractor',
       header: 'Подрядчик',
-      size: 200,
+      size: 160,
       meta: {
         thClassName: commonThClassName,
-        tooltipText: 'Text',
         tdClassName: editableCellClassName,
+        showSortIcon: true,
       },
       cell: ({ cell, row }) => (
         <EditableCell<PromotionRow, string | null>
@@ -243,7 +243,7 @@ export function getPromotionColumns({
           editableCellStore={contractorCellStore}
           formatValue={(v) => String(v ?? '')}
           parseValue={(s) => s}
-          displayClassName="justify-start text-left"
+          displayClassName="content-center text-left line-clamp-[2]! max-h-12"
           onSave={async (value) => onUpsert(row.original, { contractor: value })}
         />
       ),
@@ -254,8 +254,8 @@ export function getPromotionColumns({
       size: 100,
       meta: {
         thClassName: commonThClassName,
-        tooltipText: 'Text',
         tdClassName: editableCellClassName,
+        showSortIcon: true,
       },
       cell: ({ row }) => (
         <div className="w-full h-full flex items-center justify-center">
@@ -272,8 +272,8 @@ export function getPromotionColumns({
       size: 100,
       meta: {
         thClassName: commonThClassName,
-        tooltipText: 'Text',
         tdClassName: editableCellClassName,
+        showSortIcon: true,
       },
       cell: ({ row }) => (
         <div className="w-full h-full flex items-center justify-center">
@@ -290,9 +290,9 @@ export function getPromotionColumns({
       size: 100,
       meta: {
         thClassName: commonThClassName,
-        tooltipText: 'Text',
         tdClassName: (row: PromotionRow) =>
           row.isReturned ? clsx('!p-0', '!bg-danger-clarity') : nonEditableCellClassName,
+        showSortIcon: true,
       },
       cell: ({ row }) => (
         <div
@@ -311,8 +311,8 @@ export function getPromotionColumns({
       size: 100,
       meta: {
         thClassName: commonThClassName,
-        tooltipText: 'Text',
         tdClassName: nonEditableCellClassName,
+        showSortIcon: true,
       },
       cell: ({ cell }) => {
         const v = cell.getValue() as number;
@@ -322,12 +322,12 @@ export function getPromotionColumns({
     },
     {
       accessorKey: 'priceWithoutSpp',
-      header: 'Цена без СПП за шт',
+      header: 'Цена без СПП\n за шт',
       size: 160,
       meta: {
         thClassName: commonThClassName,
-        tooltipText: 'Text',
         tdClassName: nonEditableCellClassName,
+        showSortIcon: true,
       },
       cell: ({ cell }) => formatCurrencyRubNullable(cell.getValue() as number | null),
     },
@@ -337,8 +337,8 @@ export function getPromotionColumns({
       size: 150,
       meta: {
         thClassName: commonThClassName,
-        tooltipText: 'Text',
         tdClassName: nonEditableCellClassName,
+        showSortIcon: true,
       },
       cell: ({ cell }) => formatCurrencyRubNullable(cell.getValue() as number | null),
     },
@@ -348,8 +348,8 @@ export function getPromotionColumns({
       size: 150,
       meta: {
         thClassName: commonThClassName,
-        tooltipText: 'Text',
         tdClassName: nonEditableCellClassName,
+        showSortIcon: true,
       },
       cell: ({ cell }) => formatCurrencyRubNullable(cell.getValue() as number | null),
     },
@@ -357,11 +357,10 @@ export function getPromotionColumns({
       id: 'actions',
       header: 'Действия',
       meta: {
-        thClassName: commonThClassName,
-        tooltipText: 'Text',
+        thClassName: clsx(commonThClassName, 'border-l-1 border-l-gray-400'),
         tdClassName: nonEditableCellClassName,
       },
-      size: 182.5,
+      size: 81,
       enableSorting: false,
       cell: ({ row }) => (
         <div className="w-full px-2 flex items-center justify-center gap-2">

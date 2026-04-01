@@ -1,20 +1,24 @@
 'use client';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from '@/shared/ui/button';
 import PlusIcon from '@/icons/PlusIcon';
 import Spinner from '@/shared/ui/spinner/Spinner';
-import { ImportButton } from '@/shared/ui/import-export/ImportButton';
-import { ExportButton } from '@/shared/ui/import-export/ExportButton';
 import { PromotionTable } from '@/app/promotions/[id]/ui/PromotionTable';
 import { PromotionRow } from '@/app/promotions/[id]/types';
-import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
+import {
+  getCoreRowModel,
+  getSortedRowModel,
+  SortingState,
+  useReactTable,
+} from '@tanstack/react-table';
 import { getPromotionColumns } from '@/app/promotions/[id]/columns';
 import { useWorkspaceId } from '@/contexts/WorkspaceContext';
 import { usePromotionsTable } from '@/app/promotions/[id]/model/usePromotionsTable';
 
 export default function PromotionsPage() {
   const workspaceId = useWorkspaceId();
+  const [sorting, setSorting] = useState<SortingState>([]);
   const {
     tableData,
     draftRow,
@@ -29,14 +33,6 @@ export default function PromotionsPage() {
     setRowPinning,
   } = usePromotionsTable(workspaceId);
 
-  const handleExport = () => {
-    // TODO: Implement
-  };
-
-  const handleImport = async () => {
-    // TODO: Implement
-  };
-
   const table = useReactTable({
     data: tableData,
     columns: getPromotionColumns({
@@ -44,10 +40,12 @@ export default function PromotionsPage() {
       onDelete: deleteRow,
     }),
     getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
     getRowId: (row: PromotionRow) => row.id ?? row.sid ?? 'promotion-row',
     enableRowPinning: (row) => row.original.sid === 'draft-promotion-row',
-    state: { rowPinning },
+    state: { rowPinning, sorting },
     onRowPinningChange: setRowPinning,
+    onSortingChange: setSorting,
   });
 
   return (
@@ -67,8 +65,9 @@ export default function PromotionsPage() {
                 <PlusIcon />
                 <span className="ml-1.5 text-xs font-medium">Добавить раздачу</span>
               </Button>
+              {/* TODO: Вернуть когда будет готово
               <ExportButton onExport={handleExport} />
-              <ImportButton onImport={handleImport} />
+              <ImportButton onImport={handleImport} /> */}
             </div>
 
             <div className="overflow-hidden flex-1 flex flex-col min-h-0">
