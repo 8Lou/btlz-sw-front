@@ -63,10 +63,8 @@ function buildWeekGroup(weekKey: number) {
         if (isDetailedByWeeks) {
           return (
             <EditableCell
-              value={value}
-              nmId={ctx.row.original.nmId}
+              cell={ctx.cell}
               fieldName={sumKey}
-              cellId={ctx.cell.id}
               formatValue={formatCurrencyRubNullable}
               parseValue={parseRubValue}
             />
@@ -97,10 +95,8 @@ function buildWeekGroup(weekKey: number) {
         if (isDetailedByWeeks) {
           return (
             <EditableCell
-              value={value}
-              nmId={ctx.row.original.nmId}
+              cell={ctx.cell}
               fieldName={countKey}
-              cellId={ctx.cell.id}
               formatValue={(v) => formatFractionPercentNullable(v, 2)}
               parseValue={parsePercentInput}
             />

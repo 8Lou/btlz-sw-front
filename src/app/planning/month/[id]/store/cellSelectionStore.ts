@@ -148,6 +148,8 @@ let extendRafId: number | null = null;
 let extendPending: { rowIndex: number; colIndex: number } | null = null;
 let lastExtendTime = 0;
 
+export type CellCoord = { row: number; col: number };
+
 type CellSelectionStore = {
   table: Table<RowData> | null;
   selection: CellSelectionRange | null;
@@ -157,6 +159,9 @@ type CellSelectionStore = {
   extendSelection: (rowIndex: number, colIndex: number) => void;
   clearSelection: () => void;
   releasePointer: () => void;
+  selectCell: (rowIndex: number, colIndex: number) => void;
+  getSelectedSingleCell: () => CellCoord | null;
+  getNextCell: (direction: 'right' | 'down') => CellCoord | null;
 };
 
 export const useCellSelectionStore = create<CellSelectionStore>((set, get) => ({
@@ -218,6 +223,60 @@ export const useCellSelectionStore = create<CellSelectionStore>((set, get) => ({
   },
 
   releasePointer: () => set({ isPointerDown: false }),
+
+  selectCell: (rowIndex, colIndex) => {
+    set({
+      isPointerDown: false,
+      selection: {
+        startRow: rowIndex,
+        startCol: colIndex,
+        endRow: rowIndex,
+        endCol: colIndex,
+      },
+    });
+  },
+
+  getSelectedSingleCell: () => {
+    const { selection } = get();
+    if (!selection) return null;
+    const n = normalizeRange(selection);
+    if (n.startRow === n.endRow && n.startCol === n.endCol) {
+      return { row: n.startRow, col: n.startCol };
+    }
+    return null;
+  },
+
+  getNextCell: (direction) => {
+    const { selection, table: t } = get();
+    if (!selection || !t) return null;
+    const n = normalizeRange(selection);
+    const anchor: CellCoord =
+      n.startRow === n.endRow && n.startCol === n.endCol
+        ? { row: n.startRow, col: n.startCol }
+        : { row: n.startRow, col: n.startCol };
+
+    const rows = t.getRowModel().rows;
+    const totalRows = rows.length;
+    if (totalRows === 0) return null;
+
+    const firstRow = rows[0];
+    if (!firstRow) return null;
+    const totalCols = firstRow.getVisibleCells().length;
+
+    if (direction === 'right') {
+      const nextCol = anchor.col + 1;
+      if (nextCol < totalCols) {
+        return { row: anchor.row, col: nextCol };
+      }
+      return null;
+    }
+
+    const nextRow = anchor.row + 1;
+    if (nextRow < totalRows) {
+      return { row: nextRow, col: anchor.col };
+    }
+    return null;
+  },
 }));
 
 function normalizeRangeForCopy(range: CellSelectionRange): CellSelectionRange {
