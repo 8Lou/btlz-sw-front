@@ -9,6 +9,7 @@ jest.mock('next/navigation', () => ({
     push: jest.fn(),
   }),
   useParams: () => ({ id: '1' }),
+  usePathname: () => '/1/some',
 }));
 
 jest.mock('@/contexts/AuthContext', () => ({

@@ -120,7 +120,7 @@ export function getPromotionColumns({
             editableCellStore={countCellStore}
             format="number"
             fractionDigits={0}
-            maxLength={9}
+            maxLength={4}
             onSave={async (value) => onUpsert(row.original, { count: value })}
           />
         );
@@ -182,7 +182,7 @@ export function getPromotionColumns({
           editableCellStore={promoProductCostCellStore}
           format="rub"
           fractionDigits={0}
-          maxLength={15}
+          maxLength={9}
           onSave={async (value) => onUpsert(row.original, { promoProductCost: value })}
         />
       ),
@@ -202,7 +202,7 @@ export function getPromotionColumns({
           editableCellStore={promoBuyoutCostCellStore}
           format="rub"
           fractionDigits={0}
-          maxLength={15}
+          maxLength={9}
           onSave={async (value) => onUpsert(row.original, { promoBuyoutCost: value })}
         />
       ),
