@@ -46,7 +46,6 @@ export default function EditableCell({
       onSave={handleSave}
       formatValue={formatValue}
       parseValue={parseValue}
-      activationMode="click"
       activationTitle="Клик для редактирования"
       showActionButtons={false}
       displayClassName="px-2"

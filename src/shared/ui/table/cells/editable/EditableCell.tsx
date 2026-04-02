@@ -63,7 +63,7 @@ export default function EditableCell<TRowData>({
   max,
   formatValue,
   parseValue,
-  activationMode = 'doubleClick',
+  activationMode = 'click',
   activationTitle,
   showActionButtons = true,
   onInputCopy,
