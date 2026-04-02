@@ -27,6 +27,7 @@ interface EditableCellBaseProps<TRowData, TValue> {
   activationTitle?: string;
   showActionButtons?: boolean;
   onInputCopy?: (e: React.ClipboardEvent<HTMLInputElement>) => void;
+  render?: (formattedValue: string) => React.ReactNode;
 }
 
 interface EditableCellNumericProps<TRowData> extends EditableCellBaseProps<TRowData, NumericValue> {
@@ -67,6 +68,7 @@ export default function EditableCell<TRowData>({
   activationTitle,
   showActionButtons = false,
   onInputCopy,
+  render,
 }: EditableCellNumericProps<TRowData>) {
   const editingCell = useStore(editableCellStore, (s) => s.editingCell);
   const startEditing = useStore(editableCellStore, (s) => s.startEditing);
@@ -242,7 +244,7 @@ export default function EditableCell<TRowData>({
       )}
       title={resolvedActivationTitle}
     >
-      {displayFn(value)}
+      {render ? render(displayFn(value)) : displayFn(value)}
     </div>
   );
 }

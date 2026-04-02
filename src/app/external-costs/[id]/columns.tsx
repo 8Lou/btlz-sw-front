@@ -110,6 +110,10 @@ export function getExternalCostsColumns({
           displayClassName="justify-start text-left"
           formatValue={(v) => String(v ?? '')}
           parseValue={(s) => s}
+          maxLength={255}
+          render={(v) => (
+            <span className="truncate max-w-130 min-w-0 line-clamp-1 break-all">{v}</span>
+          )}
           onSave={async (parsedValue) => {
             await onUpsert(row.original, { source: parsedValue ?? '' });
           }}
