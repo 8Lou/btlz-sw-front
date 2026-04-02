@@ -165,7 +165,7 @@ export default function PromotionDraft({
                 placeholder="0"
                 className="bg-background!"
                 value={draftRow?.count ?? ''}
-                maxLength={9}
+                maxLength={4}
                 onChange={(event) =>
                   onDraftChange({ count: parseNumberOrNull(event.target.value) })
                 }
@@ -223,7 +223,7 @@ export default function PromotionDraft({
               placeholder="0"
               className="bg-background!"
               value={draftRow?.promoProductCost ?? ''}
-              maxLength={15}
+              maxLength={9}
               onChange={(event) =>
                 onDraftChange({ promoProductCost: parseNumberOrNull(event.target.value) })
               }
@@ -242,7 +242,7 @@ export default function PromotionDraft({
               placeholder="0"
               className="bg-background!"
               value={draftRow?.promoBuyoutCost ?? ''}
-              maxLength={15}
+              maxLength={9}
               onChange={(event) =>
                 onDraftChange({ promoBuyoutCost: parseNumberOrNull(event.target.value) })
               }

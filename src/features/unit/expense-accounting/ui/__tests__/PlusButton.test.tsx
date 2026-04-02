@@ -1,9 +1,16 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import PlusButton from '../PlusButton';
+import { ToastType } from '@/contexts/ToastContext/types';
 
-const mockConfirm = jest.spyOn(window, 'confirm');
 const mockOnDate = jest.fn();
+const mockShowToast = jest.fn();
+
+jest.mock('@/contexts/ToastContext/ToastContext', () => ({
+  useToast: () => ({
+    showToast: mockShowToast,
+  }),
+}));
 
 jest.mock('@/shared/ui/date-picker', () => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -36,11 +43,6 @@ jest.mock('@/shared/ui/date-picker', () => {
 describe('PlusButton', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockConfirm.mockReset();
-  });
-
-  afterAll(() => {
-    mockConfirm.mockRestore();
   });
 
   it('renders button with plus icon', () => {
@@ -76,7 +78,7 @@ describe('PlusButton', () => {
     expect(mockOnDate).toHaveBeenCalledWith(new Date(2024, 0, 16));
   });
 
-  it('shows confirm when selecting an occupied date and calls onDate if confirmed', async () => {
+  it('shows warning when trying to select an occupied date', async () => {
     const user = userEvent.setup();
 
     render(<PlusButton onDate={mockOnDate} occupiedDates={[new Date(2024, 0, 15)]} />);
@@ -84,7 +86,10 @@ describe('PlusButton', () => {
     await user.click(screen.getByTestId('plus-button'));
     await user.click(screen.getByTestId('mock-select-occupied-date'));
 
-    expect(mockConfirm).toHaveBeenCalledWith('Эта дата уже есть. Перезаписать?');
+    expect(mockShowToast).toHaveBeenCalledWith(
+      'Эта дата уже записана, редактирование невозможно.',
+      ToastType.Warning,
+    );
   });
 
   it('does not call onDate when selecting an occupied date if user cancels', async () => {
@@ -95,7 +100,7 @@ describe('PlusButton', () => {
     await user.click(screen.getByTestId('plus-button'));
     await user.click(screen.getByTestId('mock-select-occupied-date'));
 
-    expect(mockConfirm).toHaveBeenCalled();
+    expect(mockOnDate).not.toHaveBeenCalled();
   });
 
   it('does not call onDate when date is null', async () => {
