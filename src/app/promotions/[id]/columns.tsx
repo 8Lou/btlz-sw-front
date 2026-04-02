@@ -223,7 +223,8 @@ export function getPromotionColumns({
           editableCellStore={commentCellStore}
           formatValue={(v) => String(v ?? '')}
           parseValue={(s) => s}
-          displayClassName="content-center text-left line-clamp-[2]! max-h-12"
+          displayClassName="content-center text-left line-clamp-[2]! max-h-12 break-words"
+          maxLength={255}
           onSave={async (value) => onUpsert(row.original, { comment: value })}
         />
       ),
@@ -244,6 +245,7 @@ export function getPromotionColumns({
           formatValue={(v) => String(v ?? '')}
           parseValue={(s) => s}
           displayClassName="content-center text-left line-clamp-[2]! max-h-12"
+          maxLength={255}
           onSave={async (value) => onUpsert(row.original, { contractor: value })}
         />
       ),
