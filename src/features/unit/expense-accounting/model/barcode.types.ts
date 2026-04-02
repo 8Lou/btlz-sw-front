@@ -5,7 +5,7 @@ export interface WbBarcodeResponse {
 }
 
 export interface WbBarcodeRecord {
-  dateFrom: string;
+  entryDate: string;
   items: {
     barcode: string;
     sebesRub: number | null;
@@ -16,7 +16,7 @@ export interface WbBarcodeRecord {
 
 export interface WbBarcodeCreateDTO {
   nmId: number;
-  dateFrom: string;
+  entryDate: string;
   items: {
     barcode: string;
     sebesRub: number | null;

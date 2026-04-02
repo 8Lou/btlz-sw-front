@@ -21,10 +21,10 @@ function findPreviousRecord(
 
   for (const record of allRecords) {
     if (!record.isSaved) continue;
-    if (!isBefore(record.dateFrom, targetDate)) continue;
-    if (isSameDay(record.dateFrom, targetDate)) continue;
+    if (!isBefore(record.entryDate, targetDate)) continue;
+    if (isSameDay(record.entryDate, targetDate)) continue;
 
-    if (!best || isBefore(best.dateFrom, record.dateFrom)) {
+    if (!best || isBefore(best.entryDate, record.entryDate)) {
       best = record;
     }
   }
@@ -82,7 +82,7 @@ export const useExpenseAccounting = (
     const notSavedDraftRecords = draftRecords.filter((draft) => !draft.isSaved);
     const savedDraftRecords = draftRecords.filter((draft) => draft.isSaved);
     const serverRecordsWithoutDraft = serverRecords.filter(
-      (server) => !draftRecords.some((draft) => isSameDay(draft.dateFrom, server.dateFrom)),
+      (server) => !draftRecords.some((draft) => isSameDay(draft.entryDate, server.entryDate)),
     );
     return [...notSavedDraftRecords, ...savedDraftRecords, ...serverRecordsWithoutDraft];
   }, [serverRecords, draftRecords]);
@@ -97,10 +97,10 @@ export const useExpenseAccounting = (
 
   const handleAddRecord = useCallback(
     (date: Date) => {
-      const existingRecord = serverRecords.find((r) => isSameDay(r.dateFrom, date));
+      const existingRecord = serverRecords.find((r) => isSameDay(r.entryDate, date));
 
       const newRecord: ExpenseRecord = {
-        dateFrom: date,
+        entryDate: date,
         items: options.map((option) => {
           const existingItem = existingRecord?.items.find((i) => i.barcode === option.barcode);
           return {
@@ -114,22 +114,22 @@ export const useExpenseAccounting = (
       };
 
       setDraftRecords((prev) => {
-        const filtered = prev.filter((r) => !isSameDay(r.dateFrom, date));
+        const filtered = prev.filter((r) => !isSameDay(r.entryDate, date));
         return [newRecord, ...filtered];
       });
     },
     [options, serverRecords],
   );
 
-  const handleCancelAddingRecord = useCallback((dateFrom: Date) => {
-    setDraftRecords((prev) => prev.filter((r) => !isSameDay(r.dateFrom, dateFrom)));
+  const handleCancelAddingRecord = useCallback((entryDate: Date) => {
+    setDraftRecords((prev) => prev.filter((r) => !isSameDay(r.entryDate, entryDate)));
   }, []);
 
   const handleUpdateCost = useCallback(
-    (dateFrom: Date, barcode: string, field: CostChangeType, value: number | null) => {
+    (entryDate: Date, barcode: string, field: CostChangeType, value: number | null) => {
       setDraftRecords((prev) =>
         prev.map((record) => {
-          if (isSameDay(record.dateFrom, dateFrom)) {
+          if (isSameDay(record.entryDate, entryDate)) {
             return {
               ...record,
               items: record.items.map((item) =>
@@ -148,7 +148,7 @@ export const useExpenseAccounting = (
 
       setErrors((prev) => {
         const newErrors = { ...prev };
-        delete newErrors[dateFrom.getTime()];
+        delete newErrors[entryDate.getTime()];
         return newErrors;
       });
     },
@@ -157,7 +157,7 @@ export const useExpenseAccounting = (
 
   const handleCreateRecord = useCallback(
     async (recordDateFrom: Date) => {
-      const recordToCreate = draftRecords.find((r) => isSameDay(r.dateFrom, recordDateFrom));
+      const recordToCreate = draftRecords.find((r) => isSameDay(r.entryDate, recordDateFrom));
       if (!recordToCreate || recordToCreate.isSaved) return;
 
       const allRecords = mergedRecords;
@@ -184,7 +184,7 @@ export const useExpenseAccounting = (
 
       setDraftRecords((prev) =>
         prev.map((r) =>
-          isSameDay(r.dateFrom, recordDateFrom)
+          isSameDay(r.entryDate, recordDateFrom)
             ? { ...r, items: itemsWithInherited, isSaved: true }
             : r,
         ),
@@ -193,7 +193,7 @@ export const useExpenseAccounting = (
       try {
         await createMutation.mutateAsync({
           nmId,
-          dateFrom: format(recordToCreate.dateFrom, 'yyyy-MM-dd'),
+          entryDate: format(recordToCreate.entryDate, 'yyyy-MM-dd'),
           items: itemsWithInherited,
         });
 
@@ -206,7 +206,7 @@ export const useExpenseAccounting = (
         onMutationSuccess?.(nmId);
       } catch (error: unknown) {
         setDraftRecords((prev) =>
-          prev.map((r) => (isSameDay(r.dateFrom, recordDateFrom) ? { ...r, isSaved: false } : r)),
+          prev.map((r) => (isSameDay(r.entryDate, recordDateFrom) ? { ...r, isSaved: false } : r)),
         );
         console.warn(error);
         setErrors((prev) => ({
@@ -223,12 +223,12 @@ export const useExpenseAccounting = (
       deleteExpenseMutation.mutate(
         {
           nmId,
-          dateFrom: format(recordDateFrom, 'yyyy-MM-dd'),
+          entryDate: format(recordDateFrom, 'yyyy-MM-dd'),
         },
         {
           onSuccess: () => {
             setDraftRecords((prev) =>
-              prev.filter((draft) => !isSameDay(draft.dateFrom, recordDateFrom)),
+              prev.filter((draft) => !isSameDay(draft.entryDate, recordDateFrom)),
             );
             onMutationSuccess?.(nmId);
           },

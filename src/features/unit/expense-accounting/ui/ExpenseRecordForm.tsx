@@ -20,10 +20,10 @@ interface Props {
   record: ExpenseRecord;
   disabled?: boolean;
   isLast?: boolean;
-  onCostChange?: (dateFrom: Date, params: CostChangeParams) => void;
-  onSave?: (dateFrom: Date) => void;
-  onCancel?: (dateFrom: Date) => void;
-  onRemove?: (dateFrom: Date) => void;
+  onCostChange?: (entryDate: Date, params: CostChangeParams) => void;
+  onSave?: (entryDate: Date) => void;
+  onCancel?: (entryDate: Date) => void;
+  onRemove?: (entryDate: Date) => void;
   errors?: string[];
   inheritedItems?: ExpenseItem[];
 }
@@ -48,9 +48,9 @@ function ExpenseRecordFormComponent({
   errors = [],
   inheritedItems,
 }: Props) {
-  const date = format(record.dateFrom, 'dd.MM.yyyy');
+  const date = format(record.entryDate, 'dd.MM.yyyy');
   const isSaved = record.isSaved || false;
-  const isFutureDate = record.dateFrom > new Date();
+  const isFutureDate = record.entryDate > new Date();
 
   const inheritedMap = useMemo(() => {
     if (!inheritedItems) return null;
@@ -63,24 +63,24 @@ function ExpenseRecordFormComponent({
 
   const handleCostChange = useCallback(
     (params: CostChangeParams) => {
-      onCostChange?.(record.dateFrom, params);
+      onCostChange?.(record.entryDate, params);
     },
-    [onCostChange, record.dateFrom],
+    [onCostChange, record.entryDate],
   );
 
   const handleSave = useCallback(() => {
     if (disabled) return;
-    onSave?.(record.dateFrom);
-  }, [onSave, record.dateFrom, disabled]);
+    onSave?.(record.entryDate);
+  }, [onSave, record.entryDate, disabled]);
 
   const handleCancel = useCallback(() => {
-    onCancel?.(record.dateFrom);
-  }, [onCancel, record.dateFrom]);
+    onCancel?.(record.entryDate);
+  }, [onCancel, record.entryDate]);
 
   const handleRemove = useCallback(() => {
     if (disabled) return;
-    onRemove?.(record.dateFrom);
-  }, [onRemove, record.dateFrom, disabled]);
+    onRemove?.(record.entryDate);
+  }, [onRemove, record.entryDate, disabled]);
 
   return (
     <div
@@ -275,7 +275,7 @@ function InheritedInputCell({
 }
 
 function areEqual(prev: Props, next: Props) {
-  if (prev.record.dateFrom.getTime() !== next.record.dateFrom.getTime()) return false;
+  if (prev.record.entryDate.getTime() !== next.record.entryDate.getTime()) return false;
   if (prev.record.isSaved !== next.record.isSaved) return false;
   if (prev.disabled !== next.disabled) return false;
   if (prev.isLast !== next.isLast) return false;

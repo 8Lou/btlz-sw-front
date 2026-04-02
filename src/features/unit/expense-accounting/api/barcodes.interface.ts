@@ -6,6 +6,6 @@ export interface IWbBarcodesApi {
   delete(
     workspaceId: number,
     nmId: number,
-    dateFrom: string,
+    entryDate: string,
   ): Promise<{ success: boolean; message: string }>;
 }

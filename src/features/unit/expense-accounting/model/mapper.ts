@@ -5,7 +5,7 @@ export class ExpenseMapperService {
   static apiToRecords(barcodes: WbBarcodeRecord[]): ExpenseRecord[] {
     return barcodes.map((b) => {
       return {
-        dateFrom: new Date(b.dateFrom),
+        entryDate: new Date(b.entryDate),
         isSaved: true,
         items: b.items.map((item) => {
           return {

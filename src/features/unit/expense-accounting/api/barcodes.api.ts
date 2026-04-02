@@ -22,7 +22,7 @@ export class WbBarcodesRealApi implements IWbBarcodesApi {
     const queryParams = new URLSearchParams();
     queryParams.append('workspaceId', workspaceId.toString());
     queryParams.append('nmId', data.nmId.toString());
-    queryParams.append('dateFrom', data.dateFrom);
+    queryParams.append('entryDate', data.entryDate);
 
     const res = await fetch(`${API_URL}/wb-unit-barcodes/?${queryParams}`, {
       method: 'POST',
@@ -39,12 +39,12 @@ export class WbBarcodesRealApi implements IWbBarcodesApi {
   async delete(
     workspaceId: number,
     nmId: number,
-    dateFrom: string,
+    entryDate: string,
   ): Promise<{ success: boolean; message: string }> {
     const queryParams = new URLSearchParams();
     queryParams.append('workspaceId', workspaceId.toString());
     queryParams.append('nmId', nmId.toString());
-    queryParams.append('dateFrom', dateFrom);
+    queryParams.append('entryDate', entryDate);
 
     const res = await fetch(`${API_URL}/wb-unit-barcodes/?${queryParams}`, {
       method: 'DELETE',
