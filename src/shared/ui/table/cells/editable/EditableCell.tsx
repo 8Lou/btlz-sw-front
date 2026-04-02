@@ -65,7 +65,7 @@ export default function EditableCell<TRowData>({
   parseValue,
   activationMode = 'doubleClick',
   activationTitle,
-  showActionButtons = true,
+  showActionButtons = false,
   onInputCopy,
 }: EditableCellNumericProps<TRowData>) {
   const editingCell = useStore(editableCellStore, (s) => s.editingCell);

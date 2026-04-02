@@ -48,7 +48,6 @@ export default function EditableCell({
       parseValue={parseValue}
       activationMode="click"
       activationTitle="Клик для редактирования"
-      showActionButtons={false}
       displayClassName="px-2"
       editingClassName="bg-primary-clarity-light"
     />
