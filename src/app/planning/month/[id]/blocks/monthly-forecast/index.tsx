@@ -65,6 +65,11 @@ const periodSharedStyles = clsx(
   'flex items-center justify-center',
 );
 
+const marketForecastReadOnlyCellStyles = clsx(
+  'bg-gray-light! p-0! text-center! font-sans! font-medium! text-sm! leading-[120%]!',
+  'flex items-center justify-center',
+);
+
 const monthlyForecastColumns = [
   columnHelper.group({
     id: 'forecast_group',
@@ -126,7 +131,7 @@ const monthlyForecastColumns = [
         meta: {
           thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),
           tdClassName: (row: MonthlyPlanningRow) =>
-            getForecastMarketPercentTdClassName(row, periodSharedStyles),
+            getForecastMarketPercentTdClassName(row, marketForecastReadOnlyCellStyles),
           getExportValue: (cell) => formatForecastMarketPercentLabel(cell.getValue()),
         },
         cell: (ctx) => <div>{formatForecastMarketPercentCellLabel(ctx.row.original)}</div>,

@@ -37,7 +37,7 @@ export function getForecastMarketPercentTdClassName(
   if (value == null || !Number.isFinite(Number(value))) return neutralClassName;
 
   const diff = getMarketPeriodsVolumeDiff(row);
-  if (diff < 0) return '!bg-danger-clarity';
-  if (diff > 0) return '!bg-success-light';
-  return '!bg-gray-light';
+  if (diff < 0) return 'bg-danger-clarity!';
+  if (diff > 0) return 'bg-success-light!';
+  return neutralClassName;
 }
