@@ -1,4 +1,4 @@
-export type SettingsTabParam = 'profile' | 'tokens' | 'roles' | 'tarrif';
+export type SettingsTabParam = 'profile' | 'tokens' | 'roles' | 'tarrif' | 'tax-rate';
 
 export const routes = {
   HOME: '/',
