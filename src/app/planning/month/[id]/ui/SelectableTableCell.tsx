@@ -5,7 +5,11 @@ import type { Row } from '@tanstack/react-table';
 import { useShallow } from 'zustand/react/shallow';
 import { useStore } from 'zustand';
 import { TableCell, TableCellProps } from '@/shared/ui/table/StyledTable';
-import { useCellSelectionStore, getCellSelectionVisualFlat } from '../store/cellSelectionStore';
+import {
+  useCellSelectionStore,
+  getCellSelectionVisualFlat,
+  registerCellElement,
+} from '@/app/planning/month/[id]/store/cellSelectionStore';
 import { useTableData } from '@/app/planning/month/[id]/context/TableDataContext';
 import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 import clsx from 'clsx';
@@ -20,11 +24,46 @@ const EMPTY_VISUAL_FLAT = {
   edgeRight: false,
 } as const;
 
+const SKIP_SELECTION_SELECTOR = [
+  'button',
+  'select',
+  'input',
+  'textarea',
+  'a[href]',
+  '[role="combobox"]',
+  '[role="listbox"]',
+  '[role="menu"]',
+  '[role="menuitem"]',
+  '[role="menuitemcheckbox"]',
+  '[role="option"]',
+  '[data-skip-table-cell-selection]',
+].join(',');
+
+function pointerTargetSkipsTableCellSelection(target: EventTarget | null): boolean {
+  if (!target || !(target instanceof Element)) return false;
+  return Boolean(target.closest(SKIP_SELECTION_SELECTOR));
+}
+
 export function SelectableTableCell(props: TableCellProps) {
   const { rowIndex, colIndex, className, children, ...rest } = props;
+  const handleCellRef = React.useCallback(
+    (element: HTMLTableCellElement | null) => {
+      if (rowIndex == null || colIndex == null) return;
+      registerCellElement(rowIndex, colIndex, element);
+    },
+    [rowIndex, colIndex],
+  );
+  const cellDataAttrs =
+    rowIndex != null && colIndex != null
+      ? {
+          'data-cell-row': rowIndex,
+          'data-cell-col': colIndex,
+        }
+      : {};
   const table = useCellSelectionStore((s) => s.table);
   const startSelection = useCellSelectionStore((s) => s.startSelection);
   const extendSelection = useCellSelectionStore((s) => s.extendSelection);
+  const selectCell = useCellSelectionStore((s) => s.selectCell);
   const flat = useCellSelectionStore(
     useShallow((s) =>
       rowIndex != null && colIndex != null
@@ -36,17 +75,23 @@ export function SelectableTableCell(props: TableCellProps) {
   const editingCell = useStore(editableCellStore, (s) => s.editingCell);
 
   if (table == null || rowIndex == null || colIndex == null) {
-    return <TableCell {...props} className={clsx(props.className, 'cursor-pointer')} />;
+    return (
+      <TableCell
+        {...props}
+        cellRef={handleCellRef}
+        {...cellDataAttrs}
+        className={clsx(props.className, 'cursor-pointer')}
+      />
+    );
   }
 
   const rows = table.getRowModel().rows;
   const row = rows[rowIndex] as Row<MonthlyPlanningRow> | undefined;
   const cell = row?.getVisibleCells()[colIndex];
-  const disableSelection = cell?.column.columnDef.meta?.disableCellSelection === true;
-
-  if (disableSelection) {
-    return <TableCell {...props} className={clsx(props.className, 'cursor-pointer')} />;
-  }
+  const columnMeta = cell?.column.columnDef.meta;
+  const disableSelection = columnMeta?.disableCellSelection === true;
+  const disableMouseCellSelection = columnMeta?.disableMouseCellSelection === true;
+  const isSectionBarColumn = columnMeta?.isSectionBar === true;
 
   const { selected, edgeTop, edgeBottom, edgeLeft, edgeRight } = flat;
   const edges = selected
@@ -61,15 +106,27 @@ export function SelectableTableCell(props: TableCellProps) {
       return visibleCell != null && editingCell.id === visibleCell.id;
     })();
 
-  const showSelectionOverlay = selected && !isThisCellEditing;
+  const showSelectionOverlay = selected && !isThisCellEditing && !isSectionBarColumn;
 
   const handleMouseDown = (e: React.MouseEvent) => {
+    if (disableMouseCellSelection) return;
+    if (pointerTargetSkipsTableCellSelection(e.target)) return;
+    if (disableSelection) return;
     if (e.button === 0) {
       startSelection(rowIndex, colIndex);
     }
   };
 
+  const handleCellClick = (e: React.MouseEvent) => {
+    if (disableMouseCellSelection) return;
+    if (pointerTargetSkipsTableCellSelection(e.target)) return;
+    if (!disableSelection) return;
+    selectCell(rowIndex, colIndex);
+  };
+
   const handleMouseEnter = () => {
+    if (disableMouseCellSelection) return;
+    if (disableSelection) return;
     if (useCellSelectionStore.getState().isPointerDown) {
       extendSelection(rowIndex, colIndex);
     }
@@ -103,11 +160,14 @@ export function SelectableTableCell(props: TableCellProps) {
   return (
     <TableCell
       {...rest}
+      {...cellDataAttrs}
+      cellRef={handleCellRef}
       style={cellStyle}
       rowIndex={rowIndex}
       colIndex={colIndex}
       className={clsx(className, 'cursor-pointer', showSelectionOverlay && '!bg-transparent')}
       onMouseDown={handleMouseDown}
+      onClick={handleCellClick}
       onMouseEnter={handleMouseEnter}
     >
       {showSelectionOverlay ? (

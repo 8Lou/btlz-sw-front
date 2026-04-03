@@ -2,7 +2,14 @@ import clsx from 'clsx';
 import { TanstackTable } from '@/shared/ui/table';
 import { Table } from '@tanstack/react-table';
 import { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
-import { CellSelectionStoreBridge } from '../store/cellSelectionStore';
+import {
+  buildTSV,
+  getCellElement,
+  normalizeRangeForCopy,
+  useCellSelectionStore,
+  CellSelectionStoreBridge,
+} from '@/app/planning/month/[id]/store/cellSelectionStore';
+import { useCellKeyboardNavigation } from '@/shared/hooks/useCellKeyboardNavigation';
 import { SelectableTableCell } from './SelectableTableCell';
 
 const config = {
@@ -22,6 +29,13 @@ export default function MonthlyPlanningTable({
   table: Table<MonthlyPlanningRow>;
   className?: string;
 }) {
+  useCellKeyboardNavigation({
+    store: useCellSelectionStore,
+    getCellElement,
+    normalizeRangeForCopy,
+    buildTSV,
+  });
+
   return (
     <CellSelectionStoreBridge table={table}>
       <TanstackTable

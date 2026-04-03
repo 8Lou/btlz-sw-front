@@ -23,6 +23,8 @@ declare module '@tanstack/table-core' {
     fieldName?: string;
     getExportValue?: (cell: Cell<TData, TValue>) => string;
     disableCellSelection?: boolean;
+    /** Не начинать выделение ячейки мышью вся ячейка кликабельна только для контрола */
+    disableMouseCellSelection?: boolean;
     blockId?: string;
     headerLabel?: string;
     /** Отображать ли иконку сортировки. Сортировка доступа даже если иконка скрыта. TODO: скорее всего, нужно будет отказаться от такого подхода */

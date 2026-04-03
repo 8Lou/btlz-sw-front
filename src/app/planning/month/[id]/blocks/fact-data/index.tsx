@@ -289,6 +289,7 @@ const factDataBlockColumns = [
       thClassName: clsx(STYLES.thBase, STYLES.borderRight),
       tdClassName: clsx(STYLES.borderRight, 'bg-white'),
       disableCellSelection: true,
+      disableMouseCellSelection: true,
       headerLabel: 'План выполнен',
     },
     cell: ({ row }) => <PlanningCheckboxCell row={row} field="isPlanCompleted" />,
