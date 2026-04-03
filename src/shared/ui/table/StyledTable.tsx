@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { ThHTMLAttributes } from 'react';
+import { ThHTMLAttributes, type Ref } from 'react';
 
 export type HeaderCellProps = {
   isGroup?: boolean;
@@ -52,6 +52,7 @@ export type TableCellProps = {
   width?: number;
   rowIndex?: number;
   colIndex?: number;
+  cellRef?: Ref<HTMLTableCellElement>;
 } & ThHTMLAttributes<unknown>;
 
 export const TableCell = ({
@@ -65,12 +66,14 @@ export const TableCell = ({
   isEditable,
   rowIndex: _rowIndex,
   colIndex: _colIndex,
+  cellRef,
   ...rest
 }: TableCellProps) => {
   const mergedStyle = width !== undefined ? { ...style, width } : style;
 
   return (
     <td
+      ref={cellRef}
       {...rest}
       className={clsx(
         'flex-[0_0_auto] h-[59px]',

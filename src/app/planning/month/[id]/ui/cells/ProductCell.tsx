@@ -88,7 +88,10 @@ export default function ProductCell({ row }: { row: Row<MonthlyPlanningRow> }) {
         />
       }
     >
-      <div className={`${styles.item} ${isModalOpen ? styles.highlighted : ''}`}>
+      <div
+        data-skip-table-cell-selection
+        className={`${styles.item} ${isModalOpen ? styles.highlighted : ''}`}
+      >
         <div className={styles.main}>
           <div className={styles.left}>
             {imageUrl ? (

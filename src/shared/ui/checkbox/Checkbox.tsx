@@ -67,6 +67,7 @@ const Checkbox = ({
 
   return (
     <div
+      data-skip-table-cell-selection
       onClick={handleClick}
       className={`${sizeClasses[size]} rounded-md border flex items-center justify-center transition-colors opacity-100 ${checkboxStyles} ${className}`}
     >

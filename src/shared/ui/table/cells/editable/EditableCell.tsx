@@ -4,7 +4,7 @@ import CheckIcon2 from '@/icons/CheckIcon2';
 import CrossIcon from '@/icons/CrossIcon';
 import { Cell } from '@tanstack/react-table';
 import clsx from 'clsx';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { NumericFormat } from 'react-number-format';
 import { StoreApi, useStore } from 'zustand';
 import { type CellFormat, DEFAULT_FD, resolveFormatConfig } from './editableCellFormat';
@@ -27,6 +27,13 @@ interface EditableCellBaseProps<TRowData, TValue> {
   activationTitle?: string;
   showActionButtons?: boolean;
   onInputCopy?: (e: React.ClipboardEvent<HTMLInputElement>) => void;
+  onInputKeyDown?: (
+    e: React.KeyboardEvent<HTMLInputElement>,
+    controls: {
+      save: () => Promise<boolean>;
+      cancel: () => void;
+    },
+  ) => boolean | void;
   render?: (formattedValue: string) => React.ReactNode;
 }
 
@@ -68,6 +75,7 @@ export default function EditableCell<TRowData>({
   activationTitle,
   showActionButtons = false,
   onInputCopy,
+  onInputKeyDown,
   render,
 }: EditableCellNumericProps<TRowData>) {
   const editingCell = useStore(editableCellStore, (s) => s.editingCell);
@@ -96,9 +104,18 @@ export default function EditableCell<TRowData>({
   });
 
   const handleStartEditing = () => {
+    setEditValue(toEditStr(cell.getValue()));
     startEditing(cell);
-    setEditValue(toEditStr(value));
   };
+
+  const prevIsEditingRef = useRef(false);
+  useLayoutEffect(() => {
+    const wasEditing = prevIsEditingRef.current;
+    if (isEditing && !wasEditing) {
+      setEditValue(toEditStr(cell.getValue()));
+    }
+    prevIsEditingRef.current = isEditing;
+  }, [isEditing, cell, toEditStr]);
 
   const handleCancel = useCallback(() => {
     stopEditing();
@@ -111,8 +128,10 @@ export default function EditableCell<TRowData>({
       await onSave(parseSave(editValue));
       stopEditing();
       setEditValue('');
+      return true;
     } catch (error) {
       console.error('Failed to save cell value:', error);
+      return false;
     } finally {
       setIsSaving(false);
     }
@@ -151,6 +170,13 @@ export default function EditableCell<TRowData>({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (onInputKeyDown) {
+      const handled = onInputKeyDown(e, {
+        save: handleSave,
+        cancel: handleCancel,
+      });
+      if (handled) return;
+    }
     if (e.key === 'Enter') {
       e.preventDefault();
       handleSave();
@@ -236,6 +262,7 @@ export default function EditableCell<TRowData>({
 
   return (
     <div
+      data-editable-cell-trigger="true"
       onClick={activationMode === 'click' ? handleStartEditing : void 0}
       onDoubleClick={activationMode === 'doubleClick' ? handleStartEditing : void 0}
       className={clsx(
