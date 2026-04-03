@@ -1,6 +1,7 @@
 'use client';
 
 import ConditionalLayout from '@/components/ConditionalLayout';
+import YandexMetrika from '@/components/YandexMetrika';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { WorkspaceProvider } from '@/contexts/WorkspaceContext';
 import { useThemeStore } from '@/shared/lib/themeStore';
@@ -45,6 +46,7 @@ export default function RootLayoutClient({
         className={clsx(inter.variable, roboto.variable, 'antialiased')}
         suppressHydrationWarning={true}
       >
+        <YandexMetrika />
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <ToastProvider>
