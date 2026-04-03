@@ -15,6 +15,7 @@ import PersonalData from '@/app/settings/components/PersonalData/PersonalData';
 import TokensAndCabinets from '@/app/settings/components/TokensAndCabinets/TokensAndCabinets';
 import TariffsData from '@/app/settings/components/TariffsData/TariffsData';
 import UsersAndRoles from '@/app/settings/components/UsersAndRoles/UsersAndRoles';
+import TaxRate from '@/app/settings/components/TaxRate/TaxRate';
 import { isDevEnvironment } from '@/shared/consts/environment';
 import { SettingsTab, UserRow, Cabinet, Role } from '@/app/settings/types/types';
 import { getUsers } from '@/api/api';
@@ -51,12 +52,19 @@ const allTabs: {
     hasSaveButtons: true,
     requiresWorkspace: true,
   },
+  {
+    key: SettingsTab.TaxRate,
+    label: 'Налоговая ставка',
+    hasSaveButtons: false,
+    requiresWorkspace: true,
+  },
 ];
 
 const getTabFromString = (tabString?: string | null): SettingsTab => {
   if (tabString === 'tokens') return SettingsTab.Tokens;
   if (tabString === 'roles') return SettingsTab.Roles;
   if (tabString === 'tarrif') return isDevEnvironment ? SettingsTab.Tariff : SettingsTab.Profile;
+  if (tabString === 'tax-rate') return SettingsTab.TaxRate;
   return SettingsTab.Profile;
 };
 
@@ -64,6 +72,7 @@ const getTabString = (tab: SettingsTab): SettingsTabParam => {
   if (tab === SettingsTab.Tokens) return 'tokens';
   if (tab === SettingsTab.Roles) return 'roles';
   if (tab === SettingsTab.Tariff) return 'tarrif';
+  if (tab === SettingsTab.TaxRate) return 'tax-rate';
   return 'profile';
 };
 
@@ -219,6 +228,11 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
           {activeTab === SettingsTab.Roles && hasWorkspace && workspaceId && (
             <div className={styles.tabPanel}>
               <UsersAndRoles users={users} setUsers={setUsers} workspaceId={workspaceId} />
+            </div>
+          )}
+          {activeTab === SettingsTab.TaxRate && hasWorkspace && workspaceId && (
+            <div className={styles.tabPanel}>
+              <TaxRate workspaceId={workspaceId} />
             </div>
           )}
         </div>

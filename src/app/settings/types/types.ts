@@ -8,6 +8,7 @@ export enum SettingsTab {
   Tokens = 'tokens',
   Tariff = 'tariff',
   Roles = 'roles',
+  TaxRate = 'tax-rate',
 }
 
 export interface Cabinet {
