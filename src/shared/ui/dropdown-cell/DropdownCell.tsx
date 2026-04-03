@@ -51,7 +51,11 @@ export const DropdownCell = ({
       content={content}
       triggerClassName={triggerClassName}
     >
-      <div className={clsx(styles.clickArea, clickAreaClassName)} onClick={handleToggle}>
+      <div
+        data-skip-table-cell-selection
+        className={clsx(styles.clickArea, clickAreaClassName)}
+        onClick={handleToggle}
+      >
         {children}
       </div>
     </Popover>

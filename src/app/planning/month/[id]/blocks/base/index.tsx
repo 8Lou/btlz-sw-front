@@ -45,6 +45,7 @@ export const baseBlockColumns = [
       thClassName: clsx(thLavenderBase),
       tdClassName: clsx('bg-white'),
       disableCellSelection: true,
+      disableMouseCellSelection: true,
       showSortIcon: true,
       getExportValue: (cell) => {
         const row = cell.row.original as MonthlyPlanningRow;
@@ -77,6 +78,7 @@ export const baseBlockColumns = [
       thClassName: clsx(thLavenderBase),
       tdClassName: clsx('bg-white'),
       disableCellSelection: true,
+      disableMouseCellSelection: true,
       getExportValue: (cell) => {
         const row = cell.row.original as MonthlyPlanningRow;
         return row.strategy ?? '';
@@ -92,6 +94,7 @@ export const baseBlockColumns = [
       thClassName: commonThClassNameWithRightBorder,
       tdClassName: clsx('bg-white border-r border-gray-600'),
       disableCellSelection: true,
+      disableMouseCellSelection: true,
       getExportValue: (cell) => {
         const row = cell.row.original as MonthlyPlanningRow;
         return row.fromSeasonPlan ? '1' : '0';
@@ -117,6 +120,7 @@ export const baseBlockColumns = [
       thClassName: clsx(thLavenderBase),
       tdClassName: clsx('bg-white'),
       disableCellSelection: true,
+      disableMouseCellSelection: true,
       headerLabel: 'Главный кластер',
       getExportValue: (cell) => {
         const row = cell.row.original as MonthlyPlanningRow;

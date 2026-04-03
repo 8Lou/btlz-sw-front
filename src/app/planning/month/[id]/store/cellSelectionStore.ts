@@ -3,6 +3,7 @@
 import React, { useEffect } from 'react';
 import type { Table } from '@tanstack/react-table';
 import type { RowData } from '@tanstack/react-table';
+import type { CellCoord } from '@/shared/lib/cellTableNavigation';
 import { create } from 'zustand';
 import { formatDigitForCopyBuffer } from '@/utils/format';
 
@@ -39,13 +40,6 @@ export function buildTSV<TRow extends RowData>(
   return lines.join('\r\n');
 }
 
-function isEditableElement(el: EventTarget | null): boolean {
-  if (!el || !(el instanceof HTMLElement)) return false;
-  const tag = el.tagName;
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
-  return el.isContentEditable;
-}
-
 export type CellSelectionRange = {
   startRow: number;
   startCol: number;
@@ -73,6 +67,14 @@ function normalizeRange(range: CellSelectionRange): CellSelectionRange {
     endRow: Math.max(range.startRow, range.endRow),
     endCol: Math.max(range.startCol, range.endCol),
   };
+}
+
+function isSectionBarCell(table: Table<RowData>, rowIndex: number, colIndex: number): boolean {
+  const row = table.getRowModel().rows[rowIndex];
+  if (!row) return false;
+
+  const cell = row.getVisibleCells()[colIndex];
+  return cell?.column.columnDef.meta?.isSectionBar === true;
 }
 
 export function getCellSelectionState(
@@ -147,8 +149,32 @@ const THROTTLE_MS = 32;
 let extendRafId: number | null = null;
 let extendPending: { rowIndex: number; colIndex: number } | null = null;
 let lastExtendTime = 0;
+function getCellKey(row: number, col: number): string {
+  return `${row}:${col}`;
+}
 
-export type CellCoord = { row: number; col: number };
+const cellElementRegistry = new Map<string, HTMLTableCellElement>();
+
+export function registerCellElement(
+  row: number,
+  col: number,
+  element: HTMLTableCellElement | null,
+) {
+  const key = getCellKey(row, col);
+  if (element) {
+    cellElementRegistry.set(key, element);
+    return;
+  }
+  cellElementRegistry.delete(key);
+}
+
+export function getCellElement(cell: CellCoord): HTMLTableCellElement | null {
+  return cellElementRegistry.get(getCellKey(cell.row, cell.col)) ?? null;
+}
+
+export function clearCellElementRegistry() {
+  cellElementRegistry.clear();
+}
 
 type CellSelectionStore = {
   table: Table<RowData> | null;
@@ -161,7 +187,7 @@ type CellSelectionStore = {
   releasePointer: () => void;
   selectCell: (rowIndex: number, colIndex: number) => void;
   getSelectedSingleCell: () => CellCoord | null;
-  getNextCell: (direction: 'right' | 'down') => CellCoord | null;
+  getNextCell: (direction: 'right' | 'left' | 'down' | 'up') => CellCoord | null;
 };
 
 export const useCellSelectionStore = create<CellSelectionStore>((set, get) => ({
@@ -249,41 +275,62 @@ export const useCellSelectionStore = create<CellSelectionStore>((set, get) => ({
   getNextCell: (direction) => {
     const { selection, table: t } = get();
     if (!selection || !t) return null;
+
     const n = normalizeRange(selection);
-    const anchor: CellCoord =
-      n.startRow === n.endRow && n.startCol === n.endCol
-        ? { row: n.startRow, col: n.startCol }
-        : { row: n.startRow, col: n.startCol };
+    const anchor: CellCoord = { row: n.startRow, col: n.startCol };
 
     const rows = t.getRowModel().rows;
     const totalRows = rows.length;
     if (totalRows === 0) return null;
 
-    const firstRow = rows[0];
-    if (!firstRow) return null;
-    const totalCols = firstRow.getVisibleCells().length;
+    const currentRow = rows[anchor.row];
+    if (!currentRow) return null;
+    const currentCols = currentRow.getVisibleCells().length;
+    if (currentCols === 0) return null;
 
     if (direction === 'right') {
-      const nextCol = anchor.col + 1;
-      if (nextCol < totalCols) {
-        return { row: anchor.row, col: nextCol };
+      for (let nextCol = anchor.col + 1; nextCol < currentCols; nextCol++) {
+        if (!isSectionBarCell(t, anchor.row, nextCol)) {
+          return { row: anchor.row, col: nextCol };
+        }
       }
       return null;
     }
 
-    const nextRow = anchor.row + 1;
-    if (nextRow < totalRows) {
-      return { row: nextRow, col: anchor.col };
+    if (direction === 'left') {
+      for (let prevCol = anchor.col - 1; prevCol >= 0; prevCol--) {
+        if (!isSectionBarCell(t, anchor.row, prevCol)) {
+          return { row: anchor.row, col: prevCol };
+        }
+      }
+      return null;
+    }
+
+    if (direction === 'down') {
+      const nextRow = anchor.row + 1;
+      if (nextRow < totalRows) {
+        const nextCols = rows[nextRow]?.getVisibleCells().length ?? 0;
+        if (anchor.col >= nextCols) return null;
+        return { row: nextRow, col: anchor.col };
+      }
+      return null;
+    }
+
+    const prevRow = anchor.row - 1;
+    if (prevRow >= 0) {
+      const prevCols = rows[prevRow]?.getVisibleCells().length ?? 0;
+      if (anchor.col >= prevCols) return null;
+      return { row: prevRow, col: anchor.col };
     }
     return null;
   },
 }));
 
-function normalizeRangeForCopy(range: CellSelectionRange): CellSelectionRange {
+export function normalizeRangeForCopy(range: CellSelectionRange): CellSelectionRange {
   return normalizeRange(range);
 }
 
-/** Подключает table к стору и глобальные обработчики (pointerup, Escape, Cmd+C). Рендерить один раз вокруг таблицы. */
+/** Подключает table к стору и глобальные pointer-обработчики. Рендерить один раз вокруг таблицы. */
 export function CellSelectionStoreBridge<TRow extends RowData>({
   table,
   children,
@@ -293,7 +340,10 @@ export function CellSelectionStoreBridge<TRow extends RowData>({
 }) {
   useEffect(() => {
     useCellSelectionStore.getState().setTable(table as Table<RowData>);
-    return () => useCellSelectionStore.getState().setTable(null);
+    return () => {
+      useCellSelectionStore.getState().setTable(null);
+      clearCellElementRegistry();
+    };
   }, [table]);
 
   useEffect(() => {
@@ -312,27 +362,6 @@ export function CellSelectionStoreBridge<TRow extends RowData>({
     };
     document.addEventListener('pointerdown', onPointerDown);
     return () => document.removeEventListener('pointerdown', onPointerDown);
-  }, []);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (isEditableElement(document.activeElement)) return;
-      const { selection, table: t, clearSelection } = useCellSelectionStore.getState();
-      if (e.key === 'Escape') {
-        clearSelection();
-        return;
-      }
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'c' && selection && t) {
-        const normalized = normalizeRangeForCopy(selection);
-        const tsv = buildTSV(t, normalized);
-        if (tsv) {
-          void navigator.clipboard.writeText(tsv);
-          e.preventDefault();
-        }
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   return React.createElement(React.Fragment, null, children);

@@ -135,6 +135,7 @@ const agreedColumn = columnHelper.display({
       'bg-color-background! border-l-0! border-t-0! border-b! border-b-gray-200! border-r! border-r-gray-60',
     ),
     disableCellSelection: true,
+    disableMouseCellSelection: true,
     headerLabel: 'План прибыли согласован',
   },
   cell: (ctx) => <PlanningCheckboxCell row={ctx.row} field="isAgreed" />,
