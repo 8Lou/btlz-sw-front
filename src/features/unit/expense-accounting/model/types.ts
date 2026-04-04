@@ -13,7 +13,7 @@ export interface ExpenseItem {
 }
 
 export interface ExpenseRecord {
-  dateFrom: Date;
+  entryDate: Date;
   items: ExpenseItem[];
   isSaved: boolean;
 }

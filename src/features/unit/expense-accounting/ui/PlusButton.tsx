@@ -65,6 +65,7 @@ export default function PlusButton(props: Props) {
         dayClassName={getDayClassName}
         data-testid="plus-button-datepicker"
         disabled={disabled}
+        minDate={new Date('2025-01-01')}
       />
     </div>
   );

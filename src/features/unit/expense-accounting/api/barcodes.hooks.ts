@@ -53,8 +53,8 @@ export const useDeleteExpenseAccounting = (workspaceId: number) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ nmId, dateFrom }: { nmId: number; dateFrom: string }) =>
-      wbUnitBarcodesApi.delete(workspaceId, nmId, dateFrom),
+    mutationFn: ({ nmId, entryDate }: { nmId: number; entryDate: string }) =>
+      wbUnitBarcodesApi.delete(workspaceId, nmId, entryDate),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
         queryKey: expenseQueryKeys.detail(workspaceId, variables.nmId),

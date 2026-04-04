@@ -4,7 +4,7 @@ import type { ExpenseRecord } from '../../model/types';
 import ExpenseRecordForm from '../ExpenseRecordForm';
 
 const mockRecord: ExpenseRecord = {
-  dateFrom: new Date('2024-01-15'),
+  entryDate: new Date('2024-01-15'),
   items: [{ barcode: '1234567890', sebesRub: 100, markirovkaRub: 20, additionalCosts: 5 }],
   isSaved: false,
 };
@@ -13,7 +13,7 @@ describe('ExpenseRecordForm', () => {
   it('renders record with date and expense inputs', () => {
     render(<ExpenseRecordForm record={mockRecord} />);
 
-    const formattedDate = format(mockRecord.dateFrom, 'dd.MM.yyyy');
+    const formattedDate = format(mockRecord.entryDate, 'dd.MM.yyyy');
     expect(screen.getByText(formattedDate)).toBeInTheDocument();
 
     // Проверяем что инпуты рендерятся

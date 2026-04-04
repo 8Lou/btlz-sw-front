@@ -32,7 +32,7 @@ export class WbBarcodesMockApi implements IWbBarcodesApi {
 
       this.mockData.push({
         nmId,
-        occupiedDates: datesData.map((d) => d.dateFrom),
+        occupiedDates: datesData.map((d) => d.entryDate),
         dates: datesData.slice(0, 10),
       });
 
@@ -49,7 +49,7 @@ export class WbBarcodesMockApi implements IWbBarcodesApi {
         );
 
         datesData.push({
-          dateFrom: barcodeDates[dateIndex].toISOString(),
+          entryDate: barcodeDates[dateIndex].toISOString(),
           items: dateItems,
         });
       }
@@ -94,11 +94,11 @@ export class WbBarcodesMockApi implements IWbBarcodesApi {
     }
 
     nmIdObject.dates.push({
-      dateFrom: data.dateFrom,
+      entryDate: data.entryDate,
       items: data.items,
     });
     nmIdObject.dates.sort(
-      (a, b) => new Date(a.dateFrom).getTime() - new Date(b.dateFrom).getTime(),
+      (a, b) => new Date(a.entryDate).getTime() - new Date(b.entryDate).getTime(),
     );
     return nmIdObject;
   }
@@ -106,7 +106,7 @@ export class WbBarcodesMockApi implements IWbBarcodesApi {
   async delete(
     workspaceId: number,
     nmId: number,
-    dateFrom: string,
+    entryDate: string,
   ): Promise<{ success: boolean; message: string }> {
     await this.delay(1100);
 
@@ -116,7 +116,7 @@ export class WbBarcodesMockApi implements IWbBarcodesApi {
     }
 
     nmIdObject.dates = nmIdObject.dates.filter(
-      (d) => !isSameDay(new Date(d.dateFrom), parse(dateFrom, 'yyyy-MM-dd', new Date())),
+      (d) => !isSameDay(new Date(d.entryDate), parse(entryDate, 'yyyy-MM-dd', new Date())),
     );
 
     return {

@@ -4,7 +4,7 @@ import type { ProductOption } from '../types';
 
 describe('ExpenseMapperService', () => {
   const mockWbBarcodeRecord: WbBarcodeRecord = {
-    dateFrom: '2024-01-15',
+    entryDate: '2024-01-15',
     items: [
       {
         barcode: '1234567890',
@@ -25,7 +25,7 @@ describe('ExpenseMapperService', () => {
       const result = ExpenseMapperService.apiToRecords([mockWbBarcodeRecord]);
 
       expect(result).toHaveLength(1);
-      expect(result[0].dateFrom).toEqual(new Date('2024-01-15'));
+      expect(result[0].entryDate).toEqual(new Date('2024-01-15'));
       expect(result[0].isSaved).toBe(true);
       expect(result[0].items).toEqual(mockWbBarcodeRecord.items);
     });
@@ -33,11 +33,11 @@ describe('ExpenseMapperService', () => {
     it('converts multiple records', () => {
       const records: WbBarcodeRecord[] = [
         {
-          dateFrom: '2024-01-15',
+          entryDate: '2024-01-15',
           items: [{ barcode: '123', sebesRub: 100, markirovkaRub: 20, additionalCosts: 5 }],
         },
         {
-          dateFrom: '2024-01-16',
+          entryDate: '2024-01-16',
           items: [{ barcode: '456', sebesRub: 200, markirovkaRub: 30, additionalCosts: 10 }],
         },
       ];
@@ -45,8 +45,8 @@ describe('ExpenseMapperService', () => {
       const result = ExpenseMapperService.apiToRecords(records);
 
       expect(result).toHaveLength(2);
-      expect(result[0].dateFrom).toEqual(new Date('2024-01-15'));
-      expect(result[1].dateFrom).toEqual(new Date('2024-01-16'));
+      expect(result[0].entryDate).toEqual(new Date('2024-01-15'));
+      expect(result[1].entryDate).toEqual(new Date('2024-01-16'));
     });
 
     it('returns empty array for empty input', () => {
@@ -71,7 +71,7 @@ describe('ExpenseMapperService', () => {
 
       expect(result.options).toBe(mockProductOptions);
       expect(result.records).toHaveLength(1);
-      expect(result.records[0].dateFrom).toEqual(new Date('2024-01-15'));
+      expect(result.records[0].entryDate).toEqual(new Date('2024-01-15'));
       expect(result.records[0].isSaved).toBe(true);
     });
 
@@ -85,19 +85,19 @@ describe('ExpenseMapperService', () => {
     it('maintains order of records', () => {
       const barcodes: WbBarcodeRecord[] = [
         {
-          dateFrom: '2024-01-16',
+          entryDate: '2024-01-16',
           items: [{ barcode: '456', sebesRub: 200, markirovkaRub: 30, additionalCosts: 10 }],
         },
         {
-          dateFrom: '2024-01-15',
+          entryDate: '2024-01-15',
           items: [{ barcode: '123', sebesRub: 100, markirovkaRub: 20, additionalCosts: 5 }],
         },
       ];
 
       const result = ExpenseMapperService.apiToTable(mockProductOptions, barcodes);
 
-      expect(result.records[0].dateFrom).toEqual(new Date('2024-01-16'));
-      expect(result.records[1].dateFrom).toEqual(new Date('2024-01-15'));
+      expect(result.records[0].entryDate).toEqual(new Date('2024-01-16'));
+      expect(result.records[1].entryDate).toEqual(new Date('2024-01-15'));
     });
   });
 });

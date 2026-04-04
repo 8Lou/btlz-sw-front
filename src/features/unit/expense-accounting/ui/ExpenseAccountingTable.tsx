@@ -18,7 +18,7 @@ interface Props {
   onAddRecord?: (date: Date) => void;
   onCancelAddingRecord?: (date: Date) => void;
   onUpdateCost?: (
-    dateFrom: Date,
+    entryDate: Date,
     barcode: string,
     field: CostChangeType,
     value: number | null,
@@ -37,11 +37,11 @@ function findInheritedItems(
 
   for (const record of records) {
     if (!record.isSaved) continue;
-    if (!isBefore(record.dateFrom, currentDate)) continue;
-    if (isSameDay(record.dateFrom, currentDate)) continue;
+    if (!isBefore(record.entryDate, currentDate)) continue;
+    if (isSameDay(record.entryDate, currentDate)) continue;
 
-    if (!bestDate || isBefore(bestDate, record.dateFrom)) {
-      bestDate = record.dateFrom;
+    if (!bestDate || isBefore(bestDate, record.entryDate)) {
+      bestDate = record.entryDate;
       bestRecord = record;
     }
   }
@@ -64,7 +64,7 @@ export default function ExpenseAccountingTable({
   const { options, records } = data;
 
   const handleCostChange = useCallback(
-    (dateFrom: Date, { barcode, field, value }: CostChangeParams) => {
+    (entryDate: Date, { barcode, field, value }: CostChangeParams) => {
       if (!onUpdateCost) return;
 
       let numValue: number | null = parseFloat(value);
@@ -72,7 +72,7 @@ export default function ExpenseAccountingTable({
         numValue = null;
       }
 
-      onUpdateCost(dateFrom, barcode, field, numValue);
+      onUpdateCost(entryDate, barcode, field, numValue);
     },
     [onUpdateCost],
   );
@@ -83,7 +83,7 @@ export default function ExpenseAccountingTable({
     const map = new Map<number, ExpenseItem[] | undefined>();
     for (const record of records) {
       if (!record.isSaved) {
-        map.set(record.dateFrom.getTime(), findInheritedItems(records, record.dateFrom));
+        map.set(record.entryDate.getTime(), findInheritedItems(records, record.entryDate));
       }
     }
     return map;
@@ -107,7 +107,7 @@ export default function ExpenseAccountingTable({
         />
         <div className="flex gap-3.5">
           {records.map((record) => {
-            const timeKey = record.dateFrom.getTime();
+            const timeKey = record.entryDate.getTime();
             const errors = validationErrors[timeKey] ?? emptyErrors;
             const inheritedItems = inheritedItemsMap.get(timeKey);
 
