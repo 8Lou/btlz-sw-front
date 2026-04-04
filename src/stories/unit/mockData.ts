@@ -29,7 +29,7 @@ export const DATA: ExpenseAccountingData = {
   records: [
     {
       isSaved: false,
-      dateFrom: new Date('2024-01-01'),
+      entryDate: new Date('2024-01-01'),
       items: [
         {
           barcode: '2000123456781',
@@ -65,7 +65,7 @@ export const DATA: ExpenseAccountingData = {
     },
     {
       isSaved: true,
-      dateFrom: new Date('2024-01-04'),
+      entryDate: new Date('2024-01-04'),
       items: [
         {
           barcode: '2000123456781',
