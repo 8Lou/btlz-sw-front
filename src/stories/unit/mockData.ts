@@ -104,7 +104,7 @@ export const DATA: ExpenseAccountingData = {
 
 export const createNewRecord: () => ExpenseRecord = () => ({
   isSaved: false,
-  dateFrom: new Date(Math.floor(Math.random() * 23123214213)),
+  entryDate: new Date(Math.floor(Math.random() * 23123214213)),
   items: [
     {
       barcode: '2000123456781',
