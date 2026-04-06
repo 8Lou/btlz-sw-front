@@ -9,6 +9,7 @@ import { EditableCell } from '@/shared/ui/table/cells/editable';
 import { createEditableCellStore } from '@/shared/ui/table/cells/editable/useCreateEditableCellStore';
 import { DeleteTableRowActionCell } from '@/shared/ui/table/cells/DeleteTableRowActionCell';
 import TableDateField from '@/shared/ui/table/cells/TableDateField';
+import { TruncatedTextWithTooltip } from '@/shared/ui/tooltip';
 
 const commonThClassName =
   '!bg-gray-70 !font-medium !font-sans !border-b !border-b-gray-300 leading-[120%] !h-10';
@@ -97,6 +98,7 @@ export function getExternalCostsColumns({
     {
       accessorKey: 'source',
       header: () => <div className="w-full text-left ml-4">Источник</div>,
+      minSize: 360,
       meta: {
         thClassName: clsx(commonThClassName, 'justify-start'),
         tdClassName: 'justify-start !flex-1 !basis-0 min-w-0 !bg-white !px-0 !max-h-15 !min-h-7.5',
@@ -107,10 +109,17 @@ export function getExternalCostsColumns({
         <EditableCell<ExternalCostRow, string | null>
           cell={cell as Cell<ExternalCostRow, string | null>}
           editableCellStore={sourceCellStore}
-          displayClassName="justify-start content-center text-left line-clamp-2! leading-6 [overflow-wrap:anywhere]"
+          displayClassName="justify-start content-center text-left"
           formatValue={(v) => String(v ?? '')}
           parseValue={(s) => s}
           maxLength={255}
+          render={(formattedValue) => (
+            <TruncatedTextWithTooltip
+              text={formattedValue}
+              className="line-clamp-2! leading-6 [overflow-wrap:anywhere] text-left w-full min-w-0"
+              position="bottom"
+            />
+          )}
           onSave={async (parsedValue) => {
             await onUpsert(row.original, { source: parsedValue ?? '' });
           }}

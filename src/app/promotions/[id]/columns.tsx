@@ -4,7 +4,7 @@ import type { Cell, ColumnDef } from '@tanstack/react-table';
 import React from 'react';
 import clsx from 'clsx';
 import type { PromotionRow } from '@/app/promotions/[id]/types';
-import { formatCurrencyRubNullable } from '@/utils/format';
+import { formatCurrencyRubNullable, formatFractionPercentNullable } from '@/utils/format';
 import { ProductInfoCell } from '@/shared/ui/table/cells/ProductInfoCell';
 import { EditableCell } from '@/shared/ui/table/cells/editable';
 import { createEditableCellStore } from '@/shared/ui/table/cells/editable/useCreateEditableCellStore';
@@ -12,6 +12,15 @@ import { PromotionTypeCell } from '@/app/promotions/[id]/ui/PromotionTypeCell';
 import Checkbox from '@/shared/ui/checkbox/Checkbox';
 import { DeleteTableRowActionCell } from '@/shared/ui/table/cells/DeleteTableRowActionCell';
 import TableDateField from '@/shared/ui/table/cells/TableDateField';
+import { TruncatedTextWithTooltip } from '@/shared/ui/tooltip';
+
+const truncatedCellRender = (formattedValue: string) => (
+  <TruncatedTextWithTooltip
+    text={formattedValue}
+    className="line-clamp-2! leading-6 [overflow-wrap:anywhere] text-left"
+    position="bottom"
+  />
+);
 
 const commonThClassName =
   '!bg-header-purple !font-medium !font-sans border-l-0 border-b-gray-400! leading-[120%] [&>div]:whitespace-pre-line shadow-none';
@@ -136,8 +145,7 @@ export function getPromotionColumns({
         showSortIcon: true,
       },
       cell: ({ cell, row }) => {
-        if (hasSrid(row.original))
-          return formatCurrencyRubNullable(cell.getValue() as number | null);
+        if (hasSrid(row.original)) return formatCurrencyRubNullable(row.original.priceWithSpp);
 
         return (
           <EditableCell<PromotionRow>
@@ -160,9 +168,9 @@ export function getPromotionColumns({
         tdClassName: editableCellClassName,
         showSortIcon: true,
       },
-      cell: ({ cell, row }) => (
+      cell: ({ row }) => (
         <PromotionTypeCell
-          value={cell.getValue() as number | null}
+          value={row.original.promosType}
           onChange={async (next) => onUpsert(row.original, { promosType: next })}
         />
       ),
@@ -223,8 +231,9 @@ export function getPromotionColumns({
           editableCellStore={commentCellStore}
           formatValue={(v) => String(v ?? '')}
           parseValue={(s) => s}
-          displayClassName="content-center text-left line-clamp-2! leading-6 [overflow-wrap:anywhere]"
+          displayClassName="justify-start content-center text-left"
           maxLength={255}
+          render={truncatedCellRender}
           onSave={async (value) => onUpsert(row.original, { comment: value })}
         />
       ),
@@ -244,8 +253,9 @@ export function getPromotionColumns({
           editableCellStore={contractorCellStore}
           formatValue={(v) => String(v ?? '')}
           parseValue={(s) => s}
-          displayClassName="content-center text-left line-clamp-2! leading-6 [overflow-wrap:anywhere]"
+          displayClassName="justify-start content-center text-left"
           maxLength={255}
+          render={truncatedCellRender}
           onSave={async (value) => onUpsert(row.original, { contractor: value })}
         />
       ),
@@ -316,11 +326,7 @@ export function getPromotionColumns({
         tdClassName: nonEditableCellClassName,
         showSortIcon: true,
       },
-      cell: ({ cell }) => {
-        const v = cell.getValue() as number;
-        if (v === null || v === undefined) return '';
-        return `${v * 100}%`;
-      },
+      cell: ({ row }) => formatFractionPercentNullable(row.original.spp, 0),
     },
     {
       accessorKey: 'priceWithoutSpp',
@@ -331,7 +337,7 @@ export function getPromotionColumns({
         tdClassName: nonEditableCellClassName,
         showSortIcon: true,
       },
-      cell: ({ cell }) => formatCurrencyRubNullable(cell.getValue() as number | null),
+      cell: ({ row }) => formatCurrencyRubNullable(row.original.priceWithoutSpp),
     },
     {
       accessorKey: 'sum',
@@ -342,7 +348,7 @@ export function getPromotionColumns({
         tdClassName: nonEditableCellClassName,
         showSortIcon: true,
       },
-      cell: ({ cell }) => formatCurrencyRubNullable(cell.getValue() as number | null),
+      cell: ({ row }) => formatCurrencyRubNullable(row.original.sum),
     },
     {
       accessorKey: 'promoTotalCost',
@@ -353,7 +359,7 @@ export function getPromotionColumns({
         tdClassName: nonEditableCellClassName,
         showSortIcon: true,
       },
-      cell: ({ cell }) => formatCurrencyRubNullable(cell.getValue() as number | null),
+      cell: ({ row }) => formatCurrencyRubNullable(row.original.promoTotalCost),
     },
     {
       id: 'actions',

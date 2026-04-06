@@ -190,6 +190,8 @@ export default function EditableCell<TRowData>({
     activationTitle ??
     (activationMode === 'click' ? 'Клик для редактирования' : 'Двойной клик для редактирования');
 
+  const displayText = displayFn(value);
+
   if (isEditing) {
     return (
       <div
@@ -269,9 +271,9 @@ export default function EditableCell<TRowData>({
         'flex items-center justify-center px-4 py-1 text-sm cursor-pointer transition-colors w-full h-full',
         displayClassName,
       )}
-      title={resolvedActivationTitle}
+      title={render ? undefined : resolvedActivationTitle}
     >
-      {render ? render(displayFn(value)) : displayFn(value)}
+      {render ? render(displayText) : displayText}
     </div>
   );
 }
