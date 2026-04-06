@@ -66,7 +66,7 @@ const VirtualTableBody = <TRowData extends RowData>({
     return {
       display: 'grid' as const,
       gridTemplateColumns,
-      gridTemplateRows: `repeat(${centerRows.length}, 59px)`,
+      gridTemplateRows: `repeat(${centerRows.length}, ${config.rowHeight ?? 59}px)`,
     };
   }, [
     hasPinnedRows,

@@ -117,6 +117,7 @@ export interface ChecklistDay {
   advSumRsAuto: number;
   cpcRsAuto: GradientValue;
   ctrRsAuto: number;
+  ctrRsAutoSubjectDiff: number | null;
   cpmRsAuto: GradientValue;
   advSumRsManual: number;
   cpcRsManual: GradientValue;
