@@ -1,4 +1,3 @@
-export interface ChecklistRow {
-  date: string;
-  // TODO: добавить поля чеклиста по мере реализации
-}
+import type { ChecklistDay } from './checklist.types';
+
+export type ChecklistRow = ChecklistDay;

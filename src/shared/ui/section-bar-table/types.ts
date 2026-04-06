@@ -5,4 +5,5 @@ export interface SectionConfig {
   defaultExpanded?: boolean;
   columnIds?: string[];
   barMarginLeft?: number;
+  barHeaderHeight?: number;
 }

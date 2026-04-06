@@ -39,6 +39,7 @@ const MOCK_DAY = {
   advSumRsAuto: 3590.18,
   cpcRsAuto: { value: 1.49, gradientValue: 0.567 },
   ctrRsAuto: 0.067,
+  ctrRsAutoSubjectDiff: -0.012,
   cpmRsAuto: { value: 100, gradientValue: 0.567 },
   advSumRsManual: 2.47,
   cpcRsManual: { value: 1.49, gradientValue: 0.567 },

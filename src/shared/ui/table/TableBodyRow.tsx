@@ -41,6 +41,7 @@ type MemoCellProps<TRowData extends RowData> = {
   row: Row<TRowData>;
   index: number;
   width?: number;
+  rowHeight?: number;
   isSeparator?: boolean;
   isEditable?: boolean;
   className?: string;
@@ -101,6 +102,7 @@ const MemoCell = memo(
     row,
     index,
     width,
+    rowHeight,
     isSeparator,
     isEditable,
     className,
@@ -111,6 +113,7 @@ const MemoCell = memo(
     return (
       <TableCellComponent
         width={width}
+        rowHeight={rowHeight}
         isSeparator={isSeparator}
         isEditable={isEditable}
         className={className}
@@ -127,6 +130,7 @@ const MemoCell = memo(
       prev.row === next.row &&
       prev.index === next.index &&
       prev.width === next.width &&
+      prev.rowHeight === next.rowHeight &&
       prev.isSeparator === next.isSeparator &&
       prev.isEditable === next.isEditable &&
       prev.className === next.className &&
@@ -274,6 +278,8 @@ const TableBodyRowInner = <TRowData extends RowData>({
     };
   }, [row, table, virtualColumns, config?.enableLeftShadow, sectionBarGrid]);
 
+  const rowHeight = config?.rowHeight;
+
   const renderCells = (descriptors: TableCellDescriptor<TRowData>[]) =>
     descriptors.map((c) => (
       <MemoCell<TRowData>
@@ -281,6 +287,7 @@ const TableBodyRowInner = <TRowData extends RowData>({
         row={c.row}
         index={c.index}
         width={c.width}
+        rowHeight={rowHeight}
         isSeparator={c.isSeparator}
         isEditable={c.isEditable}
         className={c.className}

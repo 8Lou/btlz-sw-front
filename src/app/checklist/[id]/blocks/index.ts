@@ -1,4 +1,12 @@
-export { composeColumns, composeRowsByBlocks, composePinnedColumns } from './types';
+import { flatRateBlock } from '@/app/checklist/[id]/blocks/flat-rate';
+
+export {
+  composeColumns,
+  composeColumnsWithSectionBars,
+  composeSections,
+  composeRowsByBlocks,
+  composePinnedColumns,
+} from './types';
 export type { ChecklistTableBlock, ChecklistRowBlock } from './types';
 
 import type { ChecklistTableBlock, ChecklistRowBlock } from './types';
@@ -9,6 +17,7 @@ import { mockBlock } from './mock';
 
 export const CHECKLIST_TABLE_BLOCKS: ChecklistTableBlock<ChecklistRow>[] = [
   baseBlock,
+  flatRateBlock,
   // TODO: удалить после реализации блоков
   mockBlock,
 ];

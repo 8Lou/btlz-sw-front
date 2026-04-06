@@ -1,5 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import type { SectionConfig } from '@/shared/ui/section-bar-table';
+import { createSectionBarColumnDef } from '@/shared/ui/section-bar-table';
 
 export interface ChecklistTableBlock<TRow = unknown> {
   id: string;
@@ -16,6 +17,31 @@ export interface ChecklistRowBlock<TRow = unknown> {
 
 export function composeColumns<TRow>(blocks: ChecklistTableBlock<TRow>[]): ColumnDef<TRow>[] {
   return blocks.flatMap((b) => b.columns);
+}
+
+export function composeColumnsWithSectionBars<TRow>(
+  blocks: ChecklistTableBlock<TRow>[],
+  state: {
+    expandedSections: Record<string, boolean>;
+    onExpandedSectionsChange: (next: Record<string, boolean>) => void;
+  },
+): ColumnDef<TRow>[] {
+  const { expandedSections, onExpandedSectionsChange } = state;
+
+  const makeSectionBarCol = (section: SectionConfig): ColumnDef<TRow> => {
+    const isExpanded = expandedSections[section.id] ?? true;
+    const onToggle = () =>
+      onExpandedSectionsChange({ ...expandedSections, [section.id]: !isExpanded });
+    return createSectionBarColumnDef<TRow>(section, { isExpanded, onToggle });
+  };
+
+  return blocks.flatMap((block) =>
+    block.section ? [makeSectionBarCol(block.section), ...block.columns] : block.columns,
+  );
+}
+
+export function composeSections<TRow>(blocks: ChecklistTableBlock<TRow>[]): SectionConfig[] {
+  return blocks.map((b) => b.section).filter((s): s is SectionConfig => s != null);
 }
 
 export function composePinnedColumns<TRow>(blocks: ChecklistTableBlock<TRow>[]): string[] {

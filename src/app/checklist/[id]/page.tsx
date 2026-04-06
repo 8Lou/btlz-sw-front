@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { useChecklistSections } from './model/useChecklistSections';
 import { useWorkspaceId } from '@/contexts/WorkspaceContext';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import ImageXIcon from '@/icons/ImageXIcon';
@@ -10,20 +11,24 @@ import { getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/rea
 import {
   CHECKLIST_TABLE_BLOCKS,
   CHECKLIST_ROW_BLOCKS,
-  composeColumns,
+  composeSections,
   composeRowsByBlocks,
   composePinnedColumns,
 } from './blocks';
+import { ColumnBadge } from './blocks/flat-rate';
 import type { ChecklistRow } from './model/ChecklistRow';
 import ChecklistTable from './ui/ChecklistTable';
 import Image from 'next/image';
 import { getWbChecklist, getDateFrom, getWbChecklistFilters } from './api';
+import { formatCurrencyRubNullable, formatFractionPercentNullable } from '@/utils/format';
 import type { ChecklistFiltersResponse, ChecklistResponse } from './model/checklist.types';
 import { PRODUCT_IMAGE_URL_SUFFIX } from '@/shared/consts/productImage';
 import { FilterPopoverTrigger, FilterPopoverContent } from '@/shared/ui/filter-popover';
 import FilterIcon from '@/icons/FilterIcon';
 import { useFilterController } from '@/features/filter-controller';
+import { useChecklistStore } from './model/checklistStore';
 const PINNED_COLUMNS = composePinnedColumns(CHECKLIST_TABLE_BLOCKS);
+const SECTION_CONFIGS = composeSections(CHECKLIST_TABLE_BLOCKS);
 
 function formatDate(isoDate: string): string {
   const [year, month, day] = isoDate.split('-');
@@ -33,6 +38,10 @@ function formatDate(isoDate: string): string {
 export default function ChecklistPage() {
   const workspaceId = useWorkspaceId();
   const [nmId, setNmId] = useState<number | undefined>();
+  const { columns, columnVisibility } = useChecklistSections(
+    CHECKLIST_TABLE_BLOCKS,
+    SECTION_CONFIGS,
+  );
 
   const [data, setData] = useState<ChecklistResponse | undefined>();
   const [filtersData, setFiltersData] = useState<ChecklistFiltersResponse | undefined>();
@@ -90,26 +99,33 @@ export default function ChecklistPage() {
     }
   };
 
-  const columns = useMemo(() => composeColumns(CHECKLIST_TABLE_BLOCKS), []);
-
   const tableData = useMemo<ChecklistRow[]>(() => {
     if (data?.days?.length) {
-      return data.days.map((day) => ({ date: formatDate(day.date) }));
+      return data.days.map((day) => ({ ...day, date: formatDate(day.date) }));
     }
     return [];
   }, [data]);
 
   const rows = useMemo(() => composeRowsByBlocks(CHECKLIST_ROW_BLOCKS, tableData), [tableData]);
 
-  const table = useReactTable({
+  const table = useReactTable<ChecklistRow>({
     data: rows,
     columns,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    state: { columnVisibility },
     initialState: {
       columnPinning: { left: PINNED_COLUMNS },
     },
   });
+
+  const setAllRows = useChecklistStore((s) => s.setAllRows);
+
+  useEffect(() => {
+    setAllRows(data?.days ?? []);
+  }, [data, setAllRows]);
+
+  const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null);
 
   const general = data?.general;
   const imageUrl = general?.imageUrl;
@@ -120,8 +136,25 @@ export default function ChecklistPage() {
         <h1 className="pageHeader mt-5">Чек-лист</h1>
 
         <div className="flex-1 h-full flex flex-col min-h-0">
-          <div className="relative border border-gray-600 rounded-[10px] h-full overflow-hidden flex flex-col">
-            <div className="fixed w-30 h-39.75 bg-white z-1 rounded-tl-lg pinned-left-edge-shadow">
+          <div
+            ref={setContainerEl}
+            className="relative border border-gray-600 rounded-[10px] h-full overflow-hidden flex flex-col"
+          >
+            <ColumnBadge
+              containerEl={containerEl}
+              columnId="ctrRsAuto"
+              color="var(--color-primary-500)"
+              title="Рынок"
+              value={formatFractionPercentNullable(data?.summary?.ctrRsAuto ?? null) ?? '—'}
+            />
+            <ColumnBadge
+              containerEl={containerEl}
+              columnId="cpcRsAuto"
+              color="var(--color-danger-500)"
+              title="MAX"
+              value={formatCurrencyRubNullable(data?.maxValues?.maxCpc ?? null) ?? '—'}
+            />
+            <div className="fixed top-32 w-30 h-39.75 bg-white z-20 rounded-tl-lg pinned-left-edge-shadow">
               <div className="relative w-26.25 h-34.75 mt-2.5 ml-1.5 flex rounded-lg items-center justify-center px-1.5 py-2.5 bg-white overflow-hidden">
                 {imageUrl ? (
                   <Image
@@ -135,7 +168,7 @@ export default function ChecklistPage() {
                 )}
               </div>
             </div>
-            <div className="h-14 px-38 flex justify-start items-center gap-6 border-b border-gray-600">
+            <div className="h-14 px-5 flex justify-start items-center gap-6 border-b border-gray-600">
               <FilterPopoverTrigger
                 placement="bottomLeft"
                 buttonVariant="outline"
@@ -167,7 +200,7 @@ export default function ChecklistPage() {
             </div>
 
             <div className="overflow-hidden flex-1 flex flex-col">
-              <ChecklistTable table={table} className="flex-1" />
+              <ChecklistTable table={table} className="flex-1 mt-7" />
             </div>
           </div>
         </div>

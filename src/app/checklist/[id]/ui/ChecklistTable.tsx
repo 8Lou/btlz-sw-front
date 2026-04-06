@@ -10,6 +10,8 @@ const config: TableConfig = {
   headerGridRows: 'auto',
   enableVirtualization: false,
   enableColumnVirtualization: false,
+  enableSectionBarRowSpan: true,
+  rowHeight: 40,
 };
 
 export default function ChecklistTable({

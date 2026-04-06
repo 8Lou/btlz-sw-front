@@ -50,6 +50,7 @@ export type TableCellProps = {
   isSeparator?: boolean;
   isEditable?: boolean;
   width?: number;
+  rowHeight?: number;
   rowIndex?: number;
   colIndex?: number;
   cellRef?: Ref<HTMLTableCellElement>;
@@ -60,6 +61,7 @@ export const TableCell = ({
   editable = false,
   isActive = false,
   width,
+  rowHeight,
   style,
   className,
   isSeparator,
@@ -69,14 +71,23 @@ export const TableCell = ({
   cellRef,
   ...rest
 }: TableCellProps) => {
-  const mergedStyle = width !== undefined ? { ...style, width } : style;
+  const appliedHeight = style?.height === undefined ? rowHeight : undefined;
+  const mergedStyle =
+    width !== undefined || appliedHeight !== undefined
+      ? {
+          ...style,
+          ...(width !== undefined ? { width } : {}),
+          ...(appliedHeight !== undefined ? { height: appliedHeight } : {}),
+        }
+      : style;
 
   return (
     <td
       ref={cellRef}
       {...rest}
       className={clsx(
-        'flex-[0_0_auto] h-[59px]',
+        'flex-[0_0_auto]',
+        rowHeight === undefined && 'h-[59px]',
         'border-l-gray-300',
         'border-b-gray-200',
         isSeparator && 'border-l border-r border-l-gray-600 border-r-gray-600',

@@ -26,6 +26,7 @@ export function createSectionBarColumnDef<TRow extends RowData>(
   const barColor = section.barColor ?? '#F5F0E8';
   const gapLeft = section.barMarginLeft ?? 0;
   const totalWidth = barWidth + gapLeft;
+  const headerBarHeight = section.barHeaderHeight ?? HEADER_BAR_HEIGHT;
 
   const getHeaderData = () => (
     <div
@@ -34,8 +35,8 @@ export function createSectionBarColumnDef<TRow extends RowData>(
         width: totalWidth,
         minWidth: totalWidth,
         maxWidth: totalWidth,
-        height: HEADER_BAR_HEIGHT,
-        maxHeight: HEADER_BAR_HEIGHT,
+        height: headerBarHeight,
+        maxHeight: headerBarHeight,
       }}
     >
       <button
@@ -84,8 +85,8 @@ export function createSectionBarColumnDef<TRow extends RowData>(
         borderLeft: `1px solid ${BAR_BORDER_COLOR}`,
         borderBottom: `1px solid ${BAR_BORDER_COLOR}`,
         backgroundColor: 'transparent',
-        height: HEADER_BAR_HEIGHT,
-        maxHeight: HEADER_BAR_HEIGHT,
+        height: headerBarHeight,
+        maxHeight: headerBarHeight,
         overflow: 'hidden',
       }),
       tdStyles: () => ({

@@ -1,5 +1,6 @@
 export interface TableConfig {
   estimateRowHeight?: number;
+  rowHeight?: number;
   rowOverscan?: number;
   columnOverscan?: number;
   headerHeight?: number;
