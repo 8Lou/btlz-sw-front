@@ -24,7 +24,6 @@ import { formatCurrencyRubNullable, formatFractionPercentNullable } from '@/util
 import type { ChecklistFiltersResponse, ChecklistResponse } from './model/checklist.types';
 import { PRODUCT_IMAGE_URL_SUFFIX } from '@/shared/consts/productImage';
 import { FilterPopoverTrigger, FilterPopoverContent } from '@/shared/ui/filter-popover';
-import FilterIcon from '@/icons/FilterIcon';
 import { useFilterController } from '@/features/filter-controller';
 import { useChecklistStore } from './model/checklistStore';
 const PINNED_COLUMNS = composePinnedColumns(CHECKLIST_TABLE_BLOCKS);
@@ -80,7 +79,7 @@ export default function ChecklistPage() {
     filterProps,
     reset: resetFilters,
     persist: persistFilters,
-    selectedNmId,
+    getSelectedNmId,
   } = useFilterController({
     filterSources: filtersData?.filters,
     skuFilterSources: (appliedFiltersData ?? filtersData)?.filters,
@@ -94,8 +93,9 @@ export default function ChecklistPage() {
 
   const handleApply = () => {
     persistFilters();
-    if (selectedNmId) {
-      setNmId(Number(selectedNmId));
+    const nmId = getSelectedNmId();
+    if (nmId) {
+      setNmId(Number(nmId));
     }
   };
 
@@ -125,6 +125,7 @@ export default function ChecklistPage() {
     setAllRows(data?.days ?? []);
   }, [data, setAllRows]);
 
+  const [filterOpen, setFilterOpen] = useState(false);
   const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null);
 
   const general = data?.general;
@@ -170,12 +171,10 @@ export default function ChecklistPage() {
             </div>
             <div className="h-14 px-5 flex justify-start items-center gap-6 border-b border-gray-600">
               <FilterPopoverTrigger
-                placement="bottomLeft"
-                buttonVariant="outline"
-                buttonSize="sm"
-                label=""
-                buttonClassName="px-2.75!"
-                iconLeft={<FilterIcon />}
+                placement="bottom"
+                shiftX={-30}
+                open={filterOpen}
+                onOpenChange={setFilterOpen}
                 content={(ctx) => (
                   <FilterPopoverContent
                     {...filterProps}
@@ -183,14 +182,20 @@ export default function ChecklistPage() {
                       handleApply();
                       ctx.close();
                     }}
-                    onReset={resetFilters}
+                    onReset={() => {
+                      resetFilters();
+                      ctx.close();
+                    }}
                   />
                 )}
-              />
-              <ProductCard
-                title={general?.title ?? ''}
-                nmId={general?.nmId ?? ''}
-                vendorCode={general?.vendorCode ?? ''}
+                trigger={
+                  <ProductCard
+                    title={general?.title ?? ''}
+                    nmId={general?.nmId ?? ''}
+                    vendorCode={general?.vendorCode ?? ''}
+                    isOpen={filterOpen}
+                  />
+                }
               />
               <DayPicker date={date} onDateChange={setDate} />
               <div className="w-36 h-8 bg-primary-light py-1.5 px-4 text-sm rounded-md truncate">
@@ -198,7 +203,6 @@ export default function ChecklistPage() {
               </div>
               <div className="text-sm font-medium">{general?.title ?? ''}</div>
             </div>
-
             <div className="overflow-hidden flex-1 flex flex-col">
               <ChecklistTable table={table} className="flex-1 mt-7" />
             </div>

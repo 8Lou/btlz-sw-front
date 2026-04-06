@@ -17,10 +17,9 @@ export const SkuItemRow = ({ item, selected, onToggle }: SkuItemRowProps) => {
     <div
       onClick={() => onToggle(item.id)}
       className={clsx(
-        'flex items-center gap-3 px-2 h-10 rounded-lg cursor-pointer transition-colors',
+        'max-w-62.25 flex items-center gap-3 px-2 h-10 rounded-lg cursor-pointer transition-colors hover:bg-gray-75',
         {
-          'bg-gray-75': selected,
-          'hover:bg-gray-75': !selected,
+          'bg-gray-75': selected && isSingleSelect,
         },
       )}
     >

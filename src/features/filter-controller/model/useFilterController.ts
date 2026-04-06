@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SkuItem } from '@/features/sku-select';
 import type { FilterPopoverContentType } from '@/shared/ui/filter-popover';
 import { usePersistedFilter } from './usePersistedFilter';
@@ -47,10 +47,13 @@ export function useFilterController({
   reset: () => void;
   persist: () => void;
   selectedNmId: string | undefined;
+  getSelectedNmId: () => string | undefined;
 } {
   const [categories, setCategories] = useState<[string, string]>(['', '']);
   const [values, setValues] = useState<[string, string]>(['', '']);
   const [selectedSkuIds, setSelectedSkuIds] = useState<number[]>([]);
+  const [committedSkuIds, setCommittedSkuIds] = useState<number[]>([]);
+  const pendingIdsRef = useRef<number[] | null>(null);
   const [searchValue, setSearchValue] = useState('');
   const [selectedSearchIds, setSelectedSearchIds] = useState<number[]>([]);
 
@@ -122,7 +125,7 @@ export function useFilterController({
     [skuFilterSources, filterSources, allSearchItems, allSearchItemsMeta],
   );
 
-  const baseSkuItems = useMemo(
+  const _baseSkuItems = useMemo(
     () => resolveSkuItems(filterSources, allSearchItems, allSearchItemsMeta),
     [filterSources, allSearchItems, allSearchItemsMeta],
   );
@@ -142,10 +145,13 @@ export function useFilterController({
       onRestored?.(undefined);
       return;
     }
-    setCategories([restored.filterCategory, restored.extraCategory]);
-    setValues([restored.filterValue, restored.extraValue]);
+    if (!isSingleSelect) {
+      setCategories([restored.filterCategory, restored.extraCategory]);
+      setValues([restored.filterValue, restored.extraValue]);
+    }
     if (restored.restoredSkuIds.length > 0) {
       setSelectedSkuIds(restored.restoredSkuIds);
+      setCommittedSkuIds(restored.restoredSkuIds);
       setSelectedSearchIds(restored.restoredSkuIds);
     }
     const firstId = restored.restoredSkuIds[0];
@@ -174,7 +180,7 @@ export function useFilterController({
   const reset = () => {
     setCategories(['', '']);
     setValues(['', '']);
-    setSelectedSkuIds(isSingleSelect ? [] : baseSkuItems.map((i) => i.id));
+    setSelectedSkuIds(committedSkuIds);
     setSearchValue('');
     setSelectedSearchIds([]);
   };
@@ -202,16 +208,17 @@ export function useFilterController({
 
   const handleSkuApply = useCallback(
     (ids: number[]) => {
-      setSelectedSkuIds((prev) => {
-        const notInView = prev.filter((id) => !skuItems.some((item) => item.id === id));
-        return [...new Set([...notInView, ...ids])];
-      });
-      setSelectedSearchIds((prev) => {
-        const notInView = prev.filter((id) => !skuItems.some((item) => item.id === id));
-        return [...new Set([...notInView, ...ids])];
-      });
+      const notInView = selectedSkuIds.filter((id) => !skuItems.some((item) => item.id === id));
+      const newIds = [...new Set([...notInView, ...ids])];
+      pendingIdsRef.current = newIds;
+      setSelectedSkuIds(newIds);
+
+      const searchNotInView = selectedSearchIds.filter(
+        (id) => !skuItems.some((item) => item.id === id),
+      );
+      setSelectedSearchIds([...new Set([...searchNotInView, ...ids])]);
     },
-    [skuItems],
+    [selectedSkuIds, selectedSearchIds, skuItems],
   );
 
   const filterProps: Omit<FilterPopoverContentType, 'onApply' | 'onReset'> = {
@@ -259,16 +266,27 @@ export function useFilterController({
     return entry.value;
   }, [selectedSkuIds, allSearchItemsMeta]);
 
+  const getSelectedNmId = useCallback((): string | undefined => {
+    const ids = pendingIdsRef.current ?? selectedSkuIds;
+    const firstId = ids[0];
+    if (firstId === undefined) return undefined;
+    const entry = allSearchItemsMeta.get(firstId);
+    return entry?.type === 'nmId' ? entry.value : undefined;
+  }, [selectedSkuIds, allSearchItemsMeta]);
+
   const persist = useCallback(() => {
+    const idsToSave = pendingIdsRef.current ?? selectedSkuIds;
+    setCommittedSkuIds(idsToSave);
+    setSearchValue('');
     saveToStorage({
-      filterCategory: categories[0],
-      filterValue: values[0],
-      extraCategory: categories[1],
-      extraValue: values[1],
-      selectedSkuIds,
+      filterCategory: isSingleSelect ? '' : categories[0],
+      filterValue: isSingleSelect ? '' : values[0],
+      extraCategory: isSingleSelect ? '' : categories[1],
+      extraValue: isSingleSelect ? '' : values[1],
+      selectedSkuIds: idsToSave,
       allSearchItemsMeta,
     });
-  }, [saveToStorage, categories, values, selectedSkuIds, allSearchItemsMeta]);
+  }, [saveToStorage, isSingleSelect, categories, values, selectedSkuIds, allSearchItemsMeta]);
 
-  return { filterProps, reset, persist, selectedNmId };
+  return { filterProps, reset, persist, selectedNmId, getSelectedNmId };
 }
