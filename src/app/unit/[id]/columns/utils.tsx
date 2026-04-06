@@ -1,4 +1,5 @@
 import { UnitRow } from '@/app/unit/[id]/model';
+import { COLOR_SCALES } from '@/shared/ui/table/cells/colorScale';
 import { createColumnHelper } from '@tanstack/react-table';
 
 export const columnHelper = createColumnHelper<UnitRow>();
@@ -59,15 +60,6 @@ export function getCalcBg(color: 'good' | 'bad' | 'warning') {
   return { background: calcColors[color] };
 }
 
-export function getCalcColor(value: number, a: number, b: number, c: number) {
-  if (value < a) {
-    return getCalcBg('bad');
-  }
-  if (value < b) {
-    return getCalcBg('warning');
-  }
-  if (value < c) {
-    return getCalcBg('good');
-  }
-  return getCalcBg('good');
+export function createUnitBackgroundScale(breakpoints: number[]) {
+  return (value: number) => ({ background: COLOR_SCALES.unit(breakpoints)(value) });
 }

@@ -1,5 +1,8 @@
 import { formatCurrencyRub, formatPercent } from '@/utils/format';
-import { columnHelper, getCalcColor, WIDTHS } from './utils';
+import { columnHelper, WIDTHS, createUnitBackgroundScale } from './utils';
+
+const margWithoutAdvScale = createUnitBackgroundScale([0.1, 0.15, 0.25]);
+const roiWithoutAdvScale = createUnitBackgroundScale([0.35, 0.7, 1.2]);
 
 // TODO: Эти цвета берутся на шару заказчиком без какой-либо преемственности
 // Вероятнее всего, они также скоро изменятся, поэтому не стал грузить этими цветами общий конфиг
@@ -55,7 +58,7 @@ const finalFinancesWithoutCRR = [
             'Расчетная маржинальность с учетом всех расходов на ВБ по UNIT экономике, по средней цене до СПП',
           thStyles: financesThStyles,
           tdStyles: (row) => {
-            return getCalcColor(Number(row.margWithoutAdv), 0.1, 0.15, 0.25);
+            return margWithoutAdvScale(Number(row.margWithoutAdv));
           },
         },
         cell: ({ row }) => formatPercent(row.original.margWithoutAdv),
@@ -70,7 +73,7 @@ const finalFinancesWithoutCRR = [
             'ROI («Return On Investment», возврат инвестиций) — коэффициент рентабельности инвестиций, который помогает рассчитать окупаемость вложений в проект. Позволяет определить эффективность вложений в товар.',
           thStyles: financesThStyles,
           tdStyles: (row) => {
-            return getCalcColor(Number(row.roiWithoutAdv), 0.35, 0.7, 1.2);
+            return roiWithoutAdvScale(Number(row.roiWithoutAdv));
           },
         },
         cell: ({ row }) => formatPercent(row.original.roiWithoutAdv),

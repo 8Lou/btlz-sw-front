@@ -1,0 +1,81 @@
+type Color = string;
+
+interface ColorScaleOptions {
+  colors: readonly Color[];
+  breakpoints: number[];
+}
+
+type ColorScaleFunction = (value: number) => Color;
+
+function hexToRgb(hex: Color): [number, number, number] {
+  const clean = hex.replace('#', '');
+  const int = parseInt(clean, 16);
+  return [(int >> 16) & 255, (int >> 8) & 255, int & 255];
+}
+
+function rgbToHex(r: number, g: number, b: number): Color {
+  return '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+}
+
+function interpolateColor(colorA: Color, colorB: Color, t: number): Color {
+  const [r1, g1, b1] = hexToRgb(colorA);
+  const [r2, g2, b2] = hexToRgb(colorB);
+  return rgbToHex(r1 + (r2 - r1) * t, g1 + (g2 - g1) * t, b1 + (b2 - b1) * t);
+}
+
+function isAscending(arr: number[]): boolean {
+  return arr.every((v, i) => i === 0 || v > arr[i - 1]);
+}
+
+/**
+ * @example
+ * const scale = createColorScale({
+ *   colors: ["#e74c3c", "#f1c40f", "#27ae60"],
+ *   breakpoints: [10, 15, 25],
+ * });
+ * scale(10); // "#e74c3c"
+ * scale(15); // "#f1c40f"
+ * scale(25); // "#27ae60"
+ */
+export function createColorScale(options: ColorScaleOptions): ColorScaleFunction {
+  const { colors, breakpoints } = options;
+
+  if (colors.length < 2) {
+    throw new Error('At least 2 colors are required');
+  }
+  if (breakpoints.length < 2) {
+    throw new Error('At least 2 breakpoints are required (min and max)');
+  }
+  if (!isAscending(breakpoints)) {
+    throw new Error('Breakpoints must be in strictly ascending order');
+  }
+
+  const min = breakpoints[0];
+  const max = breakpoints[breakpoints.length - 1];
+  const segmentCount = colors.length - 1;
+
+  return function getColor(value: number): Color {
+    if (value <= min) return colors[0];
+    if (value >= max) return colors[colors.length - 1];
+
+    const t = (value - min) / (max - min);
+    const scaled = t * segmentCount;
+    const index = Math.floor(scaled);
+    const remainder = scaled - index;
+
+    const colorA = colors[index];
+    const colorB = colors[index + 1];
+
+    return interpolateColor(colorA, colorB, remainder);
+  };
+}
+
+export const COLOR_SCALES = {
+  unit: (breakpoints: number[]) => {
+    return createColorScale({
+      // TODO: Вынести цвета в константы
+      colors: ['#e67c73', '#f3a96d', '#ffd666', '#abc978', '#57bb8a'],
+      breakpoints: breakpoints,
+    });
+  },
+};
