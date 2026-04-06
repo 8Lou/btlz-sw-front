@@ -7,7 +7,7 @@ const CHECKBOX_STYLES = {
   light:
     'border-[var(--color-primary-500)] bg-white cursor-pointer hover:border-[var(--color-primary-500)]',
   checked: 'border-[var(--color-primary-500)] bg-[var(--color-primary-500)] cursor-pointer',
-  default: 'border-[#DBDFE9] bg-white cursor-pointer hover:border-[var(--color-primary-500)]',
+  default: 'border-primary-500 bg-white cursor-pointer hover:border-[var(--color-primary-500)]',
 } as const;
 
 interface CheckboxProps {

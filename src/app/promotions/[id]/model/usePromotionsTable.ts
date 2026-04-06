@@ -23,23 +23,32 @@ export function usePromotionsTable(workspaceId: number | null) {
   const [rowPinning, setRowPinning] = useState<RowPinningState>({});
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  const fetchPromotions = useCallback(async () => {
-    if (!workspaceId || Number.isNaN(workspaceId)) {
-      setRows([]);
-      setIsLoading(false);
-      return;
-    }
+  const fetchPromotions = useCallback(
+    async (options?: { background?: boolean }) => {
+      const background = options?.background ?? false;
 
-    try {
-      setIsLoading(true);
-      const response = await getPromotions(workspaceId);
-      setRows(response.items ?? []);
-    } catch {
-      setRows([]);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [workspaceId]);
+      if (!workspaceId || Number.isNaN(workspaceId)) {
+        setRows([]);
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        if (!background) {
+          setIsLoading(true);
+        }
+        const response = await getPromotions(workspaceId);
+        setRows(response.items ?? []);
+      } catch {
+        setRows([]);
+      } finally {
+        if (!background) {
+          setIsLoading(false);
+        }
+      }
+    },
+    [workspaceId],
+  );
 
   useEffect(() => {
     fetchPromotions();
@@ -96,14 +105,11 @@ export function usePromotionsTable(workspaceId: number | null) {
     if (!payload) return;
 
     try {
-      setIsLoading(true);
       await createPromotion(workspaceId, payload);
       closeDraftRow();
-      await fetchPromotions();
+      await fetchPromotions({ background: true });
     } catch (e) {
       console.error(e instanceof Error ? e.message : 'Ошибка создания');
-    } finally {
-      setIsLoading(false);
     }
   }, [workspaceId, draftRow, closeDraftRow, fetchPromotions]);
 

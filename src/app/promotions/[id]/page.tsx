@@ -55,7 +55,7 @@ export default function PromotionsPage() {
 
         <div className="flex-1 h-full flex flex-col min-h-0">
           <div className="relative mt-1.25 border border-gray-600 rounded-[9px] h-full overflow-hidden flex flex-col min-h-0">
-            <div className="py-3 px-4 flex gap-4 border-b border-b-gray-300">
+            <div className="py-3 px-4 flex gap-4 border-b border-b-gray-400">
               <Button
                 className="w-38"
                 size="sm"
