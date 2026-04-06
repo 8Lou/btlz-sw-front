@@ -257,13 +257,15 @@ export default function PromotionDraft({
             descriptor={descriptor}
             TableCellComponent={TableCellComponent}
           >
-            <Input
-              type="text"
-              placeholder="Введите"
-              className="bg-background!"
-              value={draftRow?.comment ?? ''}
-              onChange={(event) => onDraftChange({ comment: event.target.value })}
-            />
+            <div className="w-full">
+              <Input
+                type="text"
+                placeholder="Введите"
+                className="bg-background!"
+                value={draftRow?.comment ?? ''}
+                onChange={(event) => onDraftChange({ comment: event.target.value })}
+              />
+            </div>
           </DraftCell>
         );
 
