@@ -1,13 +1,13 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Button from '@/shared/ui/button/Button';
 import Input from '@/shared/ui/input/Input';
 import SearchIcon from '@/icons/SearchIcon';
 import { Select } from '@/shared/ui/select/Select';
-import Popover from '@/shared/ui/popover/PopoverWithTrigger';
-import { SkuSelectModal } from '@/features/sku-select';
-import DownIcon from '@/icons/DownIcon';
+import { SkuList } from '@/features/sku-select/ui/SkuList';
+import { SkuSelectAll } from '@/features/sku-select/ui/SkuSelectAll';
+import { useSkuSelectStore } from '@/features/sku-select/model/skuSelectStore';
 import type { FilterPopoverContentType } from './types';
 
 export const FilterPopoverContent = ({
@@ -32,32 +32,64 @@ export const FilterPopoverContent = ({
   isLoadingOptions = false,
   hasErrorOptions = false,
   searchItems = [],
-  selectedSearchIds = [],
-  onSearchApply = () => {},
+  selectedSearchIds: _selectedSearchIds = [],
+  onSearchApply: _onSearchApply = () => {},
   isSingleSelect = false,
   skuItems = [],
   selectedSkuIds = [],
   onSkuApply = () => {},
-  onSingleSkuSelect,
   onApply,
   onReset,
 }: FilterPopoverContentType) => {
-  const [skuModalOpen, setSkuModalOpen] = useState(false);
-  const [searchPopoverOpen, setSearchPopoverOpen] = useState(false);
+  const setIsSingleSelect = useSkuSelectStore((s) => s.setIsSingleSelect);
+
+  useEffect(() => {
+    setIsSingleSelect(isSingleSelect);
+  }, [isSingleSelect, setIsSingleSelect]);
+
+  const [skuSelectedIds, setSkuSelectedIds] = useState<number[]>(selectedSkuIds);
+  const skuInitialIds = useRef<number[]>(selectedSkuIds);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  const displayItems = searchValue ? searchItems : skuItems;
+
+  const sortedDisplayItems = useMemo(
+    () =>
+      [...displayItems].sort((a, b) => {
+        const aSelected = skuInitialIds.current.includes(a.id) ? 0 : 1;
+        const bSelected = skuInitialIds.current.includes(b.id) ? 0 : 1;
+        return aSelected - bSelected;
+      }),
+    [displayItems],
+  );
+
+  const isAllSelected =
+    displayItems.length > 0 && displayItems.every((item) => skuSelectedIds.includes(item.id));
+  const isIndeterminate =
+    displayItems.some((item) => skuSelectedIds.includes(item.id)) && !isAllSelected;
+
+  const toggleSku = (id: number) => {
+    if (isSingleSelect) {
+      setSkuSelectedIds([id]);
+    } else {
+      setSkuSelectedIds((prev) =>
+        prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id],
+      );
+    }
+  };
+
+  const toggleAllSku = () => {
+    const itemIds = displayItems.map((i) => i.id);
+    if (isAllSelected) {
+      setSkuSelectedIds((prev) => prev.filter((id) => !itemIds.includes(id)));
+      return;
+    }
+    setSkuSelectedIds((prev) => [...new Set([...prev, ...itemIds])]);
+  };
 
   const handleSearchChange: React.ChangeEventHandler<HTMLInputElement> = (e) => {
     onSearchChange?.(e);
-    setSearchPopoverOpen(!!e.target.value);
   };
-
-  const handleSearchPopoverClose = () => setSearchPopoverOpen(false);
-  const handleSearchApply = (ids: number[]) => {
-    onSearchApply(ids);
-    setSearchPopoverOpen(false);
-  };
-
-  const handleSkuModalClose = () => setSkuModalOpen(false);
-  const handleSkuModalToggle = () => setSkuModalOpen((v) => !v);
 
   useEffect(() => {
     if (!filterValue && !extraValue) {
@@ -80,38 +112,18 @@ export const FilterPopoverContent = ({
   }, [filterValue, extraValue, filterCategory, extraCategory, filterSources]);
 
   return (
-    <div className="w-77 h-78.5 box-border">
-      <div className="p-4 border-b border-gray-300">
-        <Popover
-          className="w-full!"
-          shiftX={-12}
-          trigger="click"
-          placement="bottomLeft"
-          visible={searchPopoverOpen}
-          clickOutSideClb={handleSearchPopoverClose}
-          content={
-            searchPopoverOpen && (
-              <SkuSelectModal
-                isSingleSelect={isSingleSelect}
-                onClose={handleSearchPopoverClose}
-                onApply={handleSearchApply}
-                items={searchItems}
-                value={selectedSearchIds}
-              />
-            )
-          }
-        >
-          <Input
-            size="sm"
-            placeholder="Поиск"
-            prefixIcon={<SearchIcon width={16} height={16} color="var(--color-gray-600)" />}
-            value={searchValue}
-            onChange={handleSearchChange}
-            className="text-sm! w-full!"
-          />
-        </Popover>
+    <div className="w-77 box-border">
+      <div className="p-3.5 border-b border-gray-200">
+        <Input
+          size="sm"
+          placeholder="Поиск"
+          prefixIcon={<SearchIcon width={16} height={16} color="var(--color-gray-600)" />}
+          value={searchValue}
+          onChange={handleSearchChange}
+          className="text-sm! w-full!"
+        />
       </div>
-      <div className="flex flex-col p-4 gap-2 border-b border-gray-300">
+      <div className="flex flex-col mx-4 pt-2 pb-4 gap-2 border-b border-gray-200">
         <div className="text-gray-700">Фильтровать по</div>
         <div className="flex items-center gap-2">
           <Select
@@ -165,47 +177,35 @@ export const FilterPopoverContent = ({
             hasError={hasErrorOptions}
           />
         </div>
-        <div className="flex flex-col gap-2">
-          <div className="text-gray-700">SKU</div>
-          <Popover
-            trigger="click"
-            placement="bottomLeft"
-            shiftX={-12}
-            visible={skuModalOpen}
-            className=""
-            clickOutSideClb={handleSkuModalClose}
-            content={
-              skuModalOpen && (
-                <SkuSelectModal
-                  onClose={handleSkuModalClose}
-                  onApply={onSkuApply}
-                  onSingleSelect={onSingleSkuSelect}
-                  items={skuItems}
-                  value={selectedSkuIds}
-                  isSingleSelect={isSingleSelect}
-                />
-              )
-            }
-          >
-            <button
-              type="button"
-              onClick={handleSkuModalToggle}
-              className="flex items-center justify-between w-full h-8 px-3 text-sm border border-gray-300 rounded-md bg-white hover:bg-bg-hover transition-colors cursor-pointer"
-            >
-              <span className={selectedSkuIds.length > 0 ? 'text-text-primary' : 'text-gray-400'}>
-                {selectedSkuIds.length > 0
-                  ? isSingleSelect
-                    ? (skuItems.find((item) => item.id === selectedSkuIds[0])?.nmId ?? 'Все')
-                    : `Выбрано (${selectedSkuIds.length})`
-                  : 'Все'}
-              </span>
-              <DownIcon className="shrink-0 text-gray-400" />
-            </button>
-          </Popover>
-        </div>
       </div>
-      <div className="flex gap-2 px-4 py-2">
-        <Button size="sm" variant="primary" fullWidth onClick={onApply}>
+      <div>
+        <div className="h-70 overflow-y-auto ml-2 mr-4 [&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300 [&::-webkit-scrollbar-thumb]:rounded [&::-webkit-scrollbar-thumb]:min-h-21.75">
+          <SkuList
+            items={sortedDisplayItems}
+            selectedIds={skuSelectedIds}
+            search={searchValue}
+            onToggle={toggleSku}
+            listRef={listRef}
+          />
+        </div>
+        {displayItems.length > 0 && !isSingleSelect && (
+          <SkuSelectAll
+            isAllSelected={isAllSelected}
+            isIndeterminate={isIndeterminate}
+            onToggleAll={toggleAllSku}
+          />
+        )}
+      </div>
+      <div className="flex gap-2 p-2.75 border-t border-gray-200">
+        <Button
+          size="sm"
+          variant="primary"
+          fullWidth
+          onClick={() => {
+            onSkuApply(skuSelectedIds);
+            onApply?.();
+          }}
+        >
           Применить
         </Button>
         <Button size="sm" variant="outline" fullWidth onClick={onReset}>

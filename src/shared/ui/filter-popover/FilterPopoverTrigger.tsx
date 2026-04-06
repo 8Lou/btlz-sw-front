@@ -26,6 +26,8 @@ export type FilterPopoverProps = {
   buttonSize?: React.ComponentProps<typeof Button>['size'];
   buttonClassName?: string;
   activeButtonClassName?: string;
+  shiftX?: number;
+  shiftY?: number;
 };
 
 export function FilterPopoverTrigger({
@@ -41,6 +43,8 @@ export function FilterPopoverTrigger({
   buttonSize = 'sm',
   buttonClassName,
   activeButtonClassName = '',
+  shiftX = 0,
+  shiftY = 0,
 }: FilterPopoverProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState<boolean>(defaultOpen);
   const isControlled = controlledOpen !== undefined;
@@ -85,6 +89,8 @@ export function FilterPopoverTrigger({
       onVisibleChange={setOpen}
       clickOutSideClb={() => setOpen(false)}
       content={popoverContent}
+      shiftX={shiftX}
+      shiftY={shiftY}
     >
       {trigger ?? defaultTrigger}
     </Popover>

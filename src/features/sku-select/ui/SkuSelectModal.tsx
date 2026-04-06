@@ -32,8 +32,7 @@ export const SkuSelectModal = ({
     setIsSingleSelect(isSingleSelect);
   }, [isSingleSelect, setIsSingleSelect]);
 
-  const effectiveInitialIds =
-    !isSingleSelect && value.length === 0 ? items.map((i) => i.id) : value;
+  const effectiveInitialIds = value;
   const [selectedIds, setSelectedIds] = useState<number[]>(effectiveInitialIds);
   const initialIds = useRef<number[]>(effectiveInitialIds);
   const listRef = useRef<HTMLDivElement>(null);
