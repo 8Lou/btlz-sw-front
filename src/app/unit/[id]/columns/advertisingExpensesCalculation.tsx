@@ -1,6 +1,9 @@
 import { formatCurrencyRub, formatPercent } from '@/utils/format';
 import UnitEditableCell from '../ui/UnitEditableCell/UnitEditableCell';
-import { columnHelper, getCalcColor, WIDTHS } from './utils';
+import { columnHelper, createUnitBackgroundScale, WIDTHS } from './utils';
+
+const margWithAdvScale = createUnitBackgroundScale([0.1, 0.15, 0.25]);
+const roiWithAdvScale = createUnitBackgroundScale([0.35, 0.7, 1.2]);
 
 const BACKGROUND_COLOR = '#DEF0FF';
 const commonThStyles = () => ({
@@ -89,7 +92,7 @@ const advertisingExpensesCalculation = [
           thStyles: commonThStyles,
           tooltipText: 'Маржа по UNIT экономике с учетом расчетных расходов на РК (ДРР, %)',
           tdStyles: (row) => {
-            return getCalcColor(Number(row.margWithAdv), 0.1, 0.15, 0.25);
+            return margWithAdvScale(Number(row.margWithAdv));
           },
         },
         cell: ({ row }) => formatPercent(row.original.margWithAdv),
@@ -103,7 +106,7 @@ const advertisingExpensesCalculation = [
           tooltipText:
             'ROI («Return On Investment», возврат инвестиций) — коэффициент рентабельности инвестиций, который помогает рассчитать окупаемость вложений в проект. Позволяет определить эффективность вложений в товар с учетом ДРР (расходов на рекламу)',
           tdStyles: (row) => {
-            return getCalcColor(Number(row.roiWithAdv), 0.35, 0.7, 1.2);
+            return roiWithAdvScale(Number(row.roiWithAdv));
           },
         },
         cell: ({ row }) => formatPercent(row.original.roiWithAdv),
