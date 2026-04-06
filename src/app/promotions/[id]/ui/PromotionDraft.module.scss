@@ -4,6 +4,10 @@
 }
 
 .tableWithDraftRowShadow {
+  thead {
+    box-shadow: 0px 1px 2px 0px #0000000d;
+  }
+
   tr:has(> .draftCellAppear) {
     box-shadow:
       -2px -1px 4px 1px #00000029 inset,

@@ -107,13 +107,10 @@ export function getExternalCostsColumns({
         <EditableCell<ExternalCostRow, string | null>
           cell={cell as Cell<ExternalCostRow, string | null>}
           editableCellStore={sourceCellStore}
-          displayClassName="justify-start text-left"
+          displayClassName="justify-start content-center text-left line-clamp-2! leading-6 [overflow-wrap:anywhere]"
           formatValue={(v) => String(v ?? '')}
           parseValue={(s) => s}
           maxLength={255}
-          render={(v) => (
-            <span className="truncate max-w-130 min-w-0 line-clamp-1 break-all">{v}</span>
-          )}
           onSave={async (parsedValue) => {
             await onUpsert(row.original, { source: parsedValue ?? '' });
           }}

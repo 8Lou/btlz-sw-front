@@ -14,7 +14,7 @@ import { DeleteTableRowActionCell } from '@/shared/ui/table/cells/DeleteTableRow
 import TableDateField from '@/shared/ui/table/cells/TableDateField';
 
 const commonThClassName =
-  '!bg-header-purp/68 !font-medium !font-sans border-l-0 leading-[120%] [&>div]:whitespace-pre-line';
+  '!bg-header-purple !font-medium !font-sans border-l-0 border-b-gray-400! leading-[120%] [&>div]:whitespace-pre-line shadow-none';
 
 const editableCellClassName = '!bg-white !p-0 overflow-hidden';
 const nonEditableCellClassName = '!bg-gray-100 !p-0 overflow-hidden';
@@ -81,7 +81,7 @@ export function getPromotionColumns({
         tdClassName: nonEditableCellClassName,
         showSortIcon: true,
       },
-      cell: ({ cell }) => String(cell.getValue() ?? ''),
+      cell: ({ cell }) => String(cell.getValue() ?? '-'),
     },
     {
       id: 'product',
@@ -223,7 +223,7 @@ export function getPromotionColumns({
           editableCellStore={commentCellStore}
           formatValue={(v) => String(v ?? '')}
           parseValue={(s) => s}
-          displayClassName="content-center text-left line-clamp-[2]! max-h-12 break-words"
+          displayClassName="content-center text-left line-clamp-2! leading-6 [overflow-wrap:anywhere]"
           maxLength={255}
           onSave={async (value) => onUpsert(row.original, { comment: value })}
         />
@@ -244,7 +244,7 @@ export function getPromotionColumns({
           editableCellStore={contractorCellStore}
           formatValue={(v) => String(v ?? '')}
           parseValue={(s) => s}
-          displayClassName="content-center text-left line-clamp-[2]! max-h-12"
+          displayClassName="content-center text-left line-clamp-2! leading-6 [overflow-wrap:anywhere]"
           maxLength={255}
           onSave={async (value) => onUpsert(row.original, { contractor: value })}
         />
