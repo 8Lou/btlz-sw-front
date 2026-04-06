@@ -166,6 +166,7 @@ const InfoTooltip = ({
             <div
               className={clsx(
                 textWrap ? 'whitespace-pre-line' : 'whitespace-nowrap',
+                'break-words',
                 contentClassName,
               )}
             >
