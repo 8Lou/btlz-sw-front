@@ -26,13 +26,13 @@
   }
 
   &:disabled {
-    color: #c4cada;
+    color: var(--color-gray-400);
     cursor: not-allowed;
     text-decoration: none;
 
     &:hover {
       text-decoration: none;
-      color: #c4cada;
+      color: var(--color-gray-400);
     }
   }
 }
@@ -62,16 +62,16 @@
 }
 
 .disabled {
-  color: #c4cada;
+  color: var(--color-gray-400);
   cursor: not-allowed;
 
   &:hover {
-    color: #c4cada;
+    color: var(--color-gray-400);
     text-decoration: none;
   }
 
   &:active {
-    color: #c4cada;
+    color: var(--color-gray-400);
   }
 }
 

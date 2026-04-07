@@ -6,9 +6,9 @@
 .photoUpload {
   width: 82px;
   height: 82px;
-  border: 1px dashed #99a1b7;
+  border: 1px dashed var(--color-gray-500);
   border-radius: 8px;
-  background-color: #f9f9f9;
+  background-color: var(--color-gray-100);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -43,7 +43,7 @@
 .photoText {
   font-size: 12px;
   font-weight: 400;
-  color: #4b5675;
+  color: var(--color-gray-700);
 }
 
 .photoPreview {
@@ -60,7 +60,7 @@
 
 .role {
   &Owner {
-    color: #d81a48;
+    color: var(--color-danger-600);
   }
 
   &Admin {

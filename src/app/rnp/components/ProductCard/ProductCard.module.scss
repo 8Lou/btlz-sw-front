@@ -6,8 +6,8 @@
   @include rnp-width(special, left-panel);
   flex-shrink: 0;
   height: 300px;
-  background-color: #f9f9f9;
-  border-right: 1px solid #78829d;
+  background-color: var(--color-gray-100);
+  border-right: 1px solid var(--color-gray-600);
   @include rnp-height(special, table);
 }
 
@@ -20,7 +20,7 @@
   flex-direction: column;
   width: 160px;
   flex-shrink: 0;
-  border-right: 1px solid #c4cada;
+  border-right: 1px solid var(--color-gray-400);
 
   @media (max-width: 1919px) {
     width: 140px;
@@ -35,7 +35,7 @@
   flex-shrink: 0;
   padding: 4px;
   height: 60px;
-  border-bottom: 1px solid #c4cada;
+  border-bottom: 1px solid var(--color-gray-400);
   color: var(--color-primary-500);
 
   a:hover {
@@ -63,7 +63,7 @@
   height: 100%;
   align-items: center;
   justify-content: center;
-  background-color: #f5f5f5;
+  background-color: var(--color-gray-40);
   color: #999;
   text-align: center;
   border: 1px dashed #ddd;
@@ -102,7 +102,7 @@
   height: 30px;
   padding: 0px;
   overflow: hidden;
-  border-bottom: 1px solid #c4cada;
+  border-bottom: 1px solid var(--color-gray-400);
 
   @media (max-width: 1919px) {
     height: 25px;
@@ -119,7 +119,7 @@
 .titleRow {
   @include rnp-height(row, default);
   padding: 4px 16px;
-  border-bottom: 1px solid #c4cada;
+  border-bottom: 1px solid var(--color-gray-400);
   text-align: center;
   display: flex;
   align-items: center;

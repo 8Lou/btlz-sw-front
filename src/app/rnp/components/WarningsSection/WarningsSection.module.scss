@@ -23,8 +23,8 @@
   flex-shrink: 0;
   align-items: center;
   background-color: rgba(248, 40, 90, 0.2);
-  border-top: 1px solid #dbdfe9;
-  border-bottom: 1px solid #dbdfe9;
+  border-top: 1px solid var(--color-gray-300);
+  border-bottom: 1px solid var(--color-gray-300);
   height: 40px;
   @include typography(headings, h3);
   overflow-y: auto;
@@ -43,7 +43,7 @@
 }
 
 .warningRow {
-  border-bottom: 1px solid #dbdfe9;
+  border-bottom: 1px solid var(--color-gray-300);
 
   &:last-child {
     border-bottom: none;
@@ -52,7 +52,7 @@
 
 .warningIndicator {
   @include typography(headings, h3);
-  border-right: 1px solid #dbdfe9;
+  border-right: 1px solid var(--color-gray-300);
 }
 
 .warningCell {
@@ -67,7 +67,7 @@
   padding-right: 16px;
   padding-top: 8px;
   padding-bottom: 8px;
-  border-color: #dbdfe9;
+  border-color: var(--color-gray-300);
   flex-direction: column;
   justify-content: space-between;
   box-sizing: border-box;

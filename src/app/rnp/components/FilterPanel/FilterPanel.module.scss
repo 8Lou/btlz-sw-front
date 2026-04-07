@@ -9,8 +9,8 @@
   @include rnp-width(special, left-panel);
   @include rnp-height(special, table);
   padding: 16px;
-  background-color: var(--white-normal);
-  border-right: 1px solid #78829d;
+  background-color: var(--color-background);
+  border-right: 1px solid var(--color-gray-600);
 
   @media (max-width: 1919px) {
     gap: 8px;
@@ -41,7 +41,7 @@
 }
 
 .sectionTitle {
-  color: #252f4a;
+  color: var(--color-gray-800);
 }
 
 .filterRow {
