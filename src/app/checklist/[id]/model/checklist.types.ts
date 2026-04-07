@@ -84,6 +84,7 @@ export interface ChecklistDay {
   clicksAuto: GradientValue;
   advSumAuto: number;
   ctrAuto: number;
+  ctrAutoSubjectDiff?: number | null;
   cpcAuto: GradientValue;
   cpmAuto: GradientValue;
   viewsManual: number;

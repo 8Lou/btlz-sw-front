@@ -12,6 +12,7 @@ import { useTableColumnVirtualization } from './virtualization';
 export interface TableBodyRowProps<TRowData extends RowData>
   extends ExpandedRowPluginProps<TRowData> {
   row: Row<TRowData>;
+  displayRowIndex: number;
   table: Table<TRowData>;
   virtualRow?: VirtualItem;
   rowVirtualizer?: Virtualizer<HTMLDivElement, Element>;
@@ -143,6 +144,7 @@ const MemoCell = memo(
 
 const TableBodyRowInner = <TRowData extends RowData>({
   row,
+  displayRowIndex,
   table,
   virtualRow,
   rowVirtualizer,
@@ -215,7 +217,7 @@ const TableBodyRowInner = <TRowData extends RowData>({
         const gridPlacement: CSSProperties | undefined = sectionBarGrid
           ? {
               gridColumn: leafColumns.findIndex((c) => c.id === cell.column.id) + 1,
-              ...(isSectionBar ? { gridRow: '1 / -1' } : { gridRow: row.index + 1 }),
+              ...(isSectionBar ? { gridRow: '1 / -1' } : { gridRow: displayRowIndex + 1 }),
             }
           : undefined;
 
@@ -391,8 +393,8 @@ const TableBodyRowInner = <TRowData extends RowData>({
         style: rowStyle,
         role: 'row',
         'aria-selected': isSelected,
-        'aria-rowindex': row.index + 1,
-        'data-index': virtualRow?.index ?? row.index,
+        'aria-rowindex': displayRowIndex + 1,
+        'data-index': virtualRow?.index ?? displayRowIndex,
       }}
     >
       {pinnedRowContent ?? renderDefaultCells()}
@@ -438,6 +440,7 @@ const TableBodyRow = memo(TableBodyRowInner, (prev, next) => {
   const samePinnedRenderer = !isPinnedRow || prev.renderPinnedRow === next.renderPinnedRow;
   const sameExpanded =
     (prev.getIsRowExpanded?.(prev.row) ?? false) === (next.getIsRowExpanded?.(next.row) ?? false);
+  const sameDisplayRowIndex = prev.displayRowIndex === next.displayRowIndex;
 
   return (
     sameVirtual &&
@@ -447,6 +450,7 @@ const TableBodyRow = memo(TableBodyRowInner, (prev, next) => {
     sameHighlighted &&
     sameRow &&
     sameData &&
+    sameDisplayRowIndex &&
     samePinnedPosition &&
     samePinnedRenderer &&
     sameExpanded

@@ -1,4 +1,4 @@
-import { flatRateBlock } from '@/app/checklist/[id]/blocks/flat-rate';
+import { flatRateAutoBlock, flatRateBlock } from '@/app/checklist/[id]/blocks/flat-rate';
 
 export {
   composeColumns,
@@ -19,6 +19,7 @@ export const CHECKLIST_TABLE_BLOCKS: ChecklistTableBlock<ChecklistRow>[] = [
   baseBlock,
   // TODO: удалить после реализации блоков
   mockBlock,
+  flatRateAutoBlock,
   flatRateBlock,
 ];
 

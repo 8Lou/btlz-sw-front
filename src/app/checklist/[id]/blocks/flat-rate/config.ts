@@ -1,7 +1,14 @@
 import { CellFormat } from '@/shared/ui/table/cells/editable';
 import { CELL_FORMAT } from '@/app/planning/month/[id]/blocks/constants';
+import { interpolateHexColor } from '@/shared/lib/color-scale';
 
 export type FlatRateFieldName =
+  | 'viewsAuto'
+  | 'clicksAuto'
+  | 'ctrAuto'
+  | 'cpcAuto'
+  | 'cpmAuto'
+  | 'advSumAuto'
   | 'viewsRsAuto'
   | 'clicksRsAuto'
   | 'ctrRsAuto'
@@ -16,9 +23,96 @@ export interface FlatRateColumnConfig {
   name: string;
   tooltip: string;
   fieldName: FlatRateFieldName;
+  subjectDiffFieldName?: 'ctrAutoSubjectDiff' | 'ctrRsAutoSubjectDiff';
   format: CellFormat;
   type: FlatRateColumnType;
 }
+
+interface FlatRateCtrDiffColorRule {
+  when: (value: number) => boolean;
+  className: string;
+}
+
+const FLAT_RATE_CTR_DIFF_COLOR_RULES: FlatRateCtrDiffColorRule[] = [
+  { when: (value) => value > 0, className: 'text-green-500' },
+  { when: (value) => value < 0, className: 'text-red-500' },
+  { when: (value) => value === 0, className: 'text-gray-500' },
+];
+
+export const getFlatRateCtrDiffClassName = (value: number | null): string => {
+  if (value === null) return 'text-gray-500';
+
+  return (
+    FLAT_RATE_CTR_DIFF_COLOR_RULES.find((rule) => rule.when(value))?.className ?? 'text-gray-500'
+  );
+};
+
+export const getFlatRateCtrAutoSubjectDiffClassName = (value: number | null): string =>
+  getFlatRateCtrDiffClassName(value);
+
+interface FlatRateCpcShareColorRule {
+  when: (share: number) => boolean;
+  className: string;
+}
+
+const FLAT_RATE_CPC_SHARE_COLOR_RULES: FlatRateCpcShareColorRule[] = [
+  { when: (share) => share < 0.5, className: '!bg-mint-300' },
+  { when: (share) => share === 0.5, className: '!bg-yellow-300' },
+  { when: (share) => share > 0.5, className: '!bg-red-100' },
+];
+
+export const getFlatRateCpcRsAutoClassName = (
+  cpcRsAuto: number | null,
+  cpcAuto: number | null,
+): string => {
+  if (cpcRsAuto === null || cpcAuto === null || cpcAuto === 0) return '';
+
+  const share = cpcRsAuto / cpcAuto;
+  const EPSILON = 1e-9;
+
+  return (
+    FLAT_RATE_CPC_SHARE_COLOR_RULES.find((rule) =>
+      rule.when(Math.abs(share - 0.5) < EPSILON ? 0.5 : share),
+    )?.className ?? ''
+  );
+};
+
+export const getFlatRateCpcAutoClassName = (
+  cpcAuto: number | null,
+  cpcRsAuto: number | null,
+): string => {
+  if (cpcAuto === null || cpcRsAuto === null || cpcRsAuto === 0) return '';
+
+  const share = cpcAuto / cpcRsAuto;
+  const EPSILON = 1e-9;
+
+  return (
+    FLAT_RATE_CPC_SHARE_COLOR_RULES.find((rule) =>
+      rule.when(Math.abs(share - 0.5) < EPSILON ? 0.5 : share),
+    )?.className ?? ''
+  );
+};
+
+const CLICKS_RS_AUTO_MIN_COLOR = '#B1E6C2';
+const CLICKS_RS_AUTO_MAX_COLOR = '#85DFA3';
+
+export const getFlatRateClicksRsAutoColor = (
+  value: number | null,
+  min: number | null,
+  max: number | null,
+): string | null => {
+  if (value === null || value === 0 || min === null || max === null) return null;
+  if (max <= min) return CLICKS_RS_AUTO_MAX_COLOR;
+
+  const ratio = (value - min) / (max - min);
+  return interpolateHexColor(CLICKS_RS_AUTO_MIN_COLOR, CLICKS_RS_AUTO_MAX_COLOR, ratio);
+};
+
+export const getFlatRateClicksAutoColor = (
+  value: number | null,
+  min: number | null,
+  max: number | null,
+): string | null => getFlatRateClicksRsAutoColor(value, min, max);
 
 export const FLAT_RATE_COLUMNS: FlatRateColumnConfig[] = [
   {
@@ -43,6 +137,7 @@ export const FLAT_RATE_COLUMNS: FlatRateColumnConfig[] = [
     tooltip:
       'Среднерыночный показатель CTR именно в каталог + полки. Берем обезличенные данные от наших партнеров с десятками тысяч РК',
     fieldName: 'ctrRsAuto',
+    subjectDiffFieldName: 'ctrRsAutoSubjectDiff',
     format: CELL_FORMAT.PERCENT,
     type: 'ctr',
   },
@@ -67,6 +162,59 @@ export const FLAT_RATE_COLUMNS: FlatRateColumnConfig[] = [
     name: 'Расходы',
     tooltip: 'описание',
     fieldName: 'advSumRsAuto',
+    format: CELL_FORMAT.RUB,
+    type: 'standard',
+  },
+] as const;
+
+export const FLAT_RATE_AUTO_COLUMNS: FlatRateColumnConfig[] = [
+  {
+    id: 'viewsAuto',
+    name: 'Показов',
+    tooltip: 'описание',
+    fieldName: 'viewsAuto',
+    format: CELL_FORMAT.NUMBER,
+    type: 'standard',
+  },
+  {
+    id: 'clicksAuto',
+    name: 'Кликов',
+    tooltip: 'описание',
+    fieldName: 'clicksAuto',
+    format: CELL_FORMAT.NUMBER,
+    type: 'standard',
+  },
+  {
+    id: 'ctrAuto',
+    name: 'CTR',
+    tooltip:
+      'Среднерыночный показатель CTR именно в каталог + полки. Берем обезличенные данные от наших партнеров с десятками тысяч РК',
+    fieldName: 'ctrAuto',
+    subjectDiffFieldName: 'ctrAutoSubjectDiff',
+    format: CELL_FORMAT.PERCENT,
+    type: 'ctr',
+  },
+  {
+    id: 'cpcAuto',
+    name: 'CPC',
+    tooltip: 'Средняя цена за клик, за весь выбранный период',
+    fieldName: 'cpcAuto',
+    format: CELL_FORMAT.RUB,
+    type: 'standard',
+  },
+  {
+    id: 'cpmAuto',
+    name: 'CPM',
+    tooltip: 'описание',
+    fieldName: 'cpmAuto',
+    format: CELL_FORMAT.RUB,
+    type: 'standard',
+  },
+  {
+    id: 'advSumAuto',
+    name: 'Расходы',
+    tooltip: 'описание',
+    fieldName: 'advSumAuto',
     format: CELL_FORMAT.RUB,
     type: 'standard',
   },

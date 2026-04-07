@@ -9,7 +9,7 @@ export const mockBlock: ChecklistTableBlock<ChecklistRow> = {
   columns: [
     columnHelper.display({
       id: 'mock_spacer_col',
-      size: 2000,
+      size: 1000,
       header: () => null,
       cell: () => null,
     }),

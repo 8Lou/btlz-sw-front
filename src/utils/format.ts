@@ -36,7 +36,11 @@ export function formatCurrencyRubNullable(value: number | string | null | undefi
   return formatCurrencyRub(num as number);
 }
 
-function formatPercentWithOptions(
+export function formatCurrencyRubNullableShort(value: number | string | null | undefined): string {
+  return formatCurrencyRubNullable(value).replace('₽', 'р.');
+}
+
+export function formatPercentWithOptions(
   value: number | string | null | undefined,
   {
     fractionDigits,
@@ -44,12 +48,14 @@ function formatPercentWithOptions(
     emptyValue,
     showPositiveSign = false,
     zeroValue,
+    roundingDigits,
   }: {
     fractionDigits: number;
     multiplier: number;
     emptyValue: string;
     showPositiveSign?: boolean;
     zeroValue?: string;
+    roundingDigits?: number;
   },
 ): string {
   if (value === null || value === undefined) return emptyValue;
@@ -57,14 +63,17 @@ function formatPercentWithOptions(
   if (!isFinite(num as number)) return emptyValue;
 
   const percentValue = (num as number) * multiplier;
-  if (percentValue === 0 && zeroValue !== undefined) return zeroValue;
+  const digitsForDisplay = roundingDigits ?? fractionDigits;
+  const normalizedPercentValue =
+    roundingDigits === undefined ? percentValue : roundTo(percentValue, roundingDigits);
+  if (normalizedPercentValue === 0 && zeroValue !== undefined) return zeroValue;
 
   const formatted = new Intl.NumberFormat('ru-RU', {
-    minimumFractionDigits: fractionDigits,
-    maximumFractionDigits: fractionDigits,
+    minimumFractionDigits: digitsForDisplay,
+    maximumFractionDigits: digitsForDisplay,
     useGrouping: true,
-  }).format(percentValue);
-  const sign = showPositiveSign && percentValue > 0 ? '+' : '';
+  }).format(normalizedPercentValue);
+  const sign = showPositiveSign && normalizedPercentValue > 0 ? '+' : '';
 
   return `${sign}${formatted}%`;
 }
