@@ -2,7 +2,13 @@ import clsx from 'clsx';
 import { useEffect, useRef, type ReactNode } from 'react';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 
-interface ColumnOverlayProps {
+/** Соответствует Tailwind h-9, пока не измерен реальный offsetHeight */
+const OVERLAY_HEIGHT_FALLBACK_PX = 36;
+const GAP_ABOVE_COLUMN_PX = 6;
+
+const PREPEND_TOOLBAR_CELL_SELECTOR = '[data-prepend-toolbar-cell]';
+
+export interface ColumnOverlayProps {
   /** Внешний контейнер таблицы (с role="grid" внутри) */
   containerEl: HTMLDivElement | null;
   /** Значение data-column-id на элементе внутри заголовка колонки */
@@ -11,6 +17,7 @@ interface ColumnOverlayProps {
   width: number;
   /** CSS-цвет для border и text (например, '#f59e0b' или 'var(--color-yellow-400)') */
   color?: string;
+  /** Доп. классы для сдвига относительно расчётной позиции */
   className?: string;
   title?: string;
   children?: ReactNode;
@@ -48,11 +55,26 @@ export function ColumnOverlay({
       }
       const containerRect = containerEl.getBoundingClientRect();
       const elRect = el.getBoundingClientRect();
-      overlay.style.left = `${elRect.left - containerRect.left + (elRect.width - width) / 2}px`;
+      const overlayH = overlay.offsetHeight > 0 ? overlay.offsetHeight : OVERLAY_HEIGHT_FALLBACK_PX;
+      const left = elRect.left - containerRect.left + (elRect.width - width) / 2;
+
+      const prependToolbarCell = containerEl.querySelector<HTMLElement>(
+        PREPEND_TOOLBAR_CELL_SELECTOR,
+      );
+      let top: number;
+      if (prependToolbarCell) {
+        top = prependToolbarCell.getBoundingClientRect().bottom - containerRect.top - overlayH;
+      } else {
+        top = elRect.top - containerRect.top - overlayH - GAP_ABOVE_COLUMN_PX;
+      }
+
+      overlay.style.top = `${top}px`;
+      overlay.style.left = `${left}px`;
       overlay.classList.remove('invisible');
     };
 
     updatePosition();
+    requestAnimationFrame(() => updatePosition());
 
     const scrollEl = containerEl.querySelector<HTMLElement>('[role="grid"]');
     scrollEl?.addEventListener('scroll', updatePosition, { passive: true });
@@ -69,7 +91,7 @@ export function ColumnOverlay({
   return (
     <div
       ref={overlayRef}
-      className={clsx('absolute invisible border top-16.5 z-10 h-9 rounded-md', className)}
+      className={clsx('absolute invisible left-0 top-0 z-30 h-9 rounded-md border', className)}
       style={{ borderColor: color, color, width: width }}
     >
       <InfoTooltip

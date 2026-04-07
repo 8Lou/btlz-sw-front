@@ -208,7 +208,14 @@ export const FilterPopoverContent = ({
         >
           Применить
         </Button>
-        <Button size="sm" variant="outline" fullWidth onClick={onReset}>
+        <Button
+          size="sm"
+          variant="outline"
+          fullWidth
+          onClick={() => {
+            onReset?.();
+          }}
+        >
           Сбросить
         </Button>
       </div>

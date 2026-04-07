@@ -4,9 +4,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useChecklistSections } from './model/useChecklistSections';
 import { useWorkspaceId } from '@/contexts/WorkspaceContext';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
-import ImageXIcon from '@/icons/ImageXIcon';
-import ProductCard from './ui/product-card/ProductCard';
-import { DayPicker } from '@/shared/ui/date-picker';
 import { getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
 import {
   CHECKLIST_TABLE_BLOCKS,
@@ -18,12 +15,12 @@ import {
 import { ColumnBadge } from './blocks/flat-rate';
 import type { ChecklistRow } from './model/ChecklistRow';
 import ChecklistTable from './ui/ChecklistTable';
-import Image from 'next/image';
+import { ChecklistTableToolbar } from './ui/ChecklistTableToolbar';
 import { getWbChecklist, getDateFrom, getWbChecklistFilters } from './api';
+import { CHECKLIST_MOCK } from '@/app/api/wb-checklist/mock';
 import { formatCurrencyRubNullable, formatFractionPercentNullable } from '@/utils/format';
 import type { ChecklistFiltersResponse, ChecklistResponse } from './model/checklist.types';
 import { PRODUCT_IMAGE_URL_SUFFIX } from '@/shared/consts/productImage';
-import { FilterPopoverTrigger, FilterPopoverContent } from '@/shared/ui/filter-popover';
 import { useFilterController } from '@/features/filter-controller';
 import { useChecklistStore } from './model/checklistStore';
 const PINNED_COLUMNS = composePinnedColumns(CHECKLIST_TABLE_BLOCKS);
@@ -99,14 +96,24 @@ export default function ChecklistPage() {
     }
   };
 
-  const tableData = useMemo<ChecklistRow[]>(() => {
-    if (data?.days?.length) {
-      return data.days.map((day) => ({ ...day, date: formatDate(day.date) }));
-    }
-    return [];
+  const checklistDisplay = useMemo<ChecklistResponse | undefined>(() => {
+    if (data?.days?.length) return data;
+    if (CHECKLIST_MOCK) return CHECKLIST_MOCK;
+    return data;
   }, [data]);
 
+  const tableData = useMemo<ChecklistRow[]>(() => {
+    const days = checklistDisplay?.days;
+    if (days?.length) {
+      return days.map((day) => ({ ...day, date: formatDate(day.date) }));
+    }
+    return [];
+  }, [checklistDisplay]);
+
   const rows = useMemo(() => composeRowsByBlocks(CHECKLIST_ROW_BLOCKS, tableData), [tableData]);
+
+  const general = checklistDisplay?.general;
+  const imageUrl = general?.imageUrl;
 
   const table = useReactTable<ChecklistRow>({
     data: rows,
@@ -117,19 +124,21 @@ export default function ChecklistPage() {
     initialState: {
       columnPinning: { left: PINNED_COLUMNS },
     },
+    meta: {
+      headerThumbnail: {
+        imageUrl: imageUrl ? imageUrl + PRODUCT_IMAGE_URL_SUFFIX : undefined,
+        alt: general?.title ?? '',
+      },
+    },
   });
 
   const setAllRows = useChecklistStore((s) => s.setAllRows);
 
   useEffect(() => {
-    setAllRows(data?.days ?? []);
-  }, [data, setAllRows]);
+    setAllRows(checklistDisplay?.days ?? []);
+  }, [checklistDisplay, setAllRows]);
 
-  const [filterOpen, setFilterOpen] = useState(false);
   const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null);
-
-  const general = data?.general;
-  const imageUrl = general?.imageUrl;
 
   return (
     <LayoutTablePage>
@@ -146,65 +155,37 @@ export default function ChecklistPage() {
               columnId="ctrRsAuto"
               color="var(--color-primary-500)"
               title="Рынок"
-              value={formatFractionPercentNullable(data?.summary?.ctrRsAuto ?? null) ?? '—'}
+              value={
+                formatFractionPercentNullable(checklistDisplay?.summary?.ctrRsAuto ?? null) ?? '—'
+              }
+              className="-translate-y-3"
             />
             <ColumnBadge
               containerEl={containerEl}
               columnId="cpcRsAuto"
               color="var(--color-danger-500)"
               title="MAX"
-              value={formatCurrencyRubNullable(data?.maxValues?.maxCpc ?? null) ?? '—'}
+              value={formatCurrencyRubNullable(checklistDisplay?.maxValues?.maxCpc ?? null) ?? '—'}
+              className="-translate-y-3"
             />
-            <div className="fixed top-32 w-30 h-39.75 bg-white z-20 rounded-tl-lg pinned-left-edge-shadow">
-              <div className="relative w-26.25 h-34.75 mt-2.5 ml-1.5 flex rounded-lg items-center justify-center px-1.5 py-2.5 bg-white overflow-hidden">
-                {imageUrl ? (
-                  <Image
-                    src={imageUrl + PRODUCT_IMAGE_URL_SUFFIX}
-                    alt={general?.title ?? ''}
-                    fill
-                    className="object-contain"
-                  />
-                ) : (
-                  <ImageXIcon width={50} height={50} />
-                )}
-              </div>
-            </div>
-            <div className="h-14 px-5 flex justify-start items-center gap-6 border-b border-gray-600">
-              <FilterPopoverTrigger
-                placement="bottom"
-                shiftX={-30}
-                open={filterOpen}
-                onOpenChange={setFilterOpen}
-                content={(ctx) => (
-                  <FilterPopoverContent
-                    {...filterProps}
-                    onApply={() => {
-                      handleApply();
-                      ctx.close();
-                    }}
-                    onReset={() => {
-                      resetFilters();
-                      ctx.close();
-                    }}
-                  />
-                )}
-                trigger={
-                  <ProductCard
-                    title={general?.title ?? ''}
+            <div className="overflow-hidden flex-1 flex flex-col">
+              <ChecklistTable
+                table={table}
+                className="flex-1"
+                prependHeader={
+                  <ChecklistTableToolbar
+                    generalTitle={general?.title ?? ''}
                     nmId={general?.nmId ?? ''}
                     vendorCode={general?.vendorCode ?? ''}
-                    isOpen={filterOpen}
+                    cabinetName={general?.cabinetName ?? ''}
+                    date={date}
+                    onDateChange={setDate}
+                    filterProps={filterProps}
+                    onFilterApply={handleApply}
+                    onFilterReset={resetFilters}
                   />
                 }
               />
-              <DayPicker date={date} onDateChange={setDate} />
-              <div className="w-36 h-8 bg-primary-light py-1.5 px-4 text-sm rounded-md truncate">
-                {general?.cabinetName ?? ''}
-              </div>
-              <div className="text-sm font-medium">{general?.title ?? ''}</div>
-            </div>
-            <div className="overflow-hidden flex-1 flex flex-col">
-              <ChecklistTable table={table} className="flex-1 mt-7" />
             </div>
           </div>
         </div>
