@@ -92,6 +92,12 @@ export default function PromotionDraft({
     </DraftCell>
   );
 
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter') {
+      event.currentTarget.blur();
+    }
+  };
+
   const renderDescriptor = (descriptor: TableCellDescriptor<PromotionRow>) => {
     switch (descriptor.cell.column.id) {
       case 'date':
@@ -128,6 +134,7 @@ export default function PromotionDraft({
               className="bg-background!"
               value={draftRow?.srid ?? ''}
               onChange={(event) => onDraftChange({ srid: event.target.value })}
+              onKeyDown={handleKeyDown}
             />
           </DraftCell>
         );
@@ -169,6 +176,7 @@ export default function PromotionDraft({
                 onChange={(event) =>
                   onDraftChange({ count: parseNumberOrNull(event.target.value) })
                 }
+                onKeyDown={handleKeyDown}
               />
             )}
           </DraftCell>
@@ -192,6 +200,7 @@ export default function PromotionDraft({
                 onChange={(event) =>
                   onDraftChange({ priceWithSpp: parseNumberOrNull(event.target.value) })
                 }
+                onKeyDown={handleKeyDown}
               />
             )}
           </DraftCell>
@@ -227,6 +236,7 @@ export default function PromotionDraft({
               onChange={(event) =>
                 onDraftChange({ promoProductCost: parseNumberOrNull(event.target.value) })
               }
+              onKeyDown={handleKeyDown}
             />
           </DraftCell>
         );
@@ -246,6 +256,7 @@ export default function PromotionDraft({
               onChange={(event) =>
                 onDraftChange({ promoBuyoutCost: parseNumberOrNull(event.target.value) })
               }
+              onKeyDown={handleKeyDown}
             />
           </DraftCell>
         );
@@ -264,6 +275,7 @@ export default function PromotionDraft({
                 className="bg-background!"
                 value={draftRow?.comment ?? ''}
                 onChange={(event) => onDraftChange({ comment: event.target.value })}
+                onKeyDown={handleKeyDown}
               />
             </div>
           </DraftCell>
@@ -282,6 +294,7 @@ export default function PromotionDraft({
               className="bg-background!"
               value={draftRow?.contractor ?? ''}
               onChange={(event) => onDraftChange({ contractor: event.target.value })}
+              onKeyDown={handleKeyDown}
             />
           </DraftCell>
         );
