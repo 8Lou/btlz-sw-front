@@ -12,6 +12,7 @@ export const routes = {
   CHECKLIST: (id: string) => `/checklist/${id}`,
   UNIT: (id: string) => `/unit/${id}`,
   PROMOTIONS: (id: string) => `/promotions/${id}`,
+  JAM: (id: string) => `/jam/${id}`,
   EXTERNAL_COSTS: (id: string) => `/external-costs/${id}`,
   RNP: (id: string) => `/rnp/${id}`,
   PLANNING: (section: 'month' | 'season' | 'summary' | 'actions' | 'giveaways', id: string) =>
