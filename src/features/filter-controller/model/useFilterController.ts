@@ -21,6 +21,8 @@ export type UseFilterControllerOptions = {
   isSingleSelect?: boolean;
   persistKey?: string;
   onRestored?: (nmId: string | undefined) => void;
+  /** Все восстановленные nmId из localStorage (для экранов с мультивыбором). */
+  onRestoredNmIds?: (nmIds: string[]) => void;
 };
 
 function resolveSkuItems(
@@ -42,12 +44,15 @@ export function useFilterController({
   isSingleSelect,
   persistKey,
   onRestored,
+  onRestoredNmIds,
 }: UseFilterControllerOptions): {
   filterProps: Omit<FilterPopoverContentType, 'onApply' | 'onReset'>;
   reset: () => void;
+  resetAll: () => void;
   persist: () => void;
   selectedNmId: string | undefined;
   getSelectedNmId: () => string | undefined;
+  getSelectedNmIds: () => string[];
 } {
   const [categories, setCategories] = useState<[string, string]>(['', '']);
   const [values, setValues] = useState<[string, string]>(['', '']);
@@ -163,6 +168,15 @@ export function useFilterController({
           })()
         : undefined;
     onRestored?.(restoredNmId);
+    if (restored.restoredSkuIds.length > 0) {
+      const restoredNmIds = restored.restoredSkuIds
+        .map((id) => {
+          const entry = allSearchItemsMeta.get(id);
+          return entry?.type === 'nmId' ? entry.value : undefined;
+        })
+        .filter((nmId): nmId is string => nmId !== undefined);
+      onRestoredNmIds?.(restoredNmIds);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filterSources]);
 
@@ -184,6 +198,23 @@ export function useFilterController({
     setSearchValue('');
     setSelectedSearchIds([]);
   };
+
+  const resetAll = useCallback(() => {
+    if (persistKey) {
+      try {
+        localStorage.removeItem(persistKey);
+      } catch (e) {
+        console.warn('Не удалось очистить фильтры:', e);
+      }
+    }
+    setCategories(['', '']);
+    setValues(['', '']);
+    setSelectedSkuIds([]);
+    setCommittedSkuIds([]);
+    setSearchValue('');
+    setSelectedSearchIds([]);
+    pendingIdsRef.current = null;
+  }, [persistKey]);
 
   const handleSearchApply = useCallback(
     (ids: number[]) => {
@@ -274,6 +305,16 @@ export function useFilterController({
     return entry?.type === 'nmId' ? entry.value : undefined;
   }, [selectedSkuIds, allSearchItemsMeta]);
 
+  const getSelectedNmIds = useCallback((): string[] => {
+    const ids = pendingIdsRef.current ?? selectedSkuIds;
+    const nmIds: string[] = [];
+    for (const id of ids) {
+      const entry = allSearchItemsMeta.get(id);
+      if (entry?.type === 'nmId') nmIds.push(entry.value);
+    }
+    return nmIds;
+  }, [selectedSkuIds, allSearchItemsMeta]);
+
   const persist = useCallback(() => {
     const idsToSave = pendingIdsRef.current ?? selectedSkuIds;
     setCommittedSkuIds(idsToSave);
@@ -288,5 +329,5 @@ export function useFilterController({
     });
   }, [saveToStorage, isSingleSelect, categories, values, selectedSkuIds, allSearchItemsMeta]);
 
-  return { filterProps, reset, persist, selectedNmId, getSelectedNmId };
+  return { filterProps, reset, resetAll, persist, selectedNmId, getSelectedNmId, getSelectedNmIds };
 }

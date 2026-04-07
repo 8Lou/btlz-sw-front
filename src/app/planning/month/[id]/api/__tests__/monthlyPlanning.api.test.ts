@@ -2,9 +2,10 @@ import {
   toMonthIsoString,
   toSortField,
   getMonthlyPlanningData,
+  getSkuSelectorData,
   upsertMonthlyPlanning,
 } from '../monthlyPlanning.api';
-import { AbcCategory } from '../../model/AbcCategory';
+import { AbcCategory } from '@/app/planning/month/[id]/model/AbcCategory';
 
 jest.mock('@/api/api', () => ({
   API_URL: 'https://api.test',
@@ -223,6 +224,69 @@ describe('monthlyPlanning.api', () => {
       await expect(upsertMonthlyPlanning(workspaceId, monthNum, items)).rejects.toThrow(
         'API error',
       );
+    });
+  });
+
+  describe('getSkuSelectorData', () => {
+    it('calls GET sku-selector with query params', async () => {
+      const workspaceId = 5;
+      const monthNum = 4;
+      const year = new Date().getFullYear();
+      const mockPayload = {
+        categories: ['A'],
+        tradeMarks: [],
+        tags: [],
+        splices: [],
+        cabinets: [],
+        items: [],
+      };
+      handleResponse.mockResolvedValue(mockPayload);
+      (fetch as jest.Mock).mockResolvedValue({ ok: true });
+
+      const result = await getSkuSelectorData(workspaceId, monthNum, {
+        mode: 'filter',
+        category: 'A',
+        tradeMark: 'B',
+      });
+
+      expect(result).toEqual(mockPayload);
+      const [url] = (fetch as jest.Mock).mock.calls[0];
+      const parsed = new URL(url);
+      expect(parsed.pathname).toContain('/wb-plan-month/sku-selector');
+      expect(parsed.searchParams.get('workspaceId')).toBe('5');
+      expect(parsed.searchParams.get('month')).toBe(`${year}-04-01`);
+      expect(parsed.searchParams.get('mode')).toBe('filter');
+      expect(parsed.searchParams.get('category')).toBe('A');
+      expect(parsed.searchParams.get('tradeMark')).toBe('B');
+    });
+
+    it('maps productImageUrl from API into item.imageUrl', async () => {
+      handleResponse.mockResolvedValue({
+        categories: [],
+        tradeMarks: [],
+        tags: [],
+        splices: [],
+        cabinets: [],
+        items: [
+          {
+            nmId: 1,
+            title: 'T',
+            vendorCode: 'V',
+            basket: '',
+            category: '',
+            tradeMark: '',
+            splice: '',
+            cabinet: '',
+            tags: [],
+            productImageUrl: 'https://basket.example/vol/part/1/',
+          },
+        ],
+      });
+      (fetch as jest.Mock).mockResolvedValue({ ok: true });
+
+      const result = await getSkuSelectorData(1, 2, { mode: 'filter' });
+
+      expect(result.items[0].imageUrl).toBe('https://basket.example/vol/part/1/');
     });
   });
 });

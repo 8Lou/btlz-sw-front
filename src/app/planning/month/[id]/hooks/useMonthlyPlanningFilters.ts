@@ -1,13 +1,6 @@
 import { useCallback } from 'react';
 import type { MonthlyPlanningFilters } from '../model/types';
-
-const getDefaultFilters = (): Partial<MonthlyPlanningFilters> => ({
-  nmId: [],
-  abcCategory: null,
-  strategy: '',
-  fromSeasonPlan: null,
-  mainCluster: '',
-});
+import { MONTHLY_PLANNING_DEFAULT_PRODUCT_FILTERS } from '../utils/filterHelpers';
 
 interface UseMonthlyPlanningFiltersProps {
   setFilters: React.Dispatch<React.SetStateAction<MonthlyPlanningFilters>>;
@@ -22,7 +15,7 @@ export const useMonthlyPlanningFilters = ({ setFilters }: UseMonthlyPlanningFilt
   );
 
   const handleResetFilters = useCallback(() => {
-    setFilters((prev) => ({ ...prev, ...getDefaultFilters() }));
+    setFilters((prev) => ({ ...prev, ...MONTHLY_PLANNING_DEFAULT_PRODUCT_FILTERS }));
   }, [setFilters]);
 
   const handleMonthChange = useCallback(

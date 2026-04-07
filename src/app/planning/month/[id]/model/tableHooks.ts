@@ -1,33 +1,21 @@
 'use client';
-import { useQueryClient } from '@tanstack/react-query';
 import type { SortingState } from '@tanstack/react-table';
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { MonthlyPlanningFilters } from './types';
-import { monthlyPlanningQueryKeys } from './useMonthlyPlanningQuery';
 import { useMonthlyPlanningQuery } from './useMonthlyPlanningQuery';
 
 const EMPTY_DATA: never[] = [];
 
 export const useMonthlyPlanningData = (
-  revalidationFlag: boolean,
   filters: MonthlyPlanningFilters,
   workspaceId: number | undefined,
   sorting: SortingState,
 ) => {
-  const queryClient = useQueryClient();
   const { data, isLoading, error, isPlaceholderData } = useMonthlyPlanningQuery(
     workspaceId,
     filters,
     sorting,
   );
-
-  useEffect(() => {
-    if (revalidationFlag && workspaceId) {
-      queryClient.invalidateQueries({
-        queryKey: monthlyPlanningQueryKeys.lists(),
-      });
-    }
-  }, [revalidationFlag, workspaceId, queryClient]);
 
   const monthlyPlanningData = useMemo(() => data?.data ?? EMPTY_DATA, [data?.data]);
 

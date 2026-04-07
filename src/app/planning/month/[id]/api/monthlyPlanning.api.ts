@@ -48,16 +48,18 @@ const MONTHLY_PLANNING_API_URL = USE_MONTHLY_PLANNING_MOCK
     : '/api-mock'
   : API_URL;
 
-function normalizeRowImage(row: Record<string, unknown>): Record<string, unknown> {
-  const productImageUrl =
-    (row.productImageUrl as string) ||
-    (row.imageUrl as string) ||
-    (row.product_image_url as string);
+type MonthlyPlanningApiRow = MonthlyPlanningRow & {
+  imageUrl?: string;
+  product_image_url?: string;
+  forecast_market_percent?: number;
+};
 
-  const forecastMarketPercent =
-    row.forecastMarketPercent ?? row.forecast_market_percent ?? undefined;
+function normalizeRowImage(row: MonthlyPlanningRow): MonthlyPlanningRow {
+  const r = row as MonthlyPlanningApiRow;
+  const productImageUrl = r.productImageUrl || r.imageUrl || r.product_image_url;
+  const forecastMarketPercent = r.forecastMarketPercent ?? r.forecast_market_percent;
 
-  const updates: Record<string, unknown> = {};
+  const updates: Partial<MonthlyPlanningRow> = {};
   if (productImageUrl) updates.productImageUrl = productImageUrl;
   if (forecastMarketPercent !== undefined) updates.forecastMarketPercent = forecastMarketPercent;
 
@@ -68,16 +70,10 @@ function normalizeRowImage(row: Record<string, unknown>): Record<string, unknown
 function normalizeMonthlyPlanningResponse(
   raw: MonthlyPlanningResponse | MonthlyPlanningRow[],
 ): MonthlyPlanningResponse {
-  const normalizeData = (data: MonthlyPlanningRow[]) =>
-    data.map(
-      (row) =>
-        normalizeRowImage(
-          row as unknown as Record<string, unknown>,
-        ) as unknown as MonthlyPlanningRow,
-    );
+  const normalizeData = (data: MonthlyPlanningRow[]) => data.map(normalizeRowImage);
 
   if (Array.isArray(raw)) {
-    return { data: normalizeData(raw) } as MonthlyPlanningResponse;
+    return { data: normalizeData(raw) };
   }
   const clusterOptions = raw.clusters ?? raw.cluster_options;
   if (clusterOptions?.length && raw.data) {
@@ -127,6 +123,96 @@ export async function getMonthlyPlanningData(
 
   const raw = await handleResponse<MonthlyPlanningResponse | MonthlyPlanningRow[]>(res);
   return normalizeMonthlyPlanningResponse(raw);
+}
+
+export type SkuSelectorMode = 'manage' | 'filter';
+
+export interface SkuSelectorItem {
+  nmId: number;
+  title: string;
+  vendorCode: string;
+  basket: string;
+  category: string;
+  tradeMark: string;
+  splice: string;
+  cabinet: string;
+  tags: string[];
+  imageUrl?: string;
+}
+
+export interface SkuSelectorResponse {
+  categories: string[];
+  tradeMarks: string[];
+  tags: string[];
+  splices: string[];
+  cabinets: string[];
+  items: SkuSelectorItem[];
+}
+
+type SkuSelectorApiItem = SkuSelectorItem & {
+  productImageUrl?: string;
+  image_url?: string;
+  product_image_url?: string;
+};
+
+function normalizeSkuSelectorItems(items?: SkuSelectorItem[]): SkuSelectorItem[] {
+  if (!items?.length) return [];
+  return items.map((item) => {
+    const r = item as SkuSelectorApiItem;
+    const imageUrl =
+      r.basket || r.imageUrl || r.productImageUrl || r.image_url || r.product_image_url;
+    return imageUrl ? { ...item, imageUrl } : item;
+  });
+}
+
+export async function getSkuSelectorData(
+  workspaceId: number,
+  monthNum: number,
+  params: {
+    mode: SkuSelectorMode;
+    search?: string;
+    category?: string;
+    tradeMark?: string;
+    tag?: string;
+    splice?: string;
+    cabinet?: string;
+  },
+): Promise<SkuSelectorResponse> {
+  const month = toMonthIsoString(monthNum);
+  const url = new URL(`${MONTHLY_PLANNING_API_URL}/wb-plan-month/sku-selector`);
+  url.searchParams.append('workspaceId', workspaceId.toString());
+  url.searchParams.append('month', month);
+  url.searchParams.append('mode', params.mode);
+
+  if (params.search) {
+    url.searchParams.append('search', params.search);
+  }
+  if (params.category) {
+    url.searchParams.append('category', params.category);
+  }
+  if (params.tradeMark) {
+    url.searchParams.append('tradeMark', params.tradeMark);
+  }
+  if (params.tag) {
+    url.searchParams.append('tag', params.tag);
+  }
+  if (params.splice) {
+    url.searchParams.append('splice', params.splice);
+  }
+  if (params.cabinet) {
+    url.searchParams.append('cabinet', params.cabinet);
+  }
+
+  const res = await fetch(url.toString(), {
+    method: 'GET',
+    headers: getAuthHeaders(),
+  });
+
+  const raw = await handleResponse<SkuSelectorResponse>(res);
+  return {
+    ...raw,
+    items: normalizeSkuSelectorItems(raw.items),
+  };
 }
 
 const UPSERT_OPTIONAL_KEYS: (keyof Omit<MonthlyPlanningUpsertItem, 'nmId' | 'date'>)[] = [
