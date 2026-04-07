@@ -106,7 +106,7 @@ export default function Sidebar() {
       enabled: ENABLED_PAGES.FinReportSKU,
     },
     {
-      href: '',
+      href: getRoute(routes.JAM, workspaceId),
       label: 'Джем',
       icon: JamIcon,
       requiresWorkspace: false,
