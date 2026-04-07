@@ -1,4 +1,5 @@
 import type { SkuItem } from '@/features/sku-select';
+import { FilterPopoverRenderContext } from './FilterPopoverTrigger';
 
 export type FilterPopoverContentType = {
   searchValue?: string;
@@ -42,6 +43,6 @@ export type FilterPopoverContentType = {
   onSkuApply?: (ids: number[]) => void;
   onSingleSkuSelect?: (item: SkuItem) => void;
 
-  onApply?: () => void;
-  onReset?: () => void;
+  onApply?: (ctx?: FilterPopoverRenderContext) => void;
+  onReset?: (ctx?: FilterPopoverRenderContext) => void;
 };

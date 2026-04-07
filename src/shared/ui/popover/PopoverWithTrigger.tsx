@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import React, { CSSProperties, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import './Popover.scss';
 import { PopoverProps, PopoverRef } from './types';
 
@@ -330,31 +331,59 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
     };
 
     useEffect(() => {
-      if (visible) {
-        const timer = setTimeout(() => {
-          calculatePopoverPosition();
-        }, 0);
+      if (!visible) return;
 
-        return () => clearTimeout(timer);
-      }
+      const timer = setTimeout(() => {
+        calculatePopoverPosition();
+      }, 0);
+
+      return () => clearTimeout(timer);
     }, [visible]);
 
     useEffect(() => {
-      if (visible) {
-        const handleResize = () => {
-          calculatePopoverPosition();
-        };
+      if (!visible) return;
 
-        window.addEventListener('resize', handleResize);
-        return () => {
-          window.removeEventListener('resize', handleResize);
-        };
-      }
+      const handleReposition = () => {
+        calculatePopoverPosition();
+      };
+
+      window.addEventListener('resize', handleReposition);
+      window.addEventListener('scroll', handleReposition, true);
+      return () => {
+        window.removeEventListener('resize', handleReposition);
+        window.removeEventListener('scroll', handleReposition, true);
+      };
     }, [visible]);
 
     const popoverClasses = ['popover-content', `popover-${adjustedPlacement}`, dark ? 'dark' : '']
       .filter(Boolean)
       .join(' ');
+
+    let popoverElement: React.ReactElement | null = null;
+    if (visible) {
+      popoverElement = (
+        <div
+          ref={popoverRef}
+          className={popoverClasses}
+          style={popoverStyle}
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
+        >
+          <div style={forceInnerStyles} className="popover-inner">
+            {title && <div className="popover-title">{title}</div>}
+            <div className="popover-inner-content">{content}</div>
+          </div>
+        </div>
+      );
+    }
+
+    const renderPopover = () => {
+      if (!popoverElement) return null;
+      if (trigger === 'click') {
+        return createPortal(popoverElement, document.body);
+      }
+      return popoverElement;
+    };
 
     return (
       <div ref={containerRef} className={`popover-container ${className}`} {...props}>
@@ -370,20 +399,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
         >
           {children}
         </div>
-        {visible && (
-          <div
-            ref={popoverRef}
-            className={popoverClasses}
-            style={popoverStyle}
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
-          >
-            <div style={forceInnerStyles} className="popover-inner">
-              {title && <div className="popover-title">{title}</div>}
-              <div className="popover-inner-content">{content}</div>
-            </div>
-          </div>
-        )}
+        {renderPopover()}
       </div>
     );
   },

@@ -17,9 +17,9 @@ import { mockBlock } from './mock';
 
 export const CHECKLIST_TABLE_BLOCKS: ChecklistTableBlock<ChecklistRow>[] = [
   baseBlock,
-  flatRateBlock,
   // TODO: удалить после реализации блоков
   mockBlock,
+  flatRateBlock,
 ];
 
 export const CHECKLIST_ROW_BLOCKS: ChecklistRowBlock<ChecklistRow>[] = [

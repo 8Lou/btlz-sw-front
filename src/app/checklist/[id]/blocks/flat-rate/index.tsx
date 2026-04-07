@@ -149,9 +149,10 @@ interface Props {
   color: string;
   value: string | number;
   title?: string;
+  className?: string;
 }
 
-export function ColumnBadge({ containerEl, columnId, color, value, title }: Props) {
+export function ColumnBadge({ containerEl, columnId, color, value, title, className }: Props) {
   return (
     <ColumnOverlay
       containerEl={containerEl}
@@ -159,6 +160,7 @@ export function ColumnBadge({ containerEl, columnId, color, value, title }: Prop
       width={76}
       color={color}
       title={title}
+      className={className}
     >
       {value}
     </ColumnOverlay>

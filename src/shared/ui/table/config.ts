@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 export interface TableConfig {
   estimateRowHeight?: number;
   rowHeight?: number;
@@ -12,4 +14,6 @@ export interface TableConfig {
   tableClassName?: string;
   enableSectionBarRowSpan?: boolean;
   enableHeaderGroupSeparator?: boolean;
+  /** Первая строка thead (например тулбар фильтров). Рендерится внутри thead, над строками заголовков колонок. */
+  prependHeader?: ReactNode;
 }

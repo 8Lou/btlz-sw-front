@@ -8,7 +8,7 @@ import {
   Table,
 } from '@tanstack/react-table';
 import clsx from 'clsx';
-import React from 'react';
+import React, { type CSSProperties } from 'react';
 import { InfoTooltip } from '../tooltip';
 import { TableConfig } from './config';
 import {
@@ -142,7 +142,20 @@ const TanstackTable = <TRowData extends RowData>({
 
   const leafHeaderRow = headerGroups.slice(-1)[0];
   const headerGridTemplateColumns = getHeaderGridTemplateColumns(leafHeaderRow.headers);
-  const headerGridTemplateRows = getHeaderGridTemplateRows(headerGroups, config.headerGridRows);
+  const baseHeaderGridRows = getHeaderGridTemplateRows(headerGroups, config.headerGridRows);
+  const headerGridTemplateRows = config.prependHeader
+    ? `auto ${baseHeaderGridRows}`
+    : baseHeaderGridRows;
+
+  const prependRowOffset = config.prependHeader ? 1 : 0;
+
+  const shiftHeaderGridRow = (gridRowStyle: CSSProperties): CSSProperties => {
+    if (!prependRowOffset) return gridRowStyle;
+    const next = { ...gridRowStyle };
+    if (typeof next.gridRowStart === 'number') next.gridRowStart += prependRowOffset;
+    if (typeof next.gridRowEnd === 'number') next.gridRowEnd += prependRowOffset;
+    return next;
+  };
 
   const lastRowIndex = headerGroups.length - 1;
 
@@ -164,11 +177,61 @@ const TanstackTable = <TRowData extends RowData>({
           <thead
             className="grid sticky top-0 z-20"
             style={{
-              height: config.headerHeight ?? 80,
+              ...(config.prependHeader ? {} : { height: config.headerHeight ?? 80 }),
               gridTemplateColumns: headerGridTemplateColumns,
               gridTemplateRows: headerGridTemplateRows,
             }}
           >
+            {config.prependHeader != null ? (
+              <tr key="__prepend_header_row__" className="contents" role="row">
+                {(() => {
+                  const firstLeaf = leafHeaderRow.headers[0];
+                  const { className: prependPinClass, style: prependPinStyle } = firstLeaf
+                    ? getPinningClassesAndStyles(firstLeaf.column)
+                    : { className: '', style: {} };
+
+                  return (
+                    <>
+                      <HeaderCellComp
+                        key="__prepend_pinned__"
+                        width={firstLeaf?.getSize()}
+                        className={clsx(
+                          prependPinClass,
+                          '!p-0 !h-auto !min-h-14 !cursor-default border-b border-b-gray-600 !bg-white',
+                          '!shadow-none overflow-visible',
+                          'items-center justify-center',
+                          'pinned-left-edge-shadow',
+                        )}
+                        style={{
+                          gridColumn: '1 / 2',
+                          gridRowStart: 1,
+                          gridRowEnd: 2,
+                          ...prependPinStyle,
+                        }}
+                        role="presentation"
+                      />
+                      <HeaderCellComp
+                        key="__prepend_toolbar__"
+                        data-prepend-toolbar-cell
+                        className={clsx(
+                          '!p-0 !h-auto !min-h-14 !cursor-default border-b border-b-gray-600 !bg-white',
+                          '!shadow-none',
+                          'items-stretch justify-stretch',
+                          config.enableLeftShadow && 'first-unpinned-cell-shadow',
+                        )}
+                        style={{
+                          gridColumn: `2 / ${leafHeaderRow.headers.length + 1}`,
+                          gridRowStart: 1,
+                          gridRowEnd: 2,
+                        }}
+                      >
+                        {config.prependHeader}
+                      </HeaderCellComp>
+                    </>
+                  );
+                })()}
+              </tr>
+            ) : null}
             {headerGroups.map((headerGroup, groupIndex) => {
               let isFirstUnpinnedSeen = false;
 
@@ -222,8 +285,8 @@ const TanstackTable = <TRowData extends RowData>({
                       !cellReachesBottom && cellEndsAtGroupBoundary && 'border-b border-b-gray-300',
                     )}
                     style={{
-                      ...headerGridStyle,
-                      ...(isSpanAllRows ? { gridRowEnd: lastRowIndex + 2 } : {}),
+                      ...shiftHeaderGridRow(headerGridStyle),
+                      ...(isSpanAllRows ? { gridRowEnd: lastRowIndex + 2 + prependRowOffset } : {}),
                       ...(isFluid ? { ...pinningStyle, width: undefined } : pinningStyle),
                       ...(isFluid ? { justifySelf: 'stretch', minWidth: 0 } : undefined),
                       ...headerInlineStyles,

@@ -22,7 +22,7 @@ export const DayPickerButton = ({
         'flex items-center justify-between gap-2 shrink-0',
         'h-8 px-2.5 w-43.5',
         'rounded-md border border-gray-300',
-        'bg-white text-sm',
+        'bg-white text-sm text-nowrap',
         'hover:bg-bg-hover transition-colors',
         value ? 'text-text-primary' : 'text-gray-500',
         className,

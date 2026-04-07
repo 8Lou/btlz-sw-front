@@ -7,6 +7,8 @@ declare module '@tanstack/table-core' {
   interface TableMeta<TData extends RowData> {
     totals?: MonthlyPlanningTotals;
     onTagsChange?: () => void;
+    /** Превью (картинка и подпись) для ячейки заголовка, например закреплённой колонки (сейчас есть в checklist). */
+    headerThumbnail?: { imageUrl?: string; alt: string };
   }
   interface ColumnMeta<TData extends RowData, TValue> {
     /** Текст заголовка колонки. Нужен, если header это шаблон. */
