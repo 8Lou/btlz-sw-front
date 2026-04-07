@@ -18,16 +18,15 @@ export function formatCurrencyRub(
   minimumFraction: number = 0,
   maximumFraction: number | undefined = undefined,
 ): string {
-  if (value === null || value === undefined) return '0 ₽';
   const num = typeof value === 'string' ? Number(value) : value;
-  if (!isFinite(num as number)) return '0 ₽';
+  const checkedNum = num === null || num === undefined || !isFinite(num as number) ? 0 : num;
   return new Intl.NumberFormat('ru-RU', {
     style: 'currency',
     currency: Currency.RUB,
     minimumFractionDigits: minimumFraction,
     maximumFractionDigits: maximumFraction ?? minimumFraction,
     useGrouping: true,
-  }).format(num as number);
+  }).format(checkedNum);
 }
 
 export function formatCurrencyRubNullable(value: number | string | null | undefined): string {
