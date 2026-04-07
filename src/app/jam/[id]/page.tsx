@@ -2,7 +2,7 @@
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import React from 'react';
 
-export function JamPage() {
+export default function JamPage() {
   return (
     <LayoutTablePage>
       <div className="px-4 pb-2.5 h-full flex flex-col">
@@ -19,5 +19,3 @@ export function JamPage() {
     </LayoutTablePage>
   );
 }
-
-export default JamPage;
