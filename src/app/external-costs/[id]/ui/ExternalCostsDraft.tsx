@@ -83,6 +83,12 @@ export default function ExternalCostsDraft({
     });
   };
 
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter') {
+      event.currentTarget.blur();
+    }
+  };
+
   const renderActionCell = (descriptor: TableCellDescriptor<ExternalCostRow>) => (
     <DraftCell key={descriptor.key} descriptor={descriptor} TableCellComponent={TableCellComponent}>
       <div className="w-full px-2 flex items-center justify-center gap-2">
@@ -143,6 +149,7 @@ export default function ExternalCostsDraft({
                 className="bg-background!"
                 value={draftRow?.source ?? ''}
                 onChange={(event) => onDraftChange({ source: event.target.value })}
+                onKeyDown={handleKeyDown}
               />
             </div>
           </DraftCell>
@@ -198,6 +205,7 @@ export default function ExternalCostsDraft({
               value={draftRow?.costs ?? ''}
               maxLength={MAX_COST_INPUT_LENGTH}
               onChange={handleCostsChange}
+              onKeyDown={handleKeyDown}
             />
           </DraftCell>
         );
