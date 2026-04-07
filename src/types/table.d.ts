@@ -9,6 +9,9 @@ declare module '@tanstack/table-core' {
     onTagsChange?: () => void;
     /** Превью (картинка и подпись) для ячейки заголовка, например закреплённой колонки (сейчас есть в checklist). */
     headerThumbnail?: { imageUrl?: string; alt: string };
+    ctrRsAutoBadge?: string;
+    ctrAutoBadge?: string;
+    maxCpcBadge?: string;
   }
   interface ColumnMeta<TData extends RowData, TValue> {
     /** Текст заголовка колонки. Нужен, если header это шаблон. */

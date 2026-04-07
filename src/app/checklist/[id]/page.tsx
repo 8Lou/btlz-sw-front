@@ -4,7 +4,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { useChecklistSections } from './model/useChecklistSections';
 import { useWorkspaceId } from '@/contexts/WorkspaceContext';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
-import { getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
+import {
+  getCoreRowModel,
+  getSortedRowModel,
+  type SortingState,
+  type TableMeta,
+  useReactTable,
+} from '@tanstack/react-table';
 import {
   CHECKLIST_TABLE_BLOCKS,
   CHECKLIST_ROW_BLOCKS,
@@ -12,13 +18,12 @@ import {
   composeRowsByBlocks,
   composePinnedColumns,
 } from './blocks';
-import { ColumnBadge } from './blocks/flat-rate';
 import type { ChecklistRow } from './model/ChecklistRow';
 import ChecklistTable from './ui/ChecklistTable';
 import { ChecklistTableToolbar } from './ui/ChecklistTableToolbar';
-import { getWbChecklist, getDateFrom, getWbChecklistFilters } from './api';
+import { getWbChecklist, getDateFrom, getWbChecklistFilters, USE_CHECKLIST_MOCK } from './api';
 import { CHECKLIST_MOCK } from '@/app/api/wb-checklist/mock';
-import { formatCurrencyRubNullable, formatFractionPercentNullable } from '@/utils/format';
+import { formatCurrencyRubNullableShort, formatFractionPercentNullable } from '@/utils/format';
 import type { ChecklistFiltersResponse, ChecklistResponse } from './model/checklist.types';
 import { PRODUCT_IMAGE_URL_SUFFIX } from '@/shared/consts/productImage';
 import { useFilterController } from '@/features/filter-controller';
@@ -98,7 +103,7 @@ export default function ChecklistPage() {
 
   const checklistDisplay = useMemo<ChecklistResponse | undefined>(() => {
     if (data?.days?.length) return data;
-    if (CHECKLIST_MOCK) return CHECKLIST_MOCK;
+    if (USE_CHECKLIST_MOCK) return CHECKLIST_MOCK;
     return data;
   }, [data]);
 
@@ -114,22 +119,29 @@ export default function ChecklistPage() {
 
   const general = checklistDisplay?.general;
   const imageUrl = general?.imageUrl;
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const tableMeta: TableMeta<ChecklistRow> = {
+    headerThumbnail: {
+      imageUrl: imageUrl ? imageUrl + PRODUCT_IMAGE_URL_SUFFIX : undefined,
+      alt: general?.title ?? '',
+    },
+    ctrAutoBadge: formatFractionPercentNullable(checklistDisplay?.summary?.ctrAuto ?? null) ?? '—',
+    ctrRsAutoBadge:
+      formatFractionPercentNullable(checklistDisplay?.summary?.ctrRsAuto ?? null) ?? '—',
+    maxCpcBadge: formatCurrencyRubNullableShort(checklistDisplay?.maxValues?.maxCpc ?? null) ?? '—',
+  };
 
   const table = useReactTable<ChecklistRow>({
     data: rows,
     columns,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    state: { columnVisibility },
+    state: { columnVisibility, sorting },
+    onSortingChange: setSorting,
     initialState: {
       columnPinning: { left: PINNED_COLUMNS },
     },
-    meta: {
-      headerThumbnail: {
-        imageUrl: imageUrl ? imageUrl + PRODUCT_IMAGE_URL_SUFFIX : undefined,
-        alt: general?.title ?? '',
-      },
-    },
+    meta: tableMeta,
   });
 
   const setAllRows = useChecklistStore((s) => s.setAllRows);
@@ -138,36 +150,13 @@ export default function ChecklistPage() {
     setAllRows(checklistDisplay?.days ?? []);
   }, [checklistDisplay, setAllRows]);
 
-  const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null);
-
   return (
     <LayoutTablePage>
       <div className="py-page-padding-y px-4 h-full flex flex-col">
         <h1 className="pageHeader mt-5">Чек-лист</h1>
 
         <div className="flex-1 h-full flex flex-col min-h-0">
-          <div
-            ref={setContainerEl}
-            className="relative border border-gray-600 rounded-[10px] h-full overflow-hidden flex flex-col"
-          >
-            <ColumnBadge
-              containerEl={containerEl}
-              columnId="ctrRsAuto"
-              color="var(--color-primary-500)"
-              title="Рынок"
-              value={
-                formatFractionPercentNullable(checklistDisplay?.summary?.ctrRsAuto ?? null) ?? '—'
-              }
-              className="-translate-y-3"
-            />
-            <ColumnBadge
-              containerEl={containerEl}
-              columnId="cpcRsAuto"
-              color="var(--color-danger-500)"
-              title="MAX"
-              value={formatCurrencyRubNullable(checklistDisplay?.maxValues?.maxCpc ?? null) ?? '—'}
-              className="-translate-y-3"
-            />
+          <div className="relative border border-gray-600 rounded-[10px] h-full overflow-hidden flex flex-col">
             <div className="overflow-hidden flex-1 flex flex-col">
               <ChecklistTable
                 table={table}

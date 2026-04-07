@@ -85,9 +85,10 @@ const VirtualTableBody = <TRowData extends RowData>({
 
     return (
       <tbody style={tbodyStyle} role="rowgroup">
-        {rows.map((row) => (
+        {rows.map((row, rowIndex) => (
           <TableBodyRowComp<TRowData>
             key={`${row.id}-${visibleColumnsKey}`}
+            displayRowIndex={rowIndex}
             isSelected={row.getIsSelected()}
             row={row}
             table={table}
@@ -131,6 +132,7 @@ const VirtualTableBody = <TRowData extends RowData>({
           return (
             <TableBodyRowComp
               key={`${row.id}-${visibleColumnsKey}`}
+              displayRowIndex={virtualRow.index}
               isSelected={row.getIsSelected()}
               row={row}
               table={table}

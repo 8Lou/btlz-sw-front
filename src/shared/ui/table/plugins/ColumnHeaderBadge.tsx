@@ -1,0 +1,31 @@
+import clsx from 'clsx';
+import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
+
+interface ColumnHeaderBadgeProps {
+  color: string;
+  value: string | number;
+  title?: string;
+  className?: string;
+}
+
+export function ColumnHeaderBadge({ color, value, title, className }: ColumnHeaderBadgeProps) {
+  return (
+    <div
+      className={clsx(
+        'absolute left-1/2 -top-20 z-40 h-9 w-19 -translate-x-1/2 rounded-md border bg-white',
+        className,
+      )}
+      style={{ borderColor: color, color }}
+    >
+      <InfoTooltip
+        text={title}
+        parentClassName="has-tooltip-indicator w-full h-full flex items-center justify-center"
+      >
+        <div className="cursor-pointer flex flex-col items-center justify-center text-xs font-medium">
+          <span>{title}</span>
+          <span>{value}</span>
+        </div>
+      </InfoTooltip>
+    </div>
+  );
+}
