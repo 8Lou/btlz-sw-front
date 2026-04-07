@@ -59,7 +59,7 @@ export default columnHelper.group({
         thStyles: commonThStyles,
         tooltipText: 'Расчетная максимальная цена клика, при которой вы получите желаемую маржу',
       },
-      cell: ({ row }) => formatCurrencyRub(row.original.margWithDrrMaxCpc),
+      cell: ({ row }) => formatCurrencyRub(row.original.margWithDrrMaxCpc, 2),
     }),
   ],
 });

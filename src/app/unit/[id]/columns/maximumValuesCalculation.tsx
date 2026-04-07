@@ -33,7 +33,7 @@ export default columnHelper.group({
         tooltipText:
           'Расчётная максимальная цена клика, при которой товар будет работать в 0.\n\nПревышаете показатель - работаете в минус.\n\nПоказатель динамичен и пересчитывается ежедневно, с учётом конверсий, % выкупа, % органики и других показателей',
       },
-      cell: ({ row }) => formatCurrencyRub(row.original.maxCpc),
+      cell: ({ row }) => formatCurrencyRub(row.original.maxCpc, 2),
     }),
     columnHelper.accessor('maxCartPrice', {
       header: 'Макс. цена корзины',
