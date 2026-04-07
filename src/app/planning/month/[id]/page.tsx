@@ -12,7 +12,14 @@ import {
 } from '@tanstack/react-table';
 import { MonthlyPlanningFilters, PlanType, DrrType } from './model/types';
 import { useMonthlyPlanningData } from './model/tableHooks';
-import { getInitialFilters, filterRow } from './utils/filterHelpers';
+import {
+  getInitialFilters,
+  filterRow,
+  MONTHLY_PLANNING_DEFAULT_PRODUCT_FILTERS,
+} from './utils/filterHelpers';
+import type { FilterSource } from '@/features/filter-controller';
+import { useFilterController } from '@/features/filter-controller';
+import type { FilterPopoverRenderContext } from '@/shared/ui/filter-popover/FilterPopoverTrigger';
 import {
   PLANNING_TABLE_BLOCKS,
   PLANNING_ROW_BLOCKS,
@@ -38,7 +45,12 @@ import {
   useRef,
   useState,
 } from 'react';
-import { upsertMonthlyPlanning, USE_MONTHLY_PLANNING_MOCK } from '@/app/planning/month/[id]/api';
+import {
+  getSkuSelectorData,
+  upsertMonthlyPlanning,
+  USE_MONTHLY_PLANNING_MOCK,
+} from '@/app/planning/month/[id]/api';
+import { skuSelectorResponseToFilterSources } from './lib/planMonthSkuFilterSources';
 import {
   getDefaultExpandedSections,
   loadExpandedSections,
@@ -51,7 +63,6 @@ export default function MonthlyPlanningPage() {
   const { isAuth } = useAuthRedirect();
   const { id } = useParams();
   const queryClient = useQueryClient();
-  const [revalidationFlag, setRevalidationFlag] = useState(false);
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({ nm_id: false });
   const [filters, setFilters] = useState<MonthlyPlanningFilters>(getInitialFilters);
   const [sorting, handleSortingChange] = useSingleSorting({ id: 'nm_id', desc: false });
@@ -84,8 +95,87 @@ export default function MonthlyPlanningPage() {
     saveExpandedSections(workspaceId, expandedSections);
   }, [expandedSections, storageReadyWorkspaceId, workspaceId]);
 
+  const [filtersData, setFiltersData] = useState<FilterSource[] | undefined>();
+  const [appliedFiltersData, setAppliedFiltersData] = useState<FilterSource[] | undefined>();
+
+  const planningMonth = filters.month ?? new Date().getMonth() + 1;
+
+  const handleCategoryFiltersChange = useCallback(
+    (resolved: Record<string, string[]> | null) => {
+      if (!workspaceId) return;
+      if (!resolved) {
+        setAppliedFiltersData(undefined);
+        return;
+      }
+      getSkuSelectorData(workspaceId, planningMonth, {
+        mode: 'filter',
+        category: resolved.category?.[0],
+        tradeMark: resolved.tradeMark?.[0],
+        tag: resolved.tag?.[0],
+        splice: resolved.splice?.[0],
+        cabinet: resolved.cabinet?.[0],
+      })
+        .then(skuSelectorResponseToFilterSources)
+        .then(setAppliedFiltersData);
+    },
+    [workspaceId, planningMonth],
+  );
+
+  useEffect(() => {
+    if (!workspaceId) return;
+    setAppliedFiltersData(undefined);
+    getSkuSelectorData(workspaceId, planningMonth, { mode: 'filter' })
+      .then(skuSelectorResponseToFilterSources)
+      .then(setFiltersData);
+  }, [workspaceId, planningMonth]);
+
+  const { filterProps, persist, getSelectedNmIds, resetAll } = useFilterController({
+    filterSources: filtersData,
+    skuFilterSources: appliedFiltersData ?? filtersData,
+    onCategoryFiltersChange: handleCategoryFiltersChange,
+    isSingleSelect: false,
+    persistKey: workspaceId ? `filter:monthly-planning:${workspaceId}:${planningMonth}` : undefined,
+    onRestoredNmIds: (nmIds) => {
+      if (nmIds.length > 0) {
+        setFilters((prev) => ({
+          ...prev,
+          ...MONTHLY_PLANNING_DEFAULT_PRODUCT_FILTERS,
+          nmId: nmIds,
+        }));
+      }
+    },
+  });
+
+  const handleFilterApply = useCallback(
+    (ctx: FilterPopoverRenderContext) => {
+      persist();
+      const nmIds = getSelectedNmIds();
+      setFilters((prev) => ({
+        ...prev,
+        ...MONTHLY_PLANNING_DEFAULT_PRODUCT_FILTERS,
+        nmId: nmIds,
+      }));
+      ctx.close();
+    },
+    [persist, getSelectedNmIds],
+  );
+
+  const handleFilterReset = useCallback(
+    (ctx: FilterPopoverRenderContext) => {
+      resetAll();
+      setAppliedFiltersData(undefined);
+      if (workspaceId) {
+        getSkuSelectorData(workspaceId, planningMonth, { mode: 'filter' })
+          .then(skuSelectorResponseToFilterSources)
+          .then(setFiltersData);
+      }
+      setFilters((prev) => ({ ...prev, ...MONTHLY_PLANNING_DEFAULT_PRODUCT_FILTERS }));
+      ctx.close();
+    },
+    [resetAll, workspaceId, planningMonth],
+  );
+
   const { monthlyPlanningData, isPlaceholderData, totals } = useMonthlyPlanningData(
-    revalidationFlag,
     filters,
     workspaceId,
     sorting,
@@ -212,10 +302,6 @@ export default function MonthlyPlanningPage() {
     },
   });
 
-  const handleRevalidate = useCallback(() => {
-    setRevalidationFlag((prev) => !prev);
-  }, []);
-
   if (!isAuth) {
     return null;
   }
@@ -242,10 +328,9 @@ export default function MonthlyPlanningPage() {
                 table={table}
                 filters={filters}
                 setFilters={setFilters}
-                allProducts={localData}
-                allDataLength={monthlyPlanningData.length}
-                curDataLength={filteredData.length}
-                onEditClick={handleRevalidate}
+                filterProps={filterProps}
+                onFilterApply={handleFilterApply}
+                onFilterReset={handleFilterReset}
               />
               {monthlyPlanningData.length === 0 ? (
                 <div className="flex flex-1 items-center justify-center py-12">

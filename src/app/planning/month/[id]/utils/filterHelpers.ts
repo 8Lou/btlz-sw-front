@@ -1,13 +1,21 @@
 import type { MonthlyPlanningFilters } from '../model/types';
 import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 
-export const getInitialFilters = (): MonthlyPlanningFilters => ({
-  month: new Date().getMonth() + 1,
+/** Сброс полей фильтра как в чеклисте — только nmId и категории из API */
+export const MONTHLY_PLANNING_DEFAULT_PRODUCT_FILTERS: Pick<
+  MonthlyPlanningFilters,
+  'nmId' | 'abcCategory' | 'strategy' | 'fromSeasonPlan' | 'mainCluster'
+> = {
   nmId: [],
   abcCategory: null,
   strategy: '',
   fromSeasonPlan: null,
   mainCluster: '',
+};
+
+export const getInitialFilters = (): MonthlyPlanningFilters => ({
+  month: new Date().getMonth() + 1,
+  ...MONTHLY_PLANNING_DEFAULT_PRODUCT_FILTERS,
 });
 
 export const filterRow = (row: MonthlyPlanningRow, filters: MonthlyPlanningFilters): boolean => {

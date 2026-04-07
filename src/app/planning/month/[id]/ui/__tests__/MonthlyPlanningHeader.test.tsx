@@ -33,7 +33,16 @@ function TableWrapper() {
     isWeeklyCalculation: false,
   };
   const setFilters = jest.fn();
-  return <MonthlyPlanningHeader table={table} filters={filters} setFilters={setFilters} />;
+  return (
+    <MonthlyPlanningHeader
+      table={table}
+      filters={filters}
+      setFilters={setFilters}
+      filterProps={{}}
+      onFilterApply={jest.fn()}
+      onFilterReset={jest.fn()}
+    />
+  );
 }
 
 describe('MonthlyPlanningHeader', () => {
