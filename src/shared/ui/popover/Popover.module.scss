@@ -3,8 +3,8 @@
   max-width: 325px;
   position: fixed;
   z-index: 9999;
-  background: #ffffff;
-  border: 1px solid #f1f1f4;
+  background: var(--color-background);
+  border: 1px solid var(--color-gray-200);
   border-radius: 8px;
   box-shadow:
     0 10px 15px -3px rgba(0, 0, 0, 0.1),
@@ -43,7 +43,7 @@
 
 .popoverLabel {
   font-size: 14px;
-  color: #252f4a;
+  color: var(--color-gray-800);
   font-weight: 400;
   cursor: pointer;
   flex: 1;
@@ -57,5 +57,5 @@
   display: flex;
   gap: 8px;
   padding: 10px 20px 20px 20px;
-  border-top: 1px solid #f1f1f4;
+  border-top: 1px solid var(--color-gray-200);
 }

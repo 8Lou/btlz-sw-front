@@ -5,11 +5,11 @@
   width: 100%;
   @include rnp-height(row, default);
   display: flex;
-  border-color: #78829d;
+  border-color: var(--color-gray-600);
 }
 
 .rowBorderBottom {
-  border-bottom: 1px solid #78829d;
+  border-bottom: 1px solid var(--color-gray-600);
 }
 
 .titleCell {
@@ -17,7 +17,7 @@
   height: 100%;
   padding: 10px 12px;
   padding-right: 3px;
-  border-right: 1px solid #dbdfe9;
+  border-right: 1px solid var(--color-gray-300);
   display: flex;
   align-items: center;
 }
@@ -63,7 +63,7 @@
 }
 
 div:has(> .labelTop) {
-  border-right: 1px solid #dbdfe9;
+  border-right: 1px solid var(--color-gray-300);
   @include rnp-width(column, metric-subheader);
 }
 
@@ -75,7 +75,7 @@ div:has(> .labelTop) {
 .labelTop {
   background-color: var(--white-active);
   height: 50%;
-  border-bottom: 1px solid #dbdfe9;
+  border-bottom: 1px solid var(--color-gray-300);
   display: flex;
   align-items: center;
 }
@@ -104,7 +104,7 @@ div:has(> .labelTop) {
 
 .valueTop {
   background-color: var(--white-active);
-  border-bottom: 1px solid #dbdfe9;
+  border-bottom: 1px solid var(--color-gray-300);
   display: flex;
   align-items: center;
   justify-content: center;

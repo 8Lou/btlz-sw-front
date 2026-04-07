@@ -15,7 +15,7 @@
     .noImage {
       color: #999;
       text-align: center;
-      background-color: #f5f5f5;
+      background-color: var(--color-gray-40);
       border: 1px dashed #ddd;
       border-radius: 4px;
       justify-content: center;
@@ -30,7 +30,7 @@
 
     .title {
       font-size: 14px;
-      color: #252f4a;
+      color: var(--color-gray-800);
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;
@@ -38,7 +38,7 @@
     }
     .text {
       font-size: 12px;
-      color: #78829d;
+      color: var(--color-gray-600);
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;

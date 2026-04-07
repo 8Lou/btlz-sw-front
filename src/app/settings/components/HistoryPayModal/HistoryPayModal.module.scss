@@ -53,15 +53,15 @@
   font-weight: 500;
 
   &.success {
-    color: #04b440;
+    color: var(--color-success-active);
   }
 
   &.error {
-    color: #f8285a;
+    color: var(--color-danger);
   }
 
   &.pending {
-    color: #f6b100;
+    color: var(--color-warning);
   }
 }
 

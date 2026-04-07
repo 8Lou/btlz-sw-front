@@ -43,12 +43,12 @@
   }
 
   .error {
-    color: #f8285a;
+    color: var(--color-danger);
   }
 }
 
 .toast {
-  background-color: #fff;
+  background-color: var(--color-background);
   display: flex;
   align-items: center;
   border-radius: 100px;
@@ -68,7 +68,7 @@
 }
 
 .access {
-  background-color: #eafff1;
+  background-color: var(--color-success-light);
   border-color: #22c55e;
 
   path {
@@ -77,14 +77,14 @@
 }
 
 .warning {
-  background-color: #fff8dd;
+  background-color: var(--color-warning-light);
   border-color: #facc15;
   path {
     stroke: #facc15;
   }
 }
 .error {
-  background-color: #ffeef3;
+  background-color: var(--color-danger-light);
   border-color: #ef4444;
   path {
     stroke: #ef4444;

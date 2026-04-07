@@ -51,7 +51,7 @@
   top: 56px;
   background: white;
   border-radius: 12px;
-  border: 1px solid #dbdfe9;
+  border: 1px solid var(--color-gray-300);
   z-index: 50;
 }
 
@@ -59,7 +59,7 @@
   display: flex;
   gap: 16px;
   padding: 20px;
-  border-bottom: 1px solid #f1f1f4;
+  border-bottom: 1px solid var(--color-gray-200);
 }
 
 .userDetails {
@@ -68,8 +68,8 @@
 }
 
 .ownerBadge {
-  color: #d81a48;
-  background: #ffeef3;
+  color: var(--color-danger-600);
+  background: var(--color-danger-light);
   border: 1px solid #f8285a33;
   border-radius: 4px;
   font-size: 10px;
@@ -98,7 +98,7 @@
 .userEmail {
   font-size: 12px;
   line-height: 1.33;
-  color: #4b5675;
+  color: var(--color-gray-700);
 }
 
 .tariffSection {
@@ -108,7 +108,7 @@
   padding-top: 22px;
   padding-bottom: 22px;
   gap: 12px;
-  border-bottom: 1px solid #f1f1f4;
+  border-bottom: 1px solid var(--color-gray-200);
 }
 
 .tariffInfo {
@@ -130,11 +130,11 @@
   gap: 4px;
   font-size: 14px;
   line-height: 1.14;
-  color: #99a1b7;
+  color: var(--color-gray-500);
 }
 
 .tariffDateWarning {
-  color: #f8285a;
+  color: var(--color-danger);
 }
 
 .dropdownTabs {
@@ -171,10 +171,10 @@
   gap: 4px;
   font-size: 14px;
   line-height: 1.14;
-  color: #99a1b7;
+  color: var(--color-gray-500);
 }
 
 .logoutSection {
-  border-top: 1px solid #f1f1f4;
+  border-top: 1px solid var(--color-gray-200);
   padding: 10px 20px 20px 20px;
 }

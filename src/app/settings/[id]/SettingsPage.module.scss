@@ -2,7 +2,7 @@
   min-height: calc(100vh - 53px - 32px);
   position: relative;
   margin: 23px 16px 16px 16px;
-  border: 1px solid #dbdfe9;
+  border: 1px solid var(--color-gray-300);
   border-radius: 16px;
   display: flex;
   flex-direction: column;
@@ -24,7 +24,7 @@
   margin: 0 auto;
   margin-top: 16px;
   border-radius: 16px;
-  background: #ececf0;
+  background: var(--color-gray-70);
 }
 
 @media screen and (max-width: 1440px) {
@@ -54,7 +54,7 @@
 }
 
 .tabActive {
-  background: #ffffff;
+  background: var(--color-background);
   border-radius: 12px;
   box-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.1);
 }
@@ -75,7 +75,7 @@
     width: 100%;
     background: white;
     bottom: 24px;
-    border-top: 1px solid #f1f1f4;
+    border-top: 1px solid var(--color-gray-200);
   }
   &Cotainer {
     margin: 24px 24px 0 24px;
