@@ -27,6 +27,7 @@ const MOCK_DAY = {
   advSumSearchAuto: 27.04,
   cpcSearchAuto: { value: 1.49, gradientValue: 0.567 },
   ctrSearchAuto: 0.1155,
+  ctrSearchAutoSubjectDiff: 0.008,
   cpmSearchAuto: { value: 100, gradientValue: 0.567 },
   viewsRsManual: 2000,
   viewsSearchManual: 1000,

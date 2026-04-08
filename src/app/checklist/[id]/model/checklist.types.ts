@@ -106,6 +106,7 @@ export interface ChecklistDay {
   advSumSearchAuto: number;
   cpcSearchAuto: GradientValue;
   ctrSearchAuto: number;
+  ctrSearchAutoSubjectDiff?: number | null;
   cpmSearchAuto: GradientValue;
   viewsRsManual: number;
   viewsSearchManual: number;

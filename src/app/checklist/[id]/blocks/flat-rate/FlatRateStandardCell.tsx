@@ -7,8 +7,10 @@ import type { FlatRateFieldName } from './config';
 import {
   getFlatRateClicksAutoColor,
   getFlatRateClicksRsAutoColor,
+  getFlatRateClicksSearchAutoColor,
   getFlatRateCpcAutoClassName,
   getFlatRateCpcRsAutoClassName,
+  getFlatRateCpcSearchAutoClassName,
 } from './config';
 import type { GradientValue } from '@/app/checklist/[id]/model/checklist.types';
 
@@ -35,6 +37,54 @@ const getNumberValue = (value: FlatRateNumericValue): number | null => {
   return null;
 };
 
+const getCpcColorClassName = (
+  fieldName: FlatRateFieldName,
+  value: number | null,
+  row: ChecklistRow,
+): string => {
+  switch (fieldName) {
+    case 'cpcRsAuto':
+      return getFlatRateCpcRsAutoClassName(value, getNumberValue(row.cpcAuto));
+    case 'cpcAuto':
+      return getFlatRateCpcAutoClassName(value, getNumberValue(row.cpcRsAuto));
+    case 'cpcSearchAuto':
+      return getFlatRateCpcSearchAutoClassName(value, getNumberValue(row.cpcAuto));
+    default:
+      return '';
+  }
+};
+
+const getClicksValue = (fieldName: FlatRateFieldName, row: ChecklistRow): number | null => {
+  switch (fieldName) {
+    case 'clicksRsAuto':
+      return getNumberValue(row.clicksRsAuto);
+    case 'clicksAuto':
+      return getNumberValue(row.clicksAuto);
+    case 'clicksSearchAuto':
+      return getNumberValue(row.clicksSearchAuto);
+    default:
+      return null;
+  }
+};
+
+const getClicksColor = (
+  fieldName: FlatRateFieldName,
+  value: number | null,
+  minValue: number | null,
+  maxValue: number | null,
+): string | null => {
+  switch (fieldName) {
+    case 'clicksRsAuto':
+      return getFlatRateClicksRsAutoColor(value, minValue, maxValue);
+    case 'clicksAuto':
+      return getFlatRateClicksAutoColor(value, minValue, maxValue);
+    case 'clicksSearchAuto':
+      return getFlatRateClicksSearchAutoColor(value, minValue, maxValue);
+    default:
+      return null;
+  }
+};
+
 export const FlatRateStandardCell = ({
   value: rawValue,
   format,
@@ -46,30 +96,19 @@ export const FlatRateStandardCell = ({
   const value = getNumberValue(rawValue);
   const formattedValue =
     format === CELL_FORMAT.RUB ? formatCurrencyRubNullable(value) : formatNumber(value);
-  const cpcColorClassName =
-    fieldName === 'cpcRsAuto'
-      ? getFlatRateCpcRsAutoClassName(value, getNumberValue(row.cpcAuto))
-      : fieldName === 'cpcAuto'
-        ? getFlatRateCpcAutoClassName(value, getNumberValue(row.cpcRsAuto))
-        : '';
-  const clicksValues =
-    fieldName === 'clicksRsAuto'
-      ? rows
-          .map((tableRow) => getNumberValue(tableRow.clicksRsAuto))
-          .filter((rowValue): rowValue is number => rowValue !== null && rowValue !== 0)
-      : fieldName === 'clicksAuto'
-        ? rows
-            .map((tableRow) => getNumberValue(tableRow.clicksAuto))
-            .filter((rowValue): rowValue is number => rowValue !== null && rowValue !== 0)
-        : [];
+  const cpcColorClassName = getCpcColorClassName(fieldName, value, row);
+  const clicksValues = rows.reduce<number[]>((acc, tableRow) => {
+    const rowValue = getClicksValue(fieldName, tableRow);
+
+    if (rowValue !== null && rowValue !== 0) {
+      acc.push(rowValue);
+    }
+
+    return acc;
+  }, []);
   const clicksMinValue = clicksValues.length ? Math.min(...clicksValues) : null;
   const clicksMaxValue = clicksValues.length ? Math.max(...clicksValues) : null;
-  const clicksColor =
-    fieldName === 'clicksRsAuto'
-      ? getFlatRateClicksRsAutoColor(value, clicksMinValue, clicksMaxValue)
-      : fieldName === 'clicksAuto'
-        ? getFlatRateClicksAutoColor(value, clicksMinValue, clicksMaxValue)
-        : null;
+  const clicksColor = getClicksColor(fieldName, value, clicksMinValue, clicksMaxValue);
   const hasConditionalCellBg = Boolean(cpcColorClassName) || Boolean(clicksColor);
 
   return (

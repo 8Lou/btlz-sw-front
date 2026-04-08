@@ -19,55 +19,49 @@ import { FlatRateStandardCell } from './FlatRateStandardCell';
 import {
   FLAT_RATE_AUTO_COLUMNS,
   FLAT_RATE_COLUMNS,
+  FLAT_RATE_SEARCH_AUTO_COLUMNS,
   getFlatRateCtrAutoSubjectDiffClassName,
   getFlatRateCtrDiffClassName,
+  getFlatRateCtrSearchAutoSubjectDiffClassName,
 } from './config';
 
 const STYLES = {
-  headerMain: clsx(
-    'h-8.75! flex items-center justify-center font-semibold text-sm whitespace-pre-line',
-    'leading-[120%]',
-  ),
-  headerSub: clsx('h-8.75 flex items-center justify-center font-medium text-sm', 'leading-[100%]'),
-  cell: clsx('w-full h-full flex items-center justify-center'),
-  thBase: clsx(
-    'bg-yellow-200! font-sans! p-0! [&::before]:hidden !overflow-visible',
-    'flex flex-col',
-  ),
-  tdBase: clsx('h-10! p-0! text-center! font-sans! text-sm!'),
+  headerMain:
+    'h-8.75! flex items-center justify-center font-semibold text-sm whitespace-pre-line leading-[120%]',
+  headerSub: 'h-8.75 flex items-center justify-center font-medium text-sm leading-[100%]',
+  cell: 'w-full h-full flex items-center justify-center',
+  thBase: 'bg-yellow-200! font-sans! p-0! [&::before]:hidden !overflow-visible flex flex-col',
+  tdBase: 'h-10! p-0! text-center! font-sans! text-sm!',
 } as const;
 
 const renderSortableHeaderTitle = (title: string, sortState: 'asc' | 'desc' | 'none') => (
-  <div className="w-full h-full flex items-center justify-center">
-    <span>{title}</span>
-    <span className="pl-2">
+  <div className={STYLES.cell}>
+    <span className="pl-1">{title}</span>
+    <span className="pl-1">
       <SortIcon width={14} height={14} sortState={sortState} />
     </span>
   </div>
 );
 
 const renderColumnBadge = (columnId: string, tableMeta?: TableMeta<ChecklistRow>) => {
-  if (columnId === 'ctrAuto' && tableMeta?.ctrAutoBadge != null) {
-    return (
-      <ColumnHeaderBadge
-        color="var(--color-primary-500)"
-        title="Рынок"
-        value={tableMeta.ctrAutoBadge}
-      />
-    );
+  const ctrBadgeByColumnId = {
+    ctrAuto: tableMeta?.ctrAutoBadge,
+    ctrRsAuto: tableMeta?.ctrRsAutoBadge,
+    ctrSearchAuto: tableMeta?.ctrSearchAutoBadge,
+  } as const;
+  const ctrBadge = ctrBadgeByColumnId[columnId as keyof typeof ctrBadgeByColumnId] || '0,00%';
+
+  if (
+    (columnId === 'ctrAuto' || columnId === 'ctrRsAuto' || columnId === 'ctrSearchAuto') &&
+    ctrBadge != null
+  ) {
+    return <ColumnHeaderBadge color="var(--color-primary-500)" title="Рынок" value={ctrBadge} />;
   }
 
-  if (columnId === 'ctrRsAuto' && tableMeta?.ctrRsAutoBadge != null) {
-    return (
-      <ColumnHeaderBadge
-        color="var(--color-primary-500)"
-        title="Рынок"
-        value={tableMeta.ctrRsAutoBadge}
-      />
-    );
-  }
-
-  if ((columnId === 'cpcRsAuto' || columnId === 'cpcAuto') && tableMeta?.maxCpcBadge != null) {
+  if (
+    (columnId === 'cpcRsAuto' || columnId === 'cpcAuto' || columnId === 'cpcSearchAuto') &&
+    tableMeta?.maxCpcBadge != null
+  ) {
     return (
       <ColumnHeaderBadge
         color="var(--color-danger-500)"
@@ -131,7 +125,9 @@ const createCtrCombinedColumn = (config: FlatRateColumnConfig) => {
             className={clsx(
               config.subjectDiffFieldName === 'ctrAutoSubjectDiff'
                 ? getFlatRateCtrAutoSubjectDiffClassName(diffValue)
-                : getFlatRateCtrDiffClassName(diffValue),
+                : config.subjectDiffFieldName === 'ctrSearchAutoSubjectDiff'
+                  ? getFlatRateCtrSearchAutoSubjectDiffClassName(diffValue)
+                  : getFlatRateCtrDiffClassName(diffValue),
               'text-[10px]',
             )}
           >
@@ -216,6 +212,9 @@ const flatRateBlockColumns = FLAT_RATE_COLUMNS.map((config) =>
 const flatRateAutoBlockColumns = FLAT_RATE_AUTO_COLUMNS.map((config) =>
   config.type === 'ctr' ? createCtrCombinedColumn(config) : createStandardColumn(config),
 );
+const flatRateSearchAutoBlockColumns = FLAT_RATE_SEARCH_AUTO_COLUMNS.map((config) =>
+  config.type === 'ctr' ? createCtrCombinedColumn(config) : createStandardColumn(config),
+);
 
 const flatRateGroupColumn = columnHelper.group({
   id: 'flat_rate',
@@ -237,6 +236,16 @@ const flatRateAutoGroupColumn = columnHelper.group({
   columns: flatRateAutoBlockColumns,
 });
 
+const flatRateSearchAutoGroupColumn = columnHelper.group({
+  id: 'flat_rate_search_auto',
+  header: 'Поиск + Каталог',
+  meta: {
+    thClassName:
+      'bg-yellow-200! [&::before]:hidden border-b! border-gray-300! h-8.75! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0!',
+  },
+  columns: flatRateSearchAutoBlockColumns,
+});
+
 export const flatRateBlock = {
   id: 'flat_rate',
   section: {
@@ -246,7 +255,10 @@ export const flatRateBlock = {
     defaultExpanded: true,
     barMarginLeft: 0,
     barHeaderHeight: 105,
-    columnIds: FLAT_RATE_COLUMNS.map((c) => c.id),
+    columnIds: [
+      ...FLAT_RATE_COLUMNS.map((c) => c.id),
+      ...FLAT_RATE_SEARCH_AUTO_COLUMNS.map((c) => c.id),
+    ],
   },
   columns: [flatRateGroupColumn] as ColumnDef<ChecklistRow>[],
 };
@@ -254,4 +266,9 @@ export const flatRateBlock = {
 export const flatRateAutoBlock = {
   id: 'flat_rate_auto',
   columns: [flatRateAutoGroupColumn] as ColumnDef<ChecklistRow>[],
+};
+
+export const flatRateSearchAutoBlock = {
+  id: 'flat_rate_search_auto',
+  columns: [flatRateSearchAutoGroupColumn] as ColumnDef<ChecklistRow>[],
 };
