@@ -35,8 +35,8 @@ export function createSectionBarColumnDef<TRow extends RowData>(
         width: totalWidth,
         minWidth: totalWidth,
         maxWidth: totalWidth,
-        height: headerBarHeight,
-        maxHeight: headerBarHeight,
+        height: '100%',
+        minHeight: headerBarHeight,
       }}
     >
       <button
@@ -73,7 +73,7 @@ export function createSectionBarColumnDef<TRow extends RowData>(
     enableSorting: false,
     meta: {
       isSectionBar: true,
-      thClassName: '!p-0 !border-0 !align-top !min-w-0 !overflow-hidden',
+      thClassName: '!p-0 !border-0 !border-b-0 !align-top !min-w-0 !overflow-hidden !shadow-none',
       tdClassName: '!min-w-0',
       disableCellSelection: true,
       thStyles: () => ({
@@ -83,10 +83,10 @@ export function createSectionBarColumnDef<TRow extends RowData>(
         padding: 0,
         verticalAlign: 'top',
         borderLeft: `1px solid ${BAR_BORDER_COLOR}`,
-        borderBottom: `1px solid ${BAR_BORDER_COLOR}`,
+        borderBottom: 'none',
         backgroundColor: 'transparent',
-        height: headerBarHeight,
-        maxHeight: headerBarHeight,
+        height: '100%',
+        minHeight: headerBarHeight,
         overflow: 'hidden',
       }),
       tdStyles: () => ({
@@ -95,7 +95,7 @@ export function createSectionBarColumnDef<TRow extends RowData>(
         maxWidth: totalWidth,
         height: '100%',
         padding: 0,
-        backgroundColor: 'transparent',
+        backgroundColor: gapLeft === 0 ? barColor : 'transparent',
         borderBottom: 'none',
         borderLeft: 'none',
         overflow: 'hidden',

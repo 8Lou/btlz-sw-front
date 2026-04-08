@@ -128,6 +128,8 @@ export default function ChecklistPage() {
     ctrAutoBadge: formatFractionPercentNullable(checklistDisplay?.summary?.ctrAuto ?? null) ?? '—',
     ctrRsAutoBadge:
       formatFractionPercentNullable(checklistDisplay?.summary?.ctrRsAuto ?? null) ?? '—',
+    ctrSearchAutoBadge:
+      formatFractionPercentNullable(checklistDisplay?.summary?.ctrSearchAuto ?? null) ?? '—',
     maxCpcBadge: formatCurrencyRubNullableShort(checklistDisplay?.maxValues?.maxCpc ?? null) ?? '—',
   };
 

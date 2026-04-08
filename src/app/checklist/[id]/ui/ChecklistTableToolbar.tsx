@@ -43,6 +43,7 @@ export function ChecklistTableToolbar({
 
   return (
     <div className="flex items-center gap-6 px-5 min-h-14 min-w-0 h-full w-full bg-white">
+      <DayPicker date={date} onDateChange={onDateChange} />
       <FilterPopoverTrigger
         placement="bottom"
         shiftX={-30}
@@ -64,8 +65,6 @@ export function ChecklistTableToolbar({
           />
         }
       />
-
-      <DayPicker date={date} onDateChange={onDateChange} />
       <div className="w-36 h-8 bg-primary-light py-1.5 px-4 text-sm rounded-md truncate shrink-0">
         {cabinetName}
       </div>

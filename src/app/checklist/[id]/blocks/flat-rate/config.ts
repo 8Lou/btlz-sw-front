@@ -9,6 +9,12 @@ export type FlatRateFieldName =
   | 'cpcAuto'
   | 'cpmAuto'
   | 'advSumAuto'
+  | 'viewsSearchAuto'
+  | 'clicksSearchAuto'
+  | 'ctrSearchAuto'
+  | 'cpcSearchAuto'
+  | 'cpmSearchAuto'
+  | 'advSumSearchAuto'
   | 'viewsRsAuto'
   | 'clicksRsAuto'
   | 'ctrRsAuto'
@@ -23,7 +29,7 @@ export interface FlatRateColumnConfig {
   name: string;
   tooltip: string;
   fieldName: FlatRateFieldName;
-  subjectDiffFieldName?: 'ctrAutoSubjectDiff' | 'ctrRsAutoSubjectDiff';
+  subjectDiffFieldName?: 'ctrAutoSubjectDiff' | 'ctrRsAutoSubjectDiff' | 'ctrSearchAutoSubjectDiff';
   format: CellFormat;
   type: FlatRateColumnType;
 }
@@ -50,6 +56,9 @@ export const getFlatRateCtrDiffClassName = (value: number | null): string => {
 export const getFlatRateCtrAutoSubjectDiffClassName = (value: number | null): string =>
   getFlatRateCtrDiffClassName(value);
 
+export const getFlatRateCtrSearchAutoSubjectDiffClassName = (value: number | null): string =>
+  getFlatRateCtrDiffClassName(value);
+
 interface FlatRateCpcShareColorRule {
   when: (share: number) => boolean;
   className: string;
@@ -60,6 +69,7 @@ const FLAT_RATE_CPC_SHARE_COLOR_RULES: FlatRateCpcShareColorRule[] = [
   { when: (share) => share === 0.5, className: '!bg-yellow-300' },
   { when: (share) => share > 0.5, className: '!bg-red-100' },
 ];
+const EPSILON = 1e-9;
 
 export const getFlatRateCpcRsAutoClassName = (
   cpcRsAuto: number | null,
@@ -68,7 +78,6 @@ export const getFlatRateCpcRsAutoClassName = (
   if (cpcRsAuto === null || cpcAuto === null || cpcAuto === 0) return '';
 
   const share = cpcRsAuto / cpcAuto;
-  const EPSILON = 1e-9;
 
   return (
     FLAT_RATE_CPC_SHARE_COLOR_RULES.find((rule) =>
@@ -84,7 +93,21 @@ export const getFlatRateCpcAutoClassName = (
   if (cpcAuto === null || cpcRsAuto === null || cpcRsAuto === 0) return '';
 
   const share = cpcAuto / cpcRsAuto;
-  const EPSILON = 1e-9;
+
+  return (
+    FLAT_RATE_CPC_SHARE_COLOR_RULES.find((rule) =>
+      rule.when(Math.abs(share - 0.5) < EPSILON ? 0.5 : share),
+    )?.className ?? ''
+  );
+};
+
+export const getFlatRateCpcSearchAutoClassName = (
+  cpcSearchAuto: number | null,
+  cpcAuto: number | null,
+): string => {
+  if (cpcSearchAuto === null || cpcAuto === null || cpcAuto === 0) return '';
+
+  const share = cpcSearchAuto / cpcAuto;
 
   return (
     FLAT_RATE_CPC_SHARE_COLOR_RULES.find((rule) =>
@@ -109,6 +132,12 @@ export const getFlatRateClicksRsAutoColor = (
 };
 
 export const getFlatRateClicksAutoColor = (
+  value: number | null,
+  min: number | null,
+  max: number | null,
+): string | null => getFlatRateClicksRsAutoColor(value, min, max);
+
+export const getFlatRateClicksSearchAutoColor = (
   value: number | null,
   min: number | null,
   max: number | null,
@@ -215,6 +244,59 @@ export const FLAT_RATE_AUTO_COLUMNS: FlatRateColumnConfig[] = [
     name: 'Расходы',
     tooltip: 'описание',
     fieldName: 'advSumAuto',
+    format: CELL_FORMAT.RUB,
+    type: 'standard',
+  },
+] as const;
+
+export const FLAT_RATE_SEARCH_AUTO_COLUMNS: FlatRateColumnConfig[] = [
+  {
+    id: 'viewsSearchAuto',
+    name: 'Показов',
+    tooltip: 'описание',
+    fieldName: 'viewsSearchAuto',
+    format: CELL_FORMAT.NUMBER,
+    type: 'standard',
+  },
+  {
+    id: 'clicksSearchAuto',
+    name: 'Кликов',
+    tooltip: 'описание',
+    fieldName: 'clicksSearchAuto',
+    format: CELL_FORMAT.NUMBER,
+    type: 'standard',
+  },
+  {
+    id: 'ctrSearchAuto',
+    name: 'CTR',
+    tooltip:
+      'Среднерыночный показатель CTR именно в каталог + полки. Берем обезличенные данные от наших партнеров с десятками тысяч РК',
+    fieldName: 'ctrSearchAuto',
+    subjectDiffFieldName: 'ctrSearchAutoSubjectDiff',
+    format: CELL_FORMAT.PERCENT,
+    type: 'ctr',
+  },
+  {
+    id: 'cpcSearchAuto',
+    name: 'CPC',
+    tooltip: 'Средняя цена за клик, за весь выбранный период',
+    fieldName: 'cpcSearchAuto',
+    format: CELL_FORMAT.RUB,
+    type: 'standard',
+  },
+  {
+    id: 'cpmSearchAuto',
+    name: 'CPM',
+    tooltip: 'описание',
+    fieldName: 'cpmSearchAuto',
+    format: CELL_FORMAT.RUB,
+    type: 'standard',
+  },
+  {
+    id: 'advSumSearchAuto',
+    name: 'Расходы',
+    tooltip: 'описание',
+    fieldName: 'advSumSearchAuto',
     format: CELL_FORMAT.RUB,
     type: 'standard',
   },

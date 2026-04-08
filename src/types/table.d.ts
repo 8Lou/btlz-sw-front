@@ -11,6 +11,7 @@ declare module '@tanstack/table-core' {
     headerThumbnail?: { imageUrl?: string; alt: string };
     ctrRsAutoBadge?: string;
     ctrAutoBadge?: string;
+    ctrSearchAutoBadge?: string;
     maxCpcBadge?: string;
   }
   interface ColumnMeta<TData extends RowData, TValue> {
