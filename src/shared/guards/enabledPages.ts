@@ -19,7 +19,7 @@ export const ENABLED_PAGES = {
   Checklist: isDevEnvironment,
   ConsolidatedChecklist: isDevEnvironment,
   Unit: (workspaceId: number) => UNIT_ALLOWED_WORKSPACE_IDS.includes(workspaceId),
-  Promotions: isDevEnvironment,
+  Promotions: true,
   OPIU: isDevEnvironment,
   FinReportSKU: isDevEnvironment,
   Jam: isDevEnvironment,
