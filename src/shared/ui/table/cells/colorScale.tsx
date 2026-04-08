@@ -74,7 +74,7 @@ export const COLOR_SCALES = {
   unit: (breakpoints: number[]) => {
     return createColorScale({
       // TODO: Вынести цвета в константы
-      colors: ['#fb7185', '#fad471', '#579d8e'],
+      colors: ['#fed0d6', '#fdf1d0', '#c7decf'],
       breakpoints: breakpoints,
     });
   },
