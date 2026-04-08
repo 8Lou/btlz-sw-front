@@ -1,4 +1,4 @@
-import { isDevEnvironment } from '@/shared/consts/environment';
+import { isAllEnabled, isDevEnvironment, isTestEnabled } from '@/shared/consts/environment';
 
 export type PageEnabled = boolean | ((workspaceId: number) => boolean);
 
@@ -15,16 +15,16 @@ export const isPageEnabled = (enabled: PageEnabled, workspaceId?: number): boole
 };
 
 export const ENABLED_PAGES = {
-  RNP: true,
+  RNP: isAllEnabled,
   Checklist: isDevEnvironment,
   ConsolidatedChecklist: isDevEnvironment,
   Unit: (workspaceId: number) => UNIT_ALLOWED_WORKSPACE_IDS.includes(workspaceId),
-  Promotions: true,
+  Promotions: isTestEnabled,
   OPIU: isDevEnvironment,
   FinReportSKU: isDevEnvironment,
   Jam: isDevEnvironment,
   Stock: isDevEnvironment,
   TelegramReport: isDevEnvironment,
-  ExternalCosts: true,
+  ExternalCosts: isTestEnabled,
   Planning: isDevEnvironment,
 } satisfies Record<string, PageEnabled>;
