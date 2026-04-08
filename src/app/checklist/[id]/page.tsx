@@ -120,11 +120,14 @@ export default function ChecklistPage() {
   const general = checklistDisplay?.general;
   const imageUrl = general?.imageUrl;
   const [sorting, setSorting] = useState<SortingState>([]);
-  const tableMeta: TableMeta<ChecklistRow> = {
+  const tableMeta: TableMeta<ChecklistRow> & {
+    checklistSummary?: ChecklistResponse['summary'];
+  } = {
     headerThumbnail: {
       imageUrl: imageUrl ? imageUrl + PRODUCT_IMAGE_URL_SUFFIX : undefined,
       alt: general?.title ?? '',
     },
+    checklistSummary: checklistDisplay?.summary,
     ctrAutoBadge: formatFractionPercentNullable(checklistDisplay?.summary?.ctrAuto ?? null) ?? '—',
     ctrRsAutoBadge:
       formatFractionPercentNullable(checklistDisplay?.summary?.ctrRsAuto ?? null) ?? '—',

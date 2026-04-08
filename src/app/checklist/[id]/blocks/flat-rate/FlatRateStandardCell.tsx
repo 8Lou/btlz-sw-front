@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { formatCurrencyRubNullable, formatNumber } from '@/utils/format';
+import { formatCurrencyRub, formatCurrencyRubNullable, formatNumber } from '@/utils/format';
 import { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
 import { CELL_FORMAT } from '@/app/planning/month/[id]/blocks/constants';
 import type { CellFormat } from '@/shared/ui/table/cells/editable';
@@ -19,6 +19,7 @@ type FlatRateNumericValue = number | GradientValue | null | undefined;
 interface FlatRateStandardCellProps {
   value: FlatRateNumericValue;
   format: CellFormat;
+  fractionDigits?: number;
   fieldName: FlatRateFieldName;
   row: ChecklistRow;
   rows: ChecklistRow[];
@@ -85,17 +86,33 @@ const getClicksColor = (
   }
 };
 
+const formatCellValue = (
+  value: number | null,
+  format: CellFormat,
+  fractionDigits?: number,
+): string => {
+  if (format !== CELL_FORMAT.RUB) {
+    return formatNumber(value);
+  }
+
+  if (fractionDigits !== undefined) {
+    return formatCurrencyRub(value, fractionDigits, fractionDigits);
+  }
+
+  return formatCurrencyRubNullable(value);
+};
+
 export const FlatRateStandardCell = ({
   value: rawValue,
   format,
+  fractionDigits,
   fieldName,
   row,
   rows,
   className,
 }: FlatRateStandardCellProps) => {
   const value = getNumberValue(rawValue);
-  const formattedValue =
-    format === CELL_FORMAT.RUB ? formatCurrencyRubNullable(value) : formatNumber(value);
+  const formattedValue = formatCellValue(value, format, fractionDigits);
   const cpcColorClassName = getCpcColorClassName(fieldName, value, row);
   const clicksValues = rows.reduce<number[]>((acc, tableRow) => {
     const rowValue = getClicksValue(fieldName, tableRow);
