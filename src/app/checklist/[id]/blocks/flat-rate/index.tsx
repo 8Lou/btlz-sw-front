@@ -1,6 +1,7 @@
 import type { ColumnDef, TableMeta } from '@tanstack/react-table';
 import clsx from 'clsx';
 import {
+  formatCurrencyRub,
   formatCurrencyRubNullable,
   formatFractionPercentNullable,
   formatNumber,
@@ -10,8 +11,7 @@ import { ColumnHeaderBadge } from '@/shared/ui/table/plugins/ColumnHeaderBadge';
 import { columnHelper } from '@/app/checklist/[id]/columns/utils';
 import { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
 import { CELL_FORMAT } from '@/app/planning/month/[id]/blocks/constants';
-import { ChecklistColumnSumHeader } from '@/app/checklist/[id]/ui/ChecklistColumnSumHeader';
-import type { AggregateHeaderFormat } from '@/shared/ui/table/plugins/ColumnAggregateHeader';
+import type { ChecklistSummary } from '@/app/checklist/[id]/model/checklist.types';
 import type { CellFormat } from '@/shared/ui/table/cells/editable';
 import SortIcon from '@/shared/ui/table/SortIcon';
 import type { FlatRateColumnConfig } from './config';
@@ -32,6 +32,7 @@ const STYLES = {
   cell: 'w-full h-full flex items-center justify-center',
   thBase: 'bg-yellow-200! font-sans! p-0! [&::before]:hidden !overflow-visible flex flex-col',
   tdBase: 'h-10! p-0! text-center! font-sans! text-sm!',
+  leftDivider: 'border-l! border-l-gray-600!',
 } as const;
 
 const renderSortableHeaderTitle = (title: string, sortState: 'asc' | 'desc' | 'none') => (
@@ -74,7 +75,41 @@ const renderColumnBadge = (columnId: string, tableMeta?: TableMeta<ChecklistRow>
   return null;
 };
 
-const createCtrCombinedColumn = (config: FlatRateColumnConfig) => {
+const formatSummaryValue = (
+  value: number | null | undefined,
+  format: CellFormat,
+  fractionDigits?: number,
+): string => {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
+  if (format === CELL_FORMAT.RUB) {
+    return fractionDigits !== undefined
+      ? formatCurrencyRub(value, fractionDigits, fractionDigits)
+      : (formatCurrencyRubNullable(value) ?? '—');
+  }
+  if (format === CELL_FORMAT.PERCENT)
+    return formatFractionPercentNullable(value, fractionDigits ?? 2) ?? '—';
+  return formatNumber(value) ?? '—';
+};
+
+const renderSummaryHeader = (
+  summary: ChecklistSummary | undefined,
+  fieldName: FlatRateColumnConfig['fieldName'],
+  format: CellFormat,
+  fractionDigits?: number,
+) => {
+  const value = summary?.[fieldName];
+  return (
+    <div className="w-full text-center">{formatSummaryValue(value, format, fractionDigits)}</div>
+  );
+};
+
+const getChecklistSummary = (
+  tableMeta: TableMeta<ChecklistRow> | undefined,
+): ChecklistSummary | undefined =>
+  (tableMeta as (TableMeta<ChecklistRow> & { checklistSummary?: ChecklistSummary }) | undefined)
+    ?.checklistSummary;
+
+const createCtrCombinedColumn = (config: FlatRateColumnConfig, showHeaderBadge: boolean = true) => {
   const headerBgClass = '!bg-yellow-100';
   const headerClass = clsx(headerBgClass, STYLES.headerSub);
   const thClassName = clsx(STYLES.thBase, headerBgClass);
@@ -83,17 +118,17 @@ const createCtrCombinedColumn = (config: FlatRateColumnConfig) => {
     id: config.id,
     header: (ctx) => (
       <div className="relative flex flex-col h-full w-full" data-column-id={config.id}>
-        {renderColumnBadge(config.id, ctx.table.options.meta)}
+        {showHeaderBadge ? renderColumnBadge(config.id, ctx.table.options.meta) : null}
         <div className={clsx(headerClass, 'border-b! border-gray-300!')}>
           {renderSortableHeaderTitle(config.name, ctx.column.getIsSorted() || 'none')}
         </div>
         <div className={clsx(headerClass)}>
-          <ChecklistColumnSumHeader
-            accessor={config.fieldName}
-            format="fractionPercent"
-            fractionDigits={2}
-            className="w-full text-center"
-          />
+          {renderSummaryHeader(
+            getChecklistSummary(ctx.table.options.meta),
+            config.fieldName,
+            CELL_FORMAT.PERCENT,
+            2,
+          )}
         </div>
       </div>
     ),
@@ -145,34 +180,29 @@ const createCtrCombinedColumn = (config: FlatRateColumnConfig) => {
   });
 };
 
-const CELL_FORMAT_TO_AGGREGATE: Partial<Record<CellFormat, AggregateHeaderFormat>> = {
-  [CELL_FORMAT.RUB]: 'currency',
-  [CELL_FORMAT.PERCENT]: 'fractionPercent',
-  [CELL_FORMAT.NUMBER]: 'number',
-};
-
-const createStandardColumn = (config: FlatRateColumnConfig) => {
+const createStandardColumn = (config: FlatRateColumnConfig, showHeaderBadge: boolean = true) => {
   const headerBgClass = '!bg-yellow-100';
   const headerClass = clsx(headerBgClass, STYLES.headerSub);
-  const thClassName = clsx(STYLES.thBase, headerBgClass);
-  const aggregateFormat = CELL_FORMAT_TO_AGGREGATE[config.format] ?? 'number';
-  const fractionDigits = config.format === CELL_FORMAT.PERCENT ? 2 : undefined;
+  const dividerClass = config.hasLeftDivider ? STYLES.leftDivider : undefined;
+  const thClassName = clsx(STYLES.thBase, headerBgClass, dividerClass);
+  const fractionDigits =
+    config.fractionDigits ?? (config.format === CELL_FORMAT.PERCENT ? 2 : undefined);
 
   return columnHelper.accessor((row: ChecklistRow) => row[config.fieldName], {
     id: config.id,
     header: (ctx) => (
       <div className="relative flex flex-col h-full w-full" data-column-id={config.id}>
-        {renderColumnBadge(config.id, ctx.table.options.meta)}
+        {showHeaderBadge ? renderColumnBadge(config.id, ctx.table.options.meta) : null}
         <div className={clsx(headerClass, 'border-b! border-gray-300!')}>
           {renderSortableHeaderTitle(config.name, ctx.column.getIsSorted() || 'none')}
         </div>
         <div className={clsx(headerClass)}>
-          <ChecklistColumnSumHeader
-            accessor={config.fieldName}
-            format={aggregateFormat}
-            fractionDigits={fractionDigits}
-            className="w-full text-center"
-          />
+          {renderSummaryHeader(
+            getChecklistSummary(ctx.table.options.meta),
+            config.fieldName,
+            config.format,
+            fractionDigits,
+          )}
         </div>
       </div>
     ),
@@ -180,7 +210,7 @@ const createStandardColumn = (config: FlatRateColumnConfig) => {
     enableSorting: true,
     meta: {
       thClassName,
-      tdClassName: STYLES.tdBase,
+      tdClassName: clsx(STYLES.tdBase, dividerClass),
       tooltipText: config.tooltip,
       showSortIcon: false,
       getExportValue: (cell) => {
@@ -196,6 +226,7 @@ const createStandardColumn = (config: FlatRateColumnConfig) => {
         <FlatRateStandardCell
           value={ctx.getValue()}
           format={config.format}
+          fractionDigits={fractionDigits}
           fieldName={config.fieldName}
           row={ctx.row.original}
           rows={ctx.table.getRowModel().rows.map((row) => row.original)}
@@ -210,21 +241,13 @@ const flatRateBlockColumns = FLAT_RATE_COLUMNS.map((config) =>
   config.type === 'ctr' ? createCtrCombinedColumn(config) : createStandardColumn(config),
 );
 const flatRateAutoBlockColumns = FLAT_RATE_AUTO_COLUMNS.map((config) =>
-  config.type === 'ctr' ? createCtrCombinedColumn(config) : createStandardColumn(config),
+  config.type === 'ctr'
+    ? createCtrCombinedColumn(config, false)
+    : createStandardColumn(config, false),
 );
 const flatRateSearchAutoBlockColumns = FLAT_RATE_SEARCH_AUTO_COLUMNS.map((config) =>
   config.type === 'ctr' ? createCtrCombinedColumn(config) : createStandardColumn(config),
 );
-
-const flatRateGroupColumn = columnHelper.group({
-  id: 'flat_rate',
-  header: 'Рекомендательные полки',
-  meta: {
-    thClassName:
-      'bg-yellow-200! [&::before]:hidden border-b! border-gray-300! h-8.75! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0!',
-  },
-  columns: flatRateBlockColumns,
-});
 
 const flatRateAutoGroupColumn = columnHelper.group({
   id: 'flat_rate_auto',
@@ -236,12 +259,22 @@ const flatRateAutoGroupColumn = columnHelper.group({
   columns: flatRateAutoBlockColumns,
 });
 
+const flatRateGroupColumn = columnHelper.group({
+  id: 'flat_rate',
+  header: 'Рекомендательные полки',
+  meta: {
+    thClassName:
+      'bg-yellow-200! [&::before]:hidden border-b! border-gray-300! h-8.75! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0!',
+  },
+  columns: flatRateBlockColumns,
+});
+
 const flatRateSearchAutoGroupColumn = columnHelper.group({
   id: 'flat_rate_search_auto',
   header: 'Поиск + Каталог',
   meta: {
     thClassName:
-      'bg-yellow-200! [&::before]:hidden border-b! border-gray-300! h-8.75! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0!',
+      'bg-yellow-200! [&::before]:hidden border-b! border-gray-300! h-8.75! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! border-l! border-l-gray-600!',
   },
   columns: flatRateSearchAutoBlockColumns,
 });

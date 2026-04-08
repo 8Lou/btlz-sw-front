@@ -31,6 +31,8 @@ export interface FlatRateColumnConfig {
   fieldName: FlatRateFieldName;
   subjectDiffFieldName?: 'ctrAutoSubjectDiff' | 'ctrRsAutoSubjectDiff' | 'ctrSearchAutoSubjectDiff';
   format: CellFormat;
+  fractionDigits?: number;
+  hasLeftDivider?: boolean;
   type: FlatRateColumnType;
 }
 
@@ -143,6 +145,65 @@ export const getFlatRateClicksSearchAutoColor = (
   max: number | null,
 ): string | null => getFlatRateClicksRsAutoColor(value, min, max);
 
+export const FLAT_RATE_AUTO_COLUMNS: FlatRateColumnConfig[] = [
+  {
+    id: 'viewsAuto',
+    name: 'Показов',
+    tooltip: 'Сумма показов по Единой ставке за день',
+    fieldName: 'viewsAuto',
+    format: CELL_FORMAT.NUMBER,
+    type: 'standard',
+  },
+  {
+    id: 'clicksAuto',
+    name: 'Кликов',
+    tooltip: 'Сумма кликов по Единой ставке за день',
+    fieldName: 'clicksAuto',
+    format: CELL_FORMAT.NUMBER,
+    type: 'standard',
+  },
+  {
+    id: 'ctrAuto',
+    name: 'CTR',
+    tooltip: 'Показатель кликабельности выбранной карточки товара в Единой ставке за день',
+    fieldName: 'ctrAuto',
+    subjectDiffFieldName: 'ctrAutoSubjectDiff',
+    format: CELL_FORMAT.PERCENT,
+    type: 'ctr',
+  },
+  {
+    id: 'cpcAuto',
+    name: 'CPC',
+    tooltip: 'Средняя цена за клик, за день',
+    fieldName: 'cpcAuto',
+    format: CELL_FORMAT.RUB,
+    fractionDigits: 2,
+    type: 'standard',
+  },
+  {
+    id: 'cpmAuto',
+    name: 'CPM',
+    tooltip:
+      'Цена за 1000 показов в Единой ставке за день. Выведена средняя СРМ по всем трём направлениям Единой ставки, с учетом их понижающего коэффициента:\n' +
+      '• Поисковая реклама\n' +
+      '• Каталог\n' +
+      '• Рекомендательные полки\n' +
+      '\n' +
+      'Понижающий коэффициент динамичен и у каждой РК свой, вычисляется искусственным интеллектом ВБ',
+    fieldName: 'cpmAuto',
+    format: CELL_FORMAT.RUB,
+    type: 'standard',
+  },
+  {
+    id: 'advSumAuto',
+    name: 'Расходы',
+    tooltip: 'Расходы по Единой ставке за день',
+    fieldName: 'advSumAuto',
+    format: CELL_FORMAT.RUB,
+    type: 'standard',
+  },
+] as const;
+
 export const FLAT_RATE_COLUMNS: FlatRateColumnConfig[] = [
   {
     id: 'viewsRsAuto',
@@ -176,6 +237,7 @@ export const FLAT_RATE_COLUMNS: FlatRateColumnConfig[] = [
     tooltip: 'Средняя цена за клик, за весь выбранный период',
     fieldName: 'cpcRsAuto',
     format: CELL_FORMAT.RUB,
+    fractionDigits: 2,
     type: 'standard',
   },
   {
@@ -196,59 +258,6 @@ export const FLAT_RATE_COLUMNS: FlatRateColumnConfig[] = [
   },
 ] as const;
 
-export const FLAT_RATE_AUTO_COLUMNS: FlatRateColumnConfig[] = [
-  {
-    id: 'viewsAuto',
-    name: 'Показов',
-    tooltip: 'описание',
-    fieldName: 'viewsAuto',
-    format: CELL_FORMAT.NUMBER,
-    type: 'standard',
-  },
-  {
-    id: 'clicksAuto',
-    name: 'Кликов',
-    tooltip: 'описание',
-    fieldName: 'clicksAuto',
-    format: CELL_FORMAT.NUMBER,
-    type: 'standard',
-  },
-  {
-    id: 'ctrAuto',
-    name: 'CTR',
-    tooltip:
-      'Среднерыночный показатель CTR именно в каталог + полки. Берем обезличенные данные от наших партнеров с десятками тысяч РК',
-    fieldName: 'ctrAuto',
-    subjectDiffFieldName: 'ctrAutoSubjectDiff',
-    format: CELL_FORMAT.PERCENT,
-    type: 'ctr',
-  },
-  {
-    id: 'cpcAuto',
-    name: 'CPC',
-    tooltip: 'Средняя цена за клик, за весь выбранный период',
-    fieldName: 'cpcAuto',
-    format: CELL_FORMAT.RUB,
-    type: 'standard',
-  },
-  {
-    id: 'cpmAuto',
-    name: 'CPM',
-    tooltip: 'описание',
-    fieldName: 'cpmAuto',
-    format: CELL_FORMAT.RUB,
-    type: 'standard',
-  },
-  {
-    id: 'advSumAuto',
-    name: 'Расходы',
-    tooltip: 'описание',
-    fieldName: 'advSumAuto',
-    format: CELL_FORMAT.RUB,
-    type: 'standard',
-  },
-] as const;
-
 export const FLAT_RATE_SEARCH_AUTO_COLUMNS: FlatRateColumnConfig[] = [
   {
     id: 'viewsSearchAuto',
@@ -256,6 +265,7 @@ export const FLAT_RATE_SEARCH_AUTO_COLUMNS: FlatRateColumnConfig[] = [
     tooltip: 'описание',
     fieldName: 'viewsSearchAuto',
     format: CELL_FORMAT.NUMBER,
+    hasLeftDivider: true,
     type: 'standard',
   },
   {
@@ -282,6 +292,7 @@ export const FLAT_RATE_SEARCH_AUTO_COLUMNS: FlatRateColumnConfig[] = [
     tooltip: 'Средняя цена за клик, за весь выбранный период',
     fieldName: 'cpcSearchAuto',
     format: CELL_FORMAT.RUB,
+    fractionDigits: 2,
     type: 'standard',
   },
   {
