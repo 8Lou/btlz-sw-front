@@ -1,34 +1,33 @@
 'use client';
 
 import React, { useCallback } from 'react';
-import { NumericFormat } from 'react-number-format';
+import { NumericFormat, type NumberFormatValues, type SourceInfo } from 'react-number-format';
 
-interface RateInputProps {
+interface Props {
   value: number | null;
   onChange: (value: number | null) => void;
 }
 
-export function RateInput({ value, onChange }: RateInputProps) {
+export const RateInput = ({ value, onChange }: Props) => {
   const handleValueChange = useCallback(
-    (values: { floatValue: number | undefined }) => {
+    (values: NumberFormatValues, sourceInfo: SourceInfo) => {
+      if (sourceInfo.source !== 'event') return;
       onChange(values.floatValue ?? null);
     },
     [onChange],
   );
 
   return (
-    <div className="flex justify-center">
-      <NumericFormat
-        className="w-24 h-8 border border-gray-200 rounded-md px-2 py-1 text-sm text-center outline-none bg-white focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20"
-        value={value ?? ''}
-        onValueChange={handleValueChange}
-        decimalScale={2}
-        fixedDecimalScale
-        allowNegative={false}
-        isAllowed={({ floatValue }) => floatValue === undefined || floatValue <= 100}
-        placeholder="0.00"
-        inputMode="decimal"
-      />
-    </div>
+    <NumericFormat
+      className="w-full h-10 border border-gray-300 rounded-md px-3 text-sm text-center text-gray-800 bg-white outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+      value={value ?? ''}
+      onValueChange={handleValueChange}
+      decimalScale={2}
+      fixedDecimalScale
+      allowNegative={false}
+      isAllowed={({ floatValue }) => floatValue === undefined || floatValue <= 100}
+      placeholder="0.00"
+      inputMode="decimal"
+    />
   );
-}
+};

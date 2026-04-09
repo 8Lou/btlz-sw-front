@@ -7,11 +7,12 @@ export function useTaxRateQuery(
   workspaceId: string | undefined,
   sid: string | undefined,
   year: number,
+  options?: { enabled?: boolean },
 ) {
   return useQuery({
     queryKey: [TAX_RATE_QUERY_KEY, workspaceId, sid, year],
     queryFn: () => getTaxRates(workspaceId!, sid!, year),
-    enabled: !!workspaceId && !!sid,
+    enabled: (options?.enabled ?? true) && !!workspaceId && !!sid,
   });
 }
 

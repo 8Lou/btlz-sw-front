@@ -10,9 +10,11 @@ import {
 describe('format utils', () => {
   describe('formatCurrencyRub', () => {
     it('returns 0 ₽ for nullish or invalid values', () => {
-      expect(formatCurrencyRub(null)).toBe('0 ₽');
-      expect(formatCurrencyRub(undefined)).toBe('0 ₽');
-      expect(formatCurrencyRub('not-a-number')).toBe('0 ₽');
+      const normalize = (value: string) => value.replace(/\s/g, ' ');
+
+      expect(normalize(formatCurrencyRub(null))).toBe('0 ₽');
+      expect(normalize(formatCurrencyRub(undefined))).toBe('0 ₽');
+      expect(normalize(formatCurrencyRub('not-a-number'))).toBe('0 ₽');
     });
 
     it('formats integer numbers without fraction digits', () => {

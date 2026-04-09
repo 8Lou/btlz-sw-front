@@ -12,14 +12,12 @@ type MonthField = keyof MonthData;
 interface TaxRateState {
   serverMonths: Record<number, MonthData>;
   draftMonths: Record<number, MonthData>;
-  expandedQuarters: Set<number>;
-  lastEditedMonth: number | null;
 
   setServerData: (months: TaxRateMonthData[]) => void;
+  setInheritedData: (source: MonthData) => void;
   updateMonth: (month: number, field: MonthField, value: string | number | null) => void;
   updateQuarter: (quarter: number, field: MonthField, value: string | number | null) => void;
   resetDraft: () => void;
-  toggleQuarter: (quarter: number) => void;
   isDirty: () => boolean;
   getDraftMonths: () => TaxRateMonthData[];
   getQuarterValue: (quarter: number) => MonthData;
@@ -70,11 +68,17 @@ function applyFromMonth(
 export const useTaxRateStore = create<TaxRateState>((set, get) => ({
   serverMonths: createEmptyMonths(),
   draftMonths: createEmptyMonths(),
-  expandedQuarters: new Set<number>(),
-  lastEditedMonth: null,
+
+  setInheritedData: (source: MonthData) => {
+    const months = createEmptyMonths();
+    for (let i = 1; i <= 12; i++) {
+      months[i] = { ...source };
+    }
+    set({ serverMonths: months, draftMonths: cloneMonths(months) });
+  },
 
   setServerData: (months: TaxRateMonthData[]) => {
-    const serverMonths: Record<number, MonthData> = {};
+    const serverMonths = createEmptyMonths();
     for (const m of months) {
       serverMonths[m.month] = {
         taxType: m.taxType,
@@ -92,21 +96,17 @@ export const useTaxRateStore = create<TaxRateState>((set, get) => ({
     set((state) => {
       const draft = cloneMonths(state.draftMonths);
       applyFromMonth(draft, month, field, value);
-      return { draftMonths: draft, lastEditedMonth: month };
+      return { draftMonths: draft };
     });
   },
 
   updateQuarter: (quarter: number, field: MonthField, value: string | number | null) => {
     set((state) => {
       const draft = cloneMonths(state.draftMonths);
-      const [firstMonth, , lastMonth] = getQuarterMonths(quarter);
-      const startMonth =
-        state.lastEditedMonth !== null &&
-        state.lastEditedMonth >= firstMonth &&
-        state.lastEditedMonth <= lastMonth
-          ? state.lastEditedMonth
-          : firstMonth;
-      applyFromMonth(draft, startMonth, field, value);
+      const [firstMonth] = getQuarterMonths(quarter);
+      // TODO: плохой UX — каскад идёт от начала квартала до конца года.
+      // Заказчик настоял на такой логике. В будущем стоит рассмотреть вариант с отдельной кнопкой, применяющей каскад.
+      applyFromMonth(draft, firstMonth, field, value);
       return { draftMonths: draft };
     });
   },
@@ -115,18 +115,6 @@ export const useTaxRateStore = create<TaxRateState>((set, get) => ({
     set((state) => ({
       draftMonths: cloneMonths(state.serverMonths),
     }));
-  },
-
-  toggleQuarter: (quarter: number) => {
-    set((state) => {
-      const expanded = new Set(state.expandedQuarters);
-      if (expanded.has(quarter)) {
-        expanded.delete(quarter);
-      } else {
-        expanded.add(quarter);
-      }
-      return { expandedQuarters: expanded };
-    });
   },
 
   isDirty: () => {
