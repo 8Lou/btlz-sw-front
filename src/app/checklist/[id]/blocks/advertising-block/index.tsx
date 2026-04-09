@@ -15,24 +15,56 @@ import type { ChecklistSummary } from '@/app/checklist/[id]/model/checklist.type
 import type { CellFormat } from '@/shared/ui/table/cells/editable';
 import SortIcon from '@/shared/ui/table/SortIcon';
 import type { FlatRateColumnConfig } from './config';
-import { FlatRateStandardCell } from './FlatRateStandardCell';
+import { AdvertisingStandardCell } from './AdvertisingStandardCell';
 import {
   FLAT_RATE_AUTO_COLUMNS,
   FLAT_RATE_COLUMNS,
+  MANUAL_BID_COLUMNS,
+  MANUAL_BID_RS_COLUMNS,
+  MANUAL_BID_SEARCH_COLUMNS,
   FLAT_RATE_SEARCH_AUTO_COLUMNS,
   getFlatRateCtrAutoSubjectDiffClassName,
   getFlatRateCtrDiffClassName,
+  getFlatRateCtrManualSubjectDiffClassName,
   getFlatRateCtrSearchAutoSubjectDiffClassName,
+  getFlatRateCtrSearchManualSubjectDiffClassName,
 } from './config';
 
 const STYLES = {
   headerMain:
     'h-8.75! flex items-center justify-center font-semibold text-sm whitespace-pre-line leading-[120%]',
   headerSub: 'h-8.75 flex items-center justify-center font-medium text-sm leading-[100%]',
+  groupHeaderThBase:
+    '[&::before]:hidden border-b! border-gray-300! h-8.75! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0!',
   cell: 'w-full h-full flex items-center justify-center',
   thBase: 'bg-yellow-200! font-sans! p-0! [&::before]:hidden !overflow-visible flex flex-col',
   tdBase: 'h-10! p-0! text-center! font-sans! text-sm!',
   leftDivider: 'border-l! border-l-gray-600!',
+} as const;
+
+const AUTO_TONES = {
+  headerMainBgClass: '!bg-yellow-200',
+  headerSubBgClass: '!bg-yellow-100',
+} as const;
+
+const MANUAL_TONES = {
+  headerMainBgClass: '!bg-sky-100',
+  headerSubBgClass: '!bg-sky-50',
+} as const;
+
+const GROUP_HEADER_TH_CLASSNAME = {
+  auto: clsx(AUTO_TONES.headerMainBgClass, STYLES.groupHeaderThBase),
+  autoWithLeftDivider: clsx(
+    AUTO_TONES.headerMainBgClass,
+    STYLES.groupHeaderThBase,
+    STYLES.leftDivider,
+  ),
+  manual: clsx(MANUAL_TONES.headerMainBgClass, STYLES.groupHeaderThBase),
+  manualWithLeftDivider: clsx(
+    MANUAL_TONES.headerMainBgClass,
+    STYLES.groupHeaderThBase,
+    STYLES.leftDivider,
+  ),
 } as const;
 
 const renderSortableHeaderTitle = (title: string, sortState: 'asc' | 'desc' | 'none') => (
@@ -45,31 +77,31 @@ const renderSortableHeaderTitle = (title: string, sortState: 'asc' | 'desc' | 'n
 );
 
 const renderColumnBadge = (columnId: string, tableMeta?: TableMeta<ChecklistRow>) => {
-  const ctrBadgeByColumnId = {
-    ctrAuto: tableMeta?.ctrAutoBadge,
-    ctrRsAuto: tableMeta?.ctrRsAutoBadge,
-    ctrSearchAuto: tableMeta?.ctrSearchAutoBadge,
+  const marketBadgeByColumnId = {
+    ctrAuto: tableMeta?.ctrAutoBadge ?? '0,00%',
+    ctrRsAuto: tableMeta?.ctrRsAutoBadge ?? '0,00%',
+    ctrSearchAuto: tableMeta?.ctrSearchAutoBadge ?? '0,00%',
+    ctrManual: tableMeta?.ctrAutoBadge ?? '0,00%',
+    ctrRsManual: tableMeta?.ctrRsAutoBadge ?? '0,00%',
+    ctrSearchManual: tableMeta?.ctrSearchAutoBadge ?? '0,00%',
   } as const;
-  const ctrBadge = ctrBadgeByColumnId[columnId as keyof typeof ctrBadgeByColumnId] || '0,00%';
+  const marketBadge = marketBadgeByColumnId[columnId as keyof typeof marketBadgeByColumnId];
 
-  if (
-    (columnId === 'ctrAuto' || columnId === 'ctrRsAuto' || columnId === 'ctrSearchAuto') &&
-    ctrBadge != null
-  ) {
-    return <ColumnHeaderBadge color="var(--color-primary-500)" title="Рынок" value={ctrBadge} />;
+  if (marketBadge !== undefined) {
+    return <ColumnHeaderBadge color="var(--color-primary-500)" title="Рынок" value={marketBadge} />;
   }
 
+  const maxBadge = tableMeta?.maxCpcBadge ?? '0 р.';
+
   if (
-    (columnId === 'cpcRsAuto' || columnId === 'cpcAuto' || columnId === 'cpcSearchAuto') &&
-    tableMeta?.maxCpcBadge != null
+    columnId === 'cpcRsAuto' ||
+    columnId === 'cpcAuto' ||
+    columnId === 'cpcSearchAuto' ||
+    columnId === 'cpcManual' ||
+    columnId === 'cpcRsManual' ||
+    columnId === 'cpcSearchManual'
   ) {
-    return (
-      <ColumnHeaderBadge
-        color="var(--color-danger-500)"
-        title="MAX"
-        value={tableMeta.maxCpcBadge}
-      />
-    );
+    return <ColumnHeaderBadge color="var(--color-danger-500)" title="MAX" value={maxBadge} />;
   }
 
   return null;
@@ -80,15 +112,34 @@ const formatSummaryValue = (
   format: CellFormat,
   fractionDigits?: number,
 ): string => {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
+  let emptyValueByFormat = '0';
+
   if (format === CELL_FORMAT.RUB) {
-    return fractionDigits !== undefined
-      ? formatCurrencyRub(value, fractionDigits, fractionDigits)
-      : (formatCurrencyRubNullable(value) ?? '—');
+    emptyValueByFormat =
+      fractionDigits !== undefined ? formatCurrencyRub(0, fractionDigits, fractionDigits) : '0 ₽';
   }
-  if (format === CELL_FORMAT.PERCENT)
-    return formatFractionPercentNullable(value, fractionDigits ?? 2) ?? '—';
-  return formatNumber(value) ?? '—';
+
+  if (format === CELL_FORMAT.PERCENT) {
+    emptyValueByFormat = '0,00%';
+  }
+
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return emptyValueByFormat;
+  }
+
+  if (format === CELL_FORMAT.RUB) {
+    if (fractionDigits !== undefined) {
+      return formatCurrencyRub(value, fractionDigits, fractionDigits);
+    }
+
+    return formatCurrencyRubNullable(value) ?? emptyValueByFormat;
+  }
+
+  if (format === CELL_FORMAT.PERCENT) {
+    return formatFractionPercentNullable(value, fractionDigits ?? 2) ?? emptyValueByFormat;
+  }
+
+  return formatNumber(value) ?? emptyValueByFormat;
 };
 
 const renderSummaryHeader = (
@@ -109,8 +160,11 @@ const getChecklistSummary = (
   (tableMeta as (TableMeta<ChecklistRow> & { checklistSummary?: ChecklistSummary }) | undefined)
     ?.checklistSummary;
 
-const createCtrCombinedColumn = (config: FlatRateColumnConfig, showHeaderBadge: boolean = true) => {
-  const headerBgClass = '!bg-yellow-100';
+const createCtrCombinedColumn = (
+  config: FlatRateColumnConfig,
+  showHeaderBadge: boolean = true,
+  headerBgClass: string = AUTO_TONES.headerSubBgClass,
+) => {
   const headerClass = clsx(headerBgClass, STYLES.headerSub);
   const thClassName = clsx(STYLES.thBase, headerBgClass);
 
@@ -152,20 +206,22 @@ const createCtrCombinedColumn = (config: FlatRateColumnConfig, showHeaderBadge: 
         ? ctx.row.original[config.subjectDiffFieldName]
         : null;
       const diffValue = typeof diffRaw === 'number' ? diffRaw : null;
+      let diffClassName = getFlatRateCtrDiffClassName(diffValue);
+
+      if (config.subjectDiffFieldName === 'ctrAutoSubjectDiff') {
+        diffClassName = getFlatRateCtrAutoSubjectDiffClassName(diffValue);
+      } else if (config.subjectDiffFieldName === 'ctrSearchAutoSubjectDiff') {
+        diffClassName = getFlatRateCtrSearchAutoSubjectDiffClassName(diffValue);
+      } else if (config.subjectDiffFieldName === 'ctrManualSubjectDiff') {
+        diffClassName = getFlatRateCtrManualSubjectDiffClassName(diffValue);
+      } else if (config.subjectDiffFieldName === 'ctrSearchManualSubjectDiff') {
+        diffClassName = getFlatRateCtrSearchManualSubjectDiffClassName(diffValue);
+      }
 
       return (
         <div className={clsx('!bg-gray-light flex gap-3', STYLES.cell)}>
           <span>{formatFractionPercentNullable(value)}</span>
-          <span
-            className={clsx(
-              config.subjectDiffFieldName === 'ctrAutoSubjectDiff'
-                ? getFlatRateCtrAutoSubjectDiffClassName(diffValue)
-                : config.subjectDiffFieldName === 'ctrSearchAutoSubjectDiff'
-                  ? getFlatRateCtrSearchAutoSubjectDiffClassName(diffValue)
-                  : getFlatRateCtrDiffClassName(diffValue),
-              'text-[10px]',
-            )}
-          >
+          <span className={clsx(diffClassName, 'text-[10px]')}>
             {formatPercentWithOptions(diffValue, {
               fractionDigits: 2,
               multiplier: 100,
@@ -180,11 +236,15 @@ const createCtrCombinedColumn = (config: FlatRateColumnConfig, showHeaderBadge: 
   });
 };
 
-const createStandardColumn = (config: FlatRateColumnConfig, showHeaderBadge: boolean = true) => {
-  const headerBgClass = '!bg-yellow-100';
-  const headerClass = clsx(headerBgClass, STYLES.headerSub);
+const createStandardColumn = (
+  config: FlatRateColumnConfig,
+  showHeaderBadge: boolean = true,
+  headerBgClass: string = AUTO_TONES.headerSubBgClass,
+) => {
+  const headerBgClassValue = headerBgClass;
+  const headerClass = clsx(headerBgClassValue, STYLES.headerSub);
   const dividerClass = config.hasLeftDivider ? STYLES.leftDivider : undefined;
-  const thClassName = clsx(STYLES.thBase, headerBgClass, dividerClass);
+  const thClassName = clsx(STYLES.thBase, headerBgClassValue, dividerClass);
   const fractionDigits =
     config.fractionDigits ?? (config.format === CELL_FORMAT.PERCENT ? 2 : undefined);
 
@@ -223,7 +283,7 @@ const createStandardColumn = (config: FlatRateColumnConfig, showHeaderBadge: boo
     },
     cell: (ctx) => {
       return (
-        <FlatRateStandardCell
+        <AdvertisingStandardCell
           value={ctx.getValue()}
           format={config.format}
           fractionDigits={fractionDigits}
@@ -237,24 +297,41 @@ const createStandardColumn = (config: FlatRateColumnConfig, showHeaderBadge: boo
   });
 };
 
-const flatRateBlockColumns = FLAT_RATE_COLUMNS.map((config) =>
-  config.type === 'ctr' ? createCtrCombinedColumn(config) : createStandardColumn(config),
+const createBlockColumns = (
+  columns: FlatRateColumnConfig[],
+  showHeaderBadge: boolean = true,
+  headerBgClass: string = AUTO_TONES.headerSubBgClass,
+) =>
+  columns.map((config) =>
+    config.type === 'ctr'
+      ? createCtrCombinedColumn(config, showHeaderBadge, headerBgClass)
+      : createStandardColumn(config, showHeaderBadge, headerBgClass),
+  );
+
+const flatRateBlockColumns = createBlockColumns(FLAT_RATE_COLUMNS);
+const flatRateAutoBlockColumns = createBlockColumns(FLAT_RATE_AUTO_COLUMNS, false);
+const flatRateSearchAutoBlockColumns = createBlockColumns(FLAT_RATE_SEARCH_AUTO_COLUMNS);
+const manualBidBlockColumns = createBlockColumns(
+  MANUAL_BID_COLUMNS,
+  false,
+  MANUAL_TONES.headerSubBgClass,
 );
-const flatRateAutoBlockColumns = FLAT_RATE_AUTO_COLUMNS.map((config) =>
-  config.type === 'ctr'
-    ? createCtrCombinedColumn(config, false)
-    : createStandardColumn(config, false),
+const manualBidRsBlockColumns = createBlockColumns(
+  MANUAL_BID_RS_COLUMNS,
+  true,
+  MANUAL_TONES.headerSubBgClass,
 );
-const flatRateSearchAutoBlockColumns = FLAT_RATE_SEARCH_AUTO_COLUMNS.map((config) =>
-  config.type === 'ctr' ? createCtrCombinedColumn(config) : createStandardColumn(config),
+const manualBidSearchBlockColumns = createBlockColumns(
+  MANUAL_BID_SEARCH_COLUMNS,
+  true,
+  MANUAL_TONES.headerSubBgClass,
 );
 
 const flatRateAutoGroupColumn = columnHelper.group({
   id: 'flat_rate_auto',
   header: 'Единая ставка',
   meta: {
-    thClassName:
-      'bg-yellow-200! [&::before]:hidden border-b! border-gray-300! h-8.75! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0!',
+    thClassName: GROUP_HEADER_TH_CLASSNAME.auto,
   },
   columns: flatRateAutoBlockColumns,
 });
@@ -263,8 +340,7 @@ const flatRateGroupColumn = columnHelper.group({
   id: 'flat_rate',
   header: 'Рекомендательные полки',
   meta: {
-    thClassName:
-      'bg-yellow-200! [&::before]:hidden border-b! border-gray-300! h-8.75! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0!',
+    thClassName: GROUP_HEADER_TH_CLASSNAME.auto,
   },
   columns: flatRateBlockColumns,
 });
@@ -273,10 +349,36 @@ const flatRateSearchAutoGroupColumn = columnHelper.group({
   id: 'flat_rate_search_auto',
   header: 'Поиск + Каталог',
   meta: {
-    thClassName:
-      'bg-yellow-200! [&::before]:hidden border-b! border-gray-300! h-8.75! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! border-l! border-l-gray-600!',
+    thClassName: GROUP_HEADER_TH_CLASSNAME.autoWithLeftDivider,
   },
   columns: flatRateSearchAutoBlockColumns,
+});
+
+const manualBidGroupColumn = columnHelper.group({
+  id: 'manual_bid',
+  header: 'Ручная ставка',
+  meta: {
+    thClassName: GROUP_HEADER_TH_CLASSNAME.manual,
+  },
+  columns: manualBidBlockColumns,
+});
+
+const manualBidRsGroupColumn = columnHelper.group({
+  id: 'manual_bid_rs',
+  header: 'Ручная ставка',
+  meta: {
+    thClassName: GROUP_HEADER_TH_CLASSNAME.manual,
+  },
+  columns: manualBidRsBlockColumns,
+});
+
+const manualBidSearchGroupColumn = columnHelper.group({
+  id: 'manual_bid_search',
+  header: 'Поиск + Каталог',
+  meta: {
+    thClassName: GROUP_HEADER_TH_CLASSNAME.manualWithLeftDivider,
+  },
+  columns: manualBidSearchBlockColumns,
 });
 
 export const flatRateBlock = {
@@ -304,4 +406,31 @@ export const flatRateAutoBlock = {
 export const flatRateSearchAutoBlock = {
   id: 'flat_rate_search_auto',
   columns: [flatRateSearchAutoGroupColumn] as ColumnDef<ChecklistRow>[],
+};
+
+export const manualBidAutoBlock = {
+  id: 'manual_bid_auto',
+  columns: [manualBidGroupColumn] as ColumnDef<ChecklistRow>[],
+};
+
+export const manualBidBlock = {
+  id: 'manual_bid',
+  section: {
+    id: 'manual_bid_section',
+    label: 'Ручная ставка',
+    barColor: 'var(--color-sky-100)',
+    defaultExpanded: true,
+    barMarginLeft: 0,
+    barHeaderHeight: 105,
+    columnIds: [
+      ...MANUAL_BID_RS_COLUMNS.map((c) => c.id),
+      ...MANUAL_BID_SEARCH_COLUMNS.map((c) => c.id),
+    ],
+  },
+  columns: [manualBidRsGroupColumn] as ColumnDef<ChecklistRow>[],
+};
+
+export const manualBidSearchBlock = {
+  id: 'manual_bid_search',
+  columns: [manualBidSearchGroupColumn] as ColumnDef<ChecklistRow>[],
 };

@@ -1,8 +1,11 @@
 import {
   flatRateAutoBlock,
   flatRateBlock,
+  manualBidAutoBlock,
+  manualBidBlock,
+  manualBidSearchBlock,
   flatRateSearchAutoBlock,
-} from '@/app/checklist/[id]/blocks/flat-rate';
+} from '@/app/checklist/[id]/blocks/advertising-block';
 
 export {
   composeColumns,
@@ -26,6 +29,9 @@ export const CHECKLIST_TABLE_BLOCKS: ChecklistTableBlock<ChecklistRow>[] = [
   flatRateAutoBlock,
   flatRateBlock,
   flatRateSearchAutoBlock,
+  manualBidAutoBlock,
+  manualBidBlock,
+  manualBidSearchBlock,
 ];
 
 export const CHECKLIST_ROW_BLOCKS: ChecklistRowBlock<ChecklistRow>[] = [
