@@ -11,12 +11,12 @@ const TAX_SYSTEM_OPTIONS = [
 
 type TaxOption = { value: string; label: string };
 
-interface TaxSystemSelectProps {
+interface Props {
   value: string;
   onChange: (value: string) => void;
 }
 
-export function TaxSystemSelect({ value, onChange }: TaxSystemSelectProps) {
+export const TaxSystemSelect = ({ value, onChange }: Props) => {
   const handleChange = useCallback(
     (opt: TaxOption | null) => {
       if (opt) onChange(opt.value);
@@ -25,7 +25,7 @@ export function TaxSystemSelect({ value, onChange }: TaxSystemSelectProps) {
   );
 
   return (
-    <div className="flex justify-center min-w-32">
+    <div className="w-full">
       <Select
         options={TAX_SYSTEM_OPTIONS}
         value={TAX_SYSTEM_OPTIONS.find((o) => o.value === value) ?? null}
@@ -33,7 +33,8 @@ export function TaxSystemSelect({ value, onChange }: TaxSystemSelectProps) {
         isMulti={false}
         isSearchable={false}
         menuPlacement="auto"
+        size="md"
       />
     </div>
   );
-}
+};

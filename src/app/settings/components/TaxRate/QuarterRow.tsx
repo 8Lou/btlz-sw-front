@@ -1,13 +1,13 @@
 'use client';
 
 import React, { useCallback } from 'react';
-import { LucideChevronRight } from '@/icons';
 import { useTaxRateStore } from './store/useTaxRateStore';
 import { TaxSystemSelect } from './TaxSystemSelect';
 import { RateInput } from './RateInput';
 import { MonthRow } from './MonthRow';
+import { PercentSign } from './PercentSign';
 
-interface QuarterRowProps {
+interface Props {
   quarter: number;
   label: string;
 }
@@ -17,21 +17,14 @@ function getQuarterMonthNumbers(quarter: number): [number, number, number] {
   return [first, first + 1, first + 2];
 }
 
-export function QuarterRow({ quarter, label }: QuarterRowProps) {
-  const expandedQuarters = useTaxRateStore((s) => s.expandedQuarters);
-  const toggleQuarter = useTaxRateStore((s) => s.toggleQuarter);
+export const QuarterRow = ({ quarter, label }: Props) => {
   const updateQuarter = useTaxRateStore((s) => s.updateQuarter);
   const getQuarterValue = useTaxRateStore((s) => s.getQuarterValue);
   const isQuarterMixed = useTaxRateStore((s) => s.isQuarterMixed);
 
-  const isExpanded = expandedQuarters.has(quarter);
   const quarterData = getQuarterValue(quarter);
   const mixed = isQuarterMixed(quarter);
   const [m1, m2, m3] = getQuarterMonthNumbers(quarter);
-
-  const handleToggle = useCallback(() => {
-    toggleQuarter(quarter);
-  }, [quarter, toggleQuarter]);
 
   const handleTaxSystemChange = useCallback(
     (value: string) => updateQuarter(quarter, 'taxType', value),
@@ -49,41 +42,40 @@ export function QuarterRow({ quarter, label }: QuarterRowProps) {
   );
 
   return (
-    <div className="bg-gray-50 rounded-lg overflow-hidden">
-      <div className="grid grid-cols-[10rem_1fr_1fr_1fr] items-center px-4 py-2.5 cursor-pointer select-none gap-3 hover:bg-gray-200">
-        <div
-          className="text-sm font-semibold text-gray-900 flex items-center gap-2"
-          onClick={handleToggle}
-        >
-          <LucideChevronRight
-            className={`w-4 h-4 transition-transform text-gray-500 ${isExpanded ? 'rotate-90' : ''}`}
-          />
-          {label}
+    <div className="flex flex-col gap-4 p-6 rounded-lg bg-primary-500/5 border border-brand-violet-100">
+      <div className="flex items-center gap-2 w-full">
+        <div className="flex items-center gap-1.5 flex-1 min-w-0">
+          <span className="text-base font-semibold text-primary-500 translate-y-3">{label}</span>
           {mixed && (
             <span
-              className="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block ml-1"
+              className="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block flex-shrink-0"
               title="Значения месяцев различаются"
             />
           )}
         </div>
-        <div onClick={(e) => e.stopPropagation()}>
-          <TaxSystemSelect value={quarterData.taxType} onChange={handleTaxSystemChange} />
-        </div>
-        <div onClick={(e) => e.stopPropagation()}>
+
+        <div className="flex flex-col items-center gap-1.5 w-20">
+          <span className="text-sm font-medium text-center w-full text-gray-700">Ставка</span>
           <RateInput value={quarterData.rate} onChange={handleRateChange} />
         </div>
-        <div onClick={(e) => e.stopPropagation()}>
+
+        <PercentSign className="translate-y-3" />
+
+        <div className="flex flex-col items-center gap-1.5 w-20">
+          <span className="text-sm font-medium text-center w-full text-gray-700">НДС</span>
           <RateInput value={quarterData.vatRate} onChange={handleVatRateChange} />
         </div>
+
+        <PercentSign className="translate-y-3" />
       </div>
 
-      {isExpanded && (
-        <div className="px-4 pb-2 flex flex-col gap-1">
-          <MonthRow month={m1} />
-          <MonthRow month={m2} />
-          <MonthRow month={m3} />
-        </div>
-      )}
+      <TaxSystemSelect value={quarterData.taxType} onChange={handleTaxSystemChange} />
+
+      <div className="flex flex-col gap-1.75">
+        <MonthRow month={m1} showLabels />
+        <MonthRow month={m2} />
+        <MonthRow month={m3} />
+      </div>
     </div>
   );
-}
+};

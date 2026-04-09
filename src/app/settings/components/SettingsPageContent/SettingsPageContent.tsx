@@ -47,15 +47,15 @@ const allTabs: {
     devOnly: true,
   },
   {
-    key: SettingsTab.Roles,
-    label: 'Пользователи и роли',
-    hasSaveButtons: true,
-    requiresWorkspace: true,
-  },
-  {
     key: SettingsTab.TaxRate,
     label: 'Налоговая ставка',
     hasSaveButtons: false,
+    requiresWorkspace: true,
+  },
+  {
+    key: SettingsTab.Roles,
+    label: 'Пользователи и роли',
+    hasSaveButtons: true,
     requiresWorkspace: true,
   },
 ];

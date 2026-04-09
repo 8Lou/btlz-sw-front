@@ -32,8 +32,6 @@ function resetStore() {
         11: { taxType: 'УСН', rate: 11, vatRate: 0 },
         12: { taxType: 'УСН', rate: 12, vatRate: 0 },
       },
-      expandedQuarters: new Set<number>(),
-      lastEditedMonth: null,
     });
   });
 }
@@ -48,36 +46,64 @@ describe('useTaxRateStore', () => {
       useTaxRateStore.getState().updateMonth(11, 'rate', 99);
     });
 
-    const { draftMonths, lastEditedMonth } = useTaxRateStore.getState();
+    const { draftMonths } = useTaxRateStore.getState();
     expect(draftMonths[10].rate).toBe(10);
     expect(draftMonths[11].rate).toBe(99);
     expect(draftMonths[12].rate).toBe(99);
-    expect(lastEditedMonth).toBe(11);
   });
 
-  test('updateQuarter for Q4 starts from last edited month inside the quarter (Nov) and does not touch Oct', () => {
-    act(() => {
-      useTaxRateStore.getState().updateMonth(11, 'rate', 50);
-    });
-
-    act(() => {
-      useTaxRateStore.getState().updateQuarter(4, 'rate', 77);
-    });
-
-    const { draftMonths } = useTaxRateStore.getState();
-    expect(draftMonths[10].rate).toBe(10);
-    expect(draftMonths[11].rate).toBe(77);
-    expect(draftMonths[12].rate).toBe(77);
-  });
-
-  test('updateQuarter for Q4 without prior month edit starts from Oct', () => {
+  test('updateQuarter for Q4 always starts from October (first month of quarter)', () => {
     act(() => {
       useTaxRateStore.getState().updateQuarter(4, 'rate', 33);
     });
 
     const { draftMonths } = useTaxRateStore.getState();
+    expect(draftMonths[9].rate).toBe(0);
     expect(draftMonths[10].rate).toBe(33);
     expect(draftMonths[11].rate).toBe(33);
     expect(draftMonths[12].rate).toBe(33);
+  });
+
+  test('updateQuarter for Q1 cascades October through December too', () => {
+    act(() => {
+      useTaxRateStore.getState().updateQuarter(1, 'rate', 5);
+    });
+
+    const { draftMonths } = useTaxRateStore.getState();
+    for (let m = 1; m <= 12; m++) {
+      expect(draftMonths[m].rate).toBe(5);
+    }
+  });
+
+  test('resetDraft restores server state', () => {
+    act(() => {
+      useTaxRateStore.getState().updateMonth(1, 'rate', 99);
+    });
+    act(() => {
+      useTaxRateStore.getState().resetDraft();
+    });
+
+    const { draftMonths } = useTaxRateStore.getState();
+    expect(draftMonths[1].rate).toBe(0);
+    expect(draftMonths[10].rate).toBe(10);
+  });
+
+  test('isDirty returns false when draft matches server', () => {
+    expect(useTaxRateStore.getState().isDirty()).toBe(false);
+  });
+
+  test('isDirty returns true after a change', () => {
+    act(() => {
+      useTaxRateStore.getState().updateMonth(1, 'rate', 50);
+    });
+    expect(useTaxRateStore.getState().isDirty()).toBe(true);
+  });
+
+  test('isQuarterMixed returns false when all months in quarter have same values', () => {
+    expect(useTaxRateStore.getState().isQuarterMixed(1)).toBe(false);
+  });
+
+  test('isQuarterMixed returns true when months in Q4 differ', () => {
+    expect(useTaxRateStore.getState().isQuarterMixed(4)).toBe(true);
   });
 });

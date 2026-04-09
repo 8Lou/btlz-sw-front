@@ -1,24 +1,21 @@
 'use client';
 
 import React, { useCallback } from 'react';
+import clsx from 'clsx';
 import { months } from '@/shared/consts/months';
 import { useTaxRateStore } from './store/useTaxRateStore';
-import { TaxSystemSelect } from './TaxSystemSelect';
 import { RateInput } from './RateInput';
+import { PercentSign } from './PercentSign';
 
-interface MonthRowProps {
+interface Props {
   month: number;
+  showLabels?: boolean;
 }
 
-export function MonthRow({ month }: MonthRowProps) {
+export const MonthRow = ({ month, showLabels = false }: Props) => {
   const draftMonths = useTaxRateStore((s) => s.draftMonths);
   const updateMonth = useTaxRateStore((s) => s.updateMonth);
   const data = draftMonths[month];
-
-  const handleTaxSystemChange = useCallback(
-    (value: string) => updateMonth(month, 'taxType', value),
-    [month, updateMonth],
-  );
 
   const handleRateChange = useCallback(
     (value: number | null) => updateMonth(month, 'rate', value),
@@ -31,11 +28,35 @@ export function MonthRow({ month }: MonthRowProps) {
   );
 
   return (
-    <div className="grid grid-cols-[10rem_1fr_1fr_1fr] items-center py-1.5 gap-3">
-      <div className="text-sm text-gray-700 pl-6">{months[month - 1].label}</div>
-      <TaxSystemSelect value={data.taxType} onChange={handleTaxSystemChange} />
-      <RateInput value={data.rate} onChange={handleRateChange} />
-      <RateInput value={data.vatRate} onChange={handleVatRateChange} />
+    <div className="flex items-center gap-2 w-full">
+      <span
+        className={clsx(
+          'flex-1 min-w-0 text-sm font-medium text-gray-800',
+          showLabels && 'translate-y-3',
+        )}
+      >
+        {months[month - 1].label}
+      </span>
+
+      <div className="flex flex-col items-center gap-1.5 w-20">
+        {showLabels && (
+          <span className={clsx('text-sm font-medium text-center w-full text-gray-700')}>
+            Ставка
+          </span>
+        )}
+        <RateInput value={data.rate} onChange={handleRateChange} />
+      </div>
+
+      <PercentSign className={clsx(showLabels && 'translate-y-3')} />
+
+      <div className="flex flex-col items-center gap-1.5 w-20">
+        {showLabels && (
+          <span className={clsx('text-sm font-medium text-center w-full text-gray-700')}>НДС</span>
+        )}
+        <RateInput value={data.vatRate} onChange={handleVatRateChange} />
+      </div>
+
+      <PercentSign className={clsx(showLabels && 'translate-y-3')} />
     </div>
   );
-}
+};

@@ -7,44 +7,94 @@ import { useCabinets } from '@/hooks/useCabinets';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import Button from '@/shared/ui/button/Button';
 import Select from '@/shared/ui/atoms/select/Select';
-import { LucideChevronRight } from '@/icons';
+import { ApiError } from '@/api/api';
 import { useTaxRateQuery, useSaveTaxRateMutation } from './api/tax-rate.hooks';
 import { useTaxRateStore } from './store/useTaxRateStore';
 import { QuarterRow } from './QuarterRow';
+import YearPicker from './YearPicker';
 
-interface TaxRateProps {
+interface Props {
   workspaceId: string;
 }
 
+const MIN_YEAR = 2025;
 const QUARTER_LABELS = ['I квартал', 'II квартал', 'III квартал', 'IV квартал'];
 
 type CabinetOption = { value: string; label: string };
 
-export default function TaxRate({ workspaceId }: TaxRateProps) {
+const TaxRate = ({ workspaceId }: Props) => {
   const { cabinets, loading: cabinetsLoading } = useCabinets();
   const [selectedSid, setSelectedSid] = useState<string | null>(null);
   const [year, setYear] = useState(() => new Date().getFullYear());
+  const [fallbackYear, setFallbackYear] = useState<number | null>(null);
   const { showToast } = useToast();
 
-  const { setServerData, resetDraft, isDirty, getDraftMonths } = useTaxRateStore();
+  const { setServerData, setInheritedData, resetDraft, isDirty, getDraftMonths } =
+    useTaxRateStore();
 
-  // Auto-select first cabinet
   useEffect(() => {
     if (cabinets.length > 0 && !selectedSid) {
       setSelectedSid(cabinets[0].sid);
     }
   }, [cabinets, selectedSid]);
 
-  const { data, isLoading, isError } = useTaxRateQuery(workspaceId, selectedSid ?? undefined, year);
+  useEffect(() => {
+    setFallbackYear(null);
+  }, [year, selectedSid]);
+
+  const { data, isLoading, isError, error } = useTaxRateQuery(
+    workspaceId,
+    selectedSid ?? undefined,
+    year,
+  );
+
+  const { data: fallbackData, isLoading: fallbackLoading } = useTaxRateQuery(
+    workspaceId,
+    selectedSid ?? undefined,
+    fallbackYear ?? year,
+    { enabled: fallbackYear !== null },
+  );
 
   const saveMutation = useSaveTaxRateMutation(workspaceId, selectedSid ?? undefined);
 
-  // Sync server data to store
+  const stepFallbackBack = useCallback(
+    (fromYear: number) => {
+      const prevYear = fromYear - 1;
+      if (prevYear >= MIN_YEAR) {
+        setFallbackYear(prevYear);
+      } else {
+        setServerData([]);
+        setFallbackYear(null);
+      }
+    },
+    [setServerData],
+  );
+
   useEffect(() => {
-    if (data?.months) {
+    if (!data) return;
+    if (data.months.some((month) => month.rate !== null || month.vatRate !== null)) {
       setServerData(data.months);
+      setFallbackYear(null);
+      return;
     }
-  }, [data, setServerData]);
+    stepFallbackBack(year);
+  }, [data, year, setServerData, stepFallbackBack]);
+
+  useEffect(() => {
+    if (fallbackYear === null || !fallbackData) return;
+    if (fallbackData.months.some((month) => month.rate !== null || month.vatRate !== null)) {
+      const sorted = [...fallbackData.months].sort((a, b) => b.month - a.month);
+      const lastMonth = sorted[0];
+      setInheritedData({
+        taxType: lastMonth.taxType,
+        rate: lastMonth.rate,
+        vatRate: lastMonth.vatRate,
+      });
+      setFallbackYear(null);
+      return;
+    }
+    stepFallbackBack(fallbackYear);
+  }, [fallbackData, fallbackYear, setInheritedData, stepFallbackBack]);
 
   const handleSave = useCallback(async () => {
     try {
@@ -56,9 +106,15 @@ export default function TaxRate({ workspaceId }: TaxRateProps) {
     }
   }, [saveMutation, year, getDraftMonths, showToast]);
 
-  const handleCancel = useCallback(() => {
-    resetDraft();
-  }, [resetDraft]);
+  const handleCancel = () => resetDraft();
+
+  const handleCabinetChange = (opt: CabinetOption | null) => {
+    setSelectedSid(opt?.value ?? null);
+  };
+
+  const handleYearChange = (newYear: number) => {
+    setYear(newYear);
+  };
 
   const cabinetOptions: CabinetOption[] = cabinets.map((c) => ({
     value: c.sid,
@@ -66,6 +122,7 @@ export default function TaxRate({ workspaceId }: TaxRateProps) {
   }));
 
   const dirty = isDirty();
+  const loading = isLoading || fallbackLoading;
 
   if (cabinetsLoading) {
     return (
@@ -77,88 +134,80 @@ export default function TaxRate({ workspaceId }: TaxRateProps) {
 
   if (cabinets.length === 0) {
     return (
-      <div className="text-center p-12 text-gray-500 text-sm">
+      <div className="text-center p-12 text-sm text-gray-500">
         Нет доступных кабинетов. Добавьте токен во вкладке «Токены и кабинеты».
       </div>
     );
   }
 
   return (
-    <div className="p-6 max-w-6xl mx-auto w-full">
-      <div className="flex items-center gap-4 mb-6 flex-wrap">
-        <div className="min-w-64">
-          <Select
-            options={cabinetOptions}
-            value={cabinetOptions.find((o) => o.value === selectedSid) ?? null}
-            onChange={(opt) => setSelectedSid((opt as CabinetOption | null)?.value ?? null)}
-            placeholder="Выберите кабинет"
-          />
+    <div className="w-full">
+      <div className="flex flex-col gap-6 px-8 py-4 border-b border-gray-200">
+        <p className="text-lg font-semibold text-gray-900">Налоговая ставка</p>
+
+        <div className="flex items-end gap-6">
+          <div className="flex flex-col gap-1">
+            <span className="text-xs text-gray-700">Кабинет</span>
+            <div className="w-60">
+              <Select
+                options={cabinetOptions}
+                value={cabinetOptions.find((o) => o.value === selectedSid) ?? null}
+                onChange={handleCabinetChange}
+                placeholder="Выберите кабинет"
+                isMulti={false}
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <span className="text-xs text-gray-700">Год</span>
+            <YearPicker year={year} onChange={handleYearChange} />
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            className="flex items-center justify-center w-8 h-8 border border-gray-200 rounded-lg bg-white cursor-pointer text-gray-700 hover:bg-gray-100 transition-colors"
-            onClick={() => setYear((y) => Math.max(2025, y - 1))}
-            type="button"
+        <div className="flex items-center gap-6">
+          <Button
+            variant="primary"
+            size="md"
+            disabled={!dirty || saveMutation.isPending}
+            onClick={handleSave}
           >
-            <LucideChevronRight className="w-4 h-4 rotate-180" />
-          </button>
-          <span className="text-lg font-semibold text-gray-900 min-w-12 text-center">{year}</span>
-          <button
-            className="flex items-center justify-center w-8 h-8 border border-gray-200 rounded-lg bg-white cursor-pointer text-gray-700 hover:bg-gray-100 transition-colors"
-            onClick={() => setYear((y) => y + 1)}
-            type="button"
-          >
-            <LucideChevronRight className="w-4 h-4" />
-          </button>
+            {saveMutation.isPending ? 'Сохранение...' : 'Сохранить'}
+          </Button>
+          {dirty && (
+            <Button
+              variant="outline"
+              size="md"
+              onClick={handleCancel}
+              disabled={saveMutation.isPending}
+            >
+              Отмена
+            </Button>
+          )}
         </div>
       </div>
 
-      {isLoading ? (
-        <div className="flex justify-center p-12">
-          <Spinner />
-        </div>
-      ) : isError ? (
-        <div className="text-center p-12 text-gray-500 text-sm">
-          Ошибка загрузки данных. Попробуйте обновить страницу.
-        </div>
-      ) : (
-        <>
-          <div className="grid grid-cols-[10rem_1fr_1fr_1fr] px-4 py-2 gap-3 mb-1">
-            <div />
-            <div className="text-xs font-semibold text-gray-500 text-center uppercase">Режим</div>
-            <div className="text-xs font-semibold text-gray-500 text-center uppercase">Ставка</div>
-            <div className="text-xs font-semibold text-gray-500 text-center uppercase">НДС</div>
+      <div className="px-8 py-6">
+        {loading ? (
+          <div className="flex justify-center p-12">
+            <Spinner />
           </div>
-
-          <div className="flex flex-col gap-0.5">
+        ) : isError ? (
+          <div className="text-center p-12 text-sm text-gray-700">
+            {error instanceof ApiError && error.statusCode === 400
+              ? error.message
+              : 'Ошибка загрузки данных. Попробуйте обновить страницу.'}
+          </div>
+        ) : (
+          <div className="grid grid-cols-4 gap-4">
             {[1, 2, 3, 4].map((quarter) => (
               <QuarterRow key={quarter} quarter={quarter} label={QUARTER_LABELS[quarter - 1]} />
             ))}
           </div>
-
-          <div className="flex gap-2 mt-6">
-            <Button
-              variant="primary"
-              size="md"
-              disabled={!dirty || saveMutation.isPending}
-              onClick={handleSave}
-            >
-              {saveMutation.isPending ? 'Сохранение...' : 'Сохранить'}
-            </Button>
-            {dirty && (
-              <Button
-                variant="outline"
-                size="md"
-                onClick={handleCancel}
-                disabled={saveMutation.isPending}
-              >
-                Отменить
-              </Button>
-            )}
-          </div>
-        </>
-      )}
+        )}
+      </div>
     </div>
   );
-}
+};
+
+export default TaxRate;
