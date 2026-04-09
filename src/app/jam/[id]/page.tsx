@@ -1,9 +1,13 @@
 'use client';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useWorkspaceId } from '@/contexts/WorkspaceContext';
 import { JamHeaderFilters } from '@/app/jam/[id]/ui/JamHeaderFilters';
 import { useJamPeriod } from '@/app/jam/[id]/model/useJamPeriod';
+import { JamTable } from '@/app/jam/[id]/ui/JamTable';
+import { type WbJamRowDto } from '@/api/model/wb-jam.types';
+import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
+import { getJamColumns } from '@/app/jam/[id]/columns';
 
 export default function JamPage() {
   const workspaceId = useWorkspaceId();
@@ -16,6 +20,15 @@ export default function JamPage() {
     handleDateToChange,
     handlePresetChange,
   } = useJamPeriod(workspaceId);
+
+  const rows = useMemo<WbJamRowDto[]>(() => [], []);
+  const columns = useMemo(() => getJamColumns(), []);
+
+  const table = useReactTable({
+    data: rows,
+    columns,
+    getCoreRowModel: getCoreRowModel(),
+  });
 
   return (
     <LayoutTablePage>
@@ -32,7 +45,9 @@ export default function JamPage() {
               onDateToChange={handleDateToChange}
               onPresetChange={handlePresetChange}
             />
-            <div className="overflow-hidden flex-1 flex flex-col min-h-0">Jam table</div>
+            <div className="overflow-hidden flex-1 flex flex-col min-h-0">
+              <JamTable table={table} className="flex-1 min-h-0" />
+            </div>
           </div>
         </div>
       </div>
