@@ -6,17 +6,23 @@ import type { CellFormat } from '@/shared/ui/table/cells/editable';
 import type { FlatRateFieldName } from './config';
 import {
   getFlatRateClicksAutoColor,
+  getFlatRateClicksManualColor,
   getFlatRateClicksRsAutoColor,
+  getFlatRateClicksRsManualColor,
   getFlatRateClicksSearchAutoColor,
+  getFlatRateClicksSearchManualColor,
   getFlatRateCpcAutoClassName,
+  getFlatRateCpcManualClassName,
   getFlatRateCpcRsAutoClassName,
+  getFlatRateCpcRsManualClassName,
   getFlatRateCpcSearchAutoClassName,
+  getFlatRateCpcSearchManualClassName,
 } from './config';
 import type { GradientValue } from '@/app/checklist/[id]/model/checklist.types';
 
 type FlatRateNumericValue = number | GradientValue | null | undefined;
 
-interface FlatRateStandardCellProps {
+interface Props {
   value: FlatRateNumericValue;
   format: CellFormat;
   fractionDigits?: number;
@@ -50,6 +56,12 @@ const getCpcColorClassName = (
       return getFlatRateCpcAutoClassName(value, getNumberValue(row.cpcRsAuto));
     case 'cpcSearchAuto':
       return getFlatRateCpcSearchAutoClassName(value, getNumberValue(row.cpcAuto));
+    case 'cpcRsManual':
+      return getFlatRateCpcRsManualClassName(value, getNumberValue(row.cpcManual));
+    case 'cpcManual':
+      return getFlatRateCpcManualClassName(value, getNumberValue(row.cpcRsManual));
+    case 'cpcSearchManual':
+      return getFlatRateCpcSearchManualClassName(value, getNumberValue(row.cpcManual));
     default:
       return '';
   }
@@ -63,6 +75,12 @@ const getClicksValue = (fieldName: FlatRateFieldName, row: ChecklistRow): number
       return getNumberValue(row.clicksAuto);
     case 'clicksSearchAuto':
       return getNumberValue(row.clicksSearchAuto);
+    case 'clicksRsManual':
+      return getNumberValue(row.clicksRsManual);
+    case 'clicksManual':
+      return getNumberValue(row.clicksManual);
+    case 'clicksSearchManual':
+      return getNumberValue(row.clicksSearchManual);
     default:
       return null;
   }
@@ -81,6 +99,12 @@ const getClicksColor = (
       return getFlatRateClicksAutoColor(value, minValue, maxValue);
     case 'clicksSearchAuto':
       return getFlatRateClicksSearchAutoColor(value, minValue, maxValue);
+    case 'clicksRsManual':
+      return getFlatRateClicksRsManualColor(value, minValue, maxValue);
+    case 'clicksManual':
+      return getFlatRateClicksManualColor(value, minValue, maxValue);
+    case 'clicksSearchManual':
+      return getFlatRateClicksSearchManualColor(value, minValue, maxValue);
     default:
       return null;
   }
@@ -102,7 +126,7 @@ const formatCellValue = (
   return formatCurrencyRubNullable(value);
 };
 
-export const FlatRateStandardCell = ({
+export const AdvertisingStandardCell = ({
   value: rawValue,
   format,
   fractionDigits,
@@ -110,7 +134,7 @@ export const FlatRateStandardCell = ({
   row,
   rows,
   className,
-}: FlatRateStandardCellProps) => {
+}: Props) => {
   const value = getNumberValue(rawValue);
   const formattedValue = formatCellValue(value, format, fractionDigits);
   const cpcColorClassName = getCpcColorClassName(fieldName, value, row);

@@ -91,6 +91,7 @@ export interface ChecklistDay {
   clicksManual: GradientValue;
   advSumManual: number;
   ctrManual: number;
+  ctrManualSubjectDiff?: number | null;
   cpcManual: GradientValue;
   cpmManual: GradientValue;
   viewsPpc: number;
@@ -115,6 +116,7 @@ export interface ChecklistDay {
   advSumSearchManual: number;
   cpcSearchManual: GradientValue;
   ctrSearchManual: number;
+  ctrSearchManualSubjectDiff?: number | null;
   cpmSearchManual: GradientValue;
   advSumRsAuto: number;
   cpcRsAuto: GradientValue;
@@ -124,6 +126,7 @@ export interface ChecklistDay {
   advSumRsManual: number;
   cpcRsManual: GradientValue;
   ctrRsManual: number;
+  ctrRsManualSubjectDiff?: number | null;
   cpmRsManual: GradientValue;
 }
 
