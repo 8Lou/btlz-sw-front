@@ -24,9 +24,9 @@ export const PasswordVisibilityToggle: React.FC<PasswordVisibilityToggleProps> =
       tabIndex={-1}
     >
       {isVisible ? (
-        <EyeIcon color="#99A1B7" width={17} height={15} />
+        <EyeIcon color="var(--color-gray-500)" width={17} height={15} />
       ) : (
-        <EyeSlashIcon color="#99A1B7" width={17} height={15} />
+        <EyeSlashIcon color="var(--color-gray-500)" width={17} height={15} />
       )}
     </button>
   );

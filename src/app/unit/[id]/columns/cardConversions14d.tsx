@@ -1,7 +1,7 @@
 import { formatNumber, formatPercent } from '@/utils/format';
 import { columnHelper, formattingColors, WIDTHS } from './utils';
 
-const BACKGROUND_COLOR = '#F4ECFF';
+const BACKGROUND_COLOR = 'var(--color-unit-th-default)';
 const commonThStyles = () => ({
   backgroundColor: BACKGROUND_COLOR,
 });

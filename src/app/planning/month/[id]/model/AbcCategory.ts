@@ -12,10 +12,10 @@ export type AbcCategoryColors = {
 };
 
 export const ABC_COLORS: AbcCategoryColors = {
-  [AbcCategory.TOP]: '!bg-[#EFF0FF] !text-gray-800',
-  [AbcCategory.DEVELOP]: '!bg-[#FFF8DD] !text-gray-800',
-  [AbcCategory.MAINTAIN]: '!bg-[#EAFFF1] !text-gray-800',
-  [AbcCategory.SELL]: '!bg-[#f4cccc] !text-gray-800',
+  [AbcCategory.TOP]: '!bg-secondary-light !text-gray-800',
+  [AbcCategory.DEVELOP]: '!bg-warning-light !text-gray-800',
+  [AbcCategory.MAINTAIN]: '!bg-success-light !text-gray-800',
+  [AbcCategory.SELL]: '!bg-cell-negative !text-gray-800',
 };
 
 export const getAbcColor = (value: string): string => {

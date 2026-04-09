@@ -67,7 +67,7 @@ export default function ProductSelectModal({
               background: 'transparent',
               flex: 1,
               fontSize: '14px',
-              color: '#4B5675',
+              color: 'var(--color-gray-700)',
             }}
           />
         </div>

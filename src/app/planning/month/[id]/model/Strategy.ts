@@ -6,7 +6,7 @@ export enum Strategy {
 export const STRATEGY_OPTIONS = Object.values(Strategy);
 
 export const getStrategyTextColor = (value: Strategy | string): string => {
-  if (value === Strategy.TOP) return 'text-[#17C653]';
-  if (value === Strategy.SALE) return 'text-[#F6B100]';
+  if (value === Strategy.TOP) return 'text-success';
+  if (value === Strategy.SALE) return 'text-warning';
   return 'text-gray-800';
 };

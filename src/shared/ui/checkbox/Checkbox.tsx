@@ -3,7 +3,7 @@
 import React from 'react';
 
 const CHECKBOX_STYLES = {
-  disabled: 'border-[#DBDFE9] bg-[#F1F1F4] cursor-not-allowed',
+  disabled: 'border-gray-300 bg-gray-200 cursor-not-allowed',
   light:
     'border-[var(--color-primary-500)] bg-white cursor-pointer hover:border-[var(--color-primary-500)]',
   checked: 'border-[var(--color-primary-500)] bg-[var(--color-primary-500)] cursor-pointer',
@@ -60,7 +60,7 @@ const Checkbox = ({
         : CHECKBOX_STYLES.default;
 
   const getCheckmarkColor = () => {
-    if (disabled) return '#99A1B7';
+    if (disabled) return 'var(--color-gray-500)';
     if (isLightVariant) return 'var(--color-primary-500)';
     return 'white';
   };
@@ -109,7 +109,7 @@ const Checkbox = ({
         >
           <path
             d="M1 5L4.5 8.5L11 1"
-            stroke="#99A1B7"
+            stroke="var(--color-gray-500)"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"

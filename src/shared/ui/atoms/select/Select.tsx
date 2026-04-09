@@ -100,26 +100,26 @@ const CustomSelect = <TSelectOption extends SelectOption, IsMulti extends boolea
         classNames={{
           control: (state) =>
             [
-              'flex items-center justify-between cursor-pointer border rounded-md bg-[#F9F9F9] text-[#252F4A] transition-all shadow-none',
-              'border-[#DBDFE9]',
+              'flex items-center justify-between cursor-pointer border rounded-md bg-gray-100 text-gray-800 transition-all shadow-none',
+              'border-gray-300',
               state.isFocused && 'border-[var(--color-primary-500)]',
 
               size === 'sm' && 'min-h-[32px]! text-[11px] px-[10px] py-[6px]',
               size === 'md' && 'min-h-[40px]! text-[14px] px-[12px] py-[11.5px]',
               size === 'lg' && 'min-h-[48px]! text-[16px] px-[14px] py-[14.5px]',
 
-              'hover:text-[#78829D]',
+              'hover:text-gray-600',
             ].join(' '),
           valueContainer: () => 'p-0 overflow-hidden text-ellipsis whitespace-nowrap',
           singleValue: () => 'm-0 overflow-hidden text-ellipsis whitespace-nowrap text-inherit',
-          placeholder: () => 'm-0 text-[#78829D]',
-          input: () => 'm-0 p-0 text-[#252F4A]',
+          placeholder: () => 'm-0 text-gray-600',
+          input: () => 'm-0 p-0 text-gray-800',
           indicatorsContainer: () => 'ml-2 flex items-center p-0',
           dropdownIndicator: (state) =>
             [
-              'p-0 text-[#252F4A] transition-transform',
+              'p-0 text-gray-800 transition-transform',
               state.selectProps.menuIsOpen ? 'rotate-180' : 'rotate-0',
-              'hover:text-[#78829D]',
+              'hover:text-gray-600',
               '[&>svg]:w-4 [&>svg]:h-4',
             ].join(' '),
           indicatorSeparator: () => 'hidden',
@@ -133,23 +133,23 @@ const CustomSelect = <TSelectOption extends SelectOption, IsMulti extends boolea
               size === 'md' && 'px-3 py-[9px] text-[14px]',
               size === 'lg' && 'px-[14px] py-[10px] text-[16px]',
               state.isSelected
-                ? 'bg-[#F9F9F9] text-[#252F4A]'
+                ? 'bg-gray-100 text-gray-800'
                 : state.isFocused
-                  ? 'bg-[#F9F9F9] text-[#252F4A]'
-                  : 'bg-white text-[#252F4A]',
-              'hover:text-[#78829D] hover:bg-[#F9F9F9] active:bg-[#F9F9F9]',
+                  ? 'bg-gray-100 text-gray-800'
+                  : 'bg-white text-gray-800',
+              'hover:text-gray-600 hover:bg-gray-100 active:bg-gray-100',
             ].join(' '),
-          multiValue: () => 'flex items-center rounded border border-[#DBDFE9] bg-[#F9F9F9]',
+          multiValue: () => 'flex items-center rounded border border-gray-300 bg-gray-100',
           multiValueLabel: () =>
             [
-              'px-1 text-[#252F4A]',
+              'px-1 text-gray-800',
               size === 'sm' && 'text-[11px]',
               size === 'md' && 'text-[14px]',
               size === 'lg' && 'text-[16px]',
             ].join(' '),
-          multiValueRemove: () => 'px-1 text-[#78829D] hover:bg-[#DBDFE9] hover:text-[#252F4A]',
-          noOptionsMessage: () => 'px-3 py-3 text-center text-xs text-[#78829D]',
-          loadingMessage: () => 'px-3 py-3 text-center text-xs text-[#78829D]',
+          multiValueRemove: () => 'px-1 text-gray-600 hover:bg-gray-300 hover:text-gray-800',
+          noOptionsMessage: () => 'px-3 py-3 text-center text-xs text-gray-600',
+          loadingMessage: () => 'px-3 py-3 text-center text-xs text-gray-600',
         }}
         noOptionsMessage={() => emptyStateMessage}
         components={{

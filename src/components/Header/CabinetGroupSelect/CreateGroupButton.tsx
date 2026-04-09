@@ -11,7 +11,7 @@ const CreateGroupButton = ({ onClick }: CreateGroupButtonProps) => {
   return (
     <button
       type="button"
-      className="cursor-pointer overflow-hidden rounded-md border border-[#dbdfe9] px-3 py-[11px] flex gap-[5px] justify-center items-center relative w-[193px] h-8 bg-white hover:bg-gray-50 transition-colors"
+      className="cursor-pointer overflow-hidden rounded-md border border-gray-300 px-3 py-[11px] flex gap-[5px] justify-center items-center relative w-[193px] h-8 bg-white hover:bg-gray-50 transition-colors"
       onMouseDown={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -22,9 +22,9 @@ const CreateGroupButton = ({ onClick }: CreateGroupButtonProps) => {
         onClick(e);
       }}
     >
-      <PlusIcon color="#99A1B7" />
-      <small className="text-sm leading-4 text-[#252f4a]">
-        <span className="text-[#252f4a] text-sm font-medium">Создать группу</span>
+      <PlusIcon color="var(--color-gray-500)" />
+      <small className="text-sm leading-4 text-gray-800">
+        <span className="text-gray-800 text-sm font-medium">Создать группу</span>
       </small>
     </button>
   );

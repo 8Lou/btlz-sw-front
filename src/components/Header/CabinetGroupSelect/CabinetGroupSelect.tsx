@@ -271,14 +271,14 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
   return (
     <div className={clsx('relative', className)}>
       {isLoading ? (
-        <div className="rounded-md border border-[#dbdfe9] px-2.5 py-2 flex justify-center items-center relative w-[198px] h-8 bg-[#f9f9f9]">
+        <div className="rounded-md border border-gray-300 px-2.5 py-2 flex justify-center items-center relative w-[198px] h-8 bg-gray-100">
           <Spinner size="16" />
         </div>
       ) : selectedGroup?.name ? (
         <button
           ref={triggerRef}
           type="button"
-          className="rounded-md border border-[#dbdfe9] px-2.5 py-2 flex justify-between items-center relative w-[198px] h-8 bg-[#f9f9f9] cursor-pointer outline-none focus:outline-none focus-visible:outline-none"
+          className="rounded-md border border-gray-300 px-2.5 py-2 flex justify-between items-center relative w-[198px] h-8 bg-gray-100 cursor-pointer outline-none focus:outline-none focus-visible:outline-none"
           onClick={() => setIsOpen(!isOpen)}
           aria-label="Выбор группы кабинетов"
         >
@@ -299,7 +299,7 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
       {isOpen && (
         <div
           ref={dropdownRef}
-          className="overflow-hidden rounded-lg border border-[#dbdfe9] flex flex-col gap-0 items-center absolute w-[217px] bg-white top-full mt-1 z-50 right-0"
+          className="overflow-hidden rounded-lg border border-gray-300 flex flex-col gap-0 items-center absolute w-[217px] bg-white top-full mt-1 z-50 right-0"
           onMouseDown={(e) => {
             e.stopPropagation();
           }}
@@ -315,7 +315,7 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
                     key={group.id}
                     className={clsx(
                       'rounded-lg px-4 py-3 flex gap-4 items-center self-stretch relative w-full h-10 cursor-pointer transition-colors',
-                      isDisabled ? 'bg-[#ececf0]/[54%]' : 'hover:bg-[#ECECF08A]',
+                      isDisabled ? 'bg-gray-70/[54%]' : 'hover:bg-gray-75',
                     )}
                     onClick={() => !isDisabled && handleGroupClick(group.id)}
                   >
@@ -344,16 +344,16 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
               })}
             </div>
 
-            <div className="border-x-0 border-t border-b-0 border-[#f1f1f4] px-3 py-[18px] flex flex-col gap-3 justify-center items-center self-stretch relative w-full">
+            <div className="border-x-0 border-t border-b-0 border-gray-200 px-3 py-[18px] flex flex-col gap-3 justify-center items-center self-stretch relative w-full">
               <CreateGroupButton onClick={handleCreateGroup} />
 
               <button
-                className="cursor-pointer overflow-hidden rounded-md border border-[#dbdfe9] px-3 py-[11px] flex gap-[5px] justify-center items-center relative w-[193px] h-8 bg-white hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="cursor-pointer overflow-hidden rounded-md border border-gray-300 px-3 py-[11px] flex gap-[5px] justify-center items-center relative w-[193px] h-8 bg-white hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={handleLeaveGroup}
               >
                 <LogoutIcon />
-                <small className="text-sm leading-4 text-[#252f4a]">
-                  <span className="text-[#252f4a] text-sm font-medium">Покинуть группу</span>
+                <small className="text-sm leading-4 text-gray-800">
+                  <span className="text-gray-800 text-sm font-medium">Покинуть группу</span>
                 </small>
               </button>
             </div>

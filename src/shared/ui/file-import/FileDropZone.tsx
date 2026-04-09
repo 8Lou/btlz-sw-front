@@ -228,13 +228,13 @@ function FileDropZoneInner<T>(
           {loading ? (
             <div className="flex flex-col items-center gap-4">
               <div className="w-[351px]">
-                <div className="w-full h-1 bg-[#DBDFE9] rounded-1 overflow-hidden">
+                <div className="w-full h-1 bg-gray-300 rounded-1 overflow-hidden">
                   <div
                     className={clsx('h-full w-[30%] bg-primary-500 rounded-1', styles.progressBar)}
                   />
                 </div>
               </div>
-              <p className="text-sm text-[#252F4A]">Загрузка файла ...</p>
+              <p className="text-sm text-gray-800">Загрузка файла ...</p>
             </div>
           ) : (
             <div className="flex flex-col items-center text-sm gap-6">
@@ -286,13 +286,13 @@ function FileDropZoneInner<T>(
         </InfoTooltip>
       )}
       {importType === 'excel' && files[0] && (
-        <div className="flex rounded-lg items-center px-4 h-13 w-full border border-[#F1F1F4] shadow-xs mb-2 justify-between">
-          <div className="max-w-[200px] truncate text-[#090E1C] font-medium text-base">
+        <div className="flex rounded-lg items-center px-4 h-13 w-full border border-gray-200 shadow-xs mb-2 justify-between">
+          <div className="max-w-[200px] truncate text-gray-900 font-medium text-base">
             {fileName.substring(0, fileName.lastIndexOf('.'))}
           </div>
-          <div className="text-[#78829D] text-base flex items-center">
+          <div className="text-gray-600 text-base flex items-center">
             <span>.{fileName.substring(fileName.lastIndexOf('.') + 1)}</span>
-            <span className="mx-0.5 text-[#C4CADA]">/</span>
+            <span className="mx-0.5 text-gray-400">/</span>
             <span>{formatFileSize(files[0].size)}</span>
             <div className="ml-2.5 cursor-pointer" onClick={removeFile}>
               <TrashIcon />
@@ -301,7 +301,7 @@ function FileDropZoneInner<T>(
         </div>
       )}
       {error && (
-        <div className="mt-6 text-xs text-[#F8285A] max-h-72 overflow-y-auto">
+        <div className="mt-6 text-xs text-danger max-h-72 overflow-y-auto">
           {error.split('\n').map((errorLine, index) => (
             <div key={index}>{errorLine}</div>
           ))}

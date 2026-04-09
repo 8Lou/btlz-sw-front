@@ -5,7 +5,7 @@ import clsx from 'clsx';
 import type { SectionConfig } from './types';
 import { ChevronLeftIcon } from 'lucide-react';
 
-const BAR_BORDER_COLOR = '#78829D';
+const BAR_BORDER_COLOR = 'var(--color-gray-600)';
 const DEFAULT_BAR_WIDTH = 32;
 const HEADER_BAR_HEIGHT = 90;
 

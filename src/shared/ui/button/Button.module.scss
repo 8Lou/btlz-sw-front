@@ -97,7 +97,7 @@
     color: #ef4444;
 
     &:hover:not(:disabled) {
-      background-color: #fef2f2;
+      background-color: var(--color-danger-50);
     }
   }
 

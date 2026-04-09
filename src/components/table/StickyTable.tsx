@@ -35,7 +35,7 @@ export default function StickyTable({
                     width: col.width ?? 180,
                   }}
                 >
-                  <div className="px-4 py-2 font-medium text-[#252F4A] whitespace-nowrap">
+                  <div className="px-4 py-2 font-medium text-gray-800 whitespace-nowrap">
                     {col.title}
                   </div>
                 </th>
@@ -46,7 +46,7 @@ export default function StickyTable({
                   className="bg-white border-b border-gray-200"
                   style={{ width: col.width ?? 200 }}
                 >
-                  <div className="px-4 py-2 font-medium text-[#252F4A] whitespace-nowrap">
+                  <div className="px-4 py-2 font-medium text-gray-800 whitespace-nowrap">
                     {col.title}
                   </div>
                 </th>
@@ -55,7 +55,7 @@ export default function StickyTable({
           </thead>
           <tbody>
             {data.map((row, rIdx) => (
-              <tr key={rIdx} className="even:bg-[#F9F9F9]">
+              <tr key={rIdx} className="even:bg-gray-100">
                 {fixedColumns.map((col, idx) => (
                   <td
                     key={col.key}

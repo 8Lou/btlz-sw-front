@@ -1,21 +1,21 @@
 export const ColorSchemes = {
   dynamics: {
     up: '#327F20',
-    down: '#F8285A',
+    down: 'var(--color-danger)',
   },
   advForecast: {
     lessThen100: '#2EA66B',
     above100: '#E06666',
   },
   forecastRatios: {
-    lessThen70: '#F8285A',
+    lessThen70: 'var(--color-danger)',
     from70To85: '#F1AA38',
     from85To100: '#6AA84F',
     above100: '#2EA66B',
   },
   daily: {
-    up: '#EAFFF1',
-    down: '#FFEEF3',
+    up: 'var(--color-success-light)',
+    down: 'var(--color-danger-light)',
   },
   gradient: [
     '#E37E73',
@@ -49,13 +49,13 @@ export const ColorSchemes = {
     above80: '#71B98D',
   },
   warnings: {
-    lessThen2: '#FFFFFF',
+    lessThen2: 'var(--color-text-white)',
     from2To5: '#F9D878',
     from5To8: '#E7AB76',
     above8: '#E37E73',
   },
   abcAnalysis: {
-    default: '#fff',
+    default: 'var(--color-text-white)',
     hold: '#CDD9F5',
     develop: '#BFE0CE',
     merge: '#EDCDCD',

@@ -43,9 +43,9 @@ export const SidebarButton: React.FC<SidebarButtonProps> = ({
       <div
         onClick={handleClick}
         className={clsx(
-          'flex items-center p-3 text-[#252F4A] transition-all duration-200 rounded-lg overflow-x-hidden',
+          'flex items-center p-3 text-gray-800 transition-all duration-200 rounded-lg overflow-x-hidden',
           {
-            'font-medium bg-[#F9F9F9]': isActive,
+            'font-medium bg-gray-100': isActive,
             'font-normal': !isActive,
             'cursor-not-allowed': !isAble,
             'opacity-50': !isAble,
@@ -58,7 +58,7 @@ export const SidebarButton: React.FC<SidebarButtonProps> = ({
         }
       >
         <div className="flex-shrink-0">
-          <Icon color={isActive ? 'var(--color-primary-600)' : '#99A1B7'} />
+          <Icon color={isActive ? 'var(--color-primary-600)' : 'var(--color-gray-500)'} />
         </div>
         {!isCollapsed && (
           <span className="ml-3 text-base overflow-hidden whitespace-nowrap inline-block">

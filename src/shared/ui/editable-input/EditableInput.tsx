@@ -73,7 +73,7 @@ const EditableInput: React.FC<EditableInputProps> = ({
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
-            className="flex-1 min-w-0 h-full p-2.5 bg-transparent border-0 text-sm leading-[18px] outline-none placeholder:text-[#99a1b7] focus:outline-none"
+            className="flex-1 min-w-0 h-full p-2.5 bg-transparent border-0 text-sm leading-[18px] outline-none placeholder:text-gray-500 focus:outline-none"
             aria-label="Редактируемое поле"
           />
           <div className="flex gap-1 items-center shrink-0 px-2">
@@ -84,7 +84,7 @@ const EditableInput: React.FC<EditableInputProps> = ({
               aria-label="Сохранить"
             >
               <span className="flex items-center justify-center">
-                <AcceptIcon width={14} height={9} color="#17C653" />
+                <AcceptIcon width={14} height={9} color="var(--color-success)" />
               </span>
             </button>
             <button
@@ -94,7 +94,7 @@ const EditableInput: React.FC<EditableInputProps> = ({
               aria-label="Отменить"
             >
               <span className="flex items-center justify-center">
-                <CrossIcon width={16} height={16} color="#F8285A" />
+                <CrossIcon width={16} height={16} color="var(--color-danger)" />
               </span>
             </button>
           </div>

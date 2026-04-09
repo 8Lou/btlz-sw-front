@@ -66,7 +66,7 @@ function ChipList<T>({
               </InfoTooltip>
               {removeChip && (
                 <div onClick={(e) => handleRemoveChip(e, chip)} className={chipsStyles.icon}>
-                  <CrossLit color={'#4B5675'} width={6} height={6} />
+                  <CrossLit color={'var(--color-gray-700)'} width={6} height={6} />
                 </div>
               )}
             </div>

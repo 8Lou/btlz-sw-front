@@ -33,7 +33,7 @@ export default function MiniLineChart({
           contentStyle={{
             fontSize: '12px',
             padding: '4px 8px',
-            background: '#fff',
+            background: 'var(--color-background)',
             border: '1px solid #ddd',
             borderRadius: '4px',
             boxShadow: '0 2px 8px rgba(0,0,0,0.1)',

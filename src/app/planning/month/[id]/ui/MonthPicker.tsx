@@ -13,7 +13,7 @@ import {
 } from '@/shared/utils/dateUtils';
 import clsx from 'clsx';
 
-const TOOLTIP_BG_COLOR = '#FFF8DD';
+const TOOLTIP_BG_COLOR = 'var(--color-warning-light)';
 const TOOLTIP_HEIGHT = 32;
 
 interface MonthPickerProps {

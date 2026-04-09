@@ -236,7 +236,7 @@ export const createTableColumns = ({
             className={styles.deleteButton}
             disabled={row.role === Role.Owner || !canDeleteRow(row)}
           >
-            <TrashIcon03 color={'#99A1B7'} />
+            <TrashIcon03 color={'var(--color-gray-500)'} />
           </button>
         </div>
       ),

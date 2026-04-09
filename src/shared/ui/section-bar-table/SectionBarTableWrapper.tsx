@@ -19,7 +19,7 @@ export interface SectionBarTableWrapperProps {
 
 const DEFAULT_BAR_WIDTH = 32;
 const DEFAULT_BAR_COLOR = '#F5F0E8';
-const BAR_BORDER_COLOR = '#78829D';
+const BAR_BORDER_COLOR = 'var(--color-gray-600)';
 
 export function getColumnVisibilityFromExpandedSections(
   sections: SectionConfig[],
@@ -106,7 +106,7 @@ export default function SectionBarTableWrapper({
               <span
                 className="uppercase text-[11px] font-semibold tracking-wide whitespace-nowrap inline-block text-center"
                 style={{
-                  color: '#4B5675',
+                  color: 'var(--color-gray-700)',
                   writingMode: 'vertical-rl',
                   transform: 'rotate(180deg)',
                 }}
