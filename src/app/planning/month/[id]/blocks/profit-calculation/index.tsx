@@ -9,7 +9,7 @@ import PlanningCheckboxCell from '@/app/planning/month/[id]/ui/cells/PlanningChe
 import { headerWithBreak } from '@/app/planning/month/[id]/blocks/profit-planning/lib';
 
 const CELL_BG_POSITIVE = 'var(--color-green-100)';
-const CELL_BG_NEGATIVE = '#F4CCCC';
+const CELL_BG_NEGATIVE = 'var(--color-cell-negative)';
 
 const STYLES = {
   headerMain: clsx(

@@ -16,7 +16,7 @@ const config = {
   enableLeftShadow: true,
   headerHeight: 90,
   headerGridRows: 'auto',
-  tableClassName: 'border-b border-[#78829D]',
+  tableClassName: 'border-b border-gray-600',
   enableVirtualization: false,
   enableColumnVirtualization: false,
   enableSectionBarRowSpan: true,

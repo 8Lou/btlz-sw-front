@@ -51,8 +51,8 @@ export const formattingColors = [
 ];
 
 const calcColors = {
-  good: '#d9ead3',
-  bad: '#f4cccc',
+  good: 'var(--color-cell-positive)',
+  bad: 'var(--color-cell-negative)',
   warning: '#fff2cc',
 };
 

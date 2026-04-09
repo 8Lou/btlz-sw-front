@@ -209,7 +209,7 @@ const CreateGroupModal = ({ isOpen, onClose, onSuccess }: CreateGroupModalProps)
               onPaste={handleTokenPaste}
             />
             {tokenErrorMessage && (
-              <div className="text-sm text-[#F8285A] mt-1" role="alert">
+              <div className="text-sm text-danger mt-1" role="alert">
                 {tokenErrorMessage}
               </div>
             )}

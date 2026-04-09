@@ -14,10 +14,10 @@ export const MetricCell: React.FC<MetricCellProps> = ({
   return (
     <div
       className={`w-[119px] h-[29.5px] p-1 flex items-center justify-center ${
-        isGray ? 'bg-[#F1F1F4]' : ''
+        isGray ? 'bg-gray-200' : ''
       } ${className}`}
     >
-      <div className="text-sm text-[#252F4A]">{value}</div>
+      <div className="text-sm text-gray-800">{value}</div>
     </div>
   );
 };

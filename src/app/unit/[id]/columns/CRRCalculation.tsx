@@ -2,7 +2,7 @@ import { formatCurrencyRub, formatPercent } from '@/utils/format';
 import UnitEditableCell from '../ui/UnitEditableCell/UnitEditableCell';
 import { columnHelper, WIDTHS } from './utils';
 
-const BACKGROUND_COLOR = '#F4ECFF';
+const BACKGROUND_COLOR = 'var(--color-unit-th-default)';
 const commonThStyles = () => ({
   backgroundColor: BACKGROUND_COLOR,
 });

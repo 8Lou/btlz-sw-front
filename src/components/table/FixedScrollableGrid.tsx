@@ -47,7 +47,7 @@ export default function FixedScrollableGrid({
           style={{ width: leftWidth }}
         >
           <div className="sticky top-0 z-20 bg-white border-b border-gray-200">
-            <div className="px-4 py-3 font-medium text-[#252F4A] whitespace-nowrap">
+            <div className="px-4 py-3 font-medium text-gray-800 whitespace-nowrap">
               {fixedHeaderTitle}
             </div>
           </div>
@@ -67,7 +67,7 @@ export default function FixedScrollableGrid({
                 {columns.map((col) => (
                   <div
                     key={col.key}
-                    className="px-4 py-3 font-medium text-[#252F4A] whitespace-nowrap border-r border-gray-100"
+                    className="px-4 py-3 font-medium text-gray-800 whitespace-nowrap border-r border-gray-100"
                     style={{ width: col.width ?? 200 }}
                   >
                     {col.title}

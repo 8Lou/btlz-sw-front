@@ -12,7 +12,7 @@ const descPath = 'M2.44922 4.19995H11.5492 M3.84922 6.99995H10.1492 M5.94922 9.7
 const ascPath = 'M5.84922 4.19995H7.9492 M3.84922 6.99995H10.1492 M2.94922 9.79995H11.04922';
 
 const SortIcon = ({
-  color = '#99A1B7',
+  color = 'var(--color-gray-500)',
   width = 14,
   height = 14,
   sortState = 'none',

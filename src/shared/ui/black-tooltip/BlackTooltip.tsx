@@ -78,8 +78,8 @@ const BlackTooltip = ({
     left: position.left,
     transform: left === '50%' ? 'translateX(-50%)' : 'none',
     zIndex: 9999,
-    background: '#090E1C',
-    color: '#FFFFFF',
+    background: 'var(--color-gray-900)',
+    color: 'var(--color-text-white)',
     padding: '4px 8px',
     borderRadius: '6px',
     display: 'inline-flex',
@@ -101,7 +101,7 @@ const BlackTooltip = ({
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
-          <path d="M7.15493e-08 6L6 7.15493e-08L6 12L7.15493e-08 6Z" fill="#090E1C" />
+          <path d="M7.15493e-08 6L6 7.15493e-08L6 12L7.15493e-08 6Z" fill="var(--color-gray-900)" />
         </svg>
       </div>
       <div className={styles.content}>{tooltipText}</div>

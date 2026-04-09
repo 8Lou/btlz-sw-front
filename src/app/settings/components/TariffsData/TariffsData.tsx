@@ -159,7 +159,7 @@ export default function TariffsData() {
                 Название функционала
               </div>
               <div className={styles.tariffCheckItemDisable}>
-                <CheckIcon color="#99A1B7" />
+                <CheckIcon color="var(--color-gray-500)" />
                 Название функционала
               </div>
             </div>
@@ -191,27 +191,27 @@ export default function TariffsData() {
                 Название функционала
               </div>
               <div className={styles.tariffCheckItemDisable}>
-                <CheckIcon color="#99A1B7" />
+                <CheckIcon color="var(--color-gray-500)" />
                 Название функционала
               </div>
               <div className={styles.tariffCheckItemDisable}>
-                <CheckIcon color="#99A1B7" />
+                <CheckIcon color="var(--color-gray-500)" />
                 Название функционала
               </div>
               <div className={styles.tariffCheckItemDisable}>
-                <CheckIcon color="#99A1B7" />
+                <CheckIcon color="var(--color-gray-500)" />
                 Название функционала
               </div>
               <div className={styles.tariffCheckItemDisable}>
-                <CheckIcon color="#99A1B7" />
+                <CheckIcon color="var(--color-gray-500)" />
                 Название функционала
               </div>
               <div className={styles.tariffCheckItemDisable}>
-                <CheckIcon color="#99A1B7" />
+                <CheckIcon color="var(--color-gray-500)" />
                 Название функционала
               </div>
               <div className={styles.tariffCheckItemDisable}>
-                <CheckIcon color="#99A1B7" />
+                <CheckIcon color="var(--color-gray-500)" />
                 Название функционала
               </div>
             </div>
@@ -237,31 +237,31 @@ export default function TariffsData() {
                 Название функционала
               </div>
               <div className={styles.tariffCheckItemDisable}>
-                <CheckIcon color="#99A1B7" />
+                <CheckIcon color="var(--color-gray-500)" />
                 Название функционала
               </div>
               <div className={styles.tariffCheckItemDisable}>
-                <CheckIcon color="#99A1B7" />
+                <CheckIcon color="var(--color-gray-500)" />
                 Название функционала
               </div>
               <div className={styles.tariffCheckItemDisable}>
-                <CheckIcon color="#99A1B7" />
+                <CheckIcon color="var(--color-gray-500)" />
                 Название функционала
               </div>
               <div className={styles.tariffCheckItemDisable}>
-                <CheckIcon color="#99A1B7" />
+                <CheckIcon color="var(--color-gray-500)" />
                 Название функционала
               </div>
               <div className={styles.tariffCheckItemDisable}>
-                <CheckIcon color="#99A1B7" />
+                <CheckIcon color="var(--color-gray-500)" />
                 Название функционала
               </div>
               <div className={styles.tariffCheckItemDisable}>
-                <CheckIcon color="#99A1B7" />
+                <CheckIcon color="var(--color-gray-500)" />
                 Название функционала
               </div>
               <div className={styles.tariffCheckItemDisable}>
-                <CheckIcon color="#99A1B7" />
+                <CheckIcon color="var(--color-gray-500)" />
                 Название функционала
               </div>
             </div>

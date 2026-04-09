@@ -251,7 +251,7 @@ export const FilterPanel: React.FC = () => {
             size="sm"
             className={styles.clearButton}
           >
-            <CrossLit className={styles.clearIcon} color="#99A1B7" />
+            <CrossLit className={styles.clearIcon} color="var(--color-gray-500)" />
           </Button>
         </InfoTooltip>
       </div>

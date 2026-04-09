@@ -87,7 +87,9 @@ export const PlanningGroup: React.FC<PlanningGroupProps> = ({
           >
             <PlanningIcon
               color={
-                isAnyPlanningRouteActive() && !disabled ? 'var(--color-primary-600)' : '#99A1B7'
+                isAnyPlanningRouteActive() && !disabled
+                  ? 'var(--color-primary-600)'
+                  : 'var(--color-gray-500)'
               }
             />
           </div>
@@ -115,23 +117,27 @@ export const PlanningGroup: React.FC<PlanningGroupProps> = ({
       >
         <div className="flex-shrink-0">
           <PlanningIcon
-            color={isAnyPlanningRouteActive() && !disabled ? 'var(--color-primary-700)' : '#99A1B7'}
+            color={
+              isAnyPlanningRouteActive() && !disabled
+                ? 'var(--color-primary-700)'
+                : 'var(--color-gray-500)'
+            }
           />
         </div>
         <span
           className={clsx('ml-3 text-base overflow-hidden whitespace-nowrap inline-block flex-1', {
             'font-medium bg-bg-hover text-[var(--color-primary-700)]':
               isAnyPlanningRouteActive() && !disabled,
-            'text-[#99A1B7]': !isAnyPlanningRouteActive() || disabled,
+            'text-gray-500': !isAnyPlanningRouteActive() || disabled,
           })}
         >
           Планирование
         </span>
         <div className="flex-shrink-0 ml-2">
           {isPlanningOpen ? (
-            <MinusIcon width={16} height={16} color="#99A1B7" />
+            <MinusIcon width={16} height={16} color="var(--color-gray-500)" />
           ) : (
-            <PlusIcon width={16} height={16} color="#99A1B7" />
+            <PlusIcon width={16} height={16} color="var(--color-gray-500)" />
           )}
         </div>
       </div>

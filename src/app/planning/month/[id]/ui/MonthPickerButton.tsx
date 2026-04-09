@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { CalendarIcon } from '@/icons/CalendarIcon';
 
 const CALENDAR_ICON_SIZE = 16;
-const CALENDAR_ICON_COLOR = '#99A1B7';
+const CALENDAR_ICON_COLOR = 'var(--color-gray-500)';
 
 interface MonthPickerButtonProps {
   value?: string;

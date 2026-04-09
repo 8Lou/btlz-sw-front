@@ -96,7 +96,7 @@ export function fillDatesDataToEndOfMonth(
 
     newDatesData.push({
       date: formatDateFull(dateStr),
-      headerBg: (day - 1) % 2 === 0 ? '#DBDFE9' : '#F1F1F4',
+      headerBg: (day - 1) % 2 === 0 ? 'var(--color-gray-300)' : 'var(--color-gray-200)',
       values: emptyValues,
       colors: undefined,
     });
@@ -119,7 +119,7 @@ function sortDatesDataAndRecalculateHeaderBg(datesData: DateData[]): DateData[] 
 
   return sorted.map((item, index) => ({
     ...item,
-    headerBg: index % 2 === 0 ? '#DBDFE9' : '#F1F1F4',
+    headerBg: index % 2 === 0 ? 'var(--color-gray-300)' : 'var(--color-gray-200)',
   }));
 }
 
@@ -234,7 +234,8 @@ export function buildPeriodData(response: ChartApiResponse | undefined): {
       chartData.openCardCount?.map((item: ChartDataItem) => formatDate(item.date)) || [];
     const stocksEnoughForValue =
       actualData?.stocksEnoughForWithBuyoutPercent ?? actualData?.stocksEnoughFor ?? 0;
-    const stocksEnoughForTextColor = Number(stocksEnoughForValue) <= 7 ? '#FFFFFF' : '';
+    const stocksEnoughForTextColor =
+      Number(stocksEnoughForValue) <= 7 ? 'var(--color-text-white)' : '';
     const buyoutValues = [formatNumber(actualData?.stocks), `${stocksEnoughForValue}`];
     chartsData.push(
       {
@@ -311,7 +312,7 @@ export function buildPeriodData(response: ChartApiResponse | undefined): {
           formatPercent(actualData?.margWithAdvPercent ?? 0),
         ],
         valueColors: ['', ''],
-        color: '#17C653',
+        color: 'var(--color-success)',
         chartType: ChartType.LINE,
         dates,
         valueType: ChartValueType.PERCENTAGE,
@@ -817,7 +818,8 @@ export function buildProductData(product: ProductApiData | undefined): {
       chartData.openCardCount?.map((item: ChartDataItem) => formatDate(item.date)) || [];
     const stocksEnoughForValue =
       actualData?.stocksEnoughForWithBuyoutPercent ?? actualData?.stocksEnoughFor ?? 0;
-    const stocksEnoughForTextColor = Number(stocksEnoughForValue) <= 7 ? '#FFFFFF' : '';
+    const stocksEnoughForTextColor =
+      Number(stocksEnoughForValue) <= 7 ? 'var(--color-text-white)' : '';
 
     chartsData.push(
       {
@@ -899,7 +901,7 @@ export function buildProductData(product: ProductApiData | undefined): {
             ]
           : ['Нет в Юнит', 'Нет в Юнит'],
         valueColors: ['', ''],
-        color: '#17C653',
+        color: 'var(--color-success)',
         chartType: ChartType.LINE,
         dates,
         valueType: ChartValueType.PERCENTAGE,

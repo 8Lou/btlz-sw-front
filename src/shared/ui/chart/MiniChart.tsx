@@ -443,7 +443,7 @@ const MiniChart = React.memo(function MiniChart({
       position: 'fixed' as const,
       fontSize: '10px',
       padding: '8px',
-      background: '#fff',
+      background: 'var(--color-background)',
       borderRadius: '8px',
       boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
       pointerEvents: 'none' as const,
@@ -458,7 +458,7 @@ const MiniChart = React.memo(function MiniChart({
   const tooltipDateStyle = useMemo(
     () => ({
       fontSize: '11px',
-      color: '#252F4A',
+      color: 'var(--color-gray-800)',
       marginBottom: '2px',
     }),
     [],
@@ -467,7 +467,7 @@ const MiniChart = React.memo(function MiniChart({
   const tooltipValueStyle = useMemo(
     () => ({
       fontSize: '12px',
-      color: '#252F4A',
+      color: 'var(--color-gray-800)',
     }),
     [],
   );
@@ -600,7 +600,7 @@ const MiniChart = React.memo(function MiniChart({
               const originalValue = entry.originalValue ?? 0;
               const isNegative = originalValue < 0;
 
-              const fillColor = isNegative ? '#ff0000' : effectiveColor;
+              const fillColor = isNegative ? 'var(--color-danger)' : effectiveColor;
 
               return <Cell key={`cell-${index}`} fill={fillColor} />;
             })}
@@ -616,7 +616,7 @@ const MiniChart = React.memo(function MiniChart({
                 const originalValue = entry.originalValue ?? 0;
                 const isNegative = originalValue < 0;
 
-                const fillColor = isNegative ? '#ff0000' : secondaryColor;
+                const fillColor = isNegative ? 'var(--color-danger)' : secondaryColor;
 
                 return <Cell key={`secondary-cell-${index}`} fill={fillColor} />;
               })}
