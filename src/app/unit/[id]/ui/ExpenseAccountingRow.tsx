@@ -80,7 +80,10 @@ export default function ExpenseAccountingRow({ row }: { row: Row<UnitRow> }) {
 
     if (!startedRecalc) return;
 
-    if (currentStatus?.status === UnitStatusType.DONE) {
+    if (
+      currentStatus?.status &&
+      [UnitStatusType.DONE, UnitStatusType.SKIPPED].includes(currentStatus?.status)
+    ) {
       void refetchRow(row.original.nmId);
       setPendingRefreshMarker(null);
       setHasSeenRecalcStart(false);
