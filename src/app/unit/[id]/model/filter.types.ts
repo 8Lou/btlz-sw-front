@@ -1,4 +1,4 @@
-type FilterField = { title: string; value: string };
+type FilterField = { title: string; value: string; vendorCode?: string; imageUrl?: string };
 export type filterFields = {
   nmId: FilterField[];
   vendorCode: FilterField[];

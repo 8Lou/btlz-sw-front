@@ -3,8 +3,7 @@ import { useWorkspace, Workspace } from '@/contexts/WorkspaceContext';
 import { Sort } from '@/shared/types/enums';
 import { RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import type { UnitRow } from './UnitRow';
-import type { filterFields, frontFilters, frontSort } from './filter.types';
-import { useUnitFilterOptions } from './useUnitFilterOptions';
+import type { frontFilters, frontSort } from './filter.types';
 
 export const defaultItemsLength = 10;
 export const initialLoadItems = 20;
@@ -16,16 +15,12 @@ const getDataRq = async (
   from: number,
   to: number,
   curFilters: frontFilters,
-  filterFields: filterFields,
   sort: frontSort,
 ) => {
   if (!workspace) {
     throw new Error('Workspace is not available');
   }
-  const updatedFilters = {
-    ...curFilters,
-  };
-  return await getUnitData(workspace.id, sid ? [sid] : [], from, to, updatedFilters, sort);
+  return await getUnitData(workspace.id, sid ? [sid] : [], from, to, curFilters, sort);
 };
 
 export function useUnitTableData(
@@ -33,9 +28,7 @@ export function useUnitTableData(
   curFilters: frontFilters,
   curSortValue: string,
   curSort: boolean,
-  onFiltersLoaded: () => void,
   selectedCabinetSid?: string,
-  filterFieldsRevalidationFlag?: boolean,
   scrollContainerRef?: RefObject<HTMLDivElement | null>,
 ) {
   const [unitData, setUnitData] = useState<UnitRow[]>([]);
@@ -45,17 +38,6 @@ export function useUnitTableData(
   const currentPageRef = useRef<number>(1);
   const requestIdRef = useRef(0);
   const { workspace } = useWorkspace();
-  const { filterFields, isLoadingFilters } = useUnitFilterOptions({
-    workspace,
-    curFilters,
-    onFiltersLoaded,
-    filterFieldsRevalidationFlag,
-  });
-  const filterFieldsRef = useRef<filterFields>(filterFields);
-
-  useEffect(() => {
-    filterFieldsRef.current = filterFields;
-  }, [filterFields]);
 
   useEffect(() => {
     if (!workspace) {
@@ -76,7 +58,6 @@ export function useUnitTableData(
           1,
           initialLoadItems,
           curFilters,
-          filterFieldsRef.current,
           {
             field: curSortValue,
             direction: curSort ? Sort.DESC : Sort.ASC,
@@ -131,7 +112,6 @@ export function useUnitTableData(
         nextPage,
         loadMoreItems,
         curFilters,
-        filterFieldsRef.current,
         {
           field: curSortValue,
           direction: curSort ? Sort.DESC : Sort.ASC,
@@ -203,8 +183,6 @@ export function useUnitTableData(
     setIsLoadingUnit,
     updateRow,
     patchRow,
-    filterFields,
     totalData,
-    isLoadingFilters,
   };
 }

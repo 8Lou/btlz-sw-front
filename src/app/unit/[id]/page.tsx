@@ -1,9 +1,20 @@
 'use client';
 
+import { unitExportColumns } from '@/app/unit/table-configs/exportConfig';
 import { BaseTableProvider } from '@/components/baseTable/BaseTableContext';
-import { Button } from '@/shared/ui/button';
+import { useWorkspace } from '@/contexts/WorkspaceContext';
+import { useFilterController } from '@/features/filter-controller';
 import { TableContext, useUnitCalcSignal } from '@/features/unit/expense-accounting';
+import { useExpenseAccountingHistory } from '@/features/unit/expense-accounting-export';
 import { useAuthRedirect } from '@/hooks/useAuthRedirect';
+import FilterIcon from '@/icons/FilterIcon';
+import { exportToExcel } from '@/shared/lib/file-export/exportToExcel';
+import { Button } from '@/shared/ui/button';
+import { FilterPopoverContent, FilterPopoverTrigger } from '@/shared/ui/filter-popover';
+import type { FilterPopoverRenderContext } from '@/shared/ui/filter-popover/FilterPopoverTrigger';
+import { ExportButton } from '@/shared/ui/import-export/ExportButton';
+import { ImportButton } from '@/shared/ui/import-export/ImportButton';
+import { ImportErrorsModal } from '@/shared/ui/import-export/ImportErrorsModal';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import ConfirmDeleteModal from '@/shared/ui/modal/ConfirmDeleteModal';
 import Spinner from '@/shared/ui/spinner/Spinner';
@@ -12,7 +23,6 @@ import {
   ColumnVisibilitySettings,
   useTableColumnsVisibility,
 } from '@/widgets/table/column-visibility';
-import { useTableFilters } from '@/widgets/table/filters';
 import { useSingleSorting } from '@/widgets/table/sorting';
 import {
   ColumnDef,
@@ -21,25 +31,18 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import { useParams } from 'next/navigation';
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import columnDefs from './columns';
 import type { frontFilters, UnitRow } from './model';
+import { UnitDataContext } from './model/dataContext';
 import { useUnitTableData } from './model/tableHooks';
 import { useUnitCalcWatch } from './model/useUnitCalcWatch';
 import { useUnitDelete } from './model/useUnitDelete';
 import { useUnitImport } from './model/useUnitImport';
-import { UnitFilterSettings } from './ui/filters/UnitFilterSettings';
-import { useSkuItems } from './model/useSkuItems';
-import { ExportButton } from '@/shared/ui/import-export/ExportButton';
-import { ImportButton } from '@/shared/ui/import-export/ImportButton';
-import UnitTable from './ui/UnitTable';
-import ExpenseAccountingStatusBadge from './ui/ExpenseAccountingStatusBadge/ExpenseAccountingStatusBadge';
-import { UnitDataContext } from './model/dataContext';
-import { ImportErrorsModal } from '@/shared/ui/import-export/ImportErrorsModal';
+import { useUnitFilterSources } from './model/useUnitFilterSources';
 import { CalcErrorsModal } from './ui/CalcErrorsModal';
-import { useExpenseAccountingHistory } from '@/features/unit/expense-accounting-export';
-import { exportToExcel } from '@/shared/lib/file-export/exportToExcel';
-import { unitExportColumns } from '@/app/unit/table-configs/exportConfig';
+import ExpenseAccountingStatusBadge from './ui/ExpenseAccountingStatusBadge/ExpenseAccountingStatusBadge';
+import UnitTable from './ui/UnitTable';
 
 const initialFilters: frontFilters = {
   nmId: [],
@@ -57,6 +60,7 @@ export default function UnitMain() {
   const params = useParams();
   const id = Number(params?.id);
   const { isAuth, isLoading } = useAuthRedirect();
+  const { workspace } = useWorkspace();
   const [selectedCabinetSid, setSelectedCabinetSid] = useState<string>('');
 
   const [revalidationFlag, setRevalidationFlag] = React.useState(false);
@@ -71,18 +75,81 @@ export default function UnitMain() {
 
   const tableRef = useRef<HTMLDivElement | null>(null);
 
-  const [filters, setFilters, updateFilter, resetFilters] = useTableFilters<frontFilters>({
-    nmId: [] as string[],
-    vendorCode: '',
-    brand: '',
-    subjectName: '',
-    tags: '',
-    gluing: '',
+  const [appliedFilters, setAppliedFilters] = useState<frontFilters>(initialFilters);
+
+  const {
+    filtersData,
+    appliedFiltersData,
+    onCategoryFiltersChange: handleCategoryFiltersChange,
+  } = useUnitFilterSources({ workspace, revalidationFlag: filterFieldsRevalidationFlag });
+
+  const filterFields = useMemo(
+    () => ({
+      nmId: filtersData?.find((s) => s.type === 'nmId')?.values ?? [],
+      vendorCode: filtersData?.find((s) => s.type === 'vendorCode')?.values ?? [],
+      brand: filtersData?.find((s) => s.type === 'brand')?.values ?? [],
+      subjectName: filtersData?.find((s) => s.type === 'subjectName')?.values ?? [],
+      tags: filtersData?.find((s) => s.type === 'tags')?.values ?? [],
+      gluing: filtersData?.find((s) => s.type === 'gluing')?.values ?? [],
+    }),
+    [filtersData],
+  );
+
+  const {
+    filterProps,
+    reset: resetFilters,
+    persist: persistFilters,
+    getSelectedNmIds,
+  } = useFilterController({
+    filterSources: filtersData,
+    skuFilterSources: appliedFiltersData ?? filtersData,
+    onCategoryFiltersChange: handleCategoryFiltersChange,
+    persistKey: workspace ? `filter:unit:${workspace.id}` : undefined,
+    onRestored: (restoredNmId) => {
+      if (restoredNmId) setAppliedFilters((prev) => ({ ...prev, nmId: [restoredNmId] }));
+    },
   });
 
-  const handleFiltersLoaded = useCallback(() => {
-    setFilters(initialFilters);
-  }, [setFilters]);
+  const handleApply = () => {
+    persistFilters();
+    const nmIds = getSelectedNmIds();
+
+    const resolved: Record<string, string> = {};
+    const resolveCategory = (label: string, valueTitle: string) => {
+      const source = (filtersData ?? []).find((f) => f.label === label);
+      if (!source) return;
+      const v = source.values.find((val) => val.title === valueTitle);
+      if (v) resolved[source.type] = String(v.value);
+    };
+    if (filterProps.filterCategory && filterProps.filterValue) {
+      resolveCategory(filterProps.filterCategory, filterProps.filterValue);
+    }
+    if (filterProps.extraCategory && filterProps.extraValue) {
+      resolveCategory(filterProps.extraCategory, filterProps.extraValue);
+    }
+
+    setAppliedFilters({
+      nmId: nmIds,
+      vendorCode: resolved.vendorCode ?? '',
+      brand: resolved.brand ?? '',
+      subjectName: resolved.subjectName ?? '',
+      tags: resolved.tags ?? '',
+      gluing: resolved.gluing ?? '',
+    });
+  };
+
+  const handleApplyAndClose = (close: FilterPopoverRenderContext['close']) => {
+    handleApply();
+    close();
+  };
+
+  const renderFilterContent = (ctx: FilterPopoverRenderContext) => (
+    <FilterPopoverContent
+      {...filterProps}
+      onApply={() => handleApplyAndClose(ctx.close)}
+      onReset={resetFilters}
+    />
+  );
 
   const [sorting, handleSortingChange] = useSingleSorting({ id: 'nmId', desc: false });
 
@@ -92,27 +159,21 @@ export default function UnitMain() {
 
   const {
     unitData,
-    filterFields,
     totalData,
     updateRow,
     patchRow,
     isLoadingUnit,
-    isLoadingFilters,
     hasMore,
     isLoadingMore,
     enrichPageData,
   } = useUnitTableData(
     revalidationFlag,
-    filters,
+    appliedFilters,
     apiSortField,
     sorting[0].desc,
-    handleFiltersLoaded,
     selectedCabinetSid,
-    filterFieldsRevalidationFlag,
     scrollContainerRef,
   );
-
-  const skuItems = useSkuItems(filterFields, unitData);
 
   const { statuses, errors: calcSignalErrors } = useUnitCalcSignal(id && !isNaN(id) ? [id] : []);
 
@@ -244,13 +305,13 @@ export default function UnitMain() {
                   <div className="py-3 px-4 flex justify-between border-b border-b-gray-600">
                     <div className="flex gap-4">
                       <ColumnVisibilitySettings table={table} />
-                      <UnitFilterSettings
-                        filters={filters}
-                        filterFields={filterFields}
-                        isLoading={isLoadingFilters}
-                        skuItems={skuItems}
-                        onUpdateFilter={updateFilter}
-                        onResetFilters={resetFilters}
+                      <FilterPopoverTrigger
+                        placement="bottomLeft"
+                        buttonVariant="outline"
+                        buttonSize="sm"
+                        label="Фильтр"
+                        iconLeft={<FilterIcon />}
+                        content={renderFilterContent}
                       />
                       <ExpenseAccountingStatusBadge
                         statuses={statuses}

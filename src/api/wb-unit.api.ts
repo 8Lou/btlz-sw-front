@@ -39,6 +39,7 @@ export async function getFilterFields(
 export async function getUnitFilterOptions(
   workspaceId: number,
   filters: Record<string, Array<string | number>>,
+  signal?: AbortSignal,
 ): Promise<{ options: Record<string, WbUnitFacetedOption[]> }> {
   const url = new URL(`${API_URL}/wb-filters/wb-unit`);
   url.searchParams.append('workspaceId', workspaceId.toString());
@@ -46,6 +47,7 @@ export async function getUnitFilterOptions(
   return apiJson(url.toString(), {
     method: 'POST',
     body: JSON.stringify({ filters }),
+    signal,
   });
 }
 

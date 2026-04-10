@@ -113,7 +113,7 @@ export const FilterPopoverContent = ({
     if (extraCategory && extraValue) resolve(extraCategory, extraValue);
 
     onCategoryFiltersChange?.(accumulated);
-  }, [filterValue, extraValue, filterCategory, extraCategory, filterSources]);
+  }, [filterValue, extraValue, filterCategory, extraCategory, filterSources, onCategoryFiltersChange]);
 
   const handleApplyClick = async () => {
     onSkuApply(skuSelectedIds);
