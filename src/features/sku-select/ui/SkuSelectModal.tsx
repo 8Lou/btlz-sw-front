@@ -14,6 +14,7 @@ interface Props {
   items: SkuItem[];
   value?: number[];
   isSingleSelect?: boolean;
+  showSelectAll?: boolean;
 }
 
 export type SkuSelectModalProps = Props;
@@ -25,6 +26,7 @@ export const SkuSelectModal = ({
   items,
   value = [],
   isSingleSelect = false,
+  showSelectAll = true,
 }: Props) => {
   const setIsSingleSelect = useSkuSelectStore((s) => s.setIsSingleSelect);
 
@@ -87,7 +89,7 @@ export const SkuSelectModal = ({
         listRef={listRef}
       />
 
-      {items.length > 0 && !isSingleSelect && (
+      {items.length > 0 && !isSingleSelect && showSelectAll && (
         <SkuSelectAll
           isAllSelected={isAllSelected}
           isIndeterminate={isIndeterminate}
