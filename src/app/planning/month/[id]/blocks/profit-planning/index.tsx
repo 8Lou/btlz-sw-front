@@ -221,7 +221,7 @@ const createPlanProfitingColumn = (config: PlanProfitingColumnConfig) =>
       thClassName: clsx(STYLES.thBase, '!border-b !border-b-gray'),
       tdClassName: clsx(
         STYLES.tdBase,
-        config.id === 'additional_costs' && '!border-r !border-r-[var(--color-gray-600)]',
+        config.id === 'additional_costs' && '!border-r !border-r-gray-600',
       ),
       ...(config.editable && { disableCellSelection: true }),
       getExportValue: (cell) => {

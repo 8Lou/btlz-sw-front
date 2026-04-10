@@ -11,6 +11,7 @@ interface ConfirmDeleteModalProps {
   count?: number;
   title?: string;
   description?: string;
+  cancelLabel?: string;
 }
 
 export default function ConfirmDeleteModal({
@@ -21,6 +22,7 @@ export default function ConfirmDeleteModal({
   count,
   title = 'Подтверждение удаления',
   description = 'Вы уверены, что хотите удалить выбранные элементы? Это действие нельзя будет отменить.',
+  cancelLabel = 'Отмена',
 }: ConfirmDeleteModalProps) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title}>
@@ -31,7 +33,7 @@ export default function ConfirmDeleteModal({
         </p>
         <div className="flex justify-end gap-4">
           <Button variant="outline" onClick={onClose} disabled={isLoading}>
-            Отмена
+            {cancelLabel}
           </Button>
           <Button
             variant="primary"

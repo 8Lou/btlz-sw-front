@@ -126,8 +126,7 @@ export const PlanningGroup: React.FC<PlanningGroupProps> = ({
         </div>
         <span
           className={clsx('ml-3 text-base overflow-hidden whitespace-nowrap inline-block flex-1', {
-            'font-medium bg-bg-hover text-[var(--color-primary-700)]':
-              isAnyPlanningRouteActive() && !disabled,
+            'font-medium bg-bg-hover text-primary-700': isAnyPlanningRouteActive() && !disabled,
             'text-gray-500': !isAnyPlanningRouteActive() || disabled,
           })}
         >
