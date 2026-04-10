@@ -39,7 +39,6 @@ const STYLES = {
   cell: 'w-full h-full flex items-center justify-center',
   thBase: 'bg-yellow-200! font-sans! p-0! [&::before]:hidden !overflow-visible flex flex-col',
   tdBase: 'h-10! p-0! text-center! font-sans! text-sm!',
-  leftDivider: 'border-l! border-l-gray-600!',
 } as const;
 
 const AUTO_TONES = {
@@ -54,17 +53,7 @@ const MANUAL_TONES = {
 
 const GROUP_HEADER_TH_CLASSNAME = {
   auto: clsx(AUTO_TONES.headerMainBgClass, STYLES.groupHeaderThBase),
-  autoWithLeftDivider: clsx(
-    AUTO_TONES.headerMainBgClass,
-    STYLES.groupHeaderThBase,
-    STYLES.leftDivider,
-  ),
   manual: clsx(MANUAL_TONES.headerMainBgClass, STYLES.groupHeaderThBase),
-  manualWithLeftDivider: clsx(
-    MANUAL_TONES.headerMainBgClass,
-    STYLES.groupHeaderThBase,
-    STYLES.leftDivider,
-  ),
 } as const;
 
 const renderSortableHeaderTitle = (title: string, sortState: 'asc' | 'desc' | 'none') => (
@@ -243,8 +232,7 @@ const createStandardColumn = (
 ) => {
   const headerBgClassValue = headerBgClass;
   const headerClass = clsx(headerBgClassValue, STYLES.headerSub);
-  const dividerClass = config.hasLeftDivider ? STYLES.leftDivider : undefined;
-  const thClassName = clsx(STYLES.thBase, headerBgClassValue, dividerClass);
+  const thClassName = clsx(STYLES.thBase, headerBgClassValue);
   const fractionDigits =
     config.fractionDigits ?? (config.format === CELL_FORMAT.PERCENT ? 2 : undefined);
 
@@ -270,7 +258,7 @@ const createStandardColumn = (
     enableSorting: true,
     meta: {
       thClassName,
-      tdClassName: clsx(STYLES.tdBase, dividerClass),
+      tdClassName: STYLES.tdBase,
       tooltipText: config.tooltip,
       showSortIcon: false,
       getExportValue: (cell) => {
@@ -289,7 +277,10 @@ const createStandardColumn = (
           fractionDigits={fractionDigits}
           fieldName={config.fieldName}
           row={ctx.row.original}
-          rows={ctx.table.getRowModel().rows.map((row) => row.original)}
+          rows={ctx.table.options.data}
+          checklistMaxCpc={
+            (ctx.table.options.meta as { checklistMaxCpc?: number } | undefined)?.checklistMaxCpc
+          }
           className={STYLES.cell}
         />
       );
@@ -349,7 +340,7 @@ const flatRateSearchAutoGroupColumn = columnHelper.group({
   id: 'flat_rate_search_auto',
   header: 'Поиск + Каталог',
   meta: {
-    thClassName: GROUP_HEADER_TH_CLASSNAME.autoWithLeftDivider,
+    thClassName: GROUP_HEADER_TH_CLASSNAME.auto,
   },
   columns: flatRateSearchAutoBlockColumns,
 });
@@ -365,7 +356,7 @@ const manualBidGroupColumn = columnHelper.group({
 
 const manualBidRsGroupColumn = columnHelper.group({
   id: 'manual_bid_rs',
-  header: 'Ручная ставка',
+  header: 'Рекомендательные полки',
   meta: {
     thClassName: GROUP_HEADER_TH_CLASSNAME.manual,
   },
@@ -376,7 +367,7 @@ const manualBidSearchGroupColumn = columnHelper.group({
   id: 'manual_bid_search',
   header: 'Поиск + Каталог',
   meta: {
-    thClassName: GROUP_HEADER_TH_CLASSNAME.manualWithLeftDivider,
+    thClassName: GROUP_HEADER_TH_CLASSNAME.manual,
   },
   columns: manualBidSearchBlockColumns,
 });

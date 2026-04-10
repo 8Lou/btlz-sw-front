@@ -249,6 +249,7 @@ const TanstackTable = <TRowData extends RowData>({
                 );
 
                 const columnMeta = header.column.columnDef.meta;
+                const isBlockGap = !!columnMeta?.isBlockGap;
                 const isSeparator = !!columnMeta?.isSeparator;
                 const headerClassName = columnMeta?.thClassName;
                 const isFluid = !!columnMeta?.isFluid;
@@ -281,8 +282,14 @@ const TanstackTable = <TRowData extends RowData>({
                       headerClassName,
                       extraClassName,
                       header.column.columnDef.meta?.tooltipText && 'has-tooltip-indicator',
-                      cellReachesBottom && !isSeparator && 'border-b border-b-gray-600',
-                      !cellReachesBottom && cellEndsAtGroupBoundary && 'border-b border-b-gray-300',
+                      cellReachesBottom &&
+                        !isSeparator &&
+                        !isBlockGap &&
+                        'border-b border-b-gray-600',
+                      !cellReachesBottom &&
+                        cellEndsAtGroupBoundary &&
+                        !isBlockGap &&
+                        'border-b border-b-gray-300',
                     )}
                     style={{
                       ...shiftHeaderGridRow(headerGridStyle),
@@ -323,11 +330,16 @@ const TanstackTable = <TRowData extends RowData>({
                       headerIndexInGroup > 0 ? headerGroup.headers[headerIndexInGroup - 1] : null;
                     const prevIsSeparator = !!prevHeader?.column.columnDef.meta?.isSeparator;
                     const currentIsSeparator = !!header.column.columnDef.meta?.isSeparator;
+                    const shouldRenderLeftBorder =
+                      actualIndex > 0 &&
+                      !prevIsSeparator &&
+                      !currentIsSeparator &&
+                      !header.column.columnDef.meta?.isBlockGap;
 
                     return renderHeaderCell(
                       header.column,
                       clsx(
-                        actualIndex > 0 && !prevIsSeparator && !currentIsSeparator && 'border-l',
+                        shouldRenderLeftBorder && 'border-l',
                         isFirstUnpinned && 'first-unpinned-cell-shadow',
                         isLastPinnedLeft && 'pinned-left-edge-shadow',
                       ),

@@ -237,7 +237,11 @@ const TableBodyRowInner = <TRowData extends RowData>({
           'flex',
           cellClassName,
           pinningClass,
-          index > 0 && !currentIsSeparator && !prevIsSeparator && 'border-l',
+          index > 0 &&
+            !currentIsSeparator &&
+            !prevIsSeparator &&
+            !cell.column.columnDef.meta?.isBlockGap &&
+            'border-l',
           isFirstUnpinned && 'first-unpinned-cell-shadow',
           isLastPinnedLeft && extraClassForLast,
         );

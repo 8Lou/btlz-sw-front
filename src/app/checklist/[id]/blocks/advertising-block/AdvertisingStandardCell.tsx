@@ -11,12 +11,7 @@ import {
   getFlatRateClicksRsManualColor,
   getFlatRateClicksSearchAutoColor,
   getFlatRateClicksSearchManualColor,
-  getFlatRateCpcAutoClassName,
-  getFlatRateCpcManualClassName,
-  getFlatRateCpcRsAutoClassName,
-  getFlatRateCpcRsManualClassName,
-  getFlatRateCpcSearchAutoClassName,
-  getFlatRateCpcSearchManualClassName,
+  getFlatRateCpcShareColor,
 } from './config';
 import type { GradientValue } from '@/app/checklist/[id]/model/checklist.types';
 
@@ -29,6 +24,7 @@ interface Props {
   fieldName: FlatRateFieldName;
   row: ChecklistRow;
   rows: ChecklistRow[];
+  checklistMaxCpc?: number | null;
   className?: string;
 }
 
@@ -44,28 +40,32 @@ const getNumberValue = (value: FlatRateNumericValue): number | null => {
   return null;
 };
 
-const getCpcColorClassName = (
-  fieldName: FlatRateFieldName,
-  value: number | null,
-  row: ChecklistRow,
-): string => {
+const getCpcNumeratorValue = (fieldName: FlatRateFieldName, row: ChecklistRow): number | null => {
   switch (fieldName) {
     case 'cpcRsAuto':
-      return getFlatRateCpcRsAutoClassName(value, getNumberValue(row.cpcAuto));
+      return getNumberValue(row.cpcRsAuto);
     case 'cpcAuto':
-      return getFlatRateCpcAutoClassName(value, getNumberValue(row.cpcRsAuto));
+      return getNumberValue(row.cpcAuto);
     case 'cpcSearchAuto':
-      return getFlatRateCpcSearchAutoClassName(value, getNumberValue(row.cpcAuto));
+      return getNumberValue(row.cpcSearchAuto);
     case 'cpcRsManual':
-      return getFlatRateCpcRsManualClassName(value, getNumberValue(row.cpcManual));
+      return getNumberValue(row.cpcRsManual);
     case 'cpcManual':
-      return getFlatRateCpcManualClassName(value, getNumberValue(row.cpcRsManual));
+      return getNumberValue(row.cpcManual);
     case 'cpcSearchManual':
-      return getFlatRateCpcSearchManualClassName(value, getNumberValue(row.cpcManual));
+      return getNumberValue(row.cpcSearchManual);
     default:
-      return '';
+      return null;
   }
 };
+
+const isCpcFieldName = (fieldName: FlatRateFieldName): boolean =>
+  fieldName === 'cpcRsAuto' ||
+  fieldName === 'cpcAuto' ||
+  fieldName === 'cpcSearchAuto' ||
+  fieldName === 'cpcRsManual' ||
+  fieldName === 'cpcManual' ||
+  fieldName === 'cpcSearchManual';
 
 const getClicksValue = (fieldName: FlatRateFieldName, row: ChecklistRow): number | null => {
   switch (fieldName) {
@@ -131,13 +131,24 @@ export const AdvertisingStandardCell = ({
   format,
   fractionDigits,
   fieldName,
-  row,
   rows,
+  checklistMaxCpc,
   className,
 }: Props) => {
   const value = getNumberValue(rawValue);
   const formattedValue = formatCellValue(value, format, fractionDigits);
-  const cpcColorClassName = getCpcColorClassName(fieldName, value, row);
+  const cpcColor = (() => {
+    if (!isCpcFieldName(fieldName)) return null;
+    if (value === null || value === 0) return null;
+    const cpcValues = rows.reduce<number[]>((acc, tableRow) => {
+      const rowValue = getCpcNumeratorValue(fieldName, tableRow);
+      if (rowValue !== null && rowValue !== 0 && !Number.isNaN(rowValue)) acc.push(rowValue);
+      return acc;
+    }, []);
+    const cpcMin = cpcValues.length ? Math.min(...cpcValues) : null;
+    const cpcMax = cpcValues.length ? Math.max(...cpcValues) : null;
+    return getFlatRateCpcShareColor(value, cpcMin, cpcMax, checklistMaxCpc);
+  })();
   const clicksValues = rows.reduce<number[]>((acc, tableRow) => {
     const rowValue = getClicksValue(fieldName, tableRow);
 
@@ -150,12 +161,13 @@ export const AdvertisingStandardCell = ({
   const clicksMinValue = clicksValues.length ? Math.min(...clicksValues) : null;
   const clicksMaxValue = clicksValues.length ? Math.max(...clicksValues) : null;
   const clicksColor = getClicksColor(fieldName, value, clicksMinValue, clicksMaxValue);
-  const hasConditionalCellBg = Boolean(cpcColorClassName) || Boolean(clicksColor);
+  const cellBackgroundColor = clicksColor ?? cpcColor ?? undefined;
+  const hasConditionalCellBg = Boolean(cellBackgroundColor);
 
   return (
     <div
-      className={clsx(!hasConditionalCellBg && '!bg-gray-light', className, cpcColorClassName)}
-      style={{ backgroundColor: clicksColor ?? undefined }}
+      className={clsx(!hasConditionalCellBg && '!bg-gray-light', className)}
+      style={{ backgroundColor: cellBackgroundColor }}
     >
       {formattedValue}
     </div>
