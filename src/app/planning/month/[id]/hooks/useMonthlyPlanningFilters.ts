@@ -21,7 +21,11 @@ export const useMonthlyPlanningFilters = ({ setFilters }: UseMonthlyPlanningFilt
   const handleMonthChange = useCallback(
     (date: Date | null) => {
       if (!date) return;
-      setFilters((prev) => ({ ...prev, month: date.getMonth() + 1 }));
+      setFilters((prev) => ({
+        ...prev,
+        month: date.getMonth() + 1,
+        year: date.getFullYear(),
+      }));
     },
     [setFilters],
   );

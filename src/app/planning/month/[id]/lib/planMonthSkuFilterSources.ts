@@ -1,5 +1,5 @@
 import type { FilterSource } from '@/features/filter-controller';
-import type { SkuSelectorResponse } from '../api/monthlyPlanning.api';
+import type { SkuSelectorResponse } from '@/api';
 
 const PLAN_MONTH_SKU_DIMS = [
   { list: 'categories', type: 'category', label: 'Категория' },

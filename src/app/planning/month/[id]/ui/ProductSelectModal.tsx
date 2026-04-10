@@ -16,6 +16,8 @@ interface ProductSelectModalProps {
   selectedProductIds: number[];
   mode?: ProductSelectMode;
   onApply: (selectedIds: number[]) => void;
+  onSelectionChange?: (selectedIds: number[]) => void;
+  showActions?: boolean;
 }
 
 export default function ProductSelectModal({
@@ -25,6 +27,8 @@ export default function ProductSelectModal({
   selectedProductIds: initialSelectedIds,
   mode = 'multi',
   onApply,
+  onSelectionChange,
+  showActions = true,
 }: ProductSelectModalProps) {
   const productsListRef = useRef<HTMLDivElement>(null);
 
@@ -39,7 +43,15 @@ export default function ProductSelectModal({
     handleSelectAll,
     handleApply,
     handleReset,
-  } = useProductSelect({ products: items, initialSelectedIds, isOpen, mode, onApply, onClose });
+  } = useProductSelect({
+    products: items,
+    initialSelectedIds,
+    isOpen,
+    mode,
+    onApply,
+    onClose,
+    onSelectionChange,
+  });
 
   const isMultiSelect = mode === 'multi';
 
@@ -136,16 +148,18 @@ export default function ProductSelectModal({
         </div>
       )}
 
-      <div className={styles.actions}>
-        <div className={styles.actionsButtons}>
-          <button className={styles.applyButton} onClick={handleApply}>
-            <span className={styles.applyButtonText}>Применить</span>
-          </button>
-          <button className={styles.resetButton} onClick={handleReset}>
-            <span className={styles.resetButtonText}>Сбросить</span>
-          </button>
+      {showActions && (
+        <div className={styles.actions}>
+          <div className={styles.actionsButtons}>
+            <button type="button" className={styles.applyButton} onClick={handleApply}>
+              <span className={styles.applyButtonText}>Применить</span>
+            </button>
+            <button type="button" className={styles.resetButton} onClick={handleReset}>
+              <span className={styles.resetButtonText}>Сбросить</span>
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

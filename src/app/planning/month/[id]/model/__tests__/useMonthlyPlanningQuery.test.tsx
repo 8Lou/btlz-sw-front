@@ -3,12 +3,17 @@ import { renderHook } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { SortingState } from '@tanstack/react-table';
 import { useMonthlyPlanningQuery } from '../useMonthlyPlanningQuery';
-import { getMonthlyPlanningData } from '../../api/monthlyPlanning.api';
+import type { MonthlyPlanningFilters } from '../types';
+import { getMonthlyPlanningData } from '@/api';
 
-jest.mock('../../api/monthlyPlanning.api', () => ({
-  getMonthlyPlanningData: jest.fn(),
-  toSortField: jest.fn((field: string) => field),
-}));
+jest.mock('@/api/wb-plan-month.api', () => {
+  const actual = jest.requireActual<typeof import('@/api/wb-plan-month.api')>('@/api/wb-plan-month.api');
+  return {
+    ...actual,
+    getMonthlyPlanningData: jest.fn(),
+    toSortField: jest.fn((field: string) => field),
+  };
+});
 
 const getMonthlyPlanningDataMock = getMonthlyPlanningData as jest.Mock;
 
@@ -22,17 +27,22 @@ const createWrapper = () => {
 };
 
 describe('useMonthlyPlanningQuery', () => {
+  beforeEach(() => {
+    getMonthlyPlanningDataMock.mockResolvedValue({ data: [] });
+  });
+
   const workspaceId = 1;
-  const baseFilters = {
+  const baseFilters: MonthlyPlanningFilters = {
     month: 1,
+    year: new Date().getFullYear(),
     nmId: [],
     abcCategory: null,
     strategy: '',
     fromSeasonPlan: null,
     mainCluster: '',
-  } as const;
+  };
 
-  it('builds query key without isWeeklyCalculation flag', () => {
+  it('builds query when enabled with planned nm ids', () => {
     const sorting: SortingState = [];
 
     const { result } = renderHook(
@@ -41,6 +51,8 @@ describe('useMonthlyPlanningQuery', () => {
           workspaceId,
           { ...baseFilters, isWeeklyCalculation: true },
           sorting,
+          [10, 20],
+          true,
         ),
       { wrapper: createWrapper() },
     );
@@ -54,7 +66,7 @@ describe('useMonthlyPlanningQuery', () => {
     const sorting: SortingState = [{ id: 'nm_id', desc: true }];
 
     const { result } = renderHook(
-      () => useMonthlyPlanningQuery(workspaceId, baseFilters, sorting),
+      () => useMonthlyPlanningQuery(workspaceId, baseFilters, sorting, [1], true),
       { wrapper: createWrapper() },
     );
 
@@ -63,6 +75,7 @@ describe('useMonthlyPlanningQuery', () => {
     expect(getMonthlyPlanningDataMock).toHaveBeenCalledWith(
       workspaceId,
       baseFilters,
+      [1],
       expect.objectContaining({
         field: 'nm_id',
         direction: 'DESC',
@@ -73,9 +86,12 @@ describe('useMonthlyPlanningQuery', () => {
   it('does not execute query function when workspaceId is undefined', async () => {
     const sorting: SortingState = [];
 
-    const { result } = renderHook(() => useMonthlyPlanningQuery(undefined, baseFilters, sorting), {
-      wrapper: createWrapper(),
-    });
+    const { result } = renderHook(
+      () => useMonthlyPlanningQuery(undefined, baseFilters, sorting, [1], true),
+      {
+        wrapper: createWrapper(),
+      },
+    );
 
     expect(result.current.isLoading).toBe(false);
   });

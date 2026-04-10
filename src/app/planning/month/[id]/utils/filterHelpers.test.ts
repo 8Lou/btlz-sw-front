@@ -8,7 +8,9 @@ describe('filterHelpers', () => {
     it('returns filters with current month', () => {
       const result = getInitialFilters();
       const expectedMonth = new Date().getMonth() + 1;
+      const expectedYear = new Date().getFullYear();
       expect(result.month).toBe(expectedMonth);
+      expect(result.year).toBe(expectedYear);
     });
 
     it('returns empty nmId array', () => {

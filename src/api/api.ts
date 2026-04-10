@@ -13,3 +13,4 @@ export * from './wb-promotion.api';
 export * from './wb-rnp.api';
 export * from './wb-tags.api';
 export * from './wb-search-keys.api';
+export * from './wb-plan-month.api';

@@ -60,6 +60,7 @@ describe('useMonthlyPlanningFilters', () => {
     });
 
     expect(result.current.filters.month).toBe(6);
+    expect(result.current.filters.year).toBe(2025);
   });
 
   it('handleMonthChange ignores null date', () => {

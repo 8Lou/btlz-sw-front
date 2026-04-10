@@ -11,6 +11,20 @@ import EditableCell from '../../ui/cells/EditableCell';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import { getMarginBackgroundColor, getColumnMinMax, headerWithBreak } from './lib';
 
+/** Значение для отображения/редактирования: API может отдать строку, пока нормализация строки не прошла. */
+function planningCellNumericValue(raw: unknown): number | null {
+  if (raw === null || raw === undefined) return null;
+  if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
+  if (typeof raw === 'string') {
+    const s = raw.trim();
+    if (!s) return null;
+
+    const n = Number(s.replace(',', '.'));
+    return Number.isFinite(n) ? n : null;
+  }
+  return null;
+}
+
 const STYLES = {
   cell: clsx('w-full h-full flex items-center justify-center', '!bg-gray-light'),
   thBase: clsx(
@@ -220,7 +234,7 @@ const createPlanProfitingColumn = (config: PlanProfitingColumnConfig) =>
     },
     cell: (ctx) => {
       const rawAny = ctx.getValue();
-      const rawValue = typeof rawAny === 'number' ? rawAny : null;
+      const rawValue = planningCellNumericValue(rawAny);
 
       const isMarginColumn = config.id === 'margin_before_drr' || config.id === 'margin_with_drr';
 
