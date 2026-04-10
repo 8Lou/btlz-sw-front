@@ -28,6 +28,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
       visible: controlledVisible,
       onVisibleChange,
       className = '',
+      portalClassName = '',
       style,
       dark = false,
       offset = 8,
@@ -268,6 +269,26 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
             ),
           };
           break;
+        case 'bottomRight':
+          calculatedStyle = {
+            ...baseStyle,
+            top: Math.min(viewportHeight - popoverHeight - offset, triggerRect.bottom + offset),
+            left: Math.max(
+              offset,
+              Math.min(viewportWidth - popoverWidth - offset, triggerRect.left),
+            ),
+          };
+          break;
+        case 'bottomLeft':
+          calculatedStyle = {
+            ...baseStyle,
+            top: Math.min(viewportHeight - popoverHeight - offset, triggerRect.bottom + offset),
+            left: Math.max(
+              offset,
+              Math.min(viewportWidth - popoverWidth - offset, triggerRect.right - popoverWidth),
+            ),
+          };
+          break;
         case 'right':
           calculatedStyle = {
             ...baseStyle,
@@ -338,7 +359,12 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
 
     const portalRoot = document.body;
 
-    const popoverClasses = ['popover-content', `popover-${adjustedPlacement}`, dark ? 'dark' : '']
+    const popoverClasses = [
+      'popover-content',
+      `popover-${adjustedPlacement}`,
+      dark ? 'dark' : '',
+      portalClassName,
+    ]
       .filter(Boolean)
       .join(' ');
 

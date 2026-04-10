@@ -12,6 +12,8 @@ import {
 interface TableDataContextType {
   updateRowData: (nmId: number, updates: Partial<MonthlyPlanningRow>) => void;
   onUpsertAndRefetch?: (items: Omit<MonthlyPlanningUpsertItem, 'date'>[]) => Promise<void>;
+  /** Удалить SKU из плана месяца (строка и данные на бэке) */
+  onRemoveSkuFromMonth?: (nmId: number) => Promise<void>;
   allProducts?: MonthlyPlanningRow[];
   setFilters?: React.Dispatch<React.SetStateAction<MonthlyPlanningFilters>>;
   filters?: MonthlyPlanningFilters;
@@ -24,6 +26,7 @@ interface TableDataProps {
   children: React.ReactNode;
   updateRowData: (nmId: number, updates: Partial<MonthlyPlanningRow>) => void;
   onUpsertAndRefetch?: (items: Omit<MonthlyPlanningUpsertItem, 'date'>[]) => Promise<void>;
+  onRemoveSkuFromMonth?: (nmId: number) => Promise<void>;
   allProducts?: MonthlyPlanningRow[];
   setFilters?: React.Dispatch<React.SetStateAction<MonthlyPlanningFilters>>;
   filters?: MonthlyPlanningFilters;
@@ -33,6 +36,7 @@ export function TableDataProvider({
   children,
   updateRowData,
   onUpsertAndRefetch,
+  onRemoveSkuFromMonth,
   allProducts,
   setFilters,
   filters,
@@ -44,6 +48,7 @@ export function TableDataProvider({
       value={{
         updateRowData,
         onUpsertAndRefetch,
+        onRemoveSkuFromMonth,
         allProducts,
         setFilters,
         filters,

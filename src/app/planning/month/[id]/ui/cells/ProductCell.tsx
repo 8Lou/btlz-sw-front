@@ -1,118 +1,178 @@
 'use client';
 
-import React, { useState, useMemo, useRef, useCallback } from 'react';
+import React from 'react';
+import clsx from 'clsx';
 import { ImageCell } from '@/components/table/TableBody';
 import ImageXIcon from '@/icons/ImageXIcon';
-import DownIcon from '@/icons/DownIcon';
+import { LucideMoreVertical } from '@/icons';
 import { Row } from '@tanstack/react-table';
-import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
-import styles from './ProductCell.module.scss';
-import ProductSelectModal from '../ProductSelectModal';
-import { useTableData } from '../../context/TableDataContext';
+import type { MonthlyPlanningRow } from '@/app/planning/month/[id]/model';
 import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
-import { PopoverRef } from '@/shared/ui/popover/types';
-import type { ProductSelectItem } from '@/shared/ui/product-select/types';
+import { PopoverDeleteMenuContent } from '@/shared/ui/popover/PopoverDeleteMenuContent';
+import { MonthPlanDeleteConfirmPopoverContent } from '../MonthPlanDeleteConfirmModal';
+import { useProductCellDeleteFlow } from '@/app/planning/month/[id]/hooks/useProductCellDeleteFlow';
 
-function getProductImageUrl(
-  product: MonthlyPlanningRow & { imageUrl?: string; product_image_url?: string },
-): string {
-  return product.productImageUrl || product.imageUrl || product.product_image_url || '';
-}
+const portalPopoverSurfaceBase = clsx(
+  'box-border! animate-none! rounded-lg! border! border-gray-300! bg-background!',
+  '[&_.popover-inner]:!rounded-none [&_.popover-inner]:!bg-transparent [&_.popover-inner]:!shadow-none',
+  '[&_.popover-inner-content]:!p-0',
+  '[&_.popover-inner-content]:!text-[length:inherit] [&_.popover-inner-content]:!leading-[inherit]',
+);
+
+const deleteMenuPortalSurfaceClass = clsx(portalPopoverSurfaceBase, '!min-w-29 !w-29');
+
+const deleteConfirmPortalSurfaceClass = clsx(portalPopoverSurfaceBase, '!min-w-39.75 !w-39.75');
 
 export default function ProductCell({ row }: { row: Row<MonthlyPlanningRow> }) {
   const data = row.original;
-  const imageUrl = data.productImageUrl || '';
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const popoverRef = useRef<PopoverRef>(null);
-  const { allProducts = [], setFilters, filters } = useTableData();
-
-  const handleClose = useCallback(() => {
-    setIsModalOpen(false);
-    popoverRef.current?.hide();
-  }, []);
-
-  const handleApply = useCallback(
-    (selectedIds: number[]) => {
-      if (setFilters) {
-        setFilters((prev) => ({
-          ...prev,
-          nmId: selectedIds.length > 0 ? selectedIds.map(String) : [],
-        }));
-      }
-      handleClose();
-    },
-    [setFilters, handleClose],
-  );
-
-  const availableProducts = useMemo(() => {
-    return allProducts.map<ProductSelectItem>((product) => ({
-      nmId: String(product.nmId),
-      title: product.productTitle || '',
-      vendorCode: product.vendorCode || String(product.nmId),
-      brand: '',
-      basket: getProductImageUrl(product),
-    }));
-  }, [allProducts]);
-
-  const handleVisibleChange = useCallback((visible: boolean) => {
-    setIsModalOpen(visible);
-  }, []);
-
-  const currentSelectedIds = useMemo(() => {
-    if (!filters?.nmId || filters.nmId.length === 0) {
-      return [];
-    }
-    return filters.nmId.map(Number).filter((id) => !isNaN(id));
-  }, [filters]);
-
-  const productTitle = data.productTitle || '';
+  const productTitle = data.productTitle ?? '';
   const skuLine = `${data.nmId ?? ''} / ${data.vendorCode ?? ''}`;
+  const imageUrl = data.productImageUrl || '';
+
+  const {
+    menuPopoverRef,
+    confirmPopoverRef,
+    isMenuOpen,
+    isConfirmOpen,
+    isDeleting,
+    showActions,
+    moreBtnVisible,
+    onCellMouseEnter,
+    onCellMouseLeave,
+    closeMenu,
+    handleMenuVisibleChange,
+    handleOpenConfirm,
+    closeConfirmModal,
+    handleConfirmDelete,
+  } = useProductCellDeleteFlow(data.nmId);
+
+  const handleVisibleChange = (open: boolean) => {
+    if (!open) closeConfirmModal();
+  };
 
   return (
-    <Popover
-      ref={popoverRef}
-      trigger="click"
-      placement="bottomLeft"
-      offset={8}
-      visible={isModalOpen}
-      onVisibleChange={handleVisibleChange}
-      className={styles.popoverWrapper}
-      clickOutSideClb={handleClose}
-      content={
-        <ProductSelectModal
-          isOpen={isModalOpen}
-          onClose={handleClose}
-          items={availableProducts}
-          selectedProductIds={currentSelectedIds}
-          onApply={handleApply}
-        />
-      }
+    <div
+      className={clsx('flex h-full min-h-full w-full', 'items-stretch gap-0.5')}
+      data-skip-table-cell-selection
+      onMouseEnter={onCellMouseEnter}
+      onMouseLeave={onCellMouseLeave}
     >
       <div
-        data-skip-table-cell-selection
-        className={`${styles.item} ${isModalOpen ? styles.highlighted : ''}`}
+        className={clsx(
+          'relative box-border flex h-full min-h-full w-full',
+          'cursor-pointer items-center justify-between gap-2 overflow-hidden p-2',
+        )}
       >
-        <div className={styles.main}>
-          <div className={styles.left}>
+        <div className={clsx('flex min-w-0 flex-1', 'items-center overflow-hidden')}>
+          <div className={clsx('mr-2.5 h-8 w-8 shrink-0', '[&_img]:h-8 [&_img]:w-8')}>
             {imageUrl ? (
               <ImageCell imageUrl={imageUrl} width={32} height={32} />
             ) : (
-              <div className={styles.noImage}>
+              <div
+                className={clsx(
+                  'flex h-full items-center justify-center rounded border border-dashed border-gray-300',
+                  'bg-gray-40 text-center text-xs text-gray-500',
+                )}
+              >
                 <ImageXIcon />
               </div>
             )}
           </div>
-          <div className={styles.right}>
-            <div className={styles.title} title={productTitle || undefined}>
+          <div className={clsx('min-w-0 flex-1', 'overflow-hidden')}>
+            <div
+              className={clsx(
+                'max-w-full overflow-hidden text-ellipsis whitespace-nowrap',
+                'text-sm text-gray-900',
+              )}
+              title={productTitle || undefined}
+            >
               {productTitle}
             </div>
-            <div className={styles.text} title={skuLine.trim() ? skuLine : undefined}>
+            <div
+              className={clsx(
+                'max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-xs',
+                'text-gray-700',
+              )}
+              title={skuLine.trim() ? skuLine : undefined}
+            >
               {skuLine}
             </div>
           </div>
         </div>
-        <DownIcon className="w-3 h-3 shrink-0 text-gray-400" aria-hidden="true" />
       </div>
-    </Popover>
+
+      {showActions ? (
+        <div className={clsx('flex shrink-0', 'items-center pr-0.5')}>
+          <div
+            className={clsx(
+              'relative grid size-7 shrink-0 grid-cols-1 grid-rows-1',
+              'place-items-center',
+            )}
+          >
+            <div
+              className={clsx(
+                'pointer-events-none z-0 col-start-1 row-start-1 flex size-7',
+                'items-center justify-center',
+              )}
+            >
+              <Popover
+                ref={confirmPopoverRef}
+                trigger="click"
+                placement="bottomRight"
+                offset={4}
+                visible={isConfirmOpen}
+                onVisibleChange={handleVisibleChange}
+                clickOutSideClb={closeConfirmModal}
+                zIndex={2100}
+                portalClassName={deleteConfirmPortalSurfaceClass}
+                content={
+                  <MonthPlanDeleteConfirmPopoverContent
+                    onClose={closeConfirmModal}
+                    onConfirm={handleConfirmDelete}
+                    isLoading={isDeleting}
+                  />
+                }
+              >
+                <span className="block size-7" aria-hidden />
+              </Popover>
+            </div>
+            <div
+              className={clsx(
+                'z-10 col-start-1 row-start-1 flex size-7',
+                'items-center justify-center',
+              )}
+            >
+              <Popover
+                ref={menuPopoverRef}
+                trigger="click"
+                placement="bottomLeft"
+                offset={4}
+                visible={isMenuOpen}
+                onVisibleChange={handleMenuVisibleChange}
+                clickOutSideClb={closeMenu}
+                zIndex={2000}
+                portalClassName={deleteMenuPortalSurfaceClass}
+                content={<PopoverDeleteMenuContent onDeleteClick={handleOpenConfirm} />}
+              >
+                <button
+                  type="button"
+                  className={clsx(
+                    'relative z-10 m-0 box-border flex size-7 cursor-pointer items-center justify-center',
+                    'rounded border-0 bg-transparent p-0 text-gray-600',
+                    'transition-opacity duration-150',
+                    moreBtnVisible
+                      ? 'pointer-events-auto opacity-100'
+                      : 'pointer-events-none opacity-0',
+                  )}
+                  aria-label="Действия с товаром"
+                >
+                  <LucideMoreVertical size={18} aria-hidden />
+                </button>
+              </Popover>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
   );
 }

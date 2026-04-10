@@ -52,7 +52,7 @@ export default function PlanningCheckboxCell({ row, field }: PlanningCheckboxCel
         checked={checked}
         disabled={isSaving}
         onChange={handleChange}
-        className="shrink-0 border !border-[var(--color-primary-500)]"
+        className="shrink-0 border !border-primary-500"
       />
     </div>
   );

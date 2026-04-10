@@ -10,11 +10,7 @@ import {
   useReactTable,
   type VisibilityState,
 } from '@tanstack/react-table';
-import {
-  MonthlyPlanningFilters,
-  PlanType,
-  DrrType,
-} from './model/types';
+import { MonthlyPlanningFilters, PlanType, DrrType } from './model/types';
 import { useMonthlyPlanningData } from './model/tableHooks';
 import {
   getInitialFilters,
@@ -290,12 +286,7 @@ export default function MonthlyPlanningPage() {
       if (!workspaceId || items.length === 0) return;
       const monthNum = filters.month ?? new Date().getMonth() + 1;
       const year = filters.year ?? new Date().getFullYear();
-      await upsertMonthlyPlanning(
-        workspaceId,
-        monthNum,
-        items,
-        year,
-      );
+      await upsertMonthlyPlanning(workspaceId, monthNum, items, year);
       // При использовании мока не инвалидируем — мок не сохраняет данные, refetch перезапишет локальные изменения
       if (!USE_MONTHLY_PLANNING_MOCK) {
         queryClient.invalidateQueries({ queryKey: monthlyPlanningQueryKeys.all });
@@ -326,6 +317,32 @@ export default function MonthlyPlanningPage() {
       }
     },
     [workspaceId, filters.month, filters.year, plannedNmIds, queryClient],
+  );
+
+  const handleRemoveSkuFromMonth = useCallback(
+    async (nmId: number) => {
+      if (!workspaceId) return;
+      const monthNum = filters.month ?? new Date().getMonth() + 1;
+      const year = filters.year ?? new Date().getFullYear();
+      try {
+        await removeSkusFromMonth(workspaceId, monthNum, year, [nmId]);
+        setFilters((prev) => ({
+          ...prev,
+          nmId: prev.nmId?.filter((id) => Number(id) !== nmId) ?? [],
+        }));
+        if (!USE_MONTHLY_PLANNING_MOCK) {
+          queryClient.invalidateQueries({ queryKey: monthlyPlanningQueryKeys.all });
+        }
+      } catch (err) {
+        const message =
+          err instanceof ApiError
+            ? err.message
+            : 'Не удалось удалить товар из плана. Попробуйте ещё раз.';
+        showToast(message, ToastType.Error);
+        throw err;
+      }
+    },
+    [workspaceId, filters.month, filters.year, queryClient, showToast],
   );
 
   const handleAddSkuModalOpenChange = useCallback(
@@ -441,6 +458,7 @@ export default function MonthlyPlanningPage() {
           <TableDataProvider
             updateRowData={updateRowData}
             onUpsertAndRefetch={handleUpsertAndRefetch}
+            onRemoveSkuFromMonth={handleRemoveSkuFromMonth}
             allProducts={monthlyPlanningData}
             setFilters={setFilters}
             filters={filters}

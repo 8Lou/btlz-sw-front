@@ -33,6 +33,8 @@ export interface PopoverProps {
   onVisibleChange?: (visible: boolean) => void;
   /** Дополнительный CSS-класс */
   className?: string;
+  /** Класс для порталируемого элемента .popover-content (оболочка контента) */
+  portalClassName?: string;
   /** Дополнительные стили */
   style?: CSSProperties;
   /** Темная тема */
