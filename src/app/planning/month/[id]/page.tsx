@@ -10,7 +10,11 @@ import {
   useReactTable,
   type VisibilityState,
 } from '@tanstack/react-table';
-import { MonthlyPlanningFilters, PlanType, DrrType } from './model/types';
+import {
+  MonthlyPlanningFilters,
+  PlanType,
+  DrrType,
+} from './model/types';
 import { useMonthlyPlanningData } from './model/tableHooks';
 import {
   getInitialFilters,
@@ -46,10 +50,15 @@ import {
   useState,
 } from 'react';
 import {
+  addSkusToMonth,
+  ApiError,
   getSkuSelectorData,
+  removeSkusFromMonth,
   upsertMonthlyPlanning,
   USE_MONTHLY_PLANNING_MOCK,
-} from '@/app/planning/month/[id]/api';
+} from '@/api';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
+import { ToastType } from '@/contexts/ToastContext/types';
 import { skuSelectorResponseToFilterSources } from './lib/planMonthSkuFilterSources';
 import {
   getDefaultExpandedSections,
@@ -63,7 +72,9 @@ export default function MonthlyPlanningPage() {
   const { isAuth } = useAuthRedirect();
   const { id } = useParams();
   const queryClient = useQueryClient();
+  const { showToast } = useToast();
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({ nm_id: false });
+  const [isAddSkuModalOpen, setIsAddSkuModalOpen] = useState(false);
   const [filters, setFilters] = useState<MonthlyPlanningFilters>(getInitialFilters);
   const [sorting, handleSortingChange] = useSingleSorting({ id: 'nm_id', desc: false });
   const sectionConfigs = useMemo(() => composeSections(PLANNING_TABLE_BLOCKS), []);
@@ -99,6 +110,7 @@ export default function MonthlyPlanningPage() {
   const [appliedFiltersData, setAppliedFiltersData] = useState<FilterSource[] | undefined>();
 
   const planningMonth = filters.month ?? new Date().getMonth() + 1;
+  const planningYear = filters.year ?? new Date().getFullYear();
 
   const handleCategoryFiltersChange = useCallback(
     (resolved: Record<string, string[]> | null) => {
@@ -107,7 +119,7 @@ export default function MonthlyPlanningPage() {
         setAppliedFiltersData(undefined);
         return;
       }
-      getSkuSelectorData(workspaceId, planningMonth, {
+      getSkuSelectorData(workspaceId, planningMonth, planningYear, {
         mode: 'filter',
         category: resolved.category?.[0],
         tradeMark: resolved.tradeMark?.[0],
@@ -118,23 +130,50 @@ export default function MonthlyPlanningPage() {
         .then(skuSelectorResponseToFilterSources)
         .then(setAppliedFiltersData);
     },
-    [workspaceId, planningMonth],
+    [workspaceId, planningMonth, planningYear],
+  );
+
+  const [addSkuAppliedFiltersData, setAddSkuAppliedFiltersData] = useState<
+    FilterSource[] | undefined
+  >();
+
+  const handleAddSkuCategoryFiltersChange = useCallback(
+    (resolved: Record<string, string[]> | null) => {
+      if (!workspaceId) return;
+      if (!resolved) {
+        setAddSkuAppliedFiltersData(undefined);
+        return;
+      }
+      getSkuSelectorData(workspaceId, planningMonth, planningYear, {
+        mode: 'manage',
+        category: resolved.category?.[0],
+        tradeMark: resolved.tradeMark?.[0],
+        tag: resolved.tag?.[0],
+        splice: resolved.splice?.[0],
+        cabinet: resolved.cabinet?.[0],
+      })
+        .then(skuSelectorResponseToFilterSources)
+        .then(setAddSkuAppliedFiltersData);
+    },
+    [workspaceId, planningMonth, planningYear],
   );
 
   useEffect(() => {
     if (!workspaceId) return;
     setAppliedFiltersData(undefined);
-    getSkuSelectorData(workspaceId, planningMonth, { mode: 'filter' })
+    getSkuSelectorData(workspaceId, planningMonth, planningYear, { mode: 'filter' })
       .then(skuSelectorResponseToFilterSources)
       .then(setFiltersData);
-  }, [workspaceId, planningMonth]);
+  }, [workspaceId, planningMonth, planningYear]);
 
   const { filterProps, persist, getSelectedNmIds, resetAll } = useFilterController({
     filterSources: filtersData,
     skuFilterSources: appliedFiltersData ?? filtersData,
     onCategoryFiltersChange: handleCategoryFiltersChange,
     isSingleSelect: false,
-    persistKey: workspaceId ? `filter:monthly-planning:${workspaceId}:${planningMonth}` : undefined,
+    persistKey: workspaceId
+      ? `filter:monthly-planning:${workspaceId}:${planningYear}-${planningMonth}`
+      : undefined,
     onRestoredNmIds: (nmIds) => {
       if (nmIds.length > 0) {
         setFilters((prev) => ({
@@ -165,21 +204,35 @@ export default function MonthlyPlanningPage() {
       resetAll();
       setAppliedFiltersData(undefined);
       if (workspaceId) {
-        getSkuSelectorData(workspaceId, planningMonth, { mode: 'filter' })
+        getSkuSelectorData(workspaceId, planningMonth, planningYear, { mode: 'filter' })
           .then(skuSelectorResponseToFilterSources)
           .then(setFiltersData);
       }
       setFilters((prev) => ({ ...prev, ...MONTHLY_PLANNING_DEFAULT_PRODUCT_FILTERS }));
       ctx.close();
     },
-    [resetAll, workspaceId, planningMonth],
+    [resetAll, workspaceId, planningMonth, planningYear],
   );
 
-  const { monthlyPlanningData, isPlaceholderData, totals } = useMonthlyPlanningData(
-    filters,
-    workspaceId,
-    sorting,
-  );
+  const { monthlyPlanningData, plannedNmIds, isPlaceholderData, totals, isLoading } =
+    useMonthlyPlanningData(filters, workspaceId, sorting);
+
+  const addSkuSelectedNmIdsSeed = useMemo(() => plannedNmIds.map(String), [plannedNmIds]);
+
+  const {
+    filterProps: addSkuFilterProps,
+    persist: addSkuPersist,
+    getSelectedNmIds: addSkuGetSelectedNmIds,
+    resetAll: addSkuResetAll,
+  } = useFilterController({
+    filterSources: filtersData,
+    skuFilterSources: addSkuAppliedFiltersData ?? filtersData,
+    onCategoryFiltersChange: handleAddSkuCategoryFiltersChange,
+    isSingleSelect: false,
+    persistKey: undefined,
+    selectedNmIdsSeed: addSkuSelectedNmIdsSeed,
+    applySeedWhileActive: isAddSkuModalOpen,
+  });
 
   const [localData, setLocalData] = useState<MonthlyPlanningRow[]>([]);
 
@@ -224,7 +277,7 @@ export default function MonthlyPlanningPage() {
     }
 
     if (workspaceId) {
-      queryClient.invalidateQueries({ queryKey: monthlyPlanningQueryKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: monthlyPlanningQueryKeys.all });
     }
   }, [filters.isWeeklyCalculation, workspaceId, queryClient]);
 
@@ -236,13 +289,82 @@ export default function MonthlyPlanningPage() {
     async (items: { nmId: number; [key: string]: unknown }[]) => {
       if (!workspaceId || items.length === 0) return;
       const monthNum = filters.month ?? new Date().getMonth() + 1;
-      await upsertMonthlyPlanning(workspaceId, monthNum, items);
+      const year = filters.year ?? new Date().getFullYear();
+      await upsertMonthlyPlanning(
+        workspaceId,
+        monthNum,
+        items,
+        year,
+      );
       // При использовании мока не инвалидируем — мок не сохраняет данные, refetch перезапишет локальные изменения
       if (!USE_MONTHLY_PLANNING_MOCK) {
-        queryClient.invalidateQueries({ queryKey: monthlyPlanningQueryKeys.lists() });
+        queryClient.invalidateQueries({ queryKey: monthlyPlanningQueryKeys.all });
       }
     },
-    [workspaceId, filters.month, queryClient],
+    [workspaceId, filters.month, filters.year, queryClient],
+  );
+
+  const handleApplySkuSelection = useCallback(
+    async (selectedNmIds: number[]) => {
+      if (!workspaceId) return;
+
+      const monthNum = filters.month ?? new Date().getMonth() + 1;
+      const year = filters.year ?? new Date().getFullYear();
+
+      const toAdd = selectedNmIds.filter((id) => !plannedNmIds.includes(id));
+      const toRemove = plannedNmIds.filter((id) => !selectedNmIds.includes(id));
+
+      await Promise.all([
+        toAdd.length > 0 ? addSkusToMonth(workspaceId, monthNum, year, toAdd) : Promise.resolve(),
+        toRemove.length > 0
+          ? removeSkusFromMonth(workspaceId, monthNum, year, toRemove)
+          : Promise.resolve(),
+      ]);
+
+      if (!USE_MONTHLY_PLANNING_MOCK) {
+        queryClient.invalidateQueries({ queryKey: monthlyPlanningQueryKeys.all });
+      }
+    },
+    [workspaceId, filters.month, filters.year, plannedNmIds, queryClient],
+  );
+
+  const handleAddSkuModalOpenChange = useCallback(
+    (open: boolean) => {
+      if (open) {
+        addSkuResetAll();
+        setAddSkuAppliedFiltersData(undefined);
+      }
+      setIsAddSkuModalOpen(open);
+    },
+    [addSkuResetAll],
+  );
+
+  const handleAddSkuApply = useCallback(
+    async (ctx: FilterPopoverRenderContext) => {
+      addSkuPersist();
+      const nmStrings = addSkuGetSelectedNmIds();
+      const selectedNmIds = nmStrings.map((s) => Number(s)).filter((n) => Number.isFinite(n));
+      try {
+        await handleApplySkuSelection(selectedNmIds);
+        ctx.close();
+      } catch (err) {
+        const message =
+          err instanceof ApiError
+            ? err.message
+            : 'Не удалось сохранить выбор SKU. Попробуйте ещё раз.';
+        showToast(message, ToastType.Error);
+      }
+    },
+    [addSkuPersist, addSkuGetSelectedNmIds, handleApplySkuSelection, showToast],
+  );
+
+  const handleAddSkuReset = useCallback(
+    (ctx: FilterPopoverRenderContext) => {
+      addSkuResetAll();
+      setAddSkuAppliedFiltersData(undefined);
+      ctx.close();
+    },
+    [addSkuResetAll],
   );
 
   const deferredFilters = useDeferredValue(filters);
@@ -331,10 +453,26 @@ export default function MonthlyPlanningPage() {
                 filterProps={filterProps}
                 onFilterApply={handleFilterApply}
                 onFilterReset={handleFilterReset}
+                addSkuFilterProps={addSkuFilterProps}
+                isAddSkuModalOpen={isAddSkuModalOpen}
+                onAddSkuModalOpenChange={handleAddSkuModalOpenChange}
+                onAddSkuApply={handleAddSkuApply}
+                onAddSkuReset={handleAddSkuReset}
               />
-              {monthlyPlanningData.length === 0 ? (
+              {isLoading && monthlyPlanningData.length === 0 ? (
                 <div className="flex flex-1 items-center justify-center py-12">
-                  <p className="text-gray-500">Нет данных для отображения</p>
+                  <p className="text-gray-500">Загрузка данных...</p>
+                </div>
+              ) : monthlyPlanningData.length === 0 ? (
+                <div className="flex flex-1 flex-col items-center justify-center gap-4 py-12">
+                  <p className="text-gray-500">В этом месяце пока нет добавленных SKU</p>
+                  <button
+                    type="button"
+                    onClick={() => handleAddSkuModalOpenChange(true)}
+                    className="h-9 px-3 rounded-md border border-gray-500 text-sm font-medium text-gray-900 bg-white hover:bg-gray-100 transition-colors"
+                  >
+                    Добавить SKU
+                  </button>
                 </div>
               ) : (
                 <div className="overflow-hidden flex-1 flex flex-col">

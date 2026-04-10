@@ -4,21 +4,18 @@ import {
   getMonthlyPlanningData,
   getSkuSelectorData,
   upsertMonthlyPlanning,
-} from '../monthlyPlanning.api';
+} from '../wb-plan-month.api';
 import { AbcCategory } from '@/app/planning/month/[id]/model/AbcCategory';
 
-jest.mock('@/api/api', () => ({
-  API_URL: 'https://api.test',
-  getAuthHeaders: jest.fn(() => ({ Authorization: 'Bearer token' })),
-  handleResponse: jest.fn(),
+jest.mock('@/api/client', () => ({
+  apiJson: jest.fn(),
 }));
 
-const { handleResponse } = jest.requireMock<{ handleResponse: jest.Mock }>('@/api/api');
+const { apiJson } = jest.requireMock<{ apiJson: jest.Mock }>('@/api/client');
 
-describe('monthlyPlanning.api', () => {
+describe('wb-plan-month.api', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    global.fetch = jest.fn();
   });
 
   describe('toMonthIsoString', () => {
@@ -54,25 +51,26 @@ describe('monthlyPlanning.api', () => {
   describe('getMonthlyPlanningData', () => {
     const workspaceId = 100;
 
-    it('calls fetch with correct URL and POST body', async () => {
-      handleResponse.mockResolvedValue({ data: [] });
+    it('calls apiJson with correct URL and POST body', async () => {
+      apiJson.mockResolvedValue({ data: [] });
 
       await getMonthlyPlanningData(workspaceId);
 
-      expect(fetch).toHaveBeenCalledTimes(1);
-      const [url, options] = (fetch as jest.Mock).mock.calls[0];
+      expect(apiJson).toHaveBeenCalledTimes(1);
+      const [url, init] = apiJson.mock.calls[0];
       expect(url).toContain('/wb-plan-month/data');
       expect(url).toContain('workspaceId=100');
-      expect(options?.method).toBe('POST');
-      expect(options?.headers).toMatchObject({ 'Content-Type': 'application/json' });
-      const body = JSON.parse(options?.body ?? '{}');
+      expect(init?.method).toBe('POST');
+      const body = JSON.parse(init?.body ?? '{}');
       expect(body).toHaveProperty('month');
+      expect(body).toHaveProperty('nmIds');
+      expect(body.nmIds).toEqual([]);
       expect(body).toHaveProperty('filters');
       expect(body).toHaveProperty('sort');
     });
 
     it('sends filters in body when provided', async () => {
-      handleResponse.mockResolvedValue({ data: [] });
+      apiJson.mockResolvedValue({ data: [] });
 
       await getMonthlyPlanningData(workspaceId, {
         month: 3,
@@ -83,7 +81,8 @@ describe('monthlyPlanning.api', () => {
         mainCluster: 'Cluster A',
       });
 
-      const body = JSON.parse((fetch as jest.Mock).mock.calls[0][1].body);
+      const init = apiJson.mock.calls[0][1];
+      const body = JSON.parse(init.body ?? '{}');
       expect(body.month).toMatch(/-03-01$/);
       expect(body.filters).toEqual(
         expect.arrayContaining([
@@ -97,14 +96,15 @@ describe('monthlyPlanning.api', () => {
     });
 
     it('sends sort in body when provided', async () => {
-      handleResponse.mockResolvedValue({ data: [] });
+      apiJson.mockResolvedValue({ data: [] });
 
-      await getMonthlyPlanningData(workspaceId, undefined, {
+      await getMonthlyPlanningData(workspaceId, undefined, undefined, {
         field: 'nmId',
         direction: 'DESC',
       });
 
-      const body = JSON.parse((fetch as jest.Mock).mock.calls[0][1].body);
+      const init = apiJson.mock.calls[0][1];
+      const body = JSON.parse(init.body ?? '{}');
       expect(body.sort).toEqual({ field: 'nmId', direction: 'DESC' });
     });
 
@@ -113,7 +113,7 @@ describe('monthlyPlanning.api', () => {
         { nmId: 1, productTitle: 'A' },
         { nmId: 2, productTitle: 'B' },
       ];
-      handleResponse.mockResolvedValue(rows);
+      apiJson.mockResolvedValue(rows);
 
       const result = await getMonthlyPlanningData(workspaceId);
 
@@ -122,35 +122,46 @@ describe('monthlyPlanning.api', () => {
 
     it('returns response as-is when API returns object with data', async () => {
       const response = { data: [{ nmId: 1 }], pagination: { total: 1 } };
-      handleResponse.mockResolvedValue(response);
+      apiJson.mockResolvedValue(response);
 
       const result = await getMonthlyPlanningData(workspaceId);
 
       expect(result).toEqual(response);
     });
 
+    it('normalizes snake_case profit fields and string numbers from API', async () => {
+      apiJson.mockResolvedValue({
+        data: [
+          {
+            nmId: 1,
+            markirovka_rub: 12.5,
+            price_before_spp: 199.99,
+            spp: '0.25',
+            sebes_rub: '100',
+          },
+        ],
+      });
+
+      const result = await getMonthlyPlanningData(workspaceId);
+
+      expect(result.data[0]).toMatchObject({
+        nmId: 1,
+        markirovkaRub: 12.5,
+        priceBeforeSpp: 199.99,
+        spp: 0.25,
+        sebesRub: 100,
+      });
+    });
+
     it('merges clusters into each row when response has clusters', async () => {
       const rows = [{ nmId: 1, mainCluster: null }];
       const clusters = ['Cluster A', 'Cluster B'];
-      handleResponse.mockResolvedValue({ data: rows, clusters });
+      apiJson.mockResolvedValue({ data: rows, clusters });
 
       const result = await getMonthlyPlanningData(workspaceId);
 
       expect(result.data).toHaveLength(1);
       expect(result.data[0]).toMatchObject({ nmId: 1, clusters });
-    });
-
-    it('calls handleResponse with fetch result', async () => {
-      const mockRes = {
-        ok: true,
-        json: () => Promise.resolve({ data: [] }),
-      } as unknown as Response;
-      (fetch as jest.Mock).mockResolvedValue(mockRes);
-      handleResponse.mockResolvedValue({ data: [] });
-
-      await getMonthlyPlanningData(workspaceId);
-
-      expect(handleResponse).toHaveBeenCalledWith(mockRes);
     });
   });
 
@@ -162,18 +173,17 @@ describe('monthlyPlanning.api', () => {
       { nmId: 2, strategy: 'В ТОП' },
     ];
 
-    it('calls fetch with correct URL and POST body', async () => {
-      handleResponse.mockResolvedValue(undefined);
+    it('calls apiJson with correct URL and POST body', async () => {
+      apiJson.mockResolvedValue(undefined);
 
       await upsertMonthlyPlanning(workspaceId, monthNum, items);
 
-      expect(fetch).toHaveBeenCalledTimes(1);
-      const [url, options] = (fetch as jest.Mock).mock.calls[0];
+      expect(apiJson).toHaveBeenCalledTimes(1);
+      const [url, init] = apiJson.mock.calls[0];
       expect(url).toContain('/wb-plan-month/upsert-many');
       expect(url).toContain('workspaceId=100');
-      expect(options?.method).toBe('POST');
-      expect(options?.headers).toMatchObject({ 'Content-Type': 'application/json' });
-      const body = JSON.parse(options?.body ?? '{}');
+      expect(init?.method).toBe('POST');
+      const body = JSON.parse(init?.body ?? '{}');
       expect(body.data).toHaveLength(2);
       expect(body.data[0]).toMatchObject({
         nmId: 1,
@@ -188,7 +198,7 @@ describe('monthlyPlanning.api', () => {
     });
 
     it('includes optional fields in payload as camelCase', async () => {
-      handleResponse.mockResolvedValue(undefined);
+      apiJson.mockResolvedValue(undefined);
 
       await upsertMonthlyPlanning(workspaceId, monthNum, [
         {
@@ -196,34 +206,61 @@ describe('monthlyPlanning.api', () => {
           planMonthW1: 10,
           planMonthW2: 20,
           fromSeasonPlan: true,
+          priceBeforeSpp: 1500,
+          priceWithSpp: 1200,
+          sebesRub: null,
         },
       ]);
 
-      const body = JSON.parse((fetch as jest.Mock).mock.calls[0][1].body);
+      const init = apiJson.mock.calls[0][1];
+      const body = JSON.parse(init.body ?? '{}');
       expect(body.data[0]).toMatchObject({
         nmId: 1,
         planMonthW1: 10,
         planMonthW2: 20,
         fromSeasonPlan: true,
+        priceBeforeSpp: 1500,
+        priceWithSpp: 1200,
+        sebesRub: null,
       });
     });
 
-    it('calls handleResponse with fetch result', async () => {
-      const mockRes = { ok: true, json: () => Promise.resolve({}) } as unknown as Response;
-      (fetch as jest.Mock).mockResolvedValue(mockRes);
-      handleResponse.mockResolvedValue(undefined);
+    it('sends null instead of 0 for expense-like optional fields', async () => {
+      apiJson.mockResolvedValue(undefined);
 
-      await upsertMonthlyPlanning(workspaceId, monthNum, items);
+      await upsertMonthlyPlanning(workspaceId, monthNum, [
+        {
+          nmId: 7,
+          sebesRub: 0,
+          deliveryMpWithBuyoutRub: 0,
+          hranenieRub: 0,
+          acquiringPerc: 0,
+          taxTotalPerc: 0,
+          priemkaRub: 0,
+          additionalCosts: 0,
+          markirovkaRub: 0,
+        },
+      ]);
 
-      expect(handleResponse).toHaveBeenCalledWith(mockRes);
+      const init = apiJson.mock.calls[0][1];
+      const body = JSON.parse(init.body ?? '{}');
+      expect(body.data[0]).toMatchObject({
+        nmId: 7,
+        sebesRub: null,
+        deliveryMpWithBuyoutRub: null,
+        hranenieRub: null,
+        acquiringPerc: null,
+        taxTotalPerc: null,
+        priemkaRub: null,
+        additionalCosts: null,
+        markirovkaRub: 0,
+      });
     });
 
-    it('propagates error when handleResponse throws', async () => {
-      handleResponse.mockRejectedValue(new Error('API error'));
+    it('propagates error when apiJson throws', async () => {
+      apiJson.mockRejectedValue(new Error('API error'));
 
-      await expect(upsertMonthlyPlanning(workspaceId, monthNum, items)).rejects.toThrow(
-        'API error',
-      );
+      await expect(upsertMonthlyPlanning(workspaceId, monthNum, items)).rejects.toThrow('API error');
     });
   });
 
@@ -240,18 +277,17 @@ describe('monthlyPlanning.api', () => {
         cabinets: [],
         items: [],
       };
-      handleResponse.mockResolvedValue(mockPayload);
-      (fetch as jest.Mock).mockResolvedValue({ ok: true });
+      apiJson.mockResolvedValue(mockPayload);
 
-      const result = await getSkuSelectorData(workspaceId, monthNum, {
+      const result = await getSkuSelectorData(workspaceId, monthNum, year, {
         mode: 'filter',
         category: 'A',
         tradeMark: 'B',
       });
 
       expect(result).toEqual(mockPayload);
-      const [url] = (fetch as jest.Mock).mock.calls[0];
-      const parsed = new URL(url);
+      const [url] = apiJson.mock.calls[0];
+      const parsed = new URL(url as string);
       expect(parsed.pathname).toContain('/wb-plan-month/sku-selector');
       expect(parsed.searchParams.get('workspaceId')).toBe('5');
       expect(parsed.searchParams.get('month')).toBe(`${year}-04-01`);
@@ -261,7 +297,7 @@ describe('monthlyPlanning.api', () => {
     });
 
     it('maps productImageUrl from API into item.imageUrl', async () => {
-      handleResponse.mockResolvedValue({
+      apiJson.mockResolvedValue({
         categories: [],
         tradeMarks: [],
         tags: [],
@@ -282,9 +318,8 @@ describe('monthlyPlanning.api', () => {
           },
         ],
       });
-      (fetch as jest.Mock).mockResolvedValue({ ok: true });
 
-      const result = await getSkuSelectorData(1, 2, { mode: 'filter' });
+      const result = await getSkuSelectorData(1, 2, new Date().getFullYear(), { mode: 'filter' });
 
       expect(result.items[0].imageUrl).toBe('https://basket.example/vol/part/1/');
     });

@@ -40,12 +40,16 @@ export const FilterPopoverContent = ({
   onSkuApply = () => {},
   onApply,
   onReset,
+  applyButtonLabel = 'Применить',
+  resetButtonLabel = 'Сбросить',
 }: FilterPopoverContentType) => {
   const setIsSingleSelect = useSkuSelectStore((s) => s.setIsSingleSelect);
 
   useEffect(() => {
     setIsSingleSelect(isSingleSelect);
   }, [isSingleSelect, setIsSingleSelect]);
+
+  const [isApplyPending, setIsApplyPending] = useState(false);
 
   const [skuSelectedIds, setSkuSelectedIds] = useState<number[]>(selectedSkuIds);
   const skuInitialIds = useRef<number[]>(selectedSkuIds);
@@ -110,6 +114,17 @@ export const FilterPopoverContent = ({
 
     onCategoryFiltersChange?.(accumulated);
   }, [filterValue, extraValue, filterCategory, extraCategory, filterSources]);
+
+  const handleApplyClick = async () => {
+    onSkuApply(skuSelectedIds);
+    if (!onApply) return;
+    setIsApplyPending(true);
+    try {
+      await Promise.resolve(onApply());
+    } finally {
+      setIsApplyPending(false);
+    }
+  };
 
   return (
     <div className="w-77 box-border">
@@ -201,22 +216,21 @@ export const FilterPopoverContent = ({
           size="sm"
           variant="primary"
           fullWidth
-          onClick={() => {
-            onSkuApply(skuSelectedIds);
-            onApply?.();
-          }}
+          loading={isApplyPending}
+          onClick={handleApplyClick}
         >
-          Применить
+          {applyButtonLabel}
         </Button>
         <Button
           size="sm"
           variant="outline"
           fullWidth
+          disabled={isApplyPending}
           onClick={() => {
             onReset?.();
           }}
         >
-          Сбросить
+          {resetButtonLabel}
         </Button>
       </div>
     </div>

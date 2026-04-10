@@ -30,6 +30,7 @@ function TableWrapper() {
   });
   const filters: MonthlyPlanningFilters = {
     month: 1,
+    year: new Date().getFullYear(),
     isWeeklyCalculation: false,
   };
   const setFilters = jest.fn();
@@ -41,6 +42,9 @@ function TableWrapper() {
       filterProps={{}}
       onFilterApply={jest.fn()}
       onFilterReset={jest.fn()}
+      addSkuFilterProps={{}}
+      onAddSkuApply={jest.fn()}
+      onAddSkuReset={jest.fn()}
     />
   );
 }
@@ -54,5 +58,10 @@ describe('MonthlyPlanningHeader', () => {
   it('renders month picker with 30-day data label', () => {
     render(<TableWrapper />);
     expect(screen.getByText(/Данные за предыдущие 30Д от:/i)).toBeInTheDocument();
+  });
+
+  it('renders add SKU button', () => {
+    render(<TableWrapper />);
+    expect(screen.getByText('Добавить SKU')).toBeInTheDocument();
   });
 });

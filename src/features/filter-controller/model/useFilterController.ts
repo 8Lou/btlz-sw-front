@@ -23,6 +23,11 @@ export type UseFilterControllerOptions = {
   onRestored?: (nmId: string | undefined) => void;
   /** Все восстановленные nmId из localStorage (для экранов с мультивыбором). */
   onRestoredNmIds?: (nmIds: string[]) => void;
+  /**Поднять выбор SKU из внешнего списка nmId (например запланированные SKU). */
+  selectedNmIdsSeed?: string[];
+  /** Когда true — один раз за открытие попапа выставить выбранные SKU из selectedNmIdsSeed
+   * (после того как появится filterSources).*/
+  applySeedWhileActive?: boolean;
 };
 
 function resolveSkuItems(
@@ -45,6 +50,8 @@ export function useFilterController({
   persistKey,
   onRestored,
   onRestoredNmIds,
+  selectedNmIdsSeed,
+  applySeedWhileActive,
 }: UseFilterControllerOptions): {
   filterProps: Omit<FilterPopoverContentType, 'onApply' | 'onReset'>;
   reset: () => void;
@@ -61,6 +68,7 @@ export function useFilterController({
   const pendingIdsRef = useRef<number[] | null>(null);
   const [searchValue, setSearchValue] = useState('');
   const [selectedSearchIds, setSelectedSearchIds] = useState<number[]>([]);
+  const selectionSeedAppliedRef = useRef(false);
 
   const nmIdToInternalId = useCallback(
     (nmId: string): number | undefined => {
@@ -179,6 +187,35 @@ export function useFilterController({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filterSources]);
+
+  useEffect(() => {
+    if (!applySeedWhileActive) {
+      selectionSeedAppliedRef.current = false;
+      return;
+    }
+    const seed = selectedNmIdsSeed;
+    if (!seed?.length || !filterSources?.length) {
+      return;
+    }
+    if (selectionSeedAppliedRef.current) {
+      return;
+    }
+    const seedSet = new Set(seed);
+    const ids: number[] = [];
+    let id = 0;
+    for (const filter of filterSources) {
+      for (const value of filter.values) {
+        if (filter.type === 'nmId' && seedSet.has(value.value)) {
+          ids.push(id);
+        }
+        id++;
+      }
+    }
+    setSelectedSkuIds(ids);
+    setCommittedSkuIds(ids);
+    setSelectedSearchIds(ids);
+    selectionSeedAppliedRef.current = true;
+  }, [applySeedWhileActive, filterSources, selectedNmIdsSeed]);
 
   const filteredSearchItems = useMemo<SkuItem[]>(() => {
     if (!searchValue) return allSearchItems;

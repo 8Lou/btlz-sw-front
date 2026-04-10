@@ -15,6 +15,7 @@ export const MONTHLY_PLANNING_DEFAULT_PRODUCT_FILTERS: Pick<
 
 export const getInitialFilters = (): MonthlyPlanningFilters => ({
   month: new Date().getMonth() + 1,
+  year: new Date().getFullYear(),
   ...MONTHLY_PLANNING_DEFAULT_PRODUCT_FILTERS,
 });
 

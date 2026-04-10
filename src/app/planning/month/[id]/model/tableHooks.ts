@@ -2,7 +2,7 @@
 import type { SortingState } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { MonthlyPlanningFilters } from './types';
-import { useMonthlyPlanningQuery } from './useMonthlyPlanningQuery';
+import { useMonthlyPlanningQuery, usePlannedSkusQuery } from './useMonthlyPlanningQuery';
 
 const EMPTY_DATA: never[] = [];
 
@@ -11,22 +11,40 @@ export const useMonthlyPlanningData = (
   workspaceId: number | undefined,
   sorting: SortingState,
 ) => {
-  const { data, isLoading, error, isPlaceholderData } = useMonthlyPlanningQuery(
-    workspaceId,
-    filters,
-    sorting,
+  const {
+    data: plannedSkusData,
+    isLoading: isPlannedSkusLoading,
+    error: plannedSkusError,
+  } = usePlannedSkusQuery(workspaceId, filters);
+
+  const plannedNmIds = useMemo<number[]>(
+    () => plannedSkusData?.nmIds ?? [],
+    [plannedSkusData?.nmIds],
   );
 
-  const monthlyPlanningData = useMemo(() => data?.data ?? EMPTY_DATA, [data?.data]);
+  const shouldLoadData = !!workspaceId && !isPlannedSkusLoading && plannedNmIds.length > 0;
 
-  const totals = data?.totals;
+  const {
+    data,
+    isLoading: isDataLoading,
+    error,
+    isPlaceholderData,
+  } = useMonthlyPlanningQuery(workspaceId, filters, sorting, plannedNmIds, shouldLoadData);
+
+  const monthlyPlanningData = useMemo(() => {
+    if (!shouldLoadData) return EMPTY_DATA;
+    return data?.data ?? EMPTY_DATA;
+  }, [data?.data, shouldLoadData]);
+
+  const totals = shouldLoadData ? data?.totals : undefined;
 
   return {
     monthlyPlanningData,
+    plannedNmIds,
     totals,
-    isLoading,
-    isPlaceholderData,
-    totalData: data?.pagination?.total ?? data?.data?.length ?? 0,
-    error: error ?? null,
+    isLoading: isPlannedSkusLoading || isDataLoading,
+    isPlaceholderData: shouldLoadData ? isPlaceholderData : false,
+    totalData: shouldLoadData ? (data?.pagination?.total ?? data?.data?.length ?? 0) : 0,
+    error: plannedSkusError ?? error ?? null,
   };
 };

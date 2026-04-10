@@ -23,6 +23,7 @@ interface UseProductSelectParams {
   mode?: ProductSelectMode;
   onApply: (selectedIds: number[]) => void;
   onClose: () => void;
+  onSelectionChange?: (selectedIds: number[]) => void;
 }
 
 export function useProductSelect({
@@ -32,6 +33,7 @@ export function useProductSelect({
   mode = 'multi',
   onApply,
   onClose,
+  onSelectionChange,
 }: UseProductSelectParams) {
   const [searchValue, setSearchValue] = useState('');
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>(initialSelectedIds);
@@ -51,26 +53,37 @@ export function useProductSelect({
       if (mode === 'single') {
         const nextSelectedIds = [productId];
         setSelectedProductIds(nextSelectedIds);
+        onSelectionChange?.(nextSelectedIds);
         return;
       }
 
-      setSelectedProductIds((prev) =>
-        prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId],
-      );
+      setSelectedProductIds((prev) => {
+        const nextSelectedIds = prev.includes(productId)
+          ? prev.filter((id) => id !== productId)
+          : [...prev, productId];
+        onSelectionChange?.(nextSelectedIds);
+        return nextSelectedIds;
+      });
     },
-    [mode, selectedProductIds],
+    [mode, onSelectionChange],
   );
 
   const handleSelectAll = useCallback(() => {
     if (mode === 'single') return;
 
     const allIds = filteredProducts.map((p) => Number(p.nmId));
-    const allSelected = allIds.every((id) => selectedProductIds.includes(id));
 
-    setSelectedProductIds((prev) =>
-      allSelected ? prev.filter((id) => !allIds.includes(id)) : [...new Set([...prev, ...allIds])],
-    );
-  }, [filteredProducts, mode, selectedProductIds]);
+    setSelectedProductIds((prev) => {
+      const allSelected = allIds.every((id) => prev.includes(id));
+
+      const nextSelectedIds = allSelected
+        ? prev.filter((id) => !allIds.includes(id))
+        : [...new Set([...prev, ...allIds])];
+
+      onSelectionChange?.(nextSelectedIds);
+      return nextSelectedIds;
+    });
+  }, [filteredProducts, mode, onSelectionChange]);
 
   const handleApply = useCallback(() => {
     onApply(selectedProductIds);
@@ -80,13 +93,15 @@ export function useProductSelect({
   const handleReset = useCallback(() => {
     if (mode === 'single') {
       setSelectedProductIds([]);
+      onSelectionChange?.([]);
       onApply([]);
       onClose();
       return;
     }
 
     setSelectedProductIds([]);
-  }, [mode, onApply, onClose]);
+    onSelectionChange?.([]);
+  }, [mode, onApply, onClose, onSelectionChange]);
 
   const isAllSelected = useMemo(() => {
     if (mode === 'single') return false;

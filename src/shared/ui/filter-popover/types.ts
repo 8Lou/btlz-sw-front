@@ -43,6 +43,9 @@ export type FilterPopoverContentType = {
   onSkuApply?: (ids: number[]) => void;
   onSingleSkuSelect?: (item: SkuItem) => void;
 
-  onApply?: (ctx?: FilterPopoverRenderContext) => void;
+  onApply?: (ctx?: FilterPopoverRenderContext) => void | Promise<void>;
   onReset?: (ctx?: FilterPopoverRenderContext) => void;
+
+  applyButtonLabel?: string;
+  resetButtonLabel?: string;
 };

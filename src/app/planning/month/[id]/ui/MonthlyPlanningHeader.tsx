@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import type { Table } from '@tanstack/react-table';
+import PlusIcon from '@/icons/PlusIcon';
 import FilterIcon from '@/public/images/icons/FilterIcon';
 import BlockHeaderVisibilitySettings from './BlockHeaderVisibilitySettings';
 import { FilterPopoverTrigger, FilterPopoverContent } from '@/shared/ui/filter-popover';
@@ -23,7 +24,11 @@ interface MonthlyPlanningHeaderProps {
   filterProps: Omit<FilterContentProps, 'onApply' | 'onReset'>;
   onFilterApply: (ctx: FilterPopoverRenderContext) => void;
   onFilterReset: (ctx: FilterPopoverRenderContext) => void;
-  onEditClick?: () => void;
+  addSkuFilterProps: Omit<FilterContentProps, 'onApply' | 'onReset'>;
+  isAddSkuModalOpen?: boolean;
+  onAddSkuModalOpenChange?: (open: boolean) => void;
+  onAddSkuApply: (ctx: FilterPopoverRenderContext) => void | Promise<void>;
+  onAddSkuReset: (ctx: FilterPopoverRenderContext) => void;
 }
 
 const MonthlyPlanningHeader = ({
@@ -33,6 +38,11 @@ const MonthlyPlanningHeader = ({
   filterProps,
   onFilterApply,
   onFilterReset,
+  addSkuFilterProps,
+  isAddSkuModalOpen = false,
+  onAddSkuModalOpenChange,
+  onAddSkuApply,
+  onAddSkuReset,
 }: MonthlyPlanningHeaderProps) => {
   const { handleMonthChange, handleWeeklyCalculationToggle, handleWeeklyCalculationClick } =
     useMonthlyPlanningFilters({ setFilters });
@@ -53,6 +63,26 @@ const MonthlyPlanningHeader = ({
       <div className="flex items-center gap-8 flex-row">
         <FilterPopoverTrigger
           placement="bottomLeft"
+          open={isAddSkuModalOpen}
+          onOpenChange={onAddSkuModalOpenChange}
+          buttonVariant="primary"
+          buttonSize="sm"
+          buttonClassName="flex items-center gap-2 w-36.75"
+          label="Добавить SKU"
+          iconLeft={<PlusIcon />}
+          content={(ctx) => (
+            <FilterPopoverContent
+              {...addSkuFilterProps}
+              applyButtonLabel="Добавить"
+              resetButtonLabel="Отмена"
+              onApply={() => onAddSkuApply(ctx)}
+              onReset={() => onAddSkuReset(ctx)}
+            />
+          )}
+        />
+
+        <FilterPopoverTrigger
+          placement="bottomLeft"
           open={filterOpen}
           onOpenChange={setFilterOpen}
           buttonVariant="outline"
@@ -67,6 +97,7 @@ const MonthlyPlanningHeader = ({
             />
           )}
         />
+
         <BlockHeaderVisibilitySettings table={table} />
 
         <MonthPicker month={currentMonth} onMonthChange={handleMonthChange} />
