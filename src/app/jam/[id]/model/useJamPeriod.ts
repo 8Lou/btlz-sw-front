@@ -1,18 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { getWbJamFilters } from '@/api/wb-jam.api';
-import { type WbJamFiltersBodyDto, type WbJamRangeDto } from '@/api/model/wb-jam.types';
+import { type WbJamRangeDto } from '@/api/model/wb-jam.types';
 import { formatLocalDate, parseLocalDate } from '@/shared/utils/dateUtils';
 import {
   clampDateToRange,
   resolvePresetRange,
   type JamPreset,
 } from '@/app/jam/[id]/model/datePresets';
-
-const EMPTY_FILTERS: WbJamFiltersBodyDto = {
-  category: [],
-  tag: [],
-  nmId: [],
-};
 
 const PERIOD_STORAGE_KEY = 'jam:period';
 
@@ -24,34 +17,12 @@ function parseIsoDate(value: string | null | undefined): Date | null {
   return value ? parseLocalDate(value) : null;
 }
 
-export function useJamPeriod(workspaceId: number | null) {
-  const [range, setRange] = useState<WbJamRangeDto | null>(null);
+export function useJamPeriod(workspaceId: number | null, range: WbJamRangeDto | null) {
   const [dateFrom, setDateFrom] = useState<string | null>(null);
   const [dateTo, setDateTo] = useState<string | null>(null);
 
   const minDate = useMemo(() => parseIsoDate(range?.firstDate), [range?.firstDate]);
   const maxDate = useMemo(() => parseIsoDate(range?.lastDate), [range?.lastDate]);
-
-  useEffect(() => {
-    if (!workspaceId) return;
-
-    let cancelled = false;
-
-    getWbJamFilters(workspaceId, { filters: EMPTY_FILTERS })
-      .then((response) => {
-        if (cancelled) return;
-        setRange(response.range);
-      })
-      .catch((e) => {
-        if (cancelled) return;
-        console.error(e);
-        setRange(null);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [workspaceId]);
 
   useEffect(() => {
     if (!workspaceId || !range || !minDate || !maxDate) return;

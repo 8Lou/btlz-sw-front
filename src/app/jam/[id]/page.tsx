@@ -3,11 +3,11 @@ import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import React, { useMemo } from 'react';
 import { useWorkspaceId } from '@/contexts/WorkspaceContext';
 import { JamHeaderFilters } from '@/app/jam/[id]/ui/JamHeaderFilters';
-import { useJamPeriod } from '@/app/jam/[id]/model/useJamPeriod';
+import { useJamFilters } from '@/app/jam/[id]/model/useJamFilters';
 import { JamTable } from '@/app/jam/[id]/ui/JamTable';
 import { type WbJamRowDto } from '@/api/model/wb-jam.types';
 import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
-import { getJamColumns } from '@/app/jam/[id]/columns';
+import { getJamColumns, JAM_CLUSTER_COLUMN_ID } from '@/app/jam/[id]/columns';
 
 export default function JamPage() {
   const workspaceId = useWorkspaceId();
@@ -19,7 +19,7 @@ export default function JamPage() {
     handleDateFromChange,
     handleDateToChange,
     handlePresetChange,
-  } = useJamPeriod(workspaceId);
+  } = useJamFilters(workspaceId);
 
   const rows = useMemo<WbJamRowDto[]>(() => [], []);
   const columns = useMemo(() => getJamColumns(), []);
@@ -28,6 +28,9 @@ export default function JamPage() {
     data: rows,
     columns,
     getCoreRowModel: getCoreRowModel(),
+    initialState: {
+      columnPinning: { left: [JAM_CLUSTER_COLUMN_ID] },
+    },
   });
 
   return (
