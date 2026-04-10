@@ -1,3 +1,4 @@
+import type { FilterSource } from '@/features/filter-controller';
 import type { filterFields, frontFilters } from './filter.types';
 
 export function toNumberIfPossible(v: string): string | number {
@@ -18,15 +19,57 @@ export function buildSlFiltersForOptions(
   return sl;
 }
 
-export type UnitFacetOption = { title: string; value: string | number };
+export type UnitFacetOption = {
+  title: string;
+  value: string | number;
+  vendorCode?: string;
+  imageUrl?: string;
+};
+
+const filterTypeToApiKey: Record<string, string> = {
+  vendorCode: 'vendorCode',
+  brand: 'tradeMark',
+  subjectName: 'category',
+  tags: 'tag',
+  gluing: 'splice',
+};
+
+export function filterSourcesToApiFilters(
+  resolved: Record<string, string[]>,
+): Record<string, Array<string | number>> {
+  const result: Record<string, Array<string | number>> = {};
+  for (const [type, values] of Object.entries(resolved)) {
+    const apiKey = filterTypeToApiKey[type] ?? type;
+    if (values.length) result[apiKey] = values.map(toNumberIfPossible);
+  }
+  return result;
+}
+
+export function filterFieldsToSources(ff: filterFields): FilterSource[] {
+  return [
+    { label: 'SKU', type: 'nmId', values: ff.nmId },
+    { label: 'Артикулы', type: 'vendorCode', values: ff.vendorCode },
+    { label: 'Бренды', type: 'brand', values: ff.brand },
+    { label: 'Категории', type: 'subjectName', values: ff.subjectName },
+    { label: 'Теги', type: 'tags', values: ff.tags },
+    { label: 'Склейка', type: 'gluing', values: ff.gluing },
+  ];
+}
 
 export function mapUnitOptionsToFilterFields(
   options: Record<string, UnitFacetOption[] | undefined>,
 ): filterFields {
   const mapList = (rows?: UnitFacetOption[]) =>
     (rows ?? []).map((o) => ({ title: o.title, value: String(o.value) }));
+  const mapNmIdList = (rows?: UnitFacetOption[]) =>
+    (rows ?? []).map((o) => ({
+      title: o.vendorCode ?? o.title,
+      value: String(o.value),
+      vendorCode: o.vendorCode,
+      imageUrl: o.imageUrl,
+    }));
   return {
-    nmId: mapList(options.nmId),
+    nmId: mapNmIdList(options.nmId),
     vendorCode: mapList(options.vendorCode),
     brand: mapList(options.tradeMark),
     subjectName: mapList(options.category),
