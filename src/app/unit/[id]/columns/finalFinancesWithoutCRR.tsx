@@ -1,4 +1,4 @@
-import { formatCurrencyRub, formatPercent } from '@/utils/format';
+import { formatCurrencyRubOrDash, formatPercentOrDash } from '@/utils/format';
 import { columnHelper, WIDTHS, createUnitBackgroundScale } from './utils';
 
 const margWithoutAdvScale = createUnitBackgroundScale([0.1, 0.15, 0.25]);
@@ -33,9 +33,9 @@ const finalFinancesWithoutCRR = [
         meta: {
           tooltipText: 'Стоимость всех расходов на 1 ед. товара',
           thStyles: financesThStyles,
-          tdStyles: (row) => formatPositiveNegative(row.expenses),
+          tdStyles: (row) => (row.expenses == null ? {} : formatPositiveNegative(row.expenses)),
         },
-        cell: ({ row }) => formatCurrencyRub(row.original.expenses),
+        cell: ({ row }) => formatCurrencyRubOrDash(row.original.expenses),
       }),
       columnHelper.accessor('profitWithoutAdv', {
         header: 'Прибыль',
@@ -44,9 +44,10 @@ const finalFinancesWithoutCRR = [
         meta: {
           tooltipText: 'Расчетная прибыль на 1 ед. товара',
           thStyles: financesThStyles,
-          tdStyles: (row) => formatPositiveNegative(row.profitWithoutAdv),
+          tdStyles: (row) =>
+            row.profitWithoutAdv == null ? {} : formatPositiveNegative(row.profitWithoutAdv),
         },
-        cell: ({ row }) => formatCurrencyRub(row.original.profitWithoutAdv),
+        cell: ({ row }) => formatCurrencyRubOrDash(row.original.profitWithoutAdv),
       }),
       columnHelper.accessor('margWithoutAdv', {
         header: 'Маржа',
@@ -58,10 +59,11 @@ const finalFinancesWithoutCRR = [
             'Расчетная маржинальность с учетом всех расходов на ВБ по UNIT экономике, по средней цене до СПП',
           thStyles: financesThStyles,
           tdStyles: (row) => {
+            if (row.margWithoutAdv == null) return {};
             return margWithoutAdvScale(Number(row.margWithoutAdv));
           },
         },
-        cell: ({ row }) => formatPercent(row.original.margWithoutAdv),
+        cell: ({ row }) => formatPercentOrDash(row.original.margWithoutAdv),
       }),
       columnHelper.accessor('roiWithoutAdv', {
         header: 'ROI',
@@ -73,10 +75,11 @@ const finalFinancesWithoutCRR = [
             'ROI («Return On Investment», возврат инвестиций) — коэффициент рентабельности инвестиций, который помогает рассчитать окупаемость вложений в проект. Позволяет определить эффективность вложений в товар.',
           thStyles: financesThStyles,
           tdStyles: (row) => {
+            if (row.roiWithoutAdv == null) return {};
             return roiWithoutAdvScale(Number(row.roiWithoutAdv));
           },
         },
-        cell: ({ row }) => formatPercent(row.original.roiWithoutAdv),
+        cell: ({ row }) => formatPercentOrDash(row.original.roiWithoutAdv),
       }),
       columnHelper.accessor('forPayWithoutAdv', {
         header: 'На Р/С',
@@ -89,7 +92,7 @@ const finalFinancesWithoutCRR = [
           thStyles: financesThStyles,
           tdStyles: (row) => formatPositiveNegative(row.forPayWithoutAdv),
         },
-        cell: ({ row }) => formatCurrencyRub(row.original.forPayWithoutAdv),
+        cell: ({ row }) => formatCurrencyRubOrDash(row.original.forPayWithoutAdv),
       }),
     ],
   }),

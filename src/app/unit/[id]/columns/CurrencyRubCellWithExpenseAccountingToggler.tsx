@@ -8,14 +8,18 @@ export default function CurrencyRubCellWithExpenseAccountingToggler({
   value,
 }: {
   nmId: number;
-  value: number;
+  value: number | null;
 }) {
   const { toggle } = useExpenseAccountingStore();
 
   return (
     <TableCell className="cursor-pointer" onClick={() => toggle(nmId)}>
       <div className="flex h-full items-center justify-center">
-        {formatCurrencyRub(value)}
+        {value === null ? (
+          <span className="text-gray-400">Не указана</span>
+        ) : (
+          formatCurrencyRub(value)
+        )}
         <ChevronDownIcon className="ml-2" color="var(--color-gray-500)" />
       </div>
     </TableCell>

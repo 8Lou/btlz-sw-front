@@ -36,6 +36,11 @@ export function formatCurrencyRubNullable(value: number | string | null | undefi
   return formatCurrencyRub(num as number);
 }
 
+export function formatCurrencyRubOrDash(value: number | string | null | undefined): string {
+  if (value === null || value === undefined) return '—';
+  return formatCurrencyRub(value);
+}
+
 export function formatCurrencyRubNullableShort(value: number | string | null | undefined): string {
   return formatCurrencyRubNullable(value).replace('₽', 'р.');
 }
@@ -136,6 +141,14 @@ export function formatPercent(
   fractionDigits: number = 2,
 ): string {
   return formatFractionPercent(value, fractionDigits);
+}
+
+export function formatPercentOrDash(
+  value: number | string | null | undefined,
+  fractionDigits: number = 2,
+): string {
+  if (value === null || value === undefined) return '—';
+  return formatPercent(value, fractionDigits);
 }
 
 export const formatPercentDynamic = (
