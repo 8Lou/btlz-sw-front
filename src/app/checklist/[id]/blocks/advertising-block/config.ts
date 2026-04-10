@@ -56,7 +56,6 @@ export interface FlatRateColumnConfig {
     | 'ctrSearchManualSubjectDiff';
   format: CellFormat;
   fractionDigits?: number;
-  hasLeftDivider?: boolean;
   type: FlatRateColumnType;
 }
 
@@ -91,110 +90,64 @@ export const getFlatRateCtrManualSubjectDiffClassName = (value: number | null): 
 export const getFlatRateCtrSearchManualSubjectDiffClassName = (value: number | null): string =>
   getFlatRateCtrDiffClassName(value);
 
-interface FlatRateCpcShareColorRule {
-  when: (share: number) => boolean;
-  className: string;
-}
-
-const FLAT_RATE_CPC_SHARE_COLOR_RULES: FlatRateCpcShareColorRule[] = [
-  { when: (share) => share < 0.5, className: '!bg-mint-300' },
-  { when: (share) => share === 0.5, className: '!bg-yellow-300' },
-  { when: (share) => share > 0.5, className: '!bg-red-100' },
+const FLAT_RATE_CPC_SHARE_GRADIENT_STOPS: ReadonlyArray<{ t: number; color: string }> = [
+  { t: 0, color: '#57BB89' },
+  { t: 0.25, color: '#ABC978' },
+  { t: 0.5, color: '#FED666' },
+  { t: 0.75, color: '#F3A96E' },
+  { t: 1, color: '#E67C73' },
 ];
-const EPSILON = 1e-9;
 
-export const getFlatRateCpcRsAutoClassName = (
-  cpcRsAuto: number | null,
-  cpcAuto: number | null,
-): string => {
-  if (cpcRsAuto === null || cpcAuto === null || cpcAuto === 0) return '';
+const interpolateFlatRateCpcShareGradient = (t: number): string => {
+  const clamped = Math.min(1, Math.max(0, t));
+  const stops = FLAT_RATE_CPC_SHARE_GRADIENT_STOPS;
 
-  const share = cpcRsAuto / cpcAuto;
+  for (let i = 0; i < stops.length - 1; i++) {
+    const a = stops[i];
+    const b = stops[i + 1];
+    if (clamped <= b.t) {
+      const span = b.t - a.t;
+      const localT = span === 0 ? 0 : (clamped - a.t) / span;
+      return interpolateHexColor(a.color, b.color, localT);
+    }
+  }
 
-  return (
-    FLAT_RATE_CPC_SHARE_COLOR_RULES.find((rule) =>
-      rule.when(Math.abs(share - 0.5) < EPSILON ? 0.5 : share),
-    )?.className ?? ''
-  );
+  return stops[stops.length - 1].color;
 };
 
-export const getFlatRateCpcAutoClassName = (
-  cpcAuto: number | null,
-  cpcRsAuto: number | null,
-): string => {
-  if (cpcAuto === null || cpcRsAuto === null || cpcRsAuto === 0) return '';
+const FLAT_RATE_CPC_MIN_SPAN_RUB = 0.02;
 
-  const share = cpcAuto / cpcRsAuto;
+export const getFlatRateCpcShareColor = (
+  share: number | null,
+  min: number | null,
+  max: number | null,
+  checklistMaxCpc?: number | null,
+): string | null => {
+  if (share === null || min === null || max === null) return null;
 
-  return (
-    FLAT_RATE_CPC_SHARE_COLOR_RULES.find((rule) =>
-      rule.when(Math.abs(share - 0.5) < EPSILON ? 0.5 : share),
-    )?.className ?? ''
-  );
+  if (max > min) {
+    let effMin = min;
+    let effMax = max;
+    const dataSpan = max - min;
+    const spanFloor = Math.max(Math.abs(max) * 0.04, FLAT_RATE_CPC_MIN_SPAN_RUB);
+    if (dataSpan < spanFloor) {
+      const mid = (min + max) / 2;
+      effMin = mid - spanFloor / 2;
+      effMax = mid + spanFloor / 2;
+    }
+    const t = (share - effMin) / (effMax - effMin);
+    return interpolateFlatRateCpcShareGradient(t);
+  }
+
+  if (checklistMaxCpc != null && checklistMaxCpc > 0) {
+    return interpolateFlatRateCpcShareGradient(Math.min(1, Math.max(0, share / checklistMaxCpc)));
+  }
+
+  return interpolateFlatRateCpcShareGradient(0.5);
 };
 
-export const getFlatRateCpcSearchAutoClassName = (
-  cpcSearchAuto: number | null,
-  cpcAuto: number | null,
-): string => {
-  if (cpcSearchAuto === null || cpcAuto === null || cpcAuto === 0) return '';
-
-  const share = cpcSearchAuto / cpcAuto;
-
-  return (
-    FLAT_RATE_CPC_SHARE_COLOR_RULES.find((rule) =>
-      rule.when(Math.abs(share - 0.5) < EPSILON ? 0.5 : share),
-    )?.className ?? ''
-  );
-};
-
-export const getFlatRateCpcRsManualClassName = (
-  cpcRsManual: number | null,
-  cpcManual: number | null,
-): string => {
-  if (cpcRsManual === null || cpcManual === null || cpcManual === 0) return '';
-
-  const share = cpcRsManual / cpcManual;
-
-  return (
-    FLAT_RATE_CPC_SHARE_COLOR_RULES.find((rule) =>
-      rule.when(Math.abs(share - 0.5) < EPSILON ? 0.5 : share),
-    )?.className ?? ''
-  );
-};
-
-export const getFlatRateCpcManualClassName = (
-  cpcManual: number | null,
-  cpcRsManual: number | null,
-): string => {
-  if (cpcManual === null || cpcRsManual === null || cpcRsManual === 0) return '';
-
-  const share = cpcManual / cpcRsManual;
-
-  return (
-    FLAT_RATE_CPC_SHARE_COLOR_RULES.find((rule) =>
-      rule.when(Math.abs(share - 0.5) < EPSILON ? 0.5 : share),
-    )?.className ?? ''
-  );
-};
-
-export const getFlatRateCpcSearchManualClassName = (
-  cpcSearchManual: number | null,
-  cpcManual: number | null,
-): string => {
-  if (cpcSearchManual === null || cpcManual === null || cpcManual === 0) return '';
-
-  const share = cpcSearchManual / cpcManual;
-
-  return (
-    FLAT_RATE_CPC_SHARE_COLOR_RULES.find((rule) =>
-      rule.when(Math.abs(share - 0.5) < EPSILON ? 0.5 : share),
-    )?.className ?? ''
-  );
-};
-
-const CLICKS_RS_AUTO_MIN_COLOR = '#B1E6C2';
-const CLICKS_RS_AUTO_MAX_COLOR = '#85DFA3';
+const CLICKS_RS_AUTO_MIN_COLOR = '#D5EEE2';
+const CLICKS_RS_AUTO_MAX_COLOR = '#57BB89';
 
 export const getFlatRateClicksRsAutoColor = (
   value: number | null,
@@ -358,7 +311,6 @@ export const FLAT_RATE_SEARCH_AUTO_COLUMNS: FlatRateColumnConfig[] = [
     tooltip: 'описание',
     fieldName: 'viewsSearchAuto',
     format: CELL_FORMAT.NUMBER,
-    hasLeftDivider: true,
     type: 'standard',
   },
   {
@@ -525,7 +477,6 @@ export const MANUAL_BID_SEARCH_COLUMNS: FlatRateColumnConfig[] = [
     tooltip: 'описание',
     fieldName: 'viewsSearchManual',
     format: CELL_FORMAT.NUMBER,
-    hasLeftDivider: true,
     type: 'standard',
   },
   {

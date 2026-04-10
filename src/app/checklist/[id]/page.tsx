@@ -122,6 +122,7 @@ export default function ChecklistPage() {
   const [sorting, setSorting] = useState<SortingState>([]);
   const tableMeta: TableMeta<ChecklistRow> & {
     checklistSummary?: ChecklistResponse['summary'];
+    checklistMaxCpc?: number;
   } = {
     headerThumbnail: {
       imageUrl: imageUrl ? imageUrl + PRODUCT_IMAGE_URL_SUFFIX : undefined,
@@ -134,6 +135,7 @@ export default function ChecklistPage() {
     ctrSearchAutoBadge:
       formatFractionPercentNullable(checklistDisplay?.summary?.ctrSearchAuto ?? null) ?? '—',
     maxCpcBadge: formatCurrencyRubNullableShort(checklistDisplay?.maxValues?.maxCpc ?? null) ?? '—',
+    checklistMaxCpc: checklistDisplay?.maxValues?.maxCpc,
   };
 
   const table = useReactTable<ChecklistRow>({

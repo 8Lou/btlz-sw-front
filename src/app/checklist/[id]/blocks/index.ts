@@ -21,14 +21,17 @@ import type { ChecklistRow } from '../model/ChecklistRow';
 
 import { baseBlock } from './base';
 import { mockBlock } from './mock';
+import { createTableGapBlock } from './table-gap-block';
 
 export const CHECKLIST_TABLE_BLOCKS: ChecklistTableBlock<ChecklistRow>[] = [
   baseBlock,
   // TODO: удалить после реализации блоков
   mockBlock,
+  createTableGapBlock('dividing_block_1'),
   flatRateAutoBlock,
   flatRateBlock,
   flatRateSearchAutoBlock,
+  createTableGapBlock('dividing_block_2'),
   manualBidAutoBlock,
   manualBidBlock,
   manualBidSearchBlock,

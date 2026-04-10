@@ -6,6 +6,7 @@ import type { SectionConfig } from './types';
 import { ChevronLeftIcon } from 'lucide-react';
 
 const BAR_BORDER_COLOR = 'var(--color-gray-600)';
+const RIGHT_BAR_BORDER_COLOR = 'var(--color-gray-300)';
 const DEFAULT_BAR_WIDTH = 32;
 const HEADER_BAR_HEIGHT = 90;
 
@@ -51,7 +52,7 @@ export function createSectionBarColumnDef<TRow extends RowData>(
           marginLeft: gapLeft,
           backgroundColor: barColor,
           borderLeft: `1px solid ${BAR_BORDER_COLOR}`,
-          borderRight: `1px solid ${BAR_BORDER_COLOR}`,
+          borderRight: `1px solid ${RIGHT_BAR_BORDER_COLOR}`,
         }}
         aria-label={state.isExpanded ? `Свернуть ${section.label}` : `Развернуть ${section.label}`}
       >
@@ -114,7 +115,7 @@ export function createSectionBarColumnDef<TRow extends RowData>(
             marginLeft: gapLeft,
             backgroundColor: barColor,
             borderLeft: `1px solid ${BAR_BORDER_COLOR}`,
-            borderRight: `1px solid ${BAR_BORDER_COLOR}`,
+            borderRight: `1px solid ${RIGHT_BAR_BORDER_COLOR}`,
           }}
         >
           <span
