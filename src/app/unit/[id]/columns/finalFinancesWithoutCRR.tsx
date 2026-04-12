@@ -1,4 +1,4 @@
-import { formatCurrencyRub, formatPercent } from '@/utils/format';
+import { formatCurrencyRub, formatPercent, formatPercentOrDash } from '@/utils/format';
 import { columnHelper, WIDTHS, createUnitBackgroundScale } from './utils';
 
 const margWithoutAdvScale = createUnitBackgroundScale([0.1, 0.15, 0.25]);
@@ -73,10 +73,11 @@ const finalFinancesWithoutCRR = [
             'ROI («Return On Investment», возврат инвестиций) — коэффициент рентабельности инвестиций, который помогает рассчитать окупаемость вложений в проект. Позволяет определить эффективность вложений в товар.',
           thStyles: financesThStyles,
           tdStyles: (row) => {
+            if (row.roiWithoutAdv == null) return {};
             return roiWithoutAdvScale(Number(row.roiWithoutAdv));
           },
         },
-        cell: ({ row }) => formatPercent(row.original.roiWithoutAdv),
+        cell: ({ row }) => formatPercentOrDash(row.original.roiWithoutAdv),
       }),
       columnHelper.accessor('forPayWithoutAdv', {
         header: 'На Р/С',

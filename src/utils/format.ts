@@ -138,6 +138,14 @@ export function formatPercent(
   return formatFractionPercent(value, fractionDigits);
 }
 
+export function formatPercentOrDash(
+  value: number | string | null | undefined,
+  fractionDigits: number = 2,
+): string {
+  if (value === null || value === undefined) return '—';
+  return formatPercent(value, fractionDigits);
+}
+
 export const formatPercentDynamic = (
   value: number | string | null | undefined,
   fractionDigits?: number,
