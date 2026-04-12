@@ -36,11 +36,6 @@ export function formatCurrencyRubNullable(value: number | string | null | undefi
   return formatCurrencyRub(num as number);
 }
 
-export function formatCurrencyRubOrDash(value: number | string | null | undefined): string {
-  if (value === null || value === undefined) return '—';
-  return formatCurrencyRub(value);
-}
-
 export function formatCurrencyRubNullableShort(value: number | string | null | undefined): string {
   return formatCurrencyRubNullable(value).replace('₽', 'р.');
 }
