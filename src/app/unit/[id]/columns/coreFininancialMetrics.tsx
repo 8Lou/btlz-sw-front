@@ -132,7 +132,7 @@ const coreFinancialMetrics = [
     cell: ({ row }) => (
       <CurrencyRubCellWithExpenseAccountingToggler
         nmId={row.original.nmId}
-        value={row.original.additionalCosts ?? 0}
+        value={row.original.additionalCosts}
       ></CurrencyRubCellWithExpenseAccountingToggler>
     ),
   }),

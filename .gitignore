@@ -41,3 +41,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# graphify (any depth — avoid stray dirs if graphify was run from a subfolder)
+graphify-out/
