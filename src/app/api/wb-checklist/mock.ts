@@ -187,6 +187,9 @@ export const CHECKLIST_MOCK: ChecklistResponse = {
     cpcSearchManual: 10.99,
     cpmSearchManual: 1081.56,
     advSumSearchManual: 6640.78,
+    // TODO: оба поля на данный момент отсутствуют на бэке, но уже заложены в модель данных
+    profit_plan: 185400,
+    profit_plan_complete_perc: 0.824,
     viewsPpc: 0,
     clicksPpc: 0,
     ctrPpc: null,

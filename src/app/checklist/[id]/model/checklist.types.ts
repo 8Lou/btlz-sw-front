@@ -65,6 +65,9 @@ export interface ChecklistSummary {
   cpcSearchManual: number;
   cpmSearchManual: number;
   advSumSearchManual: number;
+  // TODO: оба поля на данный момент отсутствуют на бэке, но уже заложены в модель данных
+  profit_plan?: number;
+  profit_plan_complete_perc?: number;
   viewsPpc: number;
   clicksPpc: number;
   ctrPpc: number | null;
@@ -118,6 +121,9 @@ export interface ChecklistDay {
   ctrSearchManual: number;
   ctrSearchManualSubjectDiff?: number | null;
   cpmSearchManual: GradientValue;
+  // TODO: оба поля на данный момент отсутствуют на бэке, но уже заложены в модель данных
+  profit_plan?: number;
+  profit_plan_complete_perc?: number;
   advSumRsAuto: number;
   cpcRsAuto: GradientValue;
   ctrRsAuto: number;

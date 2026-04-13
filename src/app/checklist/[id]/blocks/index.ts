@@ -6,6 +6,7 @@ import {
   manualBidSearchBlock,
   flatRateSearchAutoBlock,
 } from '@/app/checklist/[id]/blocks/advertising-block';
+import { viewPlanBlock } from '@/app/checklist/[id]/blocks/view-plan-block';
 
 export {
   composeColumns,
@@ -35,6 +36,7 @@ export const CHECKLIST_TABLE_BLOCKS: ChecklistTableBlock<ChecklistRow>[] = [
   manualBidAutoBlock,
   manualBidBlock,
   manualBidSearchBlock,
+  viewPlanBlock,
 ];
 
 export const CHECKLIST_ROW_BLOCKS: ChecklistRowBlock<ChecklistRow>[] = [
