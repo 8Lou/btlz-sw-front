@@ -105,8 +105,8 @@ export default function UnitMain() {
     skuFilterSources: appliedFiltersData ?? filtersData,
     onCategoryFiltersChange: handleCategoryFiltersChange,
     persistKey: workspace ? `filter:unit:${workspace.id}` : undefined,
-    onRestored: (restoredNmId) => {
-      if (restoredNmId) setAppliedFilters((prev) => ({ ...prev, nmId: [restoredNmId] }));
+    onRestoredNmIds: (nmIds) => {
+      if (nmIds.length > 0) setAppliedFilters((prev) => ({ ...prev, nmId: nmIds }));
     },
   });
 
