@@ -1,7 +1,6 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import clsx from 'clsx';
 import Popover from '@/shared/ui/popover/PopoverWithTrigger';
 import { PopoverRef } from '@/shared/ui/popover/types';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
@@ -63,7 +62,7 @@ const NotesList = ({ date }: Props) => {
         delay={500}
         textWrap
       >
-        <div className={clsx('w-full h-full min-h-20 px-2 py-1 cursor-pointer overflow-hidden')}>
+        <div className="w-full h-full px-2 py-1 cursor-pointer overflow-hidden">
           {note?.text && (
             <p className="text-xs text-gray-800 leading-[1.4] line-clamp-2 break-words whitespace-pre-wrap m-0">
               {note.text}
