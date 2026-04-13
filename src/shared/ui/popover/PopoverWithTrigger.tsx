@@ -322,10 +322,10 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
       }
 
       if (calculatedStyle.left !== undefined) {
-        calculatedStyle.left = (calculatedStyle.left as number) + shiftX;
+        calculatedStyle.left = Number(calculatedStyle.left ?? 0) + shiftX;
       }
       if (calculatedStyle.top !== undefined) {
-        calculatedStyle.top = (calculatedStyle.top as number) + shiftY;
+        calculatedStyle.top = Number(calculatedStyle.top ?? 0) + shiftY;
       }
 
       setPopoverStyle(calculatedStyle);

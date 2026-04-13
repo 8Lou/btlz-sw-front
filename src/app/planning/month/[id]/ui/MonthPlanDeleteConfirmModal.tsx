@@ -24,7 +24,7 @@ export function MonthPlanDeleteConfirmPopoverContent({
       className={clsx('isolate box-border flex w-full flex-col items-center p-0')}
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <div className={clsx('flex min-h-30 w-39.75 min-w-39.75 flex-col items-stretch gap-1 p-2')}>
+      <div className={clsx('flex min-h-30 w-50.5 min-w-50.5 flex-col items-stretch gap-1 p-2')}>
         <div
           className={clsx(
             'box-border flex h-8 w-full shrink-0 items-center justify-center gap-2.5 border-b border-gray-300 px-2.5',

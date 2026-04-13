@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import clsx from 'clsx';
 import Button from '@/shared/ui/button/Button';
 import Popover from '@/shared/ui/popover/PopoverWithTrigger';
@@ -28,6 +28,7 @@ export type FilterPopoverProps = {
   activeButtonClassName?: string;
   shiftX?: number;
   shiftY?: number;
+  disabled?: boolean;
 };
 
 export function FilterPopoverTrigger({
@@ -45,15 +46,25 @@ export function FilterPopoverTrigger({
   activeButtonClassName = '',
   shiftX = 0,
   shiftY = 0,
+  disabled = false,
 }: FilterPopoverProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState<boolean>(defaultOpen);
   const isControlled = controlledOpen !== undefined;
   const isOpen = isControlled ? !!controlledOpen : uncontrolledOpen;
 
-  const setOpen = (next: boolean) => {
-    if (!isControlled) setUncontrolledOpen(next);
-    onOpenChange?.(next);
-  };
+  const setOpen = useCallback(
+    (next: boolean) => {
+      if (next && disabled) return;
+      if (!isControlled) setUncontrolledOpen(next);
+      onOpenChange?.(next);
+    },
+    [disabled, isControlled, onOpenChange],
+  );
+
+  useEffect(() => {
+    if (!disabled || !isOpen) return;
+    setOpen(false);
+  }, [disabled, isOpen, setOpen]);
 
   const ctx = useMemo<FilterPopoverRenderContext>(
     () => ({
@@ -62,7 +73,7 @@ export function FilterPopoverTrigger({
       open: () => setOpen(true),
       toggle: () => setOpen(!isOpen),
     }),
-    [isOpen],
+    [isOpen, setOpen],
   );
 
   const popoverContent = typeof content === 'function' ? content(ctx) : content;
@@ -72,7 +83,8 @@ export function FilterPopoverTrigger({
       onClick={() => setOpen(true)}
       size={buttonSize}
       variant={buttonVariant}
-      className={clsx(buttonClassName, { [activeButtonClassName]: isOpen })}
+      disabled={disabled}
+      className={clsx(buttonClassName, { [activeButtonClassName]: isOpen && !disabled })}
     >
       <span className={clsx('flex items-center', label ? 'gap-2' : 'justify-center')}>
         {iconLeft ? <span className="shrink-0">{iconLeft}</span> : null}

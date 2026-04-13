@@ -16,7 +16,9 @@ beforeAll(() => {
 
 const columnHelper = createColumnHelper<MonthlyPlanningRow>();
 
-function TableWrapper() {
+function TableWrapper({
+  filtersOverride,
+}: { filtersOverride?: Partial<MonthlyPlanningFilters> } = {}) {
   const columns = [
     columnHelper.accessor('nm_id', {
       id: 'nm_id',
@@ -32,6 +34,7 @@ function TableWrapper() {
     month: 1,
     year: new Date().getFullYear(),
     isWeeklyCalculation: false,
+    ...filtersOverride,
   };
   const setFilters = jest.fn();
   return (
@@ -45,6 +48,14 @@ function TableWrapper() {
       addSkuFilterProps={{}}
       onAddSkuApply={jest.fn()}
       onAddSkuReset={jest.fn()}
+      addSkuRemoveConfirmPopover={{
+        open: false,
+        onOpenChange: jest.fn(),
+        onClose: jest.fn(),
+        onConfirm: jest.fn(),
+        isLoading: false,
+      }}
+      isProductFilterEnabled
     />
   );
 }
@@ -63,5 +74,15 @@ describe('MonthlyPlanningHeader', () => {
   it('renders add SKU button', () => {
     render(<TableWrapper />);
     expect(screen.getByText('Добавить SKU')).toBeInTheDocument();
+  });
+
+  it('filter button has no count when no nmIds are selected in filter', () => {
+    render(<TableWrapper />);
+    expect(screen.getByRole('button', { name: 'Фильтр' })).toBeInTheDocument();
+  });
+
+  it('shows selected filtered product count on filter button when nmIds are set', () => {
+    render(<TableWrapper filtersOverride={{ nmId: ['1', '2', '3'] }} />);
+    expect(screen.getByRole('button', { name: 'Фильтр (3)' })).toBeInTheDocument();
   });
 });
