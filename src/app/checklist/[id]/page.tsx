@@ -152,10 +152,15 @@ export default function ChecklistPage() {
   });
 
   const setAllRows = useChecklistStore((s) => s.setAllRows);
+  const setStoreNmId = useChecklistStore((s) => s.setNmId);
 
   useEffect(() => {
     setAllRows(checklistDisplay?.days ?? []);
   }, [checklistDisplay, setAllRows]);
+
+  useEffect(() => {
+    setStoreNmId(nmId);
+  }, [nmId, setStoreNmId]);
 
   return (
     <LayoutTablePage>

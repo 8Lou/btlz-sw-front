@@ -31,6 +31,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
     const [uncontrolledVisible, setUncontrolledVisible] = useState<boolean>(false);
     const [adjustedPlacement, setAdjustedPlacement] = useState<string>(placement);
     const [popoverStyle, setPopoverStyle] = useState<CSSProperties>({});
+    const [isPositionCalculated, setIsPositionCalculated] = useState<boolean>(false);
     const popoverRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLDivElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -331,10 +332,14 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
     };
 
     useEffect(() => {
-      if (!visible) return;
+      if (!visible) {
+        setIsPositionCalculated(false);
+        return;
+      }
 
       const timer = setTimeout(() => {
         calculatePopoverPosition();
+        setIsPositionCalculated(true);
       }, 0);
 
       return () => clearTimeout(timer);
@@ -365,7 +370,11 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
         <div
           ref={popoverRef}
           className={popoverClasses}
-          style={popoverStyle}
+          style={{
+            ...popoverStyle,
+            visibility: isPositionCalculated ? 'visible' : 'hidden',
+            pointerEvents: isPositionCalculated ? undefined : 'none',
+          }}
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
         >
