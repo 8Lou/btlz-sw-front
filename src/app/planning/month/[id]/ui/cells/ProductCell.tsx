@@ -21,7 +21,7 @@ const portalPopoverSurfaceBase = clsx(
 
 const deleteMenuPortalSurfaceClass = clsx(portalPopoverSurfaceBase, '!min-w-29 !w-29');
 
-const deleteConfirmPortalSurfaceClass = clsx(portalPopoverSurfaceBase, '!min-w-39.75 !w-39.75');
+const deleteConfirmPortalSurfaceClass = clsx(portalPopoverSurfaceBase, '!min-w-50.5 !w-50.5');
 
 export default function ProductCell({ row }: { row: Row<MonthlyPlanningRow> }) {
   const data = row.original;

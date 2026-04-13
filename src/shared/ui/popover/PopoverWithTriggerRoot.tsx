@@ -32,6 +32,8 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
       style,
       dark = false,
       offset = 8,
+      shiftX = 0,
+      shiftY = 0,
       zIndex = 1060,
       forceInnerStyles = {},
       clickOutSideClb,
@@ -327,8 +329,15 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
           };
       }
 
+      if (calculatedStyle.left !== undefined) {
+        calculatedStyle.left = Number(calculatedStyle.left ?? 0) + shiftX;
+      }
+      if (calculatedStyle.top !== undefined) {
+        calculatedStyle.top = Number(calculatedStyle.top ?? 0) + shiftY;
+      }
+
       setPopoverStyle(calculatedStyle);
-    }, [placement, offset, style, zIndex]);
+    }, [placement, offset, shiftX, shiftY, style, zIndex]);
 
     useEffect(() => {
       if (visible) {

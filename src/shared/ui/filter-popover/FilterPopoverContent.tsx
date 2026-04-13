@@ -8,7 +8,32 @@ import { Select } from '@/shared/ui/select/Select';
 import { SkuList } from '@/features/sku-select/ui/SkuList';
 import { SkuSelectAll } from '@/features/sku-select/ui/SkuSelectAll';
 import { useSkuSelectStore } from '@/features/sku-select/model/skuSelectStore';
+import type { SkuItem } from '@/features/sku-select';
 import type { FilterPopoverContentType } from './types';
+
+/** Поднимает SKU из priorityNmIds вверх, сохраняя их относительный порядок; остальные — ниже, порядок как в items */
+function sortSkuItemsByPriorityNmIds(items: SkuItem[], priorityNmIds: string[]): SkuItem[] {
+  if (priorityNmIds.length === 0) return items;
+
+  const priorityRankByNmId = new Map<string, number>(
+    priorityNmIds.map((nmId, indexInPriorityList) => [nmId, indexInPriorityList]),
+  );
+
+  return [...items].sort((left, right) => {
+    const leftPriorityIndex = priorityRankByNmId.get(left.nmId);
+    const rightPriorityIndex = priorityRankByNmId.get(right.nmId);
+
+    const leftIsPinned = leftPriorityIndex !== undefined;
+    const rightIsPinned = rightPriorityIndex !== undefined;
+
+    if (leftIsPinned && rightIsPinned) {
+      return leftPriorityIndex - rightPriorityIndex;
+    }
+    if (leftIsPinned) return -1;
+    if (rightIsPinned) return 1;
+    return 0;
+  });
+}
 
 export const FilterPopoverContent = ({
   searchValue = '',
@@ -36,6 +61,7 @@ export const FilterPopoverContent = ({
   onSearchApply: _onSearchApply = () => {},
   isSingleSelect = false,
   skuItems = [],
+  skuPriorityNmIds,
   selectedSkuIds = [],
   onSkuApply = () => {},
   onApply,
@@ -55,17 +81,26 @@ export const FilterPopoverContent = ({
   const skuInitialIds = useRef<number[]>(selectedSkuIds);
   const listRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    setSkuSelectedIds(selectedSkuIds);
+  }, [selectedSkuIds]);
+
+  useEffect(() => {
+    skuInitialIds.current = selectedSkuIds;
+  }, [selectedSkuIds]);
+
   const displayItems = searchValue ? searchItems : skuItems;
 
-  const sortedDisplayItems = useMemo(
-    () =>
-      [...displayItems].sort((a, b) => {
-        const aSelected = skuInitialIds.current.includes(a.id) ? 0 : 1;
-        const bSelected = skuInitialIds.current.includes(b.id) ? 0 : 1;
-        return aSelected - bSelected;
-      }),
-    [displayItems],
-  );
+  const sortedDisplayItems = useMemo(() => {
+    if (skuPriorityNmIds?.length) {
+      return sortSkuItemsByPriorityNmIds(displayItems, skuPriorityNmIds);
+    }
+    return [...displayItems].sort((a, b) => {
+      const aSelected = skuInitialIds.current.includes(a.id) ? 0 : 1;
+      const bSelected = skuInitialIds.current.includes(b.id) ? 0 : 1;
+      return aSelected - bSelected;
+    });
+  }, [displayItems, skuPriorityNmIds, selectedSkuIds]);
 
   const isAllSelected =
     displayItems.length > 0 && displayItems.every((item) => skuSelectedIds.includes(item.id));
@@ -113,7 +148,14 @@ export const FilterPopoverContent = ({
     if (extraCategory && extraValue) resolve(extraCategory, extraValue);
 
     onCategoryFiltersChange?.(accumulated);
-  }, [filterValue, extraValue, filterCategory, extraCategory, filterSources, onCategoryFiltersChange]);
+  }, [
+    filterValue,
+    extraValue,
+    filterCategory,
+    extraCategory,
+    filterSources,
+    onCategoryFiltersChange,
+  ]);
 
   const handleApplyClick = async () => {
     onSkuApply(skuSelectedIds);

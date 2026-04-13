@@ -71,6 +71,11 @@ export default function MonthlyPlanningPage() {
   const { showToast } = useToast();
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({ nm_id: false });
   const [isAddSkuModalOpen, setIsAddSkuModalOpen] = useState(false);
+  const [addSkuRemoveConfirm, setAddSkuRemoveConfirm] = useState<{
+    ctx: FilterPopoverRenderContext;
+    selectedNmIds: number[];
+  } | null>(null);
+  const [isAddSkuRemoveConfirmLoading, setIsAddSkuRemoveConfirmLoading] = useState(false);
   const [filters, setFilters] = useState<MonthlyPlanningFilters>(getInitialFilters);
   const [sorting, handleSortingChange] = useSingleSorting({ id: 'nm_id', desc: false });
   const sectionConfigs = useMemo(() => composeSections(PLANNING_TABLE_BLOCKS), []);
@@ -141,7 +146,8 @@ export default function MonthlyPlanningPage() {
         return;
       }
       getSkuSelectorData(workspaceId, planningMonth, planningYear, {
-        mode: 'manage',
+        // filter — полный каталог с учётом измерений; manage отдаёт только уже в плане
+        mode: 'filter',
         category: resolved.category?.[0],
         tradeMark: resolved.tradeMark?.[0],
         tag: resolved.tag?.[0],
@@ -154,13 +160,22 @@ export default function MonthlyPlanningPage() {
     [workspaceId, planningMonth, planningYear],
   );
 
+  const { monthlyPlanningData, plannedNmIds, isPlaceholderData, totals, isLoading } =
+    useMonthlyPlanningData(filters, workspaceId, sorting);
+
+  /** Перезагружаем sku-selector при изменении набора SKU в плане */
+  const plannedNmIdsSignature = useMemo(
+    () => [...plannedNmIds].sort((a, b) => a - b).join(),
+    [plannedNmIds],
+  );
+
   useEffect(() => {
     if (!workspaceId) return;
     setAppliedFiltersData(undefined);
     getSkuSelectorData(workspaceId, planningMonth, planningYear, { mode: 'filter' })
       .then(skuSelectorResponseToFilterSources)
       .then(setFiltersData);
-  }, [workspaceId, planningMonth, planningYear]);
+  }, [workspaceId, planningMonth, planningYear, plannedNmIdsSignature]);
 
   const { filterProps, persist, getSelectedNmIds, resetAll } = useFilterController({
     filterSources: filtersData,
@@ -210,13 +225,10 @@ export default function MonthlyPlanningPage() {
     [resetAll, workspaceId, planningMonth, planningYear],
   );
 
-  const { monthlyPlanningData, plannedNmIds, isPlaceholderData, totals, isLoading } =
-    useMonthlyPlanningData(filters, workspaceId, sorting);
-
   const addSkuSelectedNmIdsSeed = useMemo(() => plannedNmIds.map(String), [plannedNmIds]);
 
   const {
-    filterProps: addSkuFilterProps,
+    filterProps: addSkuFilterPropsBase,
     persist: addSkuPersist,
     getSelectedNmIds: addSkuGetSelectedNmIds,
     resetAll: addSkuResetAll,
@@ -229,6 +241,14 @@ export default function MonthlyPlanningPage() {
     selectedNmIdsSeed: addSkuSelectedNmIdsSeed,
     applySeedWhileActive: isAddSkuModalOpen,
   });
+
+  const addSkuFilterProps = useMemo(
+    () => ({
+      ...addSkuFilterPropsBase,
+      skuPriorityNmIds: plannedNmIds.map(String),
+    }),
+    [addSkuFilterPropsBase, plannedNmIds],
+  );
 
   const [localData, setLocalData] = useState<MonthlyPlanningRow[]>([]);
 
@@ -319,6 +339,17 @@ export default function MonthlyPlanningPage() {
     [workspaceId, filters.month, filters.year, plannedNmIds, queryClient],
   );
 
+  const showAddSkuApplyError = useCallback(
+    (err: unknown) => {
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : 'Не удалось сохранить выбор SKU. Попробуйте ещё раз.';
+      showToast(message, ToastType.Error);
+    },
+    [showToast],
+  );
+
   const handleRemoveSkuFromMonth = useCallback(
     async (nmId: number) => {
       if (!workspaceId) return;
@@ -359,20 +390,57 @@ export default function MonthlyPlanningPage() {
   const handleAddSkuApply = useCallback(
     async (ctx: FilterPopoverRenderContext) => {
       addSkuPersist();
-      const nmStrings = addSkuGetSelectedNmIds();
-      const selectedNmIds = nmStrings.map((s) => Number(s)).filter((n) => Number.isFinite(n));
+      const selectedNmIds = addSkuGetSelectedNmIds()
+        .map((s) => Number(s))
+        .filter((n) => Number.isFinite(n));
+
+      if (plannedNmIds.some((id) => !selectedNmIds.includes(id))) {
+        setAddSkuRemoveConfirm({ ctx, selectedNmIds });
+        return;
+      }
+
       try {
         await handleApplySkuSelection(selectedNmIds);
-        ctx.close();
       } catch (err) {
-        const message =
-          err instanceof ApiError
-            ? err.message
-            : 'Не удалось сохранить выбор SKU. Попробуйте ещё раз.';
-        showToast(message, ToastType.Error);
+        showAddSkuApplyError(err);
+        return;
       }
+      ctx.close();
     },
-    [addSkuPersist, addSkuGetSelectedNmIds, handleApplySkuSelection, showToast],
+    [
+      addSkuPersist,
+      addSkuGetSelectedNmIds,
+      handleApplySkuSelection,
+      plannedNmIds,
+      showAddSkuApplyError,
+    ],
+  );
+
+  const handleCancelAddSkuRemoveConfirm = useCallback(() => {
+    if (isAddSkuRemoveConfirmLoading) return;
+    setAddSkuRemoveConfirm(null);
+  }, [isAddSkuRemoveConfirmLoading]);
+
+  const handleConfirmAddSkuRemove = useCallback(async () => {
+    if (!addSkuRemoveConfirm) return;
+    const { ctx, selectedNmIds } = addSkuRemoveConfirm;
+    setIsAddSkuRemoveConfirmLoading(true);
+    try {
+      await handleApplySkuSelection(selectedNmIds);
+      setAddSkuRemoveConfirm(null);
+      ctx.close();
+    } catch (err) {
+      showAddSkuApplyError(err);
+    } finally {
+      setIsAddSkuRemoveConfirmLoading(false);
+    }
+  }, [addSkuRemoveConfirm, handleApplySkuSelection, showAddSkuApplyError]);
+
+  const handleAddSkuRemoveConfirmOpenChange = useCallback(
+    (open: boolean) => {
+      if (!open) handleCancelAddSkuRemoveConfirm();
+    },
+    [handleCancelAddSkuRemoveConfirm],
   );
 
   const handleAddSkuReset = useCallback(
@@ -476,6 +544,15 @@ export default function MonthlyPlanningPage() {
                 onAddSkuModalOpenChange={handleAddSkuModalOpenChange}
                 onAddSkuApply={handleAddSkuApply}
                 onAddSkuReset={handleAddSkuReset}
+                addSkuRemoveConfirmPopover={{
+                  open: addSkuRemoveConfirm !== null,
+                  onOpenChange: handleAddSkuRemoveConfirmOpenChange,
+                  onClose: handleCancelAddSkuRemoveConfirm,
+                  onConfirm: handleConfirmAddSkuRemove,
+                  isLoading: isAddSkuRemoveConfirmLoading,
+                  headerText: 'Удалить данные о товарах?',
+                }}
+                isProductFilterEnabled={plannedNmIds.length > 0}
               />
               {isLoading && monthlyPlanningData.length === 0 ? (
                 <div className="flex flex-1 items-center justify-center py-12">

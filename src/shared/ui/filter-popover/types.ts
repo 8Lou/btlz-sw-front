@@ -39,6 +39,8 @@ export type FilterPopoverContentType = {
 
   isSingleSelect?: boolean;
   skuItems?: SkuItem[];
+  /** nmId в порядке приоритета — эти позиции показываются вверху списка */
+  skuPriorityNmIds?: string[];
   selectedSkuIds?: number[];
   onSkuApply?: (ids: number[]) => void;
   onSingleSkuSelect?: (item: SkuItem) => void;
