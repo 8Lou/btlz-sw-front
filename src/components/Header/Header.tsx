@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useEffect, useRef, useState } from 'react';
 import Button from '@/shared/ui/button/Button';
 import { logout } from '@/api/api';
+import { clearChecklistSections } from '@/app/checklist/[id]/model/checklistSectionsStore';
 import { ResponseMessage } from '@/shared/types/types';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { motion } from 'framer-motion';
@@ -54,6 +55,7 @@ export default function Header() {
   const handleLogout = () => {
     logout<ResponseMessage>()
       .then((response) => {
+        clearChecklistSections();
         setLogout();
         showToast(response?.message, ToastType.Access);
         router.push(routes.LOGIN);

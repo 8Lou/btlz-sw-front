@@ -6,3 +6,4 @@ export * from './wb-unit.types';
 export * from './wb-search-keys.types';
 export * from './wb-promotion.types';
 export * from './wb-plan-month.types';
+export * from './wb-notes.types';
