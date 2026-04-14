@@ -1,13 +1,19 @@
 'use client';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useWorkspaceId } from '@/contexts/WorkspaceContext';
 import { JamHeaderFilters } from '@/app/jam/[id]/ui/JamHeaderFilters';
 import { useJamFilters } from '@/app/jam/[id]/model/useJamFilters';
 import { JamTable } from '@/app/jam/[id]/ui/JamTable';
 import { type WbJamRowDto } from '@/api/model/wb-jam.types';
-import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
+import {
+  getCoreRowModel,
+  getSortedRowModel,
+  type SortingState,
+  useReactTable,
+} from '@tanstack/react-table';
 import { getJamColumns, JAM_CLUSTER_COLUMN_ID } from '@/app/jam/[id]/columns';
+import { getWbJamData } from '@/api/wb-jam.api';
 
 export default function JamPage() {
   const workspaceId = useWorkspaceId();
@@ -19,15 +25,48 @@ export default function JamPage() {
     handleDateFromChange,
     handleDateToChange,
     handlePresetChange,
+    dateFrom,
+    dateTo,
+    selectedNmIdNumber,
   } = useJamFilters(workspaceId);
 
-  const rows = useMemo<WbJamRowDto[]>(() => [], []);
+  const [rows, setRows] = useState<WbJamRowDto[]>([]);
+  const [sorting, setSorting] = useState<SortingState>([]);
   const columns = useMemo(() => getJamColumns(), []);
+
+  useEffect(() => {
+    if (!workspaceId || !selectedNmIdNumber || !dateFrom || !dateTo) {
+      setRows([]);
+      return;
+    }
+
+    let cancelled = false;
+
+    getWbJamData(workspaceId, selectedNmIdNumber, dateFrom, dateTo)
+      .then((response) => {
+        if (cancelled) return;
+        setRows(response.rows);
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        console.error(error);
+        setRows([]);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [workspaceId, selectedNmIdNumber, dateFrom, dateTo]);
 
   const table = useReactTable({
     data: rows,
     columns,
     getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    onSortingChange: setSorting,
+    state: {
+      sorting,
+    },
     initialState: {
       columnPinning: { left: [JAM_CLUSTER_COLUMN_ID] },
     },

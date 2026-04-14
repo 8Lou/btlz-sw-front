@@ -20,8 +20,10 @@ export function useJamProductSelector(): {
     (state) => state.appliedFiltersResponse,
   );
   const filterOpen = useJamProductSelectorStore((state) => state.filterOpen);
+  const storeSelectedNmId = useJamProductSelectorStore((state) => state.selectedNmId);
   const setFilterOpen = useJamProductSelectorStore((state) => state.setFilterOpen);
   const setWorkspaceId = useJamProductSelectorStore((state) => state.setWorkspaceId);
+  const setSelectedNmId = useJamProductSelectorStore((state) => state.setSelectedNmId);
   const loadInitialFilters = useJamProductSelectorStore((state) => state.loadInitialFilters);
   const applyResolvedFilters = useJamProductSelectorStore((state) => state.applyResolvedFilters);
 
@@ -52,34 +54,43 @@ export function useJamProductSelector(): {
   );
 
   const selectedNmIdsSeed = useMemo(() => {
-    const value = filtersResponse?.filters.find((filter) => filter.type === 'nmId')?.values[0]
-      ?.value;
-    return value ? [value] : [];
-  }, [filtersResponse]);
+    return storeSelectedNmId ? [storeSelectedNmId] : [];
+  }, [storeSelectedNmId]);
 
-  const { filterProps, persist, reset, selectedNmId } = useFilterController({
+  const {
+    filterProps,
+    persist,
+    reset,
+    selectedNmId: controllerSelectedNmId,
+    getSelectedNmId,
+  } = useFilterController({
     filterSources: filtersResponse?.filters,
     skuFilterSources: appliedFiltersResponse?.filters ?? filtersResponse?.filters,
     onCategoryFiltersChange: handleCategoryFiltersChange,
     isSingleSelect: true,
     selectedNmIdsSeed,
-    applySeedWhileActive: true,
+    applySeedWhileActive: filterOpen,
   });
 
+  const previewNmId = filterOpen
+    ? (controllerSelectedNmId ?? storeSelectedNmId)
+    : storeSelectedNmId;
+
   const productPreview = useMemo(() => {
-    if (!selectedNmId) return null;
+    if (!previewNmId) return null;
     const nmIdFilter = (appliedFiltersResponse ?? filtersResponse)?.filters.find(
       (filter) => filter.type === 'nmId',
     );
-    return nmIdFilter?.values.find((value) => value.value === selectedNmId) ?? null;
-  }, [selectedNmId, appliedFiltersResponse, filtersResponse]);
+    return nmIdFilter?.values.find((value) => value.value === previewNmId) ?? null;
+  }, [previewNmId, appliedFiltersResponse, filtersResponse]);
 
   const onFilterApply = useCallback(
     (ctx: FilterPopoverRenderContext) => {
       persist();
+      setSelectedNmId(getSelectedNmId() ?? null);
       ctx.close();
     },
-    [persist],
+    [getSelectedNmId, persist, setSelectedNmId],
   );
 
   const onFilterReset = useCallback(
