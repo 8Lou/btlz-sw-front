@@ -55,7 +55,10 @@ import {
 } from '@/api';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
-import { skuSelectorResponseToFilterSources } from './lib/planMonthSkuFilterSources';
+import {
+  skuSelectorResponseToFilterSources,
+  filterFilterSourcesToPlannedNmIds,
+} from './lib/planMonthSkuFilterSources';
 import {
   getDefaultExpandedSections,
   loadExpandedSections,
@@ -146,8 +149,7 @@ export default function MonthlyPlanningPage() {
         return;
       }
       getSkuSelectorData(workspaceId, planningMonth, planningYear, {
-        // filter — полный каталог с учётом измерений; manage отдаёт только уже в плане
-        mode: 'filter',
+        mode: 'manage',
         category: resolved.category?.[0],
         tradeMark: resolved.tradeMark?.[0],
         tag: resolved.tag?.[0],
@@ -172,14 +174,25 @@ export default function MonthlyPlanningPage() {
   useEffect(() => {
     if (!workspaceId) return;
     setAppliedFiltersData(undefined);
-    getSkuSelectorData(workspaceId, planningMonth, planningYear, { mode: 'filter' })
+    getSkuSelectorData(workspaceId, planningMonth, planningYear, { mode: 'manage' })
       .then(skuSelectorResponseToFilterSources)
       .then(setFiltersData);
   }, [workspaceId, planningMonth, planningYear, plannedNmIdsSignature]);
 
+  /** В попапе «Фильтр» только товары, уже добавленные в план месяца */
+  const productFilterSources = useMemo(
+    () => filterFilterSourcesToPlannedNmIds(filtersData, plannedNmIds),
+    [filtersData, plannedNmIds],
+  );
+
+  const productSkuFilterSources = useMemo(
+    () => filterFilterSourcesToPlannedNmIds(appliedFiltersData ?? filtersData, plannedNmIds),
+    [appliedFiltersData, filtersData, plannedNmIds],
+  );
+
   const { filterProps, persist, getSelectedNmIds, resetAll } = useFilterController({
-    filterSources: filtersData,
-    skuFilterSources: appliedFiltersData ?? filtersData,
+    filterSources: productFilterSources,
+    skuFilterSources: productSkuFilterSources,
     onCategoryFiltersChange: handleCategoryFiltersChange,
     isSingleSelect: false,
     persistKey: workspaceId
@@ -195,6 +208,20 @@ export default function MonthlyPlanningPage() {
       }
     },
   });
+
+  useEffect(() => {
+    if (!filters.nmId?.length || !plannedNmIds.length) return;
+
+    const allowed = new Set(plannedNmIds);
+    const allowedNmIds = filters.nmId.filter((id) => {
+      const n = Number(id);
+      return Number.isFinite(n) && allowed.has(n);
+    });
+
+    if (allowedNmIds.length !== filters.nmId.length) {
+      setFilters((prev) => ({ ...prev, nmId: allowedNmIds }));
+    }
+  }, [plannedNmIds, filters.nmId]);
 
   const handleFilterApply = useCallback(
     (ctx: FilterPopoverRenderContext) => {

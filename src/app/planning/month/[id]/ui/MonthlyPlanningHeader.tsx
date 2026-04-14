@@ -92,7 +92,7 @@ const MonthlyPlanningHeader = ({
 
   return (
     <div className="row flex items-center justify-between border-b border-b-gray-600 px-4 py-3">
-      <div className="flex flex-row items-center gap-8">
+      <div className="flex flex-row items-center gap-6">
         <div className="relative inline-grid grid-cols-1 grid-rows-1 place-items-center">
           <div
             className={clsx(

@@ -38,3 +38,24 @@ export function skuSelectorResponseToFilterSources(data: SkuSelectorResponse): F
 
   return out;
 }
+
+/** Оставляет в блоке «Артикул» только SKU из месячного плана - plannedNmIds */
+export function filterFilterSourcesToPlannedNmIds(
+  sources?: FilterSource[],
+  plannedNmIds?: readonly number[],
+): FilterSource[] | undefined {
+  if (!sources?.length) return sources;
+
+  if (!plannedNmIds?.length) {
+    return sources.map((source) => (source.type === 'nmId' ? { ...source, values: [] } : source));
+  }
+  const allowed = new Set(plannedNmIds?.map(String));
+
+  return sources.map((source) => {
+    if (source.type !== 'nmId') return source;
+    return {
+      ...source,
+      values: source.values.filter((v) => allowed.has(String(v.value))),
+    };
+  });
+}
