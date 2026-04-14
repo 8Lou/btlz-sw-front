@@ -1,12 +1,7 @@
-import { createColumnHelper } from '@tanstack/react-table';
-import type { ColumnDef } from '@tanstack/react-table';
 import clsx from 'clsx';
 import type { ChecklistTableBlock } from './types';
 import type { ChecklistRow } from '../model/ChecklistRow';
-
-export const TABLE_BLOCK_GAP_PX = 12;
-
-const columnHelper = createColumnHelper<ChecklistRow>();
+import { createTableGapColumn } from '@/shared/ui/table';
 
 type TableGapBlockOptions = {
   showLeftLine?: boolean;
@@ -39,19 +34,15 @@ export function createTableGapBlock(
 ): ChecklistTableBlock<ChecklistRow> {
   const id = `table_gap_${suffix}`;
   const borderClassName = getGapBorderClassName(options);
+  const baseColumn = createTableGapColumn<ChecklistRow>(`${id}_col`);
+
   return {
     id,
     columns: [
-      columnHelper.display({
-        id: `${id}_col`,
-        size: TABLE_BLOCK_GAP_PX,
-        minSize: TABLE_BLOCK_GAP_PX,
-        maxSize: TABLE_BLOCK_GAP_PX,
-        enableSorting: false,
-        header: () => null,
-        cell: () => null,
+      {
+        ...baseColumn,
         meta: {
-          isBlockGap: true,
+          ...baseColumn.meta,
           thClassName: clsx(
             '!p-0 !border-0 !bg-transparent !shadow-none !min-w-0 pointer-events-none',
             borderClassName,
@@ -60,11 +51,8 @@ export function createTableGapBlock(
             '!p-0 !border-0 !bg-transparent !min-w-0 !shadow-none pointer-events-none',
             borderClassName,
           ),
-          getExportValue: () => '',
-          disableCellSelection: true,
-          disableMouseCellSelection: true,
         },
-      }) as ColumnDef<ChecklistRow>,
+      },
     ],
   };
 }

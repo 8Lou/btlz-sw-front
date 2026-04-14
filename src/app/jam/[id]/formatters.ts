@@ -1,6 +1,7 @@
 import { type CSSProperties } from 'react';
 
 const JAM_CLUSTER_COVERAGE_BG = 'var(--color-gray-100)';
+const JAM_POSITIVE_SCALE_TARGET = 'var(--color-mint-300)';
 
 const JAM_AVERAGE_POSITION_BG = {
   default: JAM_CLUSTER_COVERAGE_BG,
@@ -30,4 +31,30 @@ export function getJamClusterCoverageStyle(value: number | null | undefined): CS
         ? JAM_CLUSTER_COVERAGE_BG
         : `color-mix(in srgb, var(--color-red-100) ${redWeight}%, ${JAM_CLUSTER_COVERAGE_BG})`,
   };
+}
+
+export function getJamViewsStyle(
+  value: number | null | undefined,
+  maxValue: number,
+): CSSProperties {
+  if (value === null || value === undefined || value === 0 || maxValue <= 0) {
+    return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
+  }
+
+  const normalizedValue = Math.max(0, Math.min(1, value / maxValue));
+  const greenWeight = Math.round(normalizedValue * 100);
+
+  return {
+    backgroundColor:
+      greenWeight === 0
+        ? JAM_CLUSTER_COVERAGE_BG
+        : `color-mix(in srgb, ${JAM_POSITIVE_SCALE_TARGET} ${greenWeight}%, ${JAM_CLUSTER_COVERAGE_BG})`,
+  };
+}
+
+export function getJamClicksStyle(
+  value: number | null | undefined,
+  maxValue: number,
+): CSSProperties {
+  return getJamViewsStyle(value, maxValue);
 }
