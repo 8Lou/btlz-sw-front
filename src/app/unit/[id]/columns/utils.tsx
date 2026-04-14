@@ -63,3 +63,7 @@ export function getCalcBg(color: 'good' | 'bad' | 'warning') {
 export function createUnitBackgroundScale(breakpoints: number[]) {
   return (value: number) => ({ background: COLOR_SCALES.unit(breakpoints)(value) });
 }
+
+export function createUnitCrBackgroundScale(breakpoints: number[]) {
+  return (value: number) => ({ background: COLOR_SCALES.cr(breakpoints)(value) });
+}

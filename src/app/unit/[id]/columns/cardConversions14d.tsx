@@ -1,5 +1,14 @@
 import { formatNumber, formatPercent } from '@/utils/format';
-import { columnHelper, formattingColors, WIDTHS } from './utils';
+import {
+  columnHelper,
+  createUnitBackgroundScale,
+  createUnitCrBackgroundScale,
+  WIDTHS,
+} from './utils';
+
+const clickToCartScale = createUnitBackgroundScale([0, 0.5, 1]);
+const cartToOrderScale = createUnitBackgroundScale([0, 0.5, 1]);
+const clickToOrderScale = createUnitCrBackgroundScale([0, 0.5, 1]);
 
 const BACKGROUND_COLOR = 'var(--color-unit-th-default)';
 const commonThStyles = () => ({
@@ -33,10 +42,7 @@ const cardConversions14dGroup = columnHelper.group({
         tooltipText: 'Конверсия из клика в корзину за крайние 14Д',
         tdStyles(data) {
           const percent = data.clickToCartGradientPercent ?? 0;
-          if (percent === 0) return {};
-          return {
-            background: formattingColors[Math.floor(percent * 10)],
-          };
+          return clickToCartScale(percent);
         },
       },
       cell: ({ row }) => formatPercent(row.original.clickToCart),
@@ -50,10 +56,7 @@ const cardConversions14dGroup = columnHelper.group({
         tooltipText: 'Конверсия из корзины в заказ за крайние 14Д',
         tdStyles(data) {
           const percent = data.cartToOrderGradientPercent ?? 0;
-          if (percent === 0) return {};
-          return {
-            background: formattingColors[Math.floor(percent * 10)],
-          };
+          return cartToOrderScale(percent);
         },
       },
       cell: ({ row }) => formatPercent(row.original.cartToOrder),
@@ -68,10 +71,7 @@ const cardConversions14dGroup = columnHelper.group({
         tooltipText: 'Конверсия из клика в заказ за крайние 14Д',
         tdStyles(data) {
           const percent = data.clickToOrderGradientPercent ?? 0;
-          if (percent === 0) return {};
-          return {
-            background: formattingColors[Math.floor(percent * 10)],
-          };
+          return clickToOrderScale(percent);
         },
       },
       cell: ({ row }) => formatPercent(row.original.clickToOrder),
