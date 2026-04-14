@@ -78,6 +78,7 @@ function buildMockDay(index: number, total: number, date: string): ChecklistDay 
     clicksPpc: gv(clicksPpcVal),
     advSumPpc,
     ctrPpc: advSumPpc === 0 ? 0 : Number((clicksPpcVal / 600).toFixed(4)),
+    ctrPpcSubjectDiff: Number((0.004 + (t - 0.5) * 0.012).toFixed(4)),
     cpcPpc: gv(cpcPpcVal),
     cpmPpc: gv(Number(((advSumPpc / 600) * 1000).toFixed(2))),
     viewsRsAuto,

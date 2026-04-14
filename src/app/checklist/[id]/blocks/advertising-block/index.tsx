@@ -22,10 +22,12 @@ import {
   MANUAL_BID_COLUMNS,
   MANUAL_BID_RS_COLUMNS,
   MANUAL_BID_SEARCH_COLUMNS,
+  MANUAL_BID_PPC_COLUMNS,
   FLAT_RATE_SEARCH_AUTO_COLUMNS,
   getFlatRateCtrAutoSubjectDiffClassName,
   getFlatRateCtrDiffClassName,
   getFlatRateCtrManualSubjectDiffClassName,
+  getFlatRateCtrPpcSubjectDiffClassName,
   getFlatRateCtrSearchAutoSubjectDiffClassName,
   getFlatRateCtrSearchManualSubjectDiffClassName,
 } from './config';
@@ -51,9 +53,15 @@ const MANUAL_TONES = {
   headerSubBgClass: '!bg-sky-50',
 } as const;
 
+const PPC_TONES = {
+  headerMainBgClass: '!bg-sand-100',
+  headerSubBgClass: '!bg-sand-50',
+} as const;
+
 const GROUP_HEADER_TH_CLASSNAME = {
   auto: clsx(AUTO_TONES.headerMainBgClass, STYLES.groupHeaderThBase),
   manual: clsx(MANUAL_TONES.headerMainBgClass, STYLES.groupHeaderThBase),
+  ppc: clsx(PPC_TONES.headerMainBgClass, STYLES.groupHeaderThBase),
 } as const;
 
 const renderSortableHeaderTitle = (title: string, sortState: 'asc' | 'desc' | 'none') => (
@@ -73,6 +81,9 @@ const renderColumnBadge = (columnId: string, tableMeta?: TableMeta<ChecklistRow>
     ctrManual: tableMeta?.ctrAutoBadge ?? '0,00%',
     ctrRsManual: tableMeta?.ctrRsAutoBadge ?? '0,00%',
     ctrSearchManual: tableMeta?.ctrSearchAutoBadge ?? '0,00%',
+    ctrPpc:
+      (tableMeta as (TableMeta<ChecklistRow> & { ctrPpcBadge?: string }) | undefined)
+        ?.ctrPpcBadge ?? '0,00%',
   } as const;
   const marketBadge = marketBadgeByColumnId[columnId as keyof typeof marketBadgeByColumnId];
 
@@ -88,7 +99,8 @@ const renderColumnBadge = (columnId: string, tableMeta?: TableMeta<ChecklistRow>
     columnId === 'cpcSearchAuto' ||
     columnId === 'cpcManual' ||
     columnId === 'cpcRsManual' ||
-    columnId === 'cpcSearchManual'
+    columnId === 'cpcSearchManual' ||
+    columnId === 'cpcPpc'
   ) {
     return <ColumnHeaderBadge color="var(--color-danger-500)" title="MAX" value={maxBadge} />;
   }
@@ -205,6 +217,8 @@ const createCtrCombinedColumn = (
         diffClassName = getFlatRateCtrManualSubjectDiffClassName(diffValue);
       } else if (config.subjectDiffFieldName === 'ctrSearchManualSubjectDiff') {
         diffClassName = getFlatRateCtrSearchManualSubjectDiffClassName(diffValue);
+      } else if (config.subjectDiffFieldName === 'ctrPpcSubjectDiff') {
+        diffClassName = getFlatRateCtrPpcSubjectDiffClassName(diffValue);
       }
 
       return (
@@ -317,6 +331,11 @@ const manualBidSearchBlockColumns = createBlockColumns(
   true,
   MANUAL_TONES.headerSubBgClass,
 );
+const manualBidPpcBlockColumns = createBlockColumns(
+  MANUAL_BID_PPC_COLUMNS,
+  true,
+  PPC_TONES.headerSubBgClass,
+);
 
 const flatRateAutoGroupColumn = columnHelper.group({
   id: 'flat_rate_auto',
@@ -372,6 +391,15 @@ const manualBidSearchGroupColumn = columnHelper.group({
   columns: manualBidSearchBlockColumns,
 });
 
+const manualBidPpcGroupColumn = columnHelper.group({
+  id: 'manual_bid_ppc',
+  header: 'Оплата за клик',
+  meta: {
+    thClassName: GROUP_HEADER_TH_CLASSNAME.ppc,
+  },
+  columns: manualBidPpcBlockColumns,
+});
+
 export const flatRateBlock = {
   id: 'flat_rate',
   section: {
@@ -424,4 +452,18 @@ export const manualBidBlock = {
 export const manualBidSearchBlock = {
   id: 'manual_bid_search',
   columns: [manualBidSearchGroupColumn] as ColumnDef<ChecklistRow>[],
+};
+
+export const manualBidPpcBlock = {
+  id: 'manual_bid_ppc',
+  section: {
+    id: 'manual_bid_ppc_section',
+    label: 'Оплата за клик',
+    barColor: 'var(--color-sand-100)',
+    defaultExpanded: true,
+    barMarginLeft: 0,
+    barHeaderHeight: 105,
+    columnIds: MANUAL_BID_PPC_COLUMNS.map((c) => c.id),
+  },
+  columns: [manualBidPpcGroupColumn] as ColumnDef<ChecklistRow>[],
 };

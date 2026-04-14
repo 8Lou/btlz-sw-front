@@ -101,6 +101,7 @@ export interface ChecklistDay {
   clicksPpc: GradientValue;
   advSumPpc: number;
   ctrPpc: number;
+  ctrPpcSubjectDiff?: number | null;
   cpcPpc: GradientValue;
   cpmPpc: GradientValue;
   viewsRsAuto: number;

@@ -123,6 +123,7 @@ export default function ChecklistPage() {
   const tableMeta: TableMeta<ChecklistRow> & {
     checklistSummary?: ChecklistResponse['summary'];
     checklistMaxCpc?: number;
+    ctrPpcBadge: string;
   } = {
     headerThumbnail: {
       imageUrl: imageUrl ? imageUrl + PRODUCT_IMAGE_URL_SUFFIX : undefined,
@@ -134,6 +135,7 @@ export default function ChecklistPage() {
       formatFractionPercentNullable(checklistDisplay?.summary?.ctrRsAuto ?? null) ?? '—',
     ctrSearchAutoBadge:
       formatFractionPercentNullable(checklistDisplay?.summary?.ctrSearchAuto ?? null) ?? '—',
+    ctrPpcBadge: formatFractionPercentNullable(checklistDisplay?.summary?.ctrPpc ?? null) ?? '—',
     maxCpcBadge: formatCurrencyRubNullableShort(checklistDisplay?.maxValues?.maxCpc ?? null) ?? '—',
     checklistMaxCpc: checklistDisplay?.maxValues?.maxCpc,
   };

@@ -3,6 +3,7 @@ import {
   flatRateBlock,
   manualBidAutoBlock,
   manualBidBlock,
+  manualBidPpcBlock,
   manualBidSearchBlock,
   flatRateSearchAutoBlock,
 } from '@/app/checklist/[id]/blocks/advertising-block';
@@ -38,6 +39,8 @@ export const CHECKLIST_TABLE_BLOCKS: ChecklistTableBlock<ChecklistRow>[] = [
   manualBidAutoBlock,
   manualBidBlock,
   manualBidSearchBlock,
+  createTableGapBlock('dividing_block_3', { showRightLine: false }),
+  manualBidPpcBlock,
   viewPlanBlock,
 ];
 
