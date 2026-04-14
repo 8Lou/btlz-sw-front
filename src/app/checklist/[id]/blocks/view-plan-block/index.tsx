@@ -1,66 +1,51 @@
-import type { ColumnDef, TableMeta } from '@tanstack/react-table';
+import type { ColumnDef } from '@tanstack/react-table';
 import clsx from 'clsx';
-import {
-  formatCurrencyRub,
-  formatCurrencyRubNullable,
-  formatNumber,
-  formatPercent,
-} from '@/utils/format';
+import { formatCurrencyRubNullable, formatNumber, formatPercent } from '@/utils/format';
 import { columnHelper } from '@/app/checklist/[id]/columns/utils';
 import type { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
-import type { ChecklistSummary } from '@/app/checklist/[id]/model/checklist.types';
-import SortIcon from '@/shared/ui/table/SortIcon';
 import type { ChecklistTableBlock } from '@/app/checklist/[id]/blocks/types';
+
+export const VIEW_PLAN_SECTION_BACKGROUND = 'var(--color-yellow-150)';
+const VIEW_PLAN_HEADER_BG_CLASS = '!bg-yellow-150';
+const VIEW_PLAN_CELL_BG_CLASS = '!bg-white';
 
 const STYLES = {
   headerTitleBand: clsx(
-    'flex-2 min-h-0 min-w-0 flex items-center justify-center font-medium text-sm leading-[100%]',
+    'flex min-h-0 h-full flex-1 items-center justify-center font-medium text-sm leading-[100%]',
   ),
-  headerSummaryBand: clsx('flex-1 min-h-0 min-w-0 flex items-center justify-center text-sm'),
   thBase:
     'font-sans! p-0! [&::before]:hidden !overflow-visible flex min-h-0! h-full! flex-col border-l! border-l-gray-600!',
   tdBase: 'h-10! p-0! text-center! font-sans! text-sm!',
   cell: 'w-full h-full flex items-center justify-center',
 } as const;
 
-const HEADER_SUB_BG = '!bg-yellow-50';
-
-// TODO: оба поля на данный момент отсутствуют на бэке, но уже заложены в модель данных
+/**
+ * TODO: `profit_plan` / `profit_plan_complete_perc` пока без бэка (см. модель).
+ * TODO: условное форматирование ячеек блока не реализовано: нет всех полей ответа API, от которых зависит расчёт.
+ */
 const COL_PLAN = 'profit_plan' as const;
 const COL_COMPLETE_PERC = 'profit_plan_complete_perc' as const;
 
-const getChecklistSummary = (
-  tableMeta: (TableMeta<ChecklistRow> & { checklistSummary?: ChecklistSummary }) | undefined,
-): ChecklistSummary | undefined => tableMeta?.checklistSummary;
-
-const renderSortableHeaderTitle = (title: string, sortState: 'asc' | 'desc' | 'none') => (
+const renderHeaderTitle = (title: string) => (
   <div className={STYLES.cell}>
-    <span className="pl-1">{title}</span>
-    <span className="pl-1">
-      <SortIcon width={14} height={14} sortState={sortState} />
-    </span>
+    <span className="whitespace-pre-line text-center pl-1">{title}</span>
   </div>
 );
 
 const profitPlanColumn = columnHelper.accessor((row: ChecklistRow) => row.profit_plan, {
   id: COL_PLAN,
-  header: (ctx) => (
+  header: () => (
     <div className="relative flex min-h-0 h-full w-full flex-col" data-column-id={COL_PLAN}>
-      <div className={clsx(HEADER_SUB_BG, STYLES.headerTitleBand, 'border-b! border-gray-300!')}>
-        {renderSortableHeaderTitle('Прибыль План', ctx.column.getIsSorted() || 'none')}
-      </div>
-      <div className={clsx(HEADER_SUB_BG, STYLES.headerSummaryBand)}>
-        <div className="w-full text-center">
-          {formatCurrencyRub(getChecklistSummary(ctx.table.options.meta)?.profit_plan)}
-        </div>
+      <div className={clsx(VIEW_PLAN_HEADER_BG_CLASS, STYLES.headerTitleBand)}>
+        {renderHeaderTitle('Прибыль План')}
       </div>
     </div>
   ),
   size: 100,
-  enableSorting: true,
+  enableSorting: false,
   meta: {
-    thClassName: clsx(STYLES.thBase, HEADER_SUB_BG),
-    tdClassName: STYLES.tdBase,
+    thClassName: clsx(STYLES.thBase, VIEW_PLAN_HEADER_BG_CLASS),
+    tdClassName: clsx(STYLES.tdBase, VIEW_PLAN_CELL_BG_CLASS),
     tooltipText: 'Прибыль План',
     showSortIcon: false,
     getExportValue: (cell) => {
@@ -74,7 +59,7 @@ const profitPlanColumn = columnHelper.accessor((row: ChecklistRow) => row.profit
       typeof raw === 'number' && Number.isFinite(raw)
         ? (formatCurrencyRubNullable(raw) ?? '')
         : '—';
-    return <div className={clsx('!bg-gray-light', STYLES.cell)}>{text}</div>;
+    return <div className={clsx(VIEW_PLAN_CELL_BG_CLASS, STYLES.cell)}>{text}</div>;
   },
 });
 
@@ -82,26 +67,21 @@ const profitPlanCompletePercColumn = columnHelper.accessor(
   (row: ChecklistRow) => row.profit_plan_complete_perc,
   {
     id: COL_COMPLETE_PERC,
-    header: (ctx) => (
+    header: () => (
       <div
         className="relative flex min-h-0 h-full w-full flex-col"
         data-column-id={COL_COMPLETE_PERC}
       >
-        <div className={clsx(HEADER_SUB_BG, STYLES.headerTitleBand, 'border-b! border-gray-300!')}>
-          {renderSortableHeaderTitle('Выполнено', ctx.column.getIsSorted() || 'none')}
-        </div>
-        <div className={clsx(HEADER_SUB_BG, STYLES.headerSummaryBand)}>
-          <div className="w-full text-center">
-            {formatPercent(getChecklistSummary(ctx.table.options.meta)?.profit_plan_complete_perc)}
-          </div>
+        <div className={clsx(VIEW_PLAN_HEADER_BG_CLASS, STYLES.headerTitleBand)}>
+          {renderHeaderTitle('Выполн\nено')}
         </div>
       </div>
     ),
-    size: 100,
-    enableSorting: true,
+    size: 80,
+    enableSorting: false,
     meta: {
-      thClassName: clsx(STYLES.thBase, HEADER_SUB_BG, '!border-l-0'),
-      tdClassName: clsx(STYLES.tdBase, '!border-l-0'),
+      thClassName: clsx(STYLES.thBase, VIEW_PLAN_HEADER_BG_CLASS, '!border-l-0'),
+      tdClassName: clsx(STYLES.tdBase, VIEW_PLAN_CELL_BG_CLASS, '!border-l-0'),
       tooltipText: 'Выполнено',
       showSortIcon: false,
       getExportValue: (cell) => {
@@ -112,7 +92,7 @@ const profitPlanCompletePercColumn = columnHelper.accessor(
     cell: (ctx) => {
       const raw = ctx.getValue();
       const text = typeof raw === 'number' && Number.isFinite(raw) ? formatPercent(raw) : '—';
-      return <div className={clsx('!bg-gray-light', STYLES.cell)}>{text}</div>;
+      return <div className={clsx(VIEW_PLAN_CELL_BG_CLASS, STYLES.cell)}>{text}</div>;
     },
   },
 );
@@ -121,11 +101,10 @@ export const viewPlanBlock: ChecklistTableBlock<ChecklistRow> = {
   id: 'view_plan',
   section: {
     id: 'view_plan_section',
-    label: 'Позиции в поиске',
-    barColor: 'var(--color-yellow-150)',
+    label: 'Показать план',
+    barColor: VIEW_PLAN_SECTION_BACKGROUND,
     defaultExpanded: true,
     barMarginLeft: 0,
-    barHeaderHeight: 105,
     columnIds: [COL_PLAN, COL_COMPLETE_PERC],
   },
   columns: [profitPlanColumn, profitPlanCompletePercColumn] as ColumnDef<ChecklistRow>[],

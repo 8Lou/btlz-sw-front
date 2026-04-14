@@ -109,6 +109,8 @@ function buildMockDay(index: number, total: number, date: string): ChecklistDay 
     ctrRsManual,
     ctrRsManualSubjectDiff: Number((0.002 + (t - 0.5) * 0.01).toFixed(4)),
     cpmRsManual: gv(cpmRsManualVal),
+    profit_plan: Number((9800 + t * 7200).toFixed(2)),
+    profit_plan_complete_perc: Number((0.38 + t * 0.48).toFixed(4)),
   };
 }
 
