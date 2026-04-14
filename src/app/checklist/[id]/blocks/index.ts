@@ -8,6 +8,7 @@ import {
   flatRateSearchAutoBlock,
 } from '@/app/checklist/[id]/blocks/advertising-block';
 import { viewPlanBlock } from '@/app/checklist/[id]/blocks/view-plan-block';
+import { conversionsBlock } from '@/app/checklist/[id]/blocks/conversions-block';
 
 export {
   composeColumns,
@@ -41,6 +42,9 @@ export const CHECKLIST_TABLE_BLOCKS: ChecklistTableBlock<ChecklistRow>[] = [
   manualBidSearchBlock,
   createTableGapBlock('dividing_block_3', { showRightLine: false }),
   manualBidPpcBlock,
+  createTableGapBlock('dividing_block_4', { showRightLine: false }),
+  conversionsBlock,
+  createTableGapBlock('dividing_block_5', { showRightLine: false }),
   viewPlanBlock,
 ];
 

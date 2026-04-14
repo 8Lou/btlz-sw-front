@@ -109,8 +109,16 @@ function buildMockDay(index: number, total: number, date: string): ChecklistDay 
     ctrRsManual,
     ctrRsManualSubjectDiff: Number((0.002 + (t - 0.5) * 0.01).toFixed(4)),
     cpmRsManual: gv(cpmRsManualVal),
+    // TODO: `profit_plan` / `profit_plan_complete_perc` пока без бэка, заложены в модель.
     profit_plan: Number((9800 + t * 7200).toFixed(2)),
     profit_plan_complete_perc: Number((0.38 + t * 0.48).toFixed(4)),
+    // TODO: пока что не понятно какие поля должны быть для группы "Отложенные"
+    conversionsDeferredCount: Math.round(40 + t * 320),
+    conversionsDeferredSum: Math.round(8000 + t * 120_000),
+    conversionsDeferredPercent: Number((0.04 + t * 0.35).toFixed(4)),
+    addToCartCount: Math.round(25 + t * 210),
+    cardPrice: Math.round(450 + t * 3200),
+    addToCartConversion: Number((0.08 + t * 0.42).toFixed(4)),
   };
 }
 
@@ -199,6 +207,13 @@ export const CHECKLIST_MOCK: ChecklistResponse = {
     cpcPpc: null,
     cpmPpc: null,
     advSumPpc: 0,
+    // TODO: пока что не понятно какие поля должны быть для группы "Отложенные"
+    conversionsDeferredCount: 2800,
+    conversionsDeferredSum: 486_000,
+    conversionsDeferredPercent: 0.142,
+    addToCartCount: 1950,
+    cardPrice: 12_800,
+    addToCartConversion: 0.198,
   },
   days: generateDays(14),
 };
