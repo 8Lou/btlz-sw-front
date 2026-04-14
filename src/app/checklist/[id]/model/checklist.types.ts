@@ -74,6 +74,13 @@ export interface ChecklistSummary {
   cpcPpc: number | null;
   cpmPpc: number | null;
   advSumPpc: number;
+  addToCartCount?: number;
+  cardPrice?: number;
+  addToCartConversion?: number;
+  // TODO: пока что не понятно какие поля должны быть для группы "Отложенные"
+  conversionsDeferredCount?: number;
+  conversionsDeferredSum?: number;
+  conversionsDeferredPercent?: number;
 }
 
 export interface GradientValue {
@@ -137,6 +144,13 @@ export interface ChecklistDay {
   ctrRsManual: number;
   ctrRsManualSubjectDiff?: number | null;
   cpmRsManual: GradientValue;
+  addToCartCount?: number;
+  cardPrice?: number;
+  addToCartConversion?: number;
+  // TODO: пока что не понятно какие поля должны быть для группы "Отложенные"
+  conversionsDeferredCount?: number;
+  conversionsDeferredSum?: number;
+  conversionsDeferredPercent?: number;
 }
 
 export interface ChecklistResponse {
