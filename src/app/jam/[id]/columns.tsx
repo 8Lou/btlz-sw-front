@@ -1,8 +1,14 @@
 'use client';
 
 import { type WbJamRowDto } from '@/api/model/wb-jam.types';
-import { getJamAveragePositionStyle, getJamClusterCoverageStyle } from '@/app/jam/[id]/formatters';
+import {
+  getJamAveragePositionStyle,
+  getJamClicksStyle,
+  getJamClusterCoverageStyle,
+  getJamViewsStyle,
+} from '@/app/jam/[id]/formatters';
 import { JamClusterColumnHeader } from '@/app/jam/[id]/ui/JamClusterColumnHeader';
+import { createTableGapColumn } from '@/shared/ui/table';
 import { formatFractionPercentNullable, formatNumber, formatNumberNullable } from '@/utils/format';
 import { type ColumnDef } from '@tanstack/react-table';
 
@@ -11,7 +17,18 @@ export const JAM_CLUSTER_COLUMN_ID = 'cluster';
 const commonThClassName = '[&>div]:whitespace-pre-line shadow-none bg-green-100';
 const commonTdClassName = 'bg-gray-100';
 
-export function getJamColumns(): ColumnDef<WbJamRowDto>[] {
+export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
+  const { maxViews, maxTotalOpenCard } = rows.reduce(
+    (acc, row) => {
+      if ((row.totalViews || 0) > acc.maxViews) acc.maxViews = row.totalViews || 0;
+      if ((row.totalOpenCard || 0) > acc.maxTotalOpenCard)
+        acc.maxTotalOpenCard = row.totalOpenCard || 0;
+
+      return acc;
+    },
+    { maxViews: 0, maxTotalOpenCard: 0 },
+  );
+
   return [
     {
       id: JAM_CLUSTER_COLUMN_ID,
@@ -71,6 +88,45 @@ export function getJamColumns(): ColumnDef<WbJamRowDto>[] {
         row.original.weightedAveragePosition
           ? formatNumberNullable(row.original.weightedAveragePosition)
           : '-',
+    },
+    createTableGapColumn('metrics_gap', { borderClassName: 'border-x! border-gray-500!' }),
+    {
+      accessorKey: 'totalViews',
+      header: 'Показы\nза период',
+      size: 100,
+      meta: {
+        showSortIcon: true,
+        thClassName: commonThClassName,
+        tdClassName: commonTdClassName,
+        tdStyles: (row) => getJamViewsStyle(row.totalViews, maxViews),
+        tooltipText: 'Количество показов за выбранный период по конкретным кластерам',
+      },
+      cell: ({ row }) => formatNumberNullable(row.original.totalViews),
+    },
+    {
+      accessorKey: 'totalOpenCard',
+      header: 'Клики\nобщие',
+      size: 100,
+      meta: {
+        showSortIcon: true,
+        thClassName: commonThClassName,
+        tdClassName: commonTdClassName,
+        tdStyles: (row) => getJamClicksStyle(row.totalOpenCard, maxTotalOpenCard),
+        tooltipText: 'Общее количество кликов по кластерам, на основе Джема, за выбранный период',
+      },
+      cell: ({ row }) => formatNumberNullable(row.original.totalOpenCard),
+    },
+    {
+      accessorKey: 'openToCartConvJam',
+      header: 'Конв.\nв корзину',
+      size: 100,
+      meta: {
+        showSortIcon: true,
+        thClassName: commonThClassName,
+        tdClassName: commonTdClassName,
+        tooltipText: 'Формула: Корзины / Клики общие',
+      },
+      cell: ({ row }) => formatFractionPercentNullable(row.original.openToCartConvJam, 2),
     },
   ];
 }

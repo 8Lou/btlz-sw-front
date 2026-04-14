@@ -32,7 +32,7 @@ export default function JamPage() {
 
   const [rows, setRows] = useState<WbJamRowDto[]>([]);
   const [sorting, setSorting] = useState<SortingState>([]);
-  const columns = useMemo(() => getJamColumns(), []);
+  const columns = useMemo(() => getJamColumns(rows), [rows]);
 
   useEffect(() => {
     if (!workspaceId || !selectedNmIdNumber || !dateFrom || !dateTo) {
