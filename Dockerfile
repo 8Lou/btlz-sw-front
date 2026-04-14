@@ -1,23 +1,23 @@
-FROM node:20-alpine AS base
+FROM nexus.btlz-api.ru/base-images/node-deps:latest AS base
 
 WORKDIR /app
+COPY . .
 
-COPY package.json package-lock.json ./
-
-RUN npm ci
-
-# ========== Dev образ ==========
 FROM base AS dev
 ENV NODE_ENV=development
-COPY . .
-EXPOSE 3000
-EXPOSE 9229
+EXPOSE 3000 9229
 CMD ["npm", "run", "start:dev"]
 
-# ========== Production образ ==========
-FROM base AS production
+FROM base AS build
 ENV NODE_ENV=production
-COPY . .
 RUN npm run build
+
+FROM nexus.btlz-api.ru/base-images/node-deps:latest AS production
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=base /app/package.json ./package.json
+COPY --from=base /app/package-lock.json ./package-lock.json
+COPY --from=base /app/public ./public
+COPY --from=build /app/.next ./.next
 EXPOSE 3000
 CMD ["npm", "start"]

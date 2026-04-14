@@ -1,16 +1,13 @@
 qa-deploy:
   stage: deploy
-  image: alpine:3.20
+  image: $DOCKER_REGISTRY/base-images/alpine:3.20-tools
   tags:
     - dev
   needs: ["qa-build"]
   variables:
-    DOCKER_REGISTRY: "repo-docker.btlz-api.ru"
-    DOCKER_REPO: "repository/front"
     JOB: "qa"
 
   before_script:
-    - apk add --no-cache curl jq openssh openjdk17-jre bash coreutils
     - bash ./.ci/scripts/getauth.sh
     - bash ./.ci/scripts/getenv.sh
     - set -a && . ./auth.env && set +a
@@ -26,10 +23,14 @@ qa-deploy:
     - scp .env develop@$QA_IP:/opt/sw-front/.env
     - |
       ssh develop@$QA_IP "bash -c '
-        cd /opt/sw-front
+        cd /opt/sw-front 
         git pull
-
         docker login $DOCKER_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
         docker pull $DOCKER_REGISTRY/$DOCKER_REPO:$CI_COMMIT_SHORT_SHA
-        docker run -d --name front-$CI_COMMIT_SHORT_SHA --env-file .env -p 3001:3000 $DOCKER_REGISTRY/$DOCKER_REPO:$CI_COMMIT_SHORT_SHA
+        docker ps --filter publish=3001 -q | xargs -r docker rm -f
+        docker run -d --name front-$CI_COMMIT_SHORT_SHA --env-file .env -p 3001:3000 $DOCKER_REGISTRY/sw-front/app:$CI_COMMIT_SHORT_SHA
       '"
+
+  
+  after_script:
+    - bash ./.ci/scripts/telegram_notify.sh
