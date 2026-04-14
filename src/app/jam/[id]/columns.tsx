@@ -5,9 +5,11 @@ import {
   getJamAveragePositionStyle,
   getJamClicksStyle,
   getJamClusterCoverageStyle,
+  getJamPercentilePositiveStyle,
   getJamViewsStyle,
 } from '@/app/jam/[id]/formatters';
 import { JamClusterColumnHeader } from '@/app/jam/[id]/ui/JamClusterColumnHeader';
+import { getNumericColumnMinMaxPercentileUpper } from '@/shared/lib/table';
 import { createTableGapColumn } from '@/shared/ui/table';
 import { formatFractionPercentNullable, formatNumber, formatNumberNullable } from '@/utils/format';
 import { type ColumnDef } from '@tanstack/react-table';
@@ -18,16 +20,21 @@ const commonThClassName = '[&>div]:whitespace-pre-line shadow-none bg-green-100'
 const commonTdClassName = 'bg-gray-100';
 
 export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
-  const { maxViews, maxTotalOpenCard } = rows.reduce(
+  const { maxViews, maxTotalOpenCard, maxTotalAddToCart } = rows.reduce(
     (acc, row) => {
       if ((row.totalViews || 0) > acc.maxViews) acc.maxViews = row.totalViews || 0;
       if ((row.totalOpenCard || 0) > acc.maxTotalOpenCard)
         acc.maxTotalOpenCard = row.totalOpenCard || 0;
+      if ((row.totalAddToCart || 0) > acc.maxTotalAddToCart)
+        acc.maxTotalAddToCart = row.totalAddToCart || 0;
 
       return acc;
     },
-    { maxViews: 0, maxTotalOpenCard: 0 },
+    { maxViews: 0, maxTotalOpenCard: 0, maxTotalAddToCart: 0 },
   );
+  const totalOrdersScale = getNumericColumnMinMaxPercentileUpper(rows, (row) => row.totalOrders, {
+    gradientScalePercentile: 50,
+  });
 
   return [
     {
@@ -127,6 +134,44 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
         tooltipText: 'Формула: Корзины / Клики общие',
       },
       cell: ({ row }) => formatFractionPercentNullable(row.original.openToCartConvJam, 2),
+    },
+    {
+      accessorKey: 'totalAddToCart',
+      header: 'Корзин,\nшт',
+      size: 100,
+      meta: {
+        showSortIcon: true,
+        thClassName: commonThClassName,
+        tdClassName: commonTdClassName,
+        tdStyles: (row) => getJamViewsStyle(row.totalAddToCart, maxTotalAddToCart),
+        tooltipText: 'Общее количество корзин по кластерам, на основе Джема, за выбранный период',
+      },
+      cell: ({ row }) => formatNumberNullable(row.original.totalAddToCart),
+    },
+    {
+      accessorKey: 'cardToOrderConvJam',
+      header: 'Конв.\nв заказ',
+      size: 100,
+      meta: {
+        showSortIcon: true,
+        thClassName: commonThClassName,
+        tdClassName: commonTdClassName,
+        tooltipText: 'Формула: Заказы / Корзины',
+      },
+      cell: ({ row }) => formatFractionPercentNullable(row.original.cardToOrderConvJam, 2),
+    },
+    {
+      accessorKey: 'totalOrders',
+      header: 'Заказали,\nшт',
+      size: 100,
+      meta: {
+        showSortIcon: true,
+        thClassName: commonThClassName,
+        tdClassName: commonTdClassName,
+        tdStyles: (row) => getJamPercentilePositiveStyle(row.totalOrders, totalOrdersScale),
+        tooltipText: 'Общее количество заказов по кластерам, на основе Джема, за выбранный период',
+      },
+      cell: ({ row }) => formatNumberNullable(row.original.totalOrders),
     },
   ];
 }

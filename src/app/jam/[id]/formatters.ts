@@ -1,7 +1,10 @@
+import { colorMixCss } from '@/shared/lib/color-scale/colorMixCss';
+import { type NumericColumnScale, getPercentileBracketBackgroundStyle } from '@/shared/lib/table';
 import { type CSSProperties } from 'react';
 
 const JAM_CLUSTER_COVERAGE_BG = 'var(--color-gray-100)';
 const JAM_POSITIVE_SCALE_TARGET = 'var(--color-mint-300)';
+const JAM_POSITIVE_SCALE_MID = 'var(--color-mint-150)';
 
 const JAM_AVERAGE_POSITION_BG = {
   default: JAM_CLUSTER_COVERAGE_BG,
@@ -23,13 +26,12 @@ export function getJamClusterCoverageStyle(value: number | null | undefined): CS
   }
 
   const normalizedValue = Math.max(0, Math.min(1, value));
-  const redWeight = Math.round((1 - normalizedValue) * 100);
 
   return {
     backgroundColor:
-      redWeight === 0
+      normalizedValue === 1
         ? JAM_CLUSTER_COVERAGE_BG
-        : `color-mix(in srgb, var(--color-red-100) ${redWeight}%, ${JAM_CLUSTER_COVERAGE_BG})`,
+        : colorMixCss('var(--color-red-100)', JAM_CLUSTER_COVERAGE_BG, normalizedValue),
   };
 }
 
@@ -42,13 +44,12 @@ export function getJamViewsStyle(
   }
 
   const normalizedValue = Math.max(0, Math.min(1, value / maxValue));
-  const greenWeight = Math.round(normalizedValue * 100);
 
   return {
     backgroundColor:
-      greenWeight === 0
+      normalizedValue === 0
         ? JAM_CLUSTER_COVERAGE_BG
-        : `color-mix(in srgb, ${JAM_POSITIVE_SCALE_TARGET} ${greenWeight}%, ${JAM_CLUSTER_COVERAGE_BG})`,
+        : colorMixCss(JAM_CLUSTER_COVERAGE_BG, JAM_POSITIVE_SCALE_TARGET, normalizedValue),
   };
 }
 
@@ -57,4 +58,39 @@ export function getJamClicksStyle(
   maxValue: number,
 ): CSSProperties {
   return getJamViewsStyle(value, maxValue);
+}
+
+export function getJamPercentilePositiveStyle(
+  value: number | null | undefined,
+  scale: NumericColumnScale,
+): CSSProperties {
+  if (value === null || value === undefined || value === 0) {
+    return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
+  }
+
+  if (
+    scale.max === null ||
+    !Number.isFinite(scale.max) ||
+    scale.max <= 0 ||
+    scale.columnGradientScaleUpper === null ||
+    !Number.isFinite(scale.columnGradientScaleUpper) ||
+    scale.min === null ||
+    scale.columnGradientScaleUpper <= scale.min
+  ) {
+    return getJamViewsStyle(value, scale.max ?? 0);
+  }
+
+  return (
+    getPercentileBracketBackgroundStyle({
+      raw: value,
+      columnValueMin: scale.min,
+      columnValueMax: scale.max,
+      columnGradientScaleUpper: scale.columnGradientScaleUpper,
+      colors: {
+        low: JAM_CLUSTER_COVERAGE_BG,
+        mid: JAM_POSITIVE_SCALE_MID,
+        high: JAM_POSITIVE_SCALE_TARGET,
+      },
+    }) ?? { backgroundColor: JAM_CLUSTER_COVERAGE_BG }
+  );
 }
