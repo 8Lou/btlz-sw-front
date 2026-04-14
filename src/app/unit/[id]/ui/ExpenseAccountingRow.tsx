@@ -10,6 +10,8 @@ import { useCallback, useContext, useEffect, useState } from 'react';
 import { UnitRow } from '@/app/unit/[id]/model';
 import useExpenseAccountingStore from '@/app/unit/[id]/model/useExpenseAccountingStore';
 import { UnitDataContext } from '@/app/unit/[id]/model/dataContext';
+import { useQueryClient } from '@tanstack/react-query';
+import { expenseQueryKeys } from '@/features/unit/expense-accounting/api/barcodes.hooks';
 
 export default function ExpenseAccountingRow({ row }: { row: Row<UnitRow> }) {
   const { close } = useExpenseAccountingStore();
@@ -22,6 +24,7 @@ export default function ExpenseAccountingRow({ row }: { row: Row<UnitRow> }) {
   const statusKey = workspaceId ? `${workspaceId}-${row.original.nmId}` : '';
   const currentStatus = statusKey ? statuses[statusKey] : undefined;
   const currentStatusMarker = `${currentStatus?.calcId ?? ''}|${currentStatus?.date ?? ''}`;
+  const queryClient = useQueryClient();
 
   const handleClose = useCallback(() => {
     if (hasDraftChanges) {
@@ -61,6 +64,21 @@ export default function ExpenseAccountingRow({ row }: { row: Row<UnitRow> }) {
     },
     [currentStatusMarker, row.original.nmId],
   );
+
+  useEffect(() => {
+    if (
+      currentStatus?.status &&
+      [UnitStatusType.DONE, UnitStatusType.SKIPPED].includes(currentStatus?.status)
+    ) {
+      queryClient.invalidateQueries({
+        // TODO: Тут невозможно, чтобы workspaceId был пуст. После рефакторинга
+        // должно быть так, что workspaceId в принципе никогда не может быть пустым,
+        // поэтому пока костыль через !
+        queryKey: expenseQueryKeys.detail(workspaceId!, row.original.nmId),
+      });
+      return;
+    }
+  }, [queryClient, row.original.nmId, workspaceId, currentStatus?.status]);
 
   useEffect(() => {
     if (pendingRefreshMarker === null) return;
