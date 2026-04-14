@@ -7,7 +7,8 @@ import { type TableConfig } from '@/shared/ui/table/config';
 const config: TableConfig = {
   enableLeftShadow: true,
   headerHeight: 90,
-  estimateRowHeight: 59,
+  rowHeight: 40,
+  estimateRowHeight: 40,
   enableVirtualization: false,
   enableColumnVirtualization: false,
   rowOverscan: 8,
