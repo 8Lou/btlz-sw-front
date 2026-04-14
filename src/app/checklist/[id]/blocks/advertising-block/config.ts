@@ -38,7 +38,13 @@ export type FlatRateFieldName =
   | 'ctrRsManual'
   | 'cpcRsManual'
   | 'cpmRsManual'
-  | 'advSumRsManual';
+  | 'advSumRsManual'
+  | 'viewsPpc'
+  | 'clicksPpc'
+  | 'ctrPpc'
+  | 'cpcPpc'
+  | 'cpmPpc'
+  | 'advSumPpc';
 
 export type FlatRateColumnType = 'standard' | 'ctr';
 
@@ -53,7 +59,8 @@ export interface FlatRateColumnConfig {
     | 'ctrSearchAutoSubjectDiff'
     | 'ctrManualSubjectDiff'
     | 'ctrRsManualSubjectDiff'
-    | 'ctrSearchManualSubjectDiff';
+    | 'ctrSearchManualSubjectDiff'
+    | 'ctrPpcSubjectDiff';
   format: CellFormat;
   fractionDigits?: number;
   type: FlatRateColumnType;
@@ -88,6 +95,9 @@ export const getFlatRateCtrManualSubjectDiffClassName = (value: number | null): 
   getFlatRateCtrDiffClassName(value);
 
 export const getFlatRateCtrSearchManualSubjectDiffClassName = (value: number | null): string =>
+  getFlatRateCtrDiffClassName(value);
+
+export const getFlatRateCtrPpcSubjectDiffClassName = (value: number | null): string =>
   getFlatRateCtrDiffClassName(value);
 
 const FLAT_RATE_CPC_SHARE_GRADIENT_STOPS: ReadonlyArray<{ t: number; color: string }> = [
@@ -190,6 +200,12 @@ export const getFlatRateClicksSearchManualColor = (
   min: number | null,
   max: number | null,
 ): string | null => getFlatRateClicksRsAutoColor(value, min, max);
+
+export const getFlatRateClicksPpcColor = (
+  value: number | null,
+  min: number | null,
+  max: number | null,
+): string | null => getFlatRateClicksRsManualColor(value, min, max);
 
 export const FLAT_RATE_AUTO_COLUMNS: FlatRateColumnConfig[] = [
   {
@@ -518,6 +534,59 @@ export const MANUAL_BID_SEARCH_COLUMNS: FlatRateColumnConfig[] = [
     name: 'Расходы',
     tooltip: 'описание',
     fieldName: 'advSumSearchManual',
+    format: CELL_FORMAT.RUB,
+    type: 'standard',
+  },
+] as const;
+
+export const MANUAL_BID_PPC_COLUMNS: FlatRateColumnConfig[] = [
+  {
+    id: 'viewsPpc',
+    name: 'Показов',
+    tooltip: 'Сумма показов по оплате за клик за день',
+    fieldName: 'viewsPpc',
+    format: CELL_FORMAT.NUMBER,
+    type: 'standard',
+  },
+  {
+    id: 'clicksPpc',
+    name: 'Кликов',
+    tooltip: 'Сумма кликов по оплате за клик за день',
+    fieldName: 'clicksPpc',
+    format: CELL_FORMAT.NUMBER,
+    type: 'standard',
+  },
+  {
+    id: 'ctrPpc',
+    name: 'CTR',
+    tooltip: 'Показатель кликабельности по оплате за клик за день',
+    fieldName: 'ctrPpc',
+    subjectDiffFieldName: 'ctrPpcSubjectDiff',
+    format: CELL_FORMAT.PERCENT,
+    type: 'ctr',
+  },
+  {
+    id: 'cpcPpc',
+    name: 'CPC',
+    tooltip: 'Средняя цена за клик по оплате за клик за день',
+    fieldName: 'cpcPpc',
+    format: CELL_FORMAT.RUB,
+    fractionDigits: 2,
+    type: 'standard',
+  },
+  {
+    id: 'cpmPpc',
+    name: 'CPM',
+    tooltip: 'Цена за 1000 показов по оплате за клик за день',
+    fieldName: 'cpmPpc',
+    format: CELL_FORMAT.RUB,
+    type: 'standard',
+  },
+  {
+    id: 'advSumPpc',
+    name: 'Расходы',
+    tooltip: 'Расходы по оплате за клик за день',
+    fieldName: 'advSumPpc',
     format: CELL_FORMAT.RUB,
     type: 'standard',
   },

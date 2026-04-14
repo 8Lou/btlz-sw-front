@@ -11,6 +11,7 @@ import {
   getFlatRateClicksRsManualColor,
   getFlatRateClicksSearchAutoColor,
   getFlatRateClicksSearchManualColor,
+  getFlatRateClicksPpcColor,
   getFlatRateCpcShareColor,
 } from './config';
 import type { GradientValue } from '@/app/checklist/[id]/model/checklist.types';
@@ -54,6 +55,8 @@ const getCpcNumeratorValue = (fieldName: FlatRateFieldName, row: ChecklistRow): 
       return getNumberValue(row.cpcManual);
     case 'cpcSearchManual':
       return getNumberValue(row.cpcSearchManual);
+    case 'cpcPpc':
+      return getNumberValue(row.cpcPpc);
     default:
       return null;
   }
@@ -65,7 +68,8 @@ const isCpcFieldName = (fieldName: FlatRateFieldName): boolean =>
   fieldName === 'cpcSearchAuto' ||
   fieldName === 'cpcRsManual' ||
   fieldName === 'cpcManual' ||
-  fieldName === 'cpcSearchManual';
+  fieldName === 'cpcSearchManual' ||
+  fieldName === 'cpcPpc';
 
 const getClicksValue = (fieldName: FlatRateFieldName, row: ChecklistRow): number | null => {
   switch (fieldName) {
@@ -81,6 +85,8 @@ const getClicksValue = (fieldName: FlatRateFieldName, row: ChecklistRow): number
       return getNumberValue(row.clicksManual);
     case 'clicksSearchManual':
       return getNumberValue(row.clicksSearchManual);
+    case 'clicksPpc':
+      return getNumberValue(row.clicksPpc);
     default:
       return null;
   }
@@ -105,6 +111,8 @@ const getClicksColor = (
       return getFlatRateClicksManualColor(value, minValue, maxValue);
     case 'clicksSearchManual':
       return getFlatRateClicksSearchManualColor(value, minValue, maxValue);
+    case 'clicksPpc':
+      return getFlatRateClicksPpcColor(value, minValue, maxValue);
     default:
       return null;
   }
