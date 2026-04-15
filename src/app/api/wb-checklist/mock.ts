@@ -134,7 +134,7 @@ function buildMockDay(index: number, total: number, date: string): ChecklistDay 
     organicPercent: gv(Number((0.22 + t * 0.53).toFixed(4))),
     openCardCount: gv(Math.round(400 + t * 2400)),
     openCardDynamic: Number((-0.12 + t * 0.34).toFixed(4)),
-    avgPosition: gv(Number((98 - t * 72).toFixed(2))),
+    avgPosition: Number((98 - t * 72).toFixed(2)),
     advSum: advSumTotal,
     externalCosts,
     externalSources: 'marketplace',
