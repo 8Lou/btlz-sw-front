@@ -41,8 +41,9 @@ const cardConversions14dGroup = columnHelper.group({
         thStyles: commonThStyles,
         tooltipText: 'Конверсия из клика в корзину за крайние 14Д',
         tdStyles(data) {
-          const percent = data.clickToCartGradientPercent ?? 0;
-          return clickToCartScale(percent);
+          if (!data.clickToCartGradientPercent) return {};
+
+          return clickToCartScale(data.clickToCartGradientPercent);
         },
       },
       cell: ({ row }) => formatPercent(row.original.clickToCart),
@@ -55,8 +56,9 @@ const cardConversions14dGroup = columnHelper.group({
         thStyles: commonThStyles,
         tooltipText: 'Конверсия из корзины в заказ за крайние 14Д',
         tdStyles(data) {
-          const percent = data.cartToOrderGradientPercent ?? 0;
-          return cartToOrderScale(percent);
+          if (!data.cartToOrderGradientPercent) return {};
+
+          return cartToOrderScale(data.cartToOrderGradientPercent);
         },
       },
       cell: ({ row }) => formatPercent(row.original.cartToOrder),
@@ -70,8 +72,9 @@ const cardConversions14dGroup = columnHelper.group({
         thStyles: commonThStyles,
         tooltipText: 'Конверсия из клика в заказ за крайние 14Д',
         tdStyles(data) {
-          const percent = data.clickToOrderGradientPercent ?? 0;
-          return clickToOrderScale(percent);
+          if (!data.clickToOrderGradientPercent) return {};
+
+          return clickToOrderScale(data.clickToOrderGradientPercent);
         },
       },
       cell: ({ row }) => formatPercent(row.original.clickToOrder),
