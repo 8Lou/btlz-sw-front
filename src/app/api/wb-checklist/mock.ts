@@ -57,6 +57,13 @@ function buildMockDay(index: number, total: number, date: string): ChecklistDay 
   const clicksPpcVal = 200 + Math.round(t * 400);
   const cpcPpcVal = Number((1.1 + t * 1.8).toFixed(2));
   const advSumPpc = index % 3 === 0 ? 0 : Number((clicksPpcVal * cpcPpcVal).toFixed(2));
+  const advSumTotal = Number((advSumAuto + advSumManual + advSumPpc).toFixed(2));
+  const externalCosts = Math.round(1500 + t * 5500);
+  const promoCountVal = Math.round(5 + t * 35);
+  const promoTotalCostVal = Math.round(2_000 + t * 18_000);
+  const ordersBuyoutsCountFactVal = Math.round(60 + t * 490);
+  const ordersCountCanceledFactVal = Math.round(3 + t * 30);
+  const ordersCountReturnedFactVal = Math.round(2 + t * 26);
 
   return {
     date,
@@ -123,6 +130,51 @@ function buildMockDay(index: number, total: number, date: string): ChecklistDay 
     ordersCount: Math.round(30 + t * 400),
     orderPrice: Math.round(380 + t * 2800),
     cartToOrderConversion: Number((0.12 + t * 0.45).toFixed(4)),
+    openCardCountJam: gv(Math.round(130 + t * 650)),
+    organicPercent: gv(Number((0.22 + t * 0.53).toFixed(4))),
+    openCardCount: gv(Math.round(400 + t * 2400)),
+    openCardDynamic: Number((-0.12 + t * 0.34).toFixed(4)),
+    avgPosition: gv(Number((98 - t * 72).toFixed(2))),
+    advSum: advSumTotal,
+    externalCosts,
+    externalSources: 'marketplace',
+    advPercent: gv(Number((0.14 + t * 0.31).toFixed(4))),
+    inWayToClient: Math.round(15 + t * 75),
+    inWayFromClient: Math.round(7 + t * 55),
+    returnsPlan: Math.round(4 + t * 28),
+    stocksTotal: gv(Math.round(250 + t * 1800)),
+    stocksRub: Math.round(180_000 + t * 1_950_000),
+    returnsPlanRub: Math.round(4_200 + t * 41_000),
+    allStocksRub: gv(Math.round(210_000 + t * 2_120_000)),
+    ordersDyn: gv(Number((-0.08 + t * 0.4).toFixed(4))),
+    stocksEnoughFor: gv(Number((3.5 + t * 21).toFixed(2))),
+    stocksEnoughForWithBuyoutPerc: gv(Number((2.7 + t * 18).toFixed(2))),
+    valuationCount: gv(Math.round(80 + t * 780)),
+    cardRating: Number((4.2 + t * 0.7).toFixed(2)),
+    stocks: Math.round(90 + t * 910),
+    localization: gv(Number((0.54 + t * 0.41).toFixed(4))),
+    ordersCountTotalCentral: Math.round(10 + t * 120),
+    localizationPercentCentral: gv(Number((0.52 + t * 0.28).toFixed(4))),
+    ordersCountTotalNorthwest: Math.round(7 + t * 90),
+    localizationPercentNorthwest: gv(Number((0.48 + t * 0.3).toFixed(4))),
+    ordersCountTotalSouthCaucasus: Math.round(5 + t * 70),
+    localizationPercentSouthCaucasus: gv(Number((0.45 + t * 0.32).toFixed(4))),
+    ordersCountTotalVolga: Math.round(6 + t * 85),
+    localizationPercentVolga: gv(Number((0.5 + t * 0.27).toFixed(4))),
+    ordersCountTotalFareast: Math.round(3 + t * 50),
+    localizationPercentFareast: gv(Number((0.42 + t * 0.35).toFixed(4))),
+    ordersCountTotalUral: Math.round(4 + t * 65),
+    localizationPercentUral: gv(Number((0.47 + t * 0.3).toFixed(4))),
+    promoSum: Math.round(11_000 + t * 145_000),
+    promoCount: gv(promoCountVal),
+    promoTotalCost: gv(promoTotalCostVal),
+    clickToOrderConversion: gv(Number((0.006 + t * 0.07).toFixed(4))),
+    ordersBuyoutsSumRubFact: Math.round(22_000 + t * 390_000),
+    ordersBuyoutsCountFact: gv(ordersBuyoutsCountFactVal),
+    ordersSumRubCanceledFact: Math.round(1_200 + t * 29_000),
+    ordersCountCanceledFact: gv(ordersCountCanceledFactVal),
+    ordersSumRubReturnedFact: Math.round(900 + t * 26_000),
+    ordersCountReturnedFact: gv(ordersCountReturnedFactVal),
   };
 }
 
