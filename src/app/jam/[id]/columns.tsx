@@ -3,6 +3,7 @@
 import { type WbJamRowDto } from '@/api/model/wb-jam.types';
 import {
   getJamAveragePositionStyle,
+  getJamCardConvStyle,
   getJamClicksStyle,
   getJamClusterCoverageStyle,
   getJamPercentilePositiveStyle,
@@ -44,17 +45,19 @@ const renderSortableGroupHeader = (title: string, columnId: string, table: Table
 };
 
 export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
-  const { maxImpressions, maxTotalOpenCard, maxTotalAddToCart } = rows.reduce(
+  const { maxImpressions, maxTotalOpenCard, maxTotalAddToCart, maxSalesPercent } = rows.reduce(
     (acc, row) => {
       if ((row.impressions || 0) > acc.maxImpressions) acc.maxImpressions = row.impressions || 0;
       if ((row.totalOpenCard || 0) > acc.maxTotalOpenCard)
         acc.maxTotalOpenCard = row.totalOpenCard || 0;
       if ((row.totalAddToCart || 0) > acc.maxTotalAddToCart)
         acc.maxTotalAddToCart = row.totalAddToCart || 0;
+      if ((row.salesPercent || 0) > acc.maxSalesPercent)
+        acc.maxSalesPercent = row.salesPercent || 0;
 
       return acc;
     },
-    { maxImpressions: 0, maxTotalOpenCard: 0, maxTotalAddToCart: 0 },
+    { maxImpressions: 0, maxTotalOpenCard: 0, maxTotalAddToCart: 0, maxSalesPercent: 0 },
   );
   const totalOrdersScale = getNumericColumnMinMaxPercentileUpper(rows, (row) => row.totalOrders, {
     gradientScalePercentile: 50,
@@ -295,6 +298,53 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
             tdStyles: (row) => getJamPercentilePositiveStyle(row.totalOrders, totalOrdersScale),
           },
           cell: ({ row }) => formatNumberNullable(row.original.totalOrders),
+        },
+      ],
+    },
+    {
+      id: 'salesPercent_group',
+      header: ({ table }) => renderSortableGroupHeader('% Продаж', 'salesPercent', table),
+      meta: {
+        thClassName: commonThClassName,
+        tooltipText: 'Доля продаж по каждому отдельному запросу от общего количества заказов',
+      },
+      columns: [
+        {
+          accessorKey: 'salesPercent',
+          id: 'salesPercent',
+          header: ({ table }) =>
+            formatFractionPercentNullable(table.options.meta?.summary?.salesPercent, 2),
+          size: 100,
+          meta: {
+            thClassName: summaryThClassName,
+            tdClassName: commonTdClassName,
+            tdStyles: (row) => getJamViewsStyle(row.salesPercent, maxSalesPercent),
+          },
+          cell: ({ row }) => formatFractionPercentNullable(row.original.salesPercent, 2),
+        },
+      ],
+    },
+    {
+      id: 'cartConvJam_group',
+      header: ({ table }) => renderSortableGroupHeader('Конв.\nкарточки', 'cartConvJam', table),
+      meta: {
+        thClassName: commonThClassName,
+        tooltipText: 'Формула: Заказы / Клики общие',
+      },
+      columns: [
+        {
+          accessorKey: 'cartConvJam',
+          id: 'cartConvJam',
+          header: ({ table }) =>
+            formatFractionPercentNullable(table.options.meta?.summary?.cartConvJam, 2),
+          size: 100,
+          meta: {
+            thClassName: summaryThClassName,
+            tdClassName: commonTdClassName,
+            tdStyles: (row, table) =>
+              getJamCardConvStyle(row.cartConvJam, table.options.meta?.summary?.cartConvJam),
+          },
+          cell: ({ row }) => formatFractionPercentNullable(row.original.cartConvJam, 2),
         },
       ],
     },
