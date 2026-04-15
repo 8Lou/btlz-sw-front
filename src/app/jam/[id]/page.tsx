@@ -31,12 +31,14 @@ export default function JamPage() {
   } = useJamFilters(workspaceId);
 
   const [rows, setRows] = useState<WbJamRowDto[]>([]);
+  const [summary, setSummary] = useState<WbJamRowDto | null>(null);
   const [sorting, setSorting] = useState<SortingState>([]);
   const columns = useMemo(() => getJamColumns(rows), [rows]);
 
   useEffect(() => {
     if (!workspaceId || !selectedNmIdNumber || !dateFrom || !dateTo) {
       setRows([]);
+      setSummary(null);
       return;
     }
 
@@ -46,11 +48,13 @@ export default function JamPage() {
       .then((response) => {
         if (cancelled) return;
         setRows(response.rows);
+        setSummary(response.summary);
       })
       .catch((error) => {
         if (cancelled) return;
         console.error(error);
         setRows([]);
+        setSummary(null);
       });
 
     return () => {
@@ -66,6 +70,9 @@ export default function JamPage() {
     onSortingChange: setSorting,
     state: {
       sorting,
+    },
+    meta: {
+      summary: summary ?? undefined,
     },
     initialState: {
       columnPinning: { left: [JAM_CLUSTER_COLUMN_ID] },
