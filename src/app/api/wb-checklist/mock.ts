@@ -119,6 +119,10 @@ function buildMockDay(index: number, total: number, date: string): ChecklistDay 
     addToCartCount: Math.round(25 + t * 210),
     cardPrice: Math.round(450 + t * 3200),
     addToCartConversion: Number((0.08 + t * 0.42).toFixed(4)),
+    ordersSumRub: Math.round(12_000 + t * 180_000),
+    ordersCount: Math.round(30 + t * 400),
+    orderPrice: Math.round(380 + t * 2800),
+    cartToOrderConversion: Number((0.12 + t * 0.45).toFixed(4)),
   };
 }
 
@@ -214,6 +218,10 @@ export const CHECKLIST_MOCK: ChecklistResponse = {
     addToCartCount: 1950,
     cardPrice: 12_800,
     addToCartConversion: 0.198,
+    ordersSumRub: 1_250_000,
+    ordersCount: 4200,
+    orderPrice: 9800,
+    cartToOrderConversion: 0.31,
   },
   days: generateDays(14),
 };

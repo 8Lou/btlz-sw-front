@@ -12,21 +12,20 @@ export type ConversionSubgroupColumnBinding = {
   rowValue: (row: ChecklistRow) => unknown;
   summaryValue: (summary: ChecklistSummary | undefined) => unknown;
 };
-
-export interface ConversionSubgroupMetricsParams {
+export interface ConversionOrdersSubgroupParams {
   groupLabel: string;
-  moneyColumnHeader: 'Сумма' | 'Цена';
-  piecesCountColumn: ConversionSubgroupColumnBinding;
-  moneyRubColumn: ConversionSubgroupColumnBinding;
-  shareFractionColumn: ConversionSubgroupColumnBinding;
+  ordersSumColumn: ConversionSubgroupColumnBinding;
+  ordersCountColumn: ConversionSubgroupColumnBinding;
+  orderPriceColumn: ConversionSubgroupColumnBinding;
+  cartToOrderConversionColumn: ConversionSubgroupColumnBinding;
 }
-
-export function buildConversionSubgroupMetrics(
-  params: ConversionSubgroupMetricsParams,
+function buildPiecesMoneyShareMetricColumns(
+  groupLabel: string,
+  moneyColumnHeader: 'Сумма' | 'Цена',
+  piecesCountColumn: ConversionSubgroupColumnBinding,
+  moneyRubColumn: ConversionSubgroupColumnBinding,
+  shareFractionColumn: ConversionSubgroupColumnBinding,
 ): ConversionMetricColumnConfig[] {
-  const { groupLabel, moneyColumnHeader, piecesCountColumn, moneyRubColumn, shareFractionColumn } =
-    params;
-
   const moneyColumnTooltip =
     moneyColumnHeader === 'Цена' ? `${groupLabel}: цена, ₽` : `${groupLabel}: сумма, ₽`;
 
@@ -63,5 +62,59 @@ export function buildConversionSubgroupMetrics(
       size: 88,
       conditionalFormatting: CONVERSION_RULES_PERCENT_GTE_02,
     },
+  ];
+}
+
+export interface ConversionSubgroupMetricsParams {
+  groupLabel: string;
+  moneyColumnHeader: 'Сумма' | 'Цена';
+  piecesCountColumn: ConversionSubgroupColumnBinding;
+  moneyRubColumn: ConversionSubgroupColumnBinding;
+  shareFractionColumn: ConversionSubgroupColumnBinding;
+}
+
+export function buildConversionSubgroupMetrics(
+  params: ConversionSubgroupMetricsParams,
+): ConversionMetricColumnConfig[] {
+  const { groupLabel, moneyColumnHeader, piecesCountColumn, moneyRubColumn, shareFractionColumn } =
+    params;
+
+  return buildPiecesMoneyShareMetricColumns(
+    groupLabel,
+    moneyColumnHeader,
+    piecesCountColumn,
+    moneyRubColumn,
+    shareFractionColumn,
+  );
+}
+
+export function buildConversionOrdersSubgroupMetrics(
+  params: ConversionOrdersSubgroupParams,
+): ConversionMetricColumnConfig[] {
+  const {
+    groupLabel,
+    ordersSumColumn,
+    ordersCountColumn,
+    orderPriceColumn,
+    cartToOrderConversionColumn,
+  } = params;
+
+  return [
+    {
+      id: ordersSumColumn.id,
+      headerLabel: 'Сумма',
+      tooltip: `${groupLabel}: сумма, ₽`,
+      rowValue: ordersSumColumn.rowValue,
+      summaryValue: ordersSumColumn.summaryValue,
+      format: 'currency',
+      size: 100,
+    },
+    ...buildPiecesMoneyShareMetricColumns(
+      groupLabel,
+      'Цена',
+      ordersCountColumn,
+      orderPriceColumn,
+      cartToOrderConversionColumn,
+    ),
   ];
 }

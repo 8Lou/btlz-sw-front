@@ -8,6 +8,7 @@ import {
 import {
   conversionsBasketGroupColumn,
   conversionsDeferredGroupColumn,
+  conversionsOrdersGroupColumn,
 } from '@/app/checklist/[id]/blocks/conversions-block/buildConversionsColumns';
 
 export type {
@@ -36,5 +37,6 @@ export const conversionsBlock: ChecklistTableBlock<ChecklistRow> = {
   columns: [
     conversionsDeferredGroupColumn,
     conversionsBasketGroupColumn,
+    conversionsOrdersGroupColumn,
   ] as ColumnDef<ChecklistRow>[],
 };
