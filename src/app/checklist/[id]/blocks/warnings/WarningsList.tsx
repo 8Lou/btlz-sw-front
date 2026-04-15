@@ -72,7 +72,7 @@ const WarningsList = () => {
           </div>
 
           {group.items.map((item, idx) => (
-            <div key={idx} className="flex border-b border-gray-300">
+            <div key={idx} className="flex border-b border-gray-300 items-center">
               <div className={clsx(indicatorColClass, 'px-3 py-2', headerCellClass)}>
                 {item.indicator}
               </div>
