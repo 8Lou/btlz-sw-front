@@ -56,7 +56,12 @@ const VirtualTableBody = <TRowData extends RowData>({
   const sectionBarGridStyle = useMemo(() => {
     if (hasPinnedRows) return undefined;
     if (config.enableVirtualization || !config.enableSectionBarRowSpan) return undefined;
-    if (!visibleLeafColumns.some((c) => c.columnDef.meta?.isSectionBar)) return undefined;
+    if (
+      !visibleLeafColumns.some(
+        (c) => c.columnDef.meta?.isSectionBar || c.columnDef.meta?.spanAllRowsInBody,
+      )
+    )
+      return undefined;
 
     const gridTemplateColumns = visibleLeafColumns.reduce((acc, c, index) => {
       const columnValue = c.columnDef.meta?.isFluid ? 'minmax(0, 1fr)' : `${c.getSize()}px`;

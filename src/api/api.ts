@@ -15,3 +15,4 @@ export * from './wb-tags.api';
 export * from './wb-search-keys.api';
 export * from './wb-plan-month.api';
 export * from './wb-notes.api';
+export * from './wb-warnings.api';

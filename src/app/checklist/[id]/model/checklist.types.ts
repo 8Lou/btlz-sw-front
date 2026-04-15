@@ -1,3 +1,5 @@
+import type { WbWarning } from '@/api/model';
+
 export interface ChecklistGeneral {
   imageUrl: string;
   nmId: string;
@@ -167,6 +169,7 @@ export interface ChecklistResponse {
   maxValues: ChecklistMaxValues;
   summary: ChecklistSummary;
   days: ChecklistDay[];
+  warnings?: WbWarning[];
 }
 
 export interface ChecklistFiltersRequest {

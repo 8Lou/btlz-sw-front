@@ -26,9 +26,11 @@ import { baseBlock } from './base';
 import { mockBlock } from './mock';
 import { createTableGapBlock } from './table-gap-block';
 import { notesBlock } from './notes';
+import { warningsBlock } from './warnings';
 
 export const CHECKLIST_TABLE_BLOCKS: ChecklistTableBlock<ChecklistRow>[] = [
   baseBlock,
+  warningsBlock,
   notesBlock,
   // TODO: удалить после реализации блоков
   mockBlock,
