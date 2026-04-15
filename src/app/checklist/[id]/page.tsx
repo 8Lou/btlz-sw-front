@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useChecklistSections } from './model/useChecklistSections';
 import { useWorkspaceId } from '@/contexts/WorkspaceContext';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
@@ -100,14 +100,17 @@ export default function ChecklistPage() {
     localStorage.setItem(datePersistKey, formatDateToIso(date));
   }, [date, datePersistKey]);
 
-  const handleCategoryFiltersChange = (resolved: Record<string, string[]> | null) => {
-    if (!workspaceId) return;
-    if (!resolved) {
-      setAppliedFiltersData(undefined);
-      return;
-    }
-    getWbChecklistFilters(workspaceId, { filters: resolved }).then(setAppliedFiltersData);
-  };
+  const handleCategoryFiltersChange = useCallback(
+    (resolved: Record<string, string[]> | null) => {
+      if (!workspaceId) return;
+      if (!resolved) {
+        setAppliedFiltersData(undefined);
+        return;
+      }
+      getWbChecklistFilters(workspaceId, { filters: resolved }).then(setAppliedFiltersData);
+    },
+    [workspaceId],
+  );
 
   useEffect(() => {
     if (!nmId || !workspaceId || !date) return;
