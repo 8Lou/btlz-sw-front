@@ -168,6 +168,52 @@ export interface ChecklistDay {
   ordersCount?: number;
   orderPrice?: number;
   cartToOrderConversion?: number;
+  openCardCountJam: GradientValue;
+  organicPercent: GradientValue;
+  openCardCount: GradientValue;
+  openCardDynamic: number;
+  // TODO: на 15 апреля это поле ещё не приходит с бэка. Когда будет исправлено, убрать опциональность
+  avgPosition?: GradientValue;
+  advSum: number;
+  externalCosts: number;
+  externalSources: string;
+  advPercent: GradientValue;
+  inWayToClient: number;
+  inWayFromClient: number;
+  returnsPlan: number;
+  stocksTotal: GradientValue;
+  stocksRub: number;
+  returnsPlanRub: number;
+  allStocksRub: GradientValue;
+  ordersDyn: GradientValue;
+  stocksEnoughFor: GradientValue;
+  stocksEnoughForWithBuyoutPerc: GradientValue;
+  valuationCount: GradientValue;
+  cardRating: number;
+  stocks: number;
+  localization: GradientValue;
+  ordersCountTotalCentral: number;
+  localizationPercentCentral: GradientValue;
+  ordersCountTotalNorthwest: number;
+  localizationPercentNorthwest: GradientValue;
+  ordersCountTotalSouthCaucasus: number;
+  localizationPercentSouthCaucasus: GradientValue;
+  ordersCountTotalVolga: number;
+  localizationPercentVolga: GradientValue;
+  ordersCountTotalFareast: number;
+  localizationPercentFareast: GradientValue;
+  ordersCountTotalUral: number;
+  localizationPercentUral: GradientValue;
+  promoSum: number;
+  promoCount: GradientValue;
+  promoTotalCost: GradientValue;
+  clickToOrderConversion: GradientValue;
+  ordersBuyoutsSumRubFact: number;
+  ordersBuyoutsCountFact: GradientValue;
+  ordersSumRubCanceledFact: number;
+  ordersCountCanceledFact: GradientValue;
+  ordersSumRubReturnedFact: number;
+  ordersCountReturnedFact: GradientValue;
 }
 
 export interface ChecklistResponse {
