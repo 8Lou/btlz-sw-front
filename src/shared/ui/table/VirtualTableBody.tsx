@@ -43,7 +43,8 @@ const VirtualTableBody = <TRowData extends RowData>({
   const bottomRows = table.getBottomRows();
   const hasPinnedRows = topRows.length > 0 || bottomRows.length > 0;
   const rowVirtualizer = useTableVirtualizer(centerRows, tableContainerRef, config);
-  const tbodyHeight = `${rowVirtualizer.getTotalSize()}px`;
+  const trailingEmptyRowsHeight = Math.max(0, config.trailingEmptySpacePx ?? 0);
+  const tbodyHeight = `${rowVirtualizer.getTotalSize() + trailingEmptyRowsHeight}px`;
   const visibleColumnsKey =
     columnVirtualization.pinnedLeftColumns.length.toString() +
     '-' +
@@ -112,7 +113,10 @@ const VirtualTableBody = <TRowData extends RowData>({
     return (
       <>
         {renderStaticRows(topRows, 'top')}
-        {renderStaticRows(centerRows, false, sectionBarGridStyle)}
+        {renderStaticRows(centerRows, false, {
+          ...sectionBarGridStyle,
+          paddingBottom: trailingEmptyRowsHeight || undefined,
+        })}
         {renderStaticRows(bottomRows, 'bottom')}
       </>
     );

@@ -23,7 +23,7 @@ export function ColumnHeaderBadge({ color, value, title, className }: ColumnHead
       >
         <div className="cursor-pointer flex flex-col items-center justify-center text-xs font-medium">
           <span>{title}</span>
-          <span>{value}</span>
+          <span className="text-sm -mt-0.5">{value}</span>
         </div>
       </InfoTooltip>
     </div>

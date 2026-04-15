@@ -144,6 +144,20 @@
   --color-lavender: #efedf6;
   --color-peach: #fff0e1;
   --color-coral-light: #ffe3e1;
+  --color-green-150: #d5eee2;
+  --color-yellow-120: #fff5da;
+  --color-yellow-320: #fed666;
+  --color-green-300: #57bb89;
+  --color-green-250: #8cc486;
+  --color-lime-300: #c0cc74;
+  --color-yellow-280: #f5d36a;
+  --color-yellow-260: #f8c66b;
+  --color-yellow-300: #ffd666;
+  --color-orange-250: #f7ab6e;
+  --color-orange-300: #f29e6f;
+  --color-orange-350: #ed9171;
+  --color-coral-300: #ea8772;
+  --color-coral-350: #e67b72;
   --color-weekly-positive-alpha: #17c65333;
   --color-weekly-negative-alpha: #f8285a33;
 
@@ -279,6 +293,19 @@ body {
 .pinned-left-edge-shadow {
   box-shadow: 8px 0px 10px rgba(0, 0, 0, 0.1);
   border-right: 1px solid var(--color-gray-400);
+}
+
+.checklist-row-selection tr[aria-selected='true'] > td {
+  border-top: 1px solid var(--color-primary-500);
+  border-bottom: 1px solid var(--color-primary-500);
+}
+
+.checklist-row-selection tr[aria-selected='true'] > td > * {
+  box-shadow: inset 0 0 0 9999px color-mix(in srgb, var(--color-primary-500) 22%, transparent);
+}
+
+.checklist-row-selection .checklist-row-selector-btn {
+  background-color: inherit;
 }
 
 /* Стили для ограничения строк в заголовках таблицы */

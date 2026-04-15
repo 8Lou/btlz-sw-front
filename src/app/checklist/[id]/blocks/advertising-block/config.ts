@@ -1,6 +1,6 @@
 import { CellFormat } from '@/shared/ui/table/cells/editable';
 import { CELL_FORMAT } from '@/app/planning/month/[id]/blocks/constants';
-import { interpolateHexColor } from '@/shared/lib/color-scale';
+import { colorMixCss } from '@/shared/lib/color-scale';
 
 export type FlatRateFieldName =
   | 'viewsAuto'
@@ -101,11 +101,17 @@ export const getFlatRateCtrPpcSubjectDiffClassName = (value: number | null): str
   getFlatRateCtrDiffClassName(value);
 
 const FLAT_RATE_CPC_SHARE_GRADIENT_STOPS: ReadonlyArray<{ t: number; color: string }> = [
-  { t: 0, color: '#57BB89' },
-  { t: 0.25, color: '#ABC978' },
-  { t: 0.5, color: '#FED666' },
-  { t: 0.75, color: '#F3A96E' },
-  { t: 1, color: '#E67C73' },
+  { t: 0, color: 'var(--color-white)' },
+  { t: 0.1, color: 'var(--color-green-250)' },
+  { t: 0.2, color: 'var(--color-lime-300)' },
+  { t: 0.3, color: 'var(--color-yellow-280)' },
+  { t: 0.4, color: 'var(--color-yellow-260)' },
+  { t: 0.5, color: 'var(--color-yellow-300)' },
+  { t: 0.6, color: 'var(--color-orange-250)' },
+  { t: 0.7, color: 'var(--color-orange-300)' },
+  { t: 0.8, color: 'var(--color-orange-350)' },
+  { t: 0.9, color: 'var(--color-coral-300)' },
+  { t: 1, color: 'var(--color-coral-350)' },
 ];
 
 const interpolateFlatRateCpcShareGradient = (t: number): string => {
@@ -118,7 +124,7 @@ const interpolateFlatRateCpcShareGradient = (t: number): string => {
     if (clamped <= b.t) {
       const span = b.t - a.t;
       const localT = span === 0 ? 0 : (clamped - a.t) / span;
-      return interpolateHexColor(a.color, b.color, localT);
+      return colorMixCss(a.color, b.color, localT);
     }
   }
 
@@ -131,9 +137,10 @@ export const getFlatRateCpcShareColor = (
   share: number | null,
   min: number | null,
   max: number | null,
-  checklistMaxCpc?: number | null,
-): string | null => {
+  _checklistMaxCpc?: number | null,
+) => {
   if (share === null || min === null || max === null) return null;
+  if (share <= min) return 'var(--color-white)';
 
   if (max > min) {
     let effMin = min;
@@ -145,67 +152,139 @@ export const getFlatRateCpcShareColor = (
       effMin = mid - spanFloor / 2;
       effMax = mid + spanFloor / 2;
     }
+    if (share <= effMin) return 'var(--color-white)';
     const t = (share - effMin) / (effMax - effMin);
     return interpolateFlatRateCpcShareGradient(t);
   }
-
-  if (checklistMaxCpc != null && checklistMaxCpc > 0) {
-    return interpolateFlatRateCpcShareGradient(Math.min(1, Math.max(0, share / checklistMaxCpc)));
-  }
-
-  return interpolateFlatRateCpcShareGradient(0.5);
+  return 'var(--color-white)';
 };
 
-const CLICKS_RS_AUTO_MIN_COLOR = '#D5EEE2';
-const CLICKS_RS_AUTO_MAX_COLOR = '#57BB89';
+const normalizeGradientRatio = (ratio: number | null | undefined): number | null => {
+  if (typeof ratio !== 'number' || Number.isNaN(ratio)) return null;
+  return Math.min(1, Math.max(0, ratio));
+};
+
+const getFlatRateColorByGradientRatio = (
+  ratio: number | null | undefined,
+  interpolate: (normalizedRatio: number) => string,
+) => {
+  const normalizedRatio = normalizeGradientRatio(ratio);
+  if (normalizedRatio === null) return null;
+  return interpolate(normalizedRatio);
+};
+
+export const getFlatRateCpcShareColorByGradient = (ratio: number | null) =>
+  getFlatRateColorByGradientRatio(ratio, interpolateFlatRateCpcShareGradient);
+
+const CLICKS_RS_AUTO_MIN_COLOR = 'var(--color-green-150)';
+const CLICKS_RS_AUTO_MAX_COLOR = 'var(--color-green-300)';
+const CLICKS_RS_AUTO_BASE_COLOR = 'var(--color-white)';
 
 export const getFlatRateClicksRsAutoColor = (
   value: number | null,
   min: number | null,
   max: number | null,
-): string | null => {
-  if (value === null || value === 0 || min === null || max === null) return null;
-  if (max <= min) return CLICKS_RS_AUTO_MAX_COLOR;
+) => {
+  if (value === null || min === null || max === null) return null;
+  if (value <= min) return CLICKS_RS_AUTO_BASE_COLOR;
+  if (max <= min) return CLICKS_RS_AUTO_BASE_COLOR;
 
   const ratio = (value - min) / (max - min);
-  return interpolateHexColor(CLICKS_RS_AUTO_MIN_COLOR, CLICKS_RS_AUTO_MAX_COLOR, ratio);
+  return colorMixCss(CLICKS_RS_AUTO_MIN_COLOR, CLICKS_RS_AUTO_MAX_COLOR, ratio);
 };
 
 export const getFlatRateClicksAutoColor = (
   value: number | null,
   min: number | null,
   max: number | null,
-): string | null => getFlatRateClicksRsAutoColor(value, min, max);
+) => getFlatRateClicksRsAutoColor(value, min, max);
 
 export const getFlatRateClicksSearchAutoColor = (
   value: number | null,
   min: number | null,
   max: number | null,
-): string | null => getFlatRateClicksRsAutoColor(value, min, max);
+) => getFlatRateClicksRsAutoColor(value, min, max);
 
 export const getFlatRateClicksRsManualColor = (
   value: number | null,
   min: number | null,
   max: number | null,
-): string | null => getFlatRateClicksRsAutoColor(value, min, max);
+) => getFlatRateClicksRsAutoColor(value, min, max);
 
 export const getFlatRateClicksManualColor = (
   value: number | null,
   min: number | null,
   max: number | null,
-): string | null => getFlatRateClicksRsAutoColor(value, min, max);
+) => getFlatRateClicksRsAutoColor(value, min, max);
 
 export const getFlatRateClicksSearchManualColor = (
   value: number | null,
   min: number | null,
   max: number | null,
-): string | null => getFlatRateClicksRsAutoColor(value, min, max);
+) => getFlatRateClicksRsAutoColor(value, min, max);
 
 export const getFlatRateClicksPpcColor = (
   value: number | null,
   min: number | null,
   max: number | null,
-): string | null => getFlatRateClicksRsManualColor(value, min, max);
+) => getFlatRateClicksRsManualColor(value, min, max);
+
+export const getFlatRateClicksColorByGradient = (ratio: number | null) =>
+  getFlatRateColorByGradientRatio(ratio, (normalizedRatio) =>
+    colorMixCss(CLICKS_RS_AUTO_BASE_COLOR, CLICKS_RS_AUTO_MAX_COLOR, normalizedRatio),
+  );
+
+const CPM_RS_AUTO_MIN_COLOR = 'var(--color-yellow-120)';
+const CPM_RS_AUTO_MAX_COLOR = 'var(--color-yellow-320)';
+const CPM_RS_AUTO_BASE_COLOR = 'var(--color-white)';
+
+export const getFlatRateCpmRsAutoColor = (
+  value: number | null,
+  min: number | null,
+  max: number | null,
+) => {
+  if (value === null || min === null || max === null) return null;
+  if (value <= min) return CPM_RS_AUTO_BASE_COLOR;
+  if (max <= min) return CPM_RS_AUTO_BASE_COLOR;
+
+  const ratio = (value - min) / (max - min);
+  return colorMixCss(CPM_RS_AUTO_MIN_COLOR, CPM_RS_AUTO_MAX_COLOR, ratio);
+};
+
+export const getFlatRateCpmAutoColor = (
+  value: number | null,
+  min: number | null,
+  max: number | null,
+) => getFlatRateCpmRsAutoColor(value, min, max);
+
+export const getFlatRateCpmSearchAutoColor = (
+  value: number | null,
+  min: number | null,
+  max: number | null,
+) => getFlatRateCpmRsAutoColor(value, min, max);
+
+export const getFlatRateCpmRsManualColor = (
+  value: number | null,
+  min: number | null,
+  max: number | null,
+) => getFlatRateCpmRsAutoColor(value, min, max);
+
+export const getFlatRateCpmManualColor = (
+  value: number | null,
+  min: number | null,
+  max: number | null,
+) => getFlatRateCpmRsAutoColor(value, min, max);
+
+export const getFlatRateCpmSearchManualColor = (
+  value: number | null,
+  min: number | null,
+  max: number | null,
+) => getFlatRateCpmRsAutoColor(value, min, max);
+
+export const getFlatRateCpmColorByGradient = (ratio: number | null | undefined) =>
+  getFlatRateColorByGradientRatio(ratio, (normalizedRatio) =>
+    colorMixCss(CPM_RS_AUTO_BASE_COLOR, CPM_RS_AUTO_MAX_COLOR, normalizedRatio),
+  );
 
 export const FLAT_RATE_AUTO_COLUMNS: FlatRateColumnConfig[] = [
   {
