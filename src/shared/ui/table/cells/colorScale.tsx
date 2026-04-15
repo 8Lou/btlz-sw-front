@@ -78,4 +78,11 @@ export const COLOR_SCALES = {
       breakpoints: breakpoints,
     });
   },
+  cr: (breakpoints: number[]) => {
+    return createColorScale({
+      // TODO: Вынести цвета в константы
+      colors: ['#f4cccc', '#fad199', '#ffd666', '#abc978', '#57bb8a'],
+      breakpoints: breakpoints,
+    });
+  },
 };

@@ -36,20 +36,6 @@ export const WIDTHS = {
   XL4: 228,
 };
 
-export const formattingColors = [
-  '#F4CCCC',
-  '#FF88A5',
-  '#FFB4C6',
-  '#FFB4C6',
-  '#FFF2CC',
-  '#FFBFA7',
-  '#FF956E',
-  '#B1E6C2',
-  '#B1E6C2',
-  '#45ce8a',
-  '#D9EAD3',
-];
-
 const calcColors = {
   good: 'var(--color-cell-positive)',
   bad: 'var(--color-cell-negative)',
@@ -62,4 +48,8 @@ export function getCalcBg(color: 'good' | 'bad' | 'warning') {
 
 export function createUnitBackgroundScale(breakpoints: number[]) {
   return (value: number) => ({ background: COLOR_SCALES.unit(breakpoints)(value) });
+}
+
+export function createUnitCrBackgroundScale(breakpoints: number[]) {
+  return (value: number) => ({ background: COLOR_SCALES.cr(breakpoints)(value) });
 }
