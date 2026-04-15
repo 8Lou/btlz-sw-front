@@ -13,6 +13,7 @@ declare module '@tanstack/table-core' {
     ctrAutoBadge?: string;
     ctrSearchAutoBadge?: string;
     maxCpcBadge?: string;
+    summary?: TData;
   }
   interface ColumnMeta<TData extends RowData, TValue> {
     /** Текст заголовка колонки. Нужен, если header это шаблон. */

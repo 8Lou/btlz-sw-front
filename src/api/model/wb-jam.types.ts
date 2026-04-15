@@ -14,18 +14,27 @@ export interface WbJamUnitSnapshotDto {
 export interface WbJamRowDto {
   textCluster: string;
   totalFrequency: number;
+  coveragePerc: number;
   weightedAveragePosition: number;
   weightedAveragePositionTotal: number;
+  impressions: number;
   totalOpenCard: number;
   totalAddToCart: number;
   totalOrders: number;
   openToCartConvJam: number;
   cardToOrderConvJam: number;
+  salesPercent: number;
   cartConvJam: number;
   totalClicks: number;
+  ctr: number;
   totalSum: number;
   totalViews: number;
   advPercent: number;
+  maxCpcAdjusted: number;
+  cartPrice: number;
+  maxCartAdjusted: number;
+  orderPrice: number;
+  maxOrderAdjusted: number;
   profitWithAdv: number;
   advPotential: number;
   clicksPotential: number;
@@ -45,6 +54,7 @@ export interface WbJamDataResponseDto {
   product: WbJamProductDto;
   unitSnapshot: WbJamUnitSnapshotDto;
   rows: WbJamRowDto[];
+  summary: WbJamRowDto;
 }
 
 export interface WbJamDataRequestDto {

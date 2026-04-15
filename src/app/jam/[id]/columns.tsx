@@ -10,19 +10,43 @@ import {
 } from '@/app/jam/[id]/formatters';
 import { JamClusterColumnHeader } from '@/app/jam/[id]/ui/JamClusterColumnHeader';
 import { getNumericColumnMinMaxPercentileUpper } from '@/shared/lib/table';
+import SortIcon from '@/shared/ui/table/SortIcon';
 import { createTableGapColumn } from '@/shared/ui/table';
 import { formatFractionPercentNullable, formatNumber, formatNumberNullable } from '@/utils/format';
-import { type ColumnDef } from '@tanstack/react-table';
+import { type ColumnDef, type Table } from '@tanstack/react-table';
 
 export const JAM_CLUSTER_COLUMN_ID = 'cluster';
 
-const commonThClassName = '[&>div]:whitespace-pre-line shadow-none bg-green-100';
+const summaryThClassName =
+  '!h-7.5 !bg-green-50 !p-0 !text-sm !font-medium !text-black border-b border-b-gray-500';
+const commonThClassName = '!h-15 [&>div]:whitespace-pre-line shadow-none bg-green-100';
 const commonTdClassName = 'bg-gray-100';
 
+const renderSortableGroupHeader = (title: string, columnId: string, table: Table<WbJamRowDto>) => {
+  const column = table.getColumn(columnId);
+  const sortState = column?.getIsSorted() || 'none';
+  const sortHandler = column?.getToggleSortingHandler();
+
+  return (
+    <div
+      className="flex h-full w-full cursor-pointer select-none items-center justify-center"
+      onClick={sortHandler}
+      role="button"
+      tabIndex={0}
+      aria-label={`Sort by ${title}`}
+    >
+      <div className="flex-1 whitespace-pre-line text-center">{title}</div>
+      <div className="pr-3">
+        <SortIcon width={14} height={14} sortState={sortState} />
+      </div>
+    </div>
+  );
+};
+
 export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
-  const { maxViews, maxTotalOpenCard, maxTotalAddToCart } = rows.reduce(
+  const { maxImpressions, maxTotalOpenCard, maxTotalAddToCart } = rows.reduce(
     (acc, row) => {
-      if ((row.totalViews || 0) > acc.maxViews) acc.maxViews = row.totalViews || 0;
+      if ((row.impressions || 0) > acc.maxImpressions) acc.maxImpressions = row.impressions || 0;
       if ((row.totalOpenCard || 0) > acc.maxTotalOpenCard)
         acc.maxTotalOpenCard = row.totalOpenCard || 0;
       if ((row.totalAddToCart || 0) > acc.maxTotalAddToCart)
@@ -30,10 +54,13 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
 
       return acc;
     },
-    { maxViews: 0, maxTotalOpenCard: 0, maxTotalAddToCart: 0 },
+    { maxImpressions: 0, maxTotalOpenCard: 0, maxTotalAddToCart: 0 },
   );
   const totalOrdersScale = getNumericColumnMinMaxPercentileUpper(rows, (row) => row.totalOrders, {
     gradientScalePercentile: 50,
+  });
+  const metricsGapColumn = createTableGapColumn<WbJamRowDto>('metrics_gap', {
+    borderClassName: 'border-x! border-gray-500!',
   });
 
   return [
@@ -45,133 +72,231 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
       meta: {
         thClassName:
           '!p-0 !items-stretch !cursor-default !shadow-none border-b border-b-gray-600 !bg-white',
-        tdClassName: '!bg-gray-100 !p-0',
+        tdClassName: '!bg-gray-100 !p-0 justify-start',
+        spanAllRows: true,
       },
       header: () => <JamClusterColumnHeader />,
       cell: ({ row }) => (
-        <div className="flex h-full items-center px-4 py-2 text-sm text-gray-900">
+        <div className="flex h-full items-start px-3 py-2 text-sm text-gray-900 w-full">
           <span className="line-clamp-1 wrap-anywhere">{row.original.textCluster ?? '-'}</span>
         </div>
       ),
     },
     {
-      accessorKey: 'totalFrequency',
-      header: 'Частота\n за период',
-      size: 100,
+      id: 'totalFrequency_group',
+      header: ({ table }) =>
+        renderSortableGroupHeader('Частота\n за период', 'totalFrequency', table),
       meta: {
-        showSortIcon: true,
         thClassName: commonThClassName,
-        tdClassName: commonTdClassName,
         tooltipText: 'Общая частота кластера (количество показов в WB) за выбранный выше период',
       },
-      cell: ({ row }) => formatNumber(row.original.totalFrequency),
+      columns: [
+        {
+          accessorKey: 'totalFrequency',
+          id: 'totalFrequency',
+          header: ({ table }) => formatNumber(table.options.meta?.summary?.totalFrequency ?? 0),
+          size: 100,
+          meta: {
+            thClassName: summaryThClassName,
+            tdClassName: commonTdClassName,
+          },
+          cell: ({ row }) => formatNumber(row.original.totalFrequency),
+        },
+      ],
     },
     {
-      accessorKey: 'advPercent',
-      header: '% охвата\nкластера',
-      size: 100,
+      id: 'coveragePerc_group',
+      header: ({ table }) => renderSortableGroupHeader('% охвата\nкластера', 'coveragePerc', table),
       meta: {
-        showSortIcon: true,
         thClassName: commonThClassName,
-        tdClassName: commonTdClassName,
-        tdStyles: (row) => getJamClusterCoverageStyle(row.advPercent),
         tooltipText:
           'Процент показов товара по определенному кластеру за период, от общей частоты кластера на ВБ',
       },
-      cell: ({ row }) => formatFractionPercentNullable(row.original.advPercent),
+      columns: [
+        {
+          accessorKey: 'coveragePerc',
+          id: 'coveragePerc',
+          header: ({ table }) =>
+            formatFractionPercentNullable(table.options.meta?.summary?.coveragePerc),
+          size: 100,
+          meta: {
+            thClassName: summaryThClassName,
+            tdClassName: commonTdClassName,
+            tdStyles: (row) => getJamClusterCoverageStyle(row.coveragePerc),
+          },
+          cell: ({ row }) => formatFractionPercentNullable(row.original.coveragePerc),
+        },
+      ],
     },
     {
-      accessorKey: 'weightedAveragePosition',
-      header: 'Средняя\nпозиция',
-      size: 100,
+      id: 'weightedAveragePosition_group',
+      header: ({ table }) =>
+        renderSortableGroupHeader('Средняя\nпозиция', 'weightedAveragePosition', table),
       meta: {
-        showSortIcon: true,
         thClassName: commonThClassName,
-        tdClassName: commonTdClassName,
-        tdStyles: (row) => getJamAveragePositionStyle(row.weightedAveragePosition),
         tooltipText: 'Средняя позиция на крайние 3 дня выбранного периода',
       },
-      cell: ({ row }) =>
-        row.original.weightedAveragePosition
-          ? formatNumberNullable(row.original.weightedAveragePosition)
-          : '-',
+      columns: [
+        {
+          accessorKey: 'weightedAveragePosition',
+          id: 'weightedAveragePosition',
+          header: ({ table }) =>
+            table.options.meta?.summary?.weightedAveragePosition
+              ? formatNumberNullable(table.options.meta.summary.weightedAveragePosition)
+              : '-',
+          size: 100,
+          meta: {
+            thClassName: summaryThClassName,
+            tdClassName: commonTdClassName,
+            tdStyles: (row) => getJamAveragePositionStyle(row.weightedAveragePosition),
+          },
+          cell: ({ row }) =>
+            row.original.weightedAveragePosition
+              ? formatNumberNullable(row.original.weightedAveragePosition)
+              : '-',
+        },
+      ],
     },
-    createTableGapColumn('metrics_gap', { borderClassName: 'border-x! border-gray-500!' }),
     {
-      accessorKey: 'totalViews',
-      header: 'Показы\nза период',
-      size: 100,
+      ...metricsGapColumn,
       meta: {
-        showSortIcon: true,
+        ...metricsGapColumn.meta,
+        spanAllRows: true,
+      },
+    },
+    {
+      id: 'impressions_group',
+      header: ({ table }) => renderSortableGroupHeader('Показы\nза период', 'impressions', table),
+      meta: {
         thClassName: commonThClassName,
-        tdClassName: commonTdClassName,
-        tdStyles: (row) => getJamViewsStyle(row.totalViews, maxViews),
         tooltipText: 'Количество показов за выбранный период по конкретным кластерам',
       },
-      cell: ({ row }) => formatNumberNullable(row.original.totalViews),
+      columns: [
+        {
+          accessorKey: 'impressions',
+          id: 'impressions',
+          header: ({ table }) => formatNumberNullable(table.options.meta?.summary?.impressions),
+          size: 100,
+          meta: {
+            thClassName: summaryThClassName,
+            tdClassName: commonTdClassName,
+            tdStyles: (row) => getJamViewsStyle(row.impressions, maxImpressions),
+          },
+          cell: ({ row }) => formatNumberNullable(row.original.impressions),
+        },
+      ],
     },
     {
-      accessorKey: 'totalOpenCard',
-      header: 'Клики\nобщие',
-      size: 100,
+      id: 'totalOpenCard_group',
+      header: ({ table }) => renderSortableGroupHeader('Клики\nобщие', 'totalOpenCard', table),
       meta: {
-        showSortIcon: true,
         thClassName: commonThClassName,
-        tdClassName: commonTdClassName,
-        tdStyles: (row) => getJamClicksStyle(row.totalOpenCard, maxTotalOpenCard),
         tooltipText: 'Общее количество кликов по кластерам, на основе Джема, за выбранный период',
       },
-      cell: ({ row }) => formatNumberNullable(row.original.totalOpenCard),
+      columns: [
+        {
+          accessorKey: 'totalOpenCard',
+          id: 'totalOpenCard',
+          header: ({ table }) => formatNumberNullable(table.options.meta?.summary?.totalOpenCard),
+          size: 100,
+          meta: {
+            thClassName: summaryThClassName,
+            tdClassName: commonTdClassName,
+            tdStyles: (row) => getJamClicksStyle(row.totalOpenCard, maxTotalOpenCard),
+          },
+          cell: ({ row }) => formatNumberNullable(row.original.totalOpenCard),
+        },
+      ],
     },
     {
-      accessorKey: 'openToCartConvJam',
-      header: 'Конв.\nв корзину',
-      size: 100,
+      id: 'openToCartConvJam_group',
+      header: ({ table }) =>
+        renderSortableGroupHeader('Конв.\nв корзину', 'openToCartConvJam', table),
       meta: {
-        showSortIcon: true,
         thClassName: commonThClassName,
-        tdClassName: commonTdClassName,
         tooltipText: 'Формула: Корзины / Клики общие',
       },
-      cell: ({ row }) => formatFractionPercentNullable(row.original.openToCartConvJam, 2),
+      columns: [
+        {
+          accessorKey: 'openToCartConvJam',
+          id: 'openToCartConvJam',
+          header: ({ table }) =>
+            formatFractionPercentNullable(table.options.meta?.summary?.openToCartConvJam, 2),
+          size: 100,
+          meta: {
+            thClassName: summaryThClassName,
+            tdClassName: commonTdClassName,
+          },
+          cell: ({ row }) => formatFractionPercentNullable(row.original.openToCartConvJam, 2),
+        },
+      ],
     },
     {
-      accessorKey: 'totalAddToCart',
-      header: 'Корзин,\nшт',
-      size: 100,
+      id: 'totalAddToCart_group',
+      header: ({ table }) => renderSortableGroupHeader('Корзин,\nшт', 'totalAddToCart', table),
       meta: {
-        showSortIcon: true,
         thClassName: commonThClassName,
-        tdClassName: commonTdClassName,
-        tdStyles: (row) => getJamViewsStyle(row.totalAddToCart, maxTotalAddToCart),
         tooltipText: 'Общее количество корзин по кластерам, на основе Джема, за выбранный период',
       },
-      cell: ({ row }) => formatNumberNullable(row.original.totalAddToCart),
+      columns: [
+        {
+          accessorKey: 'totalAddToCart',
+          id: 'totalAddToCart',
+          header: ({ table }) => formatNumberNullable(table.options.meta?.summary?.totalAddToCart),
+          size: 100,
+          meta: {
+            thClassName: summaryThClassName,
+            tdClassName: commonTdClassName,
+            tdStyles: (row) => getJamViewsStyle(row.totalAddToCart, maxTotalAddToCart),
+          },
+          cell: ({ row }) => formatNumberNullable(row.original.totalAddToCart),
+        },
+      ],
     },
     {
-      accessorKey: 'cardToOrderConvJam',
-      header: 'Конв.\nв заказ',
-      size: 100,
+      id: 'cardToOrderConvJam_group',
+      header: ({ table }) =>
+        renderSortableGroupHeader('Конв.\nв заказ', 'cardToOrderConvJam', table),
       meta: {
-        showSortIcon: true,
         thClassName: commonThClassName,
-        tdClassName: commonTdClassName,
         tooltipText: 'Формула: Заказы / Корзины',
       },
-      cell: ({ row }) => formatFractionPercentNullable(row.original.cardToOrderConvJam, 2),
+      columns: [
+        {
+          accessorKey: 'cardToOrderConvJam',
+          id: 'cardToOrderConvJam',
+          header: ({ table }) =>
+            formatFractionPercentNullable(table.options.meta?.summary?.cardToOrderConvJam, 2),
+          size: 100,
+          meta: {
+            thClassName: summaryThClassName,
+            tdClassName: commonTdClassName,
+          },
+          cell: ({ row }) => formatFractionPercentNullable(row.original.cardToOrderConvJam, 2),
+        },
+      ],
     },
     {
-      accessorKey: 'totalOrders',
-      header: 'Заказали,\nшт',
-      size: 100,
+      id: 'totalOrders_group',
+      header: ({ table }) => renderSortableGroupHeader('Заказали,\nшт', 'totalOrders', table),
       meta: {
-        showSortIcon: true,
         thClassName: commonThClassName,
-        tdClassName: commonTdClassName,
-        tdStyles: (row) => getJamPercentilePositiveStyle(row.totalOrders, totalOrdersScale),
         tooltipText: 'Общее количество заказов по кластерам, на основе Джема, за выбранный период',
       },
-      cell: ({ row }) => formatNumberNullable(row.original.totalOrders),
+      columns: [
+        {
+          accessorKey: 'totalOrders',
+          id: 'totalOrders',
+          header: ({ table }) => formatNumberNullable(table.options.meta?.summary?.totalOrders),
+          size: 100,
+          meta: {
+            thClassName: summaryThClassName,
+            tdClassName: commonTdClassName,
+            tdStyles: (row) => getJamPercentilePositiveStyle(row.totalOrders, totalOrdersScale),
+          },
+          cell: ({ row }) => formatNumberNullable(row.original.totalOrders),
+        },
+      ],
     },
   ];
 }
