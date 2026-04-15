@@ -52,11 +52,8 @@ const avgPositionColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   meta: {
     thClassName:
       '[&::before]:hidden border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
-    tdStyles: (row) => ({
-      background: colorScale(row.avgPosition?.gradientValue ?? 0.5),
-    }),
   },
-  cell: ({ row }) => formatNumber(row.original.avgPosition?.value ?? 4000),
+  cell: ({ row }) => formatNumber(row.original.avgPosition),
 });
 
 export const trafficBlock: ChecklistTableBlock<ChecklistRow> = {

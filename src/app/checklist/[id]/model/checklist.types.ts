@@ -173,7 +173,7 @@ export interface ChecklistDay {
   openCardCount: GradientValue;
   openCardDynamic: number;
   // TODO: на 15 апреля это поле ещё не приходит с бэка. Когда будет исправлено, убрать опциональность
-  avgPosition?: GradientValue;
+  avgPosition?: number;
   advSum: number;
   externalCosts: number;
   externalSources: string;
