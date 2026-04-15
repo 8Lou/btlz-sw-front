@@ -13,6 +13,7 @@ export function useNotes(workspaceId: number, nmId: number) {
     queryKey: notesQueryKeys.byNmId(workspaceId, nmId),
     queryFn: () => getWbNotes(workspaceId, nmId),
     enabled: !!workspaceId && !!nmId,
+    refetchOnWindowFocus: false,
   });
 }
 

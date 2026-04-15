@@ -70,11 +70,23 @@ export function createColorScale(options: ColorScaleOptions): ColorScaleFunction
   };
 }
 
+const COLORS = {
+  WHITE: '#ffffff',
+  RED: '#e67c73',
+  YELLOW: '#fbd880',
+  GREEN: '#57bb8a',
+} as const;
+
 export const COLOR_SCALES = {
   unit: (breakpoints: number[]) => {
     return createColorScale({
-      // TODO: Вынести цвета в константы
-      colors: ['#e67c73', '#fbd880', '#57BB8A'],
+      colors: [COLORS.RED, COLORS.YELLOW, COLORS.GREEN],
+      breakpoints: breakpoints,
+    });
+  },
+  checklist: (breakpoints: number[]) => {
+    return createColorScale({
+      colors: [COLORS.WHITE, COLORS.GREEN],
       breakpoints: breakpoints,
     });
   },
