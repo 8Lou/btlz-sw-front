@@ -17,6 +17,7 @@ import type {
 import {
   CONVERSIONS_BASKET_METRIC_COLUMNS,
   CONVERSIONS_DEFERRED_METRIC_COLUMNS,
+  CONVERSIONS_ORDERS_METRIC_COLUMNS,
 } from '@/app/checklist/[id]/blocks/conversions-block/config';
 import { getNumericColumnMinMaxPercentileUpper } from '@/shared/lib/table';
 
@@ -192,4 +193,13 @@ export const conversionsBasketGroupColumn = columnHelper.group({
     thClassName: clsx(TONES.headerMainBgClass, STYLES.groupHeaderThBase),
   },
   columns: mapSubgroupLeafColumns(CONVERSIONS_BASKET_METRIC_COLUMNS),
+}) as ColumnDef<ChecklistRow>;
+
+export const conversionsOrdersGroupColumn = columnHelper.group({
+  id: 'conversions_orders',
+  header: 'Заказов',
+  meta: {
+    thClassName: clsx(TONES.headerMainBgClass, STYLES.groupHeaderThBase),
+  },
+  columns: mapSubgroupLeafColumns(CONVERSIONS_ORDERS_METRIC_COLUMNS),
 }) as ColumnDef<ChecklistRow>;

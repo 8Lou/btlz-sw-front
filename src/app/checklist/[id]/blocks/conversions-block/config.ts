@@ -1,4 +1,7 @@
-import { buildConversionSubgroupMetrics } from '@/app/checklist/[id]/blocks/conversions-block/conversionSubgroupMetrics';
+import {
+  buildConversionOrdersSubgroupMetrics,
+  buildConversionSubgroupMetrics,
+} from '@/app/checklist/[id]/blocks/conversions-block/conversionSubgroupMetrics';
 import type { ConversionMetricColumnConfig } from '@/app/checklist/[id]/blocks/conversions-block/conversionTypes';
 
 // TODO: уточнить условное форматирование для ячейки итогов (summary) в шапке колонки % (`conversions_deferred_percent`)
@@ -44,7 +47,33 @@ export const CONVERSIONS_BASKET_METRIC_COLUMNS: ConversionMetricColumnConfig[] =
     },
   });
 
+export const CONVERSIONS_ORDERS_METRIC_COLUMNS: ConversionMetricColumnConfig[] =
+  buildConversionOrdersSubgroupMetrics({
+    groupLabel: 'Заказов',
+    ordersSumColumn: {
+      id: 'conversions_orders_sum',
+      rowValue: (row) => row.ordersSumRub,
+      summaryValue: (s) => s?.ordersSumRub,
+    },
+    ordersCountColumn: {
+      id: 'conversions_orders_count',
+      rowValue: (row) => row.ordersCount,
+      summaryValue: (s) => s?.ordersCount,
+    },
+    orderPriceColumn: {
+      id: 'conversions_orders_order_price',
+      rowValue: (row) => row.orderPrice,
+      summaryValue: (s) => s?.orderPrice,
+    },
+    cartToOrderConversionColumn: {
+      id: 'conversions_orders_cart_to_order_conversion',
+      rowValue: (row) => row.cartToOrderConversion,
+      summaryValue: (s) => s?.cartToOrderConversion,
+    },
+  });
+
 export const CONVERSIONS_SECTION_LEAF_COLUMN_IDS = [
   ...CONVERSIONS_DEFERRED_METRIC_COLUMNS.map((c) => c.id),
   ...CONVERSIONS_BASKET_METRIC_COLUMNS.map((c) => c.id),
+  ...CONVERSIONS_ORDERS_METRIC_COLUMNS.map((c) => c.id),
 ];

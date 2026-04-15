@@ -81,6 +81,10 @@ export interface ChecklistSummary {
   conversionsDeferredCount?: number;
   conversionsDeferredSum?: number;
   conversionsDeferredPercent?: number;
+  ordersSumRub?: number;
+  ordersCount?: number;
+  orderPrice?: number;
+  cartToOrderConversion?: number;
 }
 
 export interface GradientValue {
@@ -151,6 +155,10 @@ export interface ChecklistDay {
   conversionsDeferredCount?: number;
   conversionsDeferredSum?: number;
   conversionsDeferredPercent?: number;
+  ordersSumRub?: number;
+  ordersCount?: number;
+  orderPrice?: number;
+  cartToOrderConversion?: number;
 }
 
 export interface ChecklistResponse {
