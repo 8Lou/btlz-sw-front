@@ -5,6 +5,7 @@ import { type CSSProperties } from 'react';
 const JAM_CLUSTER_COVERAGE_BG = 'var(--color-gray-100)';
 const JAM_POSITIVE_SCALE_TARGET = 'var(--color-mint-300)';
 const JAM_POSITIVE_SCALE_MID = 'var(--color-mint-150)';
+const JAM_CARD_CONV_POSITIVE_BG = 'var(--color-mint-125)';
 
 const JAM_AVERAGE_POSITION_BG = {
   default: JAM_CLUSTER_COVERAGE_BG,
@@ -93,4 +94,23 @@ export function getJamPercentilePositiveStyle(
       },
     }) ?? { backgroundColor: JAM_CLUSTER_COVERAGE_BG }
   );
+}
+
+export function getJamCardConvStyle(
+  value: number | null | undefined,
+  secondRowValue: number | null | undefined,
+): CSSProperties {
+  if (value === null || value === undefined || value === 0) {
+    return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
+  }
+
+  if (value > (secondRowValue ?? 0)) {
+    return { backgroundColor: JAM_CARD_CONV_POSITIVE_BG };
+  }
+
+  if (value < (secondRowValue ?? 0) * 0.5) {
+    return { backgroundColor: 'var(--color-cell-negative)' };
+  }
+
+  return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
 }
