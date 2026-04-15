@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import type { ColumnDef } from '@tanstack/react-table';
+import type { Column, ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
-import { columnHelper, WIDTHS } from '../utils';
+import { columnHelper, getColumnSortIconState, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
 import { CENTER_CELL_CLASS } from '../constants';
 import {
   formatCurrencyRub,
@@ -11,6 +11,7 @@ import {
   formatFractionPercentNullable,
 } from '@/utils/format';
 import clsx from 'clsx';
+import SortIcon from '@/shared/ui/table/SortIcon';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import PlanningCheckboxCell from '@/app/planning/month/[id]/ui/cells/PlanningCheckboxCell';
 
@@ -21,7 +22,11 @@ const STYLES = {
   ),
   headerSub: clsx(
     'h-7.5 flex items-center justify-center',
-    '!font-sans !font-medium leading-[120%] text-center text-gray-900 !border-t-1 !border-gray-300',
+    '!font-sans !font-medium leading-[120%] text-center text-gray-900',
+  ),
+  thHeaderCell: clsx(
+    '!bg-lavender !font-sans !p-0 [&::before]:hidden',
+    'flex min-h-0 w-full flex-col !items-stretch',
   ),
   thBase: clsx('!bg-lavender !font-sans !p-0 [&::before]:hidden', 'flex flex-col'),
   tdBase: clsx('!p-0 !text-center !font-sans !text-sm', '!bg-gray-100'),
@@ -60,24 +65,60 @@ const fillBgClass = (percent: number): string => {
   return '!bg-mint-300';
 };
 
-const createFactHeader = (title: ReactNode, subValue: string) => (
-  <div className="flex flex-col h-full w-full">
-    <div className={clsx(STYLES.thBase, STYLES.headerMain, '!border-b !border-gray-200')}>
+const renderFactSortIcon = (column: Column<MonthlyPlanningRow, unknown>) => {
+  if (!column.getCanSort()) return null;
+  return (
+    <SortIcon
+      width={14}
+      height={14}
+      sortState={getColumnSortIconState(column)}
+      className="shrink-0"
+    />
+  );
+};
+
+const createFactHeader = (title: ReactNode, subValue: string, sortSlot?: ReactNode) => (
+  <div className="flex h-full min-h-0 min-w-0 w-full flex-col">
+    <div
+      className={clsx(STYLES.thBase, STYLES.headerMain, 'box-border !border-b !border-b-gray-300')}
+    >
       {title}
     </div>
-    <div className={clsx(STYLES.thBase, STYLES.headerSub)}>{subValue}</div>
+    <div
+      className={clsx(
+        STYLES.thBase,
+        STYLES.headerSub,
+        sortSlot && '!flex-row w-full flex-nowrap items-center',
+      )}
+    >
+      {sortSlot ? (
+        <>
+          <div className="min-h-0 min-w-0 flex-1" aria-hidden />
+          <span className="shrink px-1 text-center">{subValue}</span>
+          <div className="flex min-h-0 min-w-0 flex-1 items-center justify-end pr-0.5">
+            {sortSlot}
+          </div>
+        </>
+      ) : (
+        subValue
+      )}
+    </div>
   </div>
 );
 
 const factDataBlockColumns = [
   columnHelper.accessor('ordersSumFact', {
     id: 'fact_orders',
-    header: ({ table }) =>
-      createFactHeader('Заказы', formatCurrencyRub(table.options.meta?.totals?.ordersSumFact ?? 0)),
-    size: WIDTHS.SM,
-    enableSorting: false,
+    header: ({ column, table }) =>
+      createFactHeader(
+        'Заказы',
+        formatCurrencyRub(table.options.meta?.totals?.ordersSumFact ?? 0),
+        renderFactSortIcon(column),
+      ),
+    size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
     meta: {
-      thClassName: STYLES.thBase,
+      showSortIcon: false,
+      thClassName: STYLES.thHeaderCell,
       tdClassName: factDataTdClassName,
       headerLabel: 'Заказы',
       getExportValue: (cell) => {
@@ -89,12 +130,16 @@ const factDataBlockColumns = [
   }),
   columnHelper.accessor('advSumFact', {
     id: 'fact_spent',
-    header: ({ table }) =>
-      createFactHeader('Потрачено', formatCurrencyRub(table.options.meta?.totals?.advSumFact ?? 0)),
-    size: WIDTHS.SM,
-    enableSorting: false,
+    header: ({ column, table }) =>
+      createFactHeader(
+        'Потрачено',
+        formatCurrencyRub(table.options.meta?.totals?.advSumFact ?? 0),
+        renderFactSortIcon(column),
+      ),
+    size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
     meta: {
-      thClassName: STYLES.thBase,
+      showSortIcon: false,
+      thClassName: STYLES.thHeaderCell,
       tdClassName: factDataTdClassName,
       headerLabel: 'Потрачено',
       getExportValue: (cell) => {
@@ -106,15 +151,16 @@ const factDataBlockColumns = [
   }),
   columnHelper.accessor('drrFact', {
     id: 'fact_drr',
-    header: ({ table }) =>
+    header: ({ column, table }) =>
       createFactHeader(
         'ДРР актуальный',
         formatFractionPercent(table.options.meta?.totals?.drrFact ?? 0),
+        renderFactSortIcon(column),
       ),
-    size: WIDTHS.SM,
-    enableSorting: false,
+    size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
     meta: {
-      thClassName: clsx(STYLES.borderRight, STYLES.thBase),
+      showSortIcon: false,
+      thClassName: clsx(STYLES.borderRight, STYLES.thHeaderCell),
       tdClassName: clsx(factDataTdClassName, STYLES.borderRight),
       headerLabel: 'ДРР актуальный',
       getExportValue: (cell) => {
@@ -126,15 +172,16 @@ const factDataBlockColumns = [
   }),
   columnHelper.accessor('promoTotalCostFact', {
     id: 'fact_distributions',
-    header: ({ table }) =>
+    header: ({ column, table }) =>
       createFactHeader(
         'Раздачи, р.',
         formatCurrencyRub(table.options.meta?.totals?.promoTotalCostFact ?? 0),
+        renderFactSortIcon(column),
       ),
-    size: WIDTHS.SM,
-    enableSorting: false,
+    size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
     meta: {
-      thClassName: STYLES.thBase,
+      showSortIcon: false,
+      thClassName: STYLES.thHeaderCell,
       tdClassName: factDataTdClassName,
       headerLabel: 'Раздачи, р.',
       getExportValue: (cell) => {
@@ -146,15 +193,16 @@ const factDataBlockColumns = [
   }),
   columnHelper.accessor('ordersExtPercFact', {
     id: 'fact_orders_ext_pct',
-    header: ({ table }) =>
+    header: ({ column, table }) =>
       createFactHeader(
         '% заказов\nс внешки',
         formatFractionPercent(table.options.meta?.totals?.ordersExtPercFact ?? 0),
+        renderFactSortIcon(column),
       ),
-    size: WIDTHS.SM,
-    enableSorting: false,
+    size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
     meta: {
-      thClassName: STYLES.thBase,
+      showSortIcon: false,
+      thClassName: STYLES.thHeaderCell,
       tdClassName: factDataTdClassName,
       headerLabel: '% заказов с внешки',
       getExportValue: (cell) => {
@@ -166,15 +214,16 @@ const factDataBlockColumns = [
   }),
   columnHelper.accessor('ordersWithoutPromosFact', {
     id: 'fact_without_promos',
-    header: ({ table }) =>
+    header: ({ column, table }) =>
       createFactHeader(
         'без раздач\nи без\n внешки',
         formatCurrencyRub(table.options.meta?.totals?.ordersWithoutPromosFact ?? 0),
+        renderFactSortIcon(column),
       ),
-    size: WIDTHS.SM,
-    enableSorting: false,
+    size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
     meta: {
-      thClassName: STYLES.thBase,
+      showSortIcon: false,
+      thClassName: STYLES.thHeaderCell,
       tdClassName: factDataTdClassName,
       headerLabel: 'без раздач и без внешки',
       getExportValue: (cell) => {
@@ -186,7 +235,7 @@ const factDataBlockColumns = [
   }),
   columnHelper.accessor('profitWithAdvFact', {
     id: 'fact_profit_calc',
-    header: ({ table }) =>
+    header: ({ column, table }) =>
       createFactHeader(
         <InfoTooltip
           text="С учетом ДРР, раздач и внешнего трафика"
@@ -198,12 +247,14 @@ const factDataBlockColumns = [
           <span className="whitespace-pre-line">Прибыль{'\n'}расчетная</span>
         </InfoTooltip>,
         formatCurrencyRub(table.options.meta?.totals?.profitWithAdvFact ?? 0),
+        renderFactSortIcon(column),
       ),
-    size: WIDTHS.SM,
-    enableSorting: false,
+    size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
     meta: {
-      thClassName: STYLES.thBase,
-      tdClassName: factDataTdClassName,
+      showSortIcon: false,
+      headerCellStretch: true,
+      thClassName: clsx(STYLES.thHeaderCell, '!border-r !border-r-gray-300'),
+      tdClassName: clsx(factDataTdClassName, '!border-r !border-r-gray-300'),
       headerLabel: 'Прибыль расчетная',
       getExportValue: (cell) => {
         const raw = cell.getValue();
@@ -214,15 +265,17 @@ const factDataBlockColumns = [
   }),
   columnHelper.accessor('planProfit', {
     id: 'fact_plan_profit',
-    header: ({ table }) =>
+    header: ({ column, table }) =>
       createFactHeader(
         'План прибыли',
         formatCurrencyRub(table.options.meta?.totals?.planProfit ?? 0),
+        renderFactSortIcon(column),
       ),
-    size: WIDTHS.SM,
-    enableSorting: false,
+    size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
     meta: {
-      thClassName: STYLES.thBase,
+      showSortIcon: false,
+      headerCellStretch: true,
+      thClassName: STYLES.thHeaderCell,
       tdClassName: factDataTdClassName,
       headerLabel: 'План прибыли',
       getExportValue: (cell) => {
@@ -237,15 +290,16 @@ const factDataBlockColumns = [
       getPlanCompletionFraction(row.planCompletionPercent, row.profitWithAdvFact, row.planProfit),
     {
       id: 'fact_plan_fulfillment',
-      header: ({ table }) =>
+      header: ({ column, table }) =>
         createFactHeader(
           'Вып. плана',
           formatFractionPercent(table.options.meta?.totals?.planCompletionPercent ?? 0),
+          renderFactSortIcon(column),
         ),
-      size: WIDTHS.SM,
-      enableSorting: false,
+      size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
       meta: {
-        thClassName: STYLES.thBase,
+        showSortIcon: false,
+        thClassName: STYLES.thHeaderCell,
         headerLabel: 'Вып. плана',
         tdClassName: (row: MonthlyPlanningRow) => {
           const fraction = getPlanCompletionFraction(
@@ -276,17 +330,18 @@ const factDataBlockColumns = [
       },
     },
   ),
-  columnHelper.display({
+  columnHelper.accessor((row) => row.isPlanCompleted, {
     id: 'fact_plan_completed',
-    header: ({ table }) =>
+    header: ({ column, table }) =>
       createFactHeader(
         'План выпол\nнен',
         formatFractionPercent(table.options.meta?.totals?.isPlanCompleted ?? 0),
+        renderFactSortIcon(column),
       ),
-    size: WIDTHS.XXSM,
-    enableSorting: false,
+    size: WIDTHS.XXSM + SORT_ICON_COLUMN_WIDTH,
     meta: {
-      thClassName: clsx(STYLES.thBase, STYLES.borderRight),
+      showSortIcon: false,
+      thClassName: clsx(STYLES.thHeaderCell, STYLES.borderRight),
       tdClassName: clsx(STYLES.borderRight, 'bg-white'),
       disableCellSelection: true,
       disableMouseCellSelection: true,

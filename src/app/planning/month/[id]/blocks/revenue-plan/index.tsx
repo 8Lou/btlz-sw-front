@@ -2,7 +2,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import clsx from 'clsx';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
-import { columnHelper, WIDTHS } from '../utils';
+import { columnHelper, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
 import { CENTER_CELL_CLASS } from '../constants';
 import {
   formatCurrencyRub,
@@ -31,9 +31,10 @@ const revenuePlanBlockColumns = [
     columns: [
       columnHelper.accessor('daysInStock', {
         id: 'revenue_days_in_stock',
-        header: 'Дней в наличии',
-        size: WIDTHS.XSM,
+        header: 'Дней в\nналичии',
+        size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
         meta: {
+          showSortIcon: true,
           thClassName: clsx(revenuePlanThClassName, '!border-b-1 !border-b-gray-600'),
           tdClassName: revenuePlanTdClassName,
           getExportValue: (cell) => {
@@ -48,7 +49,7 @@ const revenuePlanBlockColumns = [
       columnHelper.group({
         id: 'revenue_orders_group',
         header: 'Заказы',
-        size: WIDTHS.XL3,
+        size: WIDTHS.XL3 + SORT_ICON_COLUMN_WIDTH * 2,
         meta: {
           thClassName: clsx(revenuePlanThClassName, '[&::before]:hidden'),
         },
@@ -57,9 +58,9 @@ const revenuePlanBlockColumns = [
             id: 'revenue_orders_sum',
             header: ({ table }) =>
               formatCurrencyRub(table.options.meta?.totals?.checklistOrdersSum),
-            size: 100,
-            enableSorting: false,
+            size: 100 + SORT_ICON_COLUMN_WIDTH,
             meta: {
+              showSortIcon: true,
               thClassName: clsx(revenuePlanThClassName, '!border-b-1 !border-b-gray-600'),
               tdClassName: revenuePlanTdClassName,
               headerLabel: 'Сумма заказов',
@@ -76,9 +77,9 @@ const revenuePlanBlockColumns = [
             id: 'revenue_orders_count',
             header: ({ table }) =>
               formatNumber(table.options.meta?.totals?.checklistOrdersCount ?? 0),
-            size: WIDTHS.XSM,
-            enableSorting: false,
+            size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
             meta: {
+              showSortIcon: true,
               thClassName: clsx(revenuePlanThClassName, '!border-b-1 !border-b-gray-600'),
               tdClassName: revenuePlanTdClassName,
               headerLabel: 'Кол-во заказов',
@@ -99,15 +100,15 @@ const revenuePlanBlockColumns = [
         meta: {
           thClassName: revenuePlanThClassName,
         },
-        size: WIDTHS.XL3,
+        size: WIDTHS.XL3 + SORT_ICON_COLUMN_WIDTH * 2,
         columns: [
           columnHelper.accessor('checklistBuyoutsSum', {
             id: 'revenue_buyouts_sum',
             header: ({ table }) =>
               formatCurrencyRub(table.options.meta?.totals?.checklistBuyoutsSum),
-            enableSorting: false,
-            size: 100,
+            size: 100 + SORT_ICON_COLUMN_WIDTH,
             meta: {
+              showSortIcon: true,
               thClassName: clsx(revenuePlanThClassName, '!border-b-1 !border-b-gray-600'),
               tdClassName: revenuePlanTdClassName,
               headerLabel: 'Сумма выкупов',
@@ -124,9 +125,9 @@ const revenuePlanBlockColumns = [
             id: 'revenue_buyouts_count',
             header: ({ table }) =>
               formatNumber(table.options.meta?.totals?.checklistBuyoutsCount ?? 0),
-            enableSorting: false,
-            size: WIDTHS.XSM,
+            size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
             meta: {
+              showSortIcon: true,
               thClassName: clsx(revenuePlanThClassName, '!border-b-1 !border-b-gray-600'),
               tdClassName: revenuePlanTdClassName,
               headerLabel: 'Кол-во выкупов',
@@ -143,32 +144,30 @@ const revenuePlanBlockColumns = [
       }),
       columnHelper.accessor('ordersExtPerc', {
         id: 'revenue_orders_ext_pct',
-        header: '% заказов с внешки',
-        size: 100,
+        header: '% заказов\nс внешки',
+        size: 100 + SORT_ICON_COLUMN_WIDTH,
         meta: {
-          thClassName: clsx(
-            revenuePlanThClassName,
-            '!border-b-1 !border-b-gray-600 [&_.flex-1]:min-w-21',
-          ),
+          showSortIcon: true,
+          thClassName: clsx(revenuePlanThClassName, '!border-b-1 !border-b-gray-600'),
           tdClassName: revenuePlanTdClassName,
           getExportValue: (cell) => {
             const raw = cell.getValue();
             return typeof raw === 'number' ? (formatFractionPercentNullable(raw) ?? '') : '';
           },
         },
-        enableSorting: false,
         cell: ({ getValue }) => (
           <span className={CENTER_CELL_CLASS}>{formatFractionPercentNullable(getValue())}</span>
         ),
       }),
       columnHelper.accessor('ordersWithoutExternal', {
         id: 'revenue_orders_without_external',
-        header: 'Заказов без внешки',
-        size: 100,
+        header: 'Заказов\nбез внешки',
+        size: 100 + SORT_ICON_COLUMN_WIDTH,
         meta: {
+          showSortIcon: true,
           thClassName: clsx(
             revenuePlanThClassName,
-            '!border-r-1 !border-r-gray-600 !border-b-1 !border-b-gray-600 [&_.flex-1]:[&_.flex-1]:min-w-20.5',
+            '!border-r-1 !border-r-gray-600 !border-b-1 !border-b-gray-600',
           ),
           tdClassName: clsx(revenuePlanTdClassName, '!border-r-1 !border-r-gray-600'),
           getExportValue: (cell) => {
@@ -176,7 +175,6 @@ const revenuePlanBlockColumns = [
             return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
           },
         },
-        enableSorting: false,
         cell: ({ getValue }) => (
           <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(getValue())}</span>
         ),

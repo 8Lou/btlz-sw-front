@@ -2,9 +2,10 @@ import type { ColumnDef } from '@tanstack/react-table';
 import clsx from 'clsx';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
-import { columnHelper } from '../utils';
+import { columnHelper, getColumnSortIconState, SORT_ICON_COLUMN_WIDTH } from '../utils';
 import { formatCurrencyRubNullable, formatFractionPercentNullable } from '@/utils/format';
 import { getDynamicsBgStyleForRow } from '../../lib/dynamics-formatting';
+import SortIcon from '@/shared/ui/table/SortIcon';
 
 const STYLES = {
   headerMain: clsx(
@@ -24,35 +25,26 @@ interface WeekColumnConfig {
   id: number;
   name: string;
   sumFieldName: keyof MonthlyPlanningRow;
-  countFieldName: keyof MonthlyPlanningRow | null;
 }
 
 const ORDERS_DYNAMICS_COLUMN: WeekColumnConfig = {
   id: 6,
   name: 'Дин. ДРР \nот пред.',
   sumFieldName: 'drrPrevMonth',
-  countFieldName: null,
 };
 
 const getWeekExportValue = (row: MonthlyPlanningRow, week: WeekColumnConfig): string => {
   const isDynamicsField = week.sumFieldName === 'drrPrevMonth';
-  const sum = isDynamicsField
-    ? null
-    : (row[week.sumFieldName as keyof MonthlyPlanningRow] as number | null | undefined);
+  const sum = isDynamicsField ? null : (row[week.sumFieldName] as number | null | undefined);
 
-  if (week.countFieldName == null) {
-    if (isDynamicsField) {
-      const percentValue = row.drrPrevMonth;
-      return formatFractionPercentNullable(
-        percentValue == null ? null : Math.abs(percentValue),
-        0,
-      ) as string;
-    }
-    return (formatCurrencyRubNullable(sum) ?? '') as string;
+  if (isDynamicsField) {
+    const percentValue = row.drrPrevMonth;
+    return formatFractionPercentNullable(
+      percentValue == null ? null : Math.abs(percentValue),
+      0,
+    ) as string;
   }
-
-  const count = row[week.countFieldName] as number | null | undefined;
-  return `${formatCurrencyRubNullable(sum) ?? ''}\t${count ?? ''}`;
+  return (formatCurrencyRubNullable(sum) ?? '') as string;
 };
 
 const createWeekColumn = (week: WeekColumnConfig): ColumnDef<MonthlyPlanningRow> => {
@@ -60,48 +52,50 @@ const createWeekColumn = (week: WeekColumnConfig): ColumnDef<MonthlyPlanningRow>
   const headerMainClass = clsx(headerBgClass, STYLES.headerMain, '!border-gray-20');
   const headerSubClass = clsx(headerBgClass, STYLES.headerSub, '!border-gray-60');
   const thClassName = clsx(STYLES.thBase, headerBgClass);
-  const isSingleColumn = week.countFieldName == null;
 
-  return columnHelper.accessor((row: MonthlyPlanningRow) => row, {
-    id: `plan_by_week_w${week.id}`,
-    header: () => (
-      <div className="flex flex-col h-full w-full">
-        <div className={headerMainClass}>{week.name}</div>
-        <div className={headerSubClass}>
-          <div className="flex w-full h-full">
-            {isSingleColumn ? (
-              <div className="flex-1 flex items-center justify-center">0</div>
-            ) : (
-              <>
-                <div className="w-25 flex items-center justify-center border-r border-gray-20">
-                  0 ₽
-                </div>
-                <div className="w-20 flex items-center justify-center">0 %</div>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-    ),
-    size: isSingleColumn ? 80 : 180,
-    enableSorting: false,
-    meta: {
-      thClassName,
-      tdClassName: STYLES.tdBase,
-      getExportValue: (cell) => getWeekExportValue(cell.getValue() as MonthlyPlanningRow, week),
-      headerLabel: week.name.replace(/\s+/g, ' ').trim(),
-      ...(week.sumFieldName === 'drrPrevMonth' && {
-        tdStyles: (row: MonthlyPlanningRow) => getDynamicsBgStyleForRow(row),
-      }),
+  return columnHelper.accessor(
+    (row: MonthlyPlanningRow) => {
+      const sum = row[week.sumFieldName];
+      return typeof sum === 'number' ? sum : null;
     },
-    cell: (ctx) => {
-      const row = ctx.row.original;
-      const isDynamicsField = week.sumFieldName === 'drrPrevMonth';
-      const sum = isDynamicsField
-        ? null
-        : (row[week.sumFieldName as keyof MonthlyPlanningRow] as number | null | undefined);
+    {
+      id: `plan_by_week_w${week.id}`,
+      header: ({ column }) => {
+        const sortState = getColumnSortIconState(column);
+        const canSort = column.getCanSort();
+        return (
+          <div className="flex flex-col h-full w-full">
+            <div className={headerMainClass}>{week.name}</div>
+            <div className={headerSubClass}>
+              <div className="flex w-full h-full">
+                <div className="flex w-full flex-row items-center">
+                  <div className="min-h-0 min-w-0 flex-1" aria-hidden />
+                  <div className="flex min-h-0 min-w-0 shrink items-center justify-center">0</div>
+                  <div className="flex min-h-0 min-w-0 flex-1 items-center justify-end pr-0.5">
+                    {canSort ? <SortIcon width={14} height={14} sortState={sortState} /> : null}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      },
+      size: 80 + SORT_ICON_COLUMN_WIDTH,
+      meta: {
+        showSortIcon: false,
+        thClassName,
+        tdClassName: STYLES.tdBase,
+        getExportValue: (cell) => getWeekExportValue(cell.row.original, week),
+        headerLabel: week.name.replace(/\s+/g, ' ').trim(),
+        ...(week.sumFieldName === 'drrPrevMonth' && {
+          tdStyles: (row: MonthlyPlanningRow) => getDynamicsBgStyleForRow(row),
+        }),
+      },
+      cell: (ctx) => {
+        const row = ctx.row.original;
+        const isDynamicsField = week.sumFieldName === 'drrPrevMonth';
+        const sum = isDynamicsField ? null : (row[week.sumFieldName] as number | null | undefined);
 
-      if (isSingleColumn) {
         if (isDynamicsField) {
           const percentValue = row.drrPrevMonth;
           return (
@@ -118,19 +112,9 @@ const createWeekColumn = (week: WeekColumnConfig): ColumnDef<MonthlyPlanningRow>
             {formatCurrencyRubNullable(sum)}
           </div>
         );
-      }
-
-      const count = row[week.countFieldName!] as number | null | undefined;
-      return (
-        <div className="flex h-full">
-          <div className="w-25 flex items-center justify-center border-r border-gray-20">
-            {formatCurrencyRubNullable(sum)}
-          </div>
-          <div className="w-20 flex items-center justify-center">{count ?? ''}</div>
-        </div>
-      );
+      },
     },
-  }) as ColumnDef<MonthlyPlanningRow>;
+  ) as ColumnDef<MonthlyPlanningRow>;
 };
 
 export const planByWeekDrrBlock: PlanningTableBlock<MonthlyPlanningRow> = {

@@ -4,7 +4,11 @@ import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '@/app/planning/month/[id]/blocks/types';
 import type { MonthlyPlanningRow } from '@/app/planning/month/[id]/model/MonthlyPlanningRow';
 import type { MonthlyPlanningTotals } from '@/app/planning/month/[id]/model/MonthlyPlanningTotals';
-import { columnHelper, WIDTHS } from '@/app/planning/month/[id]/blocks/utils';
+import {
+  columnHelper,
+  SORT_ICON_COLUMN_WIDTH,
+  WIDTHS,
+} from '@/app/planning/month/[id]/blocks/utils';
 import { CENTER_CELL_CLASS } from '@/app/planning/month/[id]/blocks/constants';
 import clsx from 'clsx';
 import { formatCurrencyRub, formatCurrencyRubNullable, formatNumber } from '@/utils/format';
@@ -45,9 +49,9 @@ function buildWeekGroup(weekKey: number) {
     columnHelper.accessor((row) => row[sumKey] as number, {
       id: `buyouts_plan_w${weekKey}_sum`,
       header: ({ table }) => formatCurrencyRub(table.options.meta?.totals?.[totalsSumKey] ?? 0),
-      enableSorting: false,
-      size: WIDTHS.SM,
+      size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
       meta: {
+        showSortIcon: true,
         thClassName: leafThClassName,
         tdClassName: tdClassName,
         headerLabel: `Сумма (${weekName})`,
@@ -63,9 +67,9 @@ function buildWeekGroup(weekKey: number) {
     columnHelper.accessor((row) => row[countKey] as number, {
       id: `buyouts_plan_w${weekKey}_count`,
       header: ({ table }) => formatNumber(table.options.meta?.totals?.[totalsCountKey] ?? 0),
-      enableSorting: false,
-      size: WIDTHS.XSM,
+      size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
       meta: {
+        showSortIcon: true,
         thClassName: leafThClassName,
         tdClassName: tdWithRightBorder,
         headerLabel: `Кол-во (${weekName})`,
@@ -125,7 +129,7 @@ const buyoutsPlanBlockColumns = [
       columnHelper.group({
         id: 'buyouts_plan_week_5',
         header: () => <Week5GroupHeader />,
-        size: WIDTHS.XL3,
+        size: WIDTHS.XL3 + SORT_ICON_COLUMN_WIDTH * 2,
         meta: {
           thClassName: groupThClassName,
           headerLabel: 'Неделя 5 (выкупы)',
@@ -143,9 +147,9 @@ const buyoutsPlanBlockColumns = [
           columnHelper.accessor('buyoutsSum', {
             id: 'buyouts_plan_month_sum',
             header: ({ table }) => formatCurrencyRub(table.options.meta?.totals?.buyoutsSum ?? 0),
-            size: WIDTHS.SM,
-            enableSorting: false,
+            size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
             meta: {
+              showSortIcon: true,
               thClassName: leafThClassName,
               tdClassName: tdClassName,
               headerLabel: 'Сумма (Месяц)',
@@ -161,9 +165,9 @@ const buyoutsPlanBlockColumns = [
           columnHelper.accessor('buyoutsCount', {
             id: 'buyouts_plan_month_count',
             header: ({ table }) => formatNumber(table.options.meta?.totals?.buyoutsCount ?? 0),
-            enableSorting: false,
-            size: WIDTHS.XSM,
+            size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
             meta: {
+              showSortIcon: true,
               thClassName: clsx(leafThClassName, weekSeparatorBorder),
               tdClassName: tdWithRightBorder,
               headerLabel: 'Кол-во (Месяц)',

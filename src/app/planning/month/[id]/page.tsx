@@ -163,7 +163,7 @@ export default function MonthlyPlanningPage() {
   );
 
   const { monthlyPlanningData, plannedNmIds, isPlaceholderData, totals, isLoading } =
-    useMonthlyPlanningData(filters, workspaceId, sorting);
+    useMonthlyPlanningData(filters, workspaceId);
 
   /** Перезагружаем sku-selector при изменении набора SKU в плане */
   const plannedNmIdsSignature = useMemo(

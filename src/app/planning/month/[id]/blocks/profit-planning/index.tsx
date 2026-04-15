@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
-import { columnHelper, WIDTHS } from '../utils';
+import { columnHelper, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
 import { CELL_FORMAT, type CellFormat } from '../constants';
 import { formatCurrencyRubNullable, formatFractionPercentNullable } from '@/utils/format';
 import { parsePercentInput } from '../lib/parsers';
@@ -88,7 +88,7 @@ const PROFIT_PLANNING_MAIN_COLUMNS: PlanProfitingColumnConfig[] = [
   },
   {
     id: 'buyout_percent',
-    header: 'Процент выкупа',
+    header: 'Процент\nвыкупа',
     fieldName: 'buyoutPercent',
     format: CELL_FORMAT.PERCENT,
     editable: true,
@@ -140,7 +140,7 @@ const PROFIT_PLANNING_EXPENSE_COLUMNS: PlanProfitingColumnConfig[] = [
   },
   {
     id: 'tax_total_perc',
-    header: 'Общий процент налога',
+    header: 'Общий\nпроцент\nналога',
     fieldName: 'taxTotalPerc',
     format: CELL_FORMAT.PERCENT,
     editable: true,
@@ -215,9 +215,9 @@ const createPlanProfitingColumn = (config: PlanProfitingColumnConfig) =>
   columnHelper.accessor((row: MonthlyPlanningRow) => getRowValue(row, config), {
     id: config.id,
     header: typeof config.header === 'function' ? config.header : config.header,
-    size: WIDTHS.SM,
-    enableSorting: false,
+    size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
     meta: {
+      showSortIcon: true,
       thClassName: clsx(STYLES.thBase, '!border-b !border-b-gray'),
       tdClassName: clsx(
         STYLES.tdBase,

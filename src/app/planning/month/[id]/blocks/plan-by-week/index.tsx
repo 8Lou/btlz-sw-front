@@ -3,7 +3,11 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '@/app/planning/month/[id]/blocks/types';
 import type { MonthlyPlanningRow } from '@/app/planning/month/[id]/model/MonthlyPlanningRow';
-import { columnHelper, WIDTHS } from '@/app/planning/month/[id]/blocks/utils';
+import {
+  columnHelper,
+  SORT_ICON_COLUMN_WIDTH,
+  WIDTHS,
+} from '@/app/planning/month/[id]/blocks/utils';
 import { CENTER_CELL_CLASS } from '@/app/planning/month/[id]/blocks/constants';
 import {
   formatCurrencyRubNullable,
@@ -46,9 +50,9 @@ function buildWeekGroup(weekKey: number) {
     columnHelper.accessor((row) => row[sumKey] as number | null, {
       id: `plan_by_week2_w${weekKey}_sum`,
       header: () => <ColumnSumHeader accessor={sumKey} format="currency" />,
-      enableSorting: false,
-      size: WIDTHS.SM,
+      size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
       meta: {
+        showSortIcon: true,
         thClassName: STYLES.leafTh,
         tdClassName: (row: MonthlyPlanningRow) =>
           clsx(STYLES.td, row.isDetailedByWeeks ? 'bg-white' : 'bg-gray-100'),
@@ -77,9 +81,9 @@ function buildWeekGroup(weekKey: number) {
     columnHelper.accessor((row) => row[countKey] as number | null, {
       id: `plan_by_week2_w${weekKey}_count`,
       header: () => <ColumnSumHeader accessor={countKey} format="fractionPercent" />,
-      enableSorting: false,
-      size: WIDTHS.XSM,
+      size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
       meta: {
+        showSortIcon: true,
         thClassName: STYLES.leafTh,
         tdClassName: (row: MonthlyPlanningRow) =>
           clsx(STYLES.td, row.isDetailedByWeeks ? 'bg-white' : 'bg-gray-100'),
@@ -145,7 +149,7 @@ const planByWeekBlockColumns = [
   columnHelper.group({
     id: 'plan_by_week2_week_5',
     header: () => <Week5GroupHeader />,
-    size: WIDTHS.XL3,
+    size: WIDTHS.XL3 + SORT_ICON_COLUMN_WIDTH * 2,
     meta: {
       thClassName: STYLES.groupTh,
     },
