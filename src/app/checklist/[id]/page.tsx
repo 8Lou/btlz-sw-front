@@ -25,10 +25,12 @@ import { getWbChecklist, getDateFrom, getWbChecklistFilters, USE_CHECKLIST_MOCK 
 import { CHECKLIST_MOCK } from '@/app/api/wb-checklist/mock';
 import { formatCurrencyRubNullableShort, formatFractionPercentNullable } from '@/utils/format';
 import type { ChecklistFiltersResponse, ChecklistResponse } from './model/checklist.types';
+import type { WbWarning } from '@/api/model';
 import { PRODUCT_IMAGE_URL_SUFFIX } from '@/shared/consts/productImage';
 import { useFilterController } from '@/features/filter-controller';
 import { useChecklistStore } from './model/checklistStore';
 const PINNED_COLUMNS = composePinnedColumns(CHECKLIST_TABLE_BLOCKS);
+const EMPTY_WARNINGS: WbWarning[] = [];
 const SECTION_CONFIGS = composeSections(CHECKLIST_TABLE_BLOCKS);
 
 function formatDate(isoDate: string): string {
@@ -205,11 +207,13 @@ export default function ChecklistPage() {
   });
 
   const setAllRows = useChecklistStore((s) => s.setAllRows);
+  const setWarnings = useChecklistStore((s) => s.setWarnings);
   const setStoreNmId = useChecklistStore((s) => s.setNmId);
 
   useEffect(() => {
     setAllRows(checklistDisplay?.days ?? []);
-  }, [checklistDisplay, setAllRows]);
+    setWarnings(checklistDisplay?.warnings ?? EMPTY_WARNINGS);
+  }, [checklistDisplay, setAllRows, setWarnings]);
 
   useEffect(() => {
     setStoreNmId(nmId);

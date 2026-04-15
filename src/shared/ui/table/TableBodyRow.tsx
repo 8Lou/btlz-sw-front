@@ -191,8 +191,9 @@ const TableBodyRowInner = <TRowData extends RowData>({
       const res: TableCellDescriptor<TRowData>[] = [];
       cells.forEach(({ cell, index }, cellIndexInList) => {
         const isSectionBar = !!cell.column.columnDef.meta?.isSectionBar;
+        const spansAllRows = isSectionBar || !!cell.column.columnDef.meta?.spanAllRowsInBody;
 
-        if (sectionBarGrid && isSectionBar && row.index > 0) return;
+        if (sectionBarGrid && spansAllRows && row.index > 0) return;
 
         const tdClassName = cell.column.columnDef.meta?.tdClassName;
         const tdStyles = cell.column.columnDef.meta?.tdStyles;
@@ -217,7 +218,7 @@ const TableBodyRowInner = <TRowData extends RowData>({
         const gridPlacement: CSSProperties | undefined = sectionBarGrid
           ? {
               gridColumn: leafColumns.findIndex((c) => c.id === cell.column.id) + 1,
-              ...(isSectionBar ? { gridRow: '1 / -1' } : { gridRow: displayRowIndex + 1 }),
+              ...(spansAllRows ? { gridRow: '1 / -1' } : { gridRow: displayRowIndex + 1 }),
             }
           : undefined;
 

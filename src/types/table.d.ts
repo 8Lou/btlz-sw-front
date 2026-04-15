@@ -46,6 +46,8 @@ declare module '@tanstack/table-core' {
     hideHeader?: boolean;
     /** Растянуть ячейку заголовка на все grid-строки thead (для групп со скрытыми подзаголовками) */
     spanAllRows?: boolean;
+    /** Растянуть ячейку тела таблицы на все строки grid-tbody (аналог isSectionBar, но для контентных колонок) */
+    spanAllRowsInBody?: boolean;
     /** Пустая колонка-зазор между блоками таблицы (без левой границы у самой колонки) */
     isBlockGap?: boolean;
   }
