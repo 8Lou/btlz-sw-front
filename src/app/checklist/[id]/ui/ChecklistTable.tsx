@@ -13,6 +13,7 @@ const baseConfig: TableConfig = {
   enableColumnVirtualization: false,
   enableSectionBarRowSpan: true,
   rowHeight: 40,
+  trailingEmptySpacePx: 1000,
 };
 
 export default function ChecklistTable({
@@ -29,5 +30,11 @@ export default function ChecklistTable({
     ...(prependHeader != null && { prependHeader }),
   };
 
-  return <TanstackTable config={config} table={table} className={clsx(className, 'select-none')} />;
+  return (
+    <TanstackTable
+      config={config}
+      table={table}
+      className={clsx(className, 'select-none checklist-row-selection')}
+    />
+  );
 }

@@ -10,19 +10,20 @@ export type PersistedFilterState = {
 };
 
 const FILTER_KEY_PREFIX = 'filter:';
+const CHECKLIST_DATE_KEY_PREFIX = 'date:checklist:';
 
 export function clearPersistedFilters(): void {
   try {
     const keysToRemove: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key?.startsWith(FILTER_KEY_PREFIX)) {
+      if (key?.startsWith(FILTER_KEY_PREFIX) || key?.startsWith(CHECKLIST_DATE_KEY_PREFIX)) {
         keysToRemove.push(key);
       }
     }
     keysToRemove.forEach((key) => localStorage.removeItem(key));
   } catch (e) {
-    console.warn('[filter-persist] Не удалось очистить фильтры:', e);
+    console.warn('[filter-persist] Не удалось очистить сохраненные фильтры и дату:', e);
   }
 }
 

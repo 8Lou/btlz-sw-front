@@ -1,4 +1,3 @@
-import clsx from 'clsx';
 import { formatCurrencyRub, formatCurrencyRubNullable, formatNumber } from '@/utils/format';
 import { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
 import { CELL_FORMAT } from '@/app/planning/month/[id]/blocks/constants';
@@ -12,7 +11,15 @@ import {
   getFlatRateClicksSearchAutoColor,
   getFlatRateClicksSearchManualColor,
   getFlatRateClicksPpcColor,
+  getFlatRateCpmColorByGradient,
+  getFlatRateCpmAutoColor,
+  getFlatRateCpmManualColor,
+  getFlatRateCpmRsAutoColor,
+  getFlatRateCpmRsManualColor,
+  getFlatRateCpmSearchAutoColor,
+  getFlatRateCpmSearchManualColor,
   getFlatRateCpcShareColor,
+  getFlatRateCpcShareColorByGradient,
 } from './config';
 import type { GradientValue } from '@/app/checklist/[id]/model/checklist.types';
 
@@ -39,6 +46,13 @@ const getNumberValue = (value: FlatRateNumericValue): number | null => {
   if (typeof value === 'number') return value;
   if (isGradientValue(value)) return value.value;
   return null;
+};
+
+const getGradientRatio = (value: FlatRateNumericValue): number | null => {
+  if (!isGradientValue(value)) return null;
+  return typeof value.gradientValue === 'number' && Number.isFinite(value.gradientValue)
+    ? value.gradientValue
+    : null;
 };
 
 const getCpcNumeratorValue = (fieldName: FlatRateFieldName, row: ChecklistRow): number | null => {
@@ -118,6 +132,57 @@ const getClicksColor = (
   }
 };
 
+const getCpmValue = (fieldName: FlatRateFieldName, row: ChecklistRow): number | null => {
+  switch (fieldName) {
+    case 'cpmRsAuto':
+      return getNumberValue(row.cpmRsAuto);
+    case 'cpmAuto':
+      return getNumberValue(row.cpmAuto);
+    case 'cpmSearchAuto':
+      return getNumberValue(row.cpmSearchAuto);
+    case 'cpmRsManual':
+      return getNumberValue(row.cpmRsManual);
+    case 'cpmManual':
+      return getNumberValue(row.cpmManual);
+    case 'cpmSearchManual':
+      return getNumberValue(row.cpmSearchManual);
+    default:
+      return null;
+  }
+};
+
+const isCpmFieldName = (fieldName: FlatRateFieldName): boolean =>
+  fieldName === 'cpmRsAuto' ||
+  fieldName === 'cpmAuto' ||
+  fieldName === 'cpmSearchAuto' ||
+  fieldName === 'cpmRsManual' ||
+  fieldName === 'cpmManual' ||
+  fieldName === 'cpmSearchManual';
+
+const getCpmColor = (
+  fieldName: FlatRateFieldName,
+  value: number | null,
+  minValue: number | null,
+  maxValue: number | null,
+): string | null => {
+  switch (fieldName) {
+    case 'cpmRsAuto':
+      return getFlatRateCpmRsAutoColor(value, minValue, maxValue);
+    case 'cpmAuto':
+      return getFlatRateCpmAutoColor(value, minValue, maxValue);
+    case 'cpmSearchAuto':
+      return getFlatRateCpmSearchAutoColor(value, minValue, maxValue);
+    case 'cpmRsManual':
+      return getFlatRateCpmRsManualColor(value, minValue, maxValue);
+    case 'cpmManual':
+      return getFlatRateCpmManualColor(value, minValue, maxValue);
+    case 'cpmSearchManual':
+      return getFlatRateCpmSearchManualColor(value, minValue, maxValue);
+    default:
+      return null;
+  }
+};
+
 const formatCellValue = (
   value: number | null,
   format: CellFormat,
@@ -144,13 +209,15 @@ export const AdvertisingStandardCell = ({
   className,
 }: Props) => {
   const value = getNumberValue(rawValue);
+  const gradientRatio = getGradientRatio(rawValue);
   const formattedValue = formatCellValue(value, format, fractionDigits);
   const cpcColor = (() => {
     if (!isCpcFieldName(fieldName)) return null;
+    if (gradientRatio !== null) return getFlatRateCpcShareColorByGradient(gradientRatio);
     if (value === null || value === 0) return null;
     const cpcValues = rows.reduce<number[]>((acc, tableRow) => {
       const rowValue = getCpcNumeratorValue(fieldName, tableRow);
-      if (rowValue !== null && rowValue !== 0 && !Number.isNaN(rowValue)) acc.push(rowValue);
+      if (rowValue !== null && Number.isFinite(rowValue)) acc.push(rowValue);
       return acc;
     }, []);
     const cpcMin = cpcValues.length ? Math.min(...cpcValues) : null;
@@ -160,7 +227,7 @@ export const AdvertisingStandardCell = ({
   const clicksValues = rows.reduce<number[]>((acc, tableRow) => {
     const rowValue = getClicksValue(fieldName, tableRow);
 
-    if (rowValue !== null && rowValue !== 0) {
+    if (rowValue !== null && Number.isFinite(rowValue)) {
       acc.push(rowValue);
     }
 
@@ -169,14 +236,26 @@ export const AdvertisingStandardCell = ({
   const clicksMinValue = clicksValues.length ? Math.min(...clicksValues) : null;
   const clicksMaxValue = clicksValues.length ? Math.max(...clicksValues) : null;
   const clicksColor = getClicksColor(fieldName, value, clicksMinValue, clicksMaxValue);
-  const cellBackgroundColor = clicksColor ?? cpcColor ?? undefined;
-  const hasConditionalCellBg = Boolean(cellBackgroundColor);
+  const cpmValues = rows.reduce<number[]>((acc, tableRow) => {
+    const rowValue = getCpmValue(fieldName, tableRow);
+
+    if (rowValue !== null && Number.isFinite(rowValue)) {
+      acc.push(rowValue);
+    }
+
+    return acc;
+  }, []);
+  const cpmMinValue = cpmValues.length ? Math.min(...cpmValues) : null;
+  const cpmMaxValue = cpmValues.length ? Math.max(...cpmValues) : null;
+  const cpmColor =
+    gradientRatio !== null && isCpmFieldName(fieldName)
+      ? getFlatRateCpmColorByGradient(gradientRatio)
+      : getCpmColor(fieldName, value, cpmMinValue, cpmMaxValue);
+
+  const cellBackgroundColor = clicksColor ?? cpmColor ?? cpcColor ?? undefined;
 
   return (
-    <div
-      className={clsx(!hasConditionalCellBg && '!bg-gray-light', className)}
-      style={{ backgroundColor: cellBackgroundColor }}
-    >
+    <div className={className} style={{ backgroundColor: cellBackgroundColor }}>
       {formattedValue}
     </div>
   );

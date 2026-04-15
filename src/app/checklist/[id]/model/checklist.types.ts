@@ -18,6 +18,13 @@ export interface ChecklistConversion {
   clickToOrderSubject: number;
   buyoutPercentSubject: number;
   cardRatingSubject: number;
+  avgCtrRsAuto?: number;
+  avgCtrRsManual?: number;
+  avgCtrSearchAuto?: number;
+  avgCtrSearchManual?: number;
+  avgCtrPpc?: number;
+  avgCtrAuto?: number;
+  avgCtrManual?: number;
 }
 
 export interface ChecklistMaxValues {

@@ -36,6 +36,36 @@ function formatDate(isoDate: string): string {
   return `${day}.${month}.${year}`;
 }
 
+function getDefaultChecklistDate(): Date {
+  const [year, month, day] = getDateFrom().split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+function formatDateToIso(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function parseIsoDate(value: string): Date | null {
+  const [year, month, day] = value.split('-').map(Number);
+  if (!year || !month || !day) return null;
+  const parsed = new Date(year, month - 1, day);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function isBrowser(): boolean {
+  return typeof window !== 'undefined';
+}
+
+function getRestoredChecklistDate(storageKey?: string): Date {
+  if (!storageKey || !isBrowser()) return getDefaultChecklistDate();
+  const restored = localStorage.getItem(storageKey);
+  if (!restored) return getDefaultChecklistDate();
+  return parseIsoDate(restored) ?? getDefaultChecklistDate();
+}
+
 export default function ChecklistPage() {
   const workspaceId = useWorkspaceId();
   const [nmId, setNmId] = useState<number | undefined>();
@@ -50,10 +80,23 @@ export default function ChecklistPage() {
     ChecklistFiltersResponse | undefined
   >();
 
-  const [date, setDate] = useState<Date | null>(() => {
-    const [year, month, day] = getDateFrom().split('-').map(Number);
-    return new Date(year, month - 1, day);
-  });
+  const datePersistKey = workspaceId ? `date:checklist:${workspaceId}` : undefined;
+  const [date, setDate] = useState<Date | null>(() => getDefaultChecklistDate());
+  const [restoredDateKey, setRestoredDateKey] = useState<string | null>(datePersistKey ?? null);
+
+  useEffect(() => {
+    setDate(getRestoredChecklistDate(datePersistKey));
+    setRestoredDateKey(datePersistKey ?? null);
+  }, [datePersistKey]);
+
+  useEffect(() => {
+    if (!datePersistKey) return;
+    if (!date) {
+      localStorage.removeItem(datePersistKey);
+      return;
+    }
+    localStorage.setItem(datePersistKey, formatDateToIso(date));
+  }, [date, datePersistKey]);
 
   const handleCategoryFiltersChange = (resolved: Record<string, string[]> | null) => {
     if (!workspaceId) return;
@@ -66,11 +109,9 @@ export default function ChecklistPage() {
 
   useEffect(() => {
     if (!nmId || !workspaceId || !date) return;
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    getWbChecklist(nmId, workspaceId, `${year}-${month}-${day}`).then(setData);
-  }, [nmId, workspaceId, date]);
+    if ((datePersistKey ?? null) !== restoredDateKey) return;
+    getWbChecklist(nmId, workspaceId, formatDateToIso(date)).then(setData);
+  }, [nmId, workspaceId, date, datePersistKey, restoredDateKey]);
 
   useEffect(() => {
     if (!workspaceId) return;
@@ -130,12 +171,21 @@ export default function ChecklistPage() {
       alt: general?.title ?? '',
     },
     checklistSummary: checklistDisplay?.summary,
-    ctrAutoBadge: formatFractionPercentNullable(checklistDisplay?.summary?.ctrAuto ?? null) ?? '—',
+    ctrAutoBadge:
+      formatFractionPercentNullable(checklistDisplay?.conversion?.avgCtrAuto ?? null) ??
+      formatFractionPercentNullable(checklistDisplay?.conversion?.ctrAutoSubject ?? null) ??
+      '',
     ctrRsAutoBadge:
-      formatFractionPercentNullable(checklistDisplay?.summary?.ctrRsAuto ?? null) ?? '—',
+      formatFractionPercentNullable(checklistDisplay?.conversion?.avgCtrRsAuto ?? null) ?? '',
     ctrSearchAutoBadge:
-      formatFractionPercentNullable(checklistDisplay?.summary?.ctrSearchAuto ?? null) ?? '—',
+      formatFractionPercentNullable(checklistDisplay?.conversion?.avgCtrSearchAuto ?? null) ?? '',
     ctrPpcBadge: formatFractionPercentNullable(checklistDisplay?.summary?.ctrPpc ?? null) ?? '—',
+    ctrManualBadge:
+      formatFractionPercentNullable(checklistDisplay?.conversion?.avgCtrManual ?? null) ?? '',
+    ctrRsManualBadge:
+      formatFractionPercentNullable(checklistDisplay?.conversion?.avgCtrRsManual ?? null) ?? '',
+    ctrSearchManualBadge:
+      formatFractionPercentNullable(checklistDisplay?.conversion?.avgCtrSearchManual ?? null) ?? '',
     maxCpcBadge: formatCurrencyRubNullableShort(checklistDisplay?.maxValues?.maxCpc ?? null) ?? '—',
     checklistMaxCpc: checklistDisplay?.maxValues?.maxCpc,
   };
@@ -143,6 +193,7 @@ export default function ChecklistPage() {
   const table = useReactTable<ChecklistRow>({
     data: rows,
     columns,
+    enableRowSelection: true,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     state: { columnVisibility, sorting },

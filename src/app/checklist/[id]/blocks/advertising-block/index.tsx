@@ -64,12 +64,18 @@ const GROUP_HEADER_TH_CLASSNAME = {
   ppc: clsx(PPC_TONES.headerMainBgClass, STYLES.groupHeaderThBase),
 } as const;
 
-const renderSortableHeaderTitle = (title: string, sortState: 'asc' | 'desc' | 'none') => (
+const renderSortableHeaderTitle = (
+  title: string,
+  sortState: 'asc' | 'desc' | 'none',
+  showSortIcon: boolean = true,
+) => (
   <div className={STYLES.cell}>
     <span className="pl-1">{title}</span>
-    <span className="pl-1">
-      <SortIcon width={14} height={14} sortState={sortState} />
-    </span>
+    {showSortIcon ? (
+      <span className="pl-1">
+        <SortIcon width={14} height={14} sortState={sortState} />
+      </span>
+    ) : null}
   </div>
 );
 
@@ -78,9 +84,9 @@ const renderColumnBadge = (columnId: string, tableMeta?: TableMeta<ChecklistRow>
     ctrAuto: tableMeta?.ctrAutoBadge ?? '0,00%',
     ctrRsAuto: tableMeta?.ctrRsAutoBadge ?? '0,00%',
     ctrSearchAuto: tableMeta?.ctrSearchAutoBadge ?? '0,00%',
-    ctrManual: tableMeta?.ctrAutoBadge ?? '0,00%',
-    ctrRsManual: tableMeta?.ctrRsAutoBadge ?? '0,00%',
-    ctrSearchManual: tableMeta?.ctrSearchAutoBadge ?? '0,00%',
+    ctrManual: tableMeta?.ctrManualBadge ?? '0,00%',
+    ctrRsManual: tableMeta?.ctrRsManualBadge ?? '0,00%',
+    ctrSearchManual: tableMeta?.ctrSearchManualBadge ?? '0,00%',
     ctrPpc:
       (tableMeta as (TableMeta<ChecklistRow> & { ctrPpcBadge?: string }) | undefined)
         ?.ctrPpcBadge ?? '0,00%',
@@ -175,7 +181,11 @@ const createCtrCombinedColumn = (
       <div className="relative flex flex-col h-full w-full" data-column-id={config.id}>
         {showHeaderBadge ? renderColumnBadge(config.id, ctx.table.options.meta) : null}
         <div className={clsx(headerClass, 'border-b! border-gray-300!')}>
-          {renderSortableHeaderTitle(config.name, ctx.column.getIsSorted() || 'none')}
+          {renderSortableHeaderTitle(
+            config.name,
+            ctx.column.getIsSorted() || 'none',
+            ctx.column.getCanSort(),
+          )}
         </div>
         <div className={clsx(headerClass)}>
           {renderSummaryHeader(
@@ -188,7 +198,7 @@ const createCtrCombinedColumn = (
       </div>
     ),
     size: 100,
-    enableSorting: true,
+    enableSorting: false,
     meta: {
       tooltipText: config.tooltip,
       thClassName,
@@ -222,7 +232,7 @@ const createCtrCombinedColumn = (
       }
 
       return (
-        <div className={clsx('!bg-gray-light flex gap-3', STYLES.cell)}>
+        <div className={clsx('flex gap-3', STYLES.cell)}>
           <span>{formatFractionPercentNullable(value)}</span>
           <span className={clsx(diffClassName, 'text-[10px]')}>
             {formatPercentWithOptions(diffValue, {
@@ -256,7 +266,11 @@ const createStandardColumn = (
       <div className="relative flex flex-col h-full w-full" data-column-id={config.id}>
         {showHeaderBadge ? renderColumnBadge(config.id, ctx.table.options.meta) : null}
         <div className={clsx(headerClass, 'border-b! border-gray-300!')}>
-          {renderSortableHeaderTitle(config.name, ctx.column.getIsSorted() || 'none')}
+          {renderSortableHeaderTitle(
+            config.name,
+            ctx.column.getIsSorted() || 'none',
+            ctx.column.getCanSort(),
+          )}
         </div>
         <div className={clsx(headerClass)}>
           {renderSummaryHeader(
@@ -269,7 +283,7 @@ const createStandardColumn = (
       </div>
     ),
     size: 80,
-    enableSorting: true,
+    enableSorting: false,
     meta: {
       thClassName,
       tdClassName: STYLES.tdBase,

@@ -12,6 +12,9 @@ declare module '@tanstack/table-core' {
     ctrRsAutoBadge?: string;
     ctrAutoBadge?: string;
     ctrSearchAutoBadge?: string;
+    ctrManualBadge?: string;
+    ctrRsManualBadge?: string;
+    ctrSearchManualBadge?: string;
     maxCpcBadge?: string;
   }
   interface ColumnMeta<TData extends RowData, TValue> {

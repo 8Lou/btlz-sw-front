@@ -16,4 +16,6 @@ export interface TableConfig {
   enableHeaderGroupSeparator?: boolean;
   /** Первая строка thead (например тулбар фильтров). Рендерится внутри thead, над строками заголовков колонок. */
   prependHeader?: ReactNode;
+  /** Высота пустого пространства внизу таблицы в пикселях (только визуально, не участвует в модели данных). */
+  trailingEmptySpacePx?: number;
 }
