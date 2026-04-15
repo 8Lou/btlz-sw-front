@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import type { MonthlyPlanningTotals } from '../../model/MonthlyPlanningTotals';
-import { columnHelper, WIDTHS } from '../utils';
+import { columnHelper, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
 import { CENTER_CELL_CLASS } from '../constants';
 import clsx from 'clsx';
 import { formatCurrencyRub, formatCurrencyRubNullable, formatNumber } from '@/utils/format';
@@ -49,9 +49,9 @@ function weekGroup(weekKey: number): ColumnDef<MonthlyPlanningRow, number>[] {
     columnHelper.accessor((row) => row[sumKey] as number, {
       id: `orders_plan_w${weekKey}_sum`,
       header: ({ table }) => formatCurrencyRub(table.options.meta?.totals?.[totalsSumKey] ?? 0),
-      enableSorting: false,
-      size: WIDTHS.SM,
+      size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
       meta: {
+        showSortIcon: true,
         thClassName: ordersPlanLeafThClassName,
         tdClassName: ordersPlanTdClassName,
         headerLabel: `Сумма (${weekName})`,
@@ -67,9 +67,9 @@ function weekGroup(weekKey: number): ColumnDef<MonthlyPlanningRow, number>[] {
     columnHelper.accessor((row) => row[countKey] as number, {
       id: `orders_plan_w${weekKey}_count`,
       header: ({ table }) => formatNumber(table.options.meta?.totals?.[totalsCountKey] ?? 0),
-      enableSorting: false,
-      size: WIDTHS.XSM,
+      size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
       meta: {
+        showSortIcon: true,
         thClassName: ordersPlanLeafThClassName,
         tdClassName: ordersPlanTdWithRightBorder,
         headerLabel: `Кол-во (${weekName})`,
@@ -125,7 +125,7 @@ const ordersPlanBlockColumns = [
       columnHelper.group({
         id: 'orders_plan_week_5',
         header: () => <Week5GroupHeader />,
-        size: WIDTHS.XL3,
+        size: WIDTHS.XL3 + SORT_ICON_COLUMN_WIDTH * 2,
         meta: {
           thClassName: ordersPlanGroupThClassName,
         },
@@ -141,9 +141,9 @@ const ordersPlanBlockColumns = [
           columnHelper.accessor('ordersSum', {
             id: 'orders_plan_month_sum',
             header: ({ table }) => formatCurrencyRub(table.options.meta?.totals?.ordersSum ?? 0),
-            size: WIDTHS.SM,
-            enableSorting: false,
+            size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
             meta: {
+              showSortIcon: true,
               thClassName: ordersPlanLeafThClassName,
               tdClassName: ordersPlanTdClassName,
               headerLabel: 'Сумма (Месяц)',
@@ -159,9 +159,9 @@ const ordersPlanBlockColumns = [
           columnHelper.accessor('ordersCount', {
             id: 'orders_plan_month_count',
             header: ({ table }) => formatNumber(table.options.meta?.totals?.ordersCount ?? 0),
-            enableSorting: false,
-            size: WIDTHS.XSM,
+            size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
             meta: {
+              showSortIcon: true,
               thClassName: ordersPlanLeafThClassName,
               tdClassName: ordersPlanTdWithRightBorder,
               headerLabel: 'Кол-во (Месяц)',

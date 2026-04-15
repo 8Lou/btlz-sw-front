@@ -1,13 +1,11 @@
 'use client';
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { getMonthlyPlanningData, getPlannedSkus } from '@/api';
 import {
-  getMonthlyPlanningData,
-  getPlannedSkus,
-  toSortField,
-} from '@/api';
-import { MonthlyPlanningFilters, MonthlyPlanningResponse } from '@/app/planning/month/[id]/model/types';
-import type { SortingState } from '@tanstack/react-table';
+  MonthlyPlanningFilters,
+  MonthlyPlanningResponse,
+} from '@/app/planning/month/[id]/model/types';
 
 export const monthlyPlanningQueryKeys = {
   all: ['monthly-planning'] as const,
@@ -18,8 +16,7 @@ export const monthlyPlanningQueryKeys = {
     workspaceId: number,
     filters: MonthlyPlanningFilters | undefined,
     plannedNmIds: number[],
-    sort?: SortingState,
-  ) => [...monthlyPlanningQueryKeys.lists(), workspaceId, filters, plannedNmIds, sort] as const,
+  ) => [...monthlyPlanningQueryKeys.lists(), workspaceId, filters, plannedNmIds] as const,
 };
 
 export const usePlannedSkusQuery = (
@@ -45,18 +42,9 @@ export const usePlannedSkusQuery = (
 export const useMonthlyPlanningQuery = (
   workspaceId: number | undefined,
   filters: MonthlyPlanningFilters,
-  sorting: SortingState,
   plannedNmIds: number[],
   enabled: boolean,
 ) => {
-  const sortPayload =
-    sorting.length > 0
-      ? {
-          field: toSortField(sorting[0].id),
-          direction: (sorting[0].desc ? 'DESC' : 'ASC') as 'ASC' | 'DESC',
-        }
-      : null;
-
   const {
     isWeeklyCalculation: _excluded,
     nmId: _nmId,
@@ -72,13 +60,12 @@ export const useMonthlyPlanningQuery = (
       workspaceId || 0,
       serverFilters as MonthlyPlanningFilters,
       plannedNmIds,
-      sorting,
     ),
     queryFn: async () => {
       if (!workspaceId) {
         throw new Error('Workspace ID is required');
       }
-      return getMonthlyPlanningData(workspaceId, filters, plannedNmIds, sortPayload);
+      return getMonthlyPlanningData(workspaceId, filters, plannedNmIds, null);
     },
     enabled: !!workspaceId && enabled,
     placeholderData: keepPreviousData,

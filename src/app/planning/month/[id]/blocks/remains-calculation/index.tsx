@@ -2,7 +2,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import clsx from 'clsx';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
-import { columnHelper, WIDTHS } from '../utils';
+import { columnHelper, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
 import { CENTER_CELL_CLASS } from '../constants';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import { formatPieces } from '@/utils/format';
@@ -70,7 +70,7 @@ const remainsCalculationBlockColumns = [
             <span>Остатки FBO</span>
           </InfoTooltip>
         ),
-        size: WIDTHS.SM,
+        size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
         meta: {
           thClassName: remainsGroupThClassName,
           headerLabel: 'Остатки FBO',
@@ -79,9 +79,9 @@ const remainsCalculationBlockColumns = [
           columnHelper.accessor('stocksFbo', {
             id: 'remains_stocks_fbo',
             header: ({ table }) => formatPieces(table.options.meta?.totals?.stocksFbo ?? 0),
-            enableSorting: false,
-            size: WIDTHS.SM,
+            size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
             meta: {
+              showSortIcon: true,
               thClassName: remainsLeafThClassName,
               tdClassName: remainsTdClassName,
               headerLabel: 'Остатки FBO',
@@ -114,9 +114,9 @@ const remainsCalculationBlockColumns = [
           columnHelper.accessor('stocksFbs', {
             id: 'remains_stocks_fbs',
             header: ({ table }) => formatPieces(table.options.meta?.totals?.stocksFbs ?? 0),
-            enableSorting: false,
-            size: WIDTHS.SM,
+            size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
             meta: {
+              showSortIcon: true,
               thClassName: remainsLeafThClassName,
               tdClassName: remainsTdClassName,
               headerLabel: 'Остатки FBS',
@@ -149,9 +149,9 @@ const remainsCalculationBlockColumns = [
           columnHelper.accessor('requiredCount', {
             id: 'remains_required',
             header: ({ table }) => formatPieces(table.options.meta?.totals?.requiredCount ?? 0),
-            enableSorting: false,
-            size: WIDTHS.SM,
+            size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
             meta: {
+              showSortIcon: true,
               thClassName: remainsLeafThClassName,
               tdClassName: getRemainsRequiredTdClassName,
               headerLabel: 'Необходимо',
@@ -186,9 +186,9 @@ const remainsCalculationBlockColumns = [
           columnHelper.accessor('toSupply', {
             id: 'remains_to_delivery',
             header: ({ table }) => formatPieces(table.options.meta?.totals?.toSupply ?? 0),
-            enableSorting: false,
-            size: WIDTHS.SM,
+            size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
             meta: {
+              showSortIcon: true,
               thClassName: remainsLeafThWithRightBorder,
               tdClassName: getRemainsToDeliveryTdClassName,
               headerLabel: 'К поставке',

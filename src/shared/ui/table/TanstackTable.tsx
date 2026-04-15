@@ -49,25 +49,45 @@ const HeaderCellContent = <TRowData extends RowData>({
 }) => {
   const canSort = header.column.getCanSort();
   const sortHandler = header.column.getToggleSortingHandler();
-  const isSorted = header.column.getIsSorted() || 'none';
+  const rawSort = header.column.getIsSorted();
+  const sortState = rawSort === 'asc' || rawSort === 'desc' ? rawSort : 'none';
+  const showSortIcon = !!(canSort && header.column.columnDef.meta?.showSortIcon);
+  const headerCellStretch = !!header.column.columnDef.meta?.headerCellStretch;
   const { tooltipText } = header.column.columnDef.meta || {};
   const headerLabel = flexRender(header.column.columnDef.header, header.getContext());
 
   const content = (
     <div
-      className={clsx(
-        canSort && 'cursor-pointer select-none',
-        'flex w-full h-full items-center justify-center',
-      )}
+      className={clsx('flex h-full min-h-0 w-full', canSort && 'cursor-pointer select-none', {
+        'items-center': showSortIcon,
+        'items-stretch': !showSortIcon && headerCellStretch,
+        'items-center justify-center': !showSortIcon && !headerCellStretch,
+      })}
       onClick={sortHandler}
       role="button"
       tabIndex={0}
       aria-label={`Sort by ${typeof header.column.columnDef.header === 'string' ? header.column.columnDef.header : header.column.id}`}
     >
-      <div className="flex-1 h-full flex items-center justify-center">{headerLabel}</div>
-      {canSort && header.column.columnDef.meta?.showSortIcon && (
-        <div className="pr-3">
-          <SortIcon width={14} height={14} sortState={isSorted} />
+      {showSortIcon ? (
+        <>
+          <div className="min-h-0 min-w-0 flex-1" aria-hidden />
+          <div className="flex min-h-0 min-w-0 shrink items-center justify-center whitespace-pre-line px-1 text-center">
+            {headerLabel}
+          </div>
+          <div className="flex min-h-0 min-w-0 flex-1 items-center justify-end pr-0.5">
+            <SortIcon width={14} height={14} sortState={sortState} />
+          </div>
+        </>
+      ) : (
+        <div
+          className={clsx(
+            'flex min-h-0 w-full flex-1 whitespace-pre-line text-center',
+            headerCellStretch
+              ? 'h-full min-h-0 flex-col items-stretch'
+              : 'h-full items-center justify-center',
+          )}
+        >
+          {headerLabel}
         </div>
       )}
     </div>

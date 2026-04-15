@@ -1,12 +1,13 @@
-import type { ColumnDef } from '@tanstack/react-table';
+import type { Column, ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
-import { columnHelper, WIDTHS } from '../utils';
+import { columnHelper, getColumnSortIconState, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
 import { CELL_FORMAT, type CellFormat } from '../constants';
 import clsx from 'clsx';
 import { formatCurrencyRubNullable, formatSignedPercentDelta } from '@/utils/format';
 import PlanningCheckboxCell from '@/app/planning/month/[id]/ui/cells/PlanningCheckboxCell';
 import { headerWithBreak } from '@/app/planning/month/[id]/blocks/profit-planning/lib';
+import { PlanningTwoRowSortHeader } from '@/app/planning/month/[id]/ui/PlanningTwoRowSortHeader';
 
 const CELL_BG_POSITIVE = 'var(--color-green-100)';
 const CELL_BG_NEGATIVE = 'var(--color-cell-negative)';
@@ -18,7 +19,7 @@ const STYLES = {
   ),
   headerSub: clsx('h-7.5 flex items-center justify-center font-medium text-sm', 'leading-[100%]'),
   cell: clsx('w-full h-full flex items-center justify-center'),
-  thBase: clsx('!font-sans !p-0 [&::before]:hidden', 'flex flex-col'),
+  thBase: clsx('!font-sans !p-0 [&::before]:hidden', 'flex min-h-0 w-full flex-col !items-stretch'),
   tdBase: clsx('!p-0 !text-center !font-sans !text-sm'),
 } as const;
 
@@ -35,43 +36,57 @@ interface ProfitColumnConfig {
 const PROFIT_COLUMNS: ProfitColumnConfig[] = [
   {
     id: 'buyout_before_drr',
-    name: 'Прибыль до ДРР',
+    name: 'Прибыль до\nДРР',
     sum: '10 ₽',
     fieldName: 'profitBeforeDrr',
     format: CELL_FORMAT.RUB,
   },
   {
     id: 'buyout_after_drr',
-    name: 'Прибыль с ДРР',
+    name: 'Прибыль с\nДРР',
     sum: '10 ₽',
     fieldName: 'profitWithDrr',
     format: CELL_FORMAT.RUB,
   },
 ];
 
-const createProfitColumn = (config: ProfitColumnConfig) => {
+const ProfitColumnHeader = ({
+  config,
+  column,
+}: {
+  config: ProfitColumnConfig;
+  column: Column<MonthlyPlanningRow, unknown>;
+}) => {
   const headerBgClass = '!bg-green-100';
   const headerClass = clsx(headerBgClass, STYLES.headerSub);
-  const hasRightBorder = config.id === 'buyout_after_drr';
-  const thClassName = clsx(
-    STYLES.thBase,
-    headerBgClass,
-    hasRightBorder && '!border-r !border-r-gray-300',
+  const sortState = getColumnSortIconState(column);
+  const canSort = column.getCanSort();
+
+  return (
+    <PlanningTwoRowSortHeader
+      title={config.name}
+      titleClassName={clsx(headerClass, '!border-b !border-b-gray-300')}
+      subRowClassName={headerClass}
+      subContent={config.sum}
+      canSort={canSort}
+      sortState={sortState}
+    />
   );
+};
+
+const createProfitColumn = (config: ProfitColumnConfig) => {
+  const headerBgClass = '!bg-green-100';
+  const thClassName = clsx(STYLES.thBase, headerBgClass, '!border-r !border-r-gray-300');
 
   return columnHelper.accessor((row: MonthlyPlanningRow) => row[config.fieldName], {
     id: config.id,
-    header: () => (
-      <div className="flex flex-col h-full w-full">
-        <div className={clsx(headerClass, '!border-b !border-gray-300')}>{config.name}</div>
-        <div className={clsx(headerClass, '!border-gray')}>{config.sum}</div>
-      </div>
-    ),
-    size: WIDTHS.SM,
-    enableSorting: false,
+    header: ({ column }) => <ProfitColumnHeader config={config} column={column} />,
+    size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
     meta: {
+      showSortIcon: false,
+      headerCellStretch: true,
       thClassName,
-      tdClassName: clsx(STYLES.tdBase, hasRightBorder && '!border-r !border-r-gray-300'),
+      tdClassName: clsx(STYLES.tdBase, '!border-r !border-r-gray-300'),
       getExportValue: (cell) => {
         const raw = cell.getValue();
         const value = typeof raw === 'number' ? raw : null;
@@ -102,7 +117,7 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
 
       return (
         <div
-          className={clsx(STYLES.cell, hasRightBorder && 'border-r border-r-gray-300')}
+          className={clsx(STYLES.cell, 'border-r border-r-gray-300')}
           style={backgroundColor ? { backgroundColor } : undefined}
         >
           {displayValue}
@@ -114,7 +129,7 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
 
 const AGREED_COLUMN_ID = 'profit_calculation_agreed';
 
-const agreedColumn = columnHelper.display({
+const agreedColumn = columnHelper.accessor((row) => row.isAgreed, {
   id: AGREED_COLUMN_ID,
   header: () => (
     <div className={clsx('!font-sans !p-0 flex flex-col h-full w-full', STYLES.headerSub)}>
@@ -123,9 +138,9 @@ const agreedColumn = columnHelper.display({
       </div>
     </div>
   ),
-  size: WIDTHS.XXSM,
-  enableSorting: false,
+  size: WIDTHS.XXSM + SORT_ICON_COLUMN_WIDTH,
   meta: {
+    showSortIcon: true,
     thClassName: clsx(
       STYLES.thBase,
       '!bg-lavender !border-l-0 !border-t-0 !border-b !border-r border-gray-60',

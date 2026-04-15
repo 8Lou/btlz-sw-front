@@ -2,7 +2,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import clsx from 'clsx';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
-import { columnHelper, WIDTHS } from '../utils';
+import { columnHelper, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
 import { OrdersSelect } from '@/shared/ui/orders-select';
 import EditableCell from '../../ui/cells/EditableCell';
 import { formatCurrencyRubNullable, formatNumberNullable, parseNumberValue } from '@/utils/format';
@@ -83,10 +83,10 @@ const monthlyForecastColumns = [
     columns: [
       columnHelper.accessor((row) => row.marketPeriod1 ?? null, {
         id: 'period_1',
-        header: 'Период 1, шт',
-        size: WIDTHS.XSM,
-        enableSorting: false,
+        header: 'Период\n1, шт',
+        size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
         meta: {
+          showSortIcon: true,
           thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),
           tdClassName: periodSharedStyles,
           fieldName: 'marketPeriod1',
@@ -104,10 +104,10 @@ const monthlyForecastColumns = [
       }),
       columnHelper.accessor((row) => row.marketPeriod2 ?? null, {
         id: 'period_2',
-        header: 'Период 2, шт',
-        size: WIDTHS.XSM,
-        enableSorting: false,
+        header: 'Период\n2, шт',
+        size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
         meta: {
+          showSortIcon: true,
           thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),
           tdClassName: clsx(periodSharedStyles),
           fieldName: 'marketPeriod2',
@@ -125,10 +125,10 @@ const monthlyForecastColumns = [
       }),
       columnHelper.accessor((row) => row.forecastMarketPercent ?? null, {
         id: 'market_forecast',
-        header: 'Прогноз рынка, %',
-        size: WIDTHS.XSM,
-        enableSorting: false,
+        header: 'Прогноз\nрынка, %',
+        size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
         meta: {
+          showSortIcon: true,
           thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),
           tdClassName: (row: MonthlyPlanningRow) =>
             getForecastMarketPercentTdClassName(row, marketForecastReadOnlyCellStyles),
@@ -138,10 +138,10 @@ const monthlyForecastColumns = [
       }),
       columnHelper.accessor((row) => row.forecastDaysInStock ?? row.daysInStock ?? null, {
         id: 'forecast_days_available',
-        header: 'Прогноз дней в наличии',
-        size: WIDTHS.XSM,
-        enableSorting: false,
+        header: 'Прогноз\nдней\nв наличии',
+        size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH * 2,
         meta: {
+          showSortIcon: true,
           thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),
           tdClassName: periodSharedStyles,
           fieldName: 'forecastDaysInStock',
@@ -176,9 +176,9 @@ const monthlyForecastColumns = [
                 className="w-full text-center"
               />
             ),
-            size: WIDTHS.SM,
-            enableSorting: false,
+            size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
             meta: {
+              showSortIcon: true,
               thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),
               tdClassName: clsx('bg-gray-light', 'flex items-center justify-center'),
               getExportValue: (cell) => formatCurrencyRubNullable(cell.getValue()) ?? '',
@@ -194,9 +194,9 @@ const monthlyForecastColumns = [
                 className="w-full text-center"
               />
             ),
-            size: WIDTHS.XSM,
-            enableSorting: false,
+            size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
             meta: {
+              showSortIcon: true,
               thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),
               tdClassName: clsx('bg-gray-light', 'flex items-center justify-center'),
               getExportValue: (cell) => formatNumberNullable(cell.getValue()) ?? '',

@@ -1,9 +1,13 @@
 'use client';
 
-import type { CellContext, ColumnDef } from '@tanstack/react-table';
+import type { CellContext, Column, ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '@/app/planning/month/[id]/blocks/types';
 import type { MonthlyPlanningRow } from '@/app/planning/month/[id]/model/MonthlyPlanningRow';
-import { columnHelper } from '@/app/planning/month/[id]/blocks/utils';
+import {
+  columnHelper,
+  getColumnSortIconState,
+  SORT_ICON_COLUMN_WIDTH,
+} from '@/app/planning/month/[id]/blocks/utils';
 import EditableCell from '@/app/planning/month/[id]/ui/cells/EditableCell';
 import {
   formatCurrencyRubNullable,
@@ -21,6 +25,7 @@ import { ColumnSumHeader } from '@/app/planning/month/[id]/ui/ColumnSumHeader';
 import { CELL_FORMAT, type CellFormat } from '@/app/planning/month/[id]/blocks/constants';
 import { useWeek5Days } from '@/app/planning/month/[id]/lib/week-days';
 import clsx from 'clsx';
+import { PlanningTwoRowSortHeader } from '@/app/planning/month/[id]/ui/PlanningTwoRowSortHeader';
 
 const WEEK_COLUMN_IDS = {
   ALL_WEEKS: 6,
@@ -28,20 +33,25 @@ const WEEK_COLUMN_IDS = {
 } as const;
 
 const WEEK_CONFIG = {
-  columnWidth: 100,
+  columnWidth: 100 + SORT_ICON_COLUMN_WIDTH,
 } as const;
 
 const STYLES = {
   headerMain: clsx(
-    'h-15 flex items-center justify-center font-semibold text-sm whitespace-pre-line',
-    '!border-b leading-[120%]',
+    'box-border flex h-15 w-full min-w-0 shrink-0 items-center justify-center',
+    'border-b border-gray-300 font-semibold text-sm leading-[120%] whitespace-pre-line',
   ),
-  headerSub: clsx('h-7.5 flex items-center justify-center font-medium text-sm'),
+  headerSub: clsx(
+    'relative flex h-7.5 min-h-0 w-full min-w-0 flex-1 items-center justify-center font-medium text-sm',
+  ),
   cell: clsx('w-full h-full min-h-full flex items-center justify-center'),
-  thBase: clsx('!h-22.5 !font-sans !p-0 [&::before]:hidden', 'flex flex-col'),
+  thBase: clsx(
+    '!h-22.5 !font-sans !p-0 [&::before]:hidden',
+    'flex min-h-0 w-full flex-col !items-stretch overflow-visible',
+  ),
   tdBase: clsx('!p-0 !text-center !font-sans !text-sm'),
-  headerMainWeekly: clsx('!bg-weekly-header !border-gray-20'),
-  headerSubWeekly: clsx('!bg-weekly-header !border-gray-60'),
+  headerMainWeekly: clsx('!bg-weekly-header'),
+  headerSubWeekly: clsx('!bg-weekly-header'),
   thWeekly: clsx('!bg-weekly-header'),
 } as const;
 
@@ -125,7 +135,13 @@ const WEEKS: WeekColumnConfig[] = [
   },
 ];
 
-const WeekHeader = ({ week }: { week: WeekColumnConfig }) => {
+const WeekHeader = ({
+  week,
+  column,
+}: {
+  week: WeekColumnConfig;
+  column: Column<MonthlyPlanningRow, unknown>;
+}) => {
   const { filters } = useTableData();
   const isDynamics = week.id === WEEK_COLUMN_IDS.ORDERS_DYNAMICS;
   const planType = filters?.planType;
@@ -135,18 +151,25 @@ const WeekHeader = ({ week }: { week: WeekColumnConfig }) => {
 
   const headerName = week.id === 5 ? `Неделя 5\n(${week5Days} дн.)` : week.name;
 
+  const sortState = getColumnSortIconState(column);
+  const canSort = column.getCanSort();
+
   return (
-    <div className="flex flex-col h-full w-full">
-      <div className={clsx(STYLES.headerMain, STYLES.headerMainWeekly)}>{headerName}</div>
-      <div className={clsx(STYLES.headerSub, STYLES.headerSubWeekly)}>
+    <PlanningTwoRowSortHeader
+      title={headerName}
+      titleClassName={clsx(STYLES.headerMain, STYLES.headerMainWeekly)}
+      subRowClassName={clsx(STYLES.headerSub, STYLES.headerSubWeekly)}
+      subContent={
         <ColumnSumHeader
           accessor={week.fieldName}
           format={format}
           fractionDigits={isDynamics ? 1 : undefined}
-          className="w-full"
+          className="min-w-0 max-w-full px-1 text-center"
         />
-      </div>
-    </div>
+      }
+      canSort={canSort}
+      sortState={sortState}
+    />
   );
 };
 
@@ -214,6 +237,8 @@ const getWeekTdClassName = (week: WeekColumnConfig, isDynamics: boolean) => {
 };
 
 const getWeekMeta = (week: WeekColumnConfig, isDynamics: boolean) => ({
+  showSortIcon: false,
+  headerCellStretch: true,
   thClassName: clsx(STYLES.thBase, STYLES.thWeekly),
   tdClassName: getWeekTdClassName(week, isDynamics),
   ...(week.editable && { disableCellSelection: true }),
@@ -254,9 +279,8 @@ const createWeekColumns = (week: WeekColumnConfig) => {
     },
     {
       id: `week_${week.id}_plan`,
-      header: () => <WeekHeader week={week} />,
+      header: ({ column }) => <WeekHeader week={week} column={column} />,
       size: WEEK_CONFIG.columnWidth,
-      enableSorting: false,
       meta: getWeekMeta(week, isDynamics),
       cell: (ctx) => <WeekCell ctx={ctx} week={week} isDynamics={isDynamics} />,
     },

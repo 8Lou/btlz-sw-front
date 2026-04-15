@@ -7,7 +7,7 @@ import SeasonPlanCheckboxCell from '../../ui/cells/SeasonPlanCheckboxCell';
 import ClusterCell from '../../ui/cells/ClusterCell';
 import RequestedPositionCell from '../../ui/cells/RequestedPositionCell';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
-import { columnHelper, WIDTHS } from '../utils';
+import { columnHelper, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
 import { getAbcColor } from '../../model/AbcCategory';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import type { PlanningTableBlock } from '../types';
@@ -18,10 +18,7 @@ const thLavenderBase = clsx(
 
 const commonThClassNameWithRightBorder = clsx(thLavenderBase, 'border-r border-gray-600');
 
-const abcAnalysisThClassName = clsx(
-  thLavenderBase,
-  'text-sm text-center tracking-normal [&_.flex-1]:max-w-17.25',
-);
+const abcAnalysisThClassName = clsx(thLavenderBase, 'text-sm text-center tracking-normal');
 
 export const baseBlockColumns = [
   columnHelper.accessor('nmId', {
@@ -38,7 +35,7 @@ export const baseBlockColumns = [
   columnHelper.accessor((row): string => `${row.productTitle || ''} ${row.vendorCode || ''}`, {
     id: 'product',
     header: 'Товар',
-    size: WIDTHS.XL5,
+    size: WIDTHS.XL5 + SORT_ICON_COLUMN_WIDTH,
     enableHiding: true,
     cell: ({ row }) => <ProductCell row={row} />,
     meta: {
@@ -55,8 +52,8 @@ export const baseBlockColumns = [
   }),
   columnHelper.accessor('abcCategory', {
     id: 'abc_category',
-    header: 'ABC анализ 30Д',
-    size: WIDTHS.XL,
+    header: 'ABC\nанализ\n30Д',
+    size: WIDTHS.XL + SORT_ICON_COLUMN_WIDTH,
     cell: (ctx) => <AbcAnalysisCell row={ctx.row} />,
     meta: {
       thClassName: abcAnalysisThClassName,
@@ -72,8 +69,8 @@ export const baseBlockColumns = [
     id: 'strategy',
     header: 'Стратегия',
     size: WIDTHS.XL,
-    cell: (ctx) => <StrategyCell row={ctx.row} />,
     enableSorting: false,
+    cell: (ctx) => <StrategyCell row={ctx.row} />,
     meta: {
       thClassName: clsx(thLavenderBase),
       tdClassName: clsx('bg-white'),
@@ -89,6 +86,7 @@ export const baseBlockColumns = [
     id: 'from_season_plan',
     header: 'Взять из Плана сезона',
     size: WIDTHS.XXSM,
+    enableSorting: false,
     cell: (ctx) => <SeasonPlanCheckboxCell row={ctx.row} />,
     meta: {
       thClassName: commonThClassNameWithRightBorder,
@@ -153,10 +151,11 @@ export const baseBlockColumns = [
           </span>
         </InfoTooltip>
       ),
-      size: WIDTHS.XSM,
+      size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
       meta: {
         thClassName: commonThClassNameWithRightBorder,
         tdClassName: clsx('bg-gray-light', 'border-r border-gray-600'),
+        showSortIcon: true,
         headerLabel: 'Позиция по запросу',
         getExportValue: (cell) => {
           const raw = cell.getValue();

@@ -1,5 +1,4 @@
 'use client';
-import type { SortingState } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { MonthlyPlanningFilters } from './types';
 import { useMonthlyPlanningQuery, usePlannedSkusQuery } from './useMonthlyPlanningQuery';
@@ -9,7 +8,6 @@ const EMPTY_DATA: never[] = [];
 export const useMonthlyPlanningData = (
   filters: MonthlyPlanningFilters,
   workspaceId: number | undefined,
-  sorting: SortingState,
 ) => {
   const {
     data: plannedSkusData,
@@ -29,7 +27,7 @@ export const useMonthlyPlanningData = (
     isLoading: isDataLoading,
     error,
     isPlaceholderData,
-  } = useMonthlyPlanningQuery(workspaceId, filters, sorting, plannedNmIds, shouldLoadData);
+  } = useMonthlyPlanningQuery(workspaceId, filters, plannedNmIds, shouldLoadData);
 
   const monthlyPlanningData = useMemo(() => {
     if (!shouldLoadData) return EMPTY_DATA;

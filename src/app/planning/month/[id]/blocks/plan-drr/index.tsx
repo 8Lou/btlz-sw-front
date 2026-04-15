@@ -1,11 +1,12 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
-import { columnHelper, WIDTHS } from '../utils';
+import { columnHelper, getColumnSortIconState, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
 import { CELL_FORMAT, type CellFormat } from '../constants';
 import clsx from 'clsx';
 import { formatCurrencyRubNullable, formatFractionPercentNullable } from '@/utils/format';
 import { ColumnSumHeader } from '@/app/planning/month/[id]/ui/ColumnSumHeader';
+import SortIcon from '@/shared/ui/table/SortIcon';
 
 const STYLES = {
   headerMain: clsx(
@@ -55,22 +56,32 @@ const createDrrColumn = (config: DrrColumnConfig) => {
 
   return columnHelper.accessor((row: MonthlyPlanningRow) => row[config.fieldName], {
     id: config.id,
-    header: () => (
-      <div className="flex flex-col h-full w-full">
-        <div className={clsx(headerClass, '!border-b !border-gray-300')}>{config.name}</div>
-        <div className={clsx(headerClass)}>
-          <ColumnSumHeader
-            accessor={config.fieldName}
-            format={config.format === CELL_FORMAT.RUB ? 'currency' : 'fractionPercent'}
-            fractionDigits={config.format === CELL_FORMAT.PERCENT ? 2 : undefined}
-            className="w-full text-center"
-          />
+    header: ({ column }) => {
+      const sortState = getColumnSortIconState(column);
+      const canSort = column.getCanSort();
+      return (
+        <div className="flex flex-col h-full w-full">
+          <div className={clsx(headerClass, '!border-b !border-gray-300')}>{config.name}</div>
+          <div className={clsx(headerClass, 'flex flex-row items-center')}>
+            <div className="min-h-0 min-w-0 flex-1" aria-hidden />
+            <div className="flex min-h-0 min-w-0 shrink items-center justify-center px-1">
+              <ColumnSumHeader
+                accessor={config.fieldName}
+                format={config.format === CELL_FORMAT.RUB ? 'currency' : 'fractionPercent'}
+                fractionDigits={config.format === CELL_FORMAT.PERCENT ? 2 : undefined}
+                className="w-full text-center"
+              />
+            </div>
+            <div className="flex min-h-0 min-w-0 flex-1 items-center justify-end pr-0.5">
+              {canSort ? <SortIcon width={14} height={14} sortState={sortState} /> : null}
+            </div>
+          </div>
         </div>
-      </div>
-    ),
-    size: WIDTHS.SM,
-    enableSorting: false,
+      );
+    },
+    size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
     meta: {
+      showSortIcon: false,
       thClassName,
       tdClassName: STYLES.tdBase,
       getExportValue: (cell) => {

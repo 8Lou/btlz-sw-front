@@ -1,17 +1,16 @@
 import React from 'react';
 import { renderHook } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { SortingState } from '@tanstack/react-table';
 import { useMonthlyPlanningQuery } from '../useMonthlyPlanningQuery';
 import type { MonthlyPlanningFilters } from '../types';
 import { getMonthlyPlanningData } from '@/api';
 
 jest.mock('@/api/wb-plan-month.api', () => {
-  const actual = jest.requireActual<typeof import('@/api/wb-plan-month.api')>('@/api/wb-plan-month.api');
+  const actual =
+    jest.requireActual<typeof import('@/api/wb-plan-month.api')>('@/api/wb-plan-month.api');
   return {
     ...actual,
     getMonthlyPlanningData: jest.fn(),
-    toSortField: jest.fn((field: string) => field),
   };
 });
 
@@ -43,14 +42,11 @@ describe('useMonthlyPlanningQuery', () => {
   };
 
   it('builds query when enabled with planned nm ids', () => {
-    const sorting: SortingState = [];
-
     const { result } = renderHook(
       () =>
         useMonthlyPlanningQuery(
           workspaceId,
           { ...baseFilters, isWeeklyCalculation: true },
-          sorting,
           [10, 20],
           true,
         ),
@@ -60,34 +56,22 @@ describe('useMonthlyPlanningQuery', () => {
     expect(result.current).toBeDefined();
   });
 
-  it('calls getMonthlyPlanningData with correct sort payload when sorting is provided', async () => {
+  it('calls getMonthlyPlanningData without server sort payload (sorting is client-side)', async () => {
     getMonthlyPlanningDataMock.mockResolvedValue({ data: [] });
 
-    const sorting: SortingState = [{ id: 'nm_id', desc: true }];
-
     const { result } = renderHook(
-      () => useMonthlyPlanningQuery(workspaceId, baseFilters, sorting, [1], true),
+      () => useMonthlyPlanningQuery(workspaceId, baseFilters, [1], true),
       { wrapper: createWrapper() },
     );
 
     await result.current.refetch?.();
 
-    expect(getMonthlyPlanningDataMock).toHaveBeenCalledWith(
-      workspaceId,
-      baseFilters,
-      [1],
-      expect.objectContaining({
-        field: 'nm_id',
-        direction: 'DESC',
-      }),
-    );
+    expect(getMonthlyPlanningDataMock).toHaveBeenCalledWith(workspaceId, baseFilters, [1], null);
   });
 
   it('does not execute query function when workspaceId is undefined', async () => {
-    const sorting: SortingState = [];
-
     const { result } = renderHook(
-      () => useMonthlyPlanningQuery(undefined, baseFilters, sorting, [1], true),
+      () => useMonthlyPlanningQuery(undefined, baseFilters, [1], true),
       {
         wrapper: createWrapper(),
       },
