@@ -8,6 +8,7 @@ export type ConversionMetricFormat = 'integer' | 'currency' | 'fractionPercent';
 export interface ConversionFormatContext {
   columnId: string;
   raw: unknown;
+  gradientRatio: number | null;
   row: ChecklistRow;
   summary: ChecklistSummary | undefined;
   tableMeta: TableMeta<ChecklistRow> | undefined;
@@ -28,6 +29,7 @@ export interface ConversionMetricColumnConfig {
   headerLabel: string;
   tooltip: string;
   rowValue: (row: ChecklistRow) => unknown;
+  metricRaw?: (row: ChecklistRow) => unknown;
   summaryValue: (summary: ChecklistSummary | undefined) => unknown;
   format: ConversionMetricFormat;
   size?: number;
