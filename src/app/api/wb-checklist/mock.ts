@@ -65,7 +65,7 @@ function buildMockDay(index: number, total: number, date: string): ChecklistDay 
   const ordersCountCanceledFactVal = Math.round(3 + t * 30);
   const ordersCountReturnedFactVal = Math.round(2 + t * 26);
 
-  return {
+  const day = {
     date,
     viewsAuto,
     clicksAuto: gv(clicksAutoVal),
@@ -120,16 +120,16 @@ function buildMockDay(index: number, total: number, date: string): ChecklistDay 
     profit_plan: Number((9800 + t * 7200).toFixed(2)),
     profit_plan_complete_perc: Number((0.38 + t * 0.48).toFixed(4)),
     // TODO: пока что не понятно какие поля должны быть для группы "Отложенные"
-    conversionsDeferredCount: Math.round(40 + t * 320),
-    conversionsDeferredSum: Math.round(8000 + t * 120_000),
-    conversionsDeferredPercent: Number((0.04 + t * 0.35).toFixed(4)),
-    addToCartCount: Math.round(25 + t * 210),
-    cardPrice: Math.round(450 + t * 3200),
-    addToCartConversion: Number((0.08 + t * 0.42).toFixed(4)),
-    ordersSumRub: Math.round(12_000 + t * 180_000),
-    ordersCount: Math.round(30 + t * 400),
-    orderPrice: Math.round(380 + t * 2800),
-    cartToOrderConversion: Number((0.12 + t * 0.45).toFixed(4)),
+    conversionsDeferredCount: gv(Math.round(40 + t * 320)),
+    conversionsDeferredSum: gv(Math.round(8000 + t * 120_000)),
+    conversionsDeferredPercent: gv(Number((0.04 + t * 0.35).toFixed(4))),
+    addToCartCount: gv(Math.round(25 + t * 210)),
+    cardPrice: gv(Math.round(450 + t * 3200)),
+    addToCartConversion: gv(Number((0.08 + t * 0.42).toFixed(4))),
+    ordersSumRub: gv(Math.round(12_000 + t * 180_000)),
+    ordersCount: gv(Math.round(30 + t * 400)),
+    orderPrice: gv(Math.round(380 + t * 2800)),
+    cartToOrderConversion: gv(Number((0.12 + t * 0.45).toFixed(4))),
     openCardCountJam: gv(Math.round(130 + t * 650)),
     organicPercent: gv(Number((0.22 + t * 0.53).toFixed(4))),
     openCardCount: gv(Math.round(400 + t * 2400)),
@@ -175,7 +175,9 @@ function buildMockDay(index: number, total: number, date: string): ChecklistDay 
     ordersCountCanceledFact: gv(ordersCountCanceledFactVal),
     ordersSumRubReturnedFact: Math.round(900 + t * 26_000),
     ordersCountReturnedFact: gv(ordersCountReturnedFactVal),
-  };
+  } satisfies ChecklistDay;
+
+  return day;
 }
 
 function generateDays(count: number): ChecklistDay[] {
