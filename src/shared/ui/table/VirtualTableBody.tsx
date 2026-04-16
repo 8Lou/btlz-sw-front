@@ -1,6 +1,6 @@
 import { Row, RowData, RowPinningPosition, Table } from '@tanstack/react-table';
 import { useMemo } from 'react';
-import { TableConfig } from './config';
+import { DEFAULT_TABLE_ROW_HEIGHT_PX, TableConfig } from './config';
 import type { ExpandedRowPluginProps } from './plugins/ExpandedTableRow.types';
 import { TableCellProps } from './StyledTable';
 import TableBodyRow, {
@@ -70,9 +70,9 @@ const VirtualTableBody = <TRowData extends RowData>({
     }, '');
 
     return {
-      display: 'grid' as const,
+      display: 'grid',
       gridTemplateColumns,
-      gridTemplateRows: `repeat(${centerRows.length}, ${config.rowHeight ?? 59}px)`,
+      gridTemplateRows: `repeat(${centerRows.length}, ${config.rowHeight ?? DEFAULT_TABLE_ROW_HEIGHT_PX}px) 1fr`,
     };
   }, [
     hasPinnedRows,

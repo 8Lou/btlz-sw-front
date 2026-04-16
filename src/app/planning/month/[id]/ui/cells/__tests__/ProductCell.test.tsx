@@ -8,9 +8,11 @@ import { createMockRow } from './monthlyPlanningRowFixtures';
 function renderWithProvider(row: Row<MonthlyPlanningRow>) {
   const updateRowData = jest.fn();
   const setFilters = jest.fn();
+  const enqueuePlanningMutation = (fn: () => Promise<void>) => fn();
   return render(
     <TableDataProvider
       updateRowData={updateRowData}
+      enqueuePlanningMutation={enqueuePlanningMutation}
       allProducts={[]}
       setFilters={setFilters}
       filters={{}}

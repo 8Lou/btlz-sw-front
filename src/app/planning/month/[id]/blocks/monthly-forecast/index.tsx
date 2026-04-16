@@ -176,7 +176,7 @@ const monthlyForecastColumns = [
                 className="w-full text-center"
               />
             ),
-            size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
+            size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH * 2,
             meta: {
               showSortIcon: true,
               thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),

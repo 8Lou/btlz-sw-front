@@ -58,7 +58,7 @@ const revenuePlanBlockColumns = [
             id: 'revenue_orders_sum',
             header: ({ table }) =>
               formatCurrencyRub(table.options.meta?.totals?.checklistOrdersSum),
-            size: 100 + SORT_ICON_COLUMN_WIDTH,
+            size: 100 + SORT_ICON_COLUMN_WIDTH * 2,
             meta: {
               showSortIcon: true,
               thClassName: clsx(revenuePlanThClassName, '!border-b-1 !border-b-gray-600'),
@@ -106,7 +106,7 @@ const revenuePlanBlockColumns = [
             id: 'revenue_buyouts_sum',
             header: ({ table }) =>
               formatCurrencyRub(table.options.meta?.totals?.checklistBuyoutsSum),
-            size: 100 + SORT_ICON_COLUMN_WIDTH,
+            size: 100 + SORT_ICON_COLUMN_WIDTH * 2,
             meta: {
               showSortIcon: true,
               thClassName: clsx(revenuePlanThClassName, '!border-b-1 !border-b-gray-600'),
