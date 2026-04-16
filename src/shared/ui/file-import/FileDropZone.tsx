@@ -16,6 +16,7 @@ import Input from '@/shared/ui/input/Input';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import styles from './FileDropZone.module.scss';
 import {
+  extractSheetGid,
   extractSheetId,
   fetchGoogleSheetData,
   ImportType,
@@ -166,7 +167,8 @@ function FileDropZoneInner<T>(
     setLocalIsImporting(true);
     try {
       const sheetId = extractSheetId(sheetUrl);
-      const csvText = await fetchGoogleSheetData(sheetId);
+      const sheetGid = extractSheetGid(sheetUrl);
+      const csvText = await fetchGoogleSheetData(sheetId, sheetGid);
       const parsed = parseGoogleSheetData<T>(csvText);
       await onImport(parsed.headers, parsed.rows);
     } catch (error) {
