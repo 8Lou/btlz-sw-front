@@ -193,7 +193,14 @@ const TanstackTable = <TRowData extends RowData>({
         )}
         role="grid"
       >
-        <table className={clsx('grid min-w-full', config.tableClassName)} role="presentation">
+        <table
+          className={clsx(
+            'grid min-w-full',
+            config.tableClassName,
+            config.enableSectionBarRowSpan && 'min-h-full grid-rows-[auto_1fr]',
+          )}
+          role="presentation"
+        >
           <thead
             className="grid sticky top-0 z-20"
             style={{

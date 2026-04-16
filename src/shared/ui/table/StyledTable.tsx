@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { ThHTMLAttributes, type Ref } from 'react';
+import { DEFAULT_TABLE_ROW_HEIGHT_PX } from './config';
 
 export type HeaderCellProps = {
   isGroup?: boolean;
@@ -71,7 +72,8 @@ export const TableCell = ({
   cellRef,
   ...rest
 }: TableCellProps) => {
-  const appliedHeight = style?.height === undefined ? rowHeight : undefined;
+  const appliedHeight =
+    style?.height === undefined ? (rowHeight ?? DEFAULT_TABLE_ROW_HEIGHT_PX) : undefined;
   const mergedStyle =
     width !== undefined || appliedHeight !== undefined
       ? {
@@ -87,7 +89,6 @@ export const TableCell = ({
       {...rest}
       className={clsx(
         'flex-[0_0_auto]',
-        rowHeight === undefined && 'h-[59px]',
         'border-l-gray-300',
         'border-b-gray-200',
         isSeparator && 'border-l border-r border-l-gray-600 border-r-gray-600',

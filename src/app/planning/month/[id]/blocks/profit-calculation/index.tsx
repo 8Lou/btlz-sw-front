@@ -147,7 +147,7 @@ const agreedColumn = columnHelper.accessor((row) => row.isAgreed, {
     ),
     tdClassName: clsx(
       STYLES.tdBase,
-      'bg-color-background! border-l-0! border-t-0! border-b! border-b-gray-200! border-r! border-r-gray-60',
+      'bg-color-background! border-l-0! border-t-0! border-r! border-r-gray-60',
     ),
     disableCellSelection: true,
     disableMouseCellSelection: true,

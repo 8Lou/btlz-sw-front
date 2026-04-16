@@ -19,6 +19,7 @@ const config = {
   enableVirtualization: false,
   enableColumnVirtualization: false,
   enableSectionBarRowSpan: true,
+  lastDataRowBorder: true,
 };
 
 export default function MonthlyPlanningTable({

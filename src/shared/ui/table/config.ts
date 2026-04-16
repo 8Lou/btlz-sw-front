@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react';
 
+/** Высота строки tbody по умолчанию (px), если в `TableConfig.rowHeight` не задано */
+export const DEFAULT_TABLE_ROW_HEIGHT_PX = 59;
+
 export interface TableConfig {
   estimateRowHeight?: number;
   rowHeight?: number;
@@ -13,6 +16,7 @@ export interface TableConfig {
   headerGridRows?: string;
   tableClassName?: string;
   enableSectionBarRowSpan?: boolean;
+  lastDataRowBorder?: boolean;
   enableHeaderGroupSeparator?: boolean;
   /** Первая строка thead (например тулбар фильтров). Рендерится внутри thead, над строками заголовков колонок. */
   prependHeader?: ReactNode;

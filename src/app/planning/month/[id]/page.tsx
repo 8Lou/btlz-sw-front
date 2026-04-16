@@ -50,7 +50,6 @@ import {
   ApiError,
   getSkuSelectorData,
   removeSkusFromMonth,
-  upsertMonthlyPlanning,
   USE_MONTHLY_PLANNING_MOCK,
 } from '@/api';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
@@ -64,6 +63,7 @@ import {
   loadExpandedSections,
   saveExpandedSections,
 } from './model/expandedSectionsStorage';
+import { useMonthlyPlanningUpsertQueue } from './hooks/useMonthlyPlanningUpsertQueue';
 
 const PINNED_COLUMNS = ['product', 'nm_id'] as const;
 
@@ -328,19 +328,20 @@ export default function MonthlyPlanningPage() {
     setLocalData((prev) => prev.map((row) => (row.nmId === nmId ? { ...row, ...updates } : row)));
   }, []);
 
-  const handleUpsertAndRefetch = useCallback(
-    async (items: { nmId: number; [key: string]: unknown }[]) => {
-      if (!workspaceId || items.length === 0) return;
-      const monthNum = filters.month ?? new Date().getMonth() + 1;
-      const year = filters.year ?? new Date().getFullYear();
-      await upsertMonthlyPlanning(workspaceId, monthNum, items, year);
-      // При использовании мока не инвалидируем — мок не сохраняет данные, refetch перезапишет локальные изменения
-      if (!USE_MONTHLY_PLANNING_MOCK) {
-        queryClient.invalidateQueries({ queryKey: monthlyPlanningQueryKeys.all });
-      }
-    },
-    [workspaceId, filters.month, filters.year, queryClient],
-  );
+  const planningMutationQueueRef = useRef<Promise<void>>(Promise.resolve());
+
+  const enqueuePlanningMutation = useCallback((fn: () => Promise<void>) => {
+    const run = planningMutationQueueRef.current.then(() => fn());
+    planningMutationQueueRef.current = run.catch(() => {});
+    return run;
+  }, []);
+
+  const handleUpsertAndRefetch = useMonthlyPlanningUpsertQueue({
+    workspaceId,
+    month: planningMonth,
+    year: planningYear,
+    queryClient,
+  });
 
   const handleApplySkuSelection = useCallback(
     async (selectedNmIds: number[]) => {
@@ -552,6 +553,7 @@ export default function MonthlyPlanningPage() {
         <div className="flex-1 h-full flex flex-col">
           <TableDataProvider
             updateRowData={updateRowData}
+            enqueuePlanningMutation={enqueuePlanningMutation}
             onUpsertAndRefetch={handleUpsertAndRefetch}
             onRemoveSkuFromMonth={handleRemoveSkuFromMonth}
             allProducts={monthlyPlanningData}

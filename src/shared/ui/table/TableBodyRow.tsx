@@ -3,6 +3,7 @@ import { VirtualItem, Virtualizer } from '@tanstack/react-virtual';
 import clsx from 'clsx';
 import { CSSProperties, JSX, memo, useMemo, useRef } from 'react';
 import { TableConfig } from './config';
+import { getTableBodyRowMetrics } from './getTableBodyRowMetrics';
 import { getPinningClassesAndStyles } from './pinning';
 import { ExpandedTableRow } from './plugins/ExpandedTableRow';
 import type { ExpandedRowPluginProps } from './plugins/ExpandedTableRow.types';
@@ -167,6 +168,19 @@ const TableBodyRowInner = <TRowData extends RowData>({
 
   const sectionBarGrid = config?.enableSectionBarRowSpan === true && !virtualRow;
 
+  const {
+    centerRowsCount,
+    rowHeightPx,
+    applyLastDataRowBorder,
+    shouldDrawSectionBarDataBottomLine,
+  } = getTableBodyRowMetrics({
+    table,
+    displayRowIndex,
+    config,
+    pinnedPosition,
+    sectionBarGrid,
+  });
+
   const { pinnedLeftCells, unpinnedCells, pinnedRightCells } = useMemo(() => {
     const allVisibleCells = row.getVisibleCells().map((cell, index) => ({ cell, index }));
     const leafColumns = sectionBarGrid ? table.getVisibleLeafColumns() : [];
@@ -228,6 +242,10 @@ const TableBodyRowInner = <TRowData extends RowData>({
           ...gridPlacement,
         };
 
+        if (applyLastDataRowBorder && !isSectionBar) {
+          mergedStyle.borderBottom = '1px solid var(--color-gray-500)';
+        }
+
         const isLastPinnedLeft = extraClassForLast && cellIndexInList === cells.length - 1;
 
         const currentIsSeparator = !!cell.column.columnDef.meta?.isSeparator;
@@ -283,7 +301,19 @@ const TableBodyRowInner = <TRowData extends RowData>({
       unpinnedCells: buildDescriptors(virtualUnpinnedCells, isFirstUnpinnedSeen),
       pinnedRightCells: buildDescriptors(pinnedRightCellsRaw, isFirstUnpinnedSeen),
     };
-  }, [row, table, virtualColumns, config?.enableLeftShadow, sectionBarGrid]);
+  }, [
+    row,
+    table,
+    virtualColumns,
+    config?.enableLeftShadow,
+    sectionBarGrid,
+    config?.lastDataRowBorder,
+    applyLastDataRowBorder,
+    shouldDrawSectionBarDataBottomLine,
+    centerRowsCount,
+    rowHeightPx,
+    displayRowIndex,
+  ]);
 
   const rowHeight = config?.rowHeight;
 

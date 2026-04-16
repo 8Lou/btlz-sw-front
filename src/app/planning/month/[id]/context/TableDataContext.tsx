@@ -11,6 +11,8 @@ import {
 
 interface TableDataContextType {
   updateRowData: (nmId: number, updates: Partial<MonthlyPlanningRow>) => void;
+  /** Очередь мутаций - следующая не стартует, пока не завершилась предыдущая */
+  enqueuePlanningMutation: (fn: () => Promise<void>) => Promise<void>;
   onUpsertAndRefetch?: (items: Omit<MonthlyPlanningUpsertItem, 'date'>[]) => Promise<void>;
   /** Удалить SKU из плана месяца (строка и данные на бэке) */
   onRemoveSkuFromMonth?: (nmId: number) => Promise<void>;
@@ -25,6 +27,7 @@ const TableDataContext = createContext<TableDataContextType | null>(null);
 interface TableDataProps {
   children: React.ReactNode;
   updateRowData: (nmId: number, updates: Partial<MonthlyPlanningRow>) => void;
+  enqueuePlanningMutation: (fn: () => Promise<void>) => Promise<void>;
   onUpsertAndRefetch?: (items: Omit<MonthlyPlanningUpsertItem, 'date'>[]) => Promise<void>;
   onRemoveSkuFromMonth?: (nmId: number) => Promise<void>;
   allProducts?: MonthlyPlanningRow[];
@@ -35,6 +38,7 @@ interface TableDataProps {
 export function TableDataProvider({
   children,
   updateRowData,
+  enqueuePlanningMutation,
   onUpsertAndRefetch,
   onRemoveSkuFromMonth,
   allProducts,
@@ -47,6 +51,7 @@ export function TableDataProvider({
     <TableDataContext.Provider
       value={{
         updateRowData,
+        enqueuePlanningMutation,
         onUpsertAndRefetch,
         onRemoveSkuFromMonth,
         allProducts,
