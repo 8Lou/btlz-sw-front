@@ -13,7 +13,12 @@ import { JamClusterColumnHeader } from '@/app/jam/[id]/ui/JamClusterColumnHeader
 import { getNumericColumnMinMaxPercentileUpper } from '@/shared/lib/table';
 import SortIcon from '@/shared/ui/table/SortIcon';
 import { createTableGapColumn } from '@/shared/ui/table';
-import { formatFractionPercentNullable, formatNumber, formatNumberNullable } from '@/utils/format';
+import {
+  formatCurrencyRub,
+  formatFractionPercentNullable,
+  formatNumber,
+  formatNumberNullable,
+} from '@/utils/format';
 import { type ColumnDef, type Table } from '@tanstack/react-table';
 
 export const JAM_CLUSTER_COLUMN_ID = 'cluster';
@@ -21,6 +26,9 @@ export const JAM_CLUSTER_COLUMN_ID = 'cluster';
 const summaryThClassName =
   '!h-7.5 !bg-green-50 !p-0 !text-sm !font-medium !text-black border-b border-b-gray-500';
 const commonThClassName = '!h-15 [&>div]:whitespace-pre-line shadow-none bg-green-100';
+const campaignSummaryThClassName =
+  '!h-7.5 !bg-cream-50 !p-0 !text-sm !font-medium !text-black border-b border-b-gray-500';
+const campaignThClassName = '!h-15 [&>div]:whitespace-pre-line shadow-none !bg-cream-100';
 const commonTdClassName = 'bg-gray-100';
 
 const renderSortableGroupHeader = (title: string, columnId: string, table: Table<WbJamRowDto>) => {
@@ -97,7 +105,7 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
         {
           accessorKey: 'totalFrequency',
           id: 'totalFrequency',
-          header: ({ table }) => formatNumber(table.options.meta?.summary?.totalFrequency ?? 0),
+          header: ({ table }) => formatNumberNullable(table.options.meta?.summary?.totalFrequency),
           size: 100,
           meta: {
             thClassName: summaryThClassName,
@@ -144,9 +152,7 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           accessorKey: 'weightedAveragePosition',
           id: 'weightedAveragePosition',
           header: ({ table }) =>
-            table.options.meta?.summary?.weightedAveragePosition
-              ? formatNumberNullable(table.options.meta.summary.weightedAveragePosition)
-              : '-',
+            formatNumberNullable(table.options.meta?.summary?.weightedAveragePosition),
           size: 100,
           meta: {
             thClassName: summaryThClassName,
@@ -345,6 +351,76 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
               getJamCardConvStyle(row.cartConvJam, table.options.meta?.summary?.cartConvJam),
           },
           cell: ({ row }) => formatFractionPercentNullable(row.original.cartConvJam, 2),
+        },
+      ],
+    },
+    {
+      ...metricsGapColumn,
+      id: 'campaign_gap',
+      meta: {
+        ...metricsGapColumn.meta,
+        spanAllRows: true,
+      },
+    },
+    {
+      id: 'totalViews_group',
+      header: ({ table }) => renderSortableGroupHeader('Показы РК', 'totalViews', table),
+      meta: {
+        thClassName: campaignThClassName,
+        tooltipText: 'Показы в рекламных кампаниях по кластерам за выбранный период',
+      },
+      columns: [
+        {
+          accessorKey: 'totalViews',
+          id: 'totalViews',
+          header: ({ table }) => formatNumberNullable(table.options.meta?.summary?.totalViews),
+          size: 100,
+          meta: {
+            thClassName: campaignSummaryThClassName,
+            tdClassName: commonTdClassName,
+          },
+          cell: ({ row }) => formatNumberNullable(row.original.totalViews),
+        },
+      ],
+    },
+    {
+      id: 'totalClicks_group',
+      header: ({ table }) => renderSortableGroupHeader('Клики РК', 'totalClicks', table),
+      meta: {
+        thClassName: campaignThClassName,
+        tooltipText: 'Клики в рекламных кампаниях по кластерам за выбранный период',
+      },
+      columns: [
+        {
+          accessorKey: 'totalClicks',
+          id: 'totalClicks',
+          header: ({ table }) => formatNumberNullable(table.options.meta?.summary?.totalClicks),
+          size: 100,
+          meta: {
+            thClassName: campaignSummaryThClassName,
+            tdClassName: commonTdClassName,
+          },
+          cell: ({ row }) => formatNumberNullable(row.original.totalClicks),
+        },
+      ],
+    },
+    {
+      id: 'cpcAdv_group',
+      header: ({ table }) => renderSortableGroupHeader('СРС РК', 'cpcAdv', table),
+      meta: {
+        thClassName: campaignThClassName,
+      },
+      columns: [
+        {
+          accessorKey: 'cpcAdv',
+          id: 'cpcAdv',
+          header: ({ table }) => formatCurrencyRub(table.options.meta?.summary?.cpcAdv, 2),
+          size: 100,
+          meta: {
+            thClassName: campaignSummaryThClassName,
+            tdClassName: commonTdClassName,
+          },
+          cell: ({ row }) => formatCurrencyRub(row.original.cpcAdv, 2),
         },
       ],
     },
