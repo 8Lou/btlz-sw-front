@@ -3,18 +3,21 @@
 import { type WbJamRowDto } from '@/api/model/wb-jam.types';
 import {
   getJamAveragePositionStyle,
+  getJamDrrStyle,
   getJamCardConvStyle,
   getJamClicksStyle,
   getJamClusterCoverageStyle,
+  getJamAdvPercentStyle,
   getJamPercentilePositiveStyle,
   getJamViewsStyle,
+  getJamCpmStyle,
 } from '@/app/jam/[id]/formatters';
 import { JamClusterColumnHeader } from '@/app/jam/[id]/ui/JamClusterColumnHeader';
 import { getNumericColumnMinMaxPercentileUpper } from '@/shared/lib/table';
 import SortIcon from '@/shared/ui/table/SortIcon';
 import { createTableGapColumn } from '@/shared/ui/table';
 import {
-  formatCurrencyRub,
+  formatCurrencyRubNullable,
   formatFractionPercentNullable,
   formatNumber,
   formatNumberNullable,
@@ -78,6 +81,7 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
   const totalOrdersScale = getNumericColumnMinMaxPercentileUpper(rows, (row) => row.totalOrders, {
     gradientScalePercentile: 50,
   });
+  const drrScale = getNumericColumnMinMaxPercentileUpper(rows, (row) => row.drr);
   const metricsGapColumn = createTableGapColumn<WbJamRowDto>('metrics_gap', {
     borderClassName: 'border-x! border-gray-500!',
   });
@@ -422,13 +426,14 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
         {
           accessorKey: 'cpcAdv',
           id: 'cpcAdv',
-          header: ({ table }) => formatCurrencyRub(table.options.meta?.summary?.cpcAdv, 2),
+          header: ({ table }) =>
+            formatCurrencyRubNullable(table.options.meta?.summary?.cpcAdv, 0, 2),
           size: 100,
           meta: {
             thClassName: campaignSummaryThClassName,
             tdClassName: commonTdClassName,
           },
-          cell: ({ row }) => formatCurrencyRub(row.original.cpcAdv, 2),
+          cell: ({ row }) => formatCurrencyRubNullable(row.original.cpcAdv, 0, 2),
         },
       ],
     },
@@ -463,13 +468,87 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
         {
           accessorKey: 'totalSum',
           id: 'totalSum',
-          header: ({ table }) => formatCurrencyRub(table.options.meta?.summary?.totalSum, 0),
+          header: ({ table }) =>
+            formatCurrencyRubNullable(table.options.meta?.summary?.totalSum, 0, 0),
           size: 100,
           meta: {
             thClassName: campaignSummaryThClassName,
             tdClassName: commonTdClassName,
           },
-          cell: ({ row }) => formatCurrencyRub(row.original.totalSum, 0),
+          cell: ({ row }) => formatCurrencyRubNullable(row.original.totalSum, 0, 0),
+        },
+      ],
+    },
+    {
+      id: 'drr_group',
+      header: ({ table }) => renderSortableGroupHeader('ДРР', 'drr', table),
+      meta: {
+        thClassName: campaignThClassName,
+      },
+      columns: [
+        {
+          accessorKey: 'drr',
+          id: 'drr',
+          header: ({ table }) => formatFractionPercentNullable(table.options.meta?.summary?.drr, 2),
+          size: 100,
+          meta: {
+            thClassName: campaignSummaryThClassName,
+            tdClassName: commonTdClassName,
+            tdStyles: (row) => getJamDrrStyle(row.drr, drrScale),
+          },
+          cell: ({ row }) => formatFractionPercentNullable(row.original.drr, 2),
+        },
+      ],
+    },
+    {
+      id: 'advPercent_group',
+      header: ({ table }) => renderSortableGroupHeader('% РК', 'advPercent', table),
+      meta: {
+        thClassName: campaignThClassName,
+      },
+      columns: [
+        {
+          accessorKey: 'advPercent',
+          id: 'advPercent',
+          header: ({ table }) =>
+            formatFractionPercentNullable(table.options.meta?.summary?.advPercent, 0),
+          size: 100,
+          meta: {
+            thClassName: campaignSummaryThClassName,
+            tdClassName: commonTdClassName,
+            tdStyles: (row) => getJamAdvPercentStyle(row.advPercent),
+          },
+          cell: ({ row }) => formatFractionPercentNullable(row.original.advPercent, 0),
+        },
+      ],
+    },
+    {
+      ...metricsGapColumn,
+      id: 'campaign_gap_2',
+      meta: {
+        ...metricsGapColumn.meta,
+        spanAllRows: true,
+      },
+    },
+    {
+      id: 'cpmApi_group',
+      header: ({ table }) => renderSortableGroupHeader('CPM', 'cpmApi', table),
+      meta: {
+        thClassName: campaignThClassName,
+      },
+      columns: [
+        {
+          accessorKey: 'cpmApi',
+          id: 'cpmApi',
+          header: ({ table }) =>
+            formatCurrencyRubNullable(table.options.meta?.summary?.cpmApi, 0, 0),
+          size: 100,
+          meta: {
+            thClassName: campaignSummaryThClassName,
+            tdClassName: commonTdClassName,
+            tdStyles: (row) => getJamCpmStyle(row.cpmApi, row.maxCpm),
+          },
+          cell: ({ row }) => formatCurrencyRubNullable(row.original.cpmApi, 0, 0),
         },
       ],
     },
