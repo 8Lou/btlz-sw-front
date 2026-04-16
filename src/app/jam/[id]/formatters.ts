@@ -114,3 +114,54 @@ export function getJamCardConvStyle(
 
   return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
 }
+
+export function getJamAdvPercentStyle(value: number | null | undefined): CSSProperties {
+  if (value === null || value === undefined || value === 0 || !Number.isFinite(value)) {
+    return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
+  }
+
+  if (value > 0.8) return { backgroundColor: 'var(--color-cell-negative)' };
+  if (value >= 0.6) return { backgroundColor: 'var(--color-cell-warning)' };
+  return { backgroundColor: JAM_CARD_CONV_POSITIVE_BG };
+}
+
+export function getJamDrrStyle(
+  value: number | null | undefined,
+  scale: NumericColumnScale,
+): CSSProperties {
+  if (value === null || value === undefined || !Number.isFinite(value)) {
+    return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
+  }
+
+  if (
+    scale.min === null ||
+    scale.max === null ||
+    !Number.isFinite(scale.min) ||
+    !Number.isFinite(scale.max) ||
+    scale.max <= scale.min
+  ) {
+    return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
+  }
+
+  const normalizedValue = Math.max(0, Math.min(1, (value - scale.min) / (scale.max - scale.min)));
+
+  return {
+    backgroundColor:
+      normalizedValue === 0
+        ? JAM_CLUSTER_COVERAGE_BG
+        : colorMixCss(JAM_CLUSTER_COVERAGE_BG, 'var(--color-red-100)', normalizedValue),
+  };
+}
+
+export function getJamCpmStyle(
+  cpmApi: number | null | undefined,
+  maxCpm: number | null | undefined,
+): CSSProperties {
+  if (!cpmApi || !maxCpm) {
+    return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
+  }
+
+  if (cpmApi >= maxCpm) return { backgroundColor: 'var(--color-red-100)' };
+  if (cpmApi >= maxCpm * 0.7) return { backgroundColor: 'var(--color-yellow-275)' };
+  return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
+}

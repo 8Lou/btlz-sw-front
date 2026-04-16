@@ -29,11 +29,15 @@ export function formatCurrencyRub(
   }).format(checkedNum);
 }
 
-export function formatCurrencyRubNullable(value: number | string | null | undefined): string {
+export function formatCurrencyRubNullable(
+  value: number | string | null | undefined,
+  minimumFraction: number = 0,
+  maximumFraction: number | undefined = undefined,
+): string {
   if (value === null || value === undefined) return '';
   const num = typeof value === 'string' ? Number(value) : value;
   if (!isFinite(num as number)) return '';
-  return formatCurrencyRub(num as number);
+  return formatCurrencyRub(num as number, minimumFraction, maximumFraction);
 }
 
 export function formatCurrencyRubNullableShort(value: number | string | null | undefined): string {
