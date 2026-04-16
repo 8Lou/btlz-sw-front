@@ -94,6 +94,9 @@ export interface ChecklistSummary {
   ordersCount?: number;
   orderPrice?: number;
   cartToOrderConversion?: number;
+
+  openCardCountJam?: number;
+  externalCosts?: number;
 }
 
 export interface GradientValue {
