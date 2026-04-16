@@ -10,6 +10,7 @@ import {
 export type ConversionSubgroupColumnBinding = {
   id: string;
   rowValue: (row: ChecklistRow) => unknown;
+  metricRaw?: (row: ChecklistRow) => unknown;
   summaryValue: (summary: ChecklistSummary | undefined) => unknown;
 };
 export interface ConversionOrdersSubgroupParams {
@@ -35,6 +36,7 @@ function buildPiecesMoneyShareMetricColumns(
       headerLabel: 'Шт.',
       tooltip: `${groupLabel}: количество, шт.`,
       rowValue: piecesCountColumn.rowValue,
+      metricRaw: piecesCountColumn.metricRaw,
       summaryValue: piecesCountColumn.summaryValue,
       format: 'integer',
       size: 88,
@@ -46,6 +48,7 @@ function buildPiecesMoneyShareMetricColumns(
       headerLabel: moneyColumnHeader,
       tooltip: moneyColumnTooltip,
       rowValue: moneyRubColumn.rowValue,
+      metricRaw: moneyRubColumn.metricRaw,
       summaryValue: moneyRubColumn.summaryValue,
       format: 'currency',
       size: 100,
@@ -57,6 +60,7 @@ function buildPiecesMoneyShareMetricColumns(
       headerLabel: '%',
       tooltip: `${groupLabel}: доля (0–1 в данных, в UI — проценты)`,
       rowValue: shareFractionColumn.rowValue,
+      metricRaw: shareFractionColumn.metricRaw,
       summaryValue: shareFractionColumn.summaryValue,
       format: 'fractionPercent',
       size: 88,
@@ -105,6 +109,7 @@ export function buildConversionOrdersSubgroupMetrics(
       headerLabel: 'Сумма',
       tooltip: `${groupLabel}: сумма, ₽`,
       rowValue: ordersSumColumn.rowValue,
+      metricRaw: ordersSumColumn.metricRaw,
       summaryValue: ordersSumColumn.summaryValue,
       format: 'currency',
       size: 100,

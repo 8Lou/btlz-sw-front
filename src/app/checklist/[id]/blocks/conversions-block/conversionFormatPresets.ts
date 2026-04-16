@@ -5,10 +5,19 @@ import type {
   ConversionFormatRule,
 } from '@/app/checklist/[id]/blocks/conversions-block/conversionTypes';
 import { getPercentileBracketBackgroundStyle } from '@/shared/lib/table';
+import { COLOR_SCALES } from '@/shared/ui/table/cells/colorScale';
+
+const conversionQtyGradientByRatio = COLOR_SCALES.conversionsQtyGradient();
+const conversionSumGradientByRatio = COLOR_SCALES.conversionsSumGradient();
 
 export function conversionQtyCountGradientStyle(
   ctx: ConversionFormatContext,
 ): CSSProperties | undefined {
+  if (ctx.gradientRatio != null) {
+    return {
+      backgroundColor: conversionQtyGradientByRatio(ctx.gradientRatio),
+    };
+  }
   const raw = ctx.raw;
   const value = typeof raw === 'number' && Number.isFinite(raw) ? raw : null;
   const bg = getFlatRateClicksSearchAutoColor(value, ctx.columnValueMin, ctx.columnValueMax);
@@ -18,7 +27,8 @@ export function conversionQtyCountGradientStyle(
 
 export const CONVERSION_RULES_QTY_COUNT: ConversionFormatRule[] = [
   {
-    when: ({ raw }) => typeof raw === 'number' && Number.isFinite(raw),
+    when: ({ raw, gradientRatio }) =>
+      gradientRatio != null || (typeof raw === 'number' && Number.isFinite(raw)),
     getStyle: conversionQtyCountGradientStyle,
   },
 ];
@@ -26,6 +36,9 @@ export const CONVERSION_RULES_QTY_COUNT: ConversionFormatRule[] = [
 export function conversionSumPercentile70GradientStyle(
   ctx: ConversionFormatContext,
 ): CSSProperties | undefined {
+  if (ctx.gradientRatio != null) {
+    return { backgroundColor: conversionSumGradientByRatio(ctx.gradientRatio) };
+  }
   return getPercentileBracketBackgroundStyle({
     raw: ctx.raw,
     columnValueMin: ctx.columnValueMin,
@@ -36,7 +49,8 @@ export function conversionSumPercentile70GradientStyle(
 
 export const CONVERSION_RULES_SUM_PERCENTILE_70: ConversionFormatRule[] = [
   {
-    when: ({ raw }) => typeof raw === 'number' && Number.isFinite(raw),
+    when: ({ raw, gradientRatio }) =>
+      gradientRatio != null || (typeof raw === 'number' && Number.isFinite(raw)),
     getStyle: conversionSumPercentile70GradientStyle,
   },
 ];

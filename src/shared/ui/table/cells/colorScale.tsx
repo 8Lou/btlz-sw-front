@@ -86,6 +86,13 @@ const COLORS = {
   GREEN: '#57bb8a',
 } as const;
 
+const CHECKLIST_CONVERSION_QTY_EDGE = {
+  MIN: '#d5eee2',
+  MAX: '#57bb89',
+} as const;
+
+const CHECKLIST_CONVERSION_SUM_STOPS = ['#57bb8a', '#ffd666', '#e67c73'] as const;
+
 export const COLOR_SCALES = {
   unit: (breakpoints: number[]) => {
     return createColorScale({
@@ -105,4 +112,14 @@ export const COLOR_SCALES = {
       breakpoints: breakpoints,
     });
   },
+  conversionsQtyGradient: () =>
+    createColorScale({
+      colors: [CHECKLIST_CONVERSION_QTY_EDGE.MIN, CHECKLIST_CONVERSION_QTY_EDGE.MAX],
+      breakpoints: [0, 1],
+    }),
+  conversionsSumGradient: () =>
+    createColorScale({
+      colors: [...CHECKLIST_CONVERSION_SUM_STOPS],
+      breakpoints: [0, 1],
+    }),
 };

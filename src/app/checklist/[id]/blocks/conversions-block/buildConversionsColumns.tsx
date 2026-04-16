@@ -20,6 +20,7 @@ import {
   CONVERSIONS_ORDERS_METRIC_COLUMNS,
 } from '@/app/checklist/[id]/blocks/conversions-block/config';
 import { getNumericColumnMinMaxPercentileUpper } from '@/shared/lib/table';
+import { unwrapChecklistGradientRatio } from '@/app/checklist/[id]/model/unwrapChecklistNumeric';
 
 const STYLES = {
   headerSub: 'h-8.75 flex items-center justify-center font-medium text-sm leading-[100%]',
@@ -142,10 +143,14 @@ const createMetricColumn = (
       });
 
       const tableMeta = context.table.options.meta;
+      const gradientRatio = config.metricRaw
+        ? unwrapChecklistGradientRatio(config.metricRaw(context.row.original))
+        : null;
       const picked = pickConditionalStyle(
         {
           columnId: config.id,
           raw,
+          gradientRatio,
           row: context.row.original,
           summary: getChecklistSummary(tableMeta),
           tableMeta,

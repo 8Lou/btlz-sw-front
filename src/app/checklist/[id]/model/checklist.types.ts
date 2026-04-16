@@ -157,17 +157,17 @@ export interface ChecklistDay {
   ctrRsManual: number;
   ctrRsManualSubjectDiff?: number | null;
   cpmRsManual: GradientValue;
-  addToCartCount?: number;
-  cardPrice?: number;
-  addToCartConversion?: number;
+  addToCartCount?: GradientValue;
+  cardPrice?: GradientValue;
+  addToCartConversion?: GradientValue;
   // TODO: пока что не понятно какие поля должны быть для группы "Отложенные"
-  conversionsDeferredCount?: number;
-  conversionsDeferredSum?: number;
-  conversionsDeferredPercent?: number;
-  ordersSumRub?: number;
-  ordersCount?: number;
-  orderPrice?: number;
-  cartToOrderConversion?: number;
+  conversionsDeferredCount?: GradientValue;
+  conversionsDeferredSum?: GradientValue;
+  conversionsDeferredPercent?: GradientValue;
+  ordersSumRub?: GradientValue;
+  ordersCount?: GradientValue;
+  orderPrice?: GradientValue;
+  cartToOrderConversion?: GradientValue;
   openCardCountJam: GradientValue;
   organicPercent: GradientValue;
   openCardCount: GradientValue;
