@@ -53,20 +53,28 @@ const renderSortableGroupHeader = (title: string, columnId: string, table: Table
 };
 
 export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
-  const { maxImpressions, maxTotalOpenCard, maxTotalAddToCart, maxSalesPercent } = rows.reduce(
-    (acc, row) => {
-      if ((row.impressions || 0) > acc.maxImpressions) acc.maxImpressions = row.impressions || 0;
-      if ((row.totalOpenCard || 0) > acc.maxTotalOpenCard)
-        acc.maxTotalOpenCard = row.totalOpenCard || 0;
-      if ((row.totalAddToCart || 0) > acc.maxTotalAddToCart)
-        acc.maxTotalAddToCart = row.totalAddToCart || 0;
-      if ((row.salesPercent || 0) > acc.maxSalesPercent)
-        acc.maxSalesPercent = row.salesPercent || 0;
+  const { maxImpressions, maxTotalOpenCard, maxTotalAddToCart, maxSalesPercent, maxCtr } =
+    rows.reduce(
+      (acc, row) => {
+        if ((row.impressions || 0) > acc.maxImpressions) acc.maxImpressions = row.impressions || 0;
+        if ((row.totalOpenCard || 0) > acc.maxTotalOpenCard)
+          acc.maxTotalOpenCard = row.totalOpenCard || 0;
+        if ((row.totalAddToCart || 0) > acc.maxTotalAddToCart)
+          acc.maxTotalAddToCart = row.totalAddToCart || 0;
+        if ((row.salesPercent || 0) > acc.maxSalesPercent)
+          acc.maxSalesPercent = row.salesPercent || 0;
+        if ((row.ctr || 0) > acc.maxCtr) acc.maxCtr = row.ctr || 0;
 
-      return acc;
-    },
-    { maxImpressions: 0, maxTotalOpenCard: 0, maxTotalAddToCart: 0, maxSalesPercent: 0 },
-  );
+        return acc;
+      },
+      {
+        maxImpressions: 0,
+        maxTotalOpenCard: 0,
+        maxTotalAddToCart: 0,
+        maxSalesPercent: 0,
+        maxCtr: 0,
+      },
+    );
   const totalOrdersScale = getNumericColumnMinMaxPercentileUpper(rows, (row) => row.totalOrders, {
     gradientScalePercentile: 50,
   });
@@ -421,6 +429,47 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
             tdClassName: commonTdClassName,
           },
           cell: ({ row }) => formatCurrencyRub(row.original.cpcAdv, 2),
+        },
+      ],
+    },
+    {
+      id: 'ctr_group',
+      header: ({ table }) => renderSortableGroupHeader('CTR', 'ctr', table),
+      meta: {
+        thClassName: campaignThClassName,
+      },
+      columns: [
+        {
+          accessorKey: 'ctr',
+          id: 'ctr',
+          header: ({ table }) => formatFractionPercentNullable(table.options.meta?.summary?.ctr, 2),
+          size: 100,
+          meta: {
+            thClassName: campaignSummaryThClassName,
+            tdClassName: commonTdClassName,
+            tdStyles: (row) => getJamViewsStyle(row.ctr, maxCtr),
+          },
+          cell: ({ row }) => formatFractionPercentNullable(row.original.ctr, 2),
+        },
+      ],
+    },
+    {
+      id: 'totalSum_group',
+      header: ({ table }) => renderSortableGroupHeader('Затраты РК', 'totalSum', table),
+      meta: {
+        thClassName: campaignThClassName,
+      },
+      columns: [
+        {
+          accessorKey: 'totalSum',
+          id: 'totalSum',
+          header: ({ table }) => formatCurrencyRub(table.options.meta?.summary?.totalSum, 0),
+          size: 100,
+          meta: {
+            thClassName: campaignSummaryThClassName,
+            tdClassName: commonTdClassName,
+          },
+          cell: ({ row }) => formatCurrencyRub(row.original.totalSum, 0),
         },
       ],
     },
