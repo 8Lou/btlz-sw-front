@@ -52,28 +52,37 @@ export function createColorScale(options: ColorScaleOptions): ColorScaleFunction
 
   const min = breakpoints[0];
   const max = breakpoints[breakpoints.length - 1];
-  const segmentCount = colors.length - 1;
+  const bpSegments = breakpoints.length - 1;
+  const colorSegments = colors.length - 1;
 
   return function getColor(value: number): Color {
     if (value <= min) return colors[0];
     if (value >= max) return colors[colors.length - 1];
 
-    const t = (value - min) / (max - min);
-    const scaled = t * segmentCount;
-    const index = Math.floor(scaled);
+    let t = 0;
+    for (let i = 0; i < bpSegments; i++) {
+      if (value <= breakpoints[i + 1]) {
+        const localT = (value - breakpoints[i]) / (breakpoints[i + 1] - breakpoints[i]);
+        t = (i + localT) / bpSegments;
+        break;
+      }
+    }
+
+    const scaled = t * colorSegments;
+    const index = Math.min(Math.floor(scaled), colorSegments - 1);
     const remainder = scaled - index;
 
-    const colorA = colors[index];
-    const colorB = colors[index + 1];
-
-    return interpolateColor(colorA, colorB, remainder);
+    return interpolateColor(colors[index], colors[index + 1], remainder);
   };
 }
 
 const COLORS = {
   WHITE: '#ffffff',
+  PINK: '#f4cccc',
   RED: '#e67c73',
+  ORANGE: '#f3a96d',
   YELLOW: '#fbd880',
+  GREEN_LIGHT: '#abc978',
   GREEN: '#57bb8a',
 } as const;
 
@@ -92,8 +101,7 @@ export const COLOR_SCALES = {
   },
   cr: (breakpoints: number[]) => {
     return createColorScale({
-      // TODO: Вынести цвета в константы
-      colors: ['#f4cccc', '#fad199', '#ffd666', '#abc978', '#57bb8a'],
+      colors: [COLORS.PINK, COLORS.ORANGE, COLORS.YELLOW, COLORS.GREEN_LIGHT, COLORS.GREEN],
       breakpoints: breakpoints,
     });
   },
