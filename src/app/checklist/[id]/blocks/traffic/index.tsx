@@ -14,6 +14,7 @@ const openCardCountColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   meta: {
     thClassName:
       '[&::before]:hidden border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
+    tdClassName: 'h-10! p-0! text-center! font-sans! text-sm!',
     tdStyles: (row) => ({
       background: colorScale(row.openCardCount.gradientValue),
     }),
@@ -23,7 +24,7 @@ const openCardCountColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     const dynamicRaw = formatPercent(row.original.openCardDynamic, 0);
     const dynamic = dynamicRaw.startsWith('-') ? dynamicRaw : `+${dynamicRaw}`;
     return (
-      <div className="flex gap-2.5 items-center">
+      <div className="flex gap-2.5 justify-center items-center h-full w-full">
         {counts} <span className="text-2xs">{dynamic}</span>
       </div>
     );
@@ -37,11 +38,16 @@ const organicPercentColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   meta: {
     thClassName:
       '[&::before]:hidden border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
+    tdClassName: 'h-10! p-0! text-center! font-sans! text-sm!',
     tdStyles: (row) => ({
       background: colorScale(row.organicPercent.gradientValue),
     }),
   },
-  cell: ({ row }) => formatPercent(row.original.organicPercent.value, 0),
+  cell: ({ row }) => (
+    <div className="flex justify-center text-center items-center h-full w-full">
+      {formatPercent(row.original.organicPercent.value, 0)}
+    </div>
+  ),
 });
 
 // TODO: на 15 апреля это поле ещё не приходит с бэка. Когда будет исправлено, убрать опциональность
@@ -52,8 +58,13 @@ const avgPositionColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   meta: {
     thClassName:
       '[&::before]:hidden border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
+    tdClassName: 'h-10! p-0! text-center! font-sans! text-sm!',
   },
-  cell: ({ row }) => formatNumber(row.original.avgPosition),
+  cell: ({ row }) => (
+    <div className="flex justify-center text-center items-center h-full w-full">
+      {formatNumber(row.original.avgPosition)}
+    </div>
+  ),
 });
 
 export const trafficBlock: ChecklistTableBlock<ChecklistRow> = {

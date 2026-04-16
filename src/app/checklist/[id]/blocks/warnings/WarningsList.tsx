@@ -44,7 +44,7 @@ const WarningsList = () => {
   }
 
   return (
-    <div className="flex flex-col h-full overflow-y-auto overflow-x-hidden">
+    <div className="flex flex-col h-full overflow-y-auto overflow-x-hidden shadow-none!">
       <div className="sticky top-0 z-10 flex h-10 shrink-0 bg-gray-200 border-b border-gray-300">
         <div
           className={clsx(
