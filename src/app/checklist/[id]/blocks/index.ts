@@ -28,6 +28,7 @@ import { createTableGapBlock } from './table-gap-block';
 import { notesBlock } from './notes';
 import { trafficBlock } from './traffic';
 import { warningsBlock } from './warnings';
+import { externalBlock } from './external';
 
 export const CHECKLIST_TABLE_BLOCKS: ChecklistTableBlock<ChecklistRow>[] = [
   baseBlock,
@@ -49,8 +50,10 @@ export const CHECKLIST_TABLE_BLOCKS: ChecklistTableBlock<ChecklistRow>[] = [
   createTableGapBlock('dividing_block_3', { showRightLine: false }),
   manualBidPpcBlock,
   createTableGapBlock('dividing_block_4', { showRightLine: false }),
-  conversionsBlock,
+  externalBlock,
   createTableGapBlock('dividing_block_5', { showRightLine: false }),
+  conversionsBlock,
+  createTableGapBlock('dividing_block_6', { showRightLine: false }),
   viewPlanBlock,
 ];
 

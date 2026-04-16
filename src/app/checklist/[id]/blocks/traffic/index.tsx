@@ -68,6 +68,6 @@ const avgPositionColumn: ColumnDef<ChecklistRow> = columnHelper.display({
 });
 
 export const trafficBlock: ChecklistTableBlock<ChecklistRow> = {
-  id: 'notes',
+  id: 'traffic',
   columns: [openCardCountColumn, organicPercentColumn, avgPositionColumn],
 };
