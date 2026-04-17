@@ -29,6 +29,8 @@ export type FilterPopoverProps = {
   shiftX?: number;
   shiftY?: number;
   disabled?: boolean;
+  className?: string;
+  triggerBlock?: boolean;
 };
 
 export function FilterPopoverTrigger({
@@ -47,6 +49,8 @@ export function FilterPopoverTrigger({
   shiftX = 0,
   shiftY = 0,
   disabled = false,
+  className,
+  triggerBlock = false,
 }: FilterPopoverProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState<boolean>(defaultOpen);
   const isControlled = controlledOpen !== undefined;
@@ -103,6 +107,8 @@ export function FilterPopoverTrigger({
       content={popoverContent}
       shiftX={shiftX}
       shiftY={shiftY}
+      className={className}
+      triggerBlock={triggerBlock}
     >
       {trigger ?? defaultTrigger}
     </Popover>
