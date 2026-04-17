@@ -165,3 +165,25 @@ export function getJamCpmStyle(
   if (cpmApi >= maxCpm * 0.7) return { backgroundColor: 'var(--color-yellow-275)' };
   return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
 }
+
+export function getJamCpcStyle(
+  cpcGeneral: number | null | undefined,
+  maxCpcAdjusted: number | null | undefined,
+  summaryMaxCpc: number | null | undefined,
+): CSSProperties {
+  if (!cpcGeneral) {
+    return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
+  }
+
+  if (summaryMaxCpc) {
+    if (cpcGeneral >= summaryMaxCpc) return { backgroundColor: 'var(--color-red-100)' };
+  }
+
+  if (!maxCpcAdjusted) {
+    return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
+  }
+
+  if (cpcGeneral >= maxCpcAdjusted) return { backgroundColor: 'var(--color-red-100)' };
+  if (cpcGeneral >= maxCpcAdjusted * 0.7) return { backgroundColor: 'var(--color-yellow-275)' };
+  return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
+}
