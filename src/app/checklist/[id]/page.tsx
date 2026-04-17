@@ -170,11 +170,18 @@ export default function ChecklistPage() {
   const general = checklistDisplay?.general;
   const imageUrl = general?.imageUrl;
   const [sorting, setSorting] = useState<SortingState>([]);
+  const conversionData = checklistDisplay?.conversion;
+  const normalizeSubjectFraction = (value: unknown) =>
+    value == null || typeof value !== 'number' || !Number.isFinite(value) ? 0 : value;
+
   const tableMeta: TableMeta<ChecklistRow> & {
     checklistSummary?: ChecklistResponse['summary'];
     checklistMaxCpc?: number;
     ctrPpcBadge: string;
     conversionsMaxCartPriceBadge: string;
+    conversionsSummaryBenchmarkAddToCart: number;
+    conversionsSummaryBenchmarkCartToOrder: number;
+    conversionsSummaryBenchmarkClickToOrder: number;
     conversionsMarketClickToCartBadge: string;
     conversionsMaxOrderPriceBadge: string;
     conversionsMarketCartToOrderBadge: string;
@@ -204,6 +211,15 @@ export default function ChecklistPage() {
     checklistMaxCpc: checklistDisplay?.maxValues?.maxCpc,
     conversionsMaxCartPriceBadge:
       formatCurrencyRubNullableShort(checklistDisplay?.maxValues?.maxCartPrice ?? null) ?? '—',
+    conversionsSummaryBenchmarkAddToCart: normalizeSubjectFraction(
+      conversionData?.clickToCartSubject,
+    ),
+    conversionsSummaryBenchmarkCartToOrder: normalizeSubjectFraction(
+      conversionData?.cartToOrderSubject,
+    ),
+    conversionsSummaryBenchmarkClickToOrder: normalizeSubjectFraction(
+      conversionData?.clickToOrderSubject,
+    ),
     conversionsMarketClickToCartBadge:
       formatFractionPercentNullable(checklistDisplay?.conversion?.clickToCartSubject ?? null) ||
       formatFractionPercent(0, 2),

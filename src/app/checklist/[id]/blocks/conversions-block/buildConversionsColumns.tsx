@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { CellContext, ColumnDef, HeaderContext, TableMeta } from '@tanstack/react-table';
 import clsx from 'clsx';
 import { ColumnHeaderBadge } from '@/shared/ui/table/plugins/ColumnHeaderBadge';
@@ -27,6 +28,11 @@ import {
   CONVERSIONS_PROMO_METRIC_COLUMNS,
   CONVERSIONS_RETURNED_METRIC_COLUMNS,
 } from '@/app/checklist/[id]/blocks/conversions-block/config';
+import {
+  CONVERSION_HEADER_MARKET_BADGE_TOOLTIP,
+  CONVERSION_HEADER_MAX_CART_PRICE_BADGE_TOOLTIP,
+  CONVERSION_HEADER_MAX_ORDER_PRICE_BADGE_TOOLTIP,
+} from '@/app/checklist/[id]/blocks/conversions-block/conversionHeaderBadgeTooltips';
 import { getNumericColumnMinMaxPercentileUpper } from '@/shared/lib/table';
 import {
   unwrapChecklistGradientRatio,
@@ -52,11 +58,58 @@ const COLUMN_HEADER_BADGE_TOP_SPAN_ALL_ROWS = 'top-[calc(2.1875rem-5rem)]';
 type ConversionsTableMeta = TableMeta<ChecklistRow> & {
   checklistSummary?: ChecklistSummary;
   conversionsMaxCartPriceBadge?: string;
+  conversionsSummaryBenchmarkAddToCart?: number;
+  conversionsSummaryBenchmarkCartToOrder?: number;
+  conversionsSummaryBenchmarkClickToOrder?: number;
   conversionsMarketClickToCartBadge?: string;
   conversionsMaxOrderPriceBadge?: string;
   conversionsMarketCartToOrderBadge?: string;
   conversionsMarketClickToOrderBadge?: string;
 };
+
+const CONVERSIONS_SUMMARY_PERCENT_HEADER_UF_COLUMN_IDS = new Set([
+  'conversions_basket_addToCartConversion',
+  'conversions_orders_cart_to_order_conversion',
+  CONVERSIONS_CARD_CR_COLUMN_ID,
+]);
+
+const SUMMARY_PERCENT_UF_GOOD_BG = 'var(--color-semantic-positive-soft)';
+const SUMMARY_PERCENT_UF_BAD_BG = 'var(--color-semantic-negative-soft)';
+
+function normalizePercentHeaderBenchmark(raw: number | undefined): number {
+  return raw == null || !Number.isFinite(raw) ? 0 : raw;
+}
+
+function getPercentSummaryHeaderBenchmark(
+  columnId: string,
+  meta: ConversionsTableMeta | undefined,
+): number {
+  if (!meta) return 0;
+  switch (columnId) {
+    case 'conversions_basket_addToCartConversion':
+      return normalizePercentHeaderBenchmark(meta.conversionsSummaryBenchmarkAddToCart);
+    case 'conversions_orders_cart_to_order_conversion':
+      return normalizePercentHeaderBenchmark(meta.conversionsSummaryBenchmarkCartToOrder);
+    case CONVERSIONS_CARD_CR_COLUMN_ID:
+      return normalizePercentHeaderBenchmark(meta.conversionsSummaryBenchmarkClickToOrder);
+    default:
+      return 0;
+  }
+}
+
+function getSummaryPercentHeaderUfStyle(
+  columnId: string,
+  summaryRaw: unknown,
+  meta: ConversionsTableMeta | undefined,
+): CSSProperties | undefined {
+  if (!CONVERSIONS_SUMMARY_PERCENT_HEADER_UF_COLUMN_IDS.has(columnId)) return undefined;
+  const benchmark = getPercentSummaryHeaderBenchmark(columnId, meta);
+  const v = unwrapChecklistNumeric(summaryRaw);
+  if (typeof v !== 'number' || !Number.isFinite(v)) return undefined;
+  return {
+    backgroundColor: v >= benchmark ? SUMMARY_PERCENT_UF_GOOD_BG : SUMMARY_PERCENT_UF_BAD_BG,
+  };
+}
 
 const getChecklistSummary = (tableMeta?: ConversionsTableMeta) => tableMeta?.checklistSummary;
 
@@ -67,6 +120,7 @@ const renderConversionColumnBadge = (columnId: string, meta?: ConversionsTableMe
         <ColumnHeaderBadge
           color="var(--color-danger-500)"
           title="MAX"
+          tooltipText={CONVERSION_HEADER_MAX_CART_PRICE_BADGE_TOOLTIP}
           value={meta?.conversionsMaxCartPriceBadge ?? '—'}
         />
       );
@@ -75,6 +129,7 @@ const renderConversionColumnBadge = (columnId: string, meta?: ConversionsTableMe
         <ColumnHeaderBadge
           color="var(--color-primary-500)"
           title="Рынок"
+          tooltipText={CONVERSION_HEADER_MARKET_BADGE_TOOLTIP}
           value={meta?.conversionsMarketClickToCartBadge ?? '—'}
         />
       );
@@ -83,6 +138,7 @@ const renderConversionColumnBadge = (columnId: string, meta?: ConversionsTableMe
         <ColumnHeaderBadge
           color="var(--color-danger-500)"
           title="MAX"
+          tooltipText={CONVERSION_HEADER_MAX_ORDER_PRICE_BADGE_TOOLTIP}
           value={meta?.conversionsMaxOrderPriceBadge ?? '—'}
         />
       );
@@ -91,6 +147,7 @@ const renderConversionColumnBadge = (columnId: string, meta?: ConversionsTableMe
         <ColumnHeaderBadge
           color="var(--color-primary-500)"
           title="Рынок"
+          tooltipText={CONVERSION_HEADER_MARKET_BADGE_TOOLTIP}
           value={meta?.conversionsMarketCartToOrderBadge ?? '—'}
         />
       );
@@ -99,6 +156,7 @@ const renderConversionColumnBadge = (columnId: string, meta?: ConversionsTableMe
         <ColumnHeaderBadge
           color="var(--color-primary-500)"
           title="Рынок"
+          tooltipText={CONVERSION_HEADER_MARKET_BADGE_TOOLTIP}
           value={meta?.conversionsMarketClickToOrderBadge ?? '—'}
           className={COLUMN_HEADER_BADGE_TOP_SPAN_ALL_ROWS}
         />
@@ -152,22 +210,30 @@ const renderHeaderFull = (
   config: ConversionMetricColumnConfig,
   headerSubBgClass: string,
   context: HeaderContext<ChecklistRow, unknown>,
-) => (
-  <div className="relative flex min-h-0 h-full w-full flex-col" data-column-id={config.id}>
-    {renderConversionColumnBadge(config.id, context.table.options.meta)}
-    <div className={clsx(headerSubBgClass, STYLES.headerSub, 'border-b! border-gray-300!')}>
-      <span className="pl-1">{config.headerLabel}</span>
-    </div>
-    <div className={clsx(headerSubBgClass, STYLES.headerSub, 'flex-1 min-h-0')}>
-      <div className="w-full text-center">
-        {formatSummaryText(
-          config.summaryValue(getChecklistSummary(context.table.options.meta)),
-          config.format,
+) => {
+  const meta = context.table.options.meta as ConversionsTableMeta | undefined;
+  const summaryRaw = config.summaryValue(getChecklistSummary(meta));
+  const summaryUfStyle = getSummaryPercentHeaderUfStyle(config.id, summaryRaw, meta);
+
+  return (
+    <div className="relative flex min-h-0 h-full w-full flex-col" data-column-id={config.id}>
+      {renderConversionColumnBadge(config.id, meta)}
+      <div className={clsx(headerSubBgClass, STYLES.headerSub, 'border-b! border-gray-300!')}>
+        <span className="pl-1">{config.headerLabel}</span>
+      </div>
+      <div
+        className={clsx(
+          summaryUfStyle?.backgroundColor == null && headerSubBgClass,
+          STYLES.headerSub,
+          'w-full flex-1 min-h-0',
         )}
+        style={summaryUfStyle}
+      >
+        <div className="w-full text-center">{formatSummaryText(summaryRaw, config.format)}</div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 const createMetricColumn = (
   config: ConversionMetricColumnConfig,
@@ -190,8 +256,9 @@ const createMetricColumn = (
         borderExtras,
       ),
       tdClassName: clsx(STYLES.tdBase, borderExtras),
-      tooltipText: config.tooltip,
+      ...(config.tooltip ? { tooltipText: config.tooltip } : {}),
       showSortIcon: false,
+      headerCellStretch: true,
       getExportValue: (cell) => exportCellValue(cell.getValue(), config.format),
     },
     cell: (context: CellContext<ChecklistRow, unknown>) => {
@@ -319,39 +386,45 @@ export const conversionsCardCrColumn = columnHelper.accessor(
   (row: ChecklistRow) => cardCrRowValue(row) as unknown,
   {
     id: CONVERSIONS_CARD_CR_COLUMN_ID,
-    header: ({ table }) => (
-      <div
-        className="relative flex min-h-0 h-full w-full flex-col"
-        data-column-id={CONVERSIONS_CARD_CR_COLUMN_ID}
-      >
-        {renderConversionColumnBadge(CONVERSIONS_CARD_CR_COLUMN_ID, table.options.meta)}
+    header: ({ table }) => {
+      const meta = table.options.meta as ConversionsTableMeta | undefined;
+      const cardCrSummaryRaw = unwrapChecklistNumeric(
+        meta?.checklistSummary?.clickToOrderConversion,
+      );
+      const summaryUfStyle = getSummaryPercentHeaderUfStyle(
+        CONVERSIONS_CARD_CR_COLUMN_ID,
+        cardCrSummaryRaw,
+        meta,
+      );
+
+      return (
         <div
-          className={clsx(
-            TONES.headerSubBgClass,
-            'flex min-h-0 flex-2 items-center justify-center border-b! border-gray-300! font-medium text-sm leading-[100%]',
-          )}
+          className="relative flex min-h-0 h-full w-full flex-col"
+          data-column-id={CONVERSIONS_CARD_CR_COLUMN_ID}
         >
-          <span className="pl-1">CR карт</span>
-        </div>
-        <div
-          className={clsx(
-            TONES.headerSubBgClass,
-            'flex min-h-0 flex-1 items-center justify-center font-medium text-sm leading-[100%]',
-          )}
-        >
-          <div className="w-full text-center">
-            {/* TODO: требуется добавить тип в meta для checklistSummary, сделаю это отдельно после консультаций с командой */}
-            {formatSummaryText(
-              unwrapChecklistNumeric(
-                (table.options.meta as ConversionsTableMeta)?.checklistSummary
-                  ?.clickToOrderConversion,
-              ),
-              'fractionPercent',
+          {renderConversionColumnBadge(CONVERSIONS_CARD_CR_COLUMN_ID, meta)}
+          <div
+            className={clsx(
+              TONES.headerSubBgClass,
+              'flex min-h-0 flex-2 items-center justify-center border-b! border-gray-300! font-medium text-sm leading-[100%]',
             )}
+          >
+            <span className="pl-1">CR карт</span>
+          </div>
+          <div
+            className={clsx(
+              summaryUfStyle?.backgroundColor == null && TONES.headerSubBgClass,
+              'flex min-h-0 w-full flex-1 items-center justify-center font-medium text-sm leading-[100%]',
+            )}
+            style={summaryUfStyle}
+          >
+            <div className="w-full text-center">
+              {formatSummaryText(cardCrSummaryRaw, 'fractionPercent')}
+            </div>
           </div>
         </div>
-      </div>
-    ),
+      );
+    },
     size: 80,
     enableSorting: false,
     meta: {
@@ -360,6 +433,7 @@ export const conversionsCardCrColumn = columnHelper.accessor(
       tdClassName: STYLES.tdBase,
       tooltipText: CARD_CR_TOOLTIP,
       showSortIcon: false,
+      headerCellStretch: true,
       getExportValue: (cell) => exportCellValue(cell.getValue(), 'fractionPercent'),
     },
     cell: (context: CellContext<ChecklistRow, unknown>) => {

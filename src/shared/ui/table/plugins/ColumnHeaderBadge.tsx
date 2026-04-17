@@ -5,10 +5,19 @@ interface ColumnHeaderBadgeProps {
   color: string;
   value: string | number;
   title?: string;
+  tooltipText?: string;
   className?: string;
 }
 
-export function ColumnHeaderBadge({ color, value, title, className }: ColumnHeaderBadgeProps) {
+export function ColumnHeaderBadge({
+  color,
+  value,
+  title,
+  tooltipText,
+  className,
+}: ColumnHeaderBadgeProps) {
+  const resolvedTooltip = tooltipText ?? title ?? '';
+
   return (
     <div
       className={clsx(
@@ -18,7 +27,8 @@ export function ColumnHeaderBadge({ color, value, title, className }: ColumnHead
       style={{ borderColor: color, color }}
     >
       <InfoTooltip
-        text={title}
+        text={resolvedTooltip}
+        textWrap
         parentClassName="has-tooltip-indicator w-full h-full flex items-center justify-center"
       >
         <div className="cursor-pointer flex flex-col items-center justify-center text-xs font-medium">

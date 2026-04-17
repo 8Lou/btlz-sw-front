@@ -86,7 +86,13 @@ const COLORS = {
   GREEN: '#57bb8a',
 } as const;
 
-const CHECKLIST_CONVERSION_SUM_STOPS = ['#57bb8a', '#ffd666', '#e67c73'] as const;
+const CHECKLIST_CONVERSION_SUM_STOPS = [
+  '#56BA89',
+  '#ABC978',
+  '#FED566',
+  '#F3A96C',
+  '#E67B73',
+] as const;
 
 const CHECKLIST_CARD_CR_GRADIENT_STOPS = [
   '#E99899',
