@@ -14,6 +14,7 @@ export const CONVERSIONS_CARD_CR_COLUMN_ID = 'conversions_card_click_to_order';
 export const CONVERSIONS_DEFERRED_METRIC_COLUMNS: ConversionMetricColumnConfig[] =
   buildConversionSubgroupMetrics({
     groupLabel: 'Отложенные',
+    qtyTooltipEntityLabel: 'заказов',
     moneyColumnHeader: 'Сумма',
     piecesCountColumn: {
       id: 'conversions_deferred_qty',
@@ -38,7 +39,9 @@ export const CONVERSIONS_DEFERRED_METRIC_COLUMNS: ConversionMetricColumnConfig[]
 export const CONVERSIONS_BASKET_METRIC_COLUMNS: ConversionMetricColumnConfig[] =
   buildConversionSubgroupMetrics({
     groupLabel: 'Корзин',
+    qtyTooltipEntityLabel: 'корзин',
     moneyColumnHeader: 'Цена',
+    moneyRubTooltip: 'Цена корзины за каждый день',
     piecesCountColumn: {
       id: 'conversions_basket_addToCartCount',
       rowValue: (row) => unwrapChecklistNumeric(row.addToCartCount),
@@ -62,6 +65,7 @@ export const CONVERSIONS_BASKET_METRIC_COLUMNS: ConversionMetricColumnConfig[] =
 export const CONVERSIONS_ORDERS_METRIC_COLUMNS: ConversionMetricColumnConfig[] =
   buildConversionOrdersSubgroupMetrics({
     groupLabel: 'Заказов',
+    qtyTooltipEntityLabel: 'заказов',
     ordersSumColumn: {
       id: 'conversions_orders_sum',
       rowValue: (row) => unwrapChecklistNumeric(row.ordersSumRub),
@@ -91,6 +95,7 @@ export const CONVERSIONS_ORDERS_METRIC_COLUMNS: ConversionMetricColumnConfig[] =
 export const CONVERSIONS_PROMO_METRIC_COLUMNS: ConversionMetricColumnConfig[] =
   buildConversionGiveawaysSubgroupMetrics({
     groupLabel: 'Раздачи',
+    qtyTooltipEntityLabel: 'корзин',
     sumColumn: {
       id: 'conversions_promo_sum',
       rowValue: (row) => unwrapChecklistNumeric(row.promoSum),
@@ -114,6 +119,7 @@ export const CONVERSIONS_PROMO_METRIC_COLUMNS: ConversionMetricColumnConfig[] =
 export const CONVERSIONS_BUYOUTS_METRIC_COLUMNS: ConversionMetricColumnConfig[] =
   buildConversionSumCountSubgroupMetrics({
     groupLabel: 'Выкупы',
+    qtyTooltipEntityLabel: 'выкупов',
     sumColumn: {
       id: 'conversions_buyouts_sum',
       rowValue: (row) => unwrapChecklistNumeric(row.ordersBuyoutsSumRubFact),
@@ -131,6 +137,7 @@ export const CONVERSIONS_BUYOUTS_METRIC_COLUMNS: ConversionMetricColumnConfig[] 
 export const CONVERSIONS_CANCELED_METRIC_COLUMNS: ConversionMetricColumnConfig[] =
   buildConversionSumCountSubgroupMetrics({
     groupLabel: 'Отмены',
+    qtyTooltipEntityLabel: 'отмен',
     sumColumn: {
       id: 'conversions_canceled_sum',
       rowValue: (row) => unwrapChecklistNumeric(row.ordersSumRubCanceledFact),
@@ -149,6 +156,7 @@ export const CONVERSIONS_CANCELED_METRIC_COLUMNS: ConversionMetricColumnConfig[]
 export const CONVERSIONS_RETURNED_METRIC_COLUMNS: ConversionMetricColumnConfig[] =
   buildConversionSumCountSubgroupMetrics({
     groupLabel: 'Возвраты',
+    qtyTooltipEntityLabel: 'возвратов',
     sumColumn: {
       id: 'conversions_returned_sum',
       rowValue: (row) => unwrapChecklistNumeric(row.ordersSumRubReturnedFact),

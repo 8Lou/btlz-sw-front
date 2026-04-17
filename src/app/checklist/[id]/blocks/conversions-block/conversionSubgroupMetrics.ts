@@ -4,6 +4,7 @@ import type {
   ConversionFormatRule,
   ConversionMetricColumnConfig,
 } from '@/app/checklist/[id]/blocks/conversions-block/conversionTypes';
+import { CONVERSION_COLUMN_PRICE_TOOLTIP } from '@/app/checklist/[id]/blocks/conversions-block/conversionHeaderBadgeTooltips';
 import {
   CONVERSION_RULES_PERCENT_GTE_02,
   CONVERSION_RULES_QTY_COUNT,
@@ -18,21 +19,32 @@ export type ConversionSubgroupColumnBinding = {
 };
 export interface ConversionOrdersSubgroupParams {
   groupLabel: string;
+  qtyTooltipEntityLabel: string;
   ordersSumColumn: ConversionSubgroupColumnBinding;
   ordersCountColumn: ConversionSubgroupColumnBinding;
   orderPriceColumn: ConversionSubgroupColumnBinding;
   cartToOrderConversionColumn: ConversionSubgroupColumnBinding;
 }
 
-function buildConversionsPiecesCountMetricColumn(
-  groupLabel: string,
-  piecesCountColumn: ConversionSubgroupColumnBinding,
-  conditionalFormatting: ConversionFormatRule[] = CONVERSION_RULES_QTY_COUNT,
-): ConversionMetricColumnConfig {
+export function formatConversionsPiecesCountTooltip(entityLabel: string): string {
+  return `Количество полученных ${entityLabel} за день, без накопительного итога`;
+}
+
+type BuildConversionsPiecesCountMetricColumnParams = {
+  qtyTooltipEntityLabel: string;
+  piecesCountColumn: ConversionSubgroupColumnBinding;
+  conditionalFormatting?: ConversionFormatRule[];
+};
+
+function buildConversionsPiecesCountMetricColumn({
+  qtyTooltipEntityLabel,
+  piecesCountColumn,
+  conditionalFormatting = CONVERSION_RULES_QTY_COUNT,
+}: BuildConversionsPiecesCountMetricColumnParams): ConversionMetricColumnConfig {
   return {
     id: piecesCountColumn.id,
     headerLabel: 'Шт.',
-    tooltip: `${groupLabel}: количество, шт.`,
+    tooltip: formatConversionsPiecesCountTooltip(qtyTooltipEntityLabel),
     rowValue: piecesCountColumn.rowValue,
     metricRaw: piecesCountColumn.metricRaw,
     summaryValue: piecesCountColumn.summaryValue,
@@ -45,46 +57,66 @@ function buildConversionsPiecesCountMetricColumn(
 
 type ConversionsMoneyColumnHeader = 'Сумма' | 'Цена' | 'Затраты';
 
-function buildConversionsMoneyRubMetricColumn(
-  groupLabel: string,
-  moneyColumnHeader: ConversionsMoneyColumnHeader,
-  moneyRubColumn: ConversionSubgroupColumnBinding,
-): ConversionMetricColumnConfig {
-  const moneyColumnTooltip =
-    moneyColumnHeader === 'Цена'
-      ? `${groupLabel}: цена, \u20bd`
-      : moneyColumnHeader === 'Затраты'
-        ? `${groupLabel}: затраты, \u20bd`
-        : `${groupLabel}: сумма, \u20bd`;
+type BuildConversionsMoneyRubMetricColumnParams = {
+  headerLabel: ConversionsMoneyColumnHeader;
+  moneyRubColumn: ConversionSubgroupColumnBinding;
+  gradientScalePercentile?: number;
+  tooltip?: string;
+};
+
+function buildConversionsMoneyRubMetricColumn({
+  headerLabel,
+  moneyRubColumn,
+  gradientScalePercentile: gradientScalePercentileRaw,
+  tooltip,
+}: BuildConversionsMoneyRubMetricColumnParams): ConversionMetricColumnConfig {
+  const gradientScalePercentile = gradientScalePercentileRaw ?? 70;
 
   return {
     id: moneyRubColumn.id,
-    headerLabel: moneyColumnHeader,
-    tooltip: moneyColumnTooltip,
+    headerLabel,
+    ...(tooltip != null && tooltip !== '' ? { tooltip } : {}),
     rowValue: moneyRubColumn.rowValue,
     metricRaw: moneyRubColumn.metricRaw,
     summaryValue: moneyRubColumn.summaryValue,
     format: 'currency',
     size: 80,
-    gradientScalePercentile: 70,
+    gradientScalePercentile,
     conditionalFormatting: CONVERSION_RULES_SUM_PERCENTILE_70,
   };
 }
 
-function buildPiecesMoneyShareMetricColumns(
-  groupLabel: string,
-  moneyColumnHeader: 'Сумма' | 'Цена',
-  piecesCountColumn: ConversionSubgroupColumnBinding,
-  moneyRubColumn: ConversionSubgroupColumnBinding,
-  shareFractionColumn: ConversionSubgroupColumnBinding,
-): ConversionMetricColumnConfig[] {
+type BuildPiecesMoneyShareMetricColumnsParams = {
+  qtyTooltipEntityLabel: string;
+  moneyColumnHeader: 'Сумма' | 'Цена';
+  piecesCountColumn: ConversionSubgroupColumnBinding;
+  moneyRubColumn: ConversionSubgroupColumnBinding;
+  shareFractionColumn: ConversionSubgroupColumnBinding;
+  moneyGradientScalePercentile?: number;
+  moneyRubTooltip?: string;
+};
+
+function buildPiecesMoneyShareMetricColumns({
+  qtyTooltipEntityLabel,
+  moneyColumnHeader,
+  piecesCountColumn,
+  moneyRubColumn,
+  shareFractionColumn,
+  moneyGradientScalePercentile,
+  moneyRubTooltip,
+}: BuildPiecesMoneyShareMetricColumnsParams): ConversionMetricColumnConfig[] {
   return [
-    buildConversionsPiecesCountMetricColumn(groupLabel, piecesCountColumn),
-    buildConversionsMoneyRubMetricColumn(groupLabel, moneyColumnHeader, moneyRubColumn),
+    buildConversionsPiecesCountMetricColumn({ qtyTooltipEntityLabel, piecesCountColumn }),
+    buildConversionsMoneyRubMetricColumn({
+      headerLabel: moneyColumnHeader,
+      moneyRubColumn,
+      gradientScalePercentile: moneyGradientScalePercentile,
+      tooltip: moneyRubTooltip,
+    }),
     {
       id: shareFractionColumn.id,
       headerLabel: '%',
-      tooltip: `${groupLabel}: доля (0–1 в данных, в UI — проценты)`,
+      tooltip: 'Конверсия из клика в корзину, по дням',
       rowValue: shareFractionColumn.rowValue,
       metricRaw: shareFractionColumn.metricRaw,
       summaryValue: shareFractionColumn.summaryValue,
@@ -97,7 +129,10 @@ function buildPiecesMoneyShareMetricColumns(
 
 export interface ConversionSubgroupMetricsParams {
   groupLabel: string;
+  qtyTooltipEntityLabel: string;
   moneyColumnHeader: 'Сумма' | 'Цена';
+  /** Тултип денежной колонки в ряду «Шт. / сумма|цена / %». Без поля — подсказки нет. */
+  moneyRubTooltip?: string;
   piecesCountColumn: ConversionSubgroupColumnBinding;
   moneyRubColumn: ConversionSubgroupColumnBinding;
   shareFractionColumn: ConversionSubgroupColumnBinding;
@@ -106,20 +141,28 @@ export interface ConversionSubgroupMetricsParams {
 export function buildConversionSubgroupMetrics(
   params: ConversionSubgroupMetricsParams,
 ): ConversionMetricColumnConfig[] {
-  const { groupLabel, moneyColumnHeader, piecesCountColumn, moneyRubColumn, shareFractionColumn } =
-    params;
+  const {
+    qtyTooltipEntityLabel,
+    moneyColumnHeader,
+    moneyRubTooltip,
+    piecesCountColumn,
+    moneyRubColumn,
+    shareFractionColumn,
+  } = params;
 
-  return buildPiecesMoneyShareMetricColumns(
-    groupLabel,
+  return buildPiecesMoneyShareMetricColumns({
+    qtyTooltipEntityLabel,
     moneyColumnHeader,
     piecesCountColumn,
     moneyRubColumn,
     shareFractionColumn,
-  );
+    moneyRubTooltip,
+  });
 }
 
 export interface ConversionSumCountSubgroupParams {
   groupLabel: string;
+  qtyTooltipEntityLabel: string;
   sumColumn: ConversionSubgroupColumnBinding;
   countColumn: ConversionSubgroupColumnBinding;
   countConditionalFormatting?: ConversionFormatRule[];
@@ -128,29 +171,29 @@ export interface ConversionSumCountSubgroupParams {
 export function buildConversionSumCountSubgroupMetrics(
   params: ConversionSumCountSubgroupParams,
 ): ConversionMetricColumnConfig[] {
-  const { groupLabel, sumColumn, countColumn, countConditionalFormatting } = params;
+  const { qtyTooltipEntityLabel, sumColumn, countColumn, countConditionalFormatting } = params;
 
   return [
     {
       id: sumColumn.id,
       headerLabel: 'Сумма',
-      tooltip: `${groupLabel}: сумма, \u20bd`,
       rowValue: sumColumn.rowValue,
       metricRaw: sumColumn.metricRaw,
       summaryValue: sumColumn.summaryValue,
       format: 'currency',
       size: 100,
     },
-    buildConversionsPiecesCountMetricColumn(
-      groupLabel,
-      countColumn,
-      countConditionalFormatting ?? CONVERSION_RULES_QTY_COUNT,
-    ),
+    buildConversionsPiecesCountMetricColumn({
+      qtyTooltipEntityLabel,
+      piecesCountColumn: countColumn,
+      conditionalFormatting: countConditionalFormatting ?? CONVERSION_RULES_QTY_COUNT,
+    }),
   ];
 }
 
 export interface ConversionGiveawaysSubgroupParams {
   groupLabel: string;
+  qtyTooltipEntityLabel: string;
   sumColumn: ConversionSubgroupColumnBinding;
   countColumn: ConversionSubgroupColumnBinding;
   costColumn: ConversionSubgroupColumnBinding;
@@ -159,21 +202,23 @@ export interface ConversionGiveawaysSubgroupParams {
 export function buildConversionGiveawaysSubgroupMetrics(
   params: ConversionGiveawaysSubgroupParams,
 ): ConversionMetricColumnConfig[] {
-  const { groupLabel, sumColumn, countColumn, costColumn } = params;
+  const { qtyTooltipEntityLabel, sumColumn, countColumn, costColumn } = params;
 
   return [
     {
       id: sumColumn.id,
       headerLabel: 'Сумма',
-      tooltip: `${groupLabel}: сумма, \u20bd`,
       rowValue: sumColumn.rowValue,
       metricRaw: sumColumn.metricRaw,
       summaryValue: sumColumn.summaryValue,
       format: 'currency',
       size: 100,
     },
-    buildConversionsPiecesCountMetricColumn(groupLabel, countColumn),
-    buildConversionsMoneyRubMetricColumn(groupLabel, 'Затраты', costColumn),
+    buildConversionsPiecesCountMetricColumn({
+      qtyTooltipEntityLabel,
+      piecesCountColumn: countColumn,
+    }),
+    buildConversionsMoneyRubMetricColumn({ headerLabel: 'Затраты', moneyRubColumn: costColumn }),
   ];
 }
 
@@ -181,7 +226,7 @@ export function buildConversionOrdersSubgroupMetrics(
   params: ConversionOrdersSubgroupParams,
 ): ConversionMetricColumnConfig[] {
   const {
-    groupLabel,
+    qtyTooltipEntityLabel,
     ordersSumColumn,
     ordersCountColumn,
     orderPriceColumn,
@@ -192,19 +237,20 @@ export function buildConversionOrdersSubgroupMetrics(
     {
       id: ordersSumColumn.id,
       headerLabel: 'Сумма',
-      tooltip: `${groupLabel}: сумма, ₽`,
       rowValue: ordersSumColumn.rowValue,
       metricRaw: ordersSumColumn.metricRaw,
       summaryValue: ordersSumColumn.summaryValue,
       format: 'currency',
       size: 100,
     },
-    ...buildPiecesMoneyShareMetricColumns(
-      groupLabel,
-      'Цена',
-      ordersCountColumn,
-      orderPriceColumn,
-      cartToOrderConversionColumn,
-    ),
+    ...buildPiecesMoneyShareMetricColumns({
+      qtyTooltipEntityLabel,
+      moneyColumnHeader: 'Цена',
+      piecesCountColumn: ordersCountColumn,
+      moneyRubColumn: orderPriceColumn,
+      shareFractionColumn: cartToOrderConversionColumn,
+      moneyGradientScalePercentile: 50,
+      moneyRubTooltip: CONVERSION_COLUMN_PRICE_TOOLTIP,
+    }),
   ];
 }

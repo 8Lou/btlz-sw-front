@@ -27,7 +27,7 @@ export interface ConversionFormatRule {
 export interface ConversionMetricColumnConfig {
   id: string;
   headerLabel: string;
-  tooltip: string;
+  tooltip?: string;
   rowValue: (row: ChecklistRow) => unknown;
   metricRaw?: (row: ChecklistRow) => unknown;
   summaryValue: (summary: ChecklistSummary | undefined) => unknown;
