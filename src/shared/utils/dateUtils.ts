@@ -1,3 +1,4 @@
+import { subDays, subMonths, startOfDay, startOfMonth } from 'date-fns';
 import { months } from '@/shared/consts/months';
 
 const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -43,11 +44,29 @@ export const getMonthLabel = (month?: number): string => {
   return current?.label ?? 'Месяц';
 };
 
-export const getFirstDayOfMonth = (month: number): Date => {
-  const year = new Date().getFullYear();
-  return new Date(year, month - 1, 1);
+export const getFirstDayOfMonth = (month: number, year?: number): Date => {
+  const yearValue = year ?? new Date().getFullYear();
+  return new Date(yearValue, month - 1, 1);
 };
 
-export const getSelectedDate = (month: number): Date => {
-  return new Date(new Date().getFullYear(), month - 1, 1);
+export const getSelectedDate = (month: number, year?: number): Date => {
+  const yearValue = year ?? new Date().getFullYear();
+  return new Date(yearValue, month - 1, 1);
+};
+
+export const getThirtyDayDataWindowStartDate = (
+  month: number,
+  year: number,
+  today: Date = new Date(),
+): Date => {
+  const monthStart = new Date(year, month - 1, 1);
+  const todayStart = startOfDay(today);
+  const monthStartStart = startOfDay(monthStart);
+
+  if (monthStartStart > todayStart) {
+    const yesterday = subDays(todayStart, 1);
+    return subDays(yesterday, 29);
+  }
+
+  return startOfMonth(subMonths(monthStart, 1));
 };

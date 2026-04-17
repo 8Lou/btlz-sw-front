@@ -69,10 +69,20 @@ const VirtualTableBody = <TRowData extends RowData>({
       return index === 0 ? columnValue : `${acc} ${columnValue}`;
     }, '');
 
+    const rowH = config.rowHeight ?? DEFAULT_TABLE_ROW_HEIGHT_PX;
+    /** Нижний хвост задаём дорожкой grid, а не padding bottom - иначе ячейки не доходят до низа */
+    const trailingTrack =
+      trailingEmptyRowsHeight > 0 ? `${trailingEmptyRowsHeight}px` : 'minmax(0, 1fr)';
+
+    const gridTemplateRows =
+      centerRows.length === 0
+        ? trailingTrack
+        : `repeat(${centerRows.length}, ${rowH}px) ${trailingTrack}`;
+
     return {
       display: 'grid',
       gridTemplateColumns,
-      gridTemplateRows: `repeat(${centerRows.length}, ${config.rowHeight ?? DEFAULT_TABLE_ROW_HEIGHT_PX}px) 1fr`,
+      gridTemplateRows,
     };
   }, [
     hasPinnedRows,
@@ -80,6 +90,8 @@ const VirtualTableBody = <TRowData extends RowData>({
     config.enableSectionBarRowSpan,
     visibleLeafColumns,
     centerRows.length,
+    config.rowHeight,
+    trailingEmptyRowsHeight,
   ]);
 
   const renderStaticRows = (
@@ -115,12 +127,13 @@ const VirtualTableBody = <TRowData extends RowData>({
   };
 
   if (!config.enableVirtualization) {
+    const trailingInSectionGrid = Boolean(sectionBarGridStyle && trailingEmptyRowsHeight > 0);
     return (
       <>
         {renderStaticRows(topRows, 'top')}
         {renderStaticRows(centerRows, false, {
           ...sectionBarGridStyle,
-          paddingBottom: trailingEmptyRowsHeight || undefined,
+          paddingBottom: trailingInSectionGrid ? undefined : trailingEmptyRowsHeight || undefined,
         })}
         {renderStaticRows(bottomRows, 'bottom')}
       </>

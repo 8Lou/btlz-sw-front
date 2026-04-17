@@ -7,9 +7,9 @@ import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import { MonthPickerButton } from './MonthPickerButton';
 import {
   formatDateToRu,
-  getFirstDayOfMonth,
   getMonthLabel,
   getSelectedDate,
+  getThirtyDayDataWindowStartDate,
 } from '@/shared/utils/dateUtils';
 import clsx from 'clsx';
 
@@ -18,19 +18,20 @@ const TOOLTIP_HEIGHT = 32;
 
 interface MonthPickerProps {
   month: number;
+  year: number;
   onMonthChange: (date: Date | null) => void;
 }
 
-export default function MonthPicker({ month, onMonthChange }: MonthPickerProps) {
+export default function MonthPicker({ month, year, onMonthChange }: MonthPickerProps) {
   const currentMonth = useMemo(() => month || new Date().getMonth() + 1, [month]);
   const monthLabel = useMemo(() => getMonthLabel(currentMonth), [currentMonth]);
 
   const dateFromLabel = useMemo(() => {
-    const firstDay = getFirstDayOfMonth(currentMonth);
-    return formatDateToRu(firstDay);
-  }, [currentMonth]);
+    const start = getThirtyDayDataWindowStartDate(currentMonth, year);
+    return formatDateToRu(start);
+  }, [currentMonth, year]);
 
-  const selectedDate = useMemo(() => getSelectedDate(currentMonth), [currentMonth]);
+  const selectedDate = useMemo(() => getSelectedDate(currentMonth, year), [currentMonth, year]);
 
   return (
     <InfoTooltip
