@@ -86,12 +86,17 @@ const COLORS = {
   GREEN: '#57bb8a',
 } as const;
 
-const CHECKLIST_CONVERSION_QTY_EDGE = {
-  MIN: '#d5eee2',
-  MAX: '#57bb89',
-} as const;
-
 const CHECKLIST_CONVERSION_SUM_STOPS = ['#57bb8a', '#ffd666', '#e67c73'] as const;
+
+const CHECKLIST_CARD_CR_GRADIENT_STOPS = [
+  '#E99899',
+  '#F4B780',
+  '#FED565',
+  '#B8C256',
+  '#70AC47',
+] as const;
+
+const CHECKLIST_NEGATIVE_STOPS = ['#ffffff', '#E67B73'] as const;
 
 export const COLOR_SCALES = {
   unit: (breakpoints: number[]) => {
@@ -112,14 +117,19 @@ export const COLOR_SCALES = {
       breakpoints: breakpoints,
     });
   },
-  conversionsQtyGradient: () =>
-    createColorScale({
-      colors: [CHECKLIST_CONVERSION_QTY_EDGE.MIN, CHECKLIST_CONVERSION_QTY_EDGE.MAX],
-      breakpoints: [0, 1],
-    }),
   conversionsSumGradient: () =>
     createColorScale({
-      colors: [...CHECKLIST_CONVERSION_SUM_STOPS],
+      colors: CHECKLIST_CONVERSION_SUM_STOPS,
       breakpoints: [0, 1],
+    }),
+  conversionsCardCrGradient: () =>
+    createColorScale({
+      colors: CHECKLIST_CARD_CR_GRADIENT_STOPS,
+      breakpoints: [0, 1],
+    }),
+  checklistNegative: (breakpoints: number[]) =>
+    createColorScale({
+      colors: CHECKLIST_NEGATIVE_STOPS,
+      breakpoints,
     }),
 };
