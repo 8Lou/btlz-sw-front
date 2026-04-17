@@ -35,8 +35,8 @@ function wbCardsToFilterSources(items: ProductSelectItem[]): FilterSource[] {
       label: 'Артикул',
       type: 'nmId',
       values: items.map((item) => ({
-        title: item.title || item.nmId,
-        value: item.nmId,
+        title: item.title || String(item.nmId),
+        value: String(item.nmId),
         vendorCode: item.vendorCode ?? '',
       })),
     },
@@ -59,7 +59,7 @@ function resolvedFiltersToSearchBody(resolved: Record<string, string[]>): WbCard
   return { sids: [], filters };
 }
 
-export function PromotionDraftProductPicker({ workspaceId, selectedNmId, onSelect }: Props) {
+export function WbCardsProductPicker({ workspaceId, selectedNmId, onSelect }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const [dimensions, setDimensions] = useState<FilterSource[] | undefined>();
   const [wbItems, setWbItems] = useState<ProductSelectItem[]>([]);
@@ -134,7 +134,7 @@ export function PromotionDraftProductPicker({ workspaceId, selectedNmId, onSelec
   const displayText = useMemo(() => {
     if (selectedNmId == null) return null;
     const nmIdStr = String(selectedNmId);
-    const item = (filterProps?.skuItems ?? []).find((item) => item.nmId === nmIdStr);
+    const item = (filterProps?.skuItems ?? []).find((row) => row.nmId === nmIdStr);
     return item?.title ?? nmIdStr;
   }, [selectedNmId, filterProps.skuItems]);
 

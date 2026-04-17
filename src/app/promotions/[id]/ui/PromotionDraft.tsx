@@ -8,7 +8,7 @@ import TableDateField from '@/shared/ui/table/cells/TableDateField';
 import { PromotionTypeCell } from '@/app/promotions/[id]/ui/PromotionTypeCell';
 import Checkbox from '@/shared/ui/checkbox/Checkbox';
 import { isPromotionDraftValid, parseNumberOrNull } from '@/app/promotions/[id]/utils/upsertRow';
-import { PromotionDraftProductPicker } from '@/app/promotions/[id]/ui/PromotionDraftProductPicker';
+import { WbCardsProductPicker } from '@/shared/ui/wb-cards/WbCardsProductPicker';
 import { BlockedInput } from '@/shared/ui/inputs/BlockedInput';
 import styles from './PromotionDraft.module.scss';
 
@@ -149,7 +149,7 @@ export default function PromotionDraft({
             {hasSrid ? (
               <BlockedInput />
             ) : (
-              <PromotionDraftProductPicker
+              <WbCardsProductPicker
                 workspaceId={workspaceId}
                 selectedNmId={draftRow?.nmId ?? null}
                 onSelect={(nmId) => onDraftChange({ nmId })}
