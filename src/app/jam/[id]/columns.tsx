@@ -11,6 +11,7 @@ import {
   getJamPercentilePositiveStyle,
   getJamViewsStyle,
   getJamCpmStyle,
+  getJamCpcStyle,
 } from '@/app/jam/[id]/formatters';
 import { JamClusterColumnHeader } from '@/app/jam/[id]/ui/JamClusterColumnHeader';
 import { getNumericColumnMinMaxPercentileUpper } from '@/shared/lib/table';
@@ -23,6 +24,7 @@ import {
   formatNumberNullable,
 } from '@/utils/format';
 import { type ColumnDef, type Table } from '@tanstack/react-table';
+import clsx from 'clsx';
 
 export const JAM_CLUSTER_COLUMN_ID = 'cluster';
 
@@ -33,6 +35,7 @@ const campaignSummaryThClassName =
   '!h-7.5 !bg-cream-50 !p-0 !text-sm !font-medium !text-black border-b border-b-gray-500';
 const campaignThClassName = '!h-15 [&>div]:whitespace-pre-line shadow-none !bg-cream-100';
 const commonTdClassName = 'bg-gray-100';
+const textActive = '!text-secondary-active';
 
 const renderSortableGroupHeader = (title: string, columnId: string, table: Table<WbJamRowDto>) => {
   const column = table.getColumn(columnId);
@@ -548,7 +551,186 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
             tdClassName: commonTdClassName,
             tdStyles: (row) => getJamCpmStyle(row.cpmApi, row.maxCpm),
           },
-          cell: ({ row }) => formatCurrencyRubNullable(row.original.cpmApi, 0, 0),
+          cell: ({ row }) =>
+            row.original.cpmApi ? formatCurrencyRubNullable(row.original.cpmApi, 0, 0) : '-',
+        },
+      ],
+    },
+    {
+      id: 'maxCpm_group',
+      header: ({ table }) => renderSortableGroupHeader('MAX\n CPM', 'maxCpm', table),
+      meta: {
+        thClassName: clsx(campaignThClassName, textActive),
+      },
+      columns: [
+        {
+          accessorKey: 'maxCpm',
+          id: 'maxCpm',
+          header: ({ table }) =>
+            formatCurrencyRubNullable(table.options.meta?.summary?.maxCpm, 0, 0),
+          size: 100,
+          meta: {
+            thClassName: clsx(campaignSummaryThClassName, textActive),
+            tdClassName: clsx(commonTdClassName, textActive),
+          },
+          cell: ({ row }) =>
+            row.original.maxCpm ? formatCurrencyRubNullable(row.original.maxCpm, 0, 0) : '-',
+        },
+      ],
+    },
+    {
+      id: 'cpcGeneral_group',
+      header: ({ table }) => renderSortableGroupHeader('CPC\n общий', 'cpcGeneral', table),
+      meta: {
+        thClassName: campaignThClassName,
+      },
+      columns: [
+        {
+          accessorKey: 'cpcGeneral',
+          id: 'cpcGeneral',
+          header: ({ table }) =>
+            formatCurrencyRubNullable(table.options.meta?.summary?.cpcGeneral, 2, 2),
+          size: 100,
+          meta: {
+            thClassName: campaignSummaryThClassName,
+            tdClassName: commonTdClassName,
+            tdStyles: (row, table) =>
+              getJamCpcStyle(
+                row.cpcGeneral,
+                row.maxCpcAdjusted,
+                table.options.meta?.summary?.maxCpcAdjusted,
+              ),
+          },
+          cell: ({ row }) =>
+            row.original.cpcGeneral ? formatCurrencyRubNullable(row.original.cpcGeneral, 2, 2) : '',
+        },
+      ],
+    },
+    {
+      id: 'maxCpcAdjusted_group',
+      header: ({ table }) => renderSortableGroupHeader('MAX\n CPC', 'maxCpcAdjusted', table),
+      meta: {
+        thClassName: clsx(campaignThClassName, textActive),
+      },
+      columns: [
+        {
+          accessorKey: 'maxCpcAdjusted',
+          id: 'maxCpcAdjusted',
+          header: ({ table }) =>
+            formatCurrencyRubNullable(table.options.meta?.summary?.maxCpcAdjusted, 2, 2),
+          size: 100,
+          meta: {
+            thClassName: clsx(campaignSummaryThClassName, textActive),
+            tdClassName: clsx(commonTdClassName, textActive),
+          },
+          cell: ({ row }) =>
+            row.original.maxCpcAdjusted
+              ? formatCurrencyRubNullable(row.original.maxCpcAdjusted, 2, 2)
+              : '-',
+        },
+      ],
+    },
+    {
+      id: 'cartPrice_group',
+      header: ({ table }) => renderSortableGroupHeader('Цена\n корзины', 'cartPrice', table),
+      meta: {
+        thClassName: campaignThClassName,
+      },
+      columns: [
+        {
+          accessorKey: 'cartPrice',
+          id: 'cartPrice',
+          header: ({ table }) =>
+            formatCurrencyRubNullable(table.options.meta?.summary?.cartPrice, 0, 0),
+          size: 100,
+          meta: {
+            thClassName: campaignSummaryThClassName,
+            tdClassName: commonTdClassName,
+            tdStyles: (row, table) =>
+              getJamCpcStyle(
+                row.cartPrice,
+                row.maxCartAdjusted,
+                table.options.meta?.summary?.maxCartAdjusted,
+              ),
+          },
+          cell: ({ row }) =>
+            row.original.cartPrice ? formatCurrencyRubNullable(row.original.cartPrice, 0, 0) : '',
+        },
+      ],
+    },
+    {
+      id: 'maxCartAdjusted_group',
+      header: ({ table }) => renderSortableGroupHeader('MAX\n корзины', 'maxCartAdjusted', table),
+      meta: {
+        thClassName: clsx(campaignThClassName, textActive),
+      },
+      columns: [
+        {
+          accessorKey: 'maxCartAdjusted',
+          id: 'maxCartAdjusted',
+          header: ({ table }) =>
+            formatCurrencyRubNullable(table.options.meta?.summary?.maxCartAdjusted, 0, 0),
+          size: 100,
+          meta: {
+            thClassName: clsx(campaignSummaryThClassName, textActive),
+            tdClassName: clsx(commonTdClassName, textActive),
+          },
+          cell: ({ row }) =>
+            row.original.maxCartAdjusted
+              ? formatCurrencyRubNullable(row.original.maxCartAdjusted, 0, 0)
+              : '-',
+        },
+      ],
+    },
+    {
+      id: 'orderPrice_group',
+      header: ({ table }) => renderSortableGroupHeader('Цена\n заказа', 'orderPrice', table),
+      meta: {
+        thClassName: campaignThClassName,
+      },
+      columns: [
+        {
+          accessorKey: 'orderPrice',
+          id: 'orderPrice',
+          header: ({ table }) =>
+            formatCurrencyRubNullable(table.options.meta?.summary?.orderPrice, 0, 0),
+          size: 100,
+          meta: {
+            thClassName: campaignSummaryThClassName,
+            tdClassName: commonTdClassName,
+            tdStyles: (row, table) =>
+              getJamCpcStyle(
+                row.orderPrice,
+                row.maxOrderAdjusted,
+                table.options.meta?.summary?.maxOrderAdjusted,
+              ),
+          },
+          cell: ({ row }) =>
+            row.original.orderPrice ? formatCurrencyRubNullable(row.original.orderPrice, 0, 0) : '',
+        },
+      ],
+    },
+    {
+      id: 'maxOrderAdjusted_group',
+      header: ({ table }) => renderSortableGroupHeader('MAX\n заказа', 'maxOrderAdjusted', table),
+      meta: {
+        thClassName: clsx(campaignThClassName, textActive),
+      },
+      columns: [
+        {
+          accessorKey: 'maxOrderAdjusted',
+          id: 'maxOrderAdjusted',
+          header: ({ table }) =>
+            formatCurrencyRubNullable(table.options.meta?.summary?.maxOrderAdjusted, 0, 0),
+          size: 100,
+          meta: {
+            thClassName: clsx(campaignSummaryThClassName, textActive),
+            tdClassName: clsx(commonTdClassName, textActive),
+          },
+          cell: ({ row }) =>
+            row.original.maxOrderAdjusted
+              ? formatCurrencyRubNullable(row.original.maxOrderAdjusted, 0, 0)
+              : '-',
         },
       ],
     },
