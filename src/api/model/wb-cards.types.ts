@@ -21,9 +21,15 @@ export interface WbCardsFilterGroup {
   values: WbCardsFilterValue[];
 }
 
+export type WbCardOrdering = {
+  field: string;
+  up: string;
+  down: string;
+};
+
 export interface WbCardsFiltersResponse {
   filters: WbCardsFilterGroup[];
-  orderings?: Array<{ field: string; up: string; down: string }>;
+  orderings?: WbCardOrdering[];
 }
 
 export interface WbCardsSearchFilter {

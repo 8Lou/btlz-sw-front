@@ -6,7 +6,7 @@ import type { ExternalCostRow } from '../types';
 import TableDateField from '@/shared/ui/table/cells/TableDateField';
 import Input from '@/shared/ui/input/Input';
 import React from 'react';
-import { ProductPickerCell } from '@/shared/ui/table/cells/ProductPickerCell';
+import { WbCardsProductPicker } from '@/shared/ui/wb-cards/WbCardsProductPicker';
 import styles from './ExternalCostsDraft.module.scss';
 const MAX_COST_INPUT_LENGTH = 15;
 const sanitizeCostsInput = (value: string): string =>
@@ -127,7 +127,7 @@ export default function ExternalCostsDraft({
             descriptor={descriptor}
             TableCellComponent={TableCellComponent}
           >
-            <ProductPickerCell
+            <WbCardsProductPicker
               workspaceId={workspaceId}
               selectedNmId={draftRow?.nmId ?? null}
               onSelect={(nmId) => onDraftChange({ nmId })}
