@@ -283,7 +283,7 @@ const TanstackTable = <TRowData extends RowData>({
                 const isSpanAllRows = !!columnMeta?.spanAllRows;
                 const headerInlineStyles =
                   typeof columnMeta?.thStyles === 'function'
-                    ? columnMeta.thStyles()
+                    ? columnMeta.thStyles(table)
                     : columnMeta?.thStyles;
 
                 const headerGridStyle = getHeaderCellGridStyle(gridItem, header);

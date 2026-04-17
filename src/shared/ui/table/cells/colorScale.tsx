@@ -5,7 +5,7 @@ interface ColorScaleOptions {
   breakpoints: number[];
 }
 
-type ColorScaleFunction = (value: number) => Color;
+export type ColorScaleFunction = (value: number) => Color;
 
 function hexToRgb(hex: Color): [number, number, number] {
   const clean = hex.replace('#', '');
