@@ -7,6 +7,19 @@ interface CalcErrorsModalProps {
   errors: UnitCalcError[];
 }
 
+function formatErrorDate(date?: string) {
+  if (!date) return '—';
+
+  const parsedDate = new Date(date);
+  if (Number.isNaN(parsedDate.getTime())) return date;
+
+  const day = String(parsedDate.getDate()).padStart(2, '0');
+  const month = String(parsedDate.getMonth() + 1).padStart(2, '0');
+  const year = parsedDate.getFullYear();
+
+  return `${day}.${month}.${year}`;
+}
+
 // TODO стоит переписать на Tanstack
 export function CalcErrorsModal({ isOpen, onClose, errors }: CalcErrorsModalProps) {
   return (
@@ -24,6 +37,7 @@ export function CalcErrorsModal({ isOpen, onClose, errors }: CalcErrorsModalProp
           <thead>
             <tr className="bg-gray-100 text-left">
               <th className="p-2 border border-gray-300">Дата</th>
+              <th className="p-2 border border-gray-300">SKU</th>
               <th className="p-2 border border-gray-300">Поле</th>
               <th className="p-2 border border-gray-300">Ошибка</th>
             </tr>
@@ -31,7 +45,8 @@ export function CalcErrorsModal({ isOpen, onClose, errors }: CalcErrorsModalProp
           <tbody>
             {errors.map((err, idx) => (
               <tr key={idx} className="hover:bg-red-50">
-                <td className="p-2 border border-gray-300">{err.date ?? '—'}</td>
+                <td className="p-2 border border-gray-300">{formatErrorDate(err.date)}</td>
+                <td className="p-2 border border-gray-300 font-mono text-xs">{err.sku ?? '—'}</td>
                 <td className="p-2 border border-gray-300 font-mono text-xs">{err.field ?? '—'}</td>
                 <td className="p-2 border border-gray-300">{err.message}</td>
               </tr>

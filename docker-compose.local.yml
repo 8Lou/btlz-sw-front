@@ -2,7 +2,7 @@ services:
   nextjs-app:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.local
       target: dev
     container_name: nextjs-dev
     ports:
