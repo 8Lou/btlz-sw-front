@@ -186,6 +186,7 @@ export default function ChecklistPage() {
     conversionsMaxOrderPriceBadge: string;
     conversionsMarketCartToOrderBadge: string;
     conversionsMarketClickToOrderBadge: string;
+    maxDrr: string;
   } = {
     headerThumbnail: {
       imageUrl: imageUrl ? imageUrl + PRODUCT_IMAGE_URL_SUFFIX : undefined,
@@ -233,6 +234,9 @@ export default function ChecklistPage() {
       formatFractionPercent(0, 2),
     conversionsMarketClickToOrderBadge:
       formatFractionPercentNullable(checklistDisplay?.conversion?.clickToOrderSubject ?? null) ||
+      formatFractionPercent(0, 2),
+    maxDrr:
+      formatFractionPercentNullable(checklistDisplay?.maxValues.maxDrr ?? null) ||
       formatFractionPercent(0, 2),
   };
 
