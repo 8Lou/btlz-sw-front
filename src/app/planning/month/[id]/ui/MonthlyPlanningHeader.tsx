@@ -85,6 +85,7 @@ const MonthlyPlanningHeader = ({
   );
 
   const currentMonth = Number(filters.month) || getCurrentMonth();
+  const currentYear = filters.year ?? new Date().getFullYear();
 
   const selectedFilteredProductCount = filters.nmId?.length ?? 0;
   const filterButtonLabel =
@@ -168,7 +169,7 @@ const MonthlyPlanningHeader = ({
 
         <BlockHeaderVisibilitySettings table={table} />
 
-        <MonthPicker month={currentMonth} onMonthChange={handleMonthChange} />
+        <MonthPicker month={currentMonth} year={currentYear} onMonthChange={handleMonthChange} />
 
         <WeeklyCalculationToggle
           checked={!!filters.isWeeklyCalculation}
