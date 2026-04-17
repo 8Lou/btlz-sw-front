@@ -23,7 +23,7 @@ declare module '@tanstack/table-core' {
     isSectionBar?: boolean;
     headerText?: string;
     thClassName?: string;
-    thStyles?: (() => CSSProperties) | CSSProperties;
+    thStyles?: ((table: Table<TData>) => CSSProperties) | CSSProperties;
     tdClassName?: string | ((data: TData) => string);
     tdStyles?: (data: TData, table: Table<TData>) => CSSProperties;
     /** Подсказка для заголовка колонки. Если `tooltipText` равен `true`, то будет отображаться только индикатор подсказки - если необходима создать собственное оформление подсказки. */

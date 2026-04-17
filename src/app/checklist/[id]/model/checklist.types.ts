@@ -106,6 +106,35 @@ export interface ChecklistSummary {
   ordersCountCanceledFact?: number;
   ordersSumRubReturnedFact?: number;
   ordersCountReturnedFact?: number;
+  advPercent?: number;
+  maxAdvPercent?: number;
+  cardRating?: number;
+  ordersCountTotalCentral?: number;
+  localizationPercentCentral?: number;
+  ordersPercentCentral?: number;
+  ordersCountTotalNorthwest?: number;
+  localizationPercentNorthwest?: number;
+  ordersPercentNorthwest?: number;
+  ordersCountTotalSouthCaucasus?: number;
+  localizationPercentSouthCaucasus?: number;
+  ordersPercentSouthCaucasus?: number;
+  ordersCountTotalVolga?: number;
+  localizationPercentVolga?: number;
+  ordersPercentVolga?: number;
+  ordersCountTotalFareast?: number;
+  localizationPercentFareast?: number;
+  ordersPercentFareast?: number;
+  ordersCountTotalUral?: number;
+  localizationPercentUral?: number;
+  ordersPercentUral?: number;
+  buyoutPercentMonth?: number;
+  buyoutPercentDay?: number;
+  ordersBuyoutsSumRub?: number;
+  ordersBuyoutsCount?: number;
+  ordersSumRubCanceled?: number;
+  ordersCountCanceled?: number;
+  ordersSumRubReturned?: number;
+  ordersCountReturned?: number;
 }
 
 export interface GradientValue {
