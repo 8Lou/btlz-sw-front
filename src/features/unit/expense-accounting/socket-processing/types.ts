@@ -22,6 +22,7 @@ export interface UnitCalcError {
   code?: string;
   date?: string;
   field?: string;
+  sku?: string;
 }
 
 export interface UnitStatus {

@@ -9,7 +9,7 @@ import type { UnitRow } from './UnitRow';
 
 interface UseUnitImportOptions {
   workspaceId: number;
-  onSuccess: () => void;
+  onSuccess: (rows: UnitRow[]) => void;
 }
 
 export function useUnitImport({ workspaceId, onSuccess }: UseUnitImportOptions) {
@@ -38,7 +38,7 @@ export function useUnitImport({ workspaceId, onSuccess }: UseUnitImportOptions) 
       }
 
       setIsImportModalOpen(false);
-      onSuccess();
+      onSuccess(normalizedRows);
     } catch (e: unknown) {
       throw e;
     } finally {

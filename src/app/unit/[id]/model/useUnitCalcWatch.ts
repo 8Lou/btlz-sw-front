@@ -19,8 +19,6 @@ export function useUnitCalcWatch({
   patchRow,
 }: UseUnitCalcWatchOptions) {
   const doneKeysSeenRef = useRef<Set<string>>(new Set());
-  const seenErrorCalcIdsRef = useRef<Set<string>>(new Set());
-  const [calcErrors, setCalcErrors] = useState<UnitCalcError[]>([]);
   const [isCalcErrorsOpen, setIsCalcErrorsOpen] = useState(false);
 
   useEffect(() => {
@@ -35,29 +33,8 @@ export function useUnitCalcWatch({
     });
   }, [statuses, patchRow]);
 
-  useEffect(() => {
-    if (calcSignalErrors.length === 0) return;
-    const withErrorStatus = Object.values(statuses).filter(
-      (s) =>
-        (s.status === UnitStatusType.SKIPPED || s.status === UnitStatusType.FAILED) &&
-        s.errors?.length,
-    );
-    if (withErrorStatus.length === 0) return;
-
-    const newErrorStatuses = withErrorStatus.filter(
-      (s) => s.calcId && !seenErrorCalcIdsRef.current.has(s.calcId),
-    );
-    if (newErrorStatuses.length === 0) return;
-
-    newErrorStatuses.forEach((s) => {
-      if (s.calcId) seenErrorCalcIdsRef.current.add(s.calcId);
-    });
-
-    setCalcErrors(calcSignalErrors);
-  }, [calcSignalErrors, statuses]);
-
   return {
-    calcErrors,
+    calcErrors: calcSignalErrors,
     isCalcErrorsOpen,
     setIsCalcErrorsOpen,
   };

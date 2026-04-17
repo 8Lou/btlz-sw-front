@@ -71,6 +71,11 @@ export const useUnitSocketStore = create<UnitSocketState>((set, get) => ({
 
     socket.on('status_changed', (payload: { data: StatusData }) => {
       const data = payload.data;
+      const normalizedErrors =
+        data.errors?.map((error) => ({
+          ...error,
+          sku: error.sku ?? data.sku,
+        })) ?? [];
 
       const currentSubscribedIds = get().subscribedClientIds;
       if (!currentSubscribedIds.includes(data.clientId)) return;
@@ -97,7 +102,7 @@ export const useUnitSocketStore = create<UnitSocketState>((set, get) => ({
               calcId: data.calcId,
               date: data.date,
               unitData: data.unitData ?? null,
-              errors: data.errors ?? [],
+              errors: normalizedErrors,
             },
           },
         };

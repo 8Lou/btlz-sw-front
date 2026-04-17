@@ -1,5 +1,6 @@
 'use client';
 
+import { getUnitData } from '@/api';
 import { unitExportColumns } from '@/app/unit/table-configs/exportConfig';
 import { BaseTableProvider } from '@/components/baseTable/BaseTableContext';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
@@ -31,7 +32,7 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import { useParams } from 'next/navigation';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import columnDefs from './columns';
 import type { frontFilters, UnitRow } from './model';
 import { UnitDataContext } from './model/dataContext';
@@ -40,6 +41,7 @@ import { useUnitCalcWatch } from './model/useUnitCalcWatch';
 import { useUnitDelete } from './model/useUnitDelete';
 import { useUnitImport } from './model/useUnitImport';
 import { useUnitFilterSources } from './model/useUnitFilterSources';
+import { usePendingImportRefresh } from './model/usePendingImportRefresh';
 import { CalcErrorsModal } from './ui/CalcErrorsModal';
 import ExpenseAccountingStatusBadge from './ui/ExpenseAccountingStatusBadge/ExpenseAccountingStatusBadge';
 import UnitTable from './ui/UnitTable';
@@ -177,11 +179,52 @@ export default function UnitMain() {
 
   const { statuses, errors: calcSignalErrors } = useUnitCalcSignal(id && !isNaN(id) ? [id] : []);
 
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  const refetchRow = useCallback(
+    async (nmId: number) => {
+      if (!id) return;
+      try {
+        const res = await getUnitData(id, [], 1, 1, {
+          ...initialFilters,
+          nmId: [String(nmId)],
+        });
+        if (!isMountedRef.current) return;
+        const updatedRow = res.data[0];
+        if (updatedRow) {
+          patchRow(nmId, updatedRow as unknown as Record<string, unknown>);
+        }
+      } catch (error) {
+        console.warn('[UnitMain] Failed to refetch row after import recalculation:', error);
+      }
+    },
+    [id, patchRow],
+  );
+
   const { calcErrors, isCalcErrorsOpen, setIsCalcErrorsOpen } = useUnitCalcWatch({
     statuses,
     calcSignalErrors,
     patchRow,
   });
+
+  const { registerImportedRows } = usePendingImportRefresh({
+    statuses,
+    workspaceId: id,
+    refetchRow,
+  });
+
+  const handleImportSuccess = useCallback(
+    (rows: UnitRow[]) => {
+      registerImportedRows(rows);
+      revalidateTable();
+    },
+    [registerImportedRows, revalidateTable],
+  );
 
   const {
     isImportModalOpen,
@@ -191,7 +234,7 @@ export default function UnitMain() {
     isImportErrorsOpen,
     setIsImportErrorsOpen,
     importUnitData,
-  } = useUnitImport({ workspaceId: id, onSuccess: revalidateTable });
+  } = useUnitImport({ workspaceId: id, onSuccess: handleImportSuccess });
 
   const {
     selectedItems,
