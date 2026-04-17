@@ -64,6 +64,14 @@ function buildMockDay(index: number, total: number, date: string): ChecklistDay 
   const ordersBuyoutsCountFactVal = Math.round(60 + t * 490);
   const ordersCountCanceledFactVal = Math.round(3 + t * 30);
   const ordersCountReturnedFactVal = Math.round(2 + t * 26);
+  const buyoutPercentMonthVal = Number((0.22 + t * 0.58).toFixed(4));
+  const buyoutPercentDayVal = Number((0.12 + t * 0.46).toFixed(4));
+  const ordersBuyoutsSumRubVal = Math.round(18_000 + t * 350_000);
+  const ordersBuyoutsCountVal = Math.round(50 + t * 450);
+  const ordersSumRubCanceledVal = Math.round(900 + t * 25_000);
+  const ordersCountCanceledVal = Math.round(2 + t * 28);
+  const ordersSumRubReturnedVal = Math.round(700 + t * 20_000);
+  const ordersCountReturnedVal = Math.round(1 + t * 25);
 
   const day = {
     date,
@@ -169,6 +177,16 @@ function buildMockDay(index: number, total: number, date: string): ChecklistDay 
     promoCount: gv(promoCountVal),
     promoTotalCost: gv(promoTotalCostVal),
     clickToOrderConversion: gv(Number((0.006 + t * 0.07).toFixed(4))),
+
+    buyoutPercentMonth: buyoutPercentMonthVal,
+    buyoutPercentDay: buyoutPercentDayVal,
+    ordersBuyoutsSumRub: ordersBuyoutsSumRubVal,
+    ordersBuyoutsCount: gv(ordersBuyoutsCountVal),
+    ordersSumRubCanceled: ordersSumRubCanceledVal,
+    ordersCountCanceled: gv(ordersCountCanceledVal),
+    ordersSumRubReturned: ordersSumRubReturnedVal,
+    ordersCountReturned: gv(ordersCountReturnedVal),
+
     ordersBuyoutsSumRubFact: Math.round(22_000 + t * 390_000),
     ordersBuyoutsCountFact: gv(ordersBuyoutsCountFactVal),
     ordersSumRubCanceledFact: Math.round(1_200 + t * 29_000),

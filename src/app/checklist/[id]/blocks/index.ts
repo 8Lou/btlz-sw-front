@@ -9,6 +9,7 @@ import {
 } from '@/app/checklist/[id]/blocks/advertising-block';
 import { viewPlanBlock } from '@/app/checklist/[id]/blocks/view-plan-block';
 import { conversionsBlock } from '@/app/checklist/[id]/blocks/conversions-block';
+import { ransomPercentageBlock } from '@/app/checklist/[id]/blocks/ransom-percentage-block';
 
 export {
   composeColumns,
@@ -54,6 +55,8 @@ export const CHECKLIST_TABLE_BLOCKS: ChecklistTableBlock<ChecklistRow>[] = [
   createTableGapBlock('dividing_block_5', { showRightLine: false }),
   conversionsBlock,
   createTableGapBlock('dividing_block_6', { showRightLine: false }),
+  ransomPercentageBlock,
+  createTableGapBlock('dividing_block_7', { showRightLine: false, showLeftLine: false }),
   viewPlanBlock,
 ];
 
