@@ -4,7 +4,7 @@ import type { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
 import type { ChecklistTableBlock } from '../types';
 import WarningsList, { WarningsColumnHeader } from './WarningsList';
 
-const WARNINGS_COLUMN_WIDTH = 365;
+const WARNINGS_COLUMN_WIDTH = 720;
 
 const warningsColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   id: 'warnings',

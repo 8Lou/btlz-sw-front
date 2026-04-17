@@ -7,7 +7,7 @@ import type { WbWarning } from '@/api/model';
 
 interface WarningGroup {
   name: string;
-  items: Pick<WbWarning, 'indicator' | 'problem'>[];
+  items: Pick<WbWarning, 'indicator' | 'problem' | 'hypothesis'>[];
 }
 
 function groupWarnings(warnings: WbWarning[]): WarningGroup[] {
@@ -15,9 +15,12 @@ function groupWarnings(warnings: WbWarning[]): WarningGroup[] {
   for (const w of warnings) {
     const existing = map.get(w.group);
     if (existing) {
-      existing.items.push({ indicator: w.indicator, problem: w.problem });
+      existing.items.push({ indicator: w.indicator, problem: w.problem, hypothesis: w.hypothesis });
     } else {
-      map.set(w.group, { name: w.group, items: [{ indicator: w.indicator, problem: w.problem }] });
+      map.set(w.group, {
+        name: w.group,
+        items: [{ indicator: w.indicator, problem: w.problem, hypothesis: w.hypothesis }],
+      });
     }
   }
   return Array.from(map.values());
@@ -58,6 +61,9 @@ const WarningsList = () => {
         <div className={clsx('flex-1 h-full flex items-center justify-center', headerCellClass)}>
           Проблема
         </div>
+        <div className={clsx('flex-1 h-full flex items-center justify-center', headerCellClass)}>
+          Гипотеза
+        </div>
       </div>
 
       {groups.map((group) => (
@@ -72,13 +78,22 @@ const WarningsList = () => {
           </div>
 
           {group.items.map((item, idx) => (
-            <div key={idx} className="flex border-b border-gray-300 items-center">
-              <div className={clsx(indicatorColClass, 'px-3 py-2', headerCellClass)}>
+            <div key={idx} className="flex border-b border-gray-300 items-stretch">
+              <div
+                className={clsx(indicatorColClass, 'px-3 py-2 flex items-center', headerCellClass)}
+              >
                 {item.indicator}
               </div>
-              <div className="flex-1 min-w-0 px-3 py-2 border-l border-gray-500 text-sm leading-[120%] text-black">
+              <div className="flex items-center flex-3 min-w-0 px-3 py-2 border-l border-gray-500 text-sm leading-[120%] text-black">
                 <TruncatedTextWithTooltip
                   text={item.problem}
+                  position="left"
+                  className="line-clamp-3"
+                />
+              </div>
+              <div className="flex items-center flex-4 min-w-0 px-3 py-2 border-l border-gray-500 text-sm leading-[120%] text-black">
+                <TruncatedTextWithTooltip
+                  text={item.hypothesis}
                   position="left"
                   className="line-clamp-3"
                 />

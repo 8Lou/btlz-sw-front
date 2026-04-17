@@ -3,4 +3,5 @@ export interface WbWarning {
   group: string;
   indicator: string;
   problem: string;
+  hypothesis: string;
 }
