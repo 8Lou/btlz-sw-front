@@ -23,7 +23,11 @@ import ChecklistTable from './ui/ChecklistTable';
 import { ChecklistTableToolbar } from './ui/ChecklistTableToolbar';
 import { getWbChecklist, getDateFrom, getWbChecklistFilters, USE_CHECKLIST_MOCK } from './api';
 import { CHECKLIST_MOCK } from '@/app/api/wb-checklist/mock';
-import { formatCurrencyRubNullableShort, formatFractionPercentNullable } from '@/utils/format';
+import {
+  formatCurrencyRubNullableShort,
+  formatFractionPercent,
+  formatFractionPercentNullable,
+} from '@/utils/format';
 import type { ChecklistFiltersResponse, ChecklistResponse } from './model/checklist.types';
 import type { WbWarning } from '@/api/model';
 import { PRODUCT_IMAGE_URL_SUFFIX } from '@/shared/consts/productImage';
@@ -170,6 +174,11 @@ export default function ChecklistPage() {
     checklistSummary?: ChecklistResponse['summary'];
     checklistMaxCpc?: number;
     ctrPpcBadge: string;
+    conversionsMaxCartPriceBadge: string;
+    conversionsMarketClickToCartBadge: string;
+    conversionsMaxOrderPriceBadge: string;
+    conversionsMarketCartToOrderBadge: string;
+    conversionsMarketClickToOrderBadge: string;
   } = {
     headerThumbnail: {
       imageUrl: imageUrl ? imageUrl + PRODUCT_IMAGE_URL_SUFFIX : undefined,
@@ -193,6 +202,19 @@ export default function ChecklistPage() {
       formatFractionPercentNullable(checklistDisplay?.conversion?.avgCtrSearchManual ?? null) ?? '',
     maxCpcBadge: formatCurrencyRubNullableShort(checklistDisplay?.maxValues?.maxCpc ?? null) ?? '—',
     checklistMaxCpc: checklistDisplay?.maxValues?.maxCpc,
+    conversionsMaxCartPriceBadge:
+      formatCurrencyRubNullableShort(checklistDisplay?.maxValues?.maxCartPrice ?? null) ?? '—',
+    conversionsMarketClickToCartBadge:
+      formatFractionPercentNullable(checklistDisplay?.conversion?.clickToCartSubject ?? null) ||
+      formatFractionPercent(0, 2),
+    conversionsMaxOrderPriceBadge:
+      formatCurrencyRubNullableShort(checklistDisplay?.maxValues?.maxOrderPrice ?? null) ?? '—',
+    conversionsMarketCartToOrderBadge:
+      formatFractionPercentNullable(checklistDisplay?.conversion?.cartToOrderSubject ?? null) ||
+      formatFractionPercent(0, 2),
+    conversionsMarketClickToOrderBadge:
+      formatFractionPercentNullable(checklistDisplay?.conversion?.clickToOrderSubject ?? null) ||
+      formatFractionPercent(0, 2),
   };
 
   const table = useReactTable<ChecklistRow>({

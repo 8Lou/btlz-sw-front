@@ -7,8 +7,13 @@ import {
 } from '@/app/checklist/[id]/blocks/conversions-block/config';
 import {
   conversionsBasketGroupColumn,
+  conversionsBuyoutsGroupColumn,
+  conversionsCanceledGroupColumn,
+  conversionsCardCrColumn,
   conversionsDeferredGroupColumn,
   conversionsOrdersGroupColumn,
+  conversionsPromoGroupColumn,
+  conversionsReturnedGroupColumn,
 } from '@/app/checklist/[id]/blocks/conversions-block/buildConversionsColumns';
 
 export type {
@@ -38,5 +43,10 @@ export const conversionsBlock: ChecklistTableBlock<ChecklistRow> = {
     conversionsDeferredGroupColumn,
     conversionsBasketGroupColumn,
     conversionsOrdersGroupColumn,
+    conversionsPromoGroupColumn,
+    conversionsCardCrColumn,
+    conversionsBuyoutsGroupColumn,
+    conversionsCanceledGroupColumn,
+    conversionsReturnedGroupColumn,
   ] as ColumnDef<ChecklistRow>[],
 };
