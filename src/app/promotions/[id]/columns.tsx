@@ -137,12 +137,13 @@ export function getPromotionColumns({
     },
     {
       accessorKey: 'priceWithSpp',
-      header: 'Цена с СПП за 1 шт',
+      header: 'Цена с СПП\n за 1 шт',
       size: 120,
       meta: {
         thClassName: commonThClassName,
         tdClassName: sridLockedTdClassName,
         showSortIcon: true,
+        tooltipText: 'Фактическая цена продажи на ВБ',
       },
       cell: ({ cell, row }) => {
         if (hasSrid(row.original)) return formatCurrencyRubNullable(row.original.priceWithSpp);
@@ -280,7 +281,7 @@ export function getPromotionColumns({
     },
     {
       accessorKey: 'cashback',
-      header: () => 'Выплачен кешбэк',
+      header: () => 'Выплачен\n кешбэк',
       size: 100,
       meta: {
         thClassName: commonThClassName,

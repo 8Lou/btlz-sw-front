@@ -74,7 +74,7 @@ const HeaderCellContent = <TRowData extends RowData>({
           <div className="flex min-h-0 min-w-0 shrink items-center justify-center whitespace-pre-line px-1 text-center">
             {headerLabel}
           </div>
-          <div className="flex min-h-0 min-w-0 flex-1 items-center justify-end pr-0.5">
+          <div className="flex flex-1 items-center justify-end pr-0.5">
             <SortIcon width={14} height={14} sortState={sortState} />
           </div>
         </>
