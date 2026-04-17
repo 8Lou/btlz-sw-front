@@ -222,6 +222,15 @@ export interface ChecklistDay {
   promoCount: GradientValue;
   promoTotalCost: GradientValue;
   clickToOrderConversion: GradientValue;
+  buyoutPercentMonth?: number;
+  buyoutPercentDay?: number;
+  ordersBuyoutsSumRub?: number;
+  ordersBuyoutsCount?: GradientValue;
+  ordersSumRubCanceled?: number;
+  ordersCountCanceled?: GradientValue;
+  ordersSumRubReturned?: number;
+  ordersCountReturned?: GradientValue;
+  ordersFinalizationRate?: number;
   ordersBuyoutsSumRubFact: number;
   ordersBuyoutsCountFact: GradientValue;
   ordersSumRubCanceledFact: number;

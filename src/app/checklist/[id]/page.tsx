@@ -200,7 +200,10 @@ export default function ChecklistPage() {
       formatFractionPercentNullable(checklistDisplay?.conversion?.avgCtrRsAuto ?? null) ?? '',
     ctrSearchAutoBadge:
       formatFractionPercentNullable(checklistDisplay?.conversion?.avgCtrSearchAuto ?? null) ?? '',
-    ctrPpcBadge: formatFractionPercentNullable(checklistDisplay?.summary?.ctrPpc ?? null) ?? '—',
+    ctrPpcBadge:
+      formatFractionPercentNullable(checklistDisplay?.conversion?.avgCtrPpc ?? null) ??
+      formatFractionPercentNullable(checklistDisplay?.summary?.ctrPpc ?? null) ??
+      '—',
     ctrManualBadge:
       formatFractionPercentNullable(checklistDisplay?.conversion?.avgCtrManual ?? null) ?? '',
     ctrRsManualBadge:
