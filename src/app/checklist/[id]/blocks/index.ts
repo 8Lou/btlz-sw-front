@@ -30,6 +30,7 @@ import { notesBlock } from './notes';
 import { trafficBlock } from './traffic';
 import { warningsBlock } from './warnings';
 import { externalBlock } from './external';
+import { drrBlock } from './drr';
 import { stocksBlock } from './stocks';
 
 export const CHECKLIST_TABLE_BLOCKS: ChecklistTableBlock<ChecklistRow>[] = [
@@ -53,6 +54,7 @@ export const CHECKLIST_TABLE_BLOCKS: ChecklistTableBlock<ChecklistRow>[] = [
   manualBidPpcBlock,
   createTableGapBlock('dividing_block_4', { showRightLine: false }),
   externalBlock,
+  drrBlock,
   createTableGapBlock('dividing_block_5', { showRightLine: false }),
   stocksBlock,
   createTableGapBlock('dividing_block_6', { showRightLine: false }),
