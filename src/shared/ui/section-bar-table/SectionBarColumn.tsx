@@ -25,6 +25,7 @@ export function createSectionBarColumnDef<TRow extends RowData>(
   barWidth: number = DEFAULT_BAR_WIDTH,
 ): ColumnDef<TRow> {
   const barColor = section.barColor ?? '#F5F0E8';
+  const fontColor = section.fontColor ?? 'var(--color-gray-900)';
   const gapLeft = section.barMarginLeft ?? 0;
   const totalWidth = barWidth + gapLeft;
   const headerBarHeight = section.barHeaderHeight ?? HEADER_BAR_HEIGHT;
@@ -51,6 +52,7 @@ export function createSectionBarColumnDef<TRow extends RowData>(
           width: barWidth,
           marginLeft: gapLeft,
           backgroundColor: barColor,
+          color: fontColor,
           borderLeft: `1px solid ${BAR_BORDER_COLOR}`,
           borderRight: `1px solid ${RIGHT_BAR_BORDER_COLOR}`,
         }}
@@ -59,7 +61,7 @@ export function createSectionBarColumnDef<TRow extends RowData>(
         <ChevronLeftIcon
           width={14}
           height={14}
-          color="black"
+          color={fontColor}
           className={clsx('transition-transform', state.isExpanded && 'rotate-180')}
         />
       </button>
@@ -119,11 +121,12 @@ export function createSectionBarColumnDef<TRow extends RowData>(
           }}
         >
           <span
-            className="!text-black uppercase text-sm font-medium tracking-wide text-center whitespace-nowrap"
+            className="uppercase text-sm font-medium tracking-wide text-center whitespace-nowrap"
             style={{
               writingMode: 'vertical-rl',
               transform: 'rotate(180deg)',
               backgroundColor: barColor,
+              color: fontColor,
             }}
           >
             {section.label}

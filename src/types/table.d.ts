@@ -1,4 +1,4 @@
-import type { RowData, Cell, Table } from '@tanstack/react-table';
+import type { RowData, Cell, Table, Row } from '@tanstack/react-table';
 import type { CSSProperties } from 'react';
 import type { MonthlyPlanningTotals } from '@/app/planning/month/[id]/model/MonthlyPlanningTotals';
 
@@ -25,7 +25,7 @@ declare module '@tanstack/table-core' {
     thClassName?: string;
     thStyles?: ((table: Table<TData>) => CSSProperties) | CSSProperties;
     tdClassName?: string | ((data: TData) => string);
-    tdStyles?: (data: TData, table: Table<TData>) => CSSProperties;
+    tdStyles?: (data: TData, table: Table<TData>, row: Row<TData>) => CSSProperties;
     /** Подсказка для заголовка колонки. Если `tooltipText` равен `true`, то будет отображаться только индикатор подсказки - если необходима создать собственное оформление подсказки. */
     tooltipText?: string | boolean;
     isSeparator?: boolean;

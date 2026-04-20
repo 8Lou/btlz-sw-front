@@ -308,4 +308,5 @@ export const CHECKLIST_MOCK: ChecklistResponse = {
     ordersCountReturnedFact: 95,
   },
   days: generateDays(14),
+  stocksDays: [],
 };

@@ -237,7 +237,7 @@ const TableBodyRowInner = <TRowData extends RowData>({
           : undefined;
 
         const mergedStyle: CSSProperties = {
-          ...(tdStyles ? tdStyles(cell.row.original, table) : undefined),
+          ...(tdStyles ? tdStyles(cell.row.original, table, cell.row) : undefined),
           ...pinningStyle,
           ...gridPlacement,
         };

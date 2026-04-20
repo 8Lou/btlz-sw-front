@@ -12,7 +12,6 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import {
-  CHECKLIST_TABLE_BLOCKS,
   CHECKLIST_ROW_BLOCKS,
   composeSections,
   composeRowsByBlocks,
@@ -33,9 +32,8 @@ import type { WbWarning } from '@/api/model';
 import { PRODUCT_IMAGE_URL_SUFFIX } from '@/shared/consts/productImage';
 import { useFilterController } from '@/features/filter-controller';
 import { useChecklistStore } from './model/checklistStore';
-const PINNED_COLUMNS = composePinnedColumns(CHECKLIST_TABLE_BLOCKS);
+import { useChecklistTableBlocks } from './model/useChecklistTableBlocks';
 const EMPTY_WARNINGS: WbWarning[] = [];
-const SECTION_CONFIGS = composeSections(CHECKLIST_TABLE_BLOCKS);
 
 function formatDate(isoDate: string): string {
   const [year, month, day] = isoDate.split('-');
@@ -75,10 +73,6 @@ function getRestoredChecklistDate(storageKey?: string): Date {
 export default function ChecklistPage() {
   const workspaceId = useWorkspaceId();
   const [nmId, setNmId] = useState<number | undefined>();
-  const { columns, columnVisibility } = useChecklistSections(
-    CHECKLIST_TABLE_BLOCKS,
-    SECTION_CONFIGS,
-  );
 
   const [data, setData] = useState<ChecklistResponse | undefined>();
   const [filtersData, setFiltersData] = useState<ChecklistFiltersResponse | undefined>();
@@ -166,6 +160,12 @@ export default function ChecklistPage() {
   }, [checklistDisplay]);
 
   const rows = useMemo(() => composeRowsByBlocks(CHECKLIST_ROW_BLOCKS, tableData), [tableData]);
+
+  const checklistTableBlock = useChecklistTableBlocks(checklistDisplay);
+  const PINNED_COLUMNS = composePinnedColumns(checklistTableBlock);
+  const SECTION_CONFIGS = composeSections(checklistTableBlock);
+
+  const { columns, columnVisibility } = useChecklistSections(checklistTableBlock, SECTION_CONFIGS);
 
   const general = checklistDisplay?.general;
   const imageUrl = general?.imageUrl;
