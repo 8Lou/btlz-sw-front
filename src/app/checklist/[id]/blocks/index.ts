@@ -32,10 +32,14 @@ import { warningsBlock } from './warnings';
 import { externalBlock } from './external';
 import { drrBlock } from './drr';
 import { stocksBlock } from './stocks';
+import { buildSizesBlock } from './sizes';
+import { ChecklistResponse } from '../model/checklist.types';
 import { profitBlock } from '@/app/checklist/[id]/blocks/profit';
 import { costPerPieceBlock } from '@/app/checklist/[id]/blocks/cost-per-piece';
 
-export const CHECKLIST_TABLE_BLOCKS: ChecklistTableBlock<ChecklistRow>[] = [
+export const builtChecklistTableBlocks: (
+  response?: ChecklistResponse,
+) => ChecklistTableBlock<ChecklistRow>[] = (response) => [
   baseBlock,
   warningsBlock,
   notesBlock,
@@ -59,6 +63,7 @@ export const CHECKLIST_TABLE_BLOCKS: ChecklistTableBlock<ChecklistRow>[] = [
   drrBlock,
   createTableGapBlock('dividing_block_5', { showRightLine: false }),
   stocksBlock,
+  buildSizesBlock(response?.stocksDays),
   createTableGapBlock('dividing_block_6', { showRightLine: false }),
   conversionsBlock,
   createTableGapBlock('dividing_block_7', { showRightLine: false }),

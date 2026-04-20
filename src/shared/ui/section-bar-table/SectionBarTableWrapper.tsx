@@ -77,6 +77,7 @@ export default function SectionBarTableWrapper({
       {sections.map((section) => {
         const isExpanded = expandedSections[section.id] ?? true;
         const barColor = section.barColor ?? DEFAULT_BAR_COLOR;
+        const fontColor = section.fontColor ?? 'var(--color-gray-700)';
 
         return (
           <div
@@ -85,6 +86,7 @@ export default function SectionBarTableWrapper({
             style={{
               width: barWidth,
               backgroundColor: barColor,
+              color: fontColor,
               borderColor: BAR_BORDER_COLOR,
             }}
           >
@@ -106,7 +108,7 @@ export default function SectionBarTableWrapper({
               <span
                 className="uppercase text-[11px] font-semibold tracking-wide whitespace-nowrap inline-block text-center"
                 style={{
-                  color: 'var(--color-gray-700)',
+                  color: fontColor,
                   writingMode: 'vertical-rl',
                   transform: 'rotate(180deg)',
                 }}

@@ -279,6 +279,7 @@ export interface ChecklistResponse {
   summary: ChecklistSummary;
   days: ChecklistDay[];
   warnings?: WbWarning[];
+  stocksDays: ChecklistStockDay[];
 }
 
 export interface ChecklistFiltersRequest {
@@ -304,4 +305,12 @@ export interface ChecklistFilter {
 
 export interface ChecklistFiltersResponse {
   filters: ChecklistFilter[];
+}
+
+export interface ChecklistStockDay {
+  date: string;
+  stocks: number;
+  inWayToClient: number;
+  inWayFromClient: number;
+  stocksSizes: Record<string, number>;
 }
