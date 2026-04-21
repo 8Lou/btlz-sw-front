@@ -1,5 +1,5 @@
 import { columnHelper } from '@/app/checklist/[id]/columns/utils';
-import { ChecklistDay, ChecklistStockDay } from '@/app/checklist/[id]/model/checklist.types';
+import { ChecklistDay } from '@/app/checklist/[id]/model/checklist.types';
 import { ChecklistTableBlock } from '../types';
 
 const getColor = (stock: number) => {
@@ -12,7 +12,7 @@ const getColor = (stock: number) => {
   return '';
 };
 
-const getSizes = (stockDays: ChecklistStockDay[]) => {
+const getSizes = (stockDays: ChecklistDay[]) => {
   return Array.from<string>(
     stockDays.reduce((acc, row) => {
       if (!row.stocksSizes) return acc;
@@ -22,29 +22,29 @@ const getSizes = (stockDays: ChecklistStockDay[]) => {
   );
 };
 
-const buildSizeColumn = (size: string, stockDays: ChecklistStockDay[]) => {
+const buildSizeColumn = (size: string) => {
   return columnHelper.display({
     id: `sizes${size}`,
     header: size,
     size: 80,
-    cell: ({ row }) => stockDays[row.index].stocksSizes[size],
+    cell: ({ row }) => row.original.stocksSizes[size],
     meta: {
       thClassName: 'bg-purple-100 border-b! border-b-gray-600!',
-      tdStyles: (_data, _table, row) => ({
-        background: getColor(stockDays[row.index].stocksSizes[size]),
+      tdStyles: (data) => ({
+        background: getColor(data.stocksSizes[size]),
       }),
     },
   });
 };
 
-const buildColumns = (stockDays: ChecklistStockDay[]) => {
+const buildColumns = (stockDays: ChecklistDay[]) => {
   const sizes = getSizes(stockDays);
-  return sizes.map((size) => buildSizeColumn(size, stockDays));
+  return sizes.map((size) => buildSizeColumn(size));
 };
 
-export const buildSizesBlock: (
-  stockDays?: ChecklistStockDay[],
-) => ChecklistTableBlock<ChecklistDay> = (stockDays) => {
+export const buildSizesBlock: (stockDays?: ChecklistDay[]) => ChecklistTableBlock<ChecklistDay> = (
+  stockDays,
+) => {
   const COLUMNS = buildColumns(stockDays ?? []);
   return {
     id: 'sizes',

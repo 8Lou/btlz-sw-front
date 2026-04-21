@@ -225,8 +225,10 @@ export interface ChecklistDay {
   externalCosts: number;
   externalSources: string;
   advPercent: GradientValue;
+  stocks: number;
   inWayToClient: number;
   inWayFromClient: number;
+  stocksSizes: Record<string, number>;
   returnsPlan: number;
   stocksTotal: GradientValue;
   stocksRub: number;
@@ -237,7 +239,6 @@ export interface ChecklistDay {
   stocksEnoughForWithBuyoutPerc: GradientValue;
   valuationCount: GradientValue;
   cardRating: number;
-  stocks: number;
   localization: GradientValue;
   ordersCountTotalCentral: number;
   localizationPercentCentral: GradientValue;
@@ -279,7 +280,6 @@ export interface ChecklistResponse {
   summary: ChecklistSummary;
   days: ChecklistDay[];
   warnings?: WbWarning[];
-  stocksDays: ChecklistStockDay[];
 }
 
 export interface ChecklistFiltersRequest {
@@ -305,12 +305,4 @@ export interface ChecklistFilter {
 
 export interface ChecklistFiltersResponse {
   filters: ChecklistFilter[];
-}
-
-export interface ChecklistStockDay {
-  date: string;
-  stocks: number;
-  inWayToClient: number;
-  inWayFromClient: number;
-  stocksSizes: Record<string, number>;
 }

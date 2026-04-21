@@ -162,6 +162,7 @@ function buildMockDay(index: number, total: number, date: string): ChecklistDay 
     valuationCount: gv(Math.round(80 + t * 780)),
     cardRating: Number((4.2 + t * 0.7).toFixed(2)),
     stocks: Math.round(90 + t * 910),
+    stocksSizes: {},
     localization: gv(Number((0.54 + t * 0.41).toFixed(4))),
     ordersCountTotalCentral: Math.round(10 + t * 120),
     localizationPercentCentral: gv(Number((0.52 + t * 0.28).toFixed(4))),
@@ -308,5 +309,4 @@ export const CHECKLIST_MOCK: ChecklistResponse = {
     ordersCountReturnedFact: 95,
   },
   days: generateDays(14),
-  stocksDays: [],
 };

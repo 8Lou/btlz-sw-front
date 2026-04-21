@@ -103,6 +103,7 @@ const CHECKLIST_CARD_CR_GRADIENT_STOPS = [
 ] as const;
 
 const CHECKLIST_NEGATIVE_STOPS = ['#ffffff', '#E67B73'] as const;
+const CHECKLIST_WARNING_STOPS = ['#ffffff', '#FFD666'] as const;
 
 export const COLOR_SCALES = {
   unit: (breakpoints: number[]) => {
@@ -136,6 +137,11 @@ export const COLOR_SCALES = {
   checklistNegative: (breakpoints: number[]) =>
     createColorScale({
       colors: CHECKLIST_NEGATIVE_STOPS,
+      breakpoints,
+    }),
+  checklistWarning: (breakpoints: number[]) =>
+    createColorScale({
+      colors: CHECKLIST_WARNING_STOPS,
       breakpoints,
     }),
 };

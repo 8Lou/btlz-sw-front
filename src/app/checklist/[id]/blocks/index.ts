@@ -36,6 +36,7 @@ import { buildSizesBlock } from './sizes';
 import { ChecklistResponse } from '../model/checklist.types';
 import { profitBlock } from '@/app/checklist/[id]/blocks/profit';
 import { costPerPieceBlock } from '@/app/checklist/[id]/blocks/cost-per-piece';
+import { transfersBlock } from './transfers';
 
 export const builtChecklistTableBlocks: (
   response?: ChecklistResponse,
@@ -63,7 +64,8 @@ export const builtChecklistTableBlocks: (
   drrBlock,
   createTableGapBlock('dividing_block_5', { showRightLine: false }),
   stocksBlock,
-  buildSizesBlock(response?.stocksDays),
+  buildSizesBlock(response?.days),
+  transfersBlock,
   createTableGapBlock('dividing_block_6', { showRightLine: false }),
   conversionsBlock,
   createTableGapBlock('dividing_block_7', { showRightLine: false }),
