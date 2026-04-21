@@ -3,7 +3,8 @@ import { ParsedData } from './types';
 import { mapSheetRows, validateSheetData } from './validateSheetData';
 import { FileImportError } from './FileImportError';
 
-const FETCH_TIMEOUT_MS = 8000;
+const FETCH_TIMEOUT_MS = 120_000;
+const GOOGLE_AUTH_HOSTNAME = 'accounts.google.com';
 
 const FETCH_OUTCOME = {
   NETWORK: 'network',
@@ -45,10 +46,10 @@ export function extractSheetGid(url: string): string | null {
 
 export async function fetchGoogleSheetData(sheetId: string, gid?: string | null): Promise<string> {
   const gidParam = gid ? `&gid=${encodeURIComponent(gid)}` : '';
+  // gviz/tq возвращает составные заголовки ("date Дата"), ломая backend-валидацию;
+  // pub отдаёт HTML логин-страницы для неопубликованных таблиц. Используем только /export.
   const candidateUrls = [
     `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv${gidParam}`,
-    `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv${gidParam}`,
-    `https://docs.google.com/spreadsheets/d/${sheetId}/pub?output=csv${gidParam}`,
   ];
 
   const outcomes: FetchOutcome[] = [];
@@ -67,12 +68,23 @@ export async function fetchGoogleSheetData(sheetId: string, gid?: string | null)
         continue;
       }
 
+      // Неопубликованные таблицы Google редиректит на accounts.google.com/ServiceLogin
+      // и отдаёт HTML со статусом 200, который XLSX.read() молча проглатывает.
+      if (new URL(response.url).hostname === GOOGLE_AUTH_HOSTNAME) {
+        throw new FileImportError(
+          'Google Таблица требует авторизацию. Откройте доступ "Всем, у кого есть ссылка" или опубликуйте таблицу.',
+        );
+      }
+
       const csvText = await response.text();
       if (csvText && csvText.trim().length > 0) {
         return csvText;
       }
       outcomes.push(FETCH_OUTCOME.EMPTY);
-    } catch {
+    } catch (error) {
+      if (error instanceof FileImportError) {
+        throw error;
+      }
       outcomes.push(timedOut ? FETCH_OUTCOME.TIMEOUT : FETCH_OUTCOME.NETWORK);
     } finally {
       clearTimeout(timeoutId);

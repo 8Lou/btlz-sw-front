@@ -54,50 +54,38 @@ describe('fetchGoogleSheetData', () => {
     }) as unknown as typeof fetch;
   }
 
-  it('returns CSV from first successful endpoint', async () => {
+  it('returns CSV from the export endpoint', async () => {
     mockFetch([
-      { ok: true, status: 200, text: () => Promise.resolve('a,b\n1,2') } as Partial<Response>,
+      {
+        ok: true,
+        status: 200,
+        url: 'https://docs.google.com/spreadsheets/d/sheet1/export?format=csv&gid=0',
+        text: () => Promise.resolve('a,b\n1,2'),
+      } as Partial<Response>,
     ]);
     await expect(fetchGoogleSheetData('sheet1', '0')).resolves.toBe('a,b\n1,2');
   });
 
-  it('falls back to next endpoint on non-ok status', async () => {
-    mockFetch([
-      { ok: false, status: 500 } as Partial<Response>,
-      { ok: true, status: 200, text: () => Promise.resolve('ok') } as Partial<Response>,
-    ]);
-    await expect(fetchGoogleSheetData('sheet1')).resolves.toBe('ok');
-  });
-
-  it('throws access error for 401/403', async () => {
-    mockFetch([
-      { ok: false, status: 403 } as Partial<Response>,
-      { ok: false, status: 403 } as Partial<Response>,
-      { ok: false, status: 403 } as Partial<Response>,
-    ]);
+  it('throws access error for 403', async () => {
+    mockFetch([{ ok: false, status: 403 } as Partial<Response>]);
     await expect(fetchGoogleSheetData('sheet1')).rejects.toThrow(/HTTP 403/);
   });
 
   it('throws not-found error for 404', async () => {
-    mockFetch([
-      { ok: false, status: 404 } as Partial<Response>,
-      { ok: false, status: 404 } as Partial<Response>,
-      { ok: false, status: 404 } as Partial<Response>,
-    ]);
+    mockFetch([{ ok: false, status: 404 } as Partial<Response>]);
     await expect(fetchGoogleSheetData('sheet1')).rejects.toThrow(/HTTP 404/);
   });
 
-  it('falls back on network error (fetch rejects)', async () => {
-    mockFetch([
-      new Error('network down'),
-      { ok: true, status: 200, text: () => Promise.resolve('recovered') } as Partial<Response>,
-    ]);
-    await expect(fetchGoogleSheetData('sheet1')).resolves.toBe('recovered');
+  it('throws generic error for 5xx', async () => {
+    mockFetch([{ ok: false, status: 500 } as Partial<Response>]);
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    await expect(fetchGoogleSheetData('sheet1')).rejects.toThrow(
+      'Не удалось загрузить данные из Google Таблицы',
+    );
   });
 
-  it('throws generic error when all endpoints fail with network errors', async () => {
-    const err = new Error('network down');
-    mockFetch([err, err, err]);
+  it('throws generic error when fetch rejects with a network error', async () => {
+    mockFetch([new Error('network down')]);
     jest.spyOn(console, 'warn').mockImplementation(() => {});
     await expect(fetchGoogleSheetData('sheet1')).rejects.toThrow(
       'Не удалось загрузить данные из Google Таблицы',
@@ -123,17 +111,35 @@ describe('fetchGoogleSheetData', () => {
     const assertion = expect(promise).rejects.toThrow(
       'Не удалось загрузить данные из Google Таблицы',
     );
-    await jest.advanceTimersByTimeAsync(8000 * 3 + 10);
+    await jest.advanceTimersByTimeAsync(120_000 + 10);
     await assertion;
     jest.useRealTimers();
   });
 
-  it('throws empty-table error when all responses are empty', async () => {
-    const empty = { ok: true, status: 200, text: () => Promise.resolve('') } as Partial<Response>;
-    mockFetch([empty, empty, empty]);
+  it('throws empty-table error when response body is empty', async () => {
+    mockFetch([
+      {
+        ok: true,
+        status: 200,
+        url: 'https://docs.google.com/spreadsheets/d/sheet1/export?format=csv',
+        text: () => Promise.resolve(''),
+      } as Partial<Response>,
+    ]);
     jest.spyOn(console, 'warn').mockImplementation(() => {});
     await expect(fetchGoogleSheetData('sheet1')).rejects.toThrow(
       'Таблица пуста или не содержит данных',
     );
+  });
+
+  it('throws auth error when Google redirects to accounts.google.com', async () => {
+    mockFetch([
+      {
+        ok: true,
+        status: 200,
+        url: 'https://accounts.google.com/ServiceLogin?continue=...',
+        text: () => Promise.resolve('<!DOCTYPE html><html>Sign in</html>'),
+      } as Partial<Response>,
+    ]);
+    await expect(fetchGoogleSheetData('sheet1')).rejects.toThrow(/авторизац/i);
   });
 });
