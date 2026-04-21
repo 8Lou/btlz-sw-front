@@ -104,6 +104,9 @@ const CHECKLIST_CARD_CR_GRADIENT_STOPS = [
 
 const CHECKLIST_NEGATIVE_STOPS = ['#ffffff', '#E67B73'] as const;
 const CHECKLIST_WARNING_STOPS = ['#ffffff', '#FFD666'] as const;
+const CHECKLIST_AVG_PRICE_STOPS = ['#FFFFFF', '#E67C73'] as const;
+const CHECKLIST_WHITE_TO_GREEN_STOPS = ['#FFFFFF', '#57BB89'] as const;
+const CHECKLIST_SPP_GREEN_STOPS = ['#D4EDE2', '#57BB89'] as const;
 
 export const COLOR_SCALES = {
   unit: (breakpoints: number[]) => {
@@ -142,6 +145,21 @@ export const COLOR_SCALES = {
   checklistWarning: (breakpoints: number[]) =>
     createColorScale({
       colors: CHECKLIST_WARNING_STOPS,
+      breakpoints,
+    }),
+  checklistAvgPrice: (breakpoints: number[]) =>
+    createColorScale({
+      colors: CHECKLIST_AVG_PRICE_STOPS,
+      breakpoints,
+    }),
+  checklistWhiteToGreen: (breakpoints: number[]) =>
+    createColorScale({
+      colors: CHECKLIST_WHITE_TO_GREEN_STOPS,
+      breakpoints,
+    }),
+  checklistSppGreen: (breakpoints: number[]) =>
+    createColorScale({
+      colors: CHECKLIST_SPP_GREEN_STOPS,
       breakpoints,
     }),
 };
