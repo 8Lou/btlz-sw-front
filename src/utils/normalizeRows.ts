@@ -1,4 +1,8 @@
 import { Row } from '@/components/baseTable/types';
+import { dateLittleEndianFormat } from '@/components/table/shared/configs/dateLittleEndianFormat';
+import { normalizeDateString } from '@/shared/utils/dateUtils';
+
+const DATE_FIELDS = dateLittleEndianFormat;
 
 const NUMERIC_FIELDS = [
   'sebes_rub',
@@ -29,6 +33,11 @@ export function normalizeRows<TRow extends Row>(rows: TRow[]): TRow[] {
         if (!isNaN(num)) {
           newRow[field] = num;
         }
+      }
+    });
+    DATE_FIELDS.forEach((field) => {
+      if (typeof newRow[field] === 'string') {
+        newRow[field] = normalizeDateString(newRow[field] as string);
       }
     });
     return newRow as TRow;
