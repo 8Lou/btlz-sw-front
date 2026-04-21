@@ -1,4 +1,13 @@
-import { subDays, subMonths, startOfDay, startOfMonth } from 'date-fns';
+import {
+  subDays,
+  subMonths,
+  startOfDay,
+  startOfMonth,
+  parse,
+  parseISO,
+  isValid,
+  format,
+} from 'date-fns';
 import { months } from '@/shared/consts/months';
 
 const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -53,6 +62,27 @@ export const getSelectedDate = (month: number, year?: number): Date => {
   const yearValue = year ?? new Date().getFullYear();
   return new Date(yearValue, month - 1, 1);
 };
+
+const IMPORT_DATE_FORMATS = [
+  'dd.MM.yyyy HH:mm:ss',
+  'dd.MM.yyyy HH:mm',
+  'dd.MM.yyyy',
+  'M/d/yyyy HH:mm:ss', // US locale: month/day/year (12/3/2025 = Dec 3, not Mar 12)
+  'M/d/yyyy HH:mm',
+  'M/d/yyyy',
+];
+
+export function normalizeDateString(value: string): string {
+  if (/^\d{4}-\d{2}-\d{2}/.test(value)) {
+    const d = parseISO(value.slice(0, 10));
+    return isValid(d) ? value.slice(0, 10) : value;
+  }
+  for (const fmt of IMPORT_DATE_FORMATS) {
+    const d = parse(value, fmt, new Date(0));
+    if (isValid(d)) return format(d, 'yyyy-MM-dd');
+  }
+  return value;
+}
 
 export const getThirtyDayDataWindowStartDate = (
   month: number,
