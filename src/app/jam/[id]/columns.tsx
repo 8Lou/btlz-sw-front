@@ -3,18 +3,23 @@
 import { type WbJamRowDto } from '@/api/model/wb-jam.types';
 import {
   getJamAveragePositionStyle,
+  getJamAdvPotentialStyle,
   getJamDrrStyle,
   getJamCardConvStyle,
   getJamClicksStyle,
   getJamClusterCoverageStyle,
   getJamAdvPercentStyle,
   getJamPercentilePositiveStyle,
+  getJamPositiveMidpointStyle,
   getJamViewsStyle,
   getJamCpmStyle,
   getJamCpcStyle,
 } from '@/app/jam/[id]/formatters';
 import { JamClusterColumnHeader } from '@/app/jam/[id]/ui/JamClusterColumnHeader';
-import { getNumericColumnMinMaxPercentileUpper } from '@/shared/lib/table';
+import {
+  getNumericColumnMaximums,
+  getNumericColumnMinMaxPercentileUpper,
+} from '@/shared/lib/table';
 import SortIcon from '@/shared/ui/table/SortIcon';
 import { createTableGapColumn } from '@/shared/ui/table';
 import {
@@ -30,12 +35,15 @@ export const JAM_CLUSTER_COLUMN_ID = 'cluster';
 
 const summaryThClassName =
   '!h-7.5 !bg-green-50 !p-0 !text-sm !font-medium !text-black border-b border-b-gray-500';
-const commonThClassName = '!h-15 [&>div]:whitespace-pre-line shadow-none bg-green-100';
+const commonThClassName = '!h-15 shadow-none bg-green-100';
 const campaignSummaryThClassName =
   '!h-7.5 !bg-cream-50 !p-0 !text-sm !font-medium !text-black border-b border-b-gray-500';
-const campaignThClassName = '!h-15 [&>div]:whitespace-pre-line shadow-none !bg-cream-100';
+const campaignThClassName = '!h-15 shadow-none !bg-cream-100';
 const commonTdClassName = 'bg-gray-100';
 const textActive = '!text-secondary-active';
+const potentialThClassName = '!h-15 shadow-none !bg-peach-200';
+const potentialSummaryThClassName =
+  '!h-7.5 !bg-peach-100 !p-0 !text-sm !font-medium !text-black border-b border-b-gray-500';
 
 const renderSortableGroupHeader = (title: string, columnId: string, table: Table<WbJamRowDto>) => {
   const column = table.getColumn(columnId);
@@ -59,32 +67,29 @@ const renderSortableGroupHeader = (title: string, columnId: string, table: Table
 };
 
 export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
-  const { maxImpressions, maxTotalOpenCard, maxTotalAddToCart, maxSalesPercent, maxCtr } =
-    rows.reduce(
-      (acc, row) => {
-        if ((row.impressions || 0) > acc.maxImpressions) acc.maxImpressions = row.impressions || 0;
-        if ((row.totalOpenCard || 0) > acc.maxTotalOpenCard)
-          acc.maxTotalOpenCard = row.totalOpenCard || 0;
-        if ((row.totalAddToCart || 0) > acc.maxTotalAddToCart)
-          acc.maxTotalAddToCart = row.totalAddToCart || 0;
-        if ((row.salesPercent || 0) > acc.maxSalesPercent)
-          acc.maxSalesPercent = row.salesPercent || 0;
-        if ((row.ctr || 0) > acc.maxCtr) acc.maxCtr = row.ctr || 0;
-
-        return acc;
-      },
-      {
-        maxImpressions: 0,
-        maxTotalOpenCard: 0,
-        maxTotalAddToCart: 0,
-        maxSalesPercent: 0,
-        maxCtr: 0,
-      },
-    );
+  const {
+    maxImpressions,
+    maxTotalOpenCard,
+    maxTotalAddToCart,
+    maxSalesPercent,
+    maxCtr,
+    maxClicksPotential,
+    maxOrdersPotential,
+    maxProfitPotential,
+  } = getNumericColumnMaximums(rows, {
+    maxImpressions: (row) => row.impressions,
+    maxTotalOpenCard: (row) => row.totalOpenCard,
+    maxTotalAddToCart: (row) => row.totalAddToCart,
+    maxSalesPercent: (row) => row.salesPercent,
+    maxCtr: (row) => row.ctr,
+    maxClicksPotential: (row) => row.clicksPotential,
+    maxOrdersPotential: (row) => row.ordersPotential,
+    maxProfitPotential: (row) => row.profitPotential,
+  });
   const totalOrdersScale = getNumericColumnMinMaxPercentileUpper(rows, (row) => row.totalOrders, {
     gradientScalePercentile: 50,
   });
-  const drrScale = getNumericColumnMinMaxPercentileUpper(rows, (row) => row.drr);
+  const advPotentialScale = getNumericColumnMinMaxPercentileUpper(rows, (row) => row.advPotential);
   const metricsGapColumn = createTableGapColumn<WbJamRowDto>('metrics_gap', {
     borderClassName: 'border-x! border-gray-500!',
   });
@@ -497,7 +502,7 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           meta: {
             thClassName: campaignSummaryThClassName,
             tdClassName: commonTdClassName,
-            tdStyles: (row) => getJamDrrStyle(row.drr, drrScale),
+            tdStyles: (row) => getJamDrrStyle(row.drr),
           },
           cell: ({ row }) => formatFractionPercentNullable(row.original.drr, 2),
         },
@@ -730,6 +735,117 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           cell: ({ row }) =>
             row.original.maxOrderAdjusted
               ? formatCurrencyRubNullable(row.original.maxOrderAdjusted, 0, 0)
+              : '-',
+        },
+      ],
+    },
+    {
+      ...metricsGapColumn,
+      id: 'potential_gap',
+      meta: {
+        ...metricsGapColumn.meta,
+        spanAllRows: true,
+      },
+    },
+    {
+      id: 'advPotential_group',
+      header: ({ table }) => renderSortableGroupHeader('Потенц.\n РК', 'advPotential', table),
+      meta: {
+        thClassName: potentialThClassName,
+        tooltipText: `Показывает с каким именно кластером эффективнее всего сейчас работать, увеличивать на него бюджет и позицию в выдаче.\n 
+        Учитывает %РК, общую частотность, конверсию карточки, CTR`,
+      },
+      columns: [
+        {
+          accessorKey: 'advPotential',
+          id: 'advPotential',
+          header: ({ table }) =>
+            formatFractionPercentNullable(table.options.meta?.summary?.advPotential, 0),
+          size: 100,
+          meta: {
+            thClassName: potentialSummaryThClassName,
+            tdClassName: commonTdClassName,
+            tdStyles: (row) => getJamAdvPotentialStyle(row.advPotential, advPotentialScale),
+          },
+          cell: ({ row }) => formatFractionPercentNullable(row.original.advPotential, 0),
+        },
+      ],
+    },
+    {
+      id: 'clicksPotential_group',
+      header: ({ table }) =>
+        renderSortableGroupHeader('Потенц.\n кликов', 'clicksPotential', table),
+      meta: {
+        thClassName: potentialThClassName,
+        tooltipText: `Показывает по какому именно кластеру вы недополучаете объём кликов`,
+      },
+      columns: [
+        {
+          accessorKey: 'clicksPotential',
+          id: 'clicksPotential',
+          header: ({ table }) =>
+            formatNumberNullable(table.options.meta?.summary?.clicksPotential, 0),
+          size: 100,
+          meta: {
+            thClassName: potentialSummaryThClassName,
+            tdClassName: commonTdClassName,
+            tdStyles: (row) => getJamPositiveMidpointStyle(row.clicksPotential, maxClicksPotential),
+          },
+          cell: ({ row }) => formatNumberNullable(row.original.clicksPotential, 0),
+        },
+      ],
+    },
+    {
+      id: 'ordersPotential_group',
+      header: ({ table }) =>
+        renderSortableGroupHeader('Потенц.\n Заказов', 'ordersPotential', table),
+      meta: {
+        thClassName: potentialThClassName,
+        tooltipText: `Показывает по какому именно кластеру вы недополучаете объем заказов`,
+      },
+      columns: [
+        {
+          accessorKey: 'ordersPotential',
+          id: 'ordersPotential',
+          header: ({ table }) =>
+            formatNumberNullable(table.options.meta?.summary?.ordersPotential, 0),
+          size: 100,
+          meta: {
+            thClassName: potentialSummaryThClassName,
+            tdClassName: commonTdClassName,
+            tdStyles: (row) => getJamViewsStyle(row.ordersPotential, maxOrdersPotential),
+          },
+          cell: ({ row }) =>
+            row.original.ordersPotential
+              ? formatNumberNullable(row.original.ordersPotential, 0)
+              : '-',
+        },
+      ],
+    },
+    {
+      id: 'profitPotential_group',
+      header: ({ table }) =>
+        renderSortableGroupHeader('Потенц.\n Прибыли', 'profitPotential', table),
+      meta: {
+        thClassName: potentialThClassName,
+        tooltipText: `Показывает по какому именно кластеру вы недополучаете объём прибыли до ДРР\n
+        Прибыль именно до ДРР (до расходов на РК), так как при увеличении трат на этот кластер ДРР может как сильно упасть, так и сильно подняться, в зависимости от верности работы с РК и границы трафика`,
+      },
+      columns: [
+        {
+          accessorKey: 'profitPotential',
+          id: 'profitPotential',
+          header: ({ table }) =>
+            formatCurrencyRubNullable(table.options.meta?.summary?.profitPotential, 0, 0),
+          size: 100,
+          meta: {
+            thClassName: potentialSummaryThClassName,
+            tdClassName: commonTdClassName,
+            tdStyles: (row) => getJamViewsStyle(row.profitPotential, maxProfitPotential),
+          },
+          cell: ({ row }) =>
+            row.original.profitPotential
+              ? formatCurrencyRubNullable(row.original.profitPotential, 0, 0)
               : '-',
         },
       ],

@@ -6,17 +6,86 @@ const JAM_CLUSTER_COVERAGE_BG = 'var(--color-gray-100)';
 const JAM_POSITIVE_SCALE_TARGET = 'var(--color-mint-300)';
 const JAM_POSITIVE_SCALE_MID = 'var(--color-mint-150)';
 const JAM_CARD_CONV_POSITIVE_BG = 'var(--color-mint-125)';
+const JAM_NEGATIVE_BG = 'var(--color-red-100)';
+const JAM_WARNING_BG = 'var(--color-yellow-275)';
+const JAM_WARNING_STRONG_BG = 'var(--color-yellow-300)';
+const JAM_CELL_WARNING_BG = 'var(--color-cell-warning)';
+const JAM_CELL_NEGATIVE_BG = 'var(--color-cell-negative)';
+const JAM_AVERAGE_POSITION_WARNING_THRESHOLD = 50;
+const JAM_AVERAGE_POSITION_NEGATIVE_THRESHOLD = 100;
+const JAM_CARD_CONV_NEGATIVE_RATIO = 0.5;
+const JAM_ADV_PERCENT_WARNING_THRESHOLD = 0.6;
+const JAM_ADV_PERCENT_NEGATIVE_THRESHOLD = 0.8;
+const JAM_DRR_GRADIENT_MAX = 0.5;
+const JAM_ADV_POTENTIAL_DEFAULT_MIDPOINT = 0.5;
+const JAM_POSITIVE_MIDPOINT_DEFAULT_MIN = 1;
+const JAM_POSITIVE_MIDPOINT_DEFAULT_RATIO = 0.5;
+const JAM_CPM_WARNING_RATIO = 0.7;
+const JAM_CPC_WARNING_RATIO = 0.7;
 
 const JAM_AVERAGE_POSITION_BG = {
   default: JAM_CLUSTER_COVERAGE_BG,
-  warning: 'var(--color-cell-warning)',
-  negative: 'var(--color-cell-negative)',
+  warning: JAM_CELL_WARNING_BG,
+  negative: JAM_CELL_NEGATIVE_BG,
 } as const;
+
+type MidpointScaleColors = {
+  low: string;
+  mid: string;
+  high: string;
+};
+
+function getMidpointScaleStyle(
+  value: number,
+  {
+    minValue,
+    maxValue,
+    midpointValue,
+    colors,
+  }: {
+    minValue: number;
+    maxValue: number;
+    midpointValue: number;
+    colors: MidpointScaleColors;
+  },
+): CSSProperties {
+  if (value <= midpointValue) {
+    if (midpointValue <= minValue) {
+      return { backgroundColor: colors.low };
+    }
+
+    const normalizedValue = Math.max(
+      0,
+      Math.min(1, (value - minValue) / (midpointValue - minValue)),
+    );
+    return {
+      backgroundColor:
+        normalizedValue === 0 ? colors.low : colorMixCss(colors.low, colors.mid, normalizedValue),
+    };
+  }
+
+  if (maxValue <= midpointValue) {
+    return { backgroundColor: colors.high };
+  }
+
+  const normalizedValue = Math.max(
+    0,
+    Math.min(1, (value - midpointValue) / (maxValue - midpointValue)),
+  );
+  return {
+    backgroundColor:
+      normalizedValue === 0 ? colors.mid : colorMixCss(colors.mid, colors.high, normalizedValue),
+  };
+}
 
 export function getJamAveragePositionStyle(value: number | null | undefined): CSSProperties {
   if (!value) return { backgroundColor: JAM_AVERAGE_POSITION_BG.default };
-  if (value > 100) return { backgroundColor: JAM_AVERAGE_POSITION_BG.negative };
-  if (value >= 50) return { backgroundColor: JAM_AVERAGE_POSITION_BG.warning };
+  if (value > JAM_AVERAGE_POSITION_NEGATIVE_THRESHOLD) {
+    return { backgroundColor: JAM_AVERAGE_POSITION_BG.negative };
+  }
+  if (value >= JAM_AVERAGE_POSITION_WARNING_THRESHOLD) {
+    return { backgroundColor: JAM_AVERAGE_POSITION_BG.warning };
+  }
 
   return { backgroundColor: JAM_AVERAGE_POSITION_BG.default };
 }
@@ -32,7 +101,7 @@ export function getJamClusterCoverageStyle(value: number | null | undefined): CS
     backgroundColor:
       normalizedValue === 1
         ? JAM_CLUSTER_COVERAGE_BG
-        : colorMixCss('var(--color-red-100)', JAM_CLUSTER_COVERAGE_BG, normalizedValue),
+        : colorMixCss(JAM_NEGATIVE_BG, JAM_CLUSTER_COVERAGE_BG, normalizedValue),
   };
 }
 
@@ -108,8 +177,8 @@ export function getJamCardConvStyle(
     return { backgroundColor: JAM_CARD_CONV_POSITIVE_BG };
   }
 
-  if (value < (secondRowValue ?? 0) * 0.5) {
-    return { backgroundColor: 'var(--color-cell-negative)' };
+  if (value < (secondRowValue ?? 0) * JAM_CARD_CONV_NEGATIVE_RATIO) {
+    return { backgroundColor: JAM_CELL_NEGATIVE_BG };
   }
 
   return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
@@ -120,16 +189,36 @@ export function getJamAdvPercentStyle(value: number | null | undefined): CSSProp
     return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
   }
 
-  if (value > 0.8) return { backgroundColor: 'var(--color-cell-negative)' };
-  if (value >= 0.6) return { backgroundColor: 'var(--color-cell-warning)' };
+  if (value > JAM_ADV_PERCENT_NEGATIVE_THRESHOLD) {
+    return { backgroundColor: JAM_CELL_NEGATIVE_BG };
+  }
+  if (value >= JAM_ADV_PERCENT_WARNING_THRESHOLD) {
+    return { backgroundColor: JAM_CELL_WARNING_BG };
+  }
   return { backgroundColor: JAM_CARD_CONV_POSITIVE_BG };
 }
 
-export function getJamDrrStyle(
+export function getJamDrrStyle(value: number | null | undefined): CSSProperties {
+  if (value === null || value === undefined || !Number.isFinite(value)) {
+    return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
+  }
+
+  const normalizedValue = Math.max(0, Math.min(1, value / JAM_DRR_GRADIENT_MAX));
+
+  return {
+    backgroundColor:
+      normalizedValue === 0
+        ? JAM_CLUSTER_COVERAGE_BG
+        : colorMixCss(JAM_CLUSTER_COVERAGE_BG, JAM_NEGATIVE_BG, normalizedValue),
+  };
+}
+
+export function getJamAdvPotentialStyle(
   value: number | null | undefined,
   scale: NumericColumnScale,
+  midpoint: number = JAM_ADV_POTENTIAL_DEFAULT_MIDPOINT,
 ): CSSProperties {
-  if (value === null || value === undefined || !Number.isFinite(value)) {
+  if (value === null || value === undefined || value === 0 || !Number.isFinite(value)) {
     return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
   }
 
@@ -143,14 +232,42 @@ export function getJamDrrStyle(
     return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
   }
 
-  const normalizedValue = Math.max(0, Math.min(1, (value - scale.min) / (scale.max - scale.min)));
+  return getMidpointScaleStyle(value, {
+    minValue: scale.min,
+    maxValue: scale.max,
+    midpointValue: midpoint,
+    colors: {
+      low: JAM_NEGATIVE_BG,
+      mid: JAM_WARNING_STRONG_BG,
+      high: JAM_POSITIVE_SCALE_TARGET,
+    },
+  });
+}
 
-  return {
-    backgroundColor:
-      normalizedValue === 0
-        ? JAM_CLUSTER_COVERAGE_BG
-        : colorMixCss(JAM_CLUSTER_COVERAGE_BG, 'var(--color-red-100)', normalizedValue),
-  };
+export function getJamPositiveMidpointStyle(
+  value: number | null | undefined,
+  maxValue: number,
+  minValue: number = JAM_POSITIVE_MIDPOINT_DEFAULT_MIN,
+  midpointRatio: number = JAM_POSITIVE_MIDPOINT_DEFAULT_RATIO,
+): CSSProperties {
+  if (value === null || value === undefined || value === 0 || !Number.isFinite(value)) {
+    return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
+  }
+
+  if (!Number.isFinite(maxValue) || maxValue <= minValue) {
+    return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
+  }
+
+  return getMidpointScaleStyle(value, {
+    minValue,
+    maxValue,
+    midpointValue: minValue + (maxValue - minValue) * midpointRatio,
+    colors: {
+      low: JAM_CLUSTER_COVERAGE_BG,
+      mid: JAM_POSITIVE_SCALE_MID,
+      high: JAM_POSITIVE_SCALE_TARGET,
+    },
+  });
 }
 
 export function getJamCpmStyle(
@@ -161,8 +278,10 @@ export function getJamCpmStyle(
     return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
   }
 
-  if (cpmApi >= maxCpm) return { backgroundColor: 'var(--color-red-100)' };
-  if (cpmApi >= maxCpm * 0.7) return { backgroundColor: 'var(--color-yellow-275)' };
+  if (cpmApi >= maxCpm) return { backgroundColor: JAM_NEGATIVE_BG };
+  if (cpmApi >= maxCpm * JAM_CPM_WARNING_RATIO) {
+    return { backgroundColor: JAM_WARNING_BG };
+  }
   return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
 }
 
@@ -176,14 +295,16 @@ export function getJamCpcStyle(
   }
 
   if (summaryMaxCpc) {
-    if (cpcGeneral >= summaryMaxCpc) return { backgroundColor: 'var(--color-red-100)' };
+    if (cpcGeneral >= summaryMaxCpc) return { backgroundColor: JAM_NEGATIVE_BG };
   }
 
   if (!maxCpcAdjusted) {
     return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
   }
 
-  if (cpcGeneral >= maxCpcAdjusted) return { backgroundColor: 'var(--color-red-100)' };
-  if (cpcGeneral >= maxCpcAdjusted * 0.7) return { backgroundColor: 'var(--color-yellow-275)' };
+  if (cpcGeneral >= maxCpcAdjusted) return { backgroundColor: JAM_NEGATIVE_BG };
+  if (cpcGeneral >= maxCpcAdjusted * JAM_CPC_WARNING_RATIO) {
+    return { backgroundColor: JAM_WARNING_BG };
+  }
   return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
 }
