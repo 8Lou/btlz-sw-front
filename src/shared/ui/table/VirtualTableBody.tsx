@@ -3,11 +3,12 @@ import { useMemo } from 'react';
 import { DEFAULT_TABLE_ROW_HEIGHT_PX, TableConfig } from './config';
 import type { ExpandedRowPluginProps } from './plugins/ExpandedTableRow.types';
 import { TableCellProps } from './StyledTable';
-import TableBodyRow, {
+import TableBodyRow from './TableBodyRow';
+import type {
   PinnedRowRenderProps,
   TableBodyRowProps,
   TableBodyRowWrapperProps,
-} from './TableBodyRow';
+} from './TableBodyRow.types';
 import { useTableColumnVirtualization, useTableVirtualizer } from './virtualization';
 
 export interface VirtualTableBodyProps<TRowData extends RowData>

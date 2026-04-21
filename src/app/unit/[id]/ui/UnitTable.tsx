@@ -7,7 +7,7 @@ import {
 } from '@/shared/ui/table/cells/editable/useCreateEditableCellStore';
 import { TableConfig } from '@/shared/ui/table/config';
 import { rowSelectionOverlayClassName } from '@/shared/ui/table/rowSelectionOverlay';
-import { TableBodyRowWrapperProps } from '@/shared/ui/table/TableBodyRow';
+import type { TableBodyRowWrapperProps } from '@/shared/ui/table/TableBodyRow.types';
 import { Row, Table } from '@tanstack/react-table';
 import clsx from 'clsx';
 import { RefObject, useCallback, useEffect } from 'react';

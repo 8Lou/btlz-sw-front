@@ -33,6 +33,7 @@ import { TableDataProvider } from './context/TableDataContext';
 import { monthlyPlanningQueryKeys } from './model/useMonthlyPlanningQuery';
 import MonthlyPlanningTable from './ui/MonthlyPlanningTable';
 import MonthlyPlanningHeader from './ui/MonthlyPlanningHeader';
+import { Button } from '@/shared/ui/button';
 
 import './styles.module.scss';
 import { useParams } from 'next/navigation';
@@ -590,13 +591,15 @@ export default function MonthlyPlanningPage() {
               ) : monthlyPlanningData.length === 0 ? (
                 <div className="flex flex-1 flex-col items-center justify-center gap-4 py-12">
                   <p className="text-gray-500">В этом месяце пока нет добавленных SKU</p>
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-9 px-3 border-gray-500 font-medium text-gray-900"
                     onClick={() => handleAddSkuModalOpenChange(true)}
-                    className="h-9 px-3 rounded-md border border-gray-500 text-sm font-medium text-gray-900 bg-white hover:bg-gray-100 transition-colors"
                   >
                     Добавить SKU
-                  </button>
+                  </Button>
                 </div>
               ) : (
                 <div className="overflow-hidden flex-1 flex flex-col">

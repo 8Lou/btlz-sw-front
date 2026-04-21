@@ -1,7 +1,10 @@
 import clsx from 'clsx';
 import { CheckIcon2, CrossIcon } from '@/icons';
 import { Button } from '@/shared/ui/button';
-import type { PinnedRowRenderProps, TableCellDescriptor } from '@/shared/ui/table/TableBodyRow';
+import type {
+  PinnedRowRenderProps,
+  TableCellDescriptor,
+} from '@/shared/ui/table/TableBodyRow.types';
 import { PromotionRow } from '@/app/promotions/[id]/types';
 import Input from '@/shared/ui/input/Input';
 import TableDateField from '@/shared/ui/table/cells/TableDateField';

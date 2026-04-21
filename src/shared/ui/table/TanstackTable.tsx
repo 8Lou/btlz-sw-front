@@ -21,7 +21,11 @@ import { getPinningClassesAndStyles } from './pinning';
 import type { ExpandedRowPluginProps } from './plugins/ExpandedTableRow.types';
 import SortIcon from './SortIcon';
 import { HeaderCell, HeaderCellProps, TableCellProps } from './StyledTable';
-import { PinnedRowRenderProps, TableBodyRowProps, TableBodyRowWrapperProps } from './TableBodyRow';
+import type {
+  PinnedRowRenderProps,
+  TableBodyRowProps,
+  TableBodyRowWrapperProps,
+} from './TableBodyRow.types';
 import { useTableColumnVirtualization } from './virtualization';
 import VirtualTableBody, { VirtualTableBodyProps } from './VirtualTableBody';
 

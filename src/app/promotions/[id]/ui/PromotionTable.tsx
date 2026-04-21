@@ -15,6 +15,8 @@ const config: TableConfig = {
   enableColumnVirtualization: false,
   rowOverscan: 8,
   columnOverscan: 5,
+  lastDataRowBorder: true,
+  trailingEmptySpacePx: 1045,
   tableClassName: 'border-b border-gray-600 w-fit',
 };
 
