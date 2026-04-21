@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { TanstackTable } from '@/shared/ui/table';
+import type { TableConfig } from '@/shared/ui/table/config';
 import { Table } from '@tanstack/react-table';
 import { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 import {
@@ -12,7 +13,7 @@ import {
 import { useCellKeyboardNavigation } from '@/shared/hooks/useCellKeyboardNavigation';
 import { SelectableTableCell } from './SelectableTableCell';
 
-const config = {
+const config: TableConfig = {
   enableLeftShadow: true,
   headerHeight: 90,
   headerGridRows: 'auto',

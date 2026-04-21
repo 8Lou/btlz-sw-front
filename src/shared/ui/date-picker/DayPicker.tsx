@@ -27,7 +27,7 @@ export function DayPicker({
   maxDate,
   disabled,
 }: DayPickerProps) {
-  const formattedValue = date ? format(date, DateFormat.Date) : '';
+  const formattedValue = date ? format(date, DateFormat.DefaultDateFormat) : '';
 
   const relativeMinDate =
     minSelectablePastDays != null
@@ -46,7 +46,7 @@ export function DayPicker({
     <DatePicker
       selected={date}
       onChange={onDateChange}
-      dateFormat={DateFormat.Date}
+      dateFormat={DateFormat.DefaultDateFormat}
       locale={ru}
       minDate={minDate}
       filterDate={isSelectableDate}

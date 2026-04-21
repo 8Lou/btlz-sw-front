@@ -1,43 +1,16 @@
-import { Cell, flexRender, Row, RowData, RowPinningPosition, Table } from '@tanstack/react-table';
-import { VirtualItem, Virtualizer } from '@tanstack/react-virtual';
 import clsx from 'clsx';
-import { CSSProperties, JSX, memo, useMemo, useRef } from 'react';
-import { TableConfig } from './config';
+import { flexRender, Row, RowData } from '@tanstack/react-table';
+import { ComponentType, CSSProperties, JSX, memo, useMemo, useRef, type ReactNode } from 'react';
 import { getTableBodyRowMetrics } from './getTableBodyRowMetrics';
+import { mergeTableCellStyles } from './mergeTableCellStyles';
 import { getPinningClassesAndStyles } from './pinning';
 import { ExpandedTableRow } from './plugins/ExpandedTableRow';
-import type { ExpandedRowPluginProps } from './plugins/ExpandedTableRow.types';
 import { TableCell, TableCellProps } from './StyledTable';
-import { useTableColumnVirtualization } from './virtualization';
-
-export interface TableBodyRowProps<TRowData extends RowData>
-  extends ExpandedRowPluginProps<TRowData> {
-  row: Row<TRowData>;
-  displayRowIndex: number;
-  table: Table<TRowData>;
-  virtualRow?: VirtualItem;
-  rowVirtualizer?: Virtualizer<HTMLDivElement, Element>;
-  isSelected: boolean;
-  columnVirtualization: ReturnType<typeof useTableColumnVirtualization<TRowData>>;
-  slots?: {
-    TableCell?: React.ComponentType<TableCellProps>;
-    RowWrapper?: React.ComponentType<TableBodyRowWrapperProps<TRowData>>;
-  };
-  isHighlighted?: boolean;
-  config?: TableConfig;
-  pinnedPosition?: RowPinningPosition;
-  renderPinnedRow?: (props: PinnedRowRenderProps<TRowData>) => React.ReactNode;
-  tableContainerRef: React.RefObject<HTMLDivElement | null>;
-}
-
-export interface TableBodyRowWrapperProps<TRowData extends RowData> {
-  row: Row<TRowData>;
-  isSelected?: boolean;
-  virtualRow?: VirtualItem;
-  rowVirtualizer?: Virtualizer<HTMLDivElement, Element>;
-  children: React.ReactNode;
-  rowProps: React.HTMLProps<HTMLTableRowElement> & { 'data-index': number };
-}
+import type {
+  TableBodyRowProps,
+  TableBodyRowWrapperProps,
+  TableCellDescriptor,
+} from './TableBodyRow.types';
 
 type MemoCellProps<TRowData extends RowData> = {
   row: Row<TRowData>;
@@ -47,40 +20,12 @@ type MemoCellProps<TRowData extends RowData> = {
   isSeparator?: boolean;
   isEditable?: boolean;
   className?: string;
-  style?: React.CSSProperties;
-  children?: React.ReactNode;
-  TableCellComponent: React.ComponentType<TableCellProps>;
+  style?: CSSProperties;
+  children?: ReactNode;
+  TableCellComponent: ComponentType<TableCellProps>;
 };
 
 type GenericMemoCell = <TRowData extends RowData>(props: MemoCellProps<TRowData>) => JSX.Element;
-
-export type TableCellDescriptor<TRowData extends RowData> = {
-  cell: Cell<TRowData, unknown>;
-  row: Row<TRowData>;
-  index: number;
-  key: string;
-  width?: number;
-  isSeparator?: boolean;
-  isEditable?: boolean;
-  className?: string;
-  style?: CSSProperties;
-  child?: React.ReactNode;
-};
-
-export interface PinnedRowRenderProps<TRowData extends RowData> {
-  row: Row<TRowData>;
-  table: Table<TRowData>;
-  pinnedPosition: 'top' | 'bottom';
-  TableCellComponent: React.ComponentType<TableCellProps>;
-  pinnedLeftCells: TableCellDescriptor<TRowData>[];
-  unpinnedCells: TableCellDescriptor<TRowData>[];
-  pinnedRightCells: TableCellDescriptor<TRowData>[];
-  virtualColumnPadding: ReturnType<
-    typeof useTableColumnVirtualization<TRowData>
-  >['virtualColumnPadding'];
-  renderCells: (descriptors: TableCellDescriptor<TRowData>[]) => React.ReactNode;
-  renderDefaultCells: () => React.ReactNode;
-}
 
 const DefaultRowWrapper = <TRowData extends RowData>({
   children,
@@ -168,17 +113,11 @@ const TableBodyRowInner = <TRowData extends RowData>({
 
   const sectionBarGrid = config?.enableSectionBarRowSpan === true && !virtualRow;
 
-  const {
-    centerRowsCount,
-    rowHeightPx,
-    applyLastDataRowBorder,
-    shouldDrawSectionBarDataBottomLine,
-  } = getTableBodyRowMetrics({
+  const { applyLastDataRowBorder } = getTableBodyRowMetrics({
     table,
     displayRowIndex,
     config,
     pinnedPosition,
-    sectionBarGrid,
   });
 
   const { pinnedLeftCells, unpinnedCells, pinnedRightCells } = useMemo(() => {
@@ -236,15 +175,16 @@ const TableBodyRowInner = <TRowData extends RowData>({
             }
           : undefined;
 
-        const mergedStyle: CSSProperties = {
-          ...(tdStyles ? tdStyles(cell.row.original, table, cell.row) : undefined),
-          ...pinningStyle,
-          ...gridPlacement,
-        };
+        const isFluid = !!cell.column.columnDef.meta?.isFluid;
 
-        if (applyLastDataRowBorder && !isSectionBar) {
-          mergedStyle.borderBottom = '1px solid var(--color-gray-500)';
-        }
+        const mergedStyle = mergeTableCellStyles({
+          pinningStyle,
+          tdStyle: tdStyles ? tdStyles(cell.row.original, table, cell.row) : undefined,
+          gridPlacement,
+          applyLastDataRowBorder,
+          isSectionBar,
+          isFluid,
+        });
 
         const isLastPinnedLeft = extraClassForLast && cellIndexInList === cells.length - 1;
 
@@ -266,13 +206,6 @@ const TableBodyRowInner = <TRowData extends RowData>({
         );
 
         const child = flexRender(cell.column.columnDef.cell, cell.getContext());
-        const isFluid = !!cell.column.columnDef.meta?.isFluid;
-
-        if (isFluid) {
-          mergedStyle.flex = '1 1 0%';
-          mergedStyle.minWidth = 0;
-          mergedStyle.width = undefined;
-        }
 
         res.push({
           cell,
@@ -309,9 +242,6 @@ const TableBodyRowInner = <TRowData extends RowData>({
     sectionBarGrid,
     config?.lastDataRowBorder,
     applyLastDataRowBorder,
-    shouldDrawSectionBarDataBottomLine,
-    centerRowsCount,
-    rowHeightPx,
     displayRowIndex,
   ]);
 

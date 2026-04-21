@@ -1,5 +1,5 @@
 export enum DateFormat {
-  Date = 'dd.MM.yyyy',
+  DefaultDateFormat = 'dd.MM.yyyy',
 }
 
 /** ISO 4217 коды валют */
