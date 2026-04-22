@@ -26,6 +26,7 @@ import {
   formatCurrencyRubNullableShort,
   formatFractionPercent,
   formatFractionPercentNullable,
+  formatNumberNullable,
 } from '@/utils/format';
 import type { ChecklistFiltersResponse, ChecklistResponse } from './model/checklist.types';
 import type { WbWarning } from '@/api/model';
@@ -186,6 +187,8 @@ export default function ChecklistPage() {
     conversionsMaxOrderPriceBadge: string;
     conversionsMarketCartToOrderBadge: string;
     conversionsMarketClickToOrderBadge: string;
+    conversionsCardRatingSubject: string;
+    conversionsCardRatingSubjectRaw?: number;
     maxDrr: string;
   } = {
     headerThumbnail: {
@@ -235,6 +238,10 @@ export default function ChecklistPage() {
     conversionsMarketClickToOrderBadge:
       formatFractionPercentNullable(checklistDisplay?.conversion?.clickToOrderSubject ?? null) ||
       formatFractionPercent(0, 2),
+    conversionsCardRatingSubject:
+      formatNumberNullable(checklistDisplay?.conversion?.cardRatingSubject ?? null, 2) ||
+      formatNumberNullable(0, 2),
+    conversionsCardRatingSubjectRaw: checklistDisplay?.conversion?.cardRatingSubject,
     maxDrr:
       formatFractionPercentNullable(checklistDisplay?.maxValues.maxDrr ?? null) ||
       formatFractionPercent(0, 2),
