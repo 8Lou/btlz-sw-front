@@ -5,7 +5,6 @@ import {
   createEditableCellStore,
   useCreateEditableCellStore,
 } from '@/shared/ui/table/cells/editable/useCreateEditableCellStore';
-import { TableConfig } from '@/shared/ui/table/config';
 import { rowSelectionOverlayClassName } from '@/shared/ui/table/rowSelectionOverlay';
 import type { TableBodyRowWrapperProps } from '@/shared/ui/table/TableBodyRow.types';
 import { Row, Table } from '@tanstack/react-table';
@@ -14,17 +13,7 @@ import { RefObject, useCallback, useEffect } from 'react';
 import { UnitRow } from '@/app/unit/[id]/model';
 import useExpenseAccountingStore from '@/app/unit/[id]/model/useExpenseAccountingStore';
 import ExpenseAccountingRow from '@/app/unit/[id]/ui/ExpenseAccountingRow';
-
-const config: TableConfig = {
-  enableLeftShadow: true,
-  headerHeight: 80,
-  estimateRowHeight: 60,
-  enableVirtualization: true,
-  enableColumnVirtualization: false,
-  rowOverscan: 5,
-  columnOverscan: 5,
-  enableHeaderGroupSeparator: true,
-};
+import { useUnitTableConfig } from '@/app/unit/[id]/ui/useUnitTableConfig';
 
 const LOAD_MORE_THRESHOLD_PX = 600;
 
@@ -66,6 +55,7 @@ export default function UnitTable({
 }) {
   const editableCellStore = useCreateEditableCellStore<UnitRow, number | null>();
   const { activeNmId } = useExpenseAccountingStore();
+  const tableConfig = useUnitTableConfig(hasMore);
 
   const wrapperCallbackRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -115,7 +105,7 @@ export default function UnitTable({
     <UnitEditingContext value={editableCellStore}>
       <div ref={wrapperCallbackRef} className={clsx('relative min-h-0', className)}>
         <TanstackTable
-          config={config}
+          config={tableConfig}
           table={table}
           className="h-full"
           slots={{ RowWrapper }}

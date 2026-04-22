@@ -15,7 +15,9 @@ export function getTableBodyRowMetrics<TRowData extends RowData>({
   const centerRowsCount = table.getCenterRows().length;
   const isLastCenterRow =
     pinnedPosition === false && centerRowsCount > 0 && displayRowIndex === centerRowsCount - 1;
-  const applyLastDataRowBorder = Boolean(config?.lastDataRowBorder && isLastCenterRow);
+  const applyLastDataRowBorder = Boolean(
+    config?.lastDataRowBorder && isLastCenterRow && !config?.hasMoreRowsBelow,
+  );
 
   return { applyLastDataRowBorder };
 }

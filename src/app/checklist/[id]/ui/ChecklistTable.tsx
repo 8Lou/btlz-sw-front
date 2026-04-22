@@ -13,7 +13,8 @@ const baseConfig: TableConfig = {
   enableColumnVirtualization: false,
   enableSectionBarRowSpan: true,
   rowHeight: 40,
-  trailingEmptySpacePx: 1000,
+  trailingEmptySpacePx: 1035,
+  lastDataRowBorder: true,
 };
 
 export default function ChecklistTable({
