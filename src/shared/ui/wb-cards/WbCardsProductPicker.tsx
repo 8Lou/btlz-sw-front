@@ -29,6 +29,11 @@ function wbFiltersApiToFilterSources(filters: WbCardsFilterGroup[]): FilterSourc
   }));
 }
 
+function wbCardPreviewBase(item: ProductSelectItem) {
+  const trimmed = item.basket.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
 function wbCardsToFilterSources(items: ProductSelectItem[]): FilterSource[] {
   return [
     {
@@ -38,6 +43,7 @@ function wbCardsToFilterSources(items: ProductSelectItem[]): FilterSource[] {
         title: item.title || String(item.nmId),
         value: String(item.nmId),
         vendorCode: item.vendorCode ?? '',
+        imageUrl: wbCardPreviewBase(item),
       })),
     },
   ];
