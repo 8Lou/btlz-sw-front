@@ -15,9 +15,9 @@ const config: TableConfig = {
   enableColumnVirtualization: false,
   rowOverscan: 8,
   columnOverscan: 5,
+  tableClassName: 'border-b border-gray-600 w-fit',
   lastDataRowBorder: true,
   trailingEmptySpacePx: 1045,
-  tableClassName: 'border-b border-gray-600 w-fit',
 };
 
 interface Props {
