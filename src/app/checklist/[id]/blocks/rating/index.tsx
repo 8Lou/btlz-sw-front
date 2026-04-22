@@ -1,0 +1,119 @@
+import { columnHelper } from '@/app/checklist/[id]/columns/utils';
+import { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
+import { TableMeta, type ColumnDef } from '@tanstack/react-table';
+import { ChecklistTableBlock } from '../types';
+import { formatNumber } from '@/utils/format';
+import { CELL_FORMAT } from '@/app/planning/month/[id]/blocks/constants';
+import clsx from 'clsx';
+import { renderSummaryHeader, getChecklistSummary, renderSortableHeaderTitle } from './utils';
+import { ColumnHeaderBadge } from '@/shared/ui/table';
+import { ChecklistSummary } from '../../model/checklist.types';
+import { COLOR_SCALES } from '@/shared/ui/table/cells/colorScale';
+
+type RatingTableMeta = TableMeta<ChecklistRow> & {
+  checklistSummary?: ChecklistSummary;
+  conversionsCardRatingSubject: string;
+  conversionsCardRatingSubjectRaw: number;
+};
+
+const STYLES = {
+  header: 'h-17.5 flex items-center justify-center font-medium text-sm leading-[100%]',
+  headerSub: 'h-8.5 flex items-center justify-center font-medium text-sm leading-[100%]',
+} as const;
+
+export const valuationCountScale = COLOR_SCALES.checklistNegative([0, 1]);
+
+export const cardRatingHeaderScale = (value?: number, conversionValue?: number) => {
+  if (value === undefined || conversionValue === undefined) return 'bg-purple-100';
+
+  if (value > conversionValue) {
+    return 'bg-cell-positive';
+  }
+  if (value < conversionValue) {
+    return 'bg-cell-negative';
+  }
+  return 'bg-purple-100';
+};
+
+const valuationCountColumn: ColumnDef<ChecklistRow> = columnHelper.display({
+  id: 'valuationCount',
+  header: 'Отзывы ниже 3 из 5, шт',
+  size: 80,
+  meta: {
+    thClassName:
+      '[&::before]:hidden border-l! border-l-gray-600! bg-purple-100 border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
+    tdClassName: 'p-0! border-l! border-l-gray-600!',
+    tdStyles: (row) => ({
+      background: valuationCountScale(row.valuationCount.gradientValue),
+    }),
+    tooltipText:
+      'Доля рекламных расходов за день, по всем рекламным кампаниям и внешнему трафику. Считается всегда от того, на что можем повлиять в рекламе  - от заказов',
+  },
+  cell: ({ row }) => {
+    return (
+      <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
+        {formatNumber(row.original.valuationCount.value, 0)}
+      </div>
+    );
+  },
+});
+
+const cardRatingColumn: ColumnDef<ChecklistRow> = columnHelper.display({
+  id: 'cardRating',
+  header: (ctx) => {
+    const meta = ctx.table.options.meta as RatingTableMeta;
+    const headerBgClass = 'bg-purple-100';
+    const headerSubBgClass = cardRatingHeaderScale(
+      meta.checklistSummary?.cardRating,
+      meta.conversionsCardRatingSubjectRaw,
+    );
+    const headerClass = clsx(headerBgClass, STYLES.header);
+    const headerSubClass = clsx(headerSubBgClass, STYLES.headerSub);
+    const summary = renderSummaryHeader(
+      getChecklistSummary(meta),
+      'cardRating',
+      CELL_FORMAT.NUMBER,
+      2,
+    );
+
+    return (
+      <div className="relative flex flex-col h-full w-full" data-column-id="openCardCount">
+        <div className="absolute top-8.5 w-full" data-column-id="openCardCount">
+          <ColumnHeaderBadge
+            color="var(--color-primary-500)"
+            title="Рынок"
+            value={meta?.conversionsCardRatingSubject ?? '—'}
+          />
+        </div>
+
+        <div className={clsx(headerClass, 'border-b! border-b-gray-300!')}>
+          {renderSortableHeaderTitle(
+            'Рейтинг',
+            ctx.column.getIsSorted() || 'none',
+            ctx.column.getCanSort(),
+          )}
+        </div>
+        <div className={clsx(headerSubClass)}>{summary}</div>
+      </div>
+    );
+  },
+  size: 80,
+  meta: {
+    thClassName:
+      '[&::before]:hidden overflow-visible bg-purple-100 border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
+    tdClassName: 'p-0!',
+    tooltipText: 'Рейтинг товара по отзывам',
+  },
+  cell: ({ row }) => {
+    return (
+      <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
+        {formatNumber(row.original.cardRating, 2)}
+      </div>
+    );
+  },
+});
+
+export const ratingBlock: ChecklistTableBlock<ChecklistRow> = {
+  id: 'rating',
+  columns: [valuationCountColumn, cardRatingColumn],
+};
