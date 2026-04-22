@@ -18,6 +18,7 @@ export interface UnitRow {
   basePercMp: number | null;
   addPercMp: number | null;
   percMp: number | null;
+  percMpRub: number | null;
   dimensions: string;
   volume: number | null;
   logisticPlanWithBuyoutPerc: number | null;

@@ -45,6 +45,17 @@ export const operationalCostsLogistics = [
     },
     cell: ({ row }) => formatPercent(row.original.percMp),
   }),
+  columnHelper.accessor('percMpRub', {
+    header: '% МП, руб. (финотчет)',
+    size: WIDTHS.LG,
+
+    meta: {
+      tooltipText:
+        'Итоговая комиссия маркетплейса в рублях на 1 ед. товара. Рассчитывается как итоговый % МП × цена со скидкой.',
+      thStyles: defaultThStyles,
+    },
+    cell: ({ row }) => formatCurrencyRub(row.original.percMpRub, 2),
+  }),
   columnHelper.accessor('dimensions', {
     header: 'ДхШхВ упаковки, см',
     size: WIDTHS.LG,
