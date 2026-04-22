@@ -6,7 +6,7 @@ import { BaseTableProvider } from '@/components/baseTable/BaseTableContext';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { useFilterController } from '@/features/filter-controller';
 import { TableContext, useUnitCalcSignal } from '@/features/unit/expense-accounting';
-import { useExpenseAccountingHistory } from '@/features/unit/expense-accounting-export';
+import { barcodesHistory } from '@/features/unit/expense-accounting-export/api/barcodes-history.api';
 import { useAuthRedirect } from '@/hooks/useAuthRedirect';
 import FilterIcon from '@/icons/FilterIcon';
 import { exportToExcel } from '@/shared/lib/file-export/exportToExcel';
@@ -37,14 +37,16 @@ import columnDefs from './columns';
 import type { frontFilters, UnitRow } from './model';
 import { UnitDataContext } from './model/dataContext';
 import { useUnitTableData } from './model/tableHooks';
+import { usePendingImportRefresh } from './model/usePendingImportRefresh';
 import { useUnitCalcWatch } from './model/useUnitCalcWatch';
 import { useUnitDelete } from './model/useUnitDelete';
-import { useUnitImport } from './model/useUnitImport';
 import { useUnitFilterSources } from './model/useUnitFilterSources';
-import { usePendingImportRefresh } from './model/usePendingImportRefresh';
+import { useUnitImport } from './model/useUnitImport';
 import { CalcErrorsModal } from './ui/CalcErrorsModal';
 import ExpenseAccountingStatusBadge from './ui/ExpenseAccountingStatusBadge/ExpenseAccountingStatusBadge';
 import UnitTable from './ui/UnitTable';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
+import { ToastType } from '@/contexts/ToastContext/types';
 
 const initialFilters: frontFilters = {
   nmId: [],
@@ -64,6 +66,8 @@ export default function UnitMain() {
   const { isAuth, isLoading } = useAuthRedirect();
   const { workspace } = useWorkspace();
   const [selectedCabinetSid, setSelectedCabinetSid] = useState<string>('');
+
+  const { showToast } = useToast();
 
   const [revalidationFlag, setRevalidationFlag] = React.useState(false);
   const [filterFieldsRevalidationFlag, setFilterFieldsRevalidationFlag] = React.useState(false);
@@ -249,12 +253,10 @@ export default function UnitMain() {
     columnDefs as ColumnDef<UnitRow>[],
   );
 
-  const { data } = useExpenseAccountingHistory(id);
-
-  const isExportDisabled = !data || data.length === 0;
-
-  const handleExport = () => {
-    if (isExportDisabled) {
+  const handleExport = async () => {
+    const data = await barcodesHistory(id);
+    if (!data || !data.length) {
+      showToast(`Нет доступных данных для экспорта`, ToastType.Warning);
       return;
     }
     exportToExcel(data, {
@@ -380,7 +382,7 @@ export default function UnitMain() {
                         googleTemplateUrl={googleTemplateUrl}
                         onImport={importUnitData}
                       />
-                      <ExportButton onExport={handleExport} disabled={isExportDisabled} />
+                      <ExportButton onExport={handleExport} />
                     </div>
                   </div>
                   <div className="overflow-hidden flex-1 flex flex-col">
