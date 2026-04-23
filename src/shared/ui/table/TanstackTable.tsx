@@ -191,10 +191,7 @@ const TanstackTable = <TRowData extends RowData>({
     <div className={clsx('relative flex flex-col overflow-hidden', className)}>
       <div
         ref={tableContainerRef}
-        className={clsx(
-          'overflow-auto absolute top-0 left-0 right-0 bottom-0 will-change-transform',
-          className,
-        )}
+        className={clsx('overflow-auto absolute top-0 left-0 right-0 bottom-0', className)}
         role="grid"
       >
         <table

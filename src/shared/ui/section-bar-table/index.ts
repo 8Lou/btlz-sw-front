@@ -4,4 +4,4 @@ export {
 } from './SectionBarTableWrapper';
 export { createSectionBarColumnDef, getSectionBarColumnId } from './SectionBarColumn';
 export type { SectionConfig, SectionBarTableWrapperProps } from './SectionBarTableWrapper';
-export type { SectionBarColumnState } from './SectionBarColumn';
+export type { SectionBarColumnState, CreateSectionBarColumnOptions } from './SectionBarColumn';

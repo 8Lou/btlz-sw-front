@@ -1,6 +1,10 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import type { SectionConfig } from '@/shared/ui/section-bar-table';
-import { createSectionBarColumnDef, getSectionBarColumnId } from '@/shared/ui/section-bar-table';
+import {
+  createSectionBarColumnDef,
+  getSectionBarColumnId,
+  type CreateSectionBarColumnOptions,
+} from '@/shared/ui/section-bar-table';
 
 //  Блок таблицы планирования может быть:
 // - без section — только колонки, всегда видны
@@ -36,21 +40,27 @@ export function composeColumnsWithSectionBars<TRow>(
     expandedSections: Record<string, boolean>;
     onExpandedSectionsChange: (next: Record<string, boolean>) => void;
   },
+  sectionBarOptions?: CreateSectionBarColumnOptions,
 ): ColumnDef<TRow>[] {
   const result: ColumnDef<TRow>[] = [];
   for (const block of blocks) {
     if (block.section) {
       const section = block.section;
       result.push(
-        createSectionBarColumnDef<TRow>(section, {
-          isExpanded: state.expandedSections[section.id] ?? true,
-          onToggle: () => {
-            state.onExpandedSectionsChange({
-              ...state.expandedSections,
-              [section.id]: !(state.expandedSections[section.id] ?? true),
-            });
+        createSectionBarColumnDef<TRow>(
+          section,
+          {
+            isExpanded: state.expandedSections[section.id] ?? true,
+            onToggle: () => {
+              state.onExpandedSectionsChange({
+                ...state.expandedSections,
+                [section.id]: !(state.expandedSections[section.id] ?? true),
+              });
+            },
           },
-        }),
+          undefined,
+          sectionBarOptions,
+        ),
       );
     }
     result.push(...addBlockIdToColumns(block.columns, block.id));
