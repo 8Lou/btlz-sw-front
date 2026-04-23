@@ -30,6 +30,7 @@ import {
 } from '@/utils/format';
 import { type ColumnDef, type Table } from '@tanstack/react-table';
 import clsx from 'clsx';
+import { TruncatedTextWithTooltip } from '@/shared/ui/tooltip';
 
 export const JAM_CLUSTER_COLUMN_ID = 'cluster';
 
@@ -72,7 +73,6 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
     maxTotalOpenCard,
     maxTotalAddToCart,
     maxSalesPercent,
-    maxCtr,
     maxClicksPotential,
     maxOrdersPotential,
     maxProfitPotential,
@@ -81,13 +81,13 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
     maxTotalOpenCard: (row) => row.totalOpenCard,
     maxTotalAddToCart: (row) => row.totalAddToCart,
     maxSalesPercent: (row) => row.salesPercent,
-    maxCtr: (row) => row.ctr,
     maxClicksPotential: (row) => row.clicksPotential,
     maxOrdersPotential: (row) => row.ordersPotential,
     maxProfitPotential: (row) => row.profitPotential,
   });
   const totalOrdersScale = getNumericColumnMinMaxPercentileUpper(rows, (row) => row.totalOrders, {
     gradientScalePercentile: 50,
+    excludeZero: true,
   });
   const advPotentialScale = getNumericColumnMinMaxPercentileUpper(rows, (row) => row.advPotential);
   const metricsGapColumn = createTableGapColumn<WbJamRowDto>('metrics_gap', {
@@ -109,7 +109,10 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
       header: () => <JamClusterColumnHeader />,
       cell: ({ row }) => (
         <div className="flex h-full items-start px-3 py-2 text-sm text-gray-900 w-full">
-          <span className="line-clamp-1 wrap-anywhere">{row.original.textCluster ?? '-'}</span>
+          <TruncatedTextWithTooltip
+            text={row.original.textCluster ?? '-'}
+            className="line-clamp-1"
+          />
         </div>
       ),
     },
@@ -321,7 +324,8 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           meta: {
             thClassName: summaryThClassName,
             tdClassName: commonTdClassName,
-            tdStyles: (row) => getJamPercentilePositiveStyle(row.totalOrders, totalOrdersScale),
+            tdStyles: (row) =>
+              getJamPercentilePositiveStyle(row.totalOrders, { ...totalOrdersScale, min: 0 }),
           },
           cell: ({ row }) => formatNumberNullable(row.original.totalOrders),
         },
@@ -368,7 +372,11 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
             thClassName: summaryThClassName,
             tdClassName: commonTdClassName,
             tdStyles: (row, table) =>
-              getJamCardConvStyle(row.cartConvJam, table.options.meta?.summary?.cartConvJam),
+              getJamCardConvStyle(
+                row.cartConvJam,
+                table.options.meta?.summary?.cartConvJam,
+                row.coveragePerc,
+              ),
           },
           cell: ({ row }) => formatFractionPercentNullable(row.original.cartConvJam, 2),
         },
@@ -460,7 +468,7 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           meta: {
             thClassName: campaignSummaryThClassName,
             tdClassName: commonTdClassName,
-            tdStyles: (row) => getJamViewsStyle(row.ctr, maxCtr),
+            tdStyles: (row) => getJamViewsStyle(row.ctr, 0.1),
           },
           cell: ({ row }) => formatFractionPercentNullable(row.original.ctr, 2),
         },
