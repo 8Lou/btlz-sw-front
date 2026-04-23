@@ -151,7 +151,7 @@ export const OrdersSelect = <T extends string>({
             aria-controls={listboxId}
             aria-label="Выбор заказа"
             tabIndex={0}
-            className="w-full h-7.25 pl-4 pr-2 text-sm font-medium bg-white outline-none cursor-pointer transition-colors text-left flex items-center justify-between gap-1.5"
+            className="box-border h-8.75 w-full min-h-8.75 pl-4 pr-2 text-sm font-medium bg-white outline-none cursor-pointer transition-colors text-left flex items-center justify-between gap-1.5"
             onClick={(e) => {
               e.stopPropagation();
               setIsOpen(!isOpen);

@@ -145,6 +145,7 @@ function buildMockDay(index: number, total: number, date: string): ChecklistDay 
     openCardCount: gv(Math.round(400 + t * 2400)),
     openCardDynamic: Number((-0.12 + t * 0.34).toFixed(4)),
     avgPosition: Number((98 - t * 72).toFixed(2)),
+    searchPositionsCube: [],
     advSum: advSumTotal,
     externalCosts,
     externalSources: 'marketplace',

@@ -221,6 +221,8 @@ export interface ChecklistDay {
   openCardDynamic: number;
   // TODO: на 15 апреля это поле ещё не приходит с бэка. Когда будет исправлено, убрать опциональность
   avgPosition?: number;
+  // TODO: пока что не понятно какие поля должны быть для группы "Позиции в поиске" и сам контракт
+  searchPositionsCube?: number[];
   advSum: number;
   externalCosts: number;
   externalSources: string;
