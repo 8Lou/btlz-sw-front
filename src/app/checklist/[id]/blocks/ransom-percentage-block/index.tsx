@@ -1,8 +1,8 @@
-import type { ColumnDef } from '@tanstack/react-table';
+import type { ColumnDef, TableMeta } from '@tanstack/react-table';
 import clsx from 'clsx';
 import type { ReactNode } from 'react';
 import type { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
-import type { GradientValue } from '@/app/checklist/[id]/model/checklist.types';
+import type { ChecklistSummary, GradientValue } from '@/app/checklist/[id]/model/checklist.types';
 import { COLOR_SCALES, createColorScale } from '@/shared/ui/table/cells/colorScale';
 import type { ChecklistTableBlock } from '../types';
 import { columnHelper } from '@/app/checklist/[id]/columns/utils';
@@ -61,8 +61,9 @@ const getBuyoutPercentColorByGradient = (
   min: number | null,
   max: number | null,
 ): string | null => {
-  if (ratio === null || min === null || max === null) return null;
-  if (max <= min || ratio <= min) return '#FFFFFF';
+  //TODO var(--color-background) белый цвет, нужен рефактор по неймингу всех цветов
+  if (ratio === null || min === null || max === null) return 'var(--color-background)';
+  if (max <= min || ratio <= min) return 'var(--color-background)';
   const normalizedRatio = (ratio - min) / (max - min);
   return buyoutPercentGradientScale(Math.max(0, Math.min(1, normalizedRatio)));
 };
@@ -145,6 +146,10 @@ const getBuyoutPercentGradientMinMax = (
   };
 };
 
+const getChecklistSummary = (tableMeta: unknown): ChecklistSummary | undefined =>
+  (tableMeta as (TableMeta<ChecklistRow> & { checklistSummary?: ChecklistSummary }) | undefined)
+    ?.checklistSummary;
+
 const createBuyoutHeader = (title: ReactNode, subValue: string) => (
   <div className="flex h-full min-h-0 min-w-0 w-full flex-col p-0!">
     <div className={clsx(ransomPercentageThClassName, '!border-b !border-b-gray-300 h-15.75 py-4')}>
@@ -157,15 +162,11 @@ const createBuyoutHeader = (title: ReactNode, subValue: string) => (
 const ransomPercentageColumns = [
   columnHelper.accessor('buyoutPercentMonth', {
     id: 'buyout_percent_month',
-    header: ({ table }) =>
-      createBuyoutHeader(
-        'За \n месяц',
-        formatPercent(
-          getNumericValue(
-            (table.options.meta?.totals as Partial<ChecklistRow> | undefined)?.buyoutPercentMonth,
-          ) ?? 0,
-        ),
-      ),
+    header: ({ table }) => {
+      const summary = getChecklistSummary(table.options.meta);
+
+      return createBuyoutHeader('За \n месяц', formatPercent(summary?.buyoutPercentMonth ?? 0));
+    },
     size: 80,
     meta: {
       tooltipText:
@@ -173,7 +174,7 @@ const ransomPercentageColumns = [
         '\n' +
         'Например, если за предыдущие 30Д было 1000 заказов, то мы смотрим сколько выкупов и возвратов было именно по этим заказам. Товары в пути (незавершенные) не учитываются.',
       showSortIcon: false,
-      thClassName: ransomPercentageThClassName,
+      thClassName: clsx(ransomPercentageThClassName, 'border-b-1! border-b-gray-600!'),
       tdClassName: ransomPercentageTdClassName,
       headerLabel: 'За месяц',
       getExportValue: (cell) => {
@@ -207,15 +208,11 @@ const ransomPercentageColumns = [
   }),
   columnHelper.accessor('buyoutPercentDay', {
     id: 'buyout_percent_day',
-    header: ({ table }) =>
-      createBuyoutHeader(
-        'На дату заказа',
-        formatPercent(
-          getNumericValue(
-            (table.options.meta?.totals as Partial<ChecklistRow> | undefined)?.buyoutPercentDay,
-          ) ?? 0,
-        ),
-      ),
+    header: ({ table }) => {
+      const summary = getChecklistSummary(table.options.meta);
+
+      return createBuyoutHeader('На дату заказа', formatPercent(summary?.buyoutPercentDay ?? 0));
+    },
     size: 80,
     meta: {
       tooltipText:
@@ -225,7 +222,7 @@ const ransomPercentageColumns = [
         '\n' +
         'Данные динамически обновляются по мере приходов выкупов и возвратов.',
       showSortIcon: false,
-      thClassName: ransomPercentageThClassName,
+      thClassName: clsx(ransomPercentageThClassName, '!border-b-1 !border-b-gray-600'),
       tdClassName: ransomPercentageTdClassName,
       headerLabel: 'На дату заказа',
       getExportValue: (cell) => {
@@ -263,7 +260,7 @@ const ransomPercentageColumns = [
     meta: {
       thClassName: clsx(
         ransomPercentageThClassName,
-        '!border-r-1 !border-r-gray-600 [&::before]:hidden',
+        'border-r-1! border-r-gray-600! border-l-1! border-l-gray-300! border-b-1! border-b-gray-300! [&::before]:hidden',
       ),
     },
     columns: [
@@ -282,7 +279,7 @@ const ransomPercentageColumns = [
           columnHelper.accessor('ordersBuyoutsSumRub', {
             id: 'orders_buyouts_sum_rub',
             header: ({ table }) =>
-              formatCurrencyRub(table.options.meta?.totals?.checklistOrdersSum),
+              formatCurrencyRub(getChecklistSummary(table.options.meta)?.ordersBuyoutsSumRub),
             size: 100,
             meta: {
               showSortIcon: false,
@@ -303,7 +300,7 @@ const ransomPercentageColumns = [
           columnHelper.accessor('ordersBuyoutsCount', {
             id: 'orders_buyouts_count',
             header: ({ table }) =>
-              formatNumber(table.options.meta?.totals?.checklistOrdersCount ?? 0),
+              formatNumber(getChecklistSummary(table.options.meta)?.ordersBuyoutsCount ?? 0),
             size: 35,
             meta: {
               showSortIcon: false,
@@ -348,7 +345,7 @@ const ransomPercentageColumns = [
           columnHelper.accessor('ordersSumRubCanceled', {
             id: 'orders_sum_rub_canceled',
             header: ({ table }) =>
-              formatCurrencyRub(table.options.meta?.totals?.checklistOrdersSum),
+              formatCurrencyRub(getChecklistSummary(table.options.meta)?.ordersSumRubCanceled),
             size: 100,
             meta: {
               showSortIcon: false,
@@ -369,7 +366,7 @@ const ransomPercentageColumns = [
           columnHelper.accessor('ordersCountCanceled', {
             id: 'orders_count_canceled',
             header: ({ table }) =>
-              formatNumber(table.options.meta?.totals?.checklistOrdersCount ?? 0),
+              formatNumber(getChecklistSummary(table.options.meta)?.ordersCountCanceled ?? 0),
             size: 35,
             meta: {
               showSortIcon: false,
@@ -414,7 +411,7 @@ const ransomPercentageColumns = [
           columnHelper.accessor('ordersSumRubReturned', {
             id: 'orders_sum_rub_returned',
             header: ({ table }) =>
-              formatCurrencyRub(table.options.meta?.totals?.checklistOrdersSum),
+              formatCurrencyRub(getChecklistSummary(table.options.meta)?.ordersSumRubReturned),
             size: 100,
             meta: {
               showSortIcon: false,
@@ -435,7 +432,7 @@ const ransomPercentageColumns = [
           columnHelper.accessor('ordersCountReturned', {
             id: 'orders_count_returned',
             header: ({ table }) =>
-              formatNumber(table.options.meta?.totals?.checklistOrdersCount ?? 0),
+              formatNumber(getChecklistSummary(table.options.meta)?.ordersCountReturned ?? 0),
             size: 35,
             meta: {
               showSortIcon: false,

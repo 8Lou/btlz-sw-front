@@ -9,7 +9,8 @@ const getColor = (stock: number) => {
   if (stock <= 50) {
     return 'var(--color-cell-warning)';
   }
-  return '';
+  //TODO var(--color-background) белый цвет, нужен рефактор по неймингу всех цветов
+  return 'var(--color-background)';
 };
 
 const getSizes = (stockDays: ChecklistDay[]) => {

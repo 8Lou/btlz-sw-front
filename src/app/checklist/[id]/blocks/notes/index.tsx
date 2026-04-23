@@ -23,7 +23,7 @@ const notesGroupColumn = columnHelper.display({
   meta: {
     thClassName:
       'bg-purple-200! [&::before]:hidden border-b! border-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
-    tdClassName: 'h-10! p-0! text-center! font-sans! text-sm!',
+    tdClassName: 'bg-white! h-10! p-0! text-center! font-sans! text-sm!',
   },
   cell: ({ row }) => {
     const [day, month, year] = row.original.date.split('.');

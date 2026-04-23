@@ -24,7 +24,7 @@ const baseBlockColumns = [
         'p-0! h-full! min-h-0! items-stretch! overflow-visible! rounded-tl-lg',
         'flex flex-col justify-center',
       ),
-      tdClassName: 'h-10! p-0! bg-white flex items-stretch justify-stretch',
+      tdClassName: 'h-10! p-0! bg-white! flex items-stretch justify-stretch',
       tdStyles: () => ({ padding: 0 }),
     },
     cell: ({ getValue, row, table }) => (

@@ -35,6 +35,7 @@ export default function MiniBarChart({
           contentStyle={{
             fontSize: '12px',
             padding: '4px 8px',
+            //TODO var(--color-background) белый цвет, нужен рефактор по неймингу всех цветов
             background: 'var(--color-background)',
             border: '1px solid #ddd',
             borderRadius: '4px',

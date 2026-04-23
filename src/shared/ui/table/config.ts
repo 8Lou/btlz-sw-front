@@ -19,6 +19,7 @@ export interface TableConfig {
   headerGridRows?: string;
   tableClassName?: string;
   enableSectionBarRowSpan?: boolean;
+  firstHeaderRowBorder?: boolean;
   lastDataRowBorder?: boolean;
   hasMoreRowsBelow?: boolean;
   enableHeaderGroupSeparator?: boolean;

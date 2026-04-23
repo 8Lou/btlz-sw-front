@@ -42,7 +42,7 @@ import {
 const STYLES = {
   headerSub: 'h-8.75 flex items-center justify-center font-medium text-sm leading-[100%]',
   groupHeaderThBase:
-    '[&::before]:hidden border-b! border-gray-300! h-8.75! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0!',
+    '[&::before]:hidden border-b! border-gray-300! h-8.70! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0!',
   cell: 'w-full h-full flex items-center justify-center',
   thBase: 'font-sans! p-0! [&::before]:hidden !overflow-visible flex min-h-0! h-full! flex-col',
   tdBase: 'h-10! p-0! text-center! font-sans! text-sm!',
@@ -297,7 +297,7 @@ const createMetricColumn = (
       const hasInlineBg = picked.style?.backgroundColor != null;
       return (
         <div
-          className={clsx(!hasInlineBg && '!bg-gray-light', picked.className, STYLES.cell)}
+          className={clsx(!hasInlineBg && 'bg-white!', picked.className, STYLES.cell)}
           style={picked.style}
         >
           {text}
@@ -429,7 +429,11 @@ export const conversionsCardCrColumn = columnHelper.accessor(
     enableSorting: false,
     meta: {
       spanAllRows: true,
-      thClassName: clsx(STYLES.thBase, TONES.headerSubBgClass, 'border-l! border-l-gray-300!'),
+      thClassName: clsx(
+        STYLES.thBase,
+        TONES.headerSubBgClass,
+        'border-l! border-l-gray-300! border-b-1! border-b-gray-600!',
+      ),
       tdClassName: STYLES.tdBase,
       tooltipText: CARD_CR_TOOLTIP,
       showSortIcon: false,

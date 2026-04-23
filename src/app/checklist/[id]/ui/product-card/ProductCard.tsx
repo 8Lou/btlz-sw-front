@@ -31,7 +31,7 @@ const ProductCard = ({ title, nmId, vendorCode, isOpen = false }: Props) => {
   };
 
   return (
-    <div className="flex items-center justify-between gap-4  w-60.5 h-11.5 bg-primary-light rounded-lg px-4 py-2 cursor-pointer border border-brand-violet-100">
+    <div className="flex items-center justify-between gap-4  w-60.5 h-10 bg-primary-light rounded-md px-4 py-2 cursor-pointer border border-brand-violet-100">
       <div className="flex items-center shrink-0">
         <InfoTooltip text={copied ? 'Скопировано' : 'Копировать'} position="top">
           <button

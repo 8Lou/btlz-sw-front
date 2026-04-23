@@ -24,7 +24,6 @@ import type { ChecklistTableBlock, ChecklistRowBlock } from './types';
 import type { ChecklistRow } from '../model/ChecklistRow';
 
 import { baseBlock } from './base';
-import { mockBlock } from './mock';
 import { createTableGapBlock } from './table-gap-block';
 import { notesBlock } from './notes';
 import { trafficBlock } from './traffic';
@@ -48,8 +47,6 @@ export const builtChecklistTableBlocks: (
   notesBlock,
   searchPositionsBlock,
   trafficBlock,
-  // TODO: удалить после реализации блоков
-  mockBlock,
   createTableGapBlock('dividing_block_1'),
   flatRateAutoBlock,
   flatRateBlock,
@@ -62,7 +59,7 @@ export const builtChecklistTableBlocks: (
   manualBidSearchBlock,
   createTableGapBlock('dividing_block_3', { showRightLine: false }),
   manualBidPpcBlock,
-  createTableGapBlock('dividing_block_4', { showRightLine: false }),
+  createTableGapBlock('dividing_block_4', { showRightLine: true }),
   externalBlock,
   drrBlock,
   createTableGapBlock('dividing_block_5', { showRightLine: false }),

@@ -37,10 +37,10 @@ const STYLES = {
     'h-8.75! flex items-center justify-center font-semibold text-sm whitespace-pre-line leading-[120%]',
   headerSub: 'h-8.75 flex items-center justify-center font-medium text-sm leading-[100%]',
   groupHeaderThBase:
-    '[&::before]:hidden border-b! border-gray-300! h-8.75! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0!',
+    '[&::before]:hidden border-b! border-gray-300! h-8.70! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0!',
   cell: 'w-full h-full flex items-center justify-center',
   thBase: 'bg-yellow-200! font-sans! p-0! [&::before]:hidden !overflow-visible flex flex-col',
-  tdBase: 'h-10! p-0! text-center! font-sans! text-sm!',
+  tdBase: 'bg-white! h-10! p-0! text-center! font-sans! text-sm!',
 } as const;
 
 const AUTO_TONES = {
@@ -234,7 +234,7 @@ const createCtrCombinedColumn = (
       return (
         <div className={clsx('flex gap-3', STYLES.cell)}>
           <span>{formatFractionPercentNullable(value)}</span>
-          <span className={clsx(diffClassName, 'text-[10px]')}>
+          <span className={clsx(diffClassName, 'text-2xs')}>
             {formatPercentWithOptions(diffValue, {
               fractionDigits: 2,
               multiplier: 100,

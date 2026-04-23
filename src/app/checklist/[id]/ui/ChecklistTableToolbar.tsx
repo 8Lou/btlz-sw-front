@@ -65,10 +65,12 @@ export function ChecklistTableToolbar({
           />
         }
       />
-      <div className="w-36 h-8 bg-primary-light py-1.5 px-4 text-sm rounded-md truncate shrink-0">
+      <div className="w-55 h-10 bg-primary-light py-3 px-4 text-md font-normal rounded-md truncate shrink-0">
         {cabinetName}
       </div>
-      <div className="text-sm font-medium truncate min-w-0">{generalTitle}</div>
+      <div className="text-md text-gray-700 font-medium truncate min-w-0 max-w-65">
+        {generalTitle}
+      </div>
     </div>
   );
 }

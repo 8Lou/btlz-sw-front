@@ -20,6 +20,7 @@ export function ColumnHeaderBadge({
 
   return (
     <div
+      data-stop-parent-tooltip
       className={clsx(
         'absolute left-1/2 -top-20 z-40 h-9 w-19 -translate-x-1/2 rounded-md border bg-white',
         className,

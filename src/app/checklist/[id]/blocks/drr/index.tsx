@@ -109,7 +109,7 @@ const advSumColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   meta: {
     thClassName:
       '[&::before]:hidden bg-water-300 border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
-    tdClassName: 'p-0!',
+    tdClassName: 'p-0! bg-white!',
     tooltipText: 'Сумма рекламных расходов за день, по всем рекламным кампаниям и внешнему трафику',
   },
   cell: ({ row }) => {

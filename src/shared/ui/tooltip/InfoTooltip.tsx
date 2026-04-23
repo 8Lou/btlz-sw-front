@@ -53,7 +53,21 @@ const InfoTooltip = ({
     };
   }, []);
 
-  const handleMouseEnter = () => {
+  const handleMouseEnter = (event: React.MouseEvent<HTMLDivElement>) => {
+    const target = event.target;
+    if (target instanceof Element) {
+      const blocker = target.closest('[data-stop-parent-tooltip]');
+      const currentTarget = event.currentTarget;
+
+      if (
+        blocker instanceof Element &&
+        currentTarget.contains(blocker) &&
+        !blocker.contains(currentTarget)
+      ) {
+        return;
+      }
+    }
+
     timeoutRef.current = setTimeout(() => {
       setShowTooltip(true);
     }, delay);
