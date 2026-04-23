@@ -162,8 +162,9 @@ const monthlyForecastColumns = [
         header: () => <MonthlyForecastOrdersHeader />,
         meta: {
           thClassName: clsx(
-            '!h-7.25 [&::before]:hidden !border-b !border-gray-300',
+            '[&::before]:hidden !border-b !border-gray-300',
             monthlyForecastSharedStyles,
+            'h-8.75! min-h-8.75!',
           ),
         },
         columns: [

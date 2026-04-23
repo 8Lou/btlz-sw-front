@@ -28,6 +28,7 @@ import { mockBlock } from './mock';
 import { createTableGapBlock } from './table-gap-block';
 import { notesBlock } from './notes';
 import { trafficBlock } from './traffic';
+import { searchPositionsBlock } from './search-positions';
 import { warningsBlock } from './warnings';
 import { externalBlock } from './external';
 import { drrBlock } from './drr';
@@ -45,6 +46,7 @@ export const builtChecklistTableBlocks: (
   baseBlock,
   warningsBlock,
   notesBlock,
+  searchPositionsBlock,
   trafficBlock,
   // TODO: удалить после реализации блоков
   mockBlock,
