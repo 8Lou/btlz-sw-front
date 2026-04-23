@@ -276,33 +276,26 @@ export default function ChecklistPage() {
 
   return (
     <LayoutTablePage>
-      <div className="py-page-padding-y px-4 h-full flex flex-col">
-        <h1 className="pageHeader mt-5">Чек-лист</h1>
-
-        <div className="flex-1 h-full flex flex-col min-h-0">
-          <div className="relative border border-gray-600 rounded-[10px] h-full overflow-hidden flex flex-col">
-            <div className="overflow-hidden flex-1 flex flex-col">
-              <ChecklistTable
-                table={table}
-                className="flex-1"
-                prependHeader={
-                  <ChecklistTableToolbar
-                    generalTitle={general?.title ?? ''}
-                    nmId={general?.nmId ?? ''}
-                    vendorCode={general?.vendorCode ?? ''}
-                    cabinetName={general?.cabinetName ?? ''}
-                    date={date}
-                    onDateChange={setDate}
-                    filterProps={filterProps}
-                    onFilterApply={handleApply}
-                    onFilterReset={resetFilters}
-                  />
-                }
-              />
-            </div>
-          </div>
-        </div>
-      </div>
+      <LayoutTablePage.Header>Чек-лист</LayoutTablePage.Header>
+      <LayoutTablePage.Content>
+        <ChecklistTable
+          table={table}
+          className="flex-1"
+          prependHeader={
+            <ChecklistTableToolbar
+              generalTitle={general?.title ?? ''}
+              nmId={general?.nmId ?? ''}
+              vendorCode={general?.vendorCode ?? ''}
+              cabinetName={general?.cabinetName ?? ''}
+              date={date}
+              onDateChange={setDate}
+              filterProps={filterProps}
+              onFilterApply={handleApply}
+              onFilterReset={resetFilters}
+            />
+          }
+        />
+      </LayoutTablePage.Content>
     </LayoutTablePage>
   );
 }

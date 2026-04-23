@@ -31,13 +31,12 @@ export default function PlanningPlaceholderPage({ title }: PlanningPlaceholderPa
 
   return (
     <LayoutTablePage>
-      <div className="py-page-padding-y px-4 h-full flex flex-col">
-        <h1 className="pageHeader">{title}</h1>
-
+      <LayoutTablePage.Header>{title}</LayoutTablePage.Header>
+      <LayoutTablePage.Content>
         <div className="mt-4">
           <p className="text-gray-600">Раздел в разработке.</p>
         </div>
-      </div>
+      </LayoutTablePage.Content>
     </LayoutTablePage>
   );
 }

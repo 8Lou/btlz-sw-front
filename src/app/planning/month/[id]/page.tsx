@@ -548,68 +548,63 @@ export default function MonthlyPlanningPage() {
 
   return (
     <LayoutTablePage>
-      <div className="py-page-padding-y px-4 h-full flex flex-col">
-        <h1 className="pageHeader mt-5">Планирование месяц</h1>
-
-        <div className="flex-1 h-full flex flex-col">
-          <TableDataProvider
-            updateRowData={updateRowData}
-            enqueuePlanningMutation={enqueuePlanningMutation}
-            onUpsertAndRefetch={handleUpsertAndRefetch}
-            onRemoveSkuFromMonth={handleRemoveSkuFromMonth}
-            allProducts={monthlyPlanningData}
-            setFilters={setFilters}
+      <LayoutTablePage.Header>Планирование месяц</LayoutTablePage.Header>
+      <LayoutTablePage.Content>
+        <TableDataProvider
+          updateRowData={updateRowData}
+          enqueuePlanningMutation={enqueuePlanningMutation}
+          onUpsertAndRefetch={handleUpsertAndRefetch}
+          onRemoveSkuFromMonth={handleRemoveSkuFromMonth}
+          allProducts={monthlyPlanningData}
+          setFilters={setFilters}
+          filters={filters}
+        >
+          <MonthlyPlanningHeader
+            table={table}
             filters={filters}
-          >
-            <div className="relative mt-table-margin-top border border-gray-600 overflow-hidden flex flex-col flex-1 rounded-xl">
-              <MonthlyPlanningHeader
-                table={table}
-                filters={filters}
-                setFilters={setFilters}
-                filterProps={filterProps}
-                onFilterApply={handleFilterApply}
-                onFilterReset={handleFilterReset}
-                addSkuFilterProps={addSkuFilterProps}
-                isAddSkuModalOpen={isAddSkuModalOpen}
-                onAddSkuModalOpenChange={handleAddSkuModalOpenChange}
-                onAddSkuApply={handleAddSkuApply}
-                onAddSkuReset={handleAddSkuReset}
-                addSkuRemoveConfirmPopover={{
-                  open: addSkuRemoveConfirm !== null,
-                  onOpenChange: handleAddSkuRemoveConfirmOpenChange,
-                  onClose: handleCancelAddSkuRemoveConfirm,
-                  onConfirm: handleConfirmAddSkuRemove,
-                  isLoading: isAddSkuRemoveConfirmLoading,
-                  headerText: 'Удалить данные о товарах?',
-                }}
-                isProductFilterEnabled={plannedNmIds.length > 0}
-              />
-              {isLoading && monthlyPlanningData.length === 0 ? (
-                <div className="flex flex-1 items-center justify-center py-12">
-                  <p className="text-gray-500">Загрузка данных...</p>
-                </div>
-              ) : monthlyPlanningData.length === 0 ? (
-                <div className="flex flex-1 flex-col items-center justify-center gap-4 py-12">
-                  <p className="text-gray-500">В этом месяце пока нет добавленных SKU</p>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="h-9 px-3 border-gray-500 font-medium text-gray-900"
-                    onClick={() => handleAddSkuModalOpenChange(true)}
-                  >
-                    Добавить SKU
-                  </Button>
-                </div>
-              ) : (
-                <div className="overflow-hidden flex-1 flex flex-col">
-                  <MonthlyPlanningTable table={table} className="flex-1" />
-                </div>
-              )}
+            setFilters={setFilters}
+            filterProps={filterProps}
+            onFilterApply={handleFilterApply}
+            onFilterReset={handleFilterReset}
+            addSkuFilterProps={addSkuFilterProps}
+            isAddSkuModalOpen={isAddSkuModalOpen}
+            onAddSkuModalOpenChange={handleAddSkuModalOpenChange}
+            onAddSkuApply={handleAddSkuApply}
+            onAddSkuReset={handleAddSkuReset}
+            addSkuRemoveConfirmPopover={{
+              open: addSkuRemoveConfirm !== null,
+              onOpenChange: handleAddSkuRemoveConfirmOpenChange,
+              onClose: handleCancelAddSkuRemoveConfirm,
+              onConfirm: handleConfirmAddSkuRemove,
+              isLoading: isAddSkuRemoveConfirmLoading,
+              headerText: 'Удалить данные о товарах?',
+            }}
+            isProductFilterEnabled={plannedNmIds.length > 0}
+          />
+          {isLoading && monthlyPlanningData.length === 0 ? (
+            <div className="flex flex-1 items-center justify-center py-12">
+              <p className="text-gray-500">Загрузка данных...</p>
             </div>
-          </TableDataProvider>
-        </div>
-      </div>
+          ) : monthlyPlanningData.length === 0 ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-4 py-12">
+              <p className="text-gray-500">В этом месяце пока нет добавленных SKU</p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-9 px-3 border-gray-500 font-medium text-gray-900"
+                onClick={() => handleAddSkuModalOpenChange(true)}
+              >
+                Добавить SKU
+              </Button>
+            </div>
+          ) : (
+            <div className="overflow-hidden flex-1 flex flex-col">
+              <MonthlyPlanningTable table={table} className="flex-1" />
+            </div>
+          )}
+        </TableDataProvider>
+      </LayoutTablePage.Content>
     </LayoutTablePage>
   );
 }

@@ -304,104 +304,101 @@ export default function UnitMain() {
 
   return (
     <LayoutTablePage>
-      <div className="py-[23px] px-4 h-full flex flex-col">
-        <h1 className={'pageHeader'}>Unit экономика</h1>
-        <FileImportModal<UnitRow>
-          isOpen={isImportModalOpen}
-          onClose={() => setIsImportModalOpen(false)}
-          onImport={(headers, rows) => importUnitData(headers, rows)}
-          isImporting={isImporting}
-          title="Импорт товаров"
-          excelTemplateUrl="/unit_add_new_items_example.xlsx"
-          googleTemplateUrl="https://docs.google.com/spreadsheets/d/1kyd3hz5z3x8UtmVyFA8exWsOg9nELGcxkvzrge7Eyns/edit?gid=0#gid=0"
-          revalidateTable={revalidateTable}
-        />
-        <ConfirmDeleteModal
-          isOpen={isDeleteModalOpen}
-          onClose={() => setIsDeleteModalOpen(false)}
-          onConfirm={handleDeleteConfirmed}
-          isLoading={isDeleting}
-          count={selectedItems.length}
-        />
-        <ImportErrorsModal
-          isOpen={isImportErrorsOpen}
-          onClose={() => setIsImportErrorsOpen(false)}
-          errors={importErrors}
-        />
-        <CalcErrorsModal
-          isOpen={isCalcErrorsOpen}
-          onClose={() => setIsCalcErrorsOpen(false)}
-          errors={calcErrors}
-        />
-        <div className="flex-1 h-full flex flex-col">
-          <BaseTableProvider
-            value={{
-              importUnitData,
-              selectedCabinetSid,
-              setSelectedCabinetSid,
-            }}
-          >
-            <UnitDataContext value={{ unitData, filterFields, totalData, updateRow, patchRow }}>
-              <TableContext value={{ tableRef }}>
-                <div
-                  ref={tableRef}
-                  className="relative mt-1.25 border border-gray-600 rounded-[9px] h-full overflow-hidden flex flex-col"
-                >
-                  <div className="py-3 px-4 flex justify-between border-b border-b-gray-600">
-                    <div className="flex gap-4">
-                      <ColumnVisibilitySettings table={table} />
-                      <FilterPopoverTrigger
-                        placement="bottomLeft"
-                        buttonVariant="outline"
-                        buttonSize="sm"
-                        label="Фильтр"
-                        iconLeft={<FilterIcon />}
-                        content={renderFilterContent}
-                      />
-                      <ExpenseAccountingStatusBadge
-                        statuses={statuses}
-                        errors={calcSignalErrors}
-                        isConnected={true}
-                        onOpenErrors={() => setIsCalcErrorsOpen(true)}
-                      />
-                      {importErrors.length > 0 && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          color="destructive"
-                          onClick={() => setIsImportErrorsOpen(true)}
-                        >
-                          Ошибки импорта ({importErrors.length})
-                        </Button>
-                      )}
-                    </div>
-                    <div className="flex gap-4">
-                      <ImportButton
-                        title="Добавление товара"
-                        excelTemplateUrl={excelTemplateUrl}
-                        googleTemplateUrl={googleTemplateUrl}
-                        onImport={importUnitData}
-                      />
-                      <ExportButton onExport={handleExport} />
-                    </div>
-                  </div>
-                  <div className="overflow-hidden flex-1 flex flex-col">
-                    <UnitTable
-                      table={table}
-                      className="flex-1"
-                      hasMore={hasMore}
-                      isLoading={isLoadingUnit}
-                      isLoadingMore={isLoadingMore}
-                      onLoadMore={enrichPageData}
-                      scrollContainerRef={scrollContainerRef}
+      <LayoutTablePage.Header>Unit экономика</LayoutTablePage.Header>
+
+      <FileImportModal<UnitRow>
+        isOpen={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+        onImport={(headers, rows) => importUnitData(headers, rows)}
+        isImporting={isImporting}
+        title="Импорт товаров"
+        excelTemplateUrl="/unit_add_new_items_example.xlsx"
+        googleTemplateUrl="https://docs.google.com/spreadsheets/d/1kyd3hz5z3x8UtmVyFA8exWsOg9nELGcxkvzrge7Eyns/edit?gid=0#gid=0"
+        revalidateTable={revalidateTable}
+      />
+      <ConfirmDeleteModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirm={handleDeleteConfirmed}
+        isLoading={isDeleting}
+        count={selectedItems.length}
+      />
+      <ImportErrorsModal
+        isOpen={isImportErrorsOpen}
+        onClose={() => setIsImportErrorsOpen(false)}
+        errors={importErrors}
+      />
+      <CalcErrorsModal
+        isOpen={isCalcErrorsOpen}
+        onClose={() => setIsCalcErrorsOpen(false)}
+        errors={calcErrors}
+      />
+
+      <LayoutTablePage.Content>
+        <BaseTableProvider
+          value={{
+            importUnitData,
+            selectedCabinetSid,
+            setSelectedCabinetSid,
+          }}
+        >
+          <UnitDataContext value={{ unitData, filterFields, totalData, updateRow, patchRow }}>
+            <TableContext value={{ tableRef }}>
+              <div ref={tableRef} className="flex flex-col h-full">
+                <div className="py-3 px-4 flex justify-between border-b border-b-gray-600">
+                  <div className="flex gap-4">
+                    <ColumnVisibilitySettings table={table} />
+                    <FilterPopoverTrigger
+                      placement="bottomLeft"
+                      buttonVariant="outline"
+                      buttonSize="sm"
+                      label="Фильтр"
+                      iconLeft={<FilterIcon />}
+                      content={renderFilterContent}
                     />
+                    <ExpenseAccountingStatusBadge
+                      statuses={statuses}
+                      errors={calcSignalErrors}
+                      isConnected={true}
+                      onOpenErrors={() => setIsCalcErrorsOpen(true)}
+                    />
+                    {importErrors.length > 0 && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        color="destructive"
+                        onClick={() => setIsImportErrorsOpen(true)}
+                      >
+                        Ошибки импорта ({importErrors.length})
+                      </Button>
+                    )}
+                  </div>
+                  <div className="flex gap-4">
+                    <ImportButton
+                      title="Добавление товара"
+                      excelTemplateUrl={excelTemplateUrl}
+                      googleTemplateUrl={googleTemplateUrl}
+                      onImport={importUnitData}
+                    />
+                    <ExportButton onExport={handleExport} />
                   </div>
                 </div>
-              </TableContext>
-            </UnitDataContext>
-          </BaseTableProvider>
-        </div>
-      </div>
+                <div className="overflow-hidden flex-1 flex flex-col">
+                  <UnitTable
+                    table={table}
+                    className="flex-1"
+                    hasMore={hasMore}
+                    isLoading={isLoadingUnit}
+                    isLoadingMore={isLoadingMore}
+                    onLoadMore={enrichPageData}
+                    scrollContainerRef={scrollContainerRef}
+                  />
+                </div>
+              </div>
+            </TableContext>
+          </UnitDataContext>
+        </BaseTableProvider>
+      </LayoutTablePage.Content>
     </LayoutTablePage>
   );
 }
