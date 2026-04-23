@@ -690,8 +690,9 @@ export default function RnpPage() {
 
   return (
     <LayoutTablePage>
-      <h1 className={styles.title}>РНП</h1>
-      <div className={styles.container}>
+      <LayoutTablePage.Header>РНП</LayoutTablePage.Header>
+
+      <LayoutTablePage.Content>
         <div
           ref={horizontalScrollRef}
           onScroll={handleHorizontalScroll}
@@ -729,7 +730,7 @@ export default function RnpPage() {
             })}
 
             {(isLoadingMore || isPrefetching) && (
-              <div style={{ padding: '24px 0', textAlign: 'center', width: '100%' }}>
+              <div className="flex items-center justify-center py-6 w-full">
                 <Spinner />
               </div>
             )}
@@ -740,7 +741,7 @@ export default function RnpPage() {
             )}
           </div>
         </div>
-      </div>
+      </LayoutTablePage.Content>
     </LayoutTablePage>
   );
 }
