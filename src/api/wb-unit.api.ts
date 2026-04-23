@@ -93,6 +93,12 @@ export async function getUnitData(
   if (filters?.gluing) {
     filtersArray.push({ type: 'splice', values: [filters.gluing] });
   }
+  if (filters?.cabinet) {
+    filtersArray.push({ type: 'cabinet', values: [filters.cabinet] });
+  }
+  if (filters?.abc) {
+    filtersArray.push({ type: 'abc', values: [filters.abc] });
+  }
 
   return apiJson(url.toString(), {
     method: 'POST',

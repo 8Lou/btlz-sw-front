@@ -55,6 +55,8 @@ const initialFilters: frontFilters = {
   subjectName: '',
   tags: '',
   gluing: '',
+  cabinet: '',
+  abc: '',
 };
 
 const excelTemplateUrl = process.env.NEXT_PUBLIC_EXAMPLE_UNIT_IMPORT_EXPORT_FILE;
@@ -97,6 +99,8 @@ export default function UnitMain() {
       subjectName: filtersData?.find((s) => s.type === 'subjectName')?.values ?? [],
       tags: filtersData?.find((s) => s.type === 'tags')?.values ?? [],
       gluing: filtersData?.find((s) => s.type === 'gluing')?.values ?? [],
+      cabinet: filtersData?.find((s) => s.type === 'cabinet')?.values ?? [],
+      abc: filtersData?.find((s) => s.type === 'abc')?.values ?? [],
     }),
     [filtersData],
   );
@@ -141,6 +145,8 @@ export default function UnitMain() {
       subjectName: resolved.subjectName ?? '',
       tags: resolved.tags ?? '',
       gluing: resolved.gluing ?? '',
+      cabinet: resolved.cabinet ?? '',
+      abc: resolved.abc ?? '',
     });
   };
 

@@ -16,6 +16,8 @@ export function buildSlFiltersForOptions(
   if (cur.subjectName) sl.category = [cur.subjectName];
   if (cur.tags) sl.tag = [toNumberIfPossible(cur.tags)];
   if (cur.gluing) sl.splice = [toNumberIfPossible(cur.gluing)];
+  if (cur.cabinet) sl.cabinet = [toNumberIfPossible(cur.cabinet)];
+  if (cur.abc) sl.abc = [cur.abc];
   return sl;
 }
 
@@ -53,6 +55,8 @@ export function filterFieldsToSources(ff: filterFields): FilterSource[] {
     { label: 'Категории', type: 'subjectName', values: ff.subjectName },
     { label: 'Теги', type: 'tags', values: ff.tags },
     { label: 'Склейка', type: 'gluing', values: ff.gluing },
+    { label: 'Кабинету', type: 'cabinet', values: ff.cabinet },
+    { label: 'ABC', type: 'abc', values: ff.abc },
   ];
 }
 
@@ -75,5 +79,7 @@ export function mapUnitOptionsToFilterFields(
     subjectName: mapList(options.category),
     tags: mapList(options.tag),
     gluing: mapList(options.splice),
+    cabinet: mapList(options.cabinet),
+    abc: mapList(options.abc),
   };
 }
