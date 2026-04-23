@@ -14,7 +14,7 @@ const STYLES = {
     'flex min-h-0 h-full flex-1 items-center justify-center font-medium text-sm leading-[100%]',
   ),
   thBase:
-    'font-sans! p-0! [&::before]:hidden !overflow-visible flex min-h-0! h-full! flex-col border-l! border-l-gray-600!',
+    'font-sans! p-0! [&::before]:hidden !overflow-visible flex min-h-0! h-full! flex-col border-b-1! border-b-gray-600!',
   tdBase: 'h-10! p-0! text-center! font-sans! text-sm!',
   cell: 'w-full h-full flex items-center justify-center',
 } as const;
@@ -80,8 +80,8 @@ const profitPlanCompletePercColumn = columnHelper.accessor(
     size: 80,
     enableSorting: false,
     meta: {
-      thClassName: clsx(STYLES.thBase, VIEW_PLAN_HEADER_BG_CLASS, '!border-l-0'),
-      tdClassName: clsx(STYLES.tdBase, VIEW_PLAN_CELL_BG_CLASS, '!border-l-0'),
+      thClassName: clsx(STYLES.thBase, VIEW_PLAN_HEADER_BG_CLASS, '!border-l-1'),
+      tdClassName: clsx(STYLES.tdBase, VIEW_PLAN_CELL_BG_CLASS, '!border-l-1'),
       tooltipText: 'Выполнено',
       showSortIcon: false,
       getExportValue: (cell) => {

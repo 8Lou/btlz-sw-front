@@ -1,10 +1,7 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import type { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
 import type { ChecklistTableBlock } from '@/app/checklist/[id]/blocks/types';
-import {
-  CONVERSIONS_SECTION_LEAF_COLUMN_IDS,
-  CONVERSIONS_DEFERRED_METRIC_COLUMNS,
-} from '@/app/checklist/[id]/blocks/conversions-block/config';
+import { CONVERSIONS_SECTION_LEAF_COLUMN_IDS } from '@/app/checklist/[id]/blocks/conversions-block/config';
 import {
   conversionsBasketGroupColumn,
   conversionsBuyoutsGroupColumn,
@@ -24,10 +21,6 @@ export type {
 } from '@/app/checklist/[id]/blocks/conversions-block/conversionTypes';
 
 export { CONVERSIONS_SECTION_LEAF_COLUMN_IDS };
-
-export const CONVERSIONS_DEFERRED_LEAF_COLUMN_IDS = CONVERSIONS_DEFERRED_METRIC_COLUMNS.map(
-  (c) => c.id,
-);
 
 export const conversionsBlock: ChecklistTableBlock<ChecklistRow> = {
   id: 'conversions',

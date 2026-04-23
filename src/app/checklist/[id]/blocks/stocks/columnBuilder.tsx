@@ -28,7 +28,8 @@ export const regionLocalizationScale: ColorScaleFunction = (value) => {
   if (value < 0.7) {
     return 'var(--color-cell-negative)';
   }
-  return '';
+  //TODO var(--color-background) белый цвет, нужен рефактор по неймингу всех цветов
+  return 'var(--color-background)';
 };
 
 const STYLES = {
@@ -133,7 +134,7 @@ export const buildRegionCountTotalColumn: (
     meta: {
       thClassName:
         '[&::before]:hidden border-l! border-l-gray-600! border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
-      tdClassName: 'p-0! border-l! border-l-gray-600!',
+      tdClassName: 'p-0! border-l! border-l-gray-600! bg-white!',
       tooltipText: 'Количество заказов с конкретного региона, шт',
     },
     cell: ({ row }) => {

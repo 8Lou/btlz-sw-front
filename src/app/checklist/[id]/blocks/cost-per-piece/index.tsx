@@ -295,7 +295,8 @@ const getGradientCellBackground = (
   normalizedRatio: number | null,
   config: CostPerPieceColumnConfig,
 ): string | undefined => {
-  if (normalizedRatio === null || config.gradientScale === 'none') return undefined;
+  //TODO var(--color-background) белый цвет, нужен рефактор по неймингу всех цветов
+  if (normalizedRatio === null || config.gradientScale === 'none') return 'var(--color-background)';
 
   if (config.gradientScale === 'green') {
     return config.conditionalFormatting === 'spp'

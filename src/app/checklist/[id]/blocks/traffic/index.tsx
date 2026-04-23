@@ -24,8 +24,11 @@ const openCardCountColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     const dynamicRaw = formatPercent(row.original.openCardDynamic, 0);
     const dynamic = dynamicRaw.startsWith('-') ? dynamicRaw : `+${dynamicRaw}`;
     return (
-      <div className="flex gap-2.5 justify-center items-center h-full w-full">
-        {counts} <span className="text-2xs">{dynamic}</span>
+      <div className="flex justify-center items-center h-full w-full">
+        <div className="inline-grid grid-cols-[2rem_1.95rem] items-center justify-center tabular-nums">
+          <div className="text-center">{counts}</div>
+          <div className="text-2xs tabular-nums text-center">{dynamic}</div>
+        </div>
       </div>
     );
   },
@@ -58,7 +61,7 @@ const avgPositionColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   meta: {
     thClassName:
       '[&::before]:hidden border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
-    tdClassName: 'h-10! p-0! text-center! font-sans! text-sm!',
+    tdClassName: 'bg-white! h-10! p-0! text-center! font-sans! text-sm!',
   },
   cell: ({ row }) => (
     <div className="flex justify-center text-center items-center h-full w-full">

@@ -27,7 +27,7 @@ const inWayToClientColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   meta: {
     thClassName:
       '[&::before]:hidden bg-purple-100 border-l! border-l-gray-600! border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
-    tdClassName: 'border-l! border-l-gray-600! p-0!',
+    tdClassName: 'border-l! border-l-gray-600! p-0! bg-white!',
     tooltipText: 'Количество товара в пути к клиенту накопительным итогом по дням',
   },
   cell: ({ row }) => {
@@ -46,7 +46,7 @@ const inWayFromClientColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   meta: {
     thClassName:
       '[&::before]:hidden bg-purple-100 border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
-    tdClassName: 'p-0!',
+    tdClassName: 'p-0! bg-white!',
     tooltipText: 'Количество товара в пути от клиента на склад накопительным итогом по дням',
   },
   cell: ({ row }) => {
@@ -65,7 +65,7 @@ const returnsPlanColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   meta: {
     thClassName:
       '[&::before]:hidden bg-purple-100 border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
-    tdClassName: 'p-0!',
+    tdClassName: 'p-0! bg-white!',
     tooltipText: 'Сколько планово должно вернуться на склад накопительным итогом по дням',
   },
   cell: ({ row }) => {
@@ -106,7 +106,7 @@ const stocksRubColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   meta: {
     thClassName:
       '[&::before]:hidden bg-purple-100 border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
-    tdClassName: 'p-0!',
+    tdClassName: 'p-0! bg-white!',
     tooltipText: 'Фактические остатки, доступные к заказу, накопительным итогом по дням в рублях',
   },
   cell: ({ row }) => {
@@ -125,7 +125,7 @@ const returnsPlanRubColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   meta: {
     thClassName:
       '[&::before]:hidden bg-purple-100 border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
-    tdClassName: 'p-0!',
+    tdClassName: 'p-0! bg-white!',
     tooltipText: 'Сколько планово должно вернуться на склад на каждый день в рублях',
   },
   cell: ({ row }) => {

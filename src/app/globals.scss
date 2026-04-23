@@ -14,10 +14,11 @@
   outline: none;
 }
 
+//TODO нужен рефактор по неймингу всех цветов
 @theme {
   --text-2xs: 0.625rem;
 
-  --color-text-white: #ffffff;
+  --color-text-white: #ffffff; //TODO: Дублирует --color-background
   --color-text-primary: #252f4a;
   --color-bg-hover: #f9f9f9;
   --color-border-input: #c4cada; //TODO: Дублирует --color-gray-400

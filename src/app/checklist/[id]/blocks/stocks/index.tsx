@@ -16,7 +16,7 @@ const localizationColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   meta: {
     thClassName:
       '[&::before]:hidden bg-purple-100 border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
-    tdClassName: 'p-0!',
+    tdClassName: 'p-0! bg-white!',
     tooltipText:
       'Средний % локальных заказов (заказ с того же региона, что и склад) за крайние 14 дней.\n\nЧем выше показатель - тем лучше загружены склады и тем легче вам подниматься по ключевым запросам в ТОП',
     tdStyles: (row) => ({
@@ -39,7 +39,7 @@ const stocksColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   meta: {
     thClassName:
       '[&::before]:hidden border-l! border-l-gray-600! bg-purple-100 border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
-    tdClassName: 'p-0! border-l! border-l-gray-600!',
+    tdClassName: 'p-0! border-l! border-l-gray-600! bg-white!',
     tooltipText: 'Фактические остатки, доступные к заказу, на каждый день в штуках',
   },
   cell: ({ row }) => {

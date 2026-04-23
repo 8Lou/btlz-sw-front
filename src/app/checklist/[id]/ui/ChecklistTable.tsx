@@ -12,6 +12,7 @@ const baseConfig: TableConfig = {
   enableVirtualization: false,
   enableColumnVirtualization: false,
   enableSectionBarRowSpan: true,
+  firstHeaderRowBorder: true,
   rowHeight: 40,
   trailingEmptySpacePx: 1035,
   lastDataRowBorder: true,

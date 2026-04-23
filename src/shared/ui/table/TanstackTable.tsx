@@ -245,7 +245,7 @@ const TanstackTable = <TRowData extends RowData>({
                         key="__prepend_toolbar__"
                         data-prepend-toolbar-cell
                         className={clsx(
-                          '!p-0 !h-auto !min-h-14 !cursor-default border-b border-b-gray-600 !bg-white',
+                          '!p-0 !h-auto !min-h-14 !cursor-default !bg-white',
                           '!shadow-none',
                           'items-stretch justify-stretch',
                           config.enableLeftShadow && 'first-unpinned-cell-shadow',
@@ -291,12 +291,18 @@ const TanstackTable = <TRowData extends RowData>({
                     : columnMeta?.thStyles;
 
                 const headerGridStyle = getHeaderCellGridStyle(gridItem, header);
+                const cellGridRowStart =
+                  typeof headerGridStyle.gridRowStart === 'number'
+                    ? headerGridStyle.gridRowStart
+                    : 1;
                 const cellGridRowEnd = isSpanAllRows
                   ? lastRowIndex + 2 // CSS grid lines 1-based: lastRowIndex=1 → line 3 = span all rows
                   : typeof headerGridStyle.gridRowEnd === 'number'
                     ? headerGridStyle.gridRowEnd
                     : lastRowIndex + 1;
+                const cellReachesTop = groupIndex === 0 || cellGridRowStart === 1;
                 const cellReachesBottom = isLastRow || cellGridRowEnd > lastRowIndex + 1;
+                const topBorderOnly = config.firstHeaderRowBorder && cellReachesTop;
 
                 const leafRowStart1Based = lastGroupRowIndex >= 0 ? lastGroupRowIndex + 2 : -1;
                 const cellEndsAtGroupBoundary =
@@ -313,11 +319,17 @@ const TanstackTable = <TRowData extends RowData>({
                       headerClassName,
                       extraClassName,
                       header.column.columnDef.meta?.tooltipText && 'has-tooltip-indicator',
+                      topBorderOnly &&
+                        !isSeparator &&
+                        !isBlockGap &&
+                        '!border-t !border-t-gray-600 !border-l-0 !border-r-0 !border-b-0',
                       cellReachesBottom &&
+                        !topBorderOnly &&
                         !isSeparator &&
                         !isBlockGap &&
                         'border-b border-b-gray-600',
                       !cellReachesBottom &&
+                        !topBorderOnly &&
                         cellEndsAtGroupBoundary &&
                         !isBlockGap &&
                         'border-b border-b-gray-300',
@@ -363,6 +375,7 @@ const TanstackTable = <TRowData extends RowData>({
                     const currentIsSeparator = !!header.column.columnDef.meta?.isSeparator;
                     const shouldRenderLeftBorder =
                       actualIndex > 0 &&
+                      !(config.firstHeaderRowBorder && groupIndex === 0) &&
                       !prevIsSeparator &&
                       !currentIsSeparator &&
                       !header.column.columnDef.meta?.isBlockGap;
