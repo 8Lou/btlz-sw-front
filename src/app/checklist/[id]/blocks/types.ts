@@ -1,6 +1,9 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import type { SectionConfig } from '@/shared/ui/section-bar-table';
-import { createSectionBarColumnDef } from '@/shared/ui/section-bar-table';
+import {
+  createSectionBarColumnDef,
+  type CreateSectionBarColumnOptions,
+} from '@/shared/ui/section-bar-table';
 
 export interface ChecklistTableBlock<TRow = unknown> {
   id: string;
@@ -25,6 +28,7 @@ export function composeColumnsWithSectionBars<TRow>(
     expandedSections: Record<string, boolean>;
     onExpandedSectionsChange: (next: Record<string, boolean>) => void;
   },
+  sectionBarOptions?: CreateSectionBarColumnOptions,
 ): ColumnDef<TRow>[] {
   const { expandedSections, onExpandedSectionsChange } = state;
 
@@ -32,7 +36,12 @@ export function composeColumnsWithSectionBars<TRow>(
     const isExpanded = expandedSections[section.id] ?? true;
     const onToggle = () =>
       onExpandedSectionsChange({ ...expandedSections, [section.id]: !isExpanded });
-    return createSectionBarColumnDef<TRow>(section, { isExpanded, onToggle });
+    return createSectionBarColumnDef<TRow>(
+      section,
+      { isExpanded, onToggle },
+      undefined,
+      sectionBarOptions,
+    );
   };
 
   return blocks.flatMap((block) =>

@@ -3,6 +3,9 @@ import type { ReactNode } from 'react';
 /** Высота строки tbody по умолчанию (px), если в `TableConfig.rowHeight` не задано */
 export const DEFAULT_TABLE_ROW_HEIGHT_PX = 59;
 
+/** Fallback высоты липкой шапки (px), совпадает с дефолтом `headerHeight` в TanstackTable */
+export const DEFAULT_TABLE_HEADER_HEIGHT_PX = 80;
+
 /** Нижняя граница ячеек последней центральной строки при включённом `lastDataRowBorder` */
 export const TABLE_LAST_DATA_ROW_BORDER_BOTTOM = '1px solid var(--color-gray-500)';
 

@@ -501,10 +501,14 @@ export default function MonthlyPlanningPage() {
 
   const columns = useMemo(
     () =>
-      composeColumnsWithSectionBars(PLANNING_TABLE_BLOCKS, {
-        expandedSections,
-        onExpandedSectionsChange: setExpandedSections,
-      }),
+      composeColumnsWithSectionBars(
+        PLANNING_TABLE_BLOCKS,
+        {
+          expandedSections,
+          onExpandedSectionsChange: setExpandedSections,
+        },
+        { stickyBodyLabelTopPx: 90 },
+      ),
     [expandedSections],
   );
 
