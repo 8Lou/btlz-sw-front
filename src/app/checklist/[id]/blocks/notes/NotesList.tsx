@@ -63,9 +63,9 @@ const NotesList = ({ date }: Props) => {
         textWrap
         parentClassName="h-full"
       >
-        <div className="w-full h-full flex items-center justify-center px-2 py-1 cursor-pointer overflow-hidden">
+        <div className="w-full h-full flex items-center justify-start px-2 py-1 cursor-pointer overflow-hidden">
           {note?.text && (
-            <p className="text-xs text-gray-800 leading-[1.4] line-clamp-2 break-words whitespace-pre-wrap m-0">
+            <p className="w-full text-left text-xs text-gray-800 leading-[1.4] line-clamp-2 break-words whitespace-pre-wrap m-0">
               {note.text}
             </p>
           )}
