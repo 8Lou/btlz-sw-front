@@ -30,6 +30,7 @@ import {
 } from '@/utils/format';
 import { type ColumnDef, type Table } from '@tanstack/react-table';
 import clsx from 'clsx';
+import type { MouseEvent } from 'react';
 import { TruncatedTextWithTooltip } from '@/shared/ui/tooltip';
 
 export const JAM_CLUSTER_COLUMN_ID = 'cluster';
@@ -107,14 +108,33 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
         spanAllRows: true,
       },
       header: () => <JamClusterColumnHeader />,
-      cell: ({ row }) => (
-        <div className="flex h-full items-start px-3 py-2 text-sm text-gray-900 w-full">
-          <TruncatedTextWithTooltip
-            text={row.original.textCluster ?? '-'}
-            className="line-clamp-1"
-          />
-        </div>
-      ),
+      cell: ({ row, table }) => {
+        const handleClick = (e: MouseEvent) => {
+          if (e.shiftKey) {
+            row.toggleSelected();
+            return;
+          }
+
+          const isSelected = row.getIsSelected();
+          table.resetRowSelection();
+
+          if (!isSelected) {
+            row.toggleSelected(true);
+          }
+        };
+
+        return (
+          <div
+            className="flex h-full items-start px-3 py-2 text-sm text-gray-900 w-full"
+            onClick={handleClick}
+          >
+            <TruncatedTextWithTooltip
+              text={row.original.textCluster ?? '-'}
+              className="line-clamp-1"
+            />
+          </div>
+        );
+      },
     },
     {
       id: 'totalFrequency_group',

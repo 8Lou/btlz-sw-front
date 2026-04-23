@@ -7,7 +7,12 @@ import { useJamFilters } from '@/app/jam/[id]/model/useJamFilters';
 import { useJamSorting } from '@/app/jam/[id]/model/useJamSorting';
 import { JamTable } from '@/app/jam/[id]/ui/JamTable';
 import { type WbJamRowDto } from '@/api/model/wb-jam.types';
-import { getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
+import {
+  getCoreRowModel,
+  getSortedRowModel,
+  type RowSelectionState,
+  useReactTable,
+} from '@tanstack/react-table';
 import { getJamColumns, JAM_CLUSTER_COLUMN_ID } from '@/app/jam/[id]/columns';
 import { getWbJamData } from '@/api/wb-jam.api';
 
@@ -29,16 +34,19 @@ export default function JamPage() {
 
   const [rows, setRows] = useState<WbJamRowDto[]>([]);
   const [summary, setSummary] = useState<WbJamRowDto | null>(null);
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const columns = useMemo(() => getJamColumns(rows), [rows]);
 
   useEffect(() => {
     if (!workspaceId || !selectedNmIdNumber || !dateFrom || !dateTo) {
       setRows([]);
       setSummary(null);
+      setRowSelection({});
       return;
     }
 
     let cancelled = false;
+    setRowSelection({});
 
     getWbJamData(workspaceId, selectedNmIdNumber, dateFrom, dateTo)
       .then((response) => {
@@ -61,11 +69,14 @@ export default function JamPage() {
   const table = useReactTable({
     data: rows,
     columns,
+    enableRowSelection: true,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     onSortingChange: setSorting,
+    onRowSelectionChange: setRowSelection,
     state: {
       sorting,
+      rowSelection,
     },
     meta: {
       summary: summary ?? undefined,
