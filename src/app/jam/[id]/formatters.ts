@@ -13,10 +13,11 @@ const JAM_CELL_WARNING_BG = 'var(--color-cell-warning)';
 const JAM_CELL_NEGATIVE_BG = 'var(--color-cell-negative)';
 const JAM_AVERAGE_POSITION_WARNING_THRESHOLD = 50;
 const JAM_AVERAGE_POSITION_NEGATIVE_THRESHOLD = 100;
-const JAM_CARD_CONV_NEGATIVE_RATIO = 0.5;
+const JAM_CARD_CONV_NEGATIVE_RATIO = 0.7;
+const JAM_CARD_CONV_COVERAGE_RATIO = 0.7;
 const JAM_ADV_PERCENT_WARNING_THRESHOLD = 0.6;
 const JAM_ADV_PERCENT_NEGATIVE_THRESHOLD = 0.8;
-const JAM_DRR_GRADIENT_MAX = 0.5;
+const JAM_DRR_GRADIENT_MAX = 0.4;
 const JAM_ADV_POTENTIAL_DEFAULT_MIDPOINT = 0.5;
 const JAM_POSITIVE_MIDPOINT_DEFAULT_MIN = 1;
 const JAM_POSITIVE_MIDPOINT_DEFAULT_RATIO = 0.5;
@@ -167,17 +168,18 @@ export function getJamPercentilePositiveStyle(
 
 export function getJamCardConvStyle(
   value: number | null | undefined,
-  secondRowValue: number | null | undefined,
+  summary: number | null | undefined,
+  coveragePerc: number | null | undefined,
 ): CSSProperties {
   if (value === null || value === undefined || value === 0) {
     return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
   }
 
-  if (value > (secondRowValue ?? 0)) {
+  if (value > (summary ?? 0) && (coveragePerc ?? 0) < JAM_CARD_CONV_COVERAGE_RATIO) {
     return { backgroundColor: JAM_CARD_CONV_POSITIVE_BG };
   }
 
-  if (value < (secondRowValue ?? 0) * JAM_CARD_CONV_NEGATIVE_RATIO) {
+  if (value < (summary ?? 0) * JAM_CARD_CONV_NEGATIVE_RATIO) {
     return { backgroundColor: JAM_CELL_NEGATIVE_BG };
   }
 
