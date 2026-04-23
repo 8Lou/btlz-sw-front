@@ -1,6 +1,5 @@
 //TODO: 945295310106e7ffda6b8caf0fe021487a7d0b6b - hotfix rewrite after demo
 
-import { getUnitData } from '@/api';
 import { useWorkspaceId } from '@/contexts/WorkspaceContext';
 import { ExpenseAccounting } from '@/features/unit/expense-accounting';
 import { useUnitCalcSignal } from '@/features/unit/expense-accounting/socket-processing';
@@ -12,6 +11,7 @@ import useExpenseAccountingStore from '@/app/unit/[id]/model/useExpenseAccountin
 import { UnitDataContext } from '@/app/unit/[id]/model/dataContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { expenseQueryKeys } from '@/features/unit/expense-accounting/api/barcodes.hooks';
+import { useRefetchRow } from '../model/useRefetchRow';
 
 export default function ExpenseAccountingRow({ row }: { row: Row<UnitRow> }) {
   const { close } = useExpenseAccountingStore();
@@ -25,6 +25,7 @@ export default function ExpenseAccountingRow({ row }: { row: Row<UnitRow> }) {
   const currentStatus = statusKey ? statuses[statusKey] : undefined;
   const currentStatusMarker = `${currentStatus?.calcId ?? ''}|${currentStatus?.date ?? ''}`;
   const queryClient = useQueryClient();
+  const refetchRow = useRefetchRow(patchRow);
 
   const handleClose = useCallback(() => {
     if (hasDraftChanges) {
@@ -32,29 +33,6 @@ export default function ExpenseAccountingRow({ row }: { row: Row<UnitRow> }) {
     }
     close();
   }, [close, hasDraftChanges]);
-
-  const refetchRow = useCallback(
-    async (nmId: number) => {
-      if (!workspaceId) return;
-      try {
-        const res = await getUnitData(workspaceId, [], 1, 1, {
-          nmId: [String(nmId)],
-          vendorCode: '',
-          brand: '',
-          subjectName: '',
-          tags: '',
-          gluing: '',
-        });
-        const updatedRow = res.data[0];
-        if (updatedRow) {
-          patchRow(nmId, updatedRow as unknown as Record<string, unknown>);
-        }
-      } catch (error) {
-        console.warn('[ExpenseAccountingRow] Failed to refetch row after recalculation:', error);
-      }
-    },
-    [workspaceId, patchRow],
-  );
 
   const handleMutationSuccess = useCallback(
     (nmId: number) => {

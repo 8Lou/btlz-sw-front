@@ -11,6 +11,8 @@ const emptyFilterFields = (): filterFields => ({
   subjectName: [],
   tags: [],
   gluing: [],
+  cabinet: [],
+  abc: [],
 });
 
 interface Params {

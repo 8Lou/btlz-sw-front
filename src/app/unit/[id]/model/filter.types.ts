@@ -6,6 +6,8 @@ export type filterFields = {
   subjectName: FilterField[];
   tags: FilterField[];
   gluing: FilterField[];
+  cabinet: FilterField[];
+  abc: FilterField[];
 };
 
 // TODO: Переименовать в FilterFieldStrList
@@ -16,6 +18,8 @@ export type frontFilters = {
   subjectName: string;
   tags: string;
   gluing: string;
+  cabinet: string;
+  abc: string;
 };
 
 // TODO: Переименовать в FrontSort

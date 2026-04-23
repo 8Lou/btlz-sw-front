@@ -6,6 +6,7 @@ import {
   type UnitStatus,
 } from '@/features/unit/expense-accounting/socket-processing/types';
 import { useEffect, useRef, useState } from 'react';
+import { useRefetchRow } from './useRefetchRow';
 
 interface UseUnitCalcWatchOptions {
   statuses: Record<string, UnitStatus>;
@@ -20,18 +21,19 @@ export function useUnitCalcWatch({
 }: UseUnitCalcWatchOptions) {
   const doneKeysSeenRef = useRef<Set<string>>(new Set());
   const [isCalcErrorsOpen, setIsCalcErrorsOpen] = useState(false);
+  const refetchRow = useRefetchRow(patchRow);
 
   useEffect(() => {
     Object.entries(statuses).forEach(([key, s]) => {
-      if (s.status === UnitStatusType.DONE && s.unitData && !doneKeysSeenRef.current.has(key)) {
+      if (s.status === UnitStatusType.DONE && !doneKeysSeenRef.current.has(key)) {
         const nmId = key.split('-')[1];
         if (nmId) {
-          patchRow(nmId, s.unitData);
+          refetchRow(nmId);
         }
         doneKeysSeenRef.current.add(key);
       }
     });
-  }, [statuses, patchRow]);
+  }, [statuses, refetchRow]);
 
   return {
     calcErrors: calcSignalErrors,
