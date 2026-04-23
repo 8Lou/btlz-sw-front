@@ -60,7 +60,7 @@ const renderSortableGroupHeader = (title: string, columnId: string, table: Table
       aria-label={`Sort by ${title}`}
     >
       <div className="flex-1 whitespace-pre-line text-center">{title}</div>
-      <div className="pr-3">
+      <div className="pr-1">
         <SortIcon width={14} height={14} sortState={sortState} />
       </div>
     </div>

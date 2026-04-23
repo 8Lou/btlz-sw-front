@@ -30,7 +30,13 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
   ) => {
     const [uncontrolledVisible, setUncontrolledVisible] = useState<boolean>(false);
     const [adjustedPlacement, setAdjustedPlacement] = useState<string>(placement);
-    const [popoverStyle, setPopoverStyle] = useState<CSSProperties>({});
+    const [popoverStyle, setPopoverStyle] = useState<CSSProperties>({
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      zIndex,
+      ...style,
+    });
     const [isPositionCalculated, setIsPositionCalculated] = useState<boolean>(false);
     const popoverRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLDivElement>(null);
