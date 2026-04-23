@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState, ReactNode } from 'react';
+import React, { useEffect, useRef, useState, ReactNode, CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 import styles from './InfoTooltip.module.scss';
@@ -39,7 +39,9 @@ const InfoTooltip = ({
   hasShadow = true,
 }: InfoTooltipProps) => {
   const [showTooltip, setShowTooltip] = useState(persistentlyVisible ?? false);
-  const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 });
+  const [tooltipPosition, setTooltipPosition] = useState<{ top: number; left: number } | null>(
+    null,
+  );
   const triggerRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -133,6 +135,15 @@ const InfoTooltip = ({
     ? ({ '--arrow-color': backgroundColor } as React.CSSProperties)
     : {};
 
+  const style: CSSProperties = tooltipPosition
+    ? {
+        top: `${tooltipPosition.top}px`,
+        left: `${tooltipPosition.left}px`,
+        backgroundColor: backgroundColor || undefined,
+        height: height ? `${height}px` : undefined,
+      }
+    : { display: 'none' };
+
   return (
     <div
       ref={triggerRef}
@@ -152,12 +163,7 @@ const InfoTooltip = ({
               !hasShadow && styles.noShadow,
               className,
             )}
-            style={{
-              top: `${tooltipPosition.top}px`,
-              left: `${tooltipPosition.left}px`,
-              backgroundColor: backgroundColor || undefined,
-              height: height ? `${height}px` : undefined,
-            }}
+            style={style}
           >
             {position === 'top' && <div className={styles.arrowTop} style={arrowStyle}></div>}
             {position === 'bottom' && <div className={styles.arrowBottom} style={arrowStyle}></div>}
