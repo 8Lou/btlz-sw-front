@@ -1,6 +1,6 @@
 {
   "name": "10X-frontend",
-  "version": "2.1.2",
+  "version": "2.2.2",
   "private": true,
   "scripts": {
     "start:dev": "next dev --turbopack",

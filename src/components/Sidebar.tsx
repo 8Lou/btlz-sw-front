@@ -213,7 +213,9 @@ export default function Sidebar() {
             workspaceId={workspaceId}
             isCollapsed={isCollapsed}
             setIsCollapsed={setIsCollapsed}
-            disabled={!ENABLED_PAGES.Planning}
+            disabled={
+              !isPageEnabled(ENABLED_PAGES.Planning, workspaceId ? Number(workspaceId) : undefined)
+            }
           />
         </div>
       </nav>
