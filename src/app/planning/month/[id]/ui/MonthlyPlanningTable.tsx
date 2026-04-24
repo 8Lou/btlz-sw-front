@@ -21,7 +21,7 @@ const config: TableConfig = {
   enableColumnVirtualization: false,
   enableSectionBarRowSpan: true,
   lastDataRowBorder: true,
-  trailingEmptySpacePx: 1020,
+  trailingEmptySpacePx: 1000,
 };
 
 export default function MonthlyPlanningTable({

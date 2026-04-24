@@ -140,7 +140,7 @@ export function createSectionBarColumnDef<TRow extends RowData>(
             }}
           >
             <span
-              className="uppercase text-sm font-medium tracking-wide text-center whitespace-nowrap"
+              className="uppercase text-sm font-medium tracking-wide text-center whitespace-nowrap mt-1"
               style={{
                 writingMode: 'vertical-rl',
                 transform: 'rotate(180deg)',
