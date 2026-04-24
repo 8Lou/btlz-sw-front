@@ -97,8 +97,6 @@ export const MONTHLY_PLANNING_UPSERT_NULL_IF_ZERO: (keyof MonthlyPlanningUpsertI
   'hranenieRub',
   'acquiringPerc',
   'taxTotalPerc',
-  'priemkaRub',
-  'additionalCosts',
   'spp',
   'priceBeforeSpp',
   'priceWithSpp',

@@ -6,6 +6,7 @@ import { EditableCell as SharedEditableCell } from '@/shared/ui/table/cells/edit
 import { useTableData } from '../../context/TableDataContext';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { selectScrollAndActivateEditableCell } from '@/shared/lib/cellTableNavigation';
+import { parseNumberValue } from '@/utils/format';
 import {
   getCellElement,
   useCellSelectionStore,
@@ -22,12 +23,9 @@ export default function EditableCell({
   cell,
   fieldName,
   formatValue = (val) => (val === null || val === undefined ? '' : String(val)),
-  parseValue = (str) => {
-    const num = Number(str);
-    return isNaN(num) ? null : num;
-  },
+  parseValue = parseNumberValue,
 }: EditableCellProps) {
-  const { updateRowData, onUpsertAndRefetch, editableCellStore } = useTableData();
+  const { onUpsertAndRefetch, editableCellStore } = useTableData();
   const nmId = cell.row.original.nmId;
   const normalizedCell = cell as Cell<MonthlyPlanningRow, number | null>;
   const rowIndex = cell.row.index;
@@ -67,10 +65,8 @@ export default function EditableCell({
           [fieldName]: normalizedValue,
         },
       ]);
-
-      updateRowData(nmId, { [fieldName]: normalizedValue } as Partial<MonthlyPlanningRow>);
     },
-    [fieldName, nmId, normalizedCell, onUpsertAndRefetch, updateRowData],
+    [fieldName, nmId, normalizedCell, onUpsertAndRefetch],
   );
 
   const handleInputKeyDown = useCallback(

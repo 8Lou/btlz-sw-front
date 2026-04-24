@@ -10,7 +10,13 @@ import {
   useReactTable,
   type VisibilityState,
 } from '@tanstack/react-table';
-import { MonthlyPlanningFilters, PlanType, DrrType } from './model/types';
+import {
+  MonthlyPlanningFilters,
+  MonthlyPlanningResponse,
+  MonthlyPlanningUpsertItem,
+  PlanType,
+  DrrType,
+} from './model/types';
 import { useMonthlyPlanningData } from './model/tableHooks';
 import {
   getInitialFilters,
@@ -30,7 +36,11 @@ import {
 import { getColumnVisibilityFromExpandedSections } from '@/shared/ui/section-bar-table';
 import type { MonthlyPlanningRow } from './model/MonthlyPlanningRow';
 import { TableDataProvider } from './context/TableDataContext';
-import { monthlyPlanningQueryKeys } from './model/useMonthlyPlanningQuery';
+import {
+  getMonthlyPlanningListQueryKey,
+  monthlyPlanningQueryKeys,
+  removePlannedSkusFromCache,
+} from './model/useMonthlyPlanningQuery';
 import MonthlyPlanningTable from './ui/MonthlyPlanningTable';
 import MonthlyPlanningHeader from './ui/MonthlyPlanningHeader';
 import { Button } from '@/shared/ui/button';
@@ -65,6 +75,7 @@ import {
   saveExpandedSections,
 } from './model/expandedSectionsStorage';
 import { useMonthlyPlanningUpsertQueue } from './hooks/useMonthlyPlanningUpsertQueue';
+import { useMonthPlanningTableVisibility } from './hooks/useMonthPlanningTableVisibility';
 
 const PINNED_COLUMNS = ['product', 'nm_id'] as const;
 
@@ -337,12 +348,27 @@ export default function MonthlyPlanningPage() {
     return run;
   }, []);
 
-  const handleUpsertAndRefetch = useMonthlyPlanningUpsertQueue({
+  const runMonthlyPlanningUpsert = useMonthlyPlanningUpsertQueue({
     workspaceId,
     month: planningMonth,
     year: planningYear,
     queryClient,
   });
+
+  const handleUpsertAndRefetch = useCallback(
+    async (items: Omit<MonthlyPlanningUpsertItem, 'date'>[]) => {
+      await runMonthlyPlanningUpsert(items);
+      if (workspaceId === undefined) return;
+
+      const key = getMonthlyPlanningListQueryKey(workspaceId, filters, plannedNmIds);
+      const fresh = queryClient.getQueryData<MonthlyPlanningResponse>(key);
+
+      if (fresh?.data !== undefined) {
+        setLocalData(fresh.data);
+      }
+    },
+    [runMonthlyPlanningUpsert, workspaceId, filters, plannedNmIds, queryClient],
+  );
 
   const handleApplySkuSelection = useCallback(
     async (selectedNmIds: number[]) => {
@@ -362,7 +388,16 @@ export default function MonthlyPlanningPage() {
       ]);
 
       if (!USE_MONTHLY_PLANNING_MOCK) {
-        queryClient.invalidateQueries({ queryKey: monthlyPlanningQueryKeys.all });
+        if (toAdd.length > 0) {
+          queryClient.invalidateQueries({ queryKey: monthlyPlanningQueryKeys.all });
+        } else if (toRemove.length > 0) {
+          removePlannedSkusFromCache(queryClient, {
+            workspaceId,
+            month: monthNum,
+            year,
+            removedNmIds: toRemove,
+          });
+        }
       }
     },
     [workspaceId, filters.month, filters.year, plannedNmIds, queryClient],
@@ -391,7 +426,12 @@ export default function MonthlyPlanningPage() {
           nmId: prev.nmId?.filter((id) => Number(id) !== nmId) ?? [],
         }));
         if (!USE_MONTHLY_PLANNING_MOCK) {
-          queryClient.invalidateQueries({ queryKey: monthlyPlanningQueryKeys.all });
+          removePlannedSkusFromCache(queryClient, {
+            workspaceId,
+            month: monthNum,
+            year,
+            removedNmIds: [nmId],
+          });
         }
       } catch (err) {
         const message =
@@ -493,11 +533,13 @@ export default function MonthlyPlanningPage() {
     [filteredData],
   );
 
-  const columnVisibilityWithSections = useMemo(
-    () =>
-      getColumnVisibilityFromExpandedSections(sectionConfigs, expandedSections, columnVisibility),
-    [sectionConfigs, expandedSections, columnVisibility],
-  );
+  const { columnVisibilityWithSections } = useMonthPlanningTableVisibility({
+    year: planningYear,
+    month: planningMonth,
+    sectionConfigs,
+    expandedSections,
+    columnVisibility,
+  });
 
   const columns = useMemo(
     () =>
