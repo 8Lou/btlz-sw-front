@@ -6,6 +6,12 @@ import { formatNumber, formatPercent } from '@/utils/format';
 import { COLOR_SCALES } from '@/shared/ui/table/cells/colorScale';
 
 const colorScale = COLOR_SCALES.checklist([0, 1]);
+const getOpenCardDynamicClassName = (value: number | null | undefined): string => {
+  if (typeof value !== 'number' || Number.isNaN(value)) return 'text-gray-500';
+  if (value > 0) return 'text-green-500';
+  if (value < 0) return 'text-red-500';
+  return 'text-gray-500';
+};
 
 const openCardCountColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   id: 'openCardCount',
@@ -21,13 +27,17 @@ const openCardCountColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   },
   cell: ({ row }) => {
     const counts = formatNumber(row.original.openCardCount.value);
+    const dynamicValue = row.original.openCardDynamic;
     const dynamicRaw = formatPercent(row.original.openCardDynamic, 0);
     const dynamic = dynamicRaw.startsWith('-') ? dynamicRaw : `+${dynamicRaw}`;
+    const dynamicClassName = getOpenCardDynamicClassName(dynamicValue);
     return (
-      <div className="flex justify-center items-center h-full w-full">
-        <div className="inline-grid grid-cols-[2rem_1.95rem] items-center justify-center tabular-nums">
-          <div className="text-center">{counts}</div>
-          <div className="text-2xs tabular-nums text-center">{dynamic}</div>
+      <div className="flex justify-center items-center h-full w-full tabular-nums">
+        <div className="flex items-center gap-1">
+          <span className="inline-flex w-[39px] justify-center">{counts}</span>
+          <span className={`inline-flex w-[29px] justify-center text-2xs ${dynamicClassName}`}>
+            {dynamic}
+          </span>
         </div>
       </div>
     );

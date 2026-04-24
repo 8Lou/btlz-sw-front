@@ -67,7 +67,7 @@ const HeaderCellContent = <TRowData extends RowData>({
         'items-stretch': !showSortIcon && headerCellStretch,
         'items-center justify-center': !showSortIcon && !headerCellStretch,
       })}
-      onClick={sortHandler}
+      onClick={showSortIcon ? sortHandler : undefined}
       role="button"
       tabIndex={0}
       aria-label={`Sort by ${typeof header.column.columnDef.header === 'string' ? header.column.columnDef.header : header.column.id}`}

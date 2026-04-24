@@ -11,8 +11,6 @@ interface ChecklistState {
   setWarnings: (warnings: WbWarning[]) => void;
   nmId?: number;
   setNmId: (nmId?: number) => void;
-  activeNoteDate: string | null;
-  setActiveNoteDate: (date: string | null) => void;
   /** Вариант селекта для каждого из трёх триплетов «Позиции в поиске» */
   searchPositionsGroupVariant: [
     SearchPositionsGroupVariant,
@@ -31,8 +29,6 @@ export const useChecklistStore = create<ChecklistState>((set) => ({
   warnings: [],
   setWarnings: (warnings) => set({ warnings }),
   setNmId: (nmId) => set({ nmId }),
-  activeNoteDate: null,
-  setActiveNoteDate: (date) => set({ activeNoteDate: date }),
   searchPositionsGroupVariant: [0, 0, 0],
   setSearchPositionsGroupVariant: (groupIndex, variant) =>
     set((s) => {

@@ -102,7 +102,7 @@ const stocksTotalColumn: ColumnDef<ChecklistRow> = columnHelper.display({
 const stocksRubColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   id: 'stocksRub',
   header: 'Сумма в остатках',
-  size: 80,
+  size: 100,
   meta: {
     thClassName:
       '[&::before]:hidden bg-purple-100 border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
@@ -121,7 +121,7 @@ const stocksRubColumn: ColumnDef<ChecklistRow> = columnHelper.display({
 const returnsPlanRubColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   id: 'returnsPlanRub',
   header: 'Сумма в плане возврата',
-  size: 80,
+  size: 100,
   meta: {
     thClassName:
       '[&::before]:hidden bg-purple-100 border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
@@ -140,7 +140,7 @@ const returnsPlanRubColumn: ColumnDef<ChecklistRow> = columnHelper.display({
 const allStocksRubColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   id: 'allStocksRub',
   header: 'Итого в остатках, руб.',
-  size: 80,
+  size: 100,
   meta: {
     thClassName:
       '[&::before]:hidden bg-purple-100 border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
