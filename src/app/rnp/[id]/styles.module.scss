@@ -18,14 +18,18 @@
 }
 
 .container {
-  padding: 0 16px;
-  height: calc(100vh - 70px);
-  display: flex;
-  flex-direction: column;
+  padding: 0;
+}
 
+.header {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.layoutContent {
+  padding: 0 16px 18px;
   @media (max-width: 1919px) {
-    padding: 0 6px;
-    height: calc(100vh - 60px);
+    padding: 0 6px 8px;
   }
 }
 

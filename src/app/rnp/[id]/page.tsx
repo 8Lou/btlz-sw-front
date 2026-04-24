@@ -689,10 +689,10 @@ export default function RnpPage() {
   }, [hasMore, isLoadingMore, isPrefetching, initialLoadDone, currentLimit]);
 
   return (
-    <LayoutTablePage>
-      <LayoutTablePage.Header>РНП</LayoutTablePage.Header>
+    <LayoutTablePage className={styles.container}>
+      <LayoutTablePage.Header className={styles.header}>РНП</LayoutTablePage.Header>
 
-      <LayoutTablePage.Content>
+      <LayoutTablePage.Content className={styles.layoutContent}>
         <div
           ref={horizontalScrollRef}
           onScroll={handleHorizontalScroll}
