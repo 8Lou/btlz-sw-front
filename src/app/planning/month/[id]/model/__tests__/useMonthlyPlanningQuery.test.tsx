@@ -1,7 +1,11 @@
 import React from 'react';
 import { renderHook } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useMonthlyPlanningQuery } from '../useMonthlyPlanningQuery';
+import {
+  monthlyPlanningQueryKeys,
+  removePlannedSkusFromCache,
+  useMonthlyPlanningQuery,
+} from '../useMonthlyPlanningQuery';
 import type { MonthlyPlanningFilters } from '../types';
 import { getMonthlyPlanningData } from '@/api';
 
@@ -78,5 +82,42 @@ describe('useMonthlyPlanningQuery', () => {
     );
 
     expect(result.current.isLoading).toBe(false);
+  });
+});
+
+describe('removePlannedSkusFromCache', () => {
+  it('removes nmIds from cached planned-skus', () => {
+    const queryClient = new QueryClient();
+    const workspaceId = 5;
+    const month = 3;
+    const year = 2026;
+    const key = monthlyPlanningQueryKeys.plannedSkus(workspaceId, month, year);
+    queryClient.setQueryData(key, { nmIds: [10, 20, 30] });
+
+    removePlannedSkusFromCache(queryClient, {
+      workspaceId,
+      month,
+      year,
+      removedNmIds: [20],
+    });
+
+    expect(queryClient.getQueryData(key)).toEqual({ nmIds: [10, 30] });
+  });
+
+  it('no-ops when cache is empty', () => {
+    const queryClient = new QueryClient();
+    const workspaceId = 1;
+    const month = 1;
+    const year = 2026;
+    const key = monthlyPlanningQueryKeys.plannedSkus(workspaceId, month, year);
+
+    removePlannedSkusFromCache(queryClient, {
+      workspaceId,
+      month,
+      year,
+      removedNmIds: [99],
+    });
+
+    expect(queryClient.getQueryData(key)).toBeUndefined();
   });
 });

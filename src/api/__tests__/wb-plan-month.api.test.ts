@@ -225,7 +225,7 @@ describe('wb-plan-month.api', () => {
       });
     });
 
-    it('sends null instead of 0 for expense-like optional fields', async () => {
+    it('sends null instead of 0 for expense-like fields, but keeps 0 for priemka, additional, markirovka', async () => {
       apiJson.mockResolvedValue(undefined);
 
       await upsertMonthlyPlanning(workspaceId, monthNum, [
@@ -251,8 +251,8 @@ describe('wb-plan-month.api', () => {
         hranenieRub: null,
         acquiringPerc: null,
         taxTotalPerc: null,
-        priemkaRub: null,
-        additionalCosts: null,
+        priemkaRub: 0,
+        additionalCosts: 0,
         markirovkaRub: 0,
       });
     });
@@ -260,7 +260,9 @@ describe('wb-plan-month.api', () => {
     it('propagates error when apiJson throws', async () => {
       apiJson.mockRejectedValue(new Error('API error'));
 
-      await expect(upsertMonthlyPlanning(workspaceId, monthNum, items)).rejects.toThrow('API error');
+      await expect(upsertMonthlyPlanning(workspaceId, monthNum, items)).rejects.toThrow(
+        'API error',
+      );
     });
   });
 

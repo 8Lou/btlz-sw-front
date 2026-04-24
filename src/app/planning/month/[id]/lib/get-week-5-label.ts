@@ -1,9 +1,8 @@
-export const getWeek5DaysCount = (year: number, month: number) => {
-  const daysInMonth = new Date(year, month, 0).getDate();
-  return Math.max(0, daysInMonth - 28);
-};
+import { getMonthPlanningWeek5DayCount } from '@/app/planning/month/[id]/lib/week-days';
+
+export const getWeek5DaysCount = getMonthPlanningWeek5DayCount;
 
 export const getWeek5Label = (year: number, month: number) => {
-  const days = getWeek5DaysCount(year, month);
+  const days = getMonthPlanningWeek5DayCount(year, month);
   return `Неделя 5 (${days} дн.)`;
 };
