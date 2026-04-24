@@ -42,7 +42,7 @@ export function JamHeaderFilters({
   }, [minDate, maxDate]);
 
   return (
-    <div className="py-2.5 px-4 flex gap-4 border-b border-b-gray-400 h-15">
+    <div className="py-2.5 px-4 flex gap-4 h-15">
       <DateRangePicker
         startDate={dateFrom}
         endDate={dateTo}

@@ -18,6 +18,7 @@ const config: TableConfig = {
   lastDataRowBorder: true,
   trailingEmptySpacePx: 1030,
   tableClassName: 'border-b border-gray-600 w-fit',
+  firstHeaderRowBorder: true,
 };
 
 interface Props {

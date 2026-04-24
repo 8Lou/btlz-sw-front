@@ -37,15 +37,27 @@ export const JAM_CLUSTER_COLUMN_ID = 'cluster';
 
 const summaryThClassName =
   '!h-7.5 !bg-green-50 !p-0 !text-sm !font-medium !text-black border-b border-b-gray-500';
-const commonThClassName = '!h-15 shadow-none bg-green-100';
+const generalThClassName = '!h-15 shadow-none border-l! border-gray-300!';
+const commonThClassName = clsx(generalThClassName, 'bg-green-100');
 const campaignSummaryThClassName =
   '!h-7.5 !bg-cream-50 !p-0 !text-sm !font-medium !text-black border-b border-b-gray-500';
-const campaignThClassName = '!h-15 shadow-none !bg-cream-100';
+const campaignThClassName = clsx(generalThClassName, '!bg-cream-100');
 const commonTdClassName = 'bg-gray-100';
 const textActive = '!text-secondary-active';
-const potentialThClassName = '!h-15 shadow-none !bg-peach-200';
+const potentialThClassName = clsx(generalThClassName, '!bg-peach-200');
 const potentialSummaryThClassName =
   '!h-7.5 !bg-peach-100 !p-0 !text-sm !font-medium !text-black border-b border-b-gray-500';
+
+const formatNullableCellValue = (
+  value: number | null | undefined,
+  formatter: (value: number) => string,
+) => {
+  if (value === null || value === undefined) {
+    return '-';
+  }
+
+  return formatter(value);
+};
 
 const renderSortableGroupHeader = (title: string, columnId: string, table: Table<WbJamRowDto>) => {
   const column = table.getColumn(columnId);
@@ -92,7 +104,7 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
   });
   const advPotentialScale = getNumericColumnMinMaxPercentileUpper(rows, (row) => row.advPotential);
   const metricsGapColumn = createTableGapColumn<WbJamRowDto>('metrics_gap', {
-    borderClassName: 'border-x! border-gray-500!',
+    borderClassName: 'border-x! border-gray-600!',
   });
 
   return [
@@ -103,7 +115,7 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
       size: 300,
       meta: {
         thClassName:
-          '!p-0 !items-stretch !cursor-default !shadow-none border-b border-b-gray-600 !bg-white',
+          '!p-0 !items-stretch !cursor-default border-b! border-b-gray-400! border-r! border-r-gray-400! !bg-white',
         tdClassName: '!bg-gray-100 !p-0 justify-start',
         spanAllRows: true,
       },
@@ -148,13 +160,17 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
         {
           accessorKey: 'totalFrequency',
           id: 'totalFrequency',
-          header: ({ table }) => formatNumberNullable(table.options.meta?.summary?.totalFrequency),
+          header: ({ table }) =>
+            formatNullableCellValue(
+              table.options.meta?.summary?.totalFrequency,
+              formatNumberNullable,
+            ),
           size: 100,
           meta: {
             thClassName: summaryThClassName,
             tdClassName: commonTdClassName,
           },
-          cell: ({ row }) => formatNumber(row.original.totalFrequency),
+          cell: ({ row }) => formatNullableCellValue(row.original.totalFrequency, formatNumber),
         },
       ],
     },
@@ -171,14 +187,18 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           accessorKey: 'coveragePerc',
           id: 'coveragePerc',
           header: ({ table }) =>
-            formatFractionPercentNullable(table.options.meta?.summary?.coveragePerc),
+            formatNullableCellValue(
+              table.options.meta?.summary?.coveragePerc,
+              formatFractionPercentNullable,
+            ),
           size: 100,
           meta: {
             thClassName: summaryThClassName,
             tdClassName: commonTdClassName,
             tdStyles: (row) => getJamClusterCoverageStyle(row.coveragePerc),
           },
-          cell: ({ row }) => formatFractionPercentNullable(row.original.coveragePerc),
+          cell: ({ row }) =>
+            formatNullableCellValue(row.original.coveragePerc, formatFractionPercentNullable),
         },
       ],
     },
@@ -195,7 +215,10 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           accessorKey: 'weightedAveragePosition',
           id: 'weightedAveragePosition',
           header: ({ table }) =>
-            formatNumberNullable(table.options.meta?.summary?.weightedAveragePosition),
+            formatNullableCellValue(
+              table.options.meta?.summary?.weightedAveragePosition,
+              formatNumberNullable,
+            ),
           size: 100,
           meta: {
             thClassName: summaryThClassName,
@@ -203,9 +226,7 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
             tdStyles: (row) => getJamAveragePositionStyle(row.weightedAveragePosition),
           },
           cell: ({ row }) =>
-            row.original.weightedAveragePosition
-              ? formatNumberNullable(row.original.weightedAveragePosition)
-              : '-',
+            formatNullableCellValue(row.original.weightedAveragePosition, formatNumberNullable),
         },
       ],
     },
@@ -227,14 +248,16 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
         {
           accessorKey: 'impressions',
           id: 'impressions',
-          header: ({ table }) => formatNumberNullable(table.options.meta?.summary?.impressions),
+          header: ({ table }) =>
+            formatNullableCellValue(table.options.meta?.summary?.impressions, formatNumberNullable),
           size: 100,
           meta: {
             thClassName: summaryThClassName,
             tdClassName: commonTdClassName,
             tdStyles: (row) => getJamViewsStyle(row.impressions, maxImpressions),
           },
-          cell: ({ row }) => formatNumberNullable(row.original.impressions),
+          cell: ({ row }) =>
+            formatNullableCellValue(row.original.impressions, formatNumberNullable),
         },
       ],
     },
@@ -249,14 +272,19 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
         {
           accessorKey: 'totalOpenCard',
           id: 'totalOpenCard',
-          header: ({ table }) => formatNumberNullable(table.options.meta?.summary?.totalOpenCard),
+          header: ({ table }) =>
+            formatNullableCellValue(
+              table.options.meta?.summary?.totalOpenCard,
+              formatNumberNullable,
+            ),
           size: 100,
           meta: {
             thClassName: summaryThClassName,
             tdClassName: commonTdClassName,
             tdStyles: (row) => getJamClicksStyle(row.totalOpenCard, maxTotalOpenCard),
           },
-          cell: ({ row }) => formatNumberNullable(row.original.totalOpenCard),
+          cell: ({ row }) =>
+            formatNullableCellValue(row.original.totalOpenCard, formatNumberNullable),
         },
       ],
     },
@@ -273,13 +301,18 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           accessorKey: 'openToCartConvJam',
           id: 'openToCartConvJam',
           header: ({ table }) =>
-            formatFractionPercentNullable(table.options.meta?.summary?.openToCartConvJam, 2),
+            formatNullableCellValue(table.options.meta?.summary?.openToCartConvJam, (value) =>
+              formatFractionPercentNullable(value, 2),
+            ),
           size: 100,
           meta: {
             thClassName: summaryThClassName,
             tdClassName: commonTdClassName,
           },
-          cell: ({ row }) => formatFractionPercentNullable(row.original.openToCartConvJam, 2),
+          cell: ({ row }) =>
+            formatNullableCellValue(row.original.openToCartConvJam, (value) =>
+              formatFractionPercentNullable(value, 2),
+            ),
         },
       ],
     },
@@ -294,14 +327,19 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
         {
           accessorKey: 'totalAddToCart',
           id: 'totalAddToCart',
-          header: ({ table }) => formatNumberNullable(table.options.meta?.summary?.totalAddToCart),
+          header: ({ table }) =>
+            formatNullableCellValue(
+              table.options.meta?.summary?.totalAddToCart,
+              formatNumberNullable,
+            ),
           size: 100,
           meta: {
             thClassName: summaryThClassName,
             tdClassName: commonTdClassName,
             tdStyles: (row) => getJamViewsStyle(row.totalAddToCart, maxTotalAddToCart),
           },
-          cell: ({ row }) => formatNumberNullable(row.original.totalAddToCart),
+          cell: ({ row }) =>
+            formatNullableCellValue(row.original.totalAddToCart, formatNumberNullable),
         },
       ],
     },
@@ -318,13 +356,18 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           accessorKey: 'cardToOrderConvJam',
           id: 'cardToOrderConvJam',
           header: ({ table }) =>
-            formatFractionPercentNullable(table.options.meta?.summary?.cardToOrderConvJam, 2),
+            formatNullableCellValue(table.options.meta?.summary?.cardToOrderConvJam, (value) =>
+              formatFractionPercentNullable(value, 2),
+            ),
           size: 100,
           meta: {
             thClassName: summaryThClassName,
             tdClassName: commonTdClassName,
           },
-          cell: ({ row }) => formatFractionPercentNullable(row.original.cardToOrderConvJam, 2),
+          cell: ({ row }) =>
+            formatNullableCellValue(row.original.cardToOrderConvJam, (value) =>
+              formatFractionPercentNullable(value, 2),
+            ),
         },
       ],
     },
@@ -339,7 +382,8 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
         {
           accessorKey: 'totalOrders',
           id: 'totalOrders',
-          header: ({ table }) => formatNumberNullable(table.options.meta?.summary?.totalOrders),
+          header: ({ table }) =>
+            formatNullableCellValue(table.options.meta?.summary?.totalOrders, formatNumberNullable),
           size: 100,
           meta: {
             thClassName: summaryThClassName,
@@ -347,7 +391,8 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
             tdStyles: (row) =>
               getJamPercentilePositiveStyle(row.totalOrders, { ...totalOrdersScale, min: 0 }),
           },
-          cell: ({ row }) => formatNumberNullable(row.original.totalOrders),
+          cell: ({ row }) =>
+            formatNullableCellValue(row.original.totalOrders, formatNumberNullable),
         },
       ],
     },
@@ -362,15 +407,17 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
         {
           accessorKey: 'salesPercent',
           id: 'salesPercent',
-          header: ({ table }) =>
-            formatFractionPercentNullable(table.options.meta?.summary?.salesPercent, 2),
+          header: '',
           size: 100,
           meta: {
             thClassName: summaryThClassName,
             tdClassName: commonTdClassName,
             tdStyles: (row) => getJamViewsStyle(row.salesPercent, maxSalesPercent),
           },
-          cell: ({ row }) => formatFractionPercentNullable(row.original.salesPercent, 2),
+          cell: ({ row }) =>
+            formatNullableCellValue(row.original.salesPercent, (value) =>
+              formatFractionPercentNullable(value, 2),
+            ),
         },
       ],
     },
@@ -386,7 +433,9 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           accessorKey: 'cartConvJam',
           id: 'cartConvJam',
           header: ({ table }) =>
-            formatFractionPercentNullable(table.options.meta?.summary?.cartConvJam, 2),
+            formatNullableCellValue(table.options.meta?.summary?.cartConvJam, (value) =>
+              formatFractionPercentNullable(value, 2),
+            ),
           size: 100,
           meta: {
             thClassName: summaryThClassName,
@@ -398,7 +447,10 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
                 row.coveragePerc,
               ),
           },
-          cell: ({ row }) => formatFractionPercentNullable(row.original.cartConvJam, 2),
+          cell: ({ row }) =>
+            formatNullableCellValue(row.original.cartConvJam, (value) =>
+              formatFractionPercentNullable(value, 2),
+            ),
         },
       ],
     },
@@ -421,13 +473,14 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
         {
           accessorKey: 'totalViews',
           id: 'totalViews',
-          header: ({ table }) => formatNumberNullable(table.options.meta?.summary?.totalViews),
+          header: ({ table }) =>
+            formatNullableCellValue(table.options.meta?.summary?.totalViews, formatNumberNullable),
           size: 100,
           meta: {
             thClassName: campaignSummaryThClassName,
             tdClassName: commonTdClassName,
           },
-          cell: ({ row }) => formatNumberNullable(row.original.totalViews),
+          cell: ({ row }) => formatNullableCellValue(row.original.totalViews, formatNumberNullable),
         },
       ],
     },
@@ -442,13 +495,15 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
         {
           accessorKey: 'totalClicks',
           id: 'totalClicks',
-          header: ({ table }) => formatNumberNullable(table.options.meta?.summary?.totalClicks),
+          header: ({ table }) =>
+            formatNullableCellValue(table.options.meta?.summary?.totalClicks, formatNumberNullable),
           size: 100,
           meta: {
             thClassName: campaignSummaryThClassName,
             tdClassName: commonTdClassName,
           },
-          cell: ({ row }) => formatNumberNullable(row.original.totalClicks),
+          cell: ({ row }) =>
+            formatNullableCellValue(row.original.totalClicks, formatNumberNullable),
         },
       ],
     },
@@ -463,13 +518,18 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           accessorKey: 'cpcAdv',
           id: 'cpcAdv',
           header: ({ table }) =>
-            formatCurrencyRubNullable(table.options.meta?.summary?.cpcAdv, 0, 2),
+            formatNullableCellValue(table.options.meta?.summary?.cpcAdv, (value) =>
+              formatCurrencyRubNullable(value, 0, 2),
+            ),
           size: 100,
           meta: {
             thClassName: campaignSummaryThClassName,
             tdClassName: commonTdClassName,
           },
-          cell: ({ row }) => formatCurrencyRubNullable(row.original.cpcAdv, 0, 2),
+          cell: ({ row }) =>
+            formatNullableCellValue(row.original.cpcAdv, (value) =>
+              formatCurrencyRubNullable(value, 0, 2),
+            ),
         },
       ],
     },
@@ -483,14 +543,20 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
         {
           accessorKey: 'ctr',
           id: 'ctr',
-          header: ({ table }) => formatFractionPercentNullable(table.options.meta?.summary?.ctr, 2),
+          header: ({ table }) =>
+            formatNullableCellValue(table.options.meta?.summary?.ctr, (value) =>
+              formatFractionPercentNullable(value, 2),
+            ),
           size: 100,
           meta: {
             thClassName: campaignSummaryThClassName,
             tdClassName: commonTdClassName,
             tdStyles: (row) => getJamViewsStyle(row.ctr, 0.1),
           },
-          cell: ({ row }) => formatFractionPercentNullable(row.original.ctr, 2),
+          cell: ({ row }) =>
+            formatNullableCellValue(row.original.ctr, (value) =>
+              formatFractionPercentNullable(value, 2),
+            ),
         },
       ],
     },
@@ -505,13 +571,18 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           accessorKey: 'totalSum',
           id: 'totalSum',
           header: ({ table }) =>
-            formatCurrencyRubNullable(table.options.meta?.summary?.totalSum, 0, 0),
+            formatNullableCellValue(table.options.meta?.summary?.totalSum, (value) =>
+              formatCurrencyRubNullable(value, 0, 0),
+            ),
           size: 100,
           meta: {
             thClassName: campaignSummaryThClassName,
             tdClassName: commonTdClassName,
           },
-          cell: ({ row }) => formatCurrencyRubNullable(row.original.totalSum, 0, 0),
+          cell: ({ row }) =>
+            formatNullableCellValue(row.original.totalSum, (value) =>
+              formatCurrencyRubNullable(value, 0, 0),
+            ),
         },
       ],
     },
@@ -525,14 +596,20 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
         {
           accessorKey: 'drr',
           id: 'drr',
-          header: ({ table }) => formatFractionPercentNullable(table.options.meta?.summary?.drr, 2),
+          header: ({ table }) =>
+            formatNullableCellValue(table.options.meta?.summary?.drr, (value) =>
+              formatFractionPercentNullable(value, 2),
+            ),
           size: 100,
           meta: {
             thClassName: campaignSummaryThClassName,
             tdClassName: commonTdClassName,
             tdStyles: (row) => getJamDrrStyle(row.drr),
           },
-          cell: ({ row }) => formatFractionPercentNullable(row.original.drr, 2),
+          cell: ({ row }) =>
+            formatNullableCellValue(row.original.drr, (value) =>
+              formatFractionPercentNullable(value, 2),
+            ),
         },
       ],
     },
@@ -547,14 +624,19 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           accessorKey: 'advPercent',
           id: 'advPercent',
           header: ({ table }) =>
-            formatFractionPercentNullable(table.options.meta?.summary?.advPercent, 0),
+            formatNullableCellValue(table.options.meta?.summary?.advPercent, (value) =>
+              formatFractionPercentNullable(value, 0),
+            ),
           size: 100,
           meta: {
             thClassName: campaignSummaryThClassName,
             tdClassName: commonTdClassName,
             tdStyles: (row) => getJamAdvPercentStyle(row.advPercent),
           },
-          cell: ({ row }) => formatFractionPercentNullable(row.original.advPercent, 0),
+          cell: ({ row }) =>
+            formatNullableCellValue(row.original.advPercent, (value) =>
+              formatFractionPercentNullable(value, 0),
+            ),
         },
       ],
     },
@@ -576,8 +658,7 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
         {
           accessorKey: 'cpmApi',
           id: 'cpmApi',
-          header: ({ table }) =>
-            formatCurrencyRubNullable(table.options.meta?.summary?.cpmApi, 0, 0),
+          header: '',
           size: 100,
           meta: {
             thClassName: campaignSummaryThClassName,
@@ -585,7 +666,9 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
             tdStyles: (row) => getJamCpmStyle(row.cpmApi, row.maxCpm),
           },
           cell: ({ row }) =>
-            row.original.cpmApi ? formatCurrencyRubNullable(row.original.cpmApi, 0, 0) : '-',
+            formatNullableCellValue(row.original.cpmApi, (value) =>
+              formatCurrencyRubNullable(value, 0, 0),
+            ),
         },
       ],
     },
@@ -599,15 +682,16 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
         {
           accessorKey: 'maxCpm',
           id: 'maxCpm',
-          header: ({ table }) =>
-            formatCurrencyRubNullable(table.options.meta?.summary?.maxCpm, 0, 0),
+          header: '',
           size: 100,
           meta: {
             thClassName: clsx(campaignSummaryThClassName, textActive),
             tdClassName: clsx(commonTdClassName, textActive),
           },
           cell: ({ row }) =>
-            row.original.maxCpm ? formatCurrencyRubNullable(row.original.maxCpm, 0, 0) : '-',
+            formatNullableCellValue(row.original.maxCpm, (value) =>
+              formatCurrencyRubNullable(value, 0, 0),
+            ),
         },
       ],
     },
@@ -622,7 +706,9 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           accessorKey: 'cpcGeneral',
           id: 'cpcGeneral',
           header: ({ table }) =>
-            formatCurrencyRubNullable(table.options.meta?.summary?.cpcGeneral, 2, 2),
+            formatNullableCellValue(table.options.meta?.summary?.cpcGeneral, (value) =>
+              formatCurrencyRubNullable(value, 2, 2),
+            ),
           size: 100,
           meta: {
             thClassName: campaignSummaryThClassName,
@@ -635,7 +721,9 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
               ),
           },
           cell: ({ row }) =>
-            row.original.cpcGeneral ? formatCurrencyRubNullable(row.original.cpcGeneral, 2, 2) : '',
+            formatNullableCellValue(row.original.cpcGeneral, (value) =>
+              formatCurrencyRubNullable(value, 2, 2),
+            ),
         },
       ],
     },
@@ -650,16 +738,18 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           accessorKey: 'maxCpcAdjusted',
           id: 'maxCpcAdjusted',
           header: ({ table }) =>
-            formatCurrencyRubNullable(table.options.meta?.summary?.maxCpcAdjusted, 2, 2),
+            formatNullableCellValue(table.options.meta?.summary?.maxCpcAdjusted, (value) =>
+              formatCurrencyRubNullable(value, 2, 2),
+            ),
           size: 100,
           meta: {
             thClassName: clsx(campaignSummaryThClassName, textActive),
             tdClassName: clsx(commonTdClassName, textActive),
           },
           cell: ({ row }) =>
-            row.original.maxCpcAdjusted
-              ? formatCurrencyRubNullable(row.original.maxCpcAdjusted, 2, 2)
-              : '-',
+            formatNullableCellValue(row.original.maxCpcAdjusted, (value) =>
+              formatCurrencyRubNullable(value, 2, 2),
+            ),
         },
       ],
     },
@@ -674,7 +764,9 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           accessorKey: 'cartPrice',
           id: 'cartPrice',
           header: ({ table }) =>
-            formatCurrencyRubNullable(table.options.meta?.summary?.cartPrice, 0, 0),
+            formatNullableCellValue(table.options.meta?.summary?.cartPrice, (value) =>
+              formatCurrencyRubNullable(value, 0, 0),
+            ),
           size: 100,
           meta: {
             thClassName: campaignSummaryThClassName,
@@ -687,7 +779,9 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
               ),
           },
           cell: ({ row }) =>
-            row.original.cartPrice ? formatCurrencyRubNullable(row.original.cartPrice, 0, 0) : '',
+            formatNullableCellValue(row.original.cartPrice, (value) =>
+              formatCurrencyRubNullable(value, 0, 0),
+            ),
         },
       ],
     },
@@ -702,16 +796,18 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           accessorKey: 'maxCartAdjusted',
           id: 'maxCartAdjusted',
           header: ({ table }) =>
-            formatCurrencyRubNullable(table.options.meta?.summary?.maxCartAdjusted, 0, 0),
+            formatNullableCellValue(table.options.meta?.summary?.maxCartAdjusted, (value) =>
+              formatCurrencyRubNullable(value, 0, 0),
+            ),
           size: 100,
           meta: {
             thClassName: clsx(campaignSummaryThClassName, textActive),
             tdClassName: clsx(commonTdClassName, textActive),
           },
           cell: ({ row }) =>
-            row.original.maxCartAdjusted
-              ? formatCurrencyRubNullable(row.original.maxCartAdjusted, 0, 0)
-              : '-',
+            formatNullableCellValue(row.original.maxCartAdjusted, (value) =>
+              formatCurrencyRubNullable(value, 0, 0),
+            ),
         },
       ],
     },
@@ -726,7 +822,9 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           accessorKey: 'orderPrice',
           id: 'orderPrice',
           header: ({ table }) =>
-            formatCurrencyRubNullable(table.options.meta?.summary?.orderPrice, 0, 0),
+            formatNullableCellValue(table.options.meta?.summary?.orderPrice, (value) =>
+              formatCurrencyRubNullable(value, 0, 0),
+            ),
           size: 100,
           meta: {
             thClassName: campaignSummaryThClassName,
@@ -739,7 +837,9 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
               ),
           },
           cell: ({ row }) =>
-            row.original.orderPrice ? formatCurrencyRubNullable(row.original.orderPrice, 0, 0) : '',
+            formatNullableCellValue(row.original.orderPrice, (value) =>
+              formatCurrencyRubNullable(value, 0, 0),
+            ),
         },
       ],
     },
@@ -754,16 +854,18 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           accessorKey: 'maxOrderAdjusted',
           id: 'maxOrderAdjusted',
           header: ({ table }) =>
-            formatCurrencyRubNullable(table.options.meta?.summary?.maxOrderAdjusted, 0, 0),
+            formatNullableCellValue(table.options.meta?.summary?.maxOrderAdjusted, (value) =>
+              formatCurrencyRubNullable(value, 0, 0),
+            ),
           size: 100,
           meta: {
             thClassName: clsx(campaignSummaryThClassName, textActive),
             tdClassName: clsx(commonTdClassName, textActive),
           },
           cell: ({ row }) =>
-            row.original.maxOrderAdjusted
-              ? formatCurrencyRubNullable(row.original.maxOrderAdjusted, 0, 0)
-              : '-',
+            formatNullableCellValue(row.original.maxOrderAdjusted, (value) =>
+              formatCurrencyRubNullable(value, 0, 0),
+            ),
         },
       ],
     },
@@ -788,14 +890,19 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           accessorKey: 'advPotential',
           id: 'advPotential',
           header: ({ table }) =>
-            formatFractionPercentNullable(table.options.meta?.summary?.advPotential, 0),
+            formatNullableCellValue(table.options.meta?.summary?.advPotential, (value) =>
+              formatFractionPercentNullable(value, 0),
+            ),
           size: 100,
           meta: {
             thClassName: potentialSummaryThClassName,
             tdClassName: commonTdClassName,
             tdStyles: (row) => getJamAdvPotentialStyle(row.advPotential, advPotentialScale),
           },
-          cell: ({ row }) => formatFractionPercentNullable(row.original.advPotential, 0),
+          cell: ({ row }) =>
+            formatNullableCellValue(row.original.advPotential, (value) =>
+              formatFractionPercentNullable(value, 0),
+            ),
         },
       ],
     },
@@ -812,14 +919,19 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           accessorKey: 'clicksPotential',
           id: 'clicksPotential',
           header: ({ table }) =>
-            formatNumberNullable(table.options.meta?.summary?.clicksPotential, 0),
+            formatNullableCellValue(table.options.meta?.summary?.clicksPotential, (value) =>
+              formatNumberNullable(value, 0),
+            ),
           size: 100,
           meta: {
             thClassName: potentialSummaryThClassName,
             tdClassName: commonTdClassName,
             tdStyles: (row) => getJamPositiveMidpointStyle(row.clicksPotential, maxClicksPotential),
           },
-          cell: ({ row }) => formatNumberNullable(row.original.clicksPotential, 0),
+          cell: ({ row }) =>
+            formatNullableCellValue(row.original.clicksPotential, (value) =>
+              formatNumberNullable(value, 0),
+            ),
         },
       ],
     },
@@ -836,7 +948,9 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           accessorKey: 'ordersPotential',
           id: 'ordersPotential',
           header: ({ table }) =>
-            formatNumberNullable(table.options.meta?.summary?.ordersPotential, 0),
+            formatNullableCellValue(table.options.meta?.summary?.ordersPotential, (value) =>
+              formatNumberNullable(value, 0),
+            ),
           size: 100,
           meta: {
             thClassName: potentialSummaryThClassName,
@@ -844,9 +958,9 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
             tdStyles: (row) => getJamViewsStyle(row.ordersPotential, maxOrdersPotential),
           },
           cell: ({ row }) =>
-            row.original.ordersPotential
-              ? formatNumberNullable(row.original.ordersPotential, 0)
-              : '-',
+            formatNullableCellValue(row.original.ordersPotential, (value) =>
+              formatNumberNullable(value, 0),
+            ),
         },
       ],
     },
@@ -864,7 +978,9 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
           accessorKey: 'profitPotential',
           id: 'profitPotential',
           header: ({ table }) =>
-            formatCurrencyRubNullable(table.options.meta?.summary?.profitPotential, 0, 0),
+            formatNullableCellValue(table.options.meta?.summary?.profitPotential, (value) =>
+              formatCurrencyRubNullable(value, 0, 0),
+            ),
           size: 100,
           meta: {
             thClassName: potentialSummaryThClassName,
@@ -872,9 +988,9 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
             tdStyles: (row) => getJamViewsStyle(row.profitPotential, maxProfitPotential),
           },
           cell: ({ row }) =>
-            row.original.profitPotential
-              ? formatCurrencyRubNullable(row.original.profitPotential, 0, 0)
-              : '-',
+            formatNullableCellValue(row.original.profitPotential, (value) =>
+              formatCurrencyRubNullable(value, 0, 0),
+            ),
         },
       ],
     },
