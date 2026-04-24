@@ -28,9 +28,14 @@ const buildSizeColumn = (size: string) => {
     id: `sizes${size}`,
     header: size,
     size: 80,
-    cell: ({ row }) => row.original.stocksSizes[size],
+    cell: ({ row }) => (
+      <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
+        {row.original.stocksSizes[size]}
+      </div>
+    ),
     meta: {
       thClassName: 'bg-purple-100 border-b! border-b-gray-600!',
+      tdClassName: 'p-0!',
       tdStyles: (data) => ({
         background: getColor(data.stocksSizes[size]),
       }),

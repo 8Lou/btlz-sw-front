@@ -11,16 +11,19 @@ import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
 import { useNotes, useCreateNote, useUpdateNote } from '@/app/checklist/[id]/model/useNotes';
 import { useChecklistStore } from '@/app/checklist/[id]/model/checklistStore';
+import type { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
+import type { Row, Table } from '@tanstack/react-table';
 
 interface Props {
   date: string;
+  row: Row<ChecklistRow>;
+  table: Table<ChecklistRow>;
 }
 
-const NotesList = ({ date }: Props) => {
+const NotesList = ({ date, row, table }: Props) => {
   const { workspace } = useWorkspace();
   const workspaceId = workspace?.id ?? 0;
   const nmId = useChecklistStore((s) => s.nmId);
-  const setActiveNoteDate = useChecklistStore((s) => s.setActiveNoteDate);
   const popoverRef = useRef<PopoverRef>(null);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -33,7 +36,12 @@ const NotesList = ({ date }: Props) => {
 
   function handleVisibleChange(open: boolean) {
     setIsOpen(open);
-    setActiveNoteDate(open ? date : null);
+    if (open) {
+      table.resetRowSelection();
+      row.toggleSelected(true);
+      return;
+    }
+    row.toggleSelected(false);
   }
 
   return (
@@ -123,7 +131,7 @@ const NotePopoverContent = ({
           {isEditing ? 'Редактирование заметки' : 'Создание заметки'}
         </span>
         <Textarea
-          className="min-h-0! text-xs"
+          className="min-h-0! text-xs bg-white!"
           rows={3}
           value={text}
           onChange={handleTextChange}

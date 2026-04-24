@@ -106,7 +106,7 @@ const cardRatingColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   },
   cell: ({ row }) => {
     return (
-      <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
+      <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden bg-white!">
         {formatNumber(row.original.cardRating, 2)}
       </div>
     );

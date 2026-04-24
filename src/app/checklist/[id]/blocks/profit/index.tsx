@@ -38,7 +38,7 @@ const profitColumns = [
       const value = avgPrice?.value ?? null;
       const ratio = avgPrice?.gradientValue ?? null;
       const cellBackgroundColor =
-        ratio !== null ? avgPriceColorScale(Math.max(0, Math.min(1, ratio))) : undefined;
+        ratio !== null ? avgPriceColorScale(Math.max(0, Math.min(1, ratio))) : '#fff';
 
       return (
         <div
@@ -57,7 +57,7 @@ const profitColumns = [
     meta: {
       thClassName:
         '[&::before]:hidden bg-green-200 border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
-      tdClassName: 'p-0! border-l! border-l-gray-600!',
+      tdClassName: 'p-0!',
       tooltipText: 'Цена, по который с нами, как с селлерами, рассчитывается ВБ',
     },
     cell: ({ row }) => {

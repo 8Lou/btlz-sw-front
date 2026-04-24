@@ -10,6 +10,7 @@ import {
 import { viewPlanBlock } from '@/app/checklist/[id]/blocks/view-plan-block';
 import { conversionsBlock } from '@/app/checklist/[id]/blocks/conversions-block';
 import { ransomPercentageBlock } from '@/app/checklist/[id]/blocks/ransom-percentage-block';
+import { dateOrderBlock } from '@/app/checklist/[id]/blocks/date-order-block';
 
 export {
   composeColumns,
@@ -38,6 +39,7 @@ import { profitBlock } from '@/app/checklist/[id]/blocks/profit';
 import { costPerPieceBlock } from '@/app/checklist/[id]/blocks/cost-per-piece';
 import { transfersBlock } from './transfers';
 import { ratingBlock } from './rating';
+import { marginalityBlock } from '@/app/checklist/[id]/blocks/marginality';
 
 export const builtChecklistTableBlocks: (
   response?: ChecklistResponse,
@@ -69,11 +71,13 @@ export const builtChecklistTableBlocks: (
   ratingBlock,
   createTableGapBlock('dividing_block_6', { showRightLine: false }),
   conversionsBlock,
-  createTableGapBlock('dividing_block_7', { showRightLine: false }),
+  createTableGapBlock('dividing_block_7', { showRightLine: false, showLeftLine: false }),
   ransomPercentageBlock,
+  dateOrderBlock,
   createTableGapBlock('dividing_block_8', { showRightLine: false, showLeftLine: false }),
   profitBlock,
   costPerPieceBlock,
+  marginalityBlock,
   viewPlanBlock,
 ];
 

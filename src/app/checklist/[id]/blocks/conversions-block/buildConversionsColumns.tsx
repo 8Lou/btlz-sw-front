@@ -42,10 +42,10 @@ import {
 const STYLES = {
   headerSub: 'h-8.75 flex items-center justify-center font-medium text-sm leading-[100%]',
   groupHeaderThBase:
-    '[&::before]:hidden border-b! border-gray-300! h-8.70! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0!',
-  cell: 'w-full h-full flex items-center justify-center',
+    '[&::before]:hidden border-b! border-gray-300! h-8.70! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! border-r! border-r-gray-500!',
+  cell: 'w-full h-full flex items-center justify-center border-gray-300',
   thBase: 'font-sans! p-0! [&::before]:hidden !overflow-visible flex min-h-0! h-full! flex-col',
-  tdBase: 'h-10! p-0! text-center! font-sans! text-sm!',
+  tdBase: 'h-10! p-0! text-center! font-sans! text-sm! border-r border-r-gray-300!',
 } as const;
 
 const TONES = {
@@ -237,10 +237,11 @@ const renderHeaderFull = (
 
 const createMetricColumn = (
   config: ConversionMetricColumnConfig,
-  options: { headerSubBgClass: string; hideLeftBorder: boolean },
+  options: { headerSubBgClass: string; hideLeftBorder: boolean; showRightBorder: boolean },
 ): ColumnDef<ChecklistRow> => {
-  const { headerSubBgClass, hideLeftBorder } = options;
+  const { headerSubBgClass, hideLeftBorder, showRightBorder } = options;
   const borderExtras = hideLeftBorder ? '!border-l-0' : undefined;
+  const rightBorderExtras = showRightBorder ? 'border-r! border-r-gray-500!' : undefined;
 
   return columnHelper.accessor((row: ChecklistRow) => config.rowValue(row) as unknown, {
     id: config.id,
@@ -254,8 +255,9 @@ const createMetricColumn = (
         headerSubBgClass,
         'border-l! border-l-gray-300!',
         borderExtras,
+        rightBorderExtras,
       ),
-      tdClassName: clsx(STYLES.tdBase, borderExtras),
+      tdClassName: clsx(STYLES.tdBase, borderExtras, rightBorderExtras),
       ...(config.tooltip ? { tooltipText: config.tooltip } : {}),
       showSortIcon: false,
       headerCellStretch: true,
@@ -312,6 +314,7 @@ const mapSubgroupLeafColumns = (configs: ConversionMetricColumnConfig[]) =>
     createMetricColumn(cfg, {
       headerSubBgClass: TONES.headerSubBgClass,
       hideLeftBorder: index > 0,
+      showRightBorder: index === configs.length - 1,
     }),
   );
 
@@ -473,7 +476,7 @@ export const conversionsCardCrColumn = columnHelper.accessor(
       const hasInlineBg = picked.style?.backgroundColor != null;
       return (
         <div
-          className={clsx(!hasInlineBg && '!bg-gray-light', picked.className, STYLES.cell)}
+          className={clsx(!hasInlineBg && 'bg-white!', picked.className, STYLES.cell)}
           style={picked.style}
         >
           {text}
