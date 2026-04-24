@@ -55,6 +55,7 @@ export function DateRangePicker({
         maxDate={maxDate}
         popperPlacement="bottom-start"
         popperProps={{ strategy: 'fixed' }}
+        popperClassName="z-25!"
         enableTabLoop={false}
         showPopperArrow={false}
         customInput={
