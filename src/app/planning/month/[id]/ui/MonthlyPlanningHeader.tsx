@@ -8,7 +8,7 @@ import FilterIcon from '@/public/images/icons/FilterIcon';
 import BlockHeaderVisibilitySettings from './BlockHeaderVisibilitySettings';
 import { FilterPopoverTrigger, FilterPopoverContent } from '@/shared/ui/filter-popover';
 import type { FilterPopoverRenderContext } from '@/shared/ui/filter-popover/FilterPopoverTrigger';
-import type { ComponentProps, CSSProperties } from 'react';
+import type { ComponentProps } from 'react';
 import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 import type { MonthlyPlanningFilters } from '../model/types';
 import MonthPicker from './MonthPicker';
@@ -16,20 +16,9 @@ import WeeklyCalculationToggle from './WeeklyCalculationToggle';
 import { useMonthlyPlanningFilters } from '../hooks/useMonthlyPlanningFilters';
 import { getCurrentMonth } from '@/shared/utils/dateUtils';
 import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
-import { MonthPlanDeleteConfirmPopoverContent } from './MonthPlanDeleteConfirmModal';
+import { DeleteConfirmPopoverContent } from '@/shared/ui/popover/DeleteConfirmPopoverContent';
 
 type FilterContentProps = ComponentProps<typeof FilterPopoverContent>;
-
-const addSkuDeleteConfirmPopoverInnerStyle: CSSProperties = {
-  borderRadius: 0,
-  background: 'transparent',
-  boxShadow: 'none',
-};
-
-const addSkuDeleteConfirmPortalSurfaceClass = clsx(
-  'box-border! animate-none! rounded-lg! border! border-gray-300! bg-background!',
-  '!min-w-50.5 !w-50.5',
-);
 
 export type AddSkuRemoveConfirmPopoverProps = {
   open: boolean;
@@ -111,11 +100,9 @@ const MonthlyPlanningHeader = ({
               onVisibleChange={addSkuRemoveConfirmPopover.onOpenChange}
               clickOutSideClb={addSkuRemoveConfirmPopover.onClose}
               zIndex={2100}
-              portalClassName={addSkuDeleteConfirmPortalSurfaceClass}
-              forceInnerStyles={addSkuDeleteConfirmPopoverInnerStyle}
               content={
-                <MonthPlanDeleteConfirmPopoverContent
-                  headerText={addSkuRemoveConfirmPopover.headerText ?? 'Удалить данные о товарах?'}
+                <DeleteConfirmPopoverContent
+                  title={addSkuRemoveConfirmPopover.headerText ?? 'Удалить эту запись?'}
                   onClose={addSkuRemoveConfirmPopover.onClose}
                   onConfirm={addSkuRemoveConfirmPopover.onConfirm}
                   isLoading={addSkuRemoveConfirmPopover.isLoading}

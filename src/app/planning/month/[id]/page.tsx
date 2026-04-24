@@ -623,7 +623,6 @@ export default function MonthlyPlanningPage() {
               onClose: handleCancelAddSkuRemoveConfirm,
               onConfirm: handleConfirmAddSkuRemove,
               isLoading: isAddSkuRemoveConfirmLoading,
-              headerText: 'Удалить данные о товарах?',
             }}
             isProductFilterEnabled={plannedNmIds.length > 0}
           />

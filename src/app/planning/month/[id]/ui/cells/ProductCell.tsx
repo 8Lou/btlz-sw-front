@@ -9,7 +9,7 @@ import { Row } from '@tanstack/react-table';
 import type { MonthlyPlanningRow } from '@/app/planning/month/[id]/model';
 import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
 import { PopoverDeleteMenuContent } from '@/shared/ui/popover/PopoverDeleteMenuContent';
-import { MonthPlanDeleteConfirmPopoverContent } from '../MonthPlanDeleteConfirmModal';
+import { DeleteConfirmPopoverContent } from '@/shared/ui/popover/DeleteConfirmPopoverContent';
 import { useProductCellDeleteFlow } from '@/app/planning/month/[id]/hooks/useProductCellDeleteFlow';
 
 const portalPopoverSurfaceBase = clsx(
@@ -20,8 +20,6 @@ const portalPopoverSurfaceBase = clsx(
 );
 
 const deleteMenuPortalSurfaceClass = clsx(portalPopoverSurfaceBase, '!min-w-29 !w-29');
-
-const deleteConfirmPortalSurfaceClass = clsx(portalPopoverSurfaceBase, '!min-w-50.5 !w-50.5');
 
 export default function ProductCell({ row }: { row: Row<MonthlyPlanningRow> }) {
   const data = row.original;
@@ -124,9 +122,8 @@ export default function ProductCell({ row }: { row: Row<MonthlyPlanningRow> }) {
                 onVisibleChange={handleVisibleChange}
                 clickOutSideClb={closeConfirmModal}
                 zIndex={2100}
-                portalClassName={deleteConfirmPortalSurfaceClass}
                 content={
-                  <MonthPlanDeleteConfirmPopoverContent
+                  <DeleteConfirmPopoverContent
                     onClose={closeConfirmModal}
                     onConfirm={handleConfirmDelete}
                     isLoading={isDeleting}

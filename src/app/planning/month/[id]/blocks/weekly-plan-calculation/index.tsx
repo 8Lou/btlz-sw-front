@@ -38,7 +38,7 @@ const WEEK_CONFIG = {
 
 const STYLES = {
   headerMain: clsx(
-    'box-border flex h-15 w-full min-w-0 shrink-0 items-center justify-center',
+    'box-border flex h-16.5 w-full min-w-0 shrink-0 items-center justify-center',
     'border-b border-gray-300 font-semibold text-sm leading-[120%] whitespace-pre-line',
   ),
   headerSub: clsx(
@@ -46,7 +46,7 @@ const STYLES = {
   ),
   cell: clsx('w-full h-full min-h-full flex items-center justify-center'),
   thBase: clsx(
-    '!h-22.5 !font-sans !p-0 [&::before]:hidden',
+    'h-24! font-sans! p-0! [&::before]:hidden',
     'flex min-h-0 w-full flex-col !items-stretch overflow-visible',
   ),
   tdBase: clsx('!p-0 !text-center !font-sans !text-sm'),

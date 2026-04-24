@@ -57,11 +57,11 @@ const MonthlyForecastOrdersHeader = () => {
 };
 
 const monthlyForecastSharedStyles = clsx(
-  '!max-h-15 !min-h-7.5 !p-0 !text-center',
-  '!bg-weekly-header !font-sans !font-medium !text-sm !leading-[120%]',
+  'max-h-17! min-h-7.5! p-0! text-center!',
+  'bg-weekly-header! font-sans! font-medium! text-sm! leading-[120%]',
 );
 const periodSharedStyles = clsx(
-  '!bg-white !p-0 !text-center !font-sans !font-medium !text-sm !leading-[120%]',
+  'bg-white! p-0! text-center! font-sans! font-medium! text-sm! leading-[120%]',
   'flex items-center justify-center',
 );
 

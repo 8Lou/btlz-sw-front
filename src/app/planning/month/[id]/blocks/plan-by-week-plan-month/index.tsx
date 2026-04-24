@@ -60,6 +60,7 @@ const DrrTypeHeader = () => {
       defaultValue={defaultValue}
       onChange={handleChange}
       renderLabel={renderLabel}
+      className="w-full min-w-36"
     />
   );
 };
@@ -132,7 +133,12 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
       const canSort = column.getCanSort();
       return (
         <div className="flex flex-col h-full w-full">
-          <div className={clsx(headerClass, '!border-b !border-gray-300')}>
+          <div
+            className={clsx(
+              headerBgClass,
+              'flex min-h-9! w-full items-center justify-center border-b border-gray-300 px-0.5 text-center font-medium text-sm leading-[100%]',
+            )}
+          >
             {config.header ? config.header() : config.name}
           </div>
           <div className={clsx(headerClass, 'flex flex-row items-center')}>

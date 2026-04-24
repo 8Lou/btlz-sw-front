@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useCallback, useRef, useState } from 'react';
-import Button from '@/shared/ui/button/Button';
 import { TrashIcon } from '@/icons';
 import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
+import { DeleteConfirmPopoverContent } from '@/shared/ui/popover/DeleteConfirmPopoverContent';
 import type { PopoverRef } from '@/shared/ui/popover/types';
 
 interface Props {
@@ -51,31 +51,12 @@ export function DeleteTableRowActionCell({
       clickOutSideClb={handleClose}
       zIndex={2000}
       content={
-        <div className="w-39.75 h-30 p-4">
-          <div className="text-xs text-gray-700 pb-2.25 border-b border-b-gray-20 mb-2">
-            {confirmTitle}
-          </div>
-          <div className="flex flex-col justify-center gap-1.5">
-            <Button
-              size="xs"
-              variant="ghost"
-              className="cursor-pointer font-medium text-red-600"
-              disabled={isDeleting}
-              onClick={handleDelete}
-            >
-              Удалить
-            </Button>
-            <Button
-              variant="ghost"
-              size="xs"
-              onClick={handleClose}
-              className="cursor-pointer font-medium text-gray-700"
-              disabled={isDeleting}
-            >
-              Отменить
-            </Button>
-          </div>
-        </div>
+        <DeleteConfirmPopoverContent
+          title={confirmTitle}
+          onClose={handleClose}
+          onConfirm={handleDelete}
+          isLoading={isDeleting}
+        />
       }
     >
       <TrashIcon className="text-gray-600 hover:text-primary-500" />
