@@ -20,7 +20,8 @@ const PROTECTED_ROUTES: Record<keyof typeof ENABLED_PAGES, string[]> = {
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const workspaceId = parseInt(pathname.split('/')[2] ?? '') || undefined;
+  const workspaceIdSegment = pathname.split('/').find((segment) => /^\d+$/.test(segment));
+  const workspaceId = workspaceIdSegment ? Number(workspaceIdSegment) : undefined;
 
   for (const [pageName, patterns] of Object.entries(PROTECTED_ROUTES)) {
     if (!isPageEnabled(ENABLED_PAGES[pageName as keyof typeof ENABLED_PAGES], workspaceId)) {
