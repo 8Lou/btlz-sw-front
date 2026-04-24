@@ -314,8 +314,23 @@ body {
 
 /* Тень на правом крае последней закреплённой слева колонки — видна при горизонтальном скролле */
 .pinned-left-edge-shadow {
-  box-shadow: 8px 0px 10px rgba(0, 0, 0, 0.1);
   border-right: 1px solid var(--color-gray-400);
+  overflow: visible;
+
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: -20px;
+    bottom: 0;
+    width: 20px;
+    background: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.1) 0%,
+      rgba(0, 0, 0, 0.02) 60%,
+      transparent
+    );
+  }
 }
 
 .checklist-row-selection tr[aria-selected='true'] > td {
