@@ -26,5 +26,5 @@ export const ENABLED_PAGES = {
   Stock: isDevEnvironment,
   TelegramReport: isDevEnvironment,
   ExternalCosts: isTestEnabled,
-  Planning: (workspaceId: number) => UNIT_ALLOWED_WORKSPACE_IDS.includes(workspaceId),
+  Planning: (workspaceId: number) => workspaceId === 54,
 } satisfies Record<string, PageEnabled>;
