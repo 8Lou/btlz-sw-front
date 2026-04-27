@@ -1,6 +1,7 @@
 export interface SectionConfig {
   id: string;
   label: string;
+  counter?: number;
   barColor?: string;
   fontColor?: string;
   defaultExpanded?: boolean;

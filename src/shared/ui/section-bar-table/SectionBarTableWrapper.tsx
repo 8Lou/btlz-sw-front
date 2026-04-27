@@ -78,6 +78,8 @@ export default function SectionBarTableWrapper({
         const isExpanded = expandedSections[section.id] ?? true;
         const barColor = section.barColor ?? DEFAULT_BAR_COLOR;
         const fontColor = section.fontColor ?? 'var(--color-gray-700)';
+        const sectionLabel =
+          section.counter === undefined ? section.label : `${section.label} (${section.counter})`;
 
         return (
           <div
@@ -95,7 +97,7 @@ export default function SectionBarTableWrapper({
               onClick={() => toggleSection(section.id)}
               className="flex items-center justify-center w-full py-1.5 border-b hover:opacity-80 transition-opacity"
               style={{ borderColor: BAR_BORDER_COLOR }}
-              aria-label={isExpanded ? `Свернуть ${section.label}` : `Развернуть ${section.label}`}
+              aria-label={isExpanded ? `Свернуть ${sectionLabel}` : `Развернуть ${sectionLabel}`}
             >
               <ChevronRightIcon
                 width={14}
@@ -113,7 +115,7 @@ export default function SectionBarTableWrapper({
                   transform: 'rotate(180deg)',
                 }}
               >
-                {section.label}
+                {sectionLabel}
               </span>
             </div>
           </div>

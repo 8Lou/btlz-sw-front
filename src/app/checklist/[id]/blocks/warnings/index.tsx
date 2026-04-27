@@ -4,7 +4,7 @@ import type { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
 import type { ChecklistTableBlock } from '../types';
 import WarningsList, { WarningsColumnHeader } from './WarningsList';
 
-const WARNINGS_COLUMN_WIDTH = 720;
+const WARNINGS_COLUMN_WIDTH = 560;
 
 const warningsColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   id: 'warnings',
@@ -29,11 +29,12 @@ const warningsColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   cell: () => <WarningsList />,
 });
 
-export const warningsBlock: ChecklistTableBlock<ChecklistRow> = {
+export const warningsBlock = (warningsCount: number = 0): ChecklistTableBlock<ChecklistRow> => ({
   id: 'warnings',
   section: {
     id: 'warnings_section',
     label: 'Опасности',
+    counter: warningsCount,
     barColor: 'var(--color-red-200)',
     defaultExpanded: false,
     barMarginLeft: 0,
@@ -41,4 +42,4 @@ export const warningsBlock: ChecklistTableBlock<ChecklistRow> = {
     columnIds: [warningsColumn.id!],
   },
   columns: [warningsColumn],
-};
+});

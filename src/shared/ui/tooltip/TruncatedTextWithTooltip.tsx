@@ -5,7 +5,7 @@ import InfoTooltip from './InfoTooltip';
 import type { InfoTooltipProps } from './InfoTooltip';
 
 interface TruncatedTextWithTooltipProps extends Omit<InfoTooltipProps, 'children' | 'text'> {
-  text: string;
+  text: string | number;
   className?: string;
 }
 

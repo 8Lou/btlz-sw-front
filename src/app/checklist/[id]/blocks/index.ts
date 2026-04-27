@@ -45,7 +45,7 @@ export const builtChecklistTableBlocks: (
   response?: ChecklistResponse,
 ) => ChecklistTableBlock<ChecklistRow>[] = (response) => [
   baseBlock,
-  warningsBlock,
+  warningsBlock(response?.warnings?.length ?? 0),
   notesBlock,
   searchPositionsBlock,
   trafficBlock,
