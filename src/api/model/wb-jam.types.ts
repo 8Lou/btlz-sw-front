@@ -64,11 +64,7 @@ export interface WbJamDataRequestDto {
   dateTo: string;
 }
 
-export interface WbJamFiltersBodyDto {
-  category: string[];
-  tag: string[];
-  nmId: string[];
-}
+export type WbJamFiltersBodyDto = Record<string, string[]>;
 
 export interface WbJamFilterValueDto {
   title: string;

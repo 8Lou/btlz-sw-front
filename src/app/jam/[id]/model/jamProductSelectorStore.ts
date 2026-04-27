@@ -3,11 +3,7 @@ import { getWbJamFilters } from '@/api/wb-jam.api';
 import { type WbJamFiltersBodyDto, type WbJamFiltersResponseDto } from '@/api/model/wb-jam.types';
 import { readFromLocalStorage, removeFromLocalStorage, saveToLocalStorage } from '@/utils/webUtils';
 
-const EMPTY_FILTERS: WbJamFiltersBodyDto = {
-  category: [],
-  tag: [],
-  nmId: [],
-};
+const EMPTY_FILTERS: WbJamFiltersBodyDto = {};
 
 const JAM_SELECTED_PRODUCT_STORAGE_KEY_PREFIX = 'wb:jam:selectedNmId';
 
@@ -53,7 +49,15 @@ function resolveSelectedNmId(
 function sameFilters(a: WbJamFiltersBodyDto, b: WbJamFiltersBodyDto): boolean {
   const sameArr = (x: string[], y: string[]) =>
     x.length === y.length && x.every((value, index) => value === y[index]);
-  return sameArr(a.category, b.category) && sameArr(a.tag, b.tag) && sameArr(a.nmId, b.nmId);
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+
+  for (const key of keys) {
+    if (!sameArr(a[key] ?? [], b[key] ?? [])) {
+      return false;
+    }
+  }
+
+  return true;
 }
 
 interface JamProductSelectorStore {
@@ -125,13 +129,7 @@ export const useJamProductSelectorStore = create<JamProductSelectorStore>((set, 
   },
 
   applyResolvedFilters: async (workspaceId, resolved) => {
-    const nextFilters: WbJamFiltersBodyDto = resolved
-      ? {
-          category: resolved.category ?? [],
-          tag: resolved.tag ?? [],
-          nmId: resolved.nmId ?? [],
-        }
-      : EMPTY_FILTERS;
+    const nextFilters: WbJamFiltersBodyDto = resolved ? { ...resolved } : EMPTY_FILTERS;
 
     if (sameFilters(get().lastRequestedFilters, nextFilters)) {
       return;
