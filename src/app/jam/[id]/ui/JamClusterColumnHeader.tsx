@@ -11,13 +11,13 @@ import { useMemo } from 'react';
 function ProductThumb({ imageUrl }: { imageUrl: string | null | undefined }) {
   if (!imageUrl) {
     return (
-      <div className="flex size-full min-h-22.5 w-16.5 shrink-0 items-center justify-center bg-gray-100">
+      <div className="flex size-full h-full w-16.5 shrink-0 items-center justify-center bg-gray-100">
         <ImageXIcon color="var(--color-gray-500)" />
       </div>
     );
   }
   return (
-    <div className="flex h-22.5 w-16.5 shrink-0 items-stretch justify-center overflow-hidden bg-white">
+    <div className="flex h-full w-16.5 shrink-0 items-stretch justify-center overflow-hidden bg-white">
       <ImageCell imageUrl={imageUrl} width={67} height={90} />
     </div>
   );
@@ -39,7 +39,7 @@ export function JamClusterColumnHeader() {
   }, [productPreview]);
 
   return (
-    <div className="flex w-full min-w-0 border-b border-b-gray-600">
+    <div className="flex h-full w-full min-w-0 border-b border-b-gray-600">
       <div className="shrink-0 border-r border-r-gray-200">
         <ProductThumb imageUrl={productPreview?.imageUrl} />
       </div>
@@ -50,11 +50,12 @@ export function JamClusterColumnHeader() {
           shiftY={4}
           open={filterOpen}
           onOpenChange={onFilterOpenChange}
+          className="flex-1"
           trigger={
             <button
               type="button"
               className={clsx(
-                'flex h-15 w-full min-w-0 cursor-pointer items-center gap-2 overflow-hidden bg-white px-4 text-left',
+                'flex h-full w-full min-w-0 cursor-pointer items-center gap-2 overflow-hidden bg-white px-4 text-left',
                 'outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 focus-visible:ring-offset-0',
               )}
             >
