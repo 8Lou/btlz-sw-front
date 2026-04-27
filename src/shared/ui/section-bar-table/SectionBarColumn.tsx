@@ -33,6 +33,8 @@ export function createSectionBarColumnDef<TRow extends RowData>(
   barWidth: number = DEFAULT_BAR_WIDTH,
   options?: CreateSectionBarColumnOptions,
 ): ColumnDef<TRow> {
+  const sectionLabel =
+    section.counter === undefined ? section.label : `${section.label} (${section.counter})`;
   const barColor = section.barColor ?? '#F5F0E8';
   const fontColor = section.fontColor ?? 'var(--color-gray-900)';
   const gapLeft = section.barMarginLeft ?? 0;
@@ -67,7 +69,7 @@ export function createSectionBarColumnDef<TRow extends RowData>(
           borderLeft: `1px solid ${BAR_BORDER_COLOR}`,
           borderRight: `1px solid ${RIGHT_BAR_BORDER_COLOR}`,
         }}
-        aria-label={state.isExpanded ? `Свернуть ${section.label}` : `Развернуть ${section.label}`}
+        aria-label={state.isExpanded ? `Свернуть ${sectionLabel}` : `Развернуть ${sectionLabel}`}
       >
         <ChevronLeftIcon
           width={14}
@@ -148,7 +150,7 @@ export function createSectionBarColumnDef<TRow extends RowData>(
                 color: fontColor,
               }}
             >
-              {section.label}
+              {sectionLabel}
             </span>
           </div>
         </div>

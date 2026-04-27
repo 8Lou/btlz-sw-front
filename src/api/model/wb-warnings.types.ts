@@ -4,4 +4,5 @@ export interface WbWarning {
   indicator: string;
   problem: string;
   hypothesis: string;
+  severity: number;
 }
