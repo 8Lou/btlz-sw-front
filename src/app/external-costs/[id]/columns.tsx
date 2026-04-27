@@ -60,6 +60,14 @@ function DateEndCell({ row, onUpsert }: UpsertCellProps) {
   );
 }
 
+const truncatedCellRender = (formattedValue: string) => (
+  <TruncatedTextWithTooltip
+    text={formattedValue}
+    className="line-clamp-2! leading-6 wrap-anywhere text-left w-full min-w-0"
+    position="bottom"
+  />
+);
+
 export function getExternalCostsColumns({
   onDelete,
   onUpsert,
@@ -69,6 +77,7 @@ export function getExternalCostsColumns({
 }): ColumnDef<ExternalCostRow>[] {
   const sourceCellStore = createEditableCellStore<ExternalCostRow, string | null>();
   const costsCellStore = createEditableCellStore<ExternalCostRow, number | null>();
+  const commentCellStore = createEditableCellStore<ExternalCostRow, string | null>();
 
   return [
     {
@@ -113,13 +122,7 @@ export function getExternalCostsColumns({
           formatValue={(v) => String(v ?? '')}
           parseValue={(s) => s}
           maxLength={255}
-          render={(formattedValue) => (
-            <TruncatedTextWithTooltip
-              text={formattedValue}
-              className="line-clamp-2! leading-6 [overflow-wrap:anywhere] text-left w-full min-w-0"
-              position="bottom"
-            />
-          )}
+          render={truncatedCellRender}
           onSave={async (parsedValue) => {
             await onUpsert(row.original, { source: parsedValue ?? '' });
           }}
@@ -151,7 +154,7 @@ export function getExternalCostsColumns({
     {
       accessorKey: 'costs',
       header: 'Затраты, руб',
-      size: 181.5,
+      size: 182.5,
       cell: ({ cell, row }) => {
         const handleCostsSave = async (parsedValue: number | null) => {
           const next =
@@ -179,9 +182,31 @@ export function getExternalCostsColumns({
       },
     },
     {
+      accessorKey: 'comment',
+      header: 'Комментарий',
+      minSize: 360,
+      meta: {
+        thClassName: commonThClassName,
+        tdClassName: '!bg-white p-0! overflow-hidden',
+        showSortIcon: true,
+      },
+      cell: ({ cell, row }) => (
+        <EditableCell<ExternalCostRow, string | null>
+          cell={cell as Cell<ExternalCostRow, string | null>}
+          editableCellStore={commentCellStore}
+          formatValue={(v) => String(v ?? '')}
+          parseValue={(s) => s}
+          displayClassName="justify-start content-center text-left"
+          maxLength={255}
+          render={truncatedCellRender}
+          onSave={async (value) => onUpsert(row.original, { comment: value })}
+        />
+      ),
+    },
+    {
       id: 'actions',
       header: 'Действия',
-      size: 182.5,
+      size: 120,
       enableSorting: false,
       meta: {
         thClassName: commonThClassName,

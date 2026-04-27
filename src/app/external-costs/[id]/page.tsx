@@ -193,6 +193,7 @@ export default function ExternalCostsPage() {
         dateIntegration: draftRow.dateIntegration,
         dateEnd: draftRow.dateEnd,
         costs: draftRow.costs,
+        comment: draftRow.comment,
       });
 
       handleDraftClose();

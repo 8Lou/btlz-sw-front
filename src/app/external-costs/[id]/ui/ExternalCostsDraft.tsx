@@ -153,6 +153,7 @@ export default function ExternalCostsDraft({
                 value={draftRow?.source ?? ''}
                 onChange={(event) => onDraftChange({ source: event.target.value })}
                 onKeyDown={handleKeyDown}
+                maxLength={255}
               />
             </div>
           </DraftCell>
@@ -210,6 +211,27 @@ export default function ExternalCostsDraft({
               onChange={handleCostsChange}
               onKeyDown={handleKeyDown}
             />
+          </DraftCell>
+        );
+
+      case 'comment':
+        return (
+          <DraftCell
+            key={descriptor.key}
+            descriptor={descriptor}
+            TableCellComponent={TableCellComponent}
+          >
+            <div className="w-full">
+              <Input
+                type="text"
+                placeholder="Введите"
+                className="bg-background!"
+                value={draftRow?.comment ?? ''}
+                onChange={(event) => onDraftChange({ comment: event.target.value })}
+                onKeyDown={handleKeyDown}
+                maxLength={255}
+              />
+            </div>
           </DraftCell>
         );
 
