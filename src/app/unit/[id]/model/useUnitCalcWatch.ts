@@ -25,6 +25,11 @@ export function useUnitCalcWatch({
 
   useEffect(() => {
     Object.entries(statuses).forEach(([key, s]) => {
+      if (![UnitStatusType.DONE, UnitStatusType.SKIPPED].includes(s.status)) {
+        doneKeysSeenRef.current.delete(key);
+        return;
+      }
+
       if (s.status === UnitStatusType.DONE && !doneKeysSeenRef.current.has(key)) {
         const nmId = key.split('-')[1];
         if (nmId) {
