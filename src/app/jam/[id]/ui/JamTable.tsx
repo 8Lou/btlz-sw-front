@@ -17,6 +17,7 @@ const config: TableConfig = {
   columnOverscan: 5,
   lastDataRowBorder: true,
   trailingEmptySpacePx: 1030,
+  headerGridRows: '60px 30px',
   tableClassName: 'border-b border-gray-600 w-fit',
   firstHeaderRowBorder: true,
 };

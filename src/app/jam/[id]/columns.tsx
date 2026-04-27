@@ -31,6 +31,7 @@ import {
 import { type ColumnDef, type Table } from '@tanstack/react-table';
 import clsx from 'clsx';
 import type { MouseEvent } from 'react';
+import { CopyButton } from '@/shared/ui/copy-button';
 import { TruncatedTextWithTooltip } from '@/shared/ui/tooltip';
 
 export const JAM_CLUSTER_COLUMN_ID = 'cluster';
@@ -114,13 +115,14 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
       enableSorting: false,
       size: 300,
       meta: {
-        thClassName:
-          '!p-0 !items-stretch !cursor-default border-b! border-b-gray-400! border-r! border-r-gray-400! !bg-white',
+        thClassName: '!p-0 !items-stretch !cursor-default border-r! border-r-gray-400! !bg-white',
         tdClassName: '!bg-gray-100 !p-0 justify-start',
         spanAllRows: true,
       },
       header: () => <JamClusterColumnHeader />,
       cell: ({ row, table }) => {
+        const searchQuery = row.original.textCluster ?? '';
+
         const handleClick = (e: MouseEvent) => {
           if (e.shiftKey) {
             row.toggleSelected();
@@ -137,13 +139,22 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
 
         return (
           <div
-            className="flex h-full items-start px-3 py-2 text-sm text-gray-900 w-full"
+            className="group flex h-full w-full items-start gap-1 px-3 py-2 text-sm text-gray-900"
             onClick={handleClick}
           >
-            <TruncatedTextWithTooltip
-              text={row.original.textCluster ?? '-'}
-              className="line-clamp-1"
-            />
+            <div className="min-w-0 flex-1">
+              <TruncatedTextWithTooltip text={searchQuery || '-'} className="line-clamp-1" />
+            </div>
+
+            {searchQuery && (
+              <div
+                className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+                onClick={(e) => e.stopPropagation()}
+                onMouseDown={(e) => e.stopPropagation()}
+              >
+                <CopyButton textToCopy={searchQuery} className="mt-0.5" />
+              </div>
+            )}
           </div>
         );
       },
