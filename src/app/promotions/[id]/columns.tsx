@@ -23,7 +23,7 @@ const truncatedCellRender = (formattedValue: string) => (
 );
 
 const commonThClassName =
-  '!bg-header-purple !font-medium !font-sans border-l-0 border-b-gray-400! leading-[120%] [&>div]:whitespace-pre-line shadow-none';
+  '!bg-header-purple !font-medium !font-sans border-gray-400! leading-[120%] [&>div]:whitespace-pre-line shadow-none';
 
 const editableCellClassName = '!bg-white !p-0 overflow-hidden';
 const nonEditableCellClassName = '!bg-gray-100 !p-0 overflow-hidden';
