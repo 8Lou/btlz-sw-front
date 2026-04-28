@@ -103,7 +103,7 @@ export function formatFractionPercentNullable(
   value: number | string | null | undefined,
   fractionDigits: number = 2,
 ): string {
-  if (value === null || value === undefined) return '';
+  if (value === null || value === undefined) return '—';
   const num = typeof value === 'string' ? Number(value) : value;
   if (!isFinite(num as number)) return '';
   return formatFractionPercent(num as number, fractionDigits);
@@ -203,6 +203,14 @@ export function formatNumberNullable(
   const num = typeof value === 'string' ? Number(value) : value;
   if (!isFinite(num as number)) return '';
   return formatNumber(num as number, fractionDigits);
+}
+
+export function formatValueOrDash<T>(
+  value: T | null | undefined,
+  formatter: (value: T) => string,
+): string {
+  if (value === null || value === undefined) return '—';
+  return formatter(value);
 }
 
 export const parseNumberValue = (str: string): number | null => {

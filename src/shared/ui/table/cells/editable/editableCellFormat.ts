@@ -69,7 +69,7 @@ export function buildFormatConfig(
       };
     case 'text':
       return {
-        displayFn: (v) => (v === null ? '' : String(v)),
+        displayFn: (v) => (v === null ? '—' : String(v)),
         toEditStr: (v) => (v == null ? '' : String(v)),
         parseSave: parseNumberValue,
         suffix: '',

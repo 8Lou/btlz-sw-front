@@ -81,15 +81,15 @@ const renderSortableHeaderTitle = (
 
 const renderColumnBadge = (columnId: string, tableMeta?: TableMeta<ChecklistRow>) => {
   const marketBadgeByColumnId = {
-    ctrAuto: tableMeta?.ctrAutoBadge ?? '0,00%',
-    ctrRsAuto: tableMeta?.ctrRsAutoBadge ?? '0,00%',
-    ctrSearchAuto: tableMeta?.ctrSearchAutoBadge ?? '0,00%',
-    ctrManual: tableMeta?.ctrManualBadge ?? '0,00%',
-    ctrRsManual: tableMeta?.ctrRsManualBadge ?? '0,00%',
-    ctrSearchManual: tableMeta?.ctrSearchManualBadge ?? '0,00%',
+    ctrAuto: tableMeta?.ctrAutoBadge ?? '—',
+    ctrRsAuto: tableMeta?.ctrRsAutoBadge ?? '—',
+    ctrSearchAuto: tableMeta?.ctrSearchAutoBadge ?? '—',
+    ctrManual: tableMeta?.ctrManualBadge ?? '—',
+    ctrRsManual: tableMeta?.ctrRsManualBadge ?? '—',
+    ctrSearchManual: tableMeta?.ctrSearchManualBadge ?? '—',
     ctrPpc:
       (tableMeta as (TableMeta<ChecklistRow> & { ctrPpcBadge?: string }) | undefined)
-        ?.ctrPpcBadge ?? '0,00%',
+        ?.ctrPpcBadge ?? '—',
   } as const;
   const marketBadge = marketBadgeByColumnId[columnId as keyof typeof marketBadgeByColumnId];
 
@@ -97,7 +97,7 @@ const renderColumnBadge = (columnId: string, tableMeta?: TableMeta<ChecklistRow>
     return <ColumnHeaderBadge color="var(--color-primary-500)" title="Рынок" value={marketBadge} />;
   }
 
-  const maxBadge = tableMeta?.maxCpcBadge ?? '0 р.';
+  const maxBadge = tableMeta?.maxCpcBadge ?? '—';
 
   if (
     columnId === 'cpcRsAuto' ||
@@ -291,10 +291,10 @@ const createStandardColumn = (
       showSortIcon: false,
       getExportValue: (cell) => {
         const raw = cell.getValue();
-        if (typeof raw !== CELL_FORMAT.NUMBER) return '';
+        if (typeof raw !== CELL_FORMAT.NUMBER) return '—';
         return config.format === CELL_FORMAT.RUB
-          ? (formatCurrencyRubNullable(raw as number) ?? '')
-          : (formatNumber(raw as number) ?? '');
+          ? (formatCurrencyRubNullable(raw as number) ?? '—')
+          : (formatNumber(raw as number) ?? '—');
       },
     },
     cell: (ctx) => {

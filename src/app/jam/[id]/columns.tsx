@@ -54,7 +54,7 @@ const formatNullableCellValue = (
   formatter: (value: number) => string,
 ) => {
   if (value === null || value === undefined) {
-    return '-';
+    return '—';
   }
 
   return formatter(value);
@@ -143,7 +143,7 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
             onClick={handleClick}
           >
             <div className="min-w-0 flex-1">
-              <TruncatedTextWithTooltip text={searchQuery || '-'} className="line-clamp-1" />
+              <TruncatedTextWithTooltip text={searchQuery || '—'} className="line-clamp-1" />
             </div>
 
             {searchQuery && (

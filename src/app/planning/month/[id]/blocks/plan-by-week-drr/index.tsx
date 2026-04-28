@@ -3,7 +3,11 @@ import clsx from 'clsx';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, getColumnSortIconState, SORT_ICON_COLUMN_WIDTH } from '../utils';
-import { formatCurrencyRubNullable, formatFractionPercentNullable } from '@/utils/format';
+import {
+  formatCurrencyRubNullable,
+  formatFractionPercentNullable,
+  formatValueOrDash,
+} from '@/utils/format';
 import { getDynamicsBgStyleForRow } from '../../lib/dynamics-formatting';
 import SortIcon from '@/shared/ui/table/SortIcon';
 
@@ -36,12 +40,11 @@ const getWeekExportValue = (row: MonthlyPlanningRow, week: WeekColumnConfig): st
 
   if (isDynamicsField) {
     const percentValue = row.drrPrevMonth;
-    return formatFractionPercentNullable(
-      percentValue == null ? null : Math.abs(percentValue),
-      0,
+    return formatValueOrDash(percentValue, (value) =>
+      formatFractionPercentNullable(Math.abs(value), 0),
     ) as string;
   }
-  return (formatCurrencyRubNullable(sum) ?? '') as string;
+  return formatValueOrDash(sum, (value) => formatCurrencyRubNullable(value)) as string;
 };
 
 const createWeekColumn = (week: WeekColumnConfig): ColumnDef<MonthlyPlanningRow> => {
@@ -97,16 +100,15 @@ const createWeekColumn = (week: WeekColumnConfig): ColumnDef<MonthlyPlanningRow>
           const percentValue = row.drrPrevMonth;
           return (
             <div className="flex h-full min-h-full w-full items-center justify-center">
-              {formatFractionPercentNullable(
-                percentValue == null ? null : Math.abs(percentValue),
-                0,
+              {formatValueOrDash(percentValue, (value) =>
+                formatFractionPercentNullable(Math.abs(value), 0),
               )}
             </div>
           );
         }
         return (
           <div className="flex h-full items-center justify-center">
-            {formatCurrencyRubNullable(sum)}
+            {formatValueOrDash(sum, (value) => formatCurrencyRubNullable(value))}
           </div>
         );
       },

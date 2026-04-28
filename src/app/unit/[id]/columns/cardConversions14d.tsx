@@ -1,4 +1,4 @@
-import { formatNumber, formatPercent } from '@/utils/format';
+import { formatNumberNullable, formatPercentOrDash, formatValueOrDash } from '@/utils/format';
 import {
   columnHelper,
   createUnitBackgroundScale,
@@ -30,7 +30,7 @@ const cardConversions14dGroup = columnHelper.group({
         tooltipText:
           'Средний показатель кликабельности выбранной карточки товара на основе данных рекламных кампаний за крайние 14Д',
       },
-      cell: ({ row }) => formatPercent(row.original.ctrSearch),
+      cell: ({ row }) => formatPercentOrDash(row.original.ctrSearch),
     }),
     columnHelper.accessor('clickToCart', {
       header: 'Конв. в корз, %',
@@ -46,7 +46,7 @@ const cardConversions14dGroup = columnHelper.group({
           return clickToCartScale(data.clickToCartGradientPercent);
         },
       },
-      cell: ({ row }) => formatPercent(row.original.clickToCart),
+      cell: ({ row }) => formatPercentOrDash(row.original.clickToCart),
     }),
     columnHelper.accessor('cartToOrder', {
       header: 'Конв. в заказ, %',
@@ -61,7 +61,7 @@ const cardConversions14dGroup = columnHelper.group({
           return cartToOrderScale(data.cartToOrderGradientPercent);
         },
       },
-      cell: ({ row }) => formatPercent(row.original.cartToOrder),
+      cell: ({ row }) => formatPercentOrDash(row.original.cartToOrder),
     }),
     columnHelper.accessor('clickToOrder', {
       header: 'CR карточки',
@@ -77,7 +77,7 @@ const cardConversions14dGroup = columnHelper.group({
           return clickToOrderScale(data.clickToOrderGradientPercent);
         },
       },
-      cell: ({ row }) => formatPercent(row.original.clickToOrder),
+      cell: ({ row }) => formatPercentOrDash(row.original.clickToOrder),
     }),
     columnHelper.accessor('clicksPerCart', {
       header: 'Кликов на 1 корзину',
@@ -88,7 +88,8 @@ const cardConversions14dGroup = columnHelper.group({
         thStyles: commonThStyles,
         tooltipText: 'Расчетное количество кликов товара для совершения 1 добавления в корзину',
       },
-      cell: ({ row }) => formatNumber(row.original.clicksPerCart),
+      cell: ({ row }) =>
+        formatValueOrDash(row.original.clicksPerCart, (v) => formatNumberNullable(v)),
     }),
     columnHelper.accessor('clicksPerOrder', {
       header: 'Кликов на 1 заказ',
@@ -99,7 +100,8 @@ const cardConversions14dGroup = columnHelper.group({
         thStyles: commonThStyles,
         tooltipText: 'Расчетное количество кликов товара для совершения 1 заказа',
       },
-      cell: ({ row }) => formatNumber(row.original.clicksPerOrder),
+      cell: ({ row }) =>
+        formatValueOrDash(row.original.clicksPerOrder, (v) => formatNumberNullable(v)),
     }),
     columnHelper.accessor('clicksPerBuyout', {
       header: 'Кликов на 1 выкуп',
@@ -110,7 +112,8 @@ const cardConversions14dGroup = columnHelper.group({
         thStyles: commonThStyles,
         tooltipText: 'Расчетное количество кликов товара для совершения 1 выкупа',
       },
-      cell: ({ row }) => formatNumber(row.original.clicksPerBuyout),
+      cell: ({ row }) =>
+        formatValueOrDash(row.original.clicksPerBuyout, (v) => formatNumberNullable(v)),
     }),
     columnHelper.accessor('showsPerBuyout', {
       header: 'Показов на 1 выкуп',
@@ -121,7 +124,8 @@ const cardConversions14dGroup = columnHelper.group({
         thStyles: commonThStyles,
         tooltipText: 'Расчетное количество показов товара для совершения 1 выкупа (продажи)',
       },
-      cell: ({ row }) => formatNumber(row.original.showsPerBuyout),
+      cell: ({ row }) =>
+        formatValueOrDash(row.original.showsPerBuyout, (v) => formatNumberNullable(v)),
     }),
   ],
 });
@@ -136,7 +140,7 @@ const promoPerc = columnHelper.accessor('promoPerc', {
     tooltipText:
       'Доля рекламных кликов в общем количестве кликов на карточку товара, где общее кол-во = Реклама + Органика',
   },
-  cell: ({ row }) => formatPercent(row.original.promoPerc),
+  cell: ({ row }) => formatPercentOrDash(row.original.promoPerc),
 });
 
 export default [cardConversions14dGroup, promoPerc];

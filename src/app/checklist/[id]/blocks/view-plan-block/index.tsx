@@ -1,6 +1,11 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import clsx from 'clsx';
-import { formatCurrencyRubNullable, formatNumber, formatPercent } from '@/utils/format';
+import {
+  formatCurrencyRubNullable,
+  formatNumber,
+  formatPercent,
+  formatValueOrDash,
+} from '@/utils/format';
 import { columnHelper } from '@/app/checklist/[id]/columns/utils';
 import type { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
 import type { ChecklistTableBlock } from '@/app/checklist/[id]/blocks/types';
@@ -55,10 +60,10 @@ const profitPlanColumn = columnHelper.accessor((row: ChecklistRow) => row.profit
   },
   cell: (ctx) => {
     const raw = ctx.getValue();
-    const text =
-      typeof raw === 'number' && Number.isFinite(raw)
-        ? (formatCurrencyRubNullable(raw) ?? '')
-        : '—';
+    const text = formatValueOrDash(
+      typeof raw === 'number' && Number.isFinite(raw) ? raw : null,
+      (v) => formatCurrencyRubNullable(v) ?? '',
+    );
     return <div className={clsx(VIEW_PLAN_CELL_BG_CLASS, STYLES.cell)}>{text}</div>;
   },
 });
@@ -91,7 +96,10 @@ const profitPlanCompletePercColumn = columnHelper.accessor(
     },
     cell: (ctx) => {
       const raw = ctx.getValue();
-      const text = typeof raw === 'number' && Number.isFinite(raw) ? formatPercent(raw) : '—';
+      const text = formatValueOrDash(
+        typeof raw === 'number' && Number.isFinite(raw) ? raw : null,
+        (v) => formatPercent(v),
+      );
       return <div className={clsx(VIEW_PLAN_CELL_BG_CLASS, STYLES.cell)}>{text}</div>;
     },
   },

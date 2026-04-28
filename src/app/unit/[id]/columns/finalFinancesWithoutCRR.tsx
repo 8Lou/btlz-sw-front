@@ -1,4 +1,4 @@
-import { formatCurrencyRub, formatPercent, formatPercentOrDash } from '@/utils/format';
+import { formatCurrencyRubNullable, formatPercentOrDash, formatValueOrDash } from '@/utils/format';
 import { columnHelper, WIDTHS, createUnitBackgroundScale } from './utils';
 
 const margWithoutAdvScale = createUnitBackgroundScale([0.1, 0.15, 0.25]);
@@ -35,7 +35,8 @@ const finalFinancesWithoutCRR = [
           thStyles: financesThStyles,
           tdStyles: (row) => formatPositiveNegative(row.expenses),
         },
-        cell: ({ row }) => formatCurrencyRub(row.original.expenses),
+        cell: ({ row }) =>
+          formatValueOrDash(row.original.expenses, (v) => formatCurrencyRubNullable(v)),
       }),
       columnHelper.accessor('profitWithoutAdv', {
         header: 'Прибыль',
@@ -46,7 +47,8 @@ const finalFinancesWithoutCRR = [
           thStyles: financesThStyles,
           tdStyles: (row) => formatPositiveNegative(row.profitWithoutAdv),
         },
-        cell: ({ row }) => formatCurrencyRub(row.original.profitWithoutAdv),
+        cell: ({ row }) =>
+          formatValueOrDash(row.original.profitWithoutAdv, (v) => formatCurrencyRubNullable(v)),
       }),
       columnHelper.accessor('margWithoutAdv', {
         header: 'Маржа',
@@ -61,7 +63,7 @@ const finalFinancesWithoutCRR = [
             return margWithoutAdvScale(Number(row.margWithoutAdv));
           },
         },
-        cell: ({ row }) => formatPercent(row.original.margWithoutAdv),
+        cell: ({ row }) => formatPercentOrDash(row.original.margWithoutAdv),
       }),
       columnHelper.accessor('roiWithoutAdv', {
         header: 'ROI',
@@ -90,7 +92,8 @@ const finalFinancesWithoutCRR = [
           thStyles: financesThStyles,
           tdStyles: (row) => formatPositiveNegative(row.forPayWithoutAdv),
         },
-        cell: ({ row }) => formatCurrencyRub(row.original.forPayWithoutAdv),
+        cell: ({ row }) =>
+          formatValueOrDash(row.original.forPayWithoutAdv, (v) => formatCurrencyRubNullable(v)),
       }),
     ],
   }),

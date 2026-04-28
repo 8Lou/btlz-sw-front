@@ -1,4 +1,9 @@
-import { formatCurrencyRub, formatCurrencyRubNullable, formatNumber } from '@/utils/format';
+import {
+  formatCurrencyRub,
+  formatCurrencyRubNullable,
+  formatNumber,
+  formatValueOrDash,
+} from '@/utils/format';
 import { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
 import { CELL_FORMAT } from '@/app/planning/month/[id]/blocks/constants';
 import type { CellFormat } from '@/shared/ui/table/cells/editable';
@@ -196,7 +201,7 @@ const formatCellValue = (
     return formatCurrencyRub(value, fractionDigits, fractionDigits);
   }
 
-  return formatCurrencyRubNullable(value);
+  return formatValueOrDash(value, (v) => formatCurrencyRubNullable(v));
 };
 
 export const AdvertisingStandardCell = ({

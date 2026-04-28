@@ -4,7 +4,12 @@ import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, getColumnSortIconState, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
 import { CELL_FORMAT, type CellFormat } from '../constants';
 import clsx from 'clsx';
-import { formatCurrencyRub, formatFractionPercent, parseRubValue } from '@/utils/format';
+import {
+  formatCurrencyRubNullable,
+  formatFractionPercentNullable,
+  formatValueOrDash,
+  parseRubValue,
+} from '@/utils/format';
 import { OrdersSelect } from '@/shared/ui/orders-select';
 import EditableCell from '../../ui/cells/EditableCell';
 import { parsePercentInput } from '../lib/parsers';
@@ -104,8 +109,12 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
       return (
         <div className={clsx('!bg-gray-light', STYLES.cell)}>
           {config.format === CELL_FORMAT.RUB
-            ? formatCurrencyRub(value)
-            : formatFractionPercent(value, 2)}
+            ? value == null
+              ? '—'
+              : formatCurrencyRubNullable(value)
+            : value == null
+              ? '—'
+              : formatFractionPercentNullable(value, 2)}
         </div>
       );
     }
@@ -117,8 +126,8 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
           fieldName={fieldName}
           formatValue={
             config.format === CELL_FORMAT.RUB
-              ? formatCurrencyRub
-              : (v) => formatFractionPercent(v, 2)
+              ? (v) => formatValueOrDash(v, (value) => formatCurrencyRubNullable(value))
+              : (v) => formatValueOrDash(v, (value) => formatFractionPercentNullable(value, 2))
           }
           parseValue={config.format === CELL_FORMAT.RUB ? parseRubValue : parsePercentInput}
         />
@@ -167,9 +176,9 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
         const rawAny = cell.getValue();
         const value = typeof rawAny === 'number' ? rawAny : null;
         if (config.format === CELL_FORMAT.RUB) {
-          return formatCurrencyRub(value);
+          return formatCurrencyRubNullable(value) || '';
         }
-        return formatFractionPercent(value, 2);
+        return formatFractionPercentNullable(value, 2) || '';
       },
     },
     cell: (ctx) => <Cell ctx={ctx} />,

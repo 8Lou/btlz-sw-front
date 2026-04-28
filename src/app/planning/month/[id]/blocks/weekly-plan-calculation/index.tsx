@@ -13,6 +13,7 @@ import {
   formatCurrencyRubNullable,
   formatNumberNullable,
   formatSignedFractionPercentDelta,
+  formatValueOrDash,
   parseNumberValue,
   parseRubValue,
 } from '@/utils/format';
@@ -195,7 +196,11 @@ const WeekCell = ({ ctx, week, isDynamics }: WeekCellProps) => {
           cell={ctx.cell}
           fieldName={week.fieldName}
           formatValue={(val) =>
-            isRubMode ? formatCurrencyRubNullable(val) : formatNumberNullable(val)
+            val == null
+              ? '—'
+              : isRubMode
+                ? formatCurrencyRubNullable(val)
+                : formatNumberNullable(val)
           }
           parseValue={isRubMode ? parseRubValue : parseNumberValue}
         />
@@ -205,7 +210,7 @@ const WeekCell = ({ ctx, week, isDynamics }: WeekCellProps) => {
 
   if (week.formatType === CELL_FORMAT.PERCENT) {
     const raw = ctx.row.original.ordersDynamicsPrevMonth;
-    const formattedValue = formatSignedFractionPercentDelta(raw, 1);
+    const formattedValue = formatValueOrDash(raw, (v) => formatSignedFractionPercentDelta(v, 1));
 
     return (
       <div className={clsx(STYLES.cell, isDynamics && getDynamicsBackgroundClassName(value ?? 0))}>
@@ -214,7 +219,12 @@ const WeekCell = ({ ctx, week, isDynamics }: WeekCellProps) => {
     );
   }
 
-  const formattedValue = isRubMode ? formatCurrencyRubNullable(value) : formatNumberNullable(value);
+  const formattedValue =
+    value == null
+      ? '—'
+      : isRubMode
+        ? formatCurrencyRubNullable(value)
+        : formatNumberNullable(value);
 
   return (
     <div className={clsx(STYLES.cell, isDynamics && getDynamicsBackgroundClassName(value ?? 0))}>

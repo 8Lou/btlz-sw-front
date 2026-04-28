@@ -122,6 +122,18 @@ export default function ChecklistPage() {
     getWbChecklistFilters(workspaceId, { filters: {} }).then(setFiltersData);
   }, [workspaceId]);
 
+  useEffect(() => {
+    if (nmId || !filtersData?.filters?.length) return;
+    const nmIdFilter = filtersData.filters.find((filter) => filter.type === 'nmId');
+    const firstNmId = nmIdFilter?.values[0]?.value;
+    if (!firstNmId) return;
+    const parsedNmId = Number(firstNmId);
+    if (Number.isNaN(parsedNmId)) return;
+
+    setNmId(parsedNmId);
+    setDate(parseIsoDate(getDateFrom()) ?? getDefaultChecklistDate());
+  }, [filtersData, nmId]);
+
   const {
     filterProps,
     reset: resetFilters,
@@ -201,19 +213,20 @@ export default function ChecklistPage() {
       formatFractionPercentNullable(checklistDisplay?.conversion?.ctrAutoSubject ?? null) ??
       '',
     ctrRsAutoBadge:
-      formatFractionPercentNullable(checklistDisplay?.conversion?.avgCtrRsAuto ?? null) ?? '',
+      formatFractionPercentNullable(checklistDisplay?.conversion?.avgCtrRsAuto ?? null) ?? '—',
     ctrSearchAutoBadge:
-      formatFractionPercentNullable(checklistDisplay?.conversion?.avgCtrSearchAuto ?? null) ?? '',
+      formatFractionPercentNullable(checklistDisplay?.conversion?.avgCtrSearchAuto ?? null) ?? '—',
     ctrPpcBadge:
       formatFractionPercentNullable(checklistDisplay?.conversion?.avgCtrPpc ?? null) ??
       formatFractionPercentNullable(checklistDisplay?.summary?.ctrPpc ?? null) ??
       '—',
     ctrManualBadge:
-      formatFractionPercentNullable(checklistDisplay?.conversion?.avgCtrManual ?? null) ?? '',
+      formatFractionPercentNullable(checklistDisplay?.conversion?.avgCtrManual ?? null) ?? '—',
     ctrRsManualBadge:
-      formatFractionPercentNullable(checklistDisplay?.conversion?.avgCtrRsManual ?? null) ?? '',
+      formatFractionPercentNullable(checklistDisplay?.conversion?.avgCtrRsManual ?? null) ?? '—',
     ctrSearchManualBadge:
-      formatFractionPercentNullable(checklistDisplay?.conversion?.avgCtrSearchManual ?? null) ?? '',
+      formatFractionPercentNullable(checklistDisplay?.conversion?.avgCtrSearchManual ?? null) ??
+      '—',
     maxCpcBadge: formatCurrencyRubNullableShort(checklistDisplay?.maxValues?.maxCpc ?? null) ?? '—',
     checklistMaxCpc: checklistDisplay?.maxValues?.maxCpc,
     conversionsMaxCartPriceBadge:

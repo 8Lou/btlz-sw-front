@@ -3,7 +3,12 @@ import { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
 import { Row, type ColumnDef } from '@tanstack/react-table';
 import { ChecklistTableBlock } from '../types';
 import { COLOR_SCALE_COLORS, COLOR_SCALES } from '@/shared/ui/table/cells/colorScale';
-import { formatCurrencyRub, formatNumber } from '@/utils/format';
+import {
+  formatCurrencyRub,
+  formatCurrencyRubNullable,
+  formatNumber,
+  formatValueOrDash,
+} from '@/utils/format';
 import Checkbox from '@/shared/ui/checkbox/Checkbox';
 import { useBuyoutStore } from './useBuyoutStore';
 import { InfoTooltip } from '@/shared/ui/tooltip';
@@ -87,13 +92,18 @@ const stocksTotalColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     tdClassName: 'p-0!',
     tooltipText: 'Общая сумма остатков в штуках с учетом плана возврата',
     tdStyles: (row) => ({
-      background: transfersScale(row.stocksTotal.gradientValue),
+      background: transfersScale(row.stocksTotal?.gradientValue ?? 0),
     }),
   },
   cell: ({ row }) => {
     return (
       <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
-        {formatNumber(row.original.stocksTotal.value, 0)}
+        {formatValueOrDash(
+          typeof row.original.stocksTotal?.value === 'number'
+            ? row.original.stocksTotal.value
+            : null,
+          (v) => formatNumber(v, 0),
+        )}
       </div>
     );
   },
@@ -112,7 +122,7 @@ const stocksRubColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   cell: ({ row }) => {
     return (
       <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
-        {formatCurrencyRub(row.original.stocksRub, 0)}
+        {formatValueOrDash(row.original.stocksRub, (v) => formatCurrencyRubNullable(v, 0, 0))}
       </div>
     );
   },
@@ -131,7 +141,7 @@ const returnsPlanRubColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   cell: ({ row }) => {
     return (
       <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
-        {formatCurrencyRub(row.original.returnsPlanRub, 0)}
+        {formatValueOrDash(row.original.returnsPlanRub, (v) => formatCurrencyRubNullable(v, 0, 0))}
       </div>
     );
   },
@@ -153,7 +163,12 @@ const allStocksRubColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   cell: ({ row }) => {
     return (
       <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
-        {formatCurrencyRub(row.original.allStocksRub.value, 0)}
+        {formatValueOrDash(
+          typeof row.original.allStocksRub?.value === 'number'
+            ? row.original.allStocksRub.value
+            : null,
+          (v) => formatCurrencyRub(v, 0),
+        )}
       </div>
     );
   },
@@ -188,15 +203,15 @@ const StocksEnoughForCell = ({ row }: { row: Row<ChecklistRow> }) => {
   const withBuyoutPercent = useBuyoutStore((s) => s.withBuyoutPercent);
 
   const value = withBuyoutPercent
-    ? row.original.stocksEnoughForWithBuyoutPerc.value
-    : row.original.stocksEnoughFor.value;
+    ? row.original.stocksEnoughForWithBuyoutPerc?.value
+    : row.original.stocksEnoughFor?.value;
 
   return (
     <div
       className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden"
-      style={{ background: stocksEnoughForScale(value) }}
+      style={{ background: stocksEnoughForScale(typeof value === 'number' ? value : 0) }}
     >
-      {formatNumber(value, 1)}
+      {formatValueOrDash(typeof value === 'number' ? value : null, (v) => formatNumber(v, 1))}
     </div>
   );
 };
@@ -220,13 +235,18 @@ const stocksTurnoverGroupColumn: ColumnDef<ChecklistRow> = columnHelper.group({
         tdClassName: 'p-0! border-l! border-l-gray-600!',
         tooltipText: 'Общая сумма остатков в рублях с учетом плана возврата',
         tdStyles: (row) => ({
-          background: greenScale(row.ordersDyn.gradientValue),
+          background: greenScale(row.ordersDyn?.gradientValue ?? 0),
         }),
       },
       cell: ({ row }) => {
         return (
           <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
-            {formatNumber(row.original.ordersDyn.value, 2)}
+            {formatValueOrDash(
+              typeof row.original.ordersDyn?.value === 'number'
+                ? row.original.ordersDyn.value
+                : null,
+              (v) => formatNumber(v, 2),
+            )}
           </div>
         );
       },
