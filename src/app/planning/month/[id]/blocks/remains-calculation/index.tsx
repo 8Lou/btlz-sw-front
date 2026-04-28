@@ -73,6 +73,7 @@ const remainsCalculationBlockColumns = [
         size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
         meta: {
           thClassName: remainsGroupThClassName,
+          tooltipText: true,
           headerLabel: 'Остатки FBO',
         },
         columns: [
@@ -108,6 +109,7 @@ const remainsCalculationBlockColumns = [
         ),
         meta: {
           thClassName: remainsGroupThClassName,
+          tooltipText: true,
           headerLabel: 'Остатки FBS',
         },
         columns: [
@@ -143,6 +145,7 @@ const remainsCalculationBlockColumns = [
         ),
         meta: {
           thClassName: remainsGroupThClassName,
+          tooltipText: true,
           headerLabel: 'Необходимо',
         },
         columns: [
@@ -180,6 +183,7 @@ const remainsCalculationBlockColumns = [
         ),
         meta: {
           thClassName: remainsGroupThWithRightBorder,
+          tooltipText: true,
           headerLabel: 'К поставке',
         },
         columns: [

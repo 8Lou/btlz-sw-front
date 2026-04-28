@@ -241,10 +241,12 @@ const factDataBlockColumns = [
           text="С учетом ДРР, раздач и внешнего трафика"
           position="bottom"
           delay={300}
-          className="!flex !items-center !justify-center !w-full !h-full"
+          parentClassName="!flex h-full w-full min-h-0 flex-col items-center justify-center text-center"
           textWrap
         >
-          <span className="whitespace-pre-line">Прибыль{'\n'}расчетная</span>
+          <span className="whitespace-pre-line text-center leading-[120%]">
+            Прибыль{'\n'}расчетная
+          </span>
         </InfoTooltip>,
         formatCurrencyRub(table.options.meta?.totals?.profitWithAdvFact ?? 0),
         renderFactSortIcon(column),
@@ -254,6 +256,7 @@ const factDataBlockColumns = [
       showSortIcon: false,
       headerCellStretch: true,
       thClassName: clsx(STYLES.thHeaderCell, '!border-r !border-r-gray-300'),
+      tooltipText: true,
       tdClassName: clsx(factDataTdClassName, '!border-r !border-r-gray-300'),
       headerLabel: 'Прибыль расчетная',
       getExportValue: (cell) => {
