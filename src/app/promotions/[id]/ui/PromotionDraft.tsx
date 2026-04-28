@@ -35,7 +35,7 @@ function DraftCell({ descriptor, TableCellComponent, children }: DraftCellProps)
       width={descriptor.width}
       isSeparator={descriptor.isSeparator}
       isEditable={descriptor.isEditable}
-      className={clsx('bg-primary/5!', 'p-2', styles.draftCellAppear)}
+      className={clsx('bg-transparent!', 'p-2', styles.draftCellAppear)}
       style={descriptor.style}
       rowIndex={descriptor.row.index}
       colIndex={descriptor.index}

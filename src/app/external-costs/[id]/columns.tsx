@@ -12,7 +12,7 @@ import TableDateField from '@/shared/ui/table/cells/TableDateField';
 import { TruncatedTextWithTooltip } from '@/shared/ui/tooltip';
 
 const commonThClassName =
-  '!bg-gray-70 !font-medium !font-sans !border-b !border-b-gray-300 leading-[120%] !h-10';
+  '!bg-gray-70 !font-medium shadow-none! !font-sans !border-b !border-b-gray-300 leading-[120%] !h-10';
 const MAX_COST_INPUT_LENGTH = 15;
 const DATE_PICKER_PORTAL_ID = 'external-costs-datepicker-portal';
 const DATE_PICKER_POPPER_CLASS = 'external-costs-date-popper';
