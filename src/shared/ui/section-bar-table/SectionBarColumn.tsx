@@ -3,7 +3,7 @@
 import type { ColumnDef, RowData } from '@tanstack/react-table';
 import clsx from 'clsx';
 import type { SectionConfig } from './types';
-import { ChevronLeftIcon } from 'lucide-react';
+import { ChevronRightIcon } from 'lucide-react';
 import { DEFAULT_TABLE_HEADER_HEIGHT_PX } from '@/shared/ui/table/config';
 
 const BAR_BORDER_COLOR = 'var(--color-gray-600)';
@@ -71,7 +71,7 @@ export function createSectionBarColumnDef<TRow extends RowData>(
         }}
         aria-label={state.isExpanded ? `Свернуть ${sectionLabel}` : `Развернуть ${sectionLabel}`}
       >
-        <ChevronLeftIcon
+        <ChevronRightIcon
           width={14}
           height={14}
           color={fontColor}

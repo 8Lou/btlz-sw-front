@@ -1,13 +1,4 @@
-import {
-  subDays,
-  subMonths,
-  startOfDay,
-  startOfMonth,
-  parse,
-  parseISO,
-  isValid,
-  format,
-} from 'date-fns';
+import { subDays, startOfDay, parse, parseISO, isValid, format } from 'date-fns';
 import { months } from '@/shared/consts/months';
 
 const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -98,5 +89,5 @@ export const getThirtyDayDataWindowStartDate = (
     return subDays(yesterday, 29);
   }
 
-  return startOfMonth(subMonths(monthStart, 1));
+  return subDays(monthStartStart, 30);
 };

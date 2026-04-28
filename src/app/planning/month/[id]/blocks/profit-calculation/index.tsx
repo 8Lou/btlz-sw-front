@@ -1,4 +1,4 @@
-import type { Column, ColumnDef } from '@tanstack/react-table';
+import type { Column, ColumnDef, Table } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, getColumnSortIconState, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
@@ -28,7 +28,6 @@ type ProfitCalculationFieldName = 'profitBeforeDrr' | 'profitWithDrr';
 interface ProfitColumnConfig {
   id: string;
   name: string;
-  sum: string;
   fieldName: ProfitCalculationFieldName;
   format: CellFormat;
 }
@@ -37,37 +36,52 @@ const PROFIT_COLUMNS: ProfitColumnConfig[] = [
   {
     id: 'buyout_before_drr',
     name: 'Прибыль до\nДРР',
-    sum: '10 ₽',
     fieldName: 'profitBeforeDrr',
     format: CELL_FORMAT.RUB,
   },
   {
     id: 'buyout_after_drr',
     name: 'Прибыль с\nДРР',
-    sum: '10 ₽',
     fieldName: 'profitWithDrr',
     format: CELL_FORMAT.RUB,
   },
 ];
 
+function formatProfitDisplayValue(raw?: number | string | null, format?: CellFormat) {
+  const value = typeof raw === 'number' ? raw : null;
+  const absValue = value != null ? Math.abs(value) : null;
+
+  const formatted =
+    format === CELL_FORMAT.RUB
+      ? formatCurrencyRubNullable(absValue)
+      : formatSignedPercentDelta(absValue, 1);
+
+  if (formatted == null || formatted === '') return '';
+  return value != null && value < 0 ? `-${formatted}` : formatted;
+}
+
 const ProfitColumnHeader = ({
   config,
   column,
+  table,
 }: {
   config: ProfitColumnConfig;
   column: Column<MonthlyPlanningRow, unknown>;
+  table: Table<MonthlyPlanningRow>;
 }) => {
   const headerBgClass = '!bg-green-100';
   const headerClass = clsx(headerBgClass, STYLES.headerSub);
   const sortState = getColumnSortIconState(column);
   const canSort = column.getCanSort();
+  const totalRaw = table.options.meta?.totals?.[config.fieldName];
+  const subContent = formatProfitDisplayValue(totalRaw, config.format);
 
   return (
     <PlanningTwoRowSortHeader
       title={config.name}
       titleClassName={clsx(headerClass, '!border-b !border-b-gray-300')}
       subRowClassName={headerClass}
-      subContent={config.sum}
+      subContent={subContent}
       canSort={canSort}
       sortState={sortState}
     />
@@ -80,34 +94,21 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
 
   return columnHelper.accessor((row: MonthlyPlanningRow) => row[config.fieldName], {
     id: config.id,
-    header: ({ column }) => <ProfitColumnHeader config={config} column={column} />,
+    header: ({ column, table }) => (
+      <ProfitColumnHeader config={config} column={column} table={table} />
+    ),
     size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
     meta: {
       showSortIcon: false,
       headerCellStretch: true,
       thClassName,
       tdClassName: clsx(STYLES.tdBase, '!border-r !border-r-gray-300'),
-      getExportValue: (cell) => {
-        const raw = cell.getValue();
-        const value = typeof raw === 'number' ? raw : null;
-        const absValue = value == null ? null : Math.abs(value);
-        const formatted =
-          config.format === CELL_FORMAT.RUB
-            ? formatCurrencyRubNullable(absValue)
-            : formatSignedPercentDelta(absValue, 1);
-        if (formatted == null) return '';
-        return value != null && value < 0 ? `-${formatted}` : formatted;
-      },
+      getExportValue: (cell) => formatProfitDisplayValue(cell.getValue(), config.format),
     },
     cell: (ctx) => {
       const raw = ctx.getValue();
       const value = typeof raw === 'number' ? raw : null;
-      const absValue = value == null ? null : Math.abs(value);
-      const formattedValue =
-        config.format === CELL_FORMAT.RUB
-          ? formatCurrencyRubNullable(absValue)
-          : formatSignedPercentDelta(absValue, 1);
-      const displayValue = value != null && value < 0 ? `-${formattedValue}` : formattedValue;
+      const displayValue = formatProfitDisplayValue(raw, config.format);
       const backgroundColor =
         value != null && value > 0
           ? CELL_BG_POSITIVE
