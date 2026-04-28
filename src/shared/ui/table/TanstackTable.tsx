@@ -97,7 +97,7 @@ const HeaderCellContent = <TRowData extends RowData>({
     </div>
   );
 
-  return typeof tooltipText !== 'boolean' ? (
+  return tooltipText && typeof tooltipText !== 'boolean' ? (
     <div className="flex w-full h-full items-center justify-center">
       <InfoTooltip
         text={tooltipText}
