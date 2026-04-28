@@ -324,6 +324,7 @@ body {
     right: -20px;
     bottom: 0;
     width: 20px;
+    pointer-events: none;
     background: linear-gradient(
       to right,
       rgba(0, 0, 0, 0.1) 0%,
