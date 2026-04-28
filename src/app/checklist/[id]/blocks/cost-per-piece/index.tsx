@@ -2,7 +2,7 @@ import { columnHelper } from '@/app/checklist/[id]/columns/utils';
 import { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
 import { type ColumnDef } from '@tanstack/react-table';
 import { ChecklistTableBlock } from '../types';
-import { COLOR_SCALES } from '@/shared/ui/table/cells/colorScale';
+import { COLOR_SCALE_COLORS, COLOR_SCALES } from '@/shared/ui/table/cells/colorScale';
 import {
   formatCurrencyRubNullable,
   formatNumberNullable,
@@ -13,6 +13,13 @@ import type { GradientValue } from '@/app/checklist/[id]/model/checklist.types';
 const avgPriceColorScale = COLOR_SCALES.checklistAvgPrice([0, 1]);
 const whiteToGreenColorScale = COLOR_SCALES.checklistWhiteToGreen([0, 1]);
 const sppGreenColorScale = COLOR_SCALES.checklistSppGreen([0, 1]);
+const krrrColorScale = COLOR_SCALES.costPerPieceKrrr();
+const sppLowValueColorScale = COLOR_SCALES.threshold([
+  { lt: 0.12, color: COLOR_SCALE_COLORS.token.white },
+]);
+const negativeValueAlertColorScale = COLOR_SCALES.threshold([
+  { lt: 0, color: COLOR_SCALE_COLORS.cell.negative },
+]);
 
 const getGradientField = (row: ChecklistRow, fieldName: string): GradientValue | null => {
   const rawValue = row[fieldName as keyof ChecklistRow];
@@ -166,31 +173,22 @@ const formatPrimaryValue = (
   return formatNumberNullable(value, 2) || '—';
 };
 
-const getKrrrCellBackground = (value: number | null): string | undefined => {
-  if (value === null) return undefined;
-  if (value === 0) return '#FFFFFF';
-  if (value < 0.2) return '#EA9999';
-  if (value < 0.3) return '#F4CCCC';
-  if (value < 0.5) return '#FDE5CD';
-  if (value < 0.7) return '#D9EAD3';
-  if (value < 0.8) return '#94C47D';
-  return '#57BB8A';
-};
-
 const getSppCellBackground = (
   value: number | null,
   defaultGradientColor: string | undefined,
 ): string | undefined => {
-  if (value !== null && value < 0.12) return '#FFFFFF';
-  return defaultGradientColor;
+  return value === null
+    ? defaultGradientColor
+    : sppLowValueColorScale(value) || defaultGradientColor;
 };
 
 const getNegativeValueAlertBackground = (
   value: number | null,
   defaultGradientColor: string | undefined,
 ): string | undefined => {
-  if (value !== null && value < 0) return '#F4CCCC';
-  return defaultGradientColor;
+  return value === null
+    ? defaultGradientColor
+    : negativeValueAlertColorScale(value) || defaultGradientColor;
 };
 
 const getGradientCellBackground = (
@@ -216,7 +214,7 @@ const getCellBackgroundColor = (
 ): string | undefined => {
   switch (conditionalFormatting) {
     case 'krrr':
-      return getKrrrCellBackground(value);
+      return value === null ? undefined : krrrColorScale(value);
     case 'spp':
       return getSppCellBackground(value, gradientCellBackgroundColor);
     case 'negativeValueAlert':

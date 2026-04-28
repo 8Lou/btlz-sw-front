@@ -8,7 +8,11 @@ import clsx from 'clsx';
 import { renderSummaryHeader, getChecklistSummary, renderSortableHeaderTitle } from './utils';
 import { ColumnHeaderBadge } from '@/shared/ui/table';
 import { ChecklistSummary } from '../../model/checklist.types';
-import { COLOR_SCALES } from '@/shared/ui/table/cells/colorScale';
+import {
+  COLOR_SCALE_COLORS,
+  COLOR_SCALES,
+  getOrderedComparisonColor,
+} from '@/shared/ui/table/cells/colorScale';
 
 type RatingTableMeta = TableMeta<ChecklistRow> & {
   checklistSummary?: ChecklistSummary;
@@ -24,15 +28,11 @@ const STYLES = {
 export const valuationCountScale = COLOR_SCALES.checklistNegative([0, 1]);
 
 export const cardRatingHeaderScale = (value?: number, conversionValue?: number) => {
-  if (value === undefined || conversionValue === undefined) return 'bg-purple-100';
-
-  if (value > conversionValue) {
-    return 'bg-cell-positive';
-  }
-  if (value < conversionValue) {
-    return 'bg-cell-negative';
-  }
-  return 'bg-purple-100';
+  return getOrderedComparisonColor(value, conversionValue, {
+    greater: COLOR_SCALE_COLORS.className.cellPositive,
+    less: COLOR_SCALE_COLORS.className.cellNegative,
+    equal: COLOR_SCALE_COLORS.className.purple100,
+  });
 };
 
 const valuationCountColumn: ColumnDef<ChecklistRow> = columnHelper.display({
