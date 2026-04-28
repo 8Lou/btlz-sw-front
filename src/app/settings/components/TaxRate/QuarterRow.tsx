@@ -42,10 +42,12 @@ export const QuarterRow = ({ quarter, label }: Props) => {
   );
 
   return (
-    <div className="flex flex-col gap-4 p-6 rounded-lg bg-primary-500/5 border border-brand-violet-100">
+    <div className="flex flex-col gap-3 sm:gap-4 p-4 sm:p-6 rounded-lg bg-primary-500/5 border border-brand-violet-100">
       <div className="flex items-center gap-2 w-full">
         <div className="flex items-center gap-1.5 flex-1 min-w-0">
-          <span className="text-base font-semibold text-primary-500 translate-y-3">{label}</span>
+          <span className="text-sm sm:text-base font-semibold text-primary-500 translate-y-3 truncate">
+            {label}
+          </span>
           {mixed && (
             <span
               className="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block flex-shrink-0"
@@ -53,25 +55,25 @@ export const QuarterRow = ({ quarter, label }: Props) => {
             />
           )}
         </div>
-
-        <div className="flex flex-col items-center gap-1.5 w-20">
-          <span className="text-sm font-medium text-center w-full text-gray-700">Ставка</span>
+        <div className="flex flex-col items-center gap-1.5 w-16 sm:w-20">
+          <span className="text-xs sm:text-sm font-medium text-center w-full text-gray-700">
+            Ставка
+          </span>
           <RateInput value={quarterData.rate} onChange={handleRateChange} />
         </div>
-
         <PercentSign className="translate-y-3" />
-
-        <div className="flex flex-col items-center gap-1.5 w-20">
-          <span className="text-sm font-medium text-center w-full text-gray-700">НДС</span>
+        <div className="flex flex-col items-center gap-1.5 w-16 sm:w-20">
+          <span className="text-xs sm:text-sm font-medium text-center w-full text-gray-700">
+            НДС
+          </span>
           <RateInput value={quarterData.vatRate} onChange={handleVatRateChange} />
         </div>
-
         <PercentSign className="translate-y-3" />
       </div>
 
       <TaxSystemSelect value={quarterData.taxType} onChange={handleTaxSystemChange} />
 
-      <div className="flex flex-col gap-1.75">
+      <div className="flex flex-col gap-1.5 sm:gap-1.75">
         <MonthRow month={m1} showLabels />
         <MonthRow month={m2} />
         <MonthRow month={m3} />
