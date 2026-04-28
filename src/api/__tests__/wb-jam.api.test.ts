@@ -44,6 +44,7 @@ describe('wb-jam.api', () => {
           category: ['Category A'],
           tag: ['Tag A'],
           nmId: ['123456'],
+          cabinet: ['f123-123-123'],
         },
       };
       const response = {

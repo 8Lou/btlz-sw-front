@@ -5,11 +5,7 @@ import { useJamPeriod } from '@/app/jam/[id]/model/useJamPeriod';
 import { useJamProductSelectorStore } from '@/app/jam/[id]/model/jamProductSelectorStore';
 import { formatLocalDate } from '@/shared/utils/dateUtils';
 
-const EMPTY_FILTERS: WbJamFiltersBodyDto = {
-  category: [],
-  tag: [],
-  nmId: [],
-};
+const EMPTY_FILTERS: WbJamFiltersBodyDto = {};
 
 export function useJamFilters(workspaceId: number | null) {
   const [filtersResponse, setFiltersResponse] = useState<WbJamFiltersResponseDto | null>(null);
