@@ -354,7 +354,15 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
     useEffect(() => {
       if (!visible) return;
 
-      const handleReposition = () => {
+      const handleReposition = (event?: Event) => {
+        if (
+          event?.type === 'scroll' &&
+          popoverRef.current &&
+          event.target instanceof Node &&
+          popoverRef.current.contains(event.target)
+        )
+          return;
+
         calculatePopoverPosition();
       };
 
