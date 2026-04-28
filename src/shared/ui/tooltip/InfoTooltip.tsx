@@ -20,6 +20,8 @@ export interface InfoTooltipProps {
   indicator?: boolean;
   enabled?: boolean;
   hasShadow?: boolean;
+  clickable?: boolean;
+  stayVisibleOnClick?: boolean;
 }
 
 const InfoTooltip = ({
@@ -37,6 +39,8 @@ const InfoTooltip = ({
   indicator = false,
   enabled = true,
   hasShadow = true,
+  clickable = false,
+  stayVisibleOnClick = false,
 }: InfoTooltipProps) => {
   const [showTooltip, setShowTooltip] = useState(persistentlyVisible ?? false);
   const [tooltipPosition, setTooltipPosition] = useState<{ top: number; left: number } | null>(
@@ -44,6 +48,7 @@ const InfoTooltip = ({
   );
   const triggerRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const tooltipRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     return () => {
@@ -52,6 +57,27 @@ const InfoTooltip = ({
       }
     };
   }, []);
+
+  const handleTooltipMouseEnter = () => {
+    if (clickable) {
+      setShowTooltip(true);
+    }
+  };
+
+  const handleTooltipMouseLeave = () => {
+    if (persistentlyVisible || !clickable) {
+      return;
+    }
+    setShowTooltip(false);
+  };
+
+  const handleTooltipClick = () => {
+    if (!clickable) return;
+
+    if (!stayVisibleOnClick) {
+      setShowTooltip(false);
+    }
+  };
 
   const handleMouseEnter = (event: React.MouseEvent<HTMLDivElement>) => {
     const target = event.target;
@@ -82,7 +108,9 @@ const InfoTooltip = ({
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
-    setShowTooltip(false);
+    if (!clickable) {
+      setShowTooltip(false);
+    }
   };
 
   const updateTooltipPosition = React.useCallback(() => {
@@ -171,6 +199,7 @@ const InfoTooltip = ({
         typeof window !== 'undefined' &&
         createPortal(
           <div
+            ref={tooltipRef}
             className={clsx(
               styles.tooltip,
               positionClass,
@@ -178,6 +207,9 @@ const InfoTooltip = ({
               className,
             )}
             style={style}
+            onMouseEnter={handleTooltipMouseEnter}
+            onMouseLeave={handleTooltipMouseLeave}
+            onClick={handleTooltipClick}
           >
             {position === 'top' && <div className={styles.arrowTop} style={arrowStyle}></div>}
             {position === 'bottom' && <div className={styles.arrowBottom} style={arrowStyle}></div>}

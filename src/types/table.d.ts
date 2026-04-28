@@ -26,8 +26,12 @@ declare module '@tanstack/table-core' {
     thStyles?: ((table: Table<TData>) => CSSProperties) | CSSProperties;
     tdClassName?: string | ((data: TData) => string);
     tdStyles?: (data: TData, table: Table<TData>, row: Row<TData>) => CSSProperties;
-    /** Подсказка для заголовка колонки. Если `tooltipText` равен `true`, то будет отображаться только индикатор подсказки - если необходима создать собственное оформление подсказки. */
-    tooltipText?: string | boolean;
+    /**
+     * Подсказка для заголовка колонки. Если `tooltipText` равен `true`, то будет отображаться только индикатор подсказки - если необходима создать собственное оформление подсказки.
+     * TODO: Исправить именнование, так как в tooltipText семантически ожидается string
+     */
+    tooltipText?: string | boolean | ReactElement;
+    tooltipTextInteractable?: boolean;
     isSeparator?: boolean;
     isEditable?: boolean;
     fieldName?: string;
