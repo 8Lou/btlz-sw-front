@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import type { ReactNode } from 'react';
 import type { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
 import type { ChecklistSummary, GradientValue } from '@/app/checklist/[id]/model/checklist.types';
-import { COLOR_SCALES, createColorScale } from '@/shared/ui/table/cells/colorScale';
+import { COLOR_SCALES } from '@/shared/ui/table/cells/colorScale';
 import type { ChecklistTableBlock } from '../types';
 import { columnHelper } from '@/app/checklist/[id]/columns/utils';
 import { formatPercent } from '@/utils/format';
@@ -16,11 +16,7 @@ const ransomPercentageThClassName = clsx(commonThClassName, '!text-center', 'lea
 const ransomPercentageTdClassName = clsx('flex items-center justify-center p-0! bg-white');
 type BuyoutPercentValue = number | GradientValue | null | undefined;
 const BUYOUT_PERCENT_GRADIENT_BREAKPOINTS = [0, 0.5, 1];
-const BUYOUT_PERCENT_GRADIENT_COLORS = ['#E67B73', '#FED666', '#56BB8A'] as const;
-const buyoutPercentGradientScale = createColorScale({
-  colors: BUYOUT_PERCENT_GRADIENT_COLORS,
-  breakpoints: BUYOUT_PERCENT_GRADIENT_BREAKPOINTS,
-});
+const buyoutPercentGradientScale = COLOR_SCALES.unit(BUYOUT_PERCENT_GRADIENT_BREAKPOINTS);
 
 const isGradientValue = (value: BuyoutPercentValue): value is GradientValue =>
   typeof value === 'object' &&

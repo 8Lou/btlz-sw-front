@@ -12,25 +12,20 @@ import { columnHelper } from '../../columns/utils';
 import { REGIONS, REGION_RU } from './consts';
 import { renderSummaryHeader, getChecklistSummary, renderSortableHeaderTitle } from './utils';
 import { ChecklistRow } from '../../model/ChecklistRow';
-import { ColorScaleFunction } from '@/shared/ui/table/cells/colorScale';
+import {
+  COLOR_SCALE_COLORS,
+  COLOR_SCALES,
+  ColorScaleFunction,
+} from '@/shared/ui/table/cells/colorScale';
 
-export const regionLocalizationSummaryScale: ColorScaleFunction = (value) => {
-  if (value < 0.35) {
-    return 'var(--color-cell-negative)';
-  }
-  if (value <= 0.7) {
-    return 'var(--color-cell-warning)';
-  }
-  return '';
-};
+export const regionLocalizationSummaryScale: ColorScaleFunction = COLOR_SCALES.threshold([
+  { lt: 0.35, color: COLOR_SCALE_COLORS.cell.negative },
+  { lte: 0.7, color: COLOR_SCALE_COLORS.cell.warning },
+]);
 
-export const regionLocalizationScale: ColorScaleFunction = (value) => {
-  if (value < 0.7) {
-    return 'var(--color-cell-negative)';
-  }
-  //TODO var(--color-background) белый цвет, нужен рефактор по неймингу всех цветов
-  return 'var(--color-background)';
-};
+export const regionLocalizationScale: ColorScaleFunction = COLOR_SCALES.threshold([
+  { lt: 0.7, color: COLOR_SCALE_COLORS.cell.negative },
+]);
 
 const STYLES = {
   headerSub: 'h-8.75 flex items-center justify-center font-medium text-sm leading-[100%]',

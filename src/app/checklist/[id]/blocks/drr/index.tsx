@@ -8,6 +8,7 @@ import clsx from 'clsx';
 import { renderSummaryHeader, getChecklistSummary, renderSortableHeaderTitle } from './utils';
 import { ColumnHeaderBadge } from '@/shared/ui/table';
 import { ChecklistSummary } from '../../model/checklist.types';
+import { COLOR_SCALE_COLORS, COLOR_SCALES } from '@/shared/ui/table/cells/colorScale';
 
 type DrrTableMeta = TableMeta<ChecklistRow> & {
   checklistSummary?: ChecklistSummary;
@@ -19,12 +20,10 @@ const STYLES = {
   headerSub: 'h-8.5 flex items-center justify-center font-medium text-sm leading-[100%]',
 } as const;
 
-export const advPercentScale = (value: number) => {
-  if (value <= 0.5) {
-    return 'var(--color-cell-positive)';
-  }
-  return 'var(--color-cell-negative)';
-};
+export const advPercentScale = COLOR_SCALES.threshold([
+  { lte: 0.5, color: COLOR_SCALE_COLORS.cell.positive },
+  { gt: 0.5, color: COLOR_SCALE_COLORS.cell.negative },
+]);
 
 const advPercentColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   id: 'advPercent',

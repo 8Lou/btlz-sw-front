@@ -1,17 +1,12 @@
 import { columnHelper } from '@/app/checklist/[id]/columns/utils';
 import { ChecklistDay } from '@/app/checklist/[id]/model/checklist.types';
 import { ChecklistTableBlock } from '../types';
+import { COLOR_SCALE_COLORS, COLOR_SCALES } from '@/shared/ui/table/cells/colorScale';
 
-const getColor = (stock: number) => {
-  if (stock < 20) {
-    return 'var(--color-cell-negative)';
-  }
-  if (stock <= 50) {
-    return 'var(--color-cell-warning)';
-  }
-  //TODO var(--color-background) белый цвет, нужен рефактор по неймингу всех цветов
-  return 'var(--color-background)';
-};
+const stockSizeScale = COLOR_SCALES.threshold([
+  { lt: 20, color: COLOR_SCALE_COLORS.cell.negative },
+  { lte: 50, color: COLOR_SCALE_COLORS.cell.warning },
+]);
 
 const getSizes = (stockDays: ChecklistDay[]) => {
   return Array.from<string>(
@@ -37,7 +32,7 @@ const buildSizeColumn = (size: string) => {
       thClassName: 'bg-purple-100 border-b! border-b-gray-600!',
       tdClassName: 'p-0!',
       tdStyles: (data) => ({
-        background: getColor(data.stocksSizes[size]),
+        background: stockSizeScale(data.stocksSizes[size]),
       }),
     },
   });

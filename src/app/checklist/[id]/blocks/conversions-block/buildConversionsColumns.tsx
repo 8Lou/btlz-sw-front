@@ -38,6 +38,11 @@ import {
   unwrapChecklistGradientRatio,
   unwrapChecklistNumeric,
 } from '@/app/checklist/[id]/model/unwrapChecklistNumeric';
+import {
+  backgroundColorStyle,
+  COLOR_SCALE_COLORS,
+  getComparisonColor,
+} from '@/shared/ui/table/cells/colorScale';
 
 const STYLES = {
   headerSub: 'h-8.75 flex items-center justify-center font-medium text-sm leading-[100%]',
@@ -73,9 +78,6 @@ const CONVERSIONS_SUMMARY_PERCENT_HEADER_UF_COLUMN_IDS = new Set([
   CONVERSIONS_CARD_CR_COLUMN_ID,
 ]);
 
-const SUMMARY_PERCENT_UF_GOOD_BG = 'var(--color-semantic-positive-soft)';
-const SUMMARY_PERCENT_UF_BAD_BG = 'var(--color-semantic-negative-soft)';
-
 function normalizePercentHeaderBenchmark(raw: number | undefined): number {
   return raw == null || !Number.isFinite(raw) ? 0 : raw;
 }
@@ -106,9 +108,12 @@ function getSummaryPercentHeaderUfStyle(
   const benchmark = getPercentSummaryHeaderBenchmark(columnId, meta);
   const v = unwrapChecklistNumeric(summaryRaw);
   if (typeof v !== 'number' || !Number.isFinite(v)) return undefined;
-  return {
-    backgroundColor: v >= benchmark ? SUMMARY_PERCENT_UF_GOOD_BG : SUMMARY_PERCENT_UF_BAD_BG,
-  };
+  return backgroundColorStyle(
+    getComparisonColor(v, benchmark, {
+      pass: COLOR_SCALE_COLORS.semantic.positiveSoft,
+      fail: COLOR_SCALE_COLORS.semantic.negativeSoft,
+    }),
+  );
 }
 
 const getChecklistSummary = (tableMeta?: ConversionsTableMeta) => tableMeta?.checklistSummary;

@@ -2,20 +2,20 @@ import { columnHelper } from '@/app/checklist/[id]/columns/utils';
 import { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
 import { Row, type ColumnDef } from '@tanstack/react-table';
 import { ChecklistTableBlock } from '../types';
-import { COLOR_SCALES } from '@/shared/ui/table/cells/colorScale';
+import { COLOR_SCALE_COLORS, COLOR_SCALES } from '@/shared/ui/table/cells/colorScale';
 import { formatCurrencyRub, formatNumber } from '@/utils/format';
 import Checkbox from '@/shared/ui/checkbox/Checkbox';
 import { useBuyoutStore } from './useBuyoutStore';
 import { InfoTooltip } from '@/shared/ui/tooltip';
 
-const stocksEnoughForScale = (value: number) => {
-  if (value === 0) return 'var(--color-text-white)';
-  if (value < 7) return 'var(--color-red-600)';
-  if (value <= 15) return 'var(--color-cell-negative)';
-  if (value <= 30) return 'var(--color-cell-warning)';
-  if (value <= 50) return 'var(--color-mint-150)';
-  if (value > 50) return 'var(--color-cell-negative)';
-};
+const stocksEnoughForScale = COLOR_SCALES.threshold([
+  { equals: 0, color: COLOR_SCALE_COLORS.text.white },
+  { lt: 7, color: COLOR_SCALE_COLORS.token.red600 },
+  { lte: 15, color: COLOR_SCALE_COLORS.cell.negative },
+  { lte: 30, color: COLOR_SCALE_COLORS.cell.warning },
+  { lte: 50, color: COLOR_SCALE_COLORS.token.mint150 },
+  { gt: 50, color: COLOR_SCALE_COLORS.cell.negative },
+]);
 
 const greenScale = COLOR_SCALES.checklistWhiteToGreen([0, 1]);
 const transfersScale = COLOR_SCALES.checklistWarning([0, 1]);
