@@ -11,6 +11,7 @@ import { columnHelper, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
 import { getAbcColor } from '../../model/AbcCategory';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import type { PlanningTableBlock } from '../types';
+import { formatValueOrDash } from '@/utils/format';
 
 const thLavenderBase = clsx(
   '!bg-lavender !font-medium !font-sans border-b border-gray-600 leading-[120%]',
@@ -161,7 +162,7 @@ export const baseBlockColumns = [
         headerLabel: 'Позиция по запросу',
         getExportValue: (cell) => {
           const raw = cell.getValue();
-          return raw == null ? '' : String(raw);
+          return formatValueOrDash(raw, (value) => String(value));
         },
       },
       cell: (ctx) => <RequestedPositionCell row={ctx.row} />,

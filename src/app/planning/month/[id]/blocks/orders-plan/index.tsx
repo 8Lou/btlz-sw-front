@@ -7,7 +7,7 @@ import type { MonthlyPlanningTotals } from '../../model/MonthlyPlanningTotals';
 import { columnHelper, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
 import { CENTER_CELL_CLASS } from '../constants';
 import clsx from 'clsx';
-import { formatCurrencyRub, formatCurrencyRubNullable, formatNumber } from '@/utils/format';
+import { formatCurrencyRubNullable, formatNumber, formatValueOrDash } from '@/utils/format';
 import { useWeek5Days } from '@/app/planning/month/[id]/lib/week-days';
 
 const ordersPlanBorderBottomLight = 'border-b-1 border-b-gray-300';
@@ -48,7 +48,10 @@ function weekGroup(weekKey: number): ColumnDef<MonthlyPlanningRow, number>[] {
   return [
     columnHelper.accessor((row) => row[sumKey] as number, {
       id: `orders_plan_w${weekKey}_sum`,
-      header: ({ table }) => formatCurrencyRub(table.options.meta?.totals?.[totalsSumKey] ?? 0),
+      header: ({ table }) =>
+        table.options.meta?.totals?.[totalsSumKey] == null
+          ? '—'
+          : formatCurrencyRubNullable(table.options.meta?.totals?.[totalsSumKey]),
       size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
       meta: {
         showSortIcon: true,
@@ -61,12 +64,17 @@ function weekGroup(weekKey: number): ColumnDef<MonthlyPlanningRow, number>[] {
         },
       },
       cell: ({ getValue }) => (
-        <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(getValue())}</span>
+        <span className={CENTER_CELL_CLASS}>
+          {formatValueOrDash(getValue(), (v) => formatCurrencyRubNullable(v))}
+        </span>
       ),
     }),
     columnHelper.accessor((row) => row[countKey] as number, {
       id: `orders_plan_w${weekKey}_count`,
-      header: ({ table }) => formatNumber(table.options.meta?.totals?.[totalsCountKey] ?? 0),
+      header: ({ table }) => {
+        const value = table.options.meta?.totals?.[totalsCountKey];
+        return formatValueOrDash(value, (v) => formatNumber(v));
+      },
       size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
       meta: {
         showSortIcon: true,
@@ -75,9 +83,14 @@ function weekGroup(weekKey: number): ColumnDef<MonthlyPlanningRow, number>[] {
         headerLabel: `Кол-во (${weekName})`,
         getExportValue: (cell) => String(cell.getValue() ?? ''),
       },
-      cell: ({ getValue }) => (
-        <span className={CENTER_CELL_CLASS}>{formatNumber(getValue() ?? 0)}</span>
-      ),
+      cell: ({ getValue }) => {
+        const value = getValue();
+        return (
+          <span className={CENTER_CELL_CLASS}>
+            {formatValueOrDash(value, (v) => formatNumber(v))}
+          </span>
+        );
+      },
     }),
   ];
 }
@@ -140,7 +153,10 @@ const ordersPlanBlockColumns = [
         columns: [
           columnHelper.accessor('ordersSum', {
             id: 'orders_plan_month_sum',
-            header: ({ table }) => formatCurrencyRub(table.options.meta?.totals?.ordersSum ?? 0),
+            header: ({ table }) =>
+              table.options.meta?.totals?.ordersSum == null
+                ? '—'
+                : formatCurrencyRubNullable(table.options.meta?.totals?.ordersSum),
             size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
             meta: {
               showSortIcon: true,
@@ -153,12 +169,17 @@ const ordersPlanBlockColumns = [
               },
             },
             cell: ({ getValue }) => (
-              <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(getValue())}</span>
+              <span className={CENTER_CELL_CLASS}>
+                {formatValueOrDash(getValue(), (v) => formatCurrencyRubNullable(v))}
+              </span>
             ),
           }),
           columnHelper.accessor('ordersCount', {
             id: 'orders_plan_month_count',
-            header: ({ table }) => formatNumber(table.options.meta?.totals?.ordersCount ?? 0),
+            header: ({ table }) => {
+              const value = table.options.meta?.totals?.ordersCount;
+              return formatValueOrDash(value, (v) => formatNumber(v));
+            },
             size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
             meta: {
               showSortIcon: true,
@@ -167,9 +188,14 @@ const ordersPlanBlockColumns = [
               headerLabel: 'Кол-во (Месяц)',
               getExportValue: (cell) => String(cell.getValue() ?? ''),
             },
-            cell: ({ getValue }) => (
-              <span className={CENTER_CELL_CLASS}>{formatNumber(getValue() ?? 0)}</span>
-            ),
+            cell: ({ getValue }) => {
+              const value = getValue();
+              return (
+                <span className={CENTER_CELL_CLASS}>
+                  {formatValueOrDash(value, (v) => formatNumber(v))}
+                </span>
+              );
+            },
           }),
         ],
       }),

@@ -1,4 +1,4 @@
-import { formatCurrencyRub, formatPercent } from '@/utils/format';
+import { formatCurrencyRubNullable, formatPercentOrDash } from '@/utils/format';
 import UnitEditableCell from '../ui/UnitEditableCell/UnitEditableCell';
 import { columnHelper, createUnitBackgroundScale, WIDTHS } from './utils';
 
@@ -39,7 +39,10 @@ const advertisingExpensesCalculation = [
           thStyles: commonThStyles,
           tooltipText: 'Расчетная стоимость 1 заказа с учетом заданного размера ДРР, %',
         },
-        cell: ({ row }) => formatCurrencyRub(row.original.orderPromoPrice),
+        cell: ({ row }) =>
+          row.original.orderPromoPrice == null
+            ? '—'
+            : formatCurrencyRubNullable(row.original.orderPromoPrice),
       }),
       columnHelper.accessor('costPerBuyout', {
         header: 'Цена выкупа',
@@ -50,7 +53,10 @@ const advertisingExpensesCalculation = [
           thStyles: commonThStyles,
           tooltipText: 'Расчетная стоимость 1 выкупа с учетом заданного размера ДРР, %',
         },
-        cell: ({ row }) => formatCurrencyRub(row.original.costPerBuyout),
+        cell: ({ row }) =>
+          row.original.costPerBuyout == null
+            ? '—'
+            : formatCurrencyRubNullable(row.original.costPerBuyout),
       }),
     ],
   }),
@@ -70,7 +76,10 @@ const advertisingExpensesCalculation = [
           tdClassName: 'border-l-gray-600',
           tooltipText: 'Стоимость всех расходов на 1 ед. товара с учетом рекламных расходов',
         },
-        cell: ({ row }) => formatCurrencyRub(row.original.expensesWithAdv),
+        cell: ({ row }) =>
+          row.original.expensesWithAdv == null
+            ? '—'
+            : formatCurrencyRubNullable(row.original.expensesWithAdv),
       }),
       columnHelper.accessor('profitWithAdv', {
         header: 'Прибыль',
@@ -81,7 +90,10 @@ const advertisingExpensesCalculation = [
           thStyles: commonThStyles,
           tooltipText: 'Расчетная прибыль на 1 ед. товара с учетом расходов на рекламу',
         },
-        cell: ({ row }) => formatCurrencyRub(row.original.profitWithAdv),
+        cell: ({ row }) =>
+          row.original.profitWithAdv == null
+            ? '—'
+            : formatCurrencyRubNullable(row.original.profitWithAdv),
       }),
       columnHelper.accessor('margWithAdv', {
         header: 'Маржа',
@@ -95,7 +107,7 @@ const advertisingExpensesCalculation = [
             return margWithAdvScale(Number(row.margWithAdv));
           },
         },
-        cell: ({ row }) => formatPercent(row.original.margWithAdv),
+        cell: ({ row }) => formatPercentOrDash(row.original.margWithAdv),
       }),
       columnHelper.accessor('roiWithAdv', {
         header: 'ROI',
@@ -109,7 +121,7 @@ const advertisingExpensesCalculation = [
             return roiWithAdvScale(Number(row.roiWithAdv));
           },
         },
-        cell: ({ row }) => formatPercent(row.original.roiWithAdv),
+        cell: ({ row }) => formatPercentOrDash(row.original.roiWithAdv),
       }),
       columnHelper.accessor('forPayWithAdv', {
         header: 'На Р/С',
@@ -121,7 +133,10 @@ const advertisingExpensesCalculation = [
           tooltipText:
             'Расчет ожидаемой суммы поступления на расчетный счет с продажи 1 ед. товара',
         },
-        cell: ({ row }) => formatCurrencyRub(row.original.forPayWithAdv),
+        cell: ({ row }) =>
+          row.original.forPayWithAdv == null
+            ? '—'
+            : formatCurrencyRubNullable(row.original.forPayWithAdv),
       }),
     ],
   }),

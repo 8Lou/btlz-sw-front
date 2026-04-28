@@ -10,6 +10,7 @@ import {
   formatCurrencyRubNullable,
   formatNumber,
   formatPercent,
+  formatValueOrDash,
 } from '@/utils/format';
 
 const commonThClassName = clsx(
@@ -118,7 +119,7 @@ const dateOrderColumns = [
             },
             cell: ({ getValue }) => (
               <div className="flex justify-center text-center items-center h-full w-full">
-                {formatCurrencyRubNullable(getValue())}
+                {formatValueOrDash(getValue(), (v) => formatCurrencyRubNullable(v))}
               </div>
             ),
           }),
@@ -151,7 +152,7 @@ const dateOrderColumns = [
                   className="flex justify-center text-center items-center h-full w-full"
                   style={{ backgroundColor: cellBackgroundColor ?? undefined }}
                 >
-                  {formatNumber(value ?? 0)}
+                  {formatValueOrDash(value, (v) => formatNumber(v))}
                 </div>
               );
             },
@@ -190,7 +191,7 @@ const dateOrderColumns = [
             },
             cell: ({ getValue }) => (
               <div className="flex justify-center text-center items-center h-full w-full">
-                {formatCurrencyRubNullable(getValue())}
+                {formatValueOrDash(getValue(), (v) => formatCurrencyRubNullable(v))}
               </div>
             ),
           }),
@@ -223,7 +224,7 @@ const dateOrderColumns = [
                   className="flex justify-center text-center items-center h-full w-full"
                   style={{ backgroundColor: cellBackgroundColor ?? undefined }}
                 >
-                  {formatNumber(value ?? 0)}
+                  {formatValueOrDash(value, (v) => formatNumber(v))}
                 </div>
               );
             },
@@ -262,7 +263,7 @@ const dateOrderColumns = [
             },
             cell: ({ getValue }) => (
               <div className="flex justify-center text-center items-center h-full w-full">
-                {formatCurrencyRubNullable(getValue())}
+                {formatValueOrDash(getValue(), (v) => formatCurrencyRubNullable(v))}
               </div>
             ),
           }),
@@ -295,7 +296,7 @@ const dateOrderColumns = [
                   className="flex justify-center text-center items-center h-full w-full"
                   style={{ backgroundColor: cellBackgroundColor ?? undefined }}
                 >
-                  {formatNumber(value ?? 0)}
+                  {formatValueOrDash(value, (v) => formatNumber(v))}
                 </div>
               );
             },
@@ -338,7 +339,7 @@ const dateOrderColumns = [
               className="flex justify-center text-center items-center h-full w-full"
               style={{ backgroundColor: cellBackgroundColor ?? undefined }}
             >
-              {formatPercent(value)}
+              {formatValueOrDash(value, (v) => formatPercent(v))}
             </div>
           );
         },

@@ -2,7 +2,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { columnHelper } from '@/app/checklist/[id]/columns/utils';
 import { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
 import { ChecklistTableBlock } from '../types';
-import { formatNumber, formatPercent } from '@/utils/format';
+import { formatNumber, formatPercent, formatValueOrDash } from '@/utils/format';
 import { COLOR_SCALES } from '@/shared/ui/table/cells/colorScale';
 
 const colorScale = COLOR_SCALES.checklist([0, 1]);
@@ -22,14 +22,23 @@ const openCardCountColumn: ColumnDef<ChecklistRow> = columnHelper.display({
       '[&::before]:hidden border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
     tdClassName: 'h-10! p-0! text-center! font-sans! text-sm!',
     tdStyles: (row) => ({
-      background: colorScale(row.openCardCount.gradientValue),
+      background: colorScale(row.openCardCount?.gradientValue ?? 0),
     }),
   },
   cell: ({ row }) => {
-    const counts = formatNumber(row.original.openCardCount.value);
+    const counts = formatValueOrDash(
+      typeof row.original.openCardCount?.value === 'number'
+        ? row.original.openCardCount.value
+        : null,
+      (v) => formatNumber(v),
+    );
     const dynamicValue = row.original.openCardDynamic;
-    const dynamicRaw = formatPercent(row.original.openCardDynamic, 0);
-    const dynamic = dynamicRaw.startsWith('-') ? dynamicRaw : `+${dynamicRaw}`;
+    const dynamicRaw = formatValueOrDash(
+      typeof row.original.openCardDynamic === 'number' ? row.original.openCardDynamic : null,
+      (v) => formatPercent(v, 0),
+    );
+    const dynamic =
+      dynamicRaw === '—' ? dynamicRaw : dynamicRaw.startsWith('-') ? dynamicRaw : `+${dynamicRaw}`;
     const dynamicClassName = getOpenCardDynamicClassName(dynamicValue);
     return (
       <div className="flex justify-center items-center h-full w-full tabular-nums">
@@ -53,12 +62,17 @@ const organicPercentColumn: ColumnDef<ChecklistRow> = columnHelper.display({
       '[&::before]:hidden border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
     tdClassName: 'h-10! p-0! text-center! font-sans! text-sm!',
     tdStyles: (row) => ({
-      background: colorScale(row.organicPercent.gradientValue),
+      background: colorScale(row.organicPercent?.gradientValue ?? 0),
     }),
   },
   cell: ({ row }) => (
     <div className="flex justify-center text-center items-center h-full w-full">
-      {formatPercent(row.original.organicPercent.value, 0)}
+      {formatValueOrDash(
+        typeof row.original.organicPercent?.value === 'number'
+          ? row.original.organicPercent.value
+          : null,
+        (v) => formatPercent(v, 0),
+      )}
     </div>
   ),
 });

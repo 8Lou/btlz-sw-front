@@ -11,7 +11,7 @@ import {
 } from '@/app/planning/month/[id]/blocks/utils';
 import { CENTER_CELL_CLASS } from '@/app/planning/month/[id]/blocks/constants';
 import clsx from 'clsx';
-import { formatCurrencyRub, formatCurrencyRubNullable, formatNumber } from '@/utils/format';
+import { formatCurrencyRubNullable, formatNumber, formatValueOrDash } from '@/utils/format';
 import { useWeek5Days } from '@/app/planning/month/[id]/lib/week-days';
 
 const borderBottomLight = 'border-b-1 border-b-gray-300';
@@ -48,7 +48,10 @@ function buildWeekGroup(weekKey: number) {
   return [
     columnHelper.accessor((row) => row[sumKey] as number, {
       id: `buyouts_plan_w${weekKey}_sum`,
-      header: ({ table }) => formatCurrencyRub(table.options.meta?.totals?.[totalsSumKey] ?? 0),
+      header: ({ table }) =>
+        table.options.meta?.totals?.[totalsSumKey] == null
+          ? '—'
+          : formatCurrencyRubNullable(table.options.meta?.totals?.[totalsSumKey]),
       size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
       meta: {
         showSortIcon: true,
@@ -61,12 +64,17 @@ function buildWeekGroup(weekKey: number) {
         },
       },
       cell: ({ getValue }) => (
-        <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(getValue())}</span>
+        <span className={CENTER_CELL_CLASS}>
+          {formatValueOrDash(getValue(), (v) => formatCurrencyRubNullable(v))}
+        </span>
       ),
     }),
     columnHelper.accessor((row) => row[countKey] as number, {
       id: `buyouts_plan_w${weekKey}_count`,
-      header: ({ table }) => formatNumber(table.options.meta?.totals?.[totalsCountKey] ?? 0),
+      header: ({ table }) => {
+        const value = table.options.meta?.totals?.[totalsCountKey];
+        return formatValueOrDash(value, (v) => formatNumber(v));
+      },
       size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
       meta: {
         showSortIcon: true,
@@ -75,9 +83,14 @@ function buildWeekGroup(weekKey: number) {
         headerLabel: `Кол-во (${weekName})`,
         getExportValue: (cell) => String(cell.getValue() ?? ''),
       },
-      cell: ({ getValue }) => (
-        <span className={CENTER_CELL_CLASS}>{formatNumber(getValue() ?? 0)}</span>
-      ),
+      cell: ({ getValue }) => {
+        const value = getValue();
+        return (
+          <span className={CENTER_CELL_CLASS}>
+            {formatValueOrDash(value, (v) => formatNumber(v))}
+          </span>
+        );
+      },
     }),
   ];
 }
@@ -146,7 +159,10 @@ const buyoutsPlanBlockColumns = [
         columns: [
           columnHelper.accessor('buyoutsSum', {
             id: 'buyouts_plan_month_sum',
-            header: ({ table }) => formatCurrencyRub(table.options.meta?.totals?.buyoutsSum ?? 0),
+            header: ({ table }) =>
+              table.options.meta?.totals?.buyoutsSum == null
+                ? '—'
+                : formatCurrencyRubNullable(table.options.meta?.totals?.buyoutsSum),
             size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
             meta: {
               showSortIcon: true,
@@ -159,12 +175,17 @@ const buyoutsPlanBlockColumns = [
               },
             },
             cell: ({ getValue }) => (
-              <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(getValue())}</span>
+              <span className={CENTER_CELL_CLASS}>
+                {formatValueOrDash(getValue(), (v) => formatCurrencyRubNullable(v))}
+              </span>
             ),
           }),
           columnHelper.accessor('buyoutsCount', {
             id: 'buyouts_plan_month_count',
-            header: ({ table }) => formatNumber(table.options.meta?.totals?.buyoutsCount ?? 0),
+            header: ({ table }) => {
+              const value = table.options.meta?.totals?.buyoutsCount;
+              return formatValueOrDash(value, (v) => formatNumber(v));
+            },
             size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
             meta: {
               showSortIcon: true,
@@ -173,9 +194,14 @@ const buyoutsPlanBlockColumns = [
               headerLabel: 'Кол-во (Месяц)',
               getExportValue: (cell) => String(cell.getValue() ?? ''),
             },
-            cell: ({ getValue }) => (
-              <span className={CENTER_CELL_CLASS}>{formatNumber(getValue() ?? 0)}</span>
-            ),
+            cell: ({ getValue }) => {
+              const value = getValue();
+              return (
+                <span className={CENTER_CELL_CLASS}>
+                  {formatValueOrDash(value, (v) => formatNumber(v))}
+                </span>
+              );
+            },
           }),
         ],
       }),

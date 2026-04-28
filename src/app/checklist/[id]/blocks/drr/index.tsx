@@ -2,7 +2,7 @@ import { columnHelper } from '@/app/checklist/[id]/columns/utils';
 import { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
 import { TableMeta, type ColumnDef } from '@tanstack/react-table';
 import { ChecklistTableBlock } from '../types';
-import { formatCurrencyRub, formatPercent } from '@/utils/format';
+import { formatCurrencyRubNullable, formatPercent, formatValueOrDash } from '@/utils/format';
 import { CELL_FORMAT } from '@/app/planning/month/[id]/blocks/constants';
 import clsx from 'clsx';
 import { renderSummaryHeader, getChecklistSummary, renderSortableHeaderTitle } from './utils';
@@ -66,13 +66,16 @@ const advPercentColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     tooltipText:
       'Доля рекламных расходов за день, по всем рекламным кампаниям и внешнему трафику. Считается всегда от того, на что можем повлиять в рекламе  - от заказов',
     tdStyles: (row) => ({
-      background: advPercentScale(row.advPercent.gradientValue),
+      background: advPercentScale(row.advPercent?.gradientValue ?? 0),
     }),
   },
   cell: ({ row }) => {
     return (
       <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
-        {formatPercent(row.original.advPercent.value, 2)}
+        {formatValueOrDash(
+          typeof row.original.advPercent?.value === 'number' ? row.original.advPercent.value : null,
+          (v) => formatPercent(v, 2),
+        )}
       </div>
     );
   },
@@ -114,7 +117,7 @@ const advSumColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   cell: ({ row }) => {
     return (
       <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
-        {formatCurrencyRub(row.original.advSum, 0)}
+        {formatValueOrDash(row.original.advSum, (v) => formatCurrencyRubNullable(v, 0, 0))}
       </div>
     );
   },

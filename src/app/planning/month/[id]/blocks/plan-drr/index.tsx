@@ -4,7 +4,11 @@ import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, getColumnSortIconState, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
 import { CELL_FORMAT, type CellFormat } from '../constants';
 import clsx from 'clsx';
-import { formatCurrencyRubNullable, formatFractionPercentNullable } from '@/utils/format';
+import {
+  formatCurrencyRubNullable,
+  formatFractionPercentNullable,
+  formatValueOrDash,
+} from '@/utils/format';
 import { ColumnSumHeader } from '@/app/planning/month/[id]/ui/ColumnSumHeader';
 import SortIcon from '@/shared/ui/table/SortIcon';
 
@@ -100,7 +104,11 @@ const createDrrColumn = (config: DrrColumnConfig) => {
           ? formatCurrencyRubNullable(value)
           : formatFractionPercentNullable(value);
 
-      return <div className={clsx('!bg-gray-light', STYLES.cell)}>{formattedValue}</div>;
+      return (
+        <div className={clsx('!bg-gray-light', STYLES.cell)}>
+          {formatValueOrDash(value, () => formattedValue)}
+        </div>
+      );
     },
   });
 };

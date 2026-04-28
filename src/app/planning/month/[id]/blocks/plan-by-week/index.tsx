@@ -12,6 +12,7 @@ import { CENTER_CELL_CLASS } from '@/app/planning/month/[id]/blocks/constants';
 import {
   formatCurrencyRubNullable,
   formatFractionPercentNullable,
+  formatValueOrDash,
   parseRubValue,
 } from '@/utils/format';
 import { parsePercentInput } from '@/app/planning/month/[id]/blocks/lib/parsers';
@@ -58,7 +59,7 @@ function buildWeekGroup(weekKey: number) {
           clsx(STYLES.td, row.isDetailedByWeeks ? 'bg-white' : 'bg-gray-100'),
         fieldName: sumKey,
         disableCellSelection: true,
-        getExportValue: (cell) => formatCurrencyRubNullable(cell.getValue()) ?? '',
+        getExportValue: (cell) => formatCurrencyRubNullable(cell.getValue()) ?? '—',
       },
       cell: (ctx) => {
         const value = ctx.getValue() as number | null;
@@ -69,13 +70,17 @@ function buildWeekGroup(weekKey: number) {
             <EditableCell
               cell={ctx.cell}
               fieldName={sumKey}
-              formatValue={formatCurrencyRubNullable}
+              formatValue={(v) => formatValueOrDash(v, (value) => formatCurrencyRubNullable(value))}
               parseValue={parseRubValue}
             />
           );
         }
 
-        return <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(value)}</span>;
+        return (
+          <span className={CENTER_CELL_CLASS}>
+            {formatValueOrDash(value, (v) => formatCurrencyRubNullable(v))}
+          </span>
+        );
       },
     }),
     columnHelper.accessor((row) => row[countKey] as number | null, {
@@ -101,13 +106,19 @@ function buildWeekGroup(weekKey: number) {
             <EditableCell
               cell={ctx.cell}
               fieldName={countKey}
-              formatValue={(v) => formatFractionPercentNullable(v, 2)}
+              formatValue={(v) =>
+                formatValueOrDash(v, (value) => formatFractionPercentNullable(value, 2))
+              }
               parseValue={parsePercentInput}
             />
           );
         }
 
-        return <span className={CENTER_CELL_CLASS}>{formatFractionPercentNullable(value, 2)}</span>;
+        return (
+          <span className={CENTER_CELL_CLASS}>
+            {formatValueOrDash(value, (v) => formatFractionPercentNullable(v, 2))}
+          </span>
+        );
       },
     }),
   ];

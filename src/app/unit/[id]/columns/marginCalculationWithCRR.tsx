@@ -1,4 +1,4 @@
-import { formatCurrencyRub, formatPercent } from '@/utils/format';
+import { formatCurrencyRubNullable, formatPercentOrDash } from '@/utils/format';
 import { columnHelper, WIDTHS } from './utils';
 import UnitEditableCell from '../ui/UnitEditableCell/UnitEditableCell';
 
@@ -36,7 +36,7 @@ export default columnHelper.group({
         thStyles: commonThStyles,
         tooltipText: 'Расчетный ДРР, при котором вы получите желаемую маржу товара',
       },
-      cell: ({ row }) => formatPercent(row.original.margWithDrrCurrentDrr),
+      cell: ({ row }) => formatPercentOrDash(row.original.margWithDrrCurrentDrr),
     }),
     columnHelper.accessor('margWithDrrMaxCpm', {
       header: 'Макс CPM',
@@ -48,7 +48,10 @@ export default columnHelper.group({
         tooltipText:
           'Расчетный максимальный CPM для рекламы. Старайтесь ориентироваться больше на ДРР',
       },
-      cell: ({ row }) => formatCurrencyRub(row.original.margWithDrrMaxCpm),
+      cell: ({ row }) =>
+        row.original.margWithDrrMaxCpm == null
+          ? '—'
+          : formatCurrencyRubNullable(row.original.margWithDrrMaxCpm),
     }),
     columnHelper.accessor('margWithDrrMaxCpc', {
       header: 'Макс цена клика',
@@ -59,7 +62,10 @@ export default columnHelper.group({
         thStyles: commonThStyles,
         tooltipText: 'Расчетная максимальная цена клика, при которой вы получите желаемую маржу',
       },
-      cell: ({ row }) => formatCurrencyRub(row.original.margWithDrrMaxCpc, 2),
+      cell: ({ row }) =>
+        row.original.margWithDrrMaxCpc == null
+          ? '—'
+          : formatCurrencyRubNullable(row.original.margWithDrrMaxCpc, 2),
     }),
   ],
 });

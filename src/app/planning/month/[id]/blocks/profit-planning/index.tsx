@@ -5,7 +5,11 @@ import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
 import { CELL_FORMAT, type CellFormat } from '../constants';
-import { formatCurrencyRubNullable, formatFractionPercentNullable } from '@/utils/format';
+import {
+  formatCurrencyRubNullable,
+  formatFractionPercentNullable,
+  formatValueOrDash,
+} from '@/utils/format';
 import { parsePercentInput } from '../lib/parsers';
 import EditableCell from '../../ui/cells/EditableCell';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
@@ -262,15 +266,17 @@ const createPlanProfitingColumn = (config: PlanProfitingColumnConfig) =>
             }
             style={marginBgColor ? { backgroundColor: marginBgColor } : undefined}
           >
-            {formatted}
+            {formatValueOrDash(rawValue, () => formatted)}
           </div>
         );
       }
       const fieldName = (config.fieldName ?? config.extendedFieldName) as keyof MonthlyPlanningRow;
       const formatValue =
         config.format === CELL_FORMAT.RUB
-          ? formatCurrencyRubNullable
-          : (v?: string | number | null) => formatFractionPercentNullable(v, 2);
+          ? (v?: string | number | null) =>
+              formatValueOrDash(v, (value) => formatCurrencyRubNullable(value))
+          : (v?: string | number | null) =>
+              formatValueOrDash(v, (value) => formatFractionPercentNullable(value, 2));
       const parseValue = config.format === CELL_FORMAT.PERCENT ? parsePercentInput : undefined;
 
       return (

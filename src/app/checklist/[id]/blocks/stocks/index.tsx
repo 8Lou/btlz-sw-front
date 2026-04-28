@@ -5,7 +5,7 @@ import { ChecklistTableBlock } from '../types';
 import { buildRegionColumn } from './columnBuilder';
 import { REGIONS } from './consts';
 import { COLOR_SCALES } from '@/shared/ui/table/cells/colorScale';
-import { formatNumber, formatPercent } from '@/utils/format';
+import { formatNumber, formatPercent, formatValueOrDash } from '@/utils/format';
 
 const localizationScale = COLOR_SCALES.unit([0, 1]);
 
@@ -20,13 +20,18 @@ const localizationColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     tooltipText:
       'Средний % локальных заказов (заказ с того же региона, что и склад) за крайние 14 дней.\n\nЧем выше показатель - тем лучше загружены склады и тем легче вам подниматься по ключевым запросам в ТОП',
     tdStyles: (row) => ({
-      background: localizationScale(row.localization.gradientValue),
+      background: localizationScale(row.localization?.gradientValue ?? 0),
     }),
   },
   cell: ({ row }) => {
     return (
       <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
-        {formatPercent(row.original.localization.value, 1)}
+        {formatValueOrDash(
+          typeof row.original.localization?.value === 'number'
+            ? row.original.localization.value
+            : null,
+          (v) => formatPercent(v, 1),
+        )}
       </div>
     );
   },

@@ -159,18 +159,16 @@ const formatPrimaryValue = (
   valueType: CostPerPieceColumnConfig['valueType'],
 ): string => {
   if (value === null) return '—';
-  if (valueType === 'rub') return formatCurrencyRubNullable(value) || '—';
+  if (valueType === 'rub') return formatCurrencyRubNullable(value);
   if (valueType === 'percent') {
-    return (
-      formatPercentWithOptions(value, {
-        fractionDigits: 2,
-        multiplier: 100,
-        emptyValue: '—',
-        roundingDigits: 2,
-      }) || '—'
-    );
+    return formatPercentWithOptions(value, {
+      fractionDigits: 2,
+      multiplier: 100,
+      emptyValue: '—',
+      roundingDigits: 2,
+    });
   }
-  return formatNumberNullable(value, 2) || '—';
+  return formatNumberNullable(value, 2);
 };
 
 const getSppCellBackground = (
@@ -259,16 +257,14 @@ const createCostPerPieceColumn = (config: CostPerPieceColumnConfig) =>
           style={{ backgroundColor: cellBackgroundColor }}
         >
           <span>{formatPrimaryValue(value, config.valueType)}</span>
-          {config.secondaryPercentField ? (
+          {config.secondaryPercentField && avgPricePerc !== null ? (
             <span className="text-2xs text-gray-700">
-              {avgPricePerc === null
-                ? '—'
-                : formatPercentWithOptions(avgPricePerc, {
-                    fractionDigits: 2,
-                    multiplier: 100,
-                    emptyValue: '—',
-                    roundingDigits: 1,
-                  })}
+              {formatPercentWithOptions(avgPricePerc, {
+                fractionDigits: 2,
+                multiplier: 100,
+                emptyValue: '—',
+                roundingDigits: 1,
+              })}
             </span>
           ) : null}
         </div>

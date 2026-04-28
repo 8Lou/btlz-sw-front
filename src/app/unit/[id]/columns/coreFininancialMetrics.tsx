@@ -1,5 +1,5 @@
 import { InfoTooltip } from '@/shared/ui/tooltip';
-import { formatCurrencyRub, formatPercent } from '@/utils/format';
+import { formatCurrencyRubNullable, formatPercentOrDash } from '@/utils/format';
 import { defaultThStyles } from './consts';
 import CurrencyRubCellWithExpenseAccountingToggler from './CurrencyRubCellWithExpenseAccountingToggler';
 import { columnHelper, getCalcBg, WIDTHS } from './utils';
@@ -20,7 +20,7 @@ const coreFinancialMetrics = [
         return getCalcBg('bad');
       },
     },
-    cell: ({ row }) => formatPercent(row.original.buyoutPercent, 1),
+    cell: ({ row }) => formatPercentOrDash(row.original.buyoutPercent, 1),
   }),
   columnHelper.accessor('buyoutPercentSpecial', {
     header: 'Процент выкупа ниша',
@@ -30,7 +30,7 @@ const coreFinancialMetrics = [
     meta: {
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatPercent(row.original.buyoutPercentSpecial, 1),
+    cell: ({ row }) => formatPercentOrDash(row.original.buyoutPercentSpecial, 1),
   }),
   columnHelper.accessor('taxType', {
     header: 'Тип\nналого\nобложе\nния',
@@ -72,7 +72,7 @@ const coreFinancialMetrics = [
       tooltipText: true,
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatPercent(row.original?.tax),
+    cell: ({ row }) => formatPercentOrDash(row.original?.tax),
     enableSorting: false,
   }),
 
@@ -85,7 +85,7 @@ const coreFinancialMetrics = [
       tooltipText: 'Размер ставки НДС, указывается вручную',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatPercent(row.original?.vatPerc),
+    cell: ({ row }) => formatPercentOrDash(row.original?.vatPerc),
   }),
   columnHelper.group({
     id: 'taxTotal',
@@ -105,7 +105,7 @@ const coreFinancialMetrics = [
           thStyles: defaultThStyles,
           hideHeader: true,
         },
-        cell: ({ row }) => formatPercent(row.original.taxTotalPerc, 1),
+        cell: ({ row }) => formatPercentOrDash(row.original.taxTotalPerc, 1),
       }),
       columnHelper.accessor('taxTotalRub', {
         header: '',
@@ -116,7 +116,10 @@ const coreFinancialMetrics = [
           thStyles: defaultThStyles,
           hideHeader: true,
         },
-        cell: ({ row }) => formatCurrencyRub(row.original.taxTotalRub, 2),
+        cell: ({ row }) =>
+          row.original.taxTotalRub == null
+            ? '—'
+            : formatCurrencyRubNullable(row.original.taxTotalRub, 2),
       }),
     ],
   }),
@@ -145,7 +148,10 @@ const coreFinancialMetrics = [
       tooltipText: 'Цена, по которой с нами, как с селлерами, рассчитывается ВБ',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatCurrencyRub(row.original.discountedPrice),
+    cell: ({ row }) =>
+      row.original.discountedPrice == null
+        ? '—'
+        : formatCurrencyRubNullable(row.original.discountedPrice),
   }),
   columnHelper.accessor('spp', {
     header: 'СПП',
@@ -157,7 +163,7 @@ const coreFinancialMetrics = [
         'Скидка постоянного покупателя\n\nНа неё влияют десятки показателей:\n• размеры упаковки\n• категория\n• склад хранения\n• оборачиваемость\n• участие в акциях и т.п.',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatPercent(row.original.spp, 1),
+    cell: ({ row }) => formatPercentOrDash(row.original.spp, 1),
   }),
   columnHelper.accessor('discountedPriceWithSpp', {
     header: 'Цена с СПП',
@@ -168,7 +174,10 @@ const coreFinancialMetrics = [
       tooltipText: 'Фактическая цена продажи, по которой клиент купил товар, с учетом СПП от ВБ',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatCurrencyRub(row.original.discountedPriceWithSpp),
+    cell: ({ row }) =>
+      row.original.discountedPriceWithSpp == null
+        ? '—'
+        : formatCurrencyRubNullable(row.original.discountedPriceWithSpp),
   }),
 ];
 

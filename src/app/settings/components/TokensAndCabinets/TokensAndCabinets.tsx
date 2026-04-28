@@ -163,7 +163,7 @@ export default function TokensAndCabinets({
     }).format(date);
   }, []);
 
-  const getMarketplace = useCallback((token: WbToken) => token.marketplace || '—', []);
+  const getMarketplace = useCallback((token: WbToken) => token.marketplace ?? '—', []);
 
   const getTokenValue = useCallback((token: WbToken) => (token.token as string) || token.sid, []);
 

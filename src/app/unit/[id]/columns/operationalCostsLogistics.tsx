@@ -1,4 +1,9 @@
-import { formatCurrencyRub, formatDecimalValueRender, formatPercent } from '@/utils/format';
+import {
+  formatCurrencyRubNullable,
+  formatDecimalValueRender,
+  formatPercentOrDash,
+  formatValueOrDash,
+} from '@/utils/format';
 import CurrencyRubCellWithExpenseAccountingToggler from './CurrencyRubCellWithExpenseAccountingToggler';
 import { defaultThStyles } from './consts';
 import { WIDTHS, columnHelper, getCalcBg } from './utils';
@@ -43,7 +48,7 @@ export const operationalCostsLogistics = [
         'Итоговый % МП - это сумма Базового % МП и Коррекции % МП, что отражает итоговую комиссию МП с учетом доп. опций в Конструкторе тарифов',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatPercent(row.original.percMp),
+    cell: ({ row }) => formatPercentOrDash(row.original.percMp),
   }),
   columnHelper.accessor('percMpRub', {
     header: '% МП, руб. (финотчет)',
@@ -54,7 +59,8 @@ export const operationalCostsLogistics = [
         'Итоговая комиссия маркетплейса в рублях на 1 ед. товара. Рассчитывается как итоговый % МП × цена со скидкой.',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatCurrencyRub(row.original.percMpRub, 2),
+    cell: ({ row }) =>
+      formatValueOrDash(row.original.percMpRub, (v) => formatCurrencyRubNullable(v, 2)),
   }),
   columnHelper.accessor('dimensions', {
     header: 'ДхШхВ упаковки, см',
@@ -84,7 +90,10 @@ export const operationalCostsLogistics = [
         'Расчет логистики с учетом % выкупа на основе тарифов трёх основных складов:\n- Тула;\n- Казань;\n- Коледино.',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatCurrencyRub(row.original.logisticPlanWithBuyoutPerc, 2),
+    cell: ({ row }) =>
+      formatValueOrDash(row.original.logisticPlanWithBuyoutPerc, (v) =>
+        formatCurrencyRubNullable(v, 2),
+      ),
   }),
   columnHelper.accessor('deliveryMpWithBuyoutRub', {
     header: 'Логистика МП с % выкупа (финотчет)',
@@ -95,7 +104,10 @@ export const operationalCostsLogistics = [
         'Фактические затраты на логистику с учетом возвратов. Расчет производится на основе еженедельных Фин.отчетов ВБ за крайние 30Д в пересчете на 1 ед. товара',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatCurrencyRub(row.original.deliveryMpWithBuyoutRub, 2),
+    cell: ({ row }) =>
+      formatValueOrDash(row.original.deliveryMpWithBuyoutRub, (v) =>
+        formatCurrencyRubNullable(v, 2),
+      ),
   }),
   columnHelper.accessor('perDayStorageFeeCalc', {
     header: 'Хранение в день (расчетное)',
@@ -106,7 +118,8 @@ export const operationalCostsLogistics = [
         'Расчет стоимости хранения в день на основе тарифов трёх основных складов:\n- Тула;\n- Казань;\n- Коледино.',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatCurrencyRub(row.original.perDayStorageFeeCalc, 2),
+    cell: ({ row }) =>
+      formatValueOrDash(row.original.perDayStorageFeeCalc, (v) => formatCurrencyRubNullable(v, 2)),
   }),
   columnHelper.accessor('perDayStorageFeeReport', {
     header: 'Хранение в день (финотчет)',
@@ -117,7 +130,10 @@ export const operationalCostsLogistics = [
         'Фактические затраты на хранение с учетом ежедневного остатка на складах по тарифам соответствующих складов. Расчет производится на основе АПИ ВБ за крайние 30Д в пересчете на 1 ед. товара, руб',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatCurrencyRub(row.original.perDayStorageFeeReport, 2),
+    cell: ({ row }) =>
+      formatValueOrDash(row.original.perDayStorageFeeReport, (v) =>
+        formatCurrencyRubNullable(v, 2),
+      ),
   }),
   columnHelper.accessor('turnover', {
     header: 'Оборач., дней',
@@ -154,7 +170,8 @@ export const operationalCostsLogistics = [
       tooltipText: 'Стоимость хранения с учетом оборачиваемости, руб',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatCurrencyRub(row.original.hranenieRub, 2),
+    cell: ({ row }) =>
+      formatValueOrDash(row.original.hranenieRub, (v) => formatCurrencyRubNullable(v, 2)),
   }),
   columnHelper.accessor('acquiringPerc', {
     header: 'Эквайринг, %',
@@ -165,7 +182,7 @@ export const operationalCostsLogistics = [
         'Средний процент эквайринга. Рассчитывается на основе еженедельных Фин.отчетов ВБ за крайние 30Д. \nЕсли продаж за этот период не было, то устанавливается стандартное значение 1,5%.',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatPercent(row.original.acquiringPerc, 1),
+    cell: ({ row }) => formatPercentOrDash(row.original.acquiringPerc, 1),
   }),
   columnHelper.accessor('acquiringRub', {
     header: 'Эквайринг, средний 30Д',
@@ -176,7 +193,8 @@ export const operationalCostsLogistics = [
         'Стоимость эквайринга на 1 ед. товара в руб. \nРассчитывается на основе еженедельных Фин.отчетов ВБ за крайние 30Д. \nЕсли продаж за этот период не было, то рассчитывается в размере 1,5% от "Цены с СПП".',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatCurrencyRub(row.original.acquiringRub, 2),
+    cell: ({ row }) =>
+      formatValueOrDash(row.original.acquiringRub, (v) => formatCurrencyRubNullable(v, 2)),
   }),
   columnHelper.accessor('priemkaCoefficient', {
     header: 'Приёмка, средний коэфф. 90Д',
@@ -191,7 +209,8 @@ export const operationalCostsLogistics = [
   columnHelper.accessor('priemkaBaseL', {
     header: 'Базовая приёмка 1 л',
     size: WIDTHS.LG,
-    cell: ({ row }) => formatCurrencyRub(row.original.priemkaBaseL, 2),
+    cell: ({ row }) =>
+      formatValueOrDash(row.original.priemkaBaseL, (v) => formatCurrencyRubNullable(v, 2)),
     meta: {
       tooltipText:
         'Базовая стоимость приемки 1л товара, указывается вручную.\nНа текущий момент тариф равен 1,7 руб',
@@ -207,7 +226,8 @@ export const operationalCostsLogistics = [
         'Фактическая стоимость приемки 1 ед. товара за крайние 90Д.\nРассчитывается как средневзвешенное значение стоимости приемки одного товара на основе данных API WB о платной приемке.',
       thStyles: defaultThStyles,
     },
-    cell: ({ row }) => formatCurrencyRub(row.original.priemkaRub, 2),
+    cell: ({ row }) =>
+      formatValueOrDash(row.original.priemkaRub, (v) => formatCurrencyRubNullable(v, 2)),
   }),
 ];
 

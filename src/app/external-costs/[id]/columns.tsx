@@ -68,6 +68,9 @@ const truncatedCellRender = (formattedValue: string) => (
   />
 );
 
+const formatTextOrDash = (v: string | null | undefined): string =>
+  typeof v === 'string' && v.trim() !== '' ? v : '—';
+
 export function getExternalCostsColumns({
   onDelete,
   onUpsert,
@@ -119,7 +122,7 @@ export function getExternalCostsColumns({
           cell={cell as Cell<ExternalCostRow, string | null>}
           editableCellStore={sourceCellStore}
           displayClassName="justify-start content-center text-left"
-          formatValue={(v) => String(v ?? '')}
+          formatValue={formatTextOrDash}
           parseValue={(s) => s}
           maxLength={255}
           render={truncatedCellRender}
@@ -194,7 +197,7 @@ export function getExternalCostsColumns({
         <EditableCell<ExternalCostRow, string | null>
           cell={cell as Cell<ExternalCostRow, string | null>}
           editableCellStore={commentCellStore}
-          formatValue={(v) => String(v ?? '')}
+          formatValue={(v) => String(v ?? '—')}
           parseValue={(s) => s}
           displayClassName="justify-start content-center text-left"
           maxLength={255}

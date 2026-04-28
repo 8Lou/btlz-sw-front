@@ -3,7 +3,7 @@ import { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
 import { type ColumnDef } from '@tanstack/react-table';
 import { ChecklistTableBlock } from '../types';
 import { createColorScale } from '@/shared/ui/table/cells/colorScale';
-import { formatCurrencyRubNullable } from '@/utils/format';
+import { formatCurrencyRubNullable, formatValueOrDash } from '@/utils/format';
 import type { GradientValue } from '@/app/checklist/[id]/model/checklist.types';
 import { unwrapChecklistNumeric } from '@/app/checklist/[id]/model/unwrapChecklistNumeric';
 
@@ -45,7 +45,7 @@ const profitColumns = [
           className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden"
           style={{ backgroundColor: cellBackgroundColor }}
         >
-          {formatCurrencyRubNullable(value)}
+          {formatValueOrDash(value, (v) => formatCurrencyRubNullable(v))}
         </div>
       );
     },
@@ -64,7 +64,7 @@ const profitColumns = [
       const unitExpenses = unwrapChecklistNumeric(row?.original?.unitExpenses) ?? null;
       return (
         <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden bg-white!">
-          {formatCurrencyRubNullable(unitExpenses)}
+          {formatValueOrDash(unitExpenses, (v) => formatCurrencyRubNullable(v))}
         </div>
       );
     },

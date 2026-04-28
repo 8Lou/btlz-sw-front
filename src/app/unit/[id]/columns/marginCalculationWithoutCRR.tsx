@@ -1,4 +1,4 @@
-import { formatCurrencyRub, formatPercent } from '@/utils/format';
+import { formatCurrencyRubNullable, formatPercentOrDash } from '@/utils/format';
 import { columnHelper, WIDTHS } from './utils';
 import UnitEditableCell from '../ui/UnitEditableCell/UnitEditableCell';
 
@@ -37,7 +37,10 @@ export default columnHelper.group({
         tooltipText:
           'Цена, по которой с нами, как с селлерами, рассчитывается ВБ. Рассчитывается на основе желаемой маржи.',
       },
-      cell: ({ row }) => formatCurrencyRub(row.original.margWithoutDrrPriceWithoutSpp),
+      cell: ({ row }) =>
+        row.original.margWithoutDrrPriceWithoutSpp == null
+          ? '—'
+          : formatCurrencyRubNullable(row.original.margWithoutDrrPriceWithoutSpp),
     }),
     columnHelper.accessor('margWithoutDrrPriceWithSpp', {
       header: 'Цена с СПП',
@@ -49,7 +52,10 @@ export default columnHelper.group({
         tooltipText:
           'Фактическая цена продажи, по которой клиент купит товар, с учетом СПП от ВБ. Рассчитывается на основе желаемой маржи.',
       },
-      cell: ({ row }) => formatCurrencyRub(row.original.margWithoutDrrPriceWithSpp),
+      cell: ({ row }) =>
+        row.original.margWithoutDrrPriceWithSpp == null
+          ? '—'
+          : formatCurrencyRubNullable(row.original.margWithoutDrrPriceWithSpp),
     }),
     columnHelper.accessor('margWithoutDrrProfit', {
       header: 'Прибыль',
@@ -60,7 +66,10 @@ export default columnHelper.group({
         thStyles: commonThStyles,
         tooltipText: 'Расчетная прибыль на 1 ед. товара на основе желаемой маржи.',
       },
-      cell: ({ row }) => formatCurrencyRub(row.original.margWithoutDrrProfit),
+      cell: ({ row }) =>
+        row.original.margWithoutDrrProfit == null
+          ? '—'
+          : formatCurrencyRubNullable(row.original.margWithoutDrrProfit),
     }),
     columnHelper.accessor('margWithoutDrrRoi', {
       header: 'ROI',
@@ -72,7 +81,7 @@ export default columnHelper.group({
         tooltipText:
           'ROI («Return On Investment», возврат инвестиций(закупки товара), который помогает рассчитать окупаемость вложений в проект. Позволяет определить эффективность вложений в товар.',
       },
-      cell: ({ row }) => formatPercent(row.original.margWithoutDrrRoi),
+      cell: ({ row }) => formatPercentOrDash(row.original.margWithoutDrrRoi),
     }),
   ],
 });

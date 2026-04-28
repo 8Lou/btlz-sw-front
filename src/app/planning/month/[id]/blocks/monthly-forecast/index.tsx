@@ -5,7 +5,12 @@ import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
 import { OrdersSelect } from '@/shared/ui/orders-select';
 import EditableCell from '../../ui/cells/EditableCell';
-import { formatCurrencyRubNullable, formatNumberNullable, parseNumberValue } from '@/utils/format';
+import {
+  formatCurrencyRubNullable,
+  formatNumberNullable,
+  formatValueOrDash,
+  parseNumberValue,
+} from '@/utils/format';
 import {
   formatForecastMarketPercentCellLabel,
   formatForecastMarketPercentLabel,
@@ -97,7 +102,7 @@ const monthlyForecastColumns = [
           <EditableCell
             cell={ctx.cell}
             fieldName="marketPeriod1"
-            formatValue={formatNumberNullable}
+            formatValue={(v) => formatValueOrDash(v, (value) => formatNumberNullable(value))}
             parseValue={parseNumberValue}
           />
         ),
@@ -118,7 +123,7 @@ const monthlyForecastColumns = [
           <EditableCell
             cell={ctx.cell}
             fieldName="marketPeriod2"
-            formatValue={formatNumberNullable}
+            formatValue={(v) => formatValueOrDash(v, (value) => formatNumberNullable(value))}
             parseValue={parseNumberValue}
           />
         ),
@@ -152,7 +157,7 @@ const monthlyForecastColumns = [
           <EditableCell
             cell={ctx.cell}
             fieldName="forecastDaysInStock"
-            formatValue={formatNumberNullable}
+            formatValue={(v) => formatValueOrDash(v, (value) => formatNumberNullable(value))}
             parseValue={parseNumberValue}
           />
         ),
@@ -184,7 +189,11 @@ const monthlyForecastColumns = [
               tdClassName: clsx('bg-gray-light', 'flex items-center justify-center'),
               getExportValue: (cell) => formatCurrencyRubNullable(cell.getValue()) ?? '',
             },
-            cell: (ctx) => <div>{formatCurrencyRubNullable(ctx.getValue())}</div>,
+            cell: (ctx) => (
+              <div>
+                {formatValueOrDash(ctx.getValue(), (value) => formatCurrencyRubNullable(value))}
+              </div>
+            ),
           }),
           columnHelper.accessor((row) => row.forecastPlanMonthCount ?? null, {
             id: 'forecast_plan_month_count',
@@ -202,7 +211,9 @@ const monthlyForecastColumns = [
               tdClassName: clsx('bg-gray-light', 'flex items-center justify-center'),
               getExportValue: (cell) => formatNumberNullable(cell.getValue()) ?? '',
             },
-            cell: (ctx) => <div>{formatNumberNullable(ctx.getValue())}</div>,
+            cell: (ctx) => (
+              <div>{formatValueOrDash(ctx.getValue(), (value) => formatNumberNullable(value))}</div>
+            ),
           }),
         ],
       }),

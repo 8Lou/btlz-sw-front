@@ -31,7 +31,7 @@ const checkboxOptions = [
 ];
 
 function formatDateValueToLabel({ month, year }: DateFilter): string {
-  let result = months[month - 1]?.label ?? '';
+  let result = months[month - 1]?.label ?? '—';
   if (year) result += ` ${year}`;
   return result;
 }
@@ -98,7 +98,7 @@ export const FilterPanel: React.FC = () => {
       : months.map((m) => formatDateValueToLabel({ month: parseInt(m.value, 10) }));
 
   const selectedMonthLabel =
-    dateOptions.find((m) => m === formatDateValueToLabel(filterFormState.dateValue)) ?? '';
+    dateOptions.find((m) => m === formatDateValueToLabel(filterFormState.dateValue)) ?? '—';
 
   const handleCategoryChange = (value: string) => {
     setFilterForm({ filterCategory: value, filterValue: ALL_OPTION });

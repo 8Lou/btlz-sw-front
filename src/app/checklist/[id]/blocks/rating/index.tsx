@@ -2,7 +2,7 @@ import { columnHelper } from '@/app/checklist/[id]/columns/utils';
 import { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
 import { TableMeta, type ColumnDef } from '@tanstack/react-table';
 import { ChecklistTableBlock } from '../types';
-import { formatNumber } from '@/utils/format';
+import { formatNumber, formatValueOrDash } from '@/utils/format';
 import { CELL_FORMAT } from '@/app/planning/month/[id]/blocks/constants';
 import clsx from 'clsx';
 import { renderSummaryHeader, getChecklistSummary, renderSortableHeaderTitle } from './utils';
@@ -44,7 +44,7 @@ const valuationCountColumn: ColumnDef<ChecklistRow> = columnHelper.display({
       '[&::before]:hidden border-l! border-l-gray-600! bg-purple-100 border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
     tdClassName: 'p-0! border-l! border-l-gray-600!',
     tdStyles: (row) => ({
-      background: valuationCountScale(row.valuationCount.gradientValue),
+      background: valuationCountScale(row.valuationCount?.gradientValue ?? 0),
     }),
     tooltipText:
       'Доля рекламных расходов за день, по всем рекламным кампаниям и внешнему трафику. Считается всегда от того, на что можем повлиять в рекламе  - от заказов',
@@ -52,7 +52,12 @@ const valuationCountColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   cell: ({ row }) => {
     return (
       <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
-        {formatNumber(row.original.valuationCount.value, 0)}
+        {formatValueOrDash(
+          typeof row.original.valuationCount?.value === 'number'
+            ? row.original.valuationCount.value
+            : null,
+          (v) => formatNumber(v, 0),
+        )}
       </div>
     );
   },

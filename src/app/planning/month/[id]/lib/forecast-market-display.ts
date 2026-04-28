@@ -8,7 +8,7 @@ export function getMarketPeriodsVolumeDiff(
 }
 
 export function formatForecastMarketPercentLabel(value: unknown): string {
-  if (value == null || !Number.isFinite(Number(value))) return '';
+  if (value == null || !Number.isFinite(Number(value))) return '—';
   const num = Number(value) * 100;
   if (num === 0) return '0%';
   const sign = num > 0 ? '+' : '';

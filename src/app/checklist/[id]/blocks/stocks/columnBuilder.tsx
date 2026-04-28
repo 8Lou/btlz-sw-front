@@ -5,7 +5,7 @@
  */
 
 import { CELL_FORMAT } from '@/app/planning/month/[id]/blocks/constants';
-import { formatPercent, formatNumber } from '@/utils/format';
+import { formatPercent, formatNumber, formatValueOrDash } from '@/utils/format';
 import { ColumnDef, GroupColumnDef } from '@tanstack/react-table';
 import clsx from 'clsx';
 import { columnHelper } from '../../columns/utils';
@@ -17,6 +17,7 @@ import {
   COLOR_SCALES,
   ColorScaleFunction,
 } from '@/shared/ui/table/cells/colorScale';
+import type { GradientValue } from '../../model/checklist.types';
 
 export const regionLocalizationSummaryScale: ColorScaleFunction = COLOR_SCALES.threshold([
   { lt: 0.35, color: COLOR_SCALE_COLORS.cell.negative },
@@ -30,6 +31,16 @@ export const regionLocalizationScale: ColorScaleFunction = COLOR_SCALES.threshol
 const STYLES = {
   headerSub: 'h-8.75 flex items-center justify-center font-medium text-sm leading-[100%]',
 } as const;
+
+const isGradientValue = (value: unknown): value is GradientValue =>
+  typeof value === 'object' &&
+  value !== null &&
+  'value' in value &&
+  'gradientValue' in value &&
+  typeof value.value === 'number' &&
+  typeof value.gradientValue === 'number' &&
+  Number.isFinite(value.value) &&
+  Number.isFinite(value.gradientValue);
 
 export const buildRegionLocalizationColumn: (
   region: (typeof REGIONS)[number],
@@ -81,13 +92,17 @@ export const buildRegionLocalizationColumn: (
       tooltipText:
         '% локальных заказов региона (заказ с того же региона, что и склад) за крайние 14 дней.',
       tdStyles: (row) => ({
-        background: regionLocalizationScale(row[localizationPropery].gradientValue),
+        background: regionLocalizationScale(
+          isGradientValue(row[localizationPropery]) ? row[localizationPropery].gradientValue : 0,
+        ),
       }),
     },
     cell: ({ row }) => {
+      const localizationRaw = row.original[localizationPropery];
+      const localizationValue = isGradientValue(localizationRaw) ? localizationRaw.value : null;
       return (
         <div className="w-full h-full flex gap-2.5 justify-center items-center">
-          {formatPercent(row.original[localizationPropery].value, 1)}
+          {formatValueOrDash(localizationValue, (v) => formatPercent(v, 1))}
         </div>
       );
     },

@@ -13,6 +13,7 @@ import {
   formatCurrencyRubNullable,
   formatFractionPercentNullable,
   formatNumber,
+  formatValueOrDash,
 } from '@/utils/format';
 import { COLOR_SCALES } from '@/shared/ui/table/cells/colorScale';
 import clsx from 'clsx';
@@ -128,14 +129,19 @@ const openCardCountJamColumn: ColumnDef<ChecklistRow> = columnHelper.display({
       '[&::before]:hidden border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
     tdClassName: 'p-0!',
     tdStyles: (row) => ({
-      background: colorScale(row.openCardCountJam.gradientValue),
+      background: colorScale(row.openCardCountJam?.gradientValue ?? 0),
     }),
     tooltipText: 'Общее количество кликов',
   },
   cell: ({ row }) => {
     return (
       <div className="w-full h-full flex gap-2.5 justify-center items-center">
-        {row.original.openCardCountJam.value}
+        {formatValueOrDash(
+          typeof row.original.openCardCountJam?.value === 'number'
+            ? row.original.openCardCountJam.value
+            : null,
+          (v) => formatNumber(v),
+        )}
       </div>
     );
   },
@@ -177,7 +183,7 @@ const externalCostsColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   cell: ({ row }) => {
     return (
       <div className="w-full h-full flex gap-2.5 justify-center items-center">
-        {formatCurrencyRub(row.original.externalCosts, 0)}
+        {formatValueOrDash(row.original.externalCosts, (v) => formatCurrencyRubNullable(v, 0, 0))}
       </div>
     );
   },
@@ -194,10 +200,18 @@ const externalSourcesColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     tooltipText: 'Источник расходов',
   },
   cell: ({ row }) => {
+    const rawSources = row.original.externalSources;
+    const text =
+      Array.isArray(rawSources) && rawSources.length === 0
+        ? '—'
+        : typeof rawSources === 'string' && rawSources.trim() === ''
+          ? '—'
+          : String(rawSources ?? '—');
+
     return (
       <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
         <TruncatedTextWithTooltip
-          text={row.original.externalSources}
+          text={text}
           position="bottom"
           className="line-clamp-1! [overflow-wrap:anywhere] text-left"
         ></TruncatedTextWithTooltip>

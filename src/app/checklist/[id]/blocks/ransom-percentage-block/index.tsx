@@ -6,7 +6,7 @@ import type { ChecklistSummary, GradientValue } from '@/app/checklist/[id]/model
 import { COLOR_SCALES } from '@/shared/ui/table/cells/colorScale';
 import type { ChecklistTableBlock } from '../types';
 import { columnHelper } from '@/app/checklist/[id]/columns/utils';
-import { formatPercent } from '@/utils/format';
+import { formatPercent, formatPercentOrDash } from '@/utils/format';
 
 const commonThClassName = clsx(
   '!bg-purple-100 !font-medium !font-sans',
@@ -112,7 +112,7 @@ const ransomPercentageColumns = [
     header: ({ table }) => {
       const summary = getChecklistSummary(table.options.meta);
 
-      return createBuyoutHeader('За \n месяц', formatPercent(summary?.buyoutPercentMonth ?? 0));
+      return createBuyoutHeader('За \n месяц', formatPercentOrDash(summary?.buyoutPercentMonth));
     },
     size: 80,
     meta: {
@@ -148,7 +148,7 @@ const ransomPercentageColumns = [
           className="flex justify-center text-center items-center h-full w-full"
           style={{ backgroundColor: cellBackgroundColor ?? undefined }}
         >
-          {formatPercent(numberValue)}
+          {formatPercentOrDash(numberValue)}
         </div>
       );
     },
@@ -158,7 +158,7 @@ const ransomPercentageColumns = [
     header: ({ table }) => {
       const summary = getChecklistSummary(table.options.meta);
 
-      return createBuyoutHeader('На дату заказа', formatPercent(summary?.buyoutPercentDay ?? 0));
+      return createBuyoutHeader('На дату заказа', formatPercentOrDash(summary?.buyoutPercentDay));
     },
     size: 80,
     meta: {
@@ -196,7 +196,7 @@ const ransomPercentageColumns = [
           className="flex justify-center text-center items-center h-full w-full"
           style={{ backgroundColor: cellBackgroundColor ?? undefined }}
         >
-          {formatPercent(numberValue)}
+          {formatPercentOrDash(numberValue)}
         </div>
       );
     },

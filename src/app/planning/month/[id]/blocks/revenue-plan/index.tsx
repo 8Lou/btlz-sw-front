@@ -5,10 +5,10 @@ import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
 import { CENTER_CELL_CLASS } from '../constants';
 import {
-  formatCurrencyRub,
   formatCurrencyRubNullable,
   formatFractionPercentNullable,
   formatNumber,
+  formatValueOrDash,
 } from '@/utils/format';
 
 const commonThClassName = clsx(
@@ -42,9 +42,14 @@ const revenuePlanBlockColumns = [
             return raw == null ? '' : String(raw);
           },
         },
-        cell: ({ getValue }) => (
-          <span className={CENTER_CELL_CLASS}>{formatNumber(getValue() ?? 0)}</span>
-        ),
+        cell: ({ getValue }) => {
+          const value = getValue();
+          return (
+            <span className={CENTER_CELL_CLASS}>
+              {formatValueOrDash(value, (v) => formatNumber(v))}
+            </span>
+          );
+        },
       }),
       columnHelper.group({
         id: 'revenue_orders_group',
@@ -57,7 +62,9 @@ const revenuePlanBlockColumns = [
           columnHelper.accessor('checklistOrdersSum', {
             id: 'revenue_orders_sum',
             header: ({ table }) =>
-              formatCurrencyRub(table.options.meta?.totals?.checklistOrdersSum),
+              formatValueOrDash(table.options.meta?.totals?.checklistOrdersSum, (v) =>
+                formatCurrencyRubNullable(v),
+              ),
             size: 100 + SORT_ICON_COLUMN_WIDTH * 2,
             meta: {
               showSortIcon: true,
@@ -70,13 +77,17 @@ const revenuePlanBlockColumns = [
               },
             },
             cell: ({ getValue }) => (
-              <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(getValue())}</span>
+              <span className={CENTER_CELL_CLASS}>
+                {formatValueOrDash(getValue(), (v) => formatCurrencyRubNullable(v))}
+              </span>
             ),
           }),
           columnHelper.accessor('checklistOrdersCount', {
             id: 'revenue_orders_count',
-            header: ({ table }) =>
-              formatNumber(table.options.meta?.totals?.checklistOrdersCount ?? 0),
+            header: ({ table }) => {
+              const value = table.options.meta?.totals?.checklistOrdersCount;
+              return formatValueOrDash(value, (v) => formatNumber(v));
+            },
             size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
             meta: {
               showSortIcon: true,
@@ -88,9 +99,14 @@ const revenuePlanBlockColumns = [
                 return raw == null ? '' : String(raw);
               },
             },
-            cell: ({ getValue }) => (
-              <span className={CENTER_CELL_CLASS}>{formatNumber(getValue() ?? 0)}</span>
-            ),
+            cell: ({ getValue }) => {
+              const value = getValue();
+              return (
+                <span className={CENTER_CELL_CLASS}>
+                  {formatValueOrDash(value, (v) => formatNumber(v))}
+                </span>
+              );
+            },
           }),
         ],
       }),
@@ -105,7 +121,9 @@ const revenuePlanBlockColumns = [
           columnHelper.accessor('checklistBuyoutsSum', {
             id: 'revenue_buyouts_sum',
             header: ({ table }) =>
-              formatCurrencyRub(table.options.meta?.totals?.checklistBuyoutsSum),
+              formatValueOrDash(table.options.meta?.totals?.checklistBuyoutsSum, (v) =>
+                formatCurrencyRubNullable(v),
+              ),
             size: 100 + SORT_ICON_COLUMN_WIDTH * 2,
             meta: {
               showSortIcon: true,
@@ -118,13 +136,17 @@ const revenuePlanBlockColumns = [
               },
             },
             cell: ({ getValue }) => (
-              <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(getValue())}</span>
+              <span className={CENTER_CELL_CLASS}>
+                {formatValueOrDash(getValue(), (v) => formatCurrencyRubNullable(v))}
+              </span>
             ),
           }),
           columnHelper.accessor('checklistBuyoutsCount', {
             id: 'revenue_buyouts_count',
-            header: ({ table }) =>
-              formatNumber(table.options.meta?.totals?.checklistBuyoutsCount ?? 0),
+            header: ({ table }) => {
+              const value = table.options.meta?.totals?.checklistBuyoutsCount;
+              return formatValueOrDash(value, (v) => formatNumber(v));
+            },
             size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
             meta: {
               showSortIcon: true,
@@ -136,9 +158,14 @@ const revenuePlanBlockColumns = [
                 return raw == null ? '' : String(raw);
               },
             },
-            cell: ({ getValue }) => (
-              <span className={CENTER_CELL_CLASS}>{formatNumber(getValue() ?? 0)}</span>
-            ),
+            cell: ({ getValue }) => {
+              const value = getValue();
+              return (
+                <span className={CENTER_CELL_CLASS}>
+                  {formatValueOrDash(value, (v) => formatNumber(v))}
+                </span>
+              );
+            },
           }),
         ],
       }),
@@ -156,7 +183,9 @@ const revenuePlanBlockColumns = [
           },
         },
         cell: ({ getValue }) => (
-          <span className={CENTER_CELL_CLASS}>{formatFractionPercentNullable(getValue())}</span>
+          <span className={CENTER_CELL_CLASS}>
+            {formatValueOrDash(getValue(), (v) => formatFractionPercentNullable(v))}
+          </span>
         ),
       }),
       columnHelper.accessor('ordersWithoutExternal', {
@@ -176,7 +205,9 @@ const revenuePlanBlockColumns = [
           },
         },
         cell: ({ getValue }) => (
-          <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(getValue())}</span>
+          <span className={CENTER_CELL_CLASS}>
+            {formatValueOrDash(getValue(), (v) => formatCurrencyRubNullable(v))}
+          </span>
         ),
       }),
     ],

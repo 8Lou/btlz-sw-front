@@ -56,7 +56,7 @@ function formatProfitDisplayValue(raw?: number | string | null, format?: CellFor
       ? formatCurrencyRubNullable(absValue)
       : formatSignedPercentDelta(absValue, 1);
 
-  if (formatted == null || formatted === '') return '';
+  if (formatted == null || formatted === '') return '—';
   return value != null && value < 0 ? `-${formatted}` : formatted;
 }
 

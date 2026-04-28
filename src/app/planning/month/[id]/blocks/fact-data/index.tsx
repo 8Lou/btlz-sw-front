@@ -5,10 +5,9 @@ import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, getColumnSortIconState, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
 import { CENTER_CELL_CLASS } from '../constants';
 import {
-  formatCurrencyRub,
   formatCurrencyRubNullable,
-  formatFractionPercent,
   formatFractionPercentNullable,
+  formatValueOrDash,
 } from '@/utils/format';
 import clsx from 'clsx';
 import SortIcon from '@/shared/ui/table/SortIcon';
@@ -36,11 +35,15 @@ const STYLES = {
 const factDataTdClassName = STYLES.tdBase;
 
 const renderCurrencyCell = ({ getValue }: { getValue: () => number | null }) => (
-  <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(getValue())}</span>
+  <span className={CENTER_CELL_CLASS}>
+    {formatValueOrDash(getValue(), (v) => formatCurrencyRubNullable(v))}
+  </span>
 );
 
 const renderPercentCell = ({ getValue }: { getValue: () => number | null }) => (
-  <span className={CENTER_CELL_CLASS}>{formatFractionPercentNullable(getValue())}</span>
+  <span className={CENTER_CELL_CLASS}>
+    {formatValueOrDash(getValue(), (v) => formatFractionPercentNullable(v))}
+  </span>
 );
 
 const getPlanCompletionFraction = (
@@ -112,7 +115,9 @@ const factDataBlockColumns = [
     header: ({ column, table }) =>
       createFactHeader(
         'Заказы',
-        formatCurrencyRub(table.options.meta?.totals?.ordersSumFact ?? 0),
+        table.options.meta?.totals?.ordersSumFact == null
+          ? '—'
+          : formatCurrencyRubNullable(table.options.meta?.totals?.ordersSumFact),
         renderFactSortIcon(column),
       ),
     size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
@@ -133,7 +138,9 @@ const factDataBlockColumns = [
     header: ({ column, table }) =>
       createFactHeader(
         'Потрачено',
-        formatCurrencyRub(table.options.meta?.totals?.advSumFact ?? 0),
+        table.options.meta?.totals?.advSumFact == null
+          ? '—'
+          : formatCurrencyRubNullable(table.options.meta?.totals?.advSumFact),
         renderFactSortIcon(column),
       ),
     size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
@@ -154,7 +161,9 @@ const factDataBlockColumns = [
     header: ({ column, table }) =>
       createFactHeader(
         'ДРР актуальный',
-        formatFractionPercent(table.options.meta?.totals?.drrFact ?? 0),
+        table.options.meta?.totals?.drrFact == null
+          ? '—'
+          : formatFractionPercentNullable(table.options.meta?.totals?.drrFact),
         renderFactSortIcon(column),
       ),
     size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
@@ -175,7 +184,9 @@ const factDataBlockColumns = [
     header: ({ column, table }) =>
       createFactHeader(
         'Раздачи, р.',
-        formatCurrencyRub(table.options.meta?.totals?.promoTotalCostFact ?? 0),
+        table.options.meta?.totals?.promoTotalCostFact == null
+          ? '—'
+          : formatCurrencyRubNullable(table.options.meta?.totals?.promoTotalCostFact),
         renderFactSortIcon(column),
       ),
     size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
@@ -196,7 +207,9 @@ const factDataBlockColumns = [
     header: ({ column, table }) =>
       createFactHeader(
         '% заказов\nс внешки',
-        formatFractionPercent(table.options.meta?.totals?.ordersExtPercFact ?? 0),
+        table.options.meta?.totals?.ordersExtPercFact == null
+          ? '—'
+          : formatFractionPercentNullable(table.options.meta?.totals?.ordersExtPercFact),
         renderFactSortIcon(column),
       ),
     size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
@@ -217,7 +230,9 @@ const factDataBlockColumns = [
     header: ({ column, table }) =>
       createFactHeader(
         'без раздач\nи без\n внешки',
-        formatCurrencyRub(table.options.meta?.totals?.ordersWithoutPromosFact ?? 0),
+        table.options.meta?.totals?.ordersWithoutPromosFact == null
+          ? '—'
+          : formatCurrencyRubNullable(table.options.meta?.totals?.ordersWithoutPromosFact),
         renderFactSortIcon(column),
       ),
     size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
@@ -248,7 +263,9 @@ const factDataBlockColumns = [
             Прибыль{'\n'}расчетная
           </span>
         </InfoTooltip>,
-        formatCurrencyRub(table.options.meta?.totals?.profitWithAdvFact ?? 0),
+        table.options.meta?.totals?.profitWithAdvFact == null
+          ? '—'
+          : formatCurrencyRubNullable(table.options.meta?.totals?.profitWithAdvFact),
         renderFactSortIcon(column),
       ),
     size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
@@ -271,7 +288,9 @@ const factDataBlockColumns = [
     header: ({ column, table }) =>
       createFactHeader(
         'План прибыли',
-        formatCurrencyRub(table.options.meta?.totals?.planProfit ?? 0),
+        table.options.meta?.totals?.planProfit == null
+          ? '—'
+          : formatCurrencyRubNullable(table.options.meta?.totals?.planProfit),
         renderFactSortIcon(column),
       ),
     size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
@@ -296,7 +315,9 @@ const factDataBlockColumns = [
       header: ({ column, table }) =>
         createFactHeader(
           'Вып. плана',
-          formatFractionPercent(table.options.meta?.totals?.planCompletionPercent ?? 0),
+          table.options.meta?.totals?.planCompletionPercent == null
+            ? '—'
+            : formatFractionPercentNullable(table.options.meta?.totals?.planCompletionPercent),
           renderFactSortIcon(column),
         ),
       size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
@@ -329,7 +350,11 @@ const factDataBlockColumns = [
           row.original.profitWithAdvFact,
           row.original.planProfit,
         );
-        return <span className={CENTER_CELL_CLASS}>{formatFractionPercentNullable(value)}</span>;
+        return (
+          <span className={CENTER_CELL_CLASS}>
+            {formatValueOrDash(value, (v) => formatFractionPercentNullable(v))}
+          </span>
+        );
       },
     },
   ),
@@ -338,7 +363,9 @@ const factDataBlockColumns = [
     header: ({ column, table }) =>
       createFactHeader(
         'План выпол\nнен',
-        formatFractionPercent(table.options.meta?.totals?.isPlanCompleted ?? 0),
+        table.options.meta?.totals?.isPlanCompleted == null
+          ? '—'
+          : formatFractionPercentNullable(table.options.meta?.totals?.isPlanCompleted),
         renderFactSortIcon(column),
       ),
     size: WIDTHS.XXSM + SORT_ICON_COLUMN_WIDTH,
