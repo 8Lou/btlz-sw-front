@@ -1,5 +1,4 @@
 'use client';
-
 import React, { useCallback, useEffect, useState } from 'react';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
@@ -126,7 +125,7 @@ const TaxRate = ({ workspaceId }: Props) => {
 
   if (cabinetsLoading) {
     return (
-      <div className="flex justify-center p-12">
+      <div className="flex justify-center p-8 sm:p-12">
         <Spinner />
       </div>
     );
@@ -134,7 +133,7 @@ const TaxRate = ({ workspaceId }: Props) => {
 
   if (cabinets.length === 0) {
     return (
-      <div className="text-center p-12 text-sm text-gray-500">
+      <div className="text-center p-6 sm:p-12 text-sm text-gray-500">
         Нет доступных кабинетов. Добавьте токен во вкладке «Токены и кабинеты».
       </div>
     );
@@ -142,13 +141,13 @@ const TaxRate = ({ workspaceId }: Props) => {
 
   return (
     <div className="w-full">
-      <div className="flex flex-col gap-6 px-8 py-4 border-b border-gray-200">
-        <p className="text-lg font-semibold text-gray-900">Налоговая ставка</p>
+      <div className="flex flex-col gap-4 sm:gap-6 px-4 sm:px-6 lg:px-8 py-4 border-b border-gray-200">
+        <p className="text-base sm:text-lg font-semibold text-gray-900">Налоговая ставка</p>
 
-        <div className="flex items-end gap-6">
-          <div className="flex flex-col gap-1">
+        <div className="flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6">
+          <div className="flex flex-col gap-1 w-full sm:w-auto">
             <span className="text-xs text-gray-700">Кабинет</span>
-            <div className="w-60">
+            <div className="w-full sm:w-60">
               <Select
                 options={cabinetOptions}
                 value={cabinetOptions.find((o) => o.value === selectedSid) ?? null}
@@ -158,14 +157,13 @@ const TaxRate = ({ workspaceId }: Props) => {
               />
             </div>
           </div>
-
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 w-full sm:w-auto">
             <span className="text-xs text-gray-700">Год</span>
             <YearPicker year={year} onChange={handleYearChange} />
           </div>
         </div>
 
-        <div className="flex items-center gap-6">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
           <Button
             variant="primary"
             size="md"
@@ -187,19 +185,19 @@ const TaxRate = ({ workspaceId }: Props) => {
         </div>
       </div>
 
-      <div className="px-8 py-6">
+      <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
         {loading ? (
-          <div className="flex justify-center p-12">
+          <div className="flex justify-center p-8 sm:p-12">
             <Spinner />
           </div>
         ) : isError ? (
-          <div className="text-center p-12 text-sm text-gray-700">
+          <div className="text-center p-8 sm:p-12 text-sm text-gray-700">
             {error instanceof ApiError && error.statusCode === 400
               ? error.message
               : 'Ошибка загрузки данных. Попробуйте обновить страницу.'}
           </div>
         ) : (
-          <div className="grid grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-3 sm:gap-4">
             {[1, 2, 3, 4].map((quarter) => (
               <QuarterRow key={quarter} quarter={quarter} label={QUARTER_LABELS[quarter - 1]} />
             ))}
