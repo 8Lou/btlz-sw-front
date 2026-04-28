@@ -57,7 +57,7 @@ const HeaderCellContent = <TRowData extends RowData>({
   const sortState = rawSort === 'asc' || rawSort === 'desc' ? rawSort : 'none';
   const showSortIcon = !!(canSort && header.column.columnDef.meta?.showSortIcon);
   const headerCellStretch = !!header.column.columnDef.meta?.headerCellStretch;
-  const { tooltipText } = header.column.columnDef.meta || {};
+  const { tooltipText, tooltipTextInteractable } = header.column.columnDef.meta || {};
   const headerLabel = flexRender(header.column.columnDef.header, header.getContext());
 
   const content = (
@@ -97,7 +97,7 @@ const HeaderCellContent = <TRowData extends RowData>({
     </div>
   );
 
-  return typeof tooltipText === 'string' ? (
+  return typeof tooltipText !== 'boolean' ? (
     <div className="flex w-full h-full items-center justify-center">
       <InfoTooltip
         text={tooltipText}
@@ -106,6 +106,8 @@ const HeaderCellContent = <TRowData extends RowData>({
         parentClassName="w-full h-full"
         className="flex! items-center! justify-center!"
         textWrap
+        clickable={tooltipTextInteractable}
+        stayVisibleOnClick={tooltipTextInteractable}
       >
         {content}
       </InfoTooltip>
