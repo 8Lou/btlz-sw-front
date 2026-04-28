@@ -107,6 +107,7 @@ const CHECKLIST_WARNING_STOPS = ['#ffffff', '#FFD666'] as const;
 const CHECKLIST_AVG_PRICE_STOPS = ['#FFFFFF', '#E67C73'] as const;
 const CHECKLIST_WHITE_TO_GREEN_STOPS = ['#FFFFFF', '#57BB89'] as const;
 const CHECKLIST_SPP_GREEN_STOPS = ['#D4EDE2', '#57BB89'] as const;
+const CHECKLIST_WARNINGS_SEVERITY_STOPS = ['#F4CCCC', '#EA9999', '#E06666'] as const;
 
 export const COLOR_SCALES = {
   unit: (breakpoints: number[]) => {
@@ -161,5 +162,10 @@ export const COLOR_SCALES = {
     createColorScale({
       colors: CHECKLIST_SPP_GREEN_STOPS,
       breakpoints,
+    }),
+  checklistWarningsSeverity: () =>
+    createColorScale({
+      colors: CHECKLIST_WARNINGS_SEVERITY_STOPS,
+      breakpoints: [1, 2, 3],
     }),
 };
