@@ -31,6 +31,7 @@ interface EditableCellBaseProps<TRowData, TValue> {
     e: React.KeyboardEvent<HTMLInputElement>,
     controls: {
       save: () => Promise<boolean>;
+      saveInBackground: () => void;
       cancel: () => void;
     },
   ) => boolean | void;
@@ -137,6 +138,22 @@ export default function EditableCell<TRowData>({
     }
   }, [onSave, editValue, parseSave, stopEditing]);
 
+  const handleSaveInBackground = useCallback(() => {
+    const parsed = parseSave(editValue);
+    stopEditing();
+    setEditValue('');
+    void (async () => {
+      try {
+        setIsSaving(true);
+        await onSave(parsed);
+      } catch (error) {
+        console.error('Failed to save cell value:', error);
+      } finally {
+        setIsSaving(false);
+      }
+    })();
+  }, [onSave, editValue, parseSave, stopEditing]);
+
   useEffect(() => {
     if (isEditing && inputRef.current) {
       inputRef.current.focus();
@@ -173,6 +190,7 @@ export default function EditableCell<TRowData>({
     if (onInputKeyDown) {
       const handled = onInputKeyDown(e, {
         save: handleSave,
+        saveInBackground: handleSaveInBackground,
         cancel: handleCancel,
       });
       if (handled) return;

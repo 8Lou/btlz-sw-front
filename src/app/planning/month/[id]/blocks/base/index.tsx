@@ -116,6 +116,7 @@ export const baseBlockColumns = [
     enableSorting: false,
     meta: {
       thClassName: clsx(thLavenderBase),
+      tooltipText: true,
       tdClassName: clsx('bg-white'),
       disableCellSelection: true,
       disableMouseCellSelection: true,
@@ -153,8 +154,9 @@ export const baseBlockColumns = [
       ),
       size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
       meta: {
-        thClassName: commonThClassNameWithRightBorder,
+        thClassName: clsx(commonThClassNameWithRightBorder),
         tdClassName: clsx('bg-gray-light', 'border-r border-gray-600'),
+        tooltipText: true,
         showSortIcon: true,
         headerLabel: 'Позиция по запросу',
         getExportValue: (cell) => {

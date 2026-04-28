@@ -218,6 +218,9 @@ const createPlanProfitingColumn = (config: PlanProfitingColumnConfig) =>
     size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
     meta: {
       showSortIcon: true,
+      ...((config.id === 'margin_before_drr' || config.id === 'margin_with_drr') && {
+        tooltipText: true,
+      }),
       thClassName: clsx(STYLES.thBase, '!border-b !border-b-gray'),
       tdClassName: clsx(
         STYLES.tdBase,

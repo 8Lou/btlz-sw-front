@@ -84,7 +84,10 @@ export default function MonthlyPlanningPage() {
   const { id } = useParams();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({ nm_id: false });
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
+    nm_id: false,
+    from_season_plan: false,
+  });
   const [isAddSkuModalOpen, setIsAddSkuModalOpen] = useState(false);
   const [addSkuRemoveConfirm, setAddSkuRemoveConfirm] = useState<{
     ctx: FilterPopoverRenderContext;

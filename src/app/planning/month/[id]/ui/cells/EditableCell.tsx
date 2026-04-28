@@ -25,7 +25,7 @@ export default function EditableCell({
   formatValue = (val) => (val === null || val === undefined ? '' : String(val)),
   parseValue = parseNumberValue,
 }: EditableCellProps) {
-  const { onUpsertAndRefetch, editableCellStore } = useTableData();
+  const { onUpsertAndRefetch, editableCellStore, updateRowData } = useTableData();
   const nmId = cell.row.original.nmId;
   const normalizedCell = cell as Cell<MonthlyPlanningRow, number | null>;
   const rowIndex = cell.row.index;
@@ -59,6 +59,7 @@ export default function EditableCell({
         return;
       }
 
+      updateRowData(nmId, { [fieldName]: normalizedValue });
       await onUpsertAndRefetch?.([
         {
           nmId,
@@ -66,7 +67,7 @@ export default function EditableCell({
         },
       ]);
     },
-    [fieldName, nmId, normalizedCell, onUpsertAndRefetch],
+    [fieldName, nmId, normalizedCell, onUpsertAndRefetch, updateRowData],
   );
 
   const handleInputKeyDown = useCallback(
@@ -74,28 +75,21 @@ export default function EditableCell({
       e: React.KeyboardEvent<HTMLInputElement>,
       controls: {
         save: () => Promise<boolean>;
+        saveInBackground: () => void;
         cancel: () => void;
       },
     ): boolean => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        void (async () => {
-          const saved = await controls.save();
-          if (saved) {
-            moveSelection('down');
-          }
-        })();
+        controls.saveInBackground();
+        moveSelection('down');
         return true;
       }
 
       if (e.key === 'Tab') {
         e.preventDefault();
-        void (async () => {
-          const saved = await controls.save();
-          if (saved) {
-            moveSelection(e.shiftKey ? 'left' : 'right');
-          }
-        })();
+        controls.saveInBackground();
+        moveSelection(e.shiftKey ? 'left' : 'right');
         return true;
       }
 
