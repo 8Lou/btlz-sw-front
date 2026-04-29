@@ -269,7 +269,11 @@ const TanstackTable = <TRowData extends RowData>({
 
               const isLastGroupRow = groupIndex === lastGroupRowIndex;
 
-              const renderHeaderCell = (col: Column<TRowData>, extraClassName?: string) => {
+              const renderHeaderCell = (
+                col: Column<TRowData>,
+                extraClassName?: string,
+                headerDropShadowOpts?: { isLastPinnedLeft: boolean },
+              ) => {
                 const header = headerGroup.headers.find((h) => h.column.id === col.id);
                 if (!header || header.isPlaceholder) return null;
 
@@ -309,6 +313,11 @@ const TanstackTable = <TRowData extends RowData>({
                   !isSeparator &&
                   (isLastGroupRow || cellGridRowEnd === leafRowStart1Based);
 
+                const keepHeaderDropShadow =
+                  !config.headerDropShadowPinnedColumnOnly ||
+                  (header.column.getIsPinned() === 'left' &&
+                    headerDropShadowOpts?.isLastPinnedLeft);
+
                 return (
                   <HeaderCellComp
                     key={header.id}
@@ -317,6 +326,7 @@ const TanstackTable = <TRowData extends RowData>({
                       pinningClass,
                       headerClassName,
                       extraClassName,
+                      !keepHeaderDropShadow && '!shadow-none',
                       header.column.columnDef.meta?.tooltipText && 'has-tooltip-indicator',
                       topBorderOnly &&
                         !isSeparator &&
@@ -386,6 +396,7 @@ const TanstackTable = <TRowData extends RowData>({
                         isFirstUnpinned && 'first-unpinned-cell-shadow',
                         isLastPinnedLeft && 'pinned-left-edge-shadow',
                       ),
+                      { isLastPinnedLeft },
                     );
                   })}
                 </tr>

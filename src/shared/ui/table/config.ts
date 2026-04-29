@@ -18,6 +18,7 @@ export interface TableConfig {
   enableVirtualization?: boolean;
   enableColumnVirtualization?: boolean;
   enableLeftShadow?: boolean;
+  headerDropShadowPinnedColumnOnly?: boolean;
   enableStickyColumns?: boolean;
   headerGridRows?: string;
   tableClassName?: string;
