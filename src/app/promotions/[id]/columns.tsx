@@ -17,6 +17,7 @@ import Checkbox from '@/shared/ui/checkbox/Checkbox';
 import { DeleteTableRowActionCell } from '@/shared/ui/table/cells/DeleteTableRowActionCell';
 import TableDateField from '@/shared/ui/table/cells/TableDateField';
 import { TruncatedTextWithTooltip } from '@/shared/ui/tooltip';
+import Link from 'next/link';
 
 const truncatedCellRender = (formattedValue: string) => (
   <TruncatedTextWithTooltip
@@ -38,6 +39,9 @@ const DATE_PICKER_PORTAL_ID = 'promotions-datepicker-portal';
 const DATE_PICKER_POPPER_CLASS = 'promotions-date-popper';
 
 const hasSrid = (row: PromotionRow) => Boolean(row.srid && String(row.srid).trim());
+
+const SRID_EDU_LINK =
+  'https://rutube.ru/video/private/b7111ee703f7e341ceeb5d4e3bd0c4c6/?p=5GpRAxUsBze6jAG6nWA_pQ';
 
 export function getPromotionColumns({
   onUpsert,
@@ -65,6 +69,7 @@ export function getPromotionColumns({
         showSortIcon: true,
         thClassName: commonThClassName,
         tdClassName: sridLockedTdClassName,
+        tooltipText: 'Дата заказа раздачи / самовыкупа',
       },
       cell: ({ row }) => (
         <TableDateField
@@ -85,6 +90,22 @@ export function getPromotionColumns({
         thClassName: commonThClassName,
         tdClassName: nonEditableCellClassName,
         showSortIcon: true,
+        tooltipText: (
+          <span>
+            <b>SRID</b> — это уникальный идентификатор конкретной единицы товара в заказе покупателя
+            <br />
+            <br />
+            Где взять, подробно в{' '}
+            <Link
+              href={SRID_EDU_LINK}
+              target="_blank"
+              className="text-primary-500 cursor-pointer underline-offset-[3px] hover:text-primary-600 hover:underline"
+            >
+              видео
+            </Link>
+          </span>
+        ),
+        tooltipTextInteractable: true,
       },
       cell: ({ cell }) => <span className="truncate">{String(cell.getValue() ?? '—')}</span>,
     },
@@ -126,6 +147,7 @@ export function getPromotionColumns({
         thClassName: commonThClassName,
         tdClassName: sridLockedTdClassName,
         showSortIcon: true,
+        tooltipText: 'Количество выкупленного товара',
       },
       cell: ({ cell, row }) => {
         if (hasSrid(row.original)) return String(cell.getValue() ?? '—');
@@ -178,6 +200,14 @@ export function getPromotionColumns({
         thClassName: commonThClassName,
         tdClassName: editableCellClassName,
         showSortIcon: true,
+        tooltipText: (
+          <span>
+            <b>Раздача</b> - себестоимость учитывается в расходах, так как товар остается у клиента
+            <br />
+            <b>Самовыкуп</b> - себестоимость не учитывается в расходах, так как товар возвращается
+            селлеру
+          </span>
+        ),
       },
       cell: ({ row }) => (
         <PromotionTypeCell
@@ -194,6 +224,7 @@ export function getPromotionColumns({
         thClassName: commonThClassName,
         tdClassName: editableCellClassName,
         showSortIcon: true,
+        tooltipText: 'Фактические деньги, которые вы перевели на выкуп товара, за 1 единицу товара',
       },
       cell: ({ cell, row }) => (
         <EditableCell<PromotionRow>
@@ -214,6 +245,8 @@ export function getPromotionColumns({
         thClassName: commonThClassName,
         tdClassName: editableCellClassName,
         showSortIcon: true,
+        tooltipText:
+          'Расходы на публикацию поста для раздач или за организацию выкупа сторонней компанией, за 1 единицу товара',
       },
       cell: ({ cell, row }) => (
         <EditableCell<PromotionRow>
@@ -257,6 +290,7 @@ export function getPromotionColumns({
         thClassName: commonThClassName,
         tdClassName: editableCellClassName,
         showSortIcon: true,
+        tooltipText: 'ФИО исполнителя или название организации ',
       },
       cell: ({ cell, row }) => (
         <EditableCell<PromotionRow, string | null>
@@ -279,6 +313,7 @@ export function getPromotionColumns({
         thClassName: commonThClassName,
         tdClassName: editableCellClassName,
         showSortIcon: true,
+        tooltipText: 'Отмечаете оставлен ли отзыв по конкретному выкупу',
       },
       cell: ({ row }) => (
         <div className="w-full h-full flex items-center justify-center">
@@ -297,6 +332,7 @@ export function getPromotionColumns({
         thClassName: commonThClassName,
         tdClassName: editableCellClassName,
         showSortIcon: true,
+        tooltipText: 'Отмечаете выплачен ли кешбэк по конкретному выкупу (только для раздач)',
       },
       cell: ({ row }) => (
         <div className="w-full h-full flex items-center justify-center">
@@ -316,6 +352,8 @@ export function getPromotionColumns({
         tdClassName: (row: PromotionRow) =>
           row.isReturned ? clsx('!p-0', '!bg-danger-clarity') : nonEditableCellClassName,
         showSortIcon: true,
+        tooltipText:
+          'Показывает был ли возврат по конкретному выкупу (работает только при внесении выкупа через SRID)',
       },
       cell: ({ row }) => (
         <div
@@ -336,6 +374,7 @@ export function getPromotionColumns({
         thClassName: commonThClassName,
         tdClassName: nonEditableCellClassName,
         showSortIcon: true,
+        tooltipText: 'Актуальный СПП конкретного выкупа',
       },
       cell: ({ row }) =>
         formatValueOrDash(row.original.spp, (v) => formatFractionPercentNullable(v, 0)),
@@ -348,6 +387,7 @@ export function getPromotionColumns({
         thClassName: commonThClassName,
         tdClassName: nonEditableCellClassName,
         showSortIcon: true,
+        tooltipText: 'Цена, по которой с нами, как с селлерами, рассчитывается ВБ',
       },
       cell: ({ row }) =>
         formatValueOrDash(row.original.priceWithoutSpp, (v) => formatCurrencyRubNullable(v)),
@@ -360,6 +400,7 @@ export function getPromotionColumns({
         thClassName: commonThClassName,
         tdClassName: nonEditableCellClassName,
         showSortIcon: true,
+        tooltipText: 'Общая сумма выкупа по цене до СПП',
       },
       cell: ({ row }) => formatValueOrDash(row.original.sum, (v) => formatCurrencyRubNullable(v)),
     },
@@ -371,6 +412,7 @@ export function getPromotionColumns({
         thClassName: commonThClassName,
         tdClassName: nonEditableCellClassName,
         showSortIcon: true,
+        tooltipText: 'Переводы за товар + затраты на организацию выкупа',
       },
       cell: ({ row }) =>
         formatValueOrDash(row.original.promoTotalCost, (v) => formatCurrencyRubNullable(v)),

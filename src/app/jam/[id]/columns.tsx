@@ -437,7 +437,9 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
       header: ({ table }) => renderSortableGroupHeader('Конв.\nкарточки', 'cartConvJam', table),
       meta: {
         thClassName: commonThClassName,
-        tooltipText: 'Формула: Заказы / Клики общие',
+        tooltipText: `Формула: Заказы / Клики общие\n
+          🔴 Красным горят конверсии, которые сильно снижают общую конверсию карточки товара\n 
+          🟢 Зеленым горят конверсии, которые выше вашей средней конверсии, при этом % охвата кластера не высокий`,
       },
       columns: [
         {
@@ -523,6 +525,7 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
       header: ({ table }) => renderSortableGroupHeader('СРС РК', 'cpcAdv', table),
       meta: {
         thClassName: campaignThClassName,
+        tooltipText: 'Цена клика в рекламной кампании',
       },
       columns: [
         {
@@ -549,6 +552,7 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
       header: ({ table }) => renderSortableGroupHeader('CTR', 'ctr', table),
       meta: {
         thClassName: campaignThClassName,
+        tooltipText: 'Конверсия из показа в клик, в рекламной кампании',
       },
       columns: [
         {
@@ -576,6 +580,7 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
       header: ({ table }) => renderSortableGroupHeader('Затраты РК', 'totalSum', table),
       meta: {
         thClassName: campaignThClassName,
+        tooltipText: 'Сумма расходов по кластерам в рекламной кампании',
       },
       columns: [
         {
@@ -602,6 +607,7 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
       header: ({ table }) => renderSortableGroupHeader('ДРР', 'drr', table),
       meta: {
         thClassName: campaignThClassName,
+        tooltipText: 'Доля рекламных расходов, от заказов по цене до СПП',
       },
       columns: [
         {
@@ -629,6 +635,8 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
       header: ({ table }) => renderSortableGroupHeader('% РК', 'advPercent', table),
       meta: {
         thClassName: campaignThClassName,
+        tooltipText:
+          '% Показов в рекламной кампании по кластеру, по отношению ко всем показам по кластеру',
       },
       columns: [
         {
@@ -664,6 +672,8 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
       header: ({ table }) => renderSortableGroupHeader('CPM', 'cpmApi', table),
       meta: {
         thClassName: campaignThClassName,
+        tooltipText:
+          'Актуальный СРМ в рекламной кампании по поиску только Ручной ставки, где есть возможность менять ставки СРМ по каждому кластеру',
       },
       columns: [
         {
@@ -688,6 +698,9 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
       header: ({ table }) => renderSortableGroupHeader('MAX\n CPM', 'maxCpm', table),
       meta: {
         thClassName: clsx(campaignThClassName, textActive),
+        tooltipText: `Расчётная максимальная цена за 1000 показов, при которой товар будет работать в 0.\n
+          Превышаете показатель - работаете в минус.\n
+          Показатель динамичен и рассчитывается ежедневно, с учётом конверсий, % выкупа, % рк и других показателей`,
       },
       columns: [
         {
@@ -711,6 +724,8 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
       header: ({ table }) => renderSortableGroupHeader('CPC\n общий', 'cpcGeneral', table),
       meta: {
         thClassName: campaignThClassName,
+        tooltipText: `Цена клика, учитывающая весь трафик: и с рекламной кампании, и с органики.\n
+          Расходы по кластеру / Общие клики`,
       },
       columns: [
         {
@@ -743,6 +758,9 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
       header: ({ table }) => renderSortableGroupHeader('MAX\n CPC', 'maxCpcAdjusted', table),
       meta: {
         thClassName: clsx(campaignThClassName, textActive),
+        tooltipText: `Расчётная максимальная цена клика, при которой товар будет работать в 0.\n
+          Превышаете показатель - работаете в минус.\n
+          Показатель динамичен и рассчитывается ежедневно, с учётом конверсий, % выкупа, % рк и других показателей`,
       },
       columns: [
         {
@@ -769,6 +787,7 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
       header: ({ table }) => renderSortableGroupHeader('Цена\n корзины', 'cartPrice', table),
       meta: {
         thClassName: campaignThClassName,
+        tooltipText: 'Цена корзины по каждому кластеру',
       },
       columns: [
         {
@@ -801,6 +820,9 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
       header: ({ table }) => renderSortableGroupHeader('MAX\n корзины', 'maxCartAdjusted', table),
       meta: {
         thClassName: clsx(campaignThClassName, textActive),
+        tooltipText: `Расчётная максимальная цена корзины, при которой товар будет работать в 0.\n
+          Превышаете показатель - работаете в минус.\n
+          Показатель динамичен и рассчитывается ежедневно, с учётом конверсий, % выкупа, % рк и других показателей`,
       },
       columns: [
         {
@@ -827,6 +849,7 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
       header: ({ table }) => renderSortableGroupHeader('Цена\n заказа', 'orderPrice', table),
       meta: {
         thClassName: campaignThClassName,
+        tooltipText: 'Цена заказа по каждому кластеру',
       },
       columns: [
         {
@@ -859,6 +882,9 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
       header: ({ table }) => renderSortableGroupHeader('MAX\n заказа', 'maxOrderAdjusted', table),
       meta: {
         thClassName: clsx(campaignThClassName, textActive),
+        tooltipText: `Расчётная максимальная цена заказа, при которой товар будет работать в 0.\n
+          Превышаете показатель - работаете в минус.\n
+          Показатель динамичен и рассчитывается ежедневно, с учётом конверсий, % выкупа, % рк и других показателей`,
       },
       columns: [
         {
