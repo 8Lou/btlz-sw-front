@@ -15,13 +15,14 @@ import { SelectableTableCell } from './SelectableTableCell';
 
 const config: TableConfig = {
   enableLeftShadow: true,
+  headerDropShadowPinnedColumnOnly: true,
   headerHeight: 90,
   headerGridRows: 'auto',
   enableVirtualization: false,
   enableColumnVirtualization: false,
   enableSectionBarRowSpan: true,
   lastDataRowBorder: true,
-  trailingEmptySpacePx: 1000,
+  trailingEmptySpacePx: 995,
 };
 
 export default function MonthlyPlanningTable({
