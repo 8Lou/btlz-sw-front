@@ -45,7 +45,7 @@ function DraftCell({ descriptor, TableCellComponent, children }: DraftCellProps)
   );
 }
 
-const datePickerClassName = `bg-background 
+const datePickerClassName = `[&_button]:p-3 [&_button]:w-full bg-background 
   rounded-md border border-gray-300
   transition-all duration-200 ease-in-out
   focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/20`;

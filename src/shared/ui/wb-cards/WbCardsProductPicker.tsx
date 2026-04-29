@@ -200,7 +200,7 @@ export function WbCardsProductPicker({ workspaceId, selectedNmId, onSelect }: Pr
           )}
         >
           {displayText ? (
-            <span className="text-sm truncate px-1 text-left w-full" title={displayText}>
+            <span className="text-sm truncate px-3 text-left w-full" title={displayText}>
               {displayText}
             </span>
           ) : (

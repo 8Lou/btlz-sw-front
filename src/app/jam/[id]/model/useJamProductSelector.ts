@@ -1,9 +1,17 @@
-import { useCallback, useEffect, useMemo } from 'react';
-import type { WbJamFilterValueDto } from '@/api/model/wb-jam.types';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import type { WbJamFiltersResponseDto, WbJamFilterValueDto } from '@/api/model/wb-jam.types';
 import { useWorkspaceId } from '@/contexts/WorkspaceContext';
 import { useFilterController } from '@/features/filter-controller/model/useFilterController';
 import type { FilterPopoverRenderContext } from '@/shared/ui/filter-popover/FilterPopoverTrigger';
 import { useJamProductSelectorStore } from './jamProductSelectorStore';
+
+function findNmIdPreview(
+  filtersResponse: WbJamFiltersResponseDto | null,
+  nmId: string,
+): WbJamFilterValueDto | null {
+  const nmIdFilter = filtersResponse?.filters.find((filter) => filter.type === 'nmId');
+  return nmIdFilter?.values.find((value) => value.value === nmId) ?? null;
+}
 
 export function useJamProductSelector(): {
   filterProps: ReturnType<typeof useFilterController>['filterProps'];
@@ -75,13 +83,24 @@ export function useJamProductSelector(): {
   const previewNmId = filterOpen
     ? (controllerSelectedNmId ?? storeSelectedNmId)
     : storeSelectedNmId;
+  const cachedPreviewRef = useRef<WbJamFilterValueDto | null>(null);
 
   const productPreview = useMemo(() => {
-    if (!previewNmId) return null;
-    const nmIdFilter = (appliedFiltersResponse ?? filtersResponse)?.filters.find(
-      (filter) => filter.type === 'nmId',
-    );
-    return nmIdFilter?.values.find((value) => value.value === previewNmId) ?? null;
+    if (!previewNmId) {
+      cachedPreviewRef.current = null;
+      return null;
+    }
+
+    const nextPreview =
+      findNmIdPreview(appliedFiltersResponse, previewNmId) ??
+      findNmIdPreview(filtersResponse, previewNmId) ??
+      (cachedPreviewRef.current?.value === previewNmId ? cachedPreviewRef.current : null);
+
+    if (nextPreview) {
+      cachedPreviewRef.current = nextPreview;
+    }
+
+    return nextPreview;
   }, [previewNmId, appliedFiltersResponse, filtersResponse]);
 
   const onFilterApply = useCallback(

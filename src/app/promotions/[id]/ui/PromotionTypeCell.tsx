@@ -72,7 +72,7 @@ export function PromotionTypeCell({ value, onChange, className }: Props) {
       offset={8}
       triggerClassName={clsx('w-full h-full min-w-0', className)}
     >
-      <div className="flex items-center justify-between w-full h-full px-2 py-1 cursor-pointer">
+      <div className="flex items-center justify-between w-full h-full px-3 py-1 cursor-pointer">
         <span className={clsx('text-sm font-normal shrink-0', !value && 'text-gray-500', theme)}>
           {label}
         </span>

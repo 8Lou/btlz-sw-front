@@ -15,7 +15,7 @@
 }
 
 //TODO нужен рефактор по неймингу всех цветов
-@theme {
+@theme static {
   --text-2xs: 0.625rem;
 
   --color-text-white: #ffffff; //TODO: Дублирует --color-background

@@ -45,7 +45,7 @@ function DraftCell({ descriptor, TableCellComponent, children }: DraftCellProps)
   );
 }
 
-const INPUT_WRAPPER_CLASS_NAME = `[&_button]:p-2 bg-background 
+const INPUT_WRAPPER_CLASS_NAME = `[&_button]:p-3 bg-background 
   rounded-md border border-gray-300
   transition-all duration-200 ease-in-out
   focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/20`;

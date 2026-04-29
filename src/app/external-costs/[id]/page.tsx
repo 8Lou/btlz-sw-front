@@ -148,7 +148,7 @@ export default function ExternalCostsPage() {
         dateIntegration: '',
         dateEnd: '',
         costs: null,
-        comment: null,
+        comment: '',
         sid: null,
       };
     });
