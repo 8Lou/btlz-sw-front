@@ -1,7 +1,8 @@
 'use client';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { MonthlyPlanningFilters } from './types';
 import { useMonthlyPlanningQuery, usePlannedSkusQuery } from './useMonthlyPlanningQuery';
+import type { MonthlyPlanningRow } from './MonthlyPlanningRow';
 
 const EMPTY_DATA: never[] = [];
 
@@ -25,24 +26,41 @@ export const useMonthlyPlanningData = (
   const {
     data,
     isLoading: isDataLoading,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
     error,
     isPlaceholderData,
   } = useMonthlyPlanningQuery(workspaceId, filters, plannedNmIds, shouldLoadData);
 
-  const monthlyPlanningData = useMemo(() => {
-    if (!shouldLoadData) return EMPTY_DATA;
-    return data?.data ?? EMPTY_DATA;
-  }, [data?.data, shouldLoadData]);
+  const monthlyPlanningData = useMemo<MonthlyPlanningRow[]>(() => {
+    if (!shouldLoadData || !data) return EMPTY_DATA;
+    return data.pages.flatMap((page) => page.data ?? []);
+  }, [data, shouldLoadData]);
 
-  const totals = shouldLoadData ? data?.totals : undefined;
+  const firstPage = data?.pages?.[0];
+  const lastPage = data?.pages?.[data.pages.length - 1];
+  const totals = shouldLoadData ? firstPage?.totals : undefined;
+  const totalData = shouldLoadData
+    ? (firstPage?.pagination?.total ?? lastPage?.pagination?.total ?? monthlyPlanningData.length)
+    : 0;
+  const hasMore = shouldLoadData && (hasNextPage ?? false);
+
+  const loadMore = useCallback(() => {
+    if (!hasMore || isFetchingNextPage) return;
+    void fetchNextPage();
+  }, [hasMore, isFetchingNextPage, fetchNextPage]);
 
   return {
     monthlyPlanningData,
     plannedNmIds,
     totals,
     isLoading: isPlannedSkusLoading || isDataLoading,
+    isLoadingMore: isFetchingNextPage,
     isPlaceholderData: shouldLoadData ? isPlaceholderData : false,
-    totalData: shouldLoadData ? (data?.pagination?.total ?? data?.data?.length ?? 0) : 0,
+    totalData,
+    hasMore,
+    loadMore,
     error: plannedSkusError ?? error ?? null,
   };
 };

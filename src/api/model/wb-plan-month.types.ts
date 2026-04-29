@@ -34,11 +34,17 @@ export interface MonthlyPlanningSortPayload {
   direction: 'ASC' | 'DESC';
 }
 
+export interface MonthlyPlanningPagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNext: boolean;
+}
+
 export interface MonthlyPlanningResponse {
   data: MonthlyPlanningRow[];
-  pagination?: {
-    total: number;
-  };
+  pagination?: MonthlyPlanningPagination;
   totals?: MonthlyPlanningTotals;
   clusters?: string[];
   cluster_options?: string[];

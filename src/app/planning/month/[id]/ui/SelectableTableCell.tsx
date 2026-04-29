@@ -72,7 +72,20 @@ export function SelectableTableCell(props: TableCellProps) {
     ),
   );
   const { editableCellStore } = useTableData();
-  const editingCell = useStore(editableCellStore, (s) => s.editingCell);
+
+  // Резолвим cell.id для текущей позиции синхронно (до useStore), чтобы подписаться
+  // на per-cell булевую проверку: только две ячейки увидят смену значения селектора.
+  const resolvedCellId =
+    table != null && rowIndex != null && colIndex != null
+      ? ((
+          table.getRowModel().rows[rowIndex] as Row<MonthlyPlanningRow> | undefined
+        )?.getVisibleCells()[colIndex]?.id ?? null)
+      : null;
+
+  const isThisCellEditing = useStore(
+    editableCellStore,
+    (s) => resolvedCellId != null && s.editingCell?.id === resolvedCellId,
+  );
 
   if (table == null || rowIndex == null || colIndex == null) {
     return (
@@ -97,14 +110,6 @@ export function SelectableTableCell(props: TableCellProps) {
   const edges = selected
     ? { top: edgeTop, bottom: edgeBottom, left: edgeLeft, right: edgeRight }
     : null;
-
-  const isThisCellEditing =
-    editingCell != null &&
-    (() => {
-      const cells = row?.getVisibleCells() ?? [];
-      const visibleCell = cells[colIndex];
-      return visibleCell != null && editingCell.id === visibleCell.id;
-    })();
 
   const showSelectionOverlay = selected && !isThisCellEditing && !isSectionBarColumn;
 

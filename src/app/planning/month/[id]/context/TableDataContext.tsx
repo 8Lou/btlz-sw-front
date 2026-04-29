@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useMemo } from 'react';
 import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 import type { MonthlyPlanningFilters, MonthlyPlanningUpsertItem } from '../model/types';
 import { StoreApi } from 'zustand';
@@ -47,22 +47,30 @@ export function TableDataProvider({
 }: TableDataProps) {
   const editableCellStore = useCreateEditableCellStore<MonthlyPlanningRow, number | null>();
 
-  return (
-    <TableDataContext.Provider
-      value={{
-        updateRowData,
-        enqueuePlanningMutation,
-        onUpsertAndRefetch,
-        onRemoveSkuFromMonth,
-        allProducts,
-        setFilters,
-        filters,
-        editableCellStore,
-      }}
-    >
-      {children}
-    </TableDataContext.Provider>
+  const value = useMemo(
+    () => ({
+      updateRowData,
+      enqueuePlanningMutation,
+      onUpsertAndRefetch,
+      onRemoveSkuFromMonth,
+      allProducts,
+      setFilters,
+      filters,
+      editableCellStore,
+    }),
+    [
+      updateRowData,
+      enqueuePlanningMutation,
+      onUpsertAndRefetch,
+      onRemoveSkuFromMonth,
+      allProducts,
+      setFilters,
+      filters,
+      editableCellStore,
+    ],
   );
+
+  return <TableDataContext.Provider value={value}>{children}</TableDataContext.Provider>;
 }
 
 export function useTableData() {

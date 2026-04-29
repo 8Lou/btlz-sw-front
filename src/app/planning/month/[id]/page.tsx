@@ -12,7 +12,6 @@ import {
 } from '@tanstack/react-table';
 import {
   MonthlyPlanningFilters,
-  MonthlyPlanningResponse,
   MonthlyPlanningUpsertItem,
   PlanType,
   DrrType,
@@ -75,7 +74,9 @@ import {
   saveExpandedSections,
 } from './model/expandedSectionsStorage';
 import { useMonthlyPlanningUpsertQueue } from './hooks/useMonthlyPlanningUpsertQueue';
+import { useResetCellOptimisticStoreOnContextChange } from './hooks/useResetCellOptimisticStoreOnContextChange';
 import { useMonthPlanningTableVisibility } from './hooks/useMonthPlanningTableVisibility';
+import { useCellOptimisticStore } from './store/cellOptimisticStore';
 
 const PINNED_COLUMNS = ['product', 'nm_id'] as const;
 
@@ -131,6 +132,12 @@ export default function MonthlyPlanningPage() {
   const planningMonth = filters.month ?? new Date().getMonth() + 1;
   const planningYear = filters.year ?? new Date().getFullYear();
 
+  useResetCellOptimisticStoreOnContextChange({
+    workspaceId,
+    month: planningMonth,
+    year: planningYear,
+  });
+
   const handleCategoryFiltersChange = useCallback(
     (resolved: Record<string, string[]> | null) => {
       if (!workspaceId) return;
@@ -177,8 +184,18 @@ export default function MonthlyPlanningPage() {
     [workspaceId, planningMonth, planningYear],
   );
 
-  const { monthlyPlanningData, plannedNmIds, isPlaceholderData, totals, isLoading } =
-    useMonthlyPlanningData(filters, workspaceId);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+
+  const {
+    monthlyPlanningData,
+    plannedNmIds,
+    isPlaceholderData,
+    totals,
+    isLoading,
+    isLoadingMore,
+    hasMore,
+    loadMore,
+  } = useMonthlyPlanningData(filters, workspaceId);
 
   /** Перезагружаем sku-selector при изменении набора SKU в плане */
   const plannedNmIdsSignature = useMemo(
@@ -297,6 +314,8 @@ export default function MonthlyPlanningPage() {
   useEffect(() => {
     if (!isPlaceholderData) {
       setLocalData(monthlyPlanningData);
+      // Canonical обновился — снимаем те optimistic patches, чьи значения уже совпали.
+      useCellOptimisticStore.getState().clearMatching(monthlyPlanningData);
     }
   }, [monthlyPlanningData, isPlaceholderData]);
 
@@ -339,8 +358,12 @@ export default function MonthlyPlanningPage() {
     }
   }, [filters.isWeeklyCalculation, workspaceId, queryClient]);
 
+  // Оптимистичные правки идут в отдельный zustand-стор, а не в page.tsx state —
+  // чтобы редактирование одной ячейки НЕ ререндерило всю таблицу. Stable callback ⇒
+  // TableDataProvider context не пересоздаётся; ячейки подписываются точечно через
+  // selectOptimisticFieldValue.
   const updateRowData = useCallback((nmId: number, updates: Partial<MonthlyPlanningRow>) => {
-    setLocalData((prev) => prev.map((row) => (row.nmId === nmId ? { ...row, ...updates } : row)));
+    useCellOptimisticStore.getState().applyPatch(nmId, updates);
   }, []);
 
   const planningMutationQueueRef = useRef<Promise<void>>(Promise.resolve());
@@ -351,26 +374,46 @@ export default function MonthlyPlanningPage() {
     return run;
   }, []);
 
+  const filtersRef = useRef(filters);
+  useEffect(() => {
+    filtersRef.current = filters;
+  }, [filters]);
+
+  const plannedNmIdsRef = useRef(plannedNmIds);
+  useEffect(() => {
+    plannedNmIdsRef.current = plannedNmIds;
+  }, [plannedNmIds]);
+
+  const getListQueryKey = useCallback(() => {
+    if (workspaceId === undefined) return undefined;
+    return getMonthlyPlanningListQueryKey(workspaceId, filtersRef.current, plannedNmIdsRef.current);
+  }, [workspaceId]);
+
+  const getRecomputeContext = useCallback(
+    () => ({
+      planType: filtersRef.current.planType,
+      drrType: filtersRef.current.drrType,
+      isDetailedByWeeks: filtersRef.current.isWeeklyCalculation,
+    }),
+    [],
+  );
+
   const runMonthlyPlanningUpsert = useMonthlyPlanningUpsertQueue({
     workspaceId,
     month: planningMonth,
     year: planningYear,
     queryClient,
+    getListQueryKey,
+    getRecomputeContext,
   });
 
   const handleUpsertAndRefetch = useCallback(
     async (items: Omit<MonthlyPlanningUpsertItem, 'date'>[]) => {
+      // Очередь сама патчит react-query кэш через setQueryData; useEffect на monthlyPlanningData
+      // подхватит изменения и обновит localData без явного reset.
       await runMonthlyPlanningUpsert(items);
-      if (workspaceId === undefined) return;
-
-      const key = getMonthlyPlanningListQueryKey(workspaceId, filters, plannedNmIds);
-      const fresh = queryClient.getQueryData<MonthlyPlanningResponse>(key);
-
-      if (fresh?.data !== undefined) {
-        setLocalData(fresh.data);
-      }
     },
-    [runMonthlyPlanningUpsert, workspaceId, filters, plannedNmIds, queryClient],
+    [runMonthlyPlanningUpsert],
   );
 
   const handleApplySkuSelection = useCallback(
@@ -648,7 +691,14 @@ export default function MonthlyPlanningPage() {
             </div>
           ) : (
             <div className="overflow-hidden flex-1 flex flex-col">
-              <MonthlyPlanningTable table={table} className="flex-1" />
+              <MonthlyPlanningTable
+                table={table}
+                className="flex-1"
+                hasMore={hasMore}
+                isLoadingMore={isLoadingMore}
+                onLoadMore={loadMore}
+                scrollContainerRef={scrollContainerRef}
+              />
             </div>
           )}
         </TableDataProvider>
