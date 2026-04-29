@@ -3,7 +3,6 @@ import { useMemo } from 'react';
 
 const baseTableConfig: TableConfig = {
   enableLeftShadow: true,
-  headerDropShadowPinnedColumnOnly: true,
   headerHeight: 80,
   estimateRowHeight: 60,
   enableVirtualization: true,
