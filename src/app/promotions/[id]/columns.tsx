@@ -27,9 +27,6 @@ const truncatedCellRender = (formattedValue: string) => (
   />
 );
 
-const formatTextOrDash = (v: string | null | undefined): string =>
-  typeof v === 'string' && v.trim() !== '' ? v : '—';
-
 const commonThClassName =
   '!bg-header-purple !font-medium !font-sans border-gray-400! leading-[120%] [&>div]:whitespace-pre-line shadow-none';
 
@@ -64,7 +61,7 @@ export function getPromotionColumns({
     {
       accessorKey: 'date',
       header: 'Дата',
-      size: 160,
+      size: 166,
       meta: {
         showSortIcon: true,
         thClassName: commonThClassName,
@@ -273,7 +270,7 @@ export function getPromotionColumns({
         <EditableCell<PromotionRow, string | null>
           cell={cell as Cell<PromotionRow, string | null>}
           editableCellStore={commentCellStore}
-          formatValue={formatTextOrDash}
+          formatValue={(v) => String(v ?? '')}
           parseValue={(s) => s}
           displayClassName="justify-start content-center text-left"
           maxLength={255}
@@ -296,7 +293,7 @@ export function getPromotionColumns({
         <EditableCell<PromotionRow, string | null>
           cell={cell as Cell<PromotionRow, string | null>}
           editableCellStore={contractorCellStore}
-          formatValue={formatTextOrDash}
+          formatValue={(v) => String(v ?? '')}
           parseValue={(s) => s}
           displayClassName="justify-start content-center text-left"
           maxLength={255}
