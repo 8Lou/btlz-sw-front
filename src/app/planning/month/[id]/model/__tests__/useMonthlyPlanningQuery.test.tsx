@@ -1,10 +1,11 @@
 import React from 'react';
-import { renderHook } from '@testing-library/react';
+import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   monthlyPlanningQueryKeys,
   removePlannedSkusFromCache,
   useMonthlyPlanningQuery,
+  MONTHLY_PLANNING_PAGE_SIZE,
 } from '../useMonthlyPlanningQuery';
 import type { MonthlyPlanningFilters } from '../types';
 import { getMonthlyPlanningData } from '@/api';
@@ -31,7 +32,10 @@ const createWrapper = () => {
 
 describe('useMonthlyPlanningQuery', () => {
   beforeEach(() => {
-    getMonthlyPlanningDataMock.mockResolvedValue({ data: [] });
+    getMonthlyPlanningDataMock.mockResolvedValue({
+      data: [],
+      pagination: { page: 1, limit: 20, total: 0, totalPages: 0, hasNext: false },
+    });
   });
 
   const workspaceId = 1;
@@ -60,20 +64,29 @@ describe('useMonthlyPlanningQuery', () => {
     expect(result.current).toBeDefined();
   });
 
-  it('calls getMonthlyPlanningData without server sort payload (sorting is client-side)', async () => {
-    getMonthlyPlanningDataMock.mockResolvedValue({ data: [] });
+  it('calls getMonthlyPlanningData with pagination params and no server sort', async () => {
+    getMonthlyPlanningDataMock.mockResolvedValue({
+      data: [],
+      pagination: { page: 1, limit: 20, total: 0, totalPages: 0, hasNext: false },
+    });
 
-    const { result } = renderHook(
-      () => useMonthlyPlanningQuery(workspaceId, baseFilters, [1], true),
-      { wrapper: createWrapper() },
-    );
+    renderHook(() => useMonthlyPlanningQuery(workspaceId, baseFilters, [1], true), {
+      wrapper: createWrapper(),
+    });
 
-    await result.current.refetch?.();
-
-    expect(getMonthlyPlanningDataMock).toHaveBeenCalledWith(workspaceId, baseFilters, [1], null);
+    await waitFor(() => {
+      expect(getMonthlyPlanningDataMock).toHaveBeenCalledWith(
+        workspaceId,
+        baseFilters,
+        [1],
+        null,
+        1,
+        MONTHLY_PLANNING_PAGE_SIZE,
+      );
+    });
   });
 
-  it('does not execute query function when workspaceId is undefined', async () => {
+  it('does not execute query function when workspaceId is undefined', () => {
     const { result } = renderHook(
       () => useMonthlyPlanningQuery(undefined, baseFilters, [1], true),
       {

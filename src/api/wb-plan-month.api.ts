@@ -5,10 +5,12 @@ import { API_URL } from './config';
 import { applySnakeCaseAliases, coercePlanningNumber } from './utils/wb-plan-month-row.utils';
 import {
   MONTHLY_PLANNING_UPSERT_NULL_IF_ZERO,
+  type DrrType,
   type MonthlyPlanningFilters,
   type MonthlyPlanningResponse,
   type MonthlyPlanningSortPayload,
   type MonthlyPlanningUpsertItem,
+  type PlanType,
   type PlannedSkusResponse,
   type SkuSelectorItem,
   type SkuSelectorMode,
@@ -58,9 +60,20 @@ const MONTHLY_PLANNING_API_URL = USE_MONTHLY_PLANNING_MOCK
     : '/api-mock'
   : API_URL;
 
-function postMonthlyPlanning<T>(workspaceId: number, path: string, body: unknown): Promise<T> {
-  const url = `${MONTHLY_PLANNING_API_URL}/wb-plan-month/${path}?workspaceId=${workspaceId}`;
-  return apiJson<T>(url, {
+function postMonthlyPlanning<T>(
+  workspaceId: number,
+  path: string,
+  body: unknown,
+  extraQuery?: Record<string, string | number>,
+): Promise<T> {
+  const url = new URL(`${MONTHLY_PLANNING_API_URL}/wb-plan-month/${path}`);
+  url.searchParams.append('workspaceId', String(workspaceId));
+  if (extraQuery) {
+    for (const [key, value] of Object.entries(extraQuery)) {
+      url.searchParams.append(key, String(value));
+    }
+  }
+  return apiJson<T>(url.toString(), {
     method: 'POST',
     body: JSON.stringify(body),
   });
@@ -154,6 +167,8 @@ export async function getMonthlyPlanningData(
   filters?: MonthlyPlanningFilters,
   plannedNmIds?: number[],
   sort?: MonthlyPlanningSortPayload | null,
+  page?: number,
+  limit?: number,
 ): Promise<MonthlyPlanningResponse> {
   const monthNum = filters?.month ?? new Date().getMonth() + 1;
   const year = filters?.year ?? new Date().getFullYear();
@@ -174,10 +189,15 @@ export async function getMonthlyPlanningData(
     body.drrType = filters.drrType;
   }
 
+  const extraQuery: Record<string, string | number> = {};
+  if (page && page > 0) extraQuery.page = page;
+  if (limit && limit > 0) extraQuery.limit = limit;
+
   const planningPayload = await postMonthlyPlanning<MonthlyPlanningResponse | MonthlyPlanningRow[]>(
     workspaceId,
     'data',
     body,
+    Object.keys(extraQuery).length ? extraQuery : undefined,
   );
   return normalizeMonthlyPlanningResponse(planningPayload);
 }
@@ -342,8 +362,8 @@ function upsertSendsNullInsteadOfZero(field: UpsertOptionalField): boolean {
 
 function upsertItemToBackend(
   item: Omit<MonthlyPlanningUpsertItem, 'date'> & { date: string },
-): Record<string, unknown> {
-  const payload: Record<string, unknown> = {
+): MonthlyPlanningUpsertItem {
+  let payload: MonthlyPlanningUpsertItem = {
     nmId: item.nmId,
     date: item.date,
   };
@@ -351,12 +371,72 @@ function upsertItemToBackend(
     if (item[field] === undefined) continue;
     const value = item[field];
     if (upsertSendsNullInsteadOfZero(field) && value === 0) {
-      payload[field] = null;
+      payload = { ...payload, [field]: null };
     } else {
-      payload[field] = value;
+      payload = { ...payload, [field]: value };
     }
   }
   return payload;
+}
+
+export interface MonthlyPlanningUpsertContext {
+  /** Если true — бэк вернёт пересчитанные строки для затронутых nm_ids (без ABC). */
+  returnRows?: boolean;
+  /** Текущий тип плана — нужен бэку для корректного пересчёта derived-полей. */
+  planType?: PlanType;
+  /** Текущий тип ДРР. */
+  drrType?: DrrType;
+  /** Понедельный режим. */
+  isDetailedByWeeks?: boolean;
+}
+
+export interface MonthlyPlanningUpsertResponse {
+  count: number;
+  /** Пересчитанные строки (если returnRows=true). ABC в них NULL — фронт обязан сохранить прежнее значение. */
+  rows?: MonthlyPlanningRow[];
+  planType?: PlanType;
+  drrType?: DrrType;
+  isDetailedByWeeks?: boolean;
+}
+
+interface UpsertManyBackendResponse {
+  count?: number;
+  rows?: MonthlyPlanningRow[];
+  plan_type?: PlanType;
+  drr_type?: DrrType;
+  is_detailed_by_weeks?: boolean;
+}
+
+interface UpsertManyRequestBody {
+  data: MonthlyPlanningUpsertItem[];
+  returnRows?: boolean;
+  planType?: PlanType;
+  drrType?: DrrType;
+  isDetailedByWeeks?: boolean;
+}
+
+function normalizeUpsertRows(rows?: MonthlyPlanningRow[]): MonthlyPlanningRow[] | undefined {
+  return rows?.map(normalizePlanningRow);
+}
+
+function normalizeUpsertManyResponse(
+  response: UpsertManyBackendResponse | undefined,
+): MonthlyPlanningUpsertResponse {
+  const {
+    count = 0,
+    rows,
+    plan_type: planType,
+    drr_type: drrType,
+    is_detailed_by_weeks: isDetailedByWeeks,
+  } = response ?? {};
+
+  return {
+    count,
+    rows: normalizeUpsertRows(rows),
+    planType,
+    drrType,
+    isDetailedByWeeks,
+  };
 }
 
 export async function upsertMonthlyPlanning(
@@ -364,9 +444,24 @@ export async function upsertMonthlyPlanning(
   monthNum: number,
   items: Omit<MonthlyPlanningUpsertItem, 'date'>[],
   year: number = new Date().getFullYear(),
-): Promise<void> {
+  context?: MonthlyPlanningUpsertContext,
+): Promise<MonthlyPlanningUpsertResponse> {
   const date = toMonthIsoString(monthNum, year);
   const data = items.map((item) => upsertItemToBackend({ ...item, date }));
 
-  await postMonthlyPlanning(workspaceId, 'upsert-many', { data });
+  const body: UpsertManyRequestBody = { data };
+  if (context?.returnRows) body.returnRows = true;
+  if (context?.planType) body.planType = context.planType;
+  if (context?.drrType) body.drrType = context.drrType;
+  if (context?.isDetailedByWeeks !== undefined) {
+    body.isDetailedByWeeks = context.isDetailedByWeeks;
+  }
+
+  const response = await postMonthlyPlanning<UpsertManyBackendResponse>(
+    workspaceId,
+    'upsert-many',
+    body,
+  );
+
+  return normalizeUpsertManyResponse(response);
 }

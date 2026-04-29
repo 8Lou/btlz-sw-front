@@ -1,58 +1,194 @@
-import type { QueryClient } from '@tanstack/react-query';
-import { useCallback, useRef } from 'react';
-import { upsertMonthlyPlanning, USE_MONTHLY_PLANNING_MOCK } from '@/api';
+import type { InfiniteData, QueryClient, QueryKey } from '@tanstack/react-query';
+import { useCallback, useEffect, useRef } from 'react';
+import {
+  type MonthlyPlanningUpsertContext,
+  upsertMonthlyPlanning,
+  USE_MONTHLY_PLANNING_MOCK,
+} from '@/api';
+import { MS_PER_SECOND } from '@/shared/consts/timeConstants';
+import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
+import type { MonthlyPlanningResponse, MonthlyPlanningUpsertItem } from '../model/types';
 import { monthlyPlanningQueryKeys } from '../model/useMonthlyPlanningQuery';
-import type { MonthlyPlanningUpsertItem } from '../model/types';
 
 type UpsertItem = Omit<MonthlyPlanningUpsertItem, 'date'>;
+export type MonthlyPlanningRecomputeContext = Pick<
+  MonthlyPlanningUpsertContext,
+  'planType' | 'drrType' | 'isDetailedByWeeks'
+>;
+
+const DEBOUNCE_MS = MS_PER_SECOND;
 
 export interface UseMonthlyPlanningUpsertQueueParams {
   workspaceId?: number;
   month: number;
   year: number;
   queryClient: QueryClient;
+  getListQueryKey?: () => QueryKey | undefined;
+  getRecomputeContext?: () => MonthlyPlanningRecomputeContext;
 }
 
-/** Сериализует upsert-запросы и инвалидирует кэш react-query, когда очередь опустела. */
+function mergeUpsertedRows(
+  prev: MonthlyPlanningResponse | undefined,
+  rows: MonthlyPlanningRow[],
+): MonthlyPlanningResponse | undefined {
+  if (!prev?.data) return prev;
+  const byNmId = new Map(rows.map((row) => [row.nmId, row]));
+  if (byNmId.size === 0) return prev;
+
+  let changed = false;
+  const merged = prev.data.map((row) => {
+    const update = byNmId.get(row.nmId);
+    if (!update) return row;
+    changed = true;
+    return { ...update, abcCategory: update.abcCategory ?? row.abcCategory };
+  });
+
+  if (!changed) return prev;
+  return { ...prev, data: merged };
+}
+
+function mergeUpsertedRowsIntoInfiniteData(
+  prev: InfiniteData<MonthlyPlanningResponse> | undefined,
+  rows: MonthlyPlanningRow[],
+): InfiniteData<MonthlyPlanningResponse> | undefined {
+  if (!prev) return prev;
+  return {
+    ...prev,
+    pages: prev.pages.map((page) => mergeUpsertedRows(page, rows) ?? page),
+  };
+}
+
+/**
+ * Схлопывает массив upsert-патчей по nmId: для одного nmId оставляем накопленный патч
+ * (по полям — последний ввод побеждает).
+ */
+function coalesceItems(items: UpsertItem[]): UpsertItem[] {
+  const byNmId = new Map<number, UpsertItem>();
+  for (const item of items) {
+    const existing = byNmId.get(item.nmId);
+    byNmId.set(item.nmId, existing ? { ...existing, ...item } : { ...item });
+  }
+  return Array.from(byNmId.values());
+}
+
+interface PendingFlush {
+  items: UpsertItem[];
+  resolvers: Array<() => void>;
+  rejectors: Array<(e: unknown) => void>;
+}
+
 export function useMonthlyPlanningUpsertQueue({
   workspaceId,
   month,
   year,
   queryClient,
+  getListQueryKey,
+  getRecomputeContext,
 }: UseMonthlyPlanningUpsertQueueParams) {
-  const upsertQueueRef = useRef<Promise<void>>(Promise.resolve());
-  const pendingUpsertCountRef = useRef(0);
+  const upsertChainRef = useRef<Promise<void>>(Promise.resolve());
+  const pendingRef = useRef<PendingFlush | null>(null);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const inflightCountRef = useRef(0);
+  const needsMarkStaleRef = useRef(false);
+
+  const sendFlush = useCallback(
+    (flush: PendingFlush) => {
+      const items = coalesceItems(flush.items);
+      if (items.length === 0) {
+        flush.resolvers.forEach((res) => res());
+        return;
+      }
+
+      inflightCountRef.current += 1;
+
+      upsertChainRef.current = upsertChainRef.current.then(async () => {
+        try {
+          const context = getRecomputeContext?.() ?? {};
+          const response = await upsertMonthlyPlanning(workspaceId!, month, items, year, {
+            returnRows: !USE_MONTHLY_PLANNING_MOCK,
+            planType: context.planType,
+            drrType: context.drrType,
+            isDetailedByWeeks: context.isDetailedByWeeks,
+          });
+
+          if (!USE_MONTHLY_PLANNING_MOCK) {
+            const listKey = getListQueryKey?.();
+            const rows = response.rows;
+
+            if (rows && rows.length > 0 && listKey) {
+              queryClient.setQueryData<InfiniteData<MonthlyPlanningResponse>>(listKey, (prev) =>
+                mergeUpsertedRowsIntoInfiniteData(prev, rows),
+              );
+            } else {
+              needsMarkStaleRef.current = true;
+            }
+          }
+
+          flush.resolvers.forEach((res) => res());
+        } catch (error) {
+          flush.rejectors.forEach((rej) => rej(error));
+        } finally {
+          inflightCountRef.current -= 1;
+          if (
+            inflightCountRef.current === 0 &&
+            !USE_MONTHLY_PLANNING_MOCK &&
+            needsMarkStaleRef.current
+          ) {
+            needsMarkStaleRef.current = false;
+            await queryClient.invalidateQueries({
+              queryKey: monthlyPlanningQueryKeys.all,
+              refetchType: 'none',
+            });
+          }
+        }
+      });
+    },
+    [workspaceId, month, year, queryClient, getListQueryKey, getRecomputeContext],
+  );
+
+  const flushNow = useCallback(() => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+    const pending = pendingRef.current;
+    if (!pending) return;
+    pendingRef.current = null;
+    sendFlush(pending);
+  }, [sendFlush]);
+
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+      // Размонтирование с висящим буфером: дофлушим, чтобы данные не пропали
+      flushNow();
+    };
+  }, [flushNow]);
 
   return useCallback(
     (items: UpsertItem[]) => {
       if (!workspaceId || items.length === 0) return Promise.resolve();
 
-      pendingUpsertCountRef.current += 1;
-
-      let taskResolve: () => void;
-      let taskReject: (e: unknown) => void;
-      const taskPromise = new Promise<void>((res, rej) => {
-        taskResolve = res;
-        taskReject = rej;
-      });
-
-      upsertQueueRef.current = upsertQueueRef.current.then(async () => {
-        try {
-          await upsertMonthlyPlanning(workspaceId, month, items, year);
-        } catch (error) {
-          taskReject(error);
-          throw error;
-        } finally {
-          pendingUpsertCountRef.current -= 1;
-          if (pendingUpsertCountRef.current === 0 && !USE_MONTHLY_PLANNING_MOCK) {
-            await queryClient.invalidateQueries({ queryKey: monthlyPlanningQueryKeys.all });
-          }
+      const promise = new Promise<void>((resolve, reject) => {
+        if (!pendingRef.current) {
+          pendingRef.current = { items: [], resolvers: [], rejectors: [] };
         }
-        taskResolve();
+        pendingRef.current.items.push(...items);
+        pendingRef.current.resolvers.push(resolve);
+        pendingRef.current.rejectors.push(reject);
       });
 
-      return taskPromise;
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = setTimeout(() => {
+        debounceTimerRef.current = null;
+        const pending = pendingRef.current;
+        if (!pending) return;
+        pendingRef.current = null;
+        sendFlush(pending);
+      }, DEBOUNCE_MS);
+
+      return promise;
     },
-    [workspaceId, month, year, queryClient],
+    [workspaceId, sendFlush],
   );
 }

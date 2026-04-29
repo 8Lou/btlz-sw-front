@@ -20,6 +20,12 @@ interface EditableCellBaseProps<TRowData, TValue> {
   cell: Cell<TRowData, TValue>;
   editableCellStore: StoreApi<EditableCellStore<TRowData, TValue>>;
   onSave: (value: TValue) => Promise<void>;
+  /**
+   * Опциональный overlay для отображаемого значения. Если задан — display-режим
+   * показывает его вместо `cell.getValue()`. Используется обёрткой EditableCell
+   * для optimistic-апдейта без ререндера всей таблицы.
+   */
+  displayValueOverride?: TValue;
   displayClassName?: string;
   editingClassName?: string;
   maxLength?: number;
@@ -63,6 +69,7 @@ export default function EditableCell<TRowData>({
   cell,
   editableCellStore,
   onSave,
+  displayValueOverride,
   displayClassName,
   editingClassName,
   maxLength,
@@ -79,11 +86,13 @@ export default function EditableCell<TRowData>({
   onInputKeyDown,
   render,
 }: EditableCellNumericProps<TRowData>) {
-  const editingCell = useStore(editableCellStore, (s) => s.editingCell);
+  // Подписываемся ТОЛЬКО на boolean isEditing (а не на объект editingCell):
+  // при смене редактируемой ячейки ререндерятся лишь две ячейки (старая+новая),
+  // а не вся таблица. Иначе при ~100 строках × 50 колонок открытие каждой ячейки
+  // делало 5000+ ререндеров и видимо тормозило.
+  const isEditing = useStore(editableCellStore, (s) => s.editingCell?.id === cell.id);
   const startEditing = useStore(editableCellStore, (s) => s.startEditing);
   const stopEditing = useStore(editableCellStore, (s) => s.stopEditing);
-
-  const isEditing = editingCell?.id === cell.id;
 
   const [editValue, setEditValue] = useState('');
   const [isSaving, setIsSaving] = useState(false);
@@ -91,7 +100,7 @@ export default function EditableCell<TRowData>({
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const value = cell.getValue();
+  const value = displayValueOverride !== undefined ? displayValueOverride : cell.getValue();
 
   const fd = fractionDigits ?? (format !== undefined ? DEFAULT_FD[format] : 0);
 
@@ -105,7 +114,7 @@ export default function EditableCell<TRowData>({
   });
 
   const handleStartEditing = () => {
-    setEditValue(toEditStr(cell.getValue()));
+    setEditValue(toEditStr(value));
     startEditing(cell);
   };
 
@@ -113,10 +122,10 @@ export default function EditableCell<TRowData>({
   useLayoutEffect(() => {
     const wasEditing = prevIsEditingRef.current;
     if (isEditing && !wasEditing) {
-      setEditValue(toEditStr(cell.getValue()));
+      setEditValue(toEditStr(value));
     }
     prevIsEditingRef.current = isEditing;
-  }, [isEditing, cell, toEditStr]);
+  }, [isEditing, value, toEditStr]);
 
   const handleCancel = useCallback(() => {
     stopEditing();

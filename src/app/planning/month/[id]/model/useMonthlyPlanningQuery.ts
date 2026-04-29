@@ -1,13 +1,15 @@
 'use client';
 
-import type { QueryClient } from '@tanstack/react-query';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import type { InfiniteData, QueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { getMonthlyPlanningData, getPlannedSkus } from '@/api';
 import type { PlannedSkusResponse } from '@/api/model/wb-plan-month.types';
 import {
   MonthlyPlanningFilters,
   MonthlyPlanningResponse,
 } from '@/app/planning/month/[id]/model/types';
+
+export const MONTHLY_PLANNING_PAGE_SIZE = 20;
 
 export interface RemoveSkusFromCacheParams {
   workspaceId: number;
@@ -93,13 +95,32 @@ export const useMonthlyPlanningQuery = (
 ) => {
   const listQueryKey = getMonthlyPlanningListQueryKey(workspaceId, filters, plannedNmIds);
 
-  return useQuery<MonthlyPlanningResponse>({
+  return useInfiniteQuery<
+    MonthlyPlanningResponse,
+    Error,
+    InfiniteData<MonthlyPlanningResponse, number>,
+    typeof listQueryKey,
+    number
+  >({
     queryKey: listQueryKey,
-    queryFn: async () => {
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) => {
       if (!workspaceId) {
         throw new Error('Workspace ID is required');
       }
-      return getMonthlyPlanningData(workspaceId, filters, plannedNmIds, null);
+      return getMonthlyPlanningData(
+        workspaceId,
+        filters,
+        plannedNmIds,
+        null,
+        pageParam,
+        MONTHLY_PLANNING_PAGE_SIZE,
+      );
+    },
+    getNextPageParam: (lastPage) => {
+      const pagination = lastPage.pagination;
+      if (!pagination) return undefined;
+      return pagination.hasNext ? pagination.page + 1 : undefined;
     },
     enabled: !!workspaceId && enabled,
     placeholderData: keepPreviousData,

@@ -11,6 +11,7 @@ import {
   getCellElement,
   useCellSelectionStore,
 } from '@/app/planning/month/[id]/store/cellSelectionStore';
+import { useCellOptimisticStore } from '@/app/planning/month/[id]/store/cellOptimisticStore';
 
 interface EditableCellProps {
   cell: Cell<MonthlyPlanningRow, number | null | undefined>;
@@ -30,6 +31,13 @@ export default function EditableCell({
   const normalizedCell = cell as Cell<MonthlyPlanningRow, number | null>;
   const rowIndex = cell.row.index;
   const colIndex = cell.column.getIndex();
+
+  // Точечная подписка на optimistic-патч ИМЕННО этой ячейки.
+  // Селектор возвращает примитив (number | null | undefined), Object.is сравнение
+  // не триггерит ререндер, если значение не менялось → правка одной ячейки не задевает остальные.
+  const optimisticValue = useCellOptimisticStore(
+    (s) => s.patches.get(nmId)?.[fieldName] as number | null | undefined,
+  );
 
   const moveSelection = useCallback(
     (direction: 'right' | 'left' | 'down') => {
@@ -53,21 +61,30 @@ export default function EditableCell({
   const handleSave = useCallback(
     async (parsedValue: number | null | undefined) => {
       const normalizedValue = parsedValue ?? null;
-      const currentValue = normalizedCell.getValue() ?? null;
+      // Сравниваем с эффективным текущим значением (canonical + optimistic overlay) —
+      // чтобы не делать no-op patch'ей при повторном Enter в неизменённой ячейке.
+      const currentValue =
+        (optimisticValue !== undefined ? optimisticValue : normalizedCell.getValue()) ?? null;
 
       if (currentValue === normalizedValue) {
         return;
       }
 
-      updateRowData(nmId, { [fieldName]: normalizedValue });
-      await onUpsertAndRefetch?.([
+      // Оптимистично показываем введённое значение (без ререндера всей таблицы — patch в zustand)
+      updateRowData(nmId, { [fieldName]: normalizedValue } as Partial<MonthlyPlanningRow>);
+
+      // Апсерт в фоне; ошибка — откатываем и логируем
+      void onUpsertAndRefetch?.([
         {
           nmId,
           [fieldName]: normalizedValue,
         },
-      ]);
+      ]).catch((error) => {
+        console.error('Не удалось сохранить ячейку, откатываю значение:', error);
+        updateRowData(nmId, { [fieldName]: currentValue } as Partial<MonthlyPlanningRow>);
+      });
     },
-    [fieldName, nmId, normalizedCell, onUpsertAndRefetch, updateRowData],
+    [fieldName, nmId, normalizedCell, onUpsertAndRefetch, updateRowData, optimisticValue],
   );
 
   const handleInputKeyDown = useCallback(
@@ -110,6 +127,7 @@ export default function EditableCell({
       cell={normalizedCell}
       editableCellStore={editableCellStore}
       onSave={handleSave}
+      displayValueOverride={optimisticValue}
       formatValue={formatValue}
       parseValue={parseValue}
       activationTitle="Клик для редактирования"
