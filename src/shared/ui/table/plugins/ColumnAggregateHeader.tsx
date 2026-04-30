@@ -19,6 +19,8 @@ export interface ColumnAggregateHeaderProps<TRow> {
   rows: TRow[];
   accessor: keyof TRow;
   format: AggregateHeaderFormat;
+  value?: number | null;
+  hasProvidedValue?: boolean;
   fractionDigits?: number;
   className?: string;
 }
@@ -39,6 +41,14 @@ const FORMAT_FNS: Record<
   signedPercentDelta: (v, fd) => formatSignedPercentDelta(v, fd ?? 2),
   signedFractionPercentDelta: (v, fd) => formatSignedFractionPercentDelta(v, fd ?? 1),
 };
+
+interface GetAggregateValueParams<TRow> {
+  rows: TRow[];
+  accessor: keyof TRow;
+  format: AggregateHeaderFormat;
+  value?: number | null;
+  hasProvidedValue: boolean;
+}
 
 function sumValues<TRow>(rows: TRow[], accessor: keyof TRow): number {
   return rows.reduce((sum, row) => {
@@ -61,15 +71,36 @@ function averageValues<TRow>(rows: TRow[], accessor: keyof TRow): number {
   return count > 0 ? total / count : 0;
 }
 
+function normalizeProvidedValue(value: number | null | undefined): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+}
+
+function getAggregateValue<TRow>({
+  rows,
+  accessor,
+  format,
+  value,
+  hasProvidedValue,
+}: GetAggregateValueParams<TRow>): number {
+  if (hasProvidedValue) {
+    return normalizeProvidedValue(value);
+  }
+
+  return PERCENT_FORMATS.includes(format)
+    ? averageValues(rows, accessor)
+    : sumValues(rows, accessor);
+}
+
 export function ColumnAggregateHeader<TRow>({
   rows,
   accessor,
   format,
+  value,
+  hasProvidedValue = false,
   fractionDigits,
   className,
 }: ColumnAggregateHeaderProps<TRow>) {
-  const isPercent = PERCENT_FORMATS.includes(format);
-  const value = isPercent ? averageValues(rows, accessor) : sumValues(rows, accessor);
+  const aggregateValue = getAggregateValue({ rows, accessor, format, value, hasProvidedValue });
 
-  return <div className={className}>{FORMAT_FNS[format](value, fractionDigits)}</div>;
+  return <div className={className}>{FORMAT_FNS[format](aggregateValue, fractionDigits)}</div>;
 }

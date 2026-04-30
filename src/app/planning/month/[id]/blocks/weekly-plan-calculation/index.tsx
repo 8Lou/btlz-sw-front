@@ -22,11 +22,15 @@ import {
   getDynamicsBgStyleForRow,
 } from '@/app/planning/month/[id]/lib/dynamics-formatting';
 import { useTableData } from '@/app/planning/month/[id]/context/TableDataContext';
-import { ColumnSumHeader } from '@/app/planning/month/[id]/ui/ColumnSumHeader';
+import {
+  ColumnSumHeader,
+  type ColumnSumAccessor,
+} from '@/app/planning/month/[id]/ui/ColumnSumHeader';
 import { CELL_FORMAT, type CellFormat } from '@/app/planning/month/[id]/blocks/constants';
 import { useWeek5Days } from '@/app/planning/month/[id]/lib/week-days';
 import clsx from 'clsx';
 import { PlanningTwoRowSortHeader } from '@/app/planning/month/[id]/ui/PlanningTwoRowSortHeader';
+import type { MonthlyPlanningTotals } from '@/app/planning/month/[id]/model/MonthlyPlanningTotals';
 
 const WEEK_COLUMN_IDS = {
   ALL_WEEKS: 6,
@@ -61,7 +65,7 @@ type EditMode = 'byWeeks' | 'byMonth' | false;
 interface WeekColumnConfig {
   id: number;
   name: string;
-  fieldName: keyof MonthlyPlanningRow;
+  fieldName: ColumnSumAccessor;
   editMode: EditMode;
   formatType: CellFormat;
   /** false — только read-only (дин. заказов); иначе колонки плана с EditableCell по режиму editMode */
@@ -139,9 +143,11 @@ const WEEKS: WeekColumnConfig[] = [
 const WeekHeader = ({
   week,
   column,
+  totals,
 }: {
   week: WeekColumnConfig;
   column: Column<MonthlyPlanningRow, unknown>;
+  totals?: MonthlyPlanningTotals;
 }) => {
   const { filters } = useTableData();
   const isDynamics = week.id === WEEK_COLUMN_IDS.ORDERS_DYNAMICS;
@@ -165,6 +171,7 @@ const WeekHeader = ({
           accessor={week.fieldName}
           format={format}
           fractionDigits={isDynamics ? 1 : undefined}
+          totals={totals}
           className="min-w-0 max-w-full px-1 text-center"
         />
       }
@@ -289,7 +296,9 @@ const createWeekColumns = (week: WeekColumnConfig) => {
     },
     {
       id: `week_${week.id}_plan`,
-      header: ({ column }) => <WeekHeader week={week} column={column} />,
+      header: ({ column, table }) => (
+        <WeekHeader week={week} column={column} totals={table.options.meta?.totals} />
+      ),
       size: WEEK_CONFIG.columnWidth,
       meta: getWeekMeta(week, isDynamics),
       cell: (ctx) => <WeekCell ctx={ctx} week={week} isDynamics={isDynamics} />,

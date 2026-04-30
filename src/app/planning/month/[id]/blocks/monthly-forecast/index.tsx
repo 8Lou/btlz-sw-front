@@ -175,10 +175,11 @@ const monthlyForecastColumns = [
         columns: [
           columnHelper.accessor((row) => row.forecastPlanMonthSum ?? null, {
             id: 'forecast_plan_month_sum',
-            header: () => (
+            header: ({ table }) => (
               <ColumnSumHeader
                 accessor="forecastPlanMonthSum"
                 format="currency"
+                totals={table.options.meta?.totals}
                 className="w-full text-center"
               />
             ),
@@ -197,10 +198,11 @@ const monthlyForecastColumns = [
           }),
           columnHelper.accessor((row) => row.forecastPlanMonthCount ?? null, {
             id: 'forecast_plan_month_count',
-            header: () => (
+            header: ({ table }) => (
               <ColumnSumHeader
                 accessor="forecastPlanMonthCount"
                 format="number"
+                totals={table.options.meta?.totals}
                 className="w-full text-center"
               />
             ),

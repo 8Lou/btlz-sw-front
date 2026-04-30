@@ -35,6 +35,7 @@ export interface MonthlyPlanningTotals {
   buyoutsCountW5: number;
   buyoutsSum: number;
   buyoutsCount: number;
+  advSumAutoSearch: number;
   advSum: number;
   drrRubW1: number;
   drrRubW2: number;
@@ -56,6 +57,8 @@ export interface MonthlyPlanningTotals {
   planProfit: number;
   drrFromOrdersPercent: number | null;
   drrFromBuyoutsPercent: number | null;
+  drrFromOrdersPrev: number | null;
+  drrFromBuyoutsPrev: number | null;
   drrW1: number | null;
   drrW2: number | null;
   drrW3: number | null;
@@ -67,6 +70,7 @@ export interface MonthlyPlanningTotals {
   buyoutPercent: number;
   drrFact: number;
   ordersExtPercFact: number;
+  ordersDynamicsPrevMonth: number | null;
   planCompletionPercent: number | null;
   isPlanCompleted: number;
 }

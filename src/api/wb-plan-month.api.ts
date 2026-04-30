@@ -373,6 +373,8 @@ export interface MonthlyPlanningUpsertResponse {
   count: number;
   /** Пересчитанные строки (если returnRows=true). ABC в них NULL — фронт обязан сохранить прежнее значение. */
   rows?: MonthlyPlanningRow[];
+  /** Итоги по всем товарам текущего месяца после upsert. */
+  totals?: MonthlyPlanningResponse['totals'];
   planType?: PlanType;
   drrType?: DrrType;
   isDetailedByWeeks?: boolean;
@@ -381,9 +383,10 @@ export interface MonthlyPlanningUpsertResponse {
 interface UpsertManyBackendResponse {
   count?: number;
   rows?: MonthlyPlanningRow[];
-  planType?: PlanType;
-  drrType?: DrrType;
-  isDetailedByWeeks?: boolean;
+  totals?: MonthlyPlanningResponse['totals'];
+  plan_type?: PlanType;
+  drr_type?: DrrType;
+  is_detailed_by_weeks?: boolean;
 }
 
 interface UpsertManyRequestBody {
@@ -401,11 +404,19 @@ function normalizeUpsertRows(rows?: MonthlyPlanningRow[]): MonthlyPlanningRow[] 
 function normalizeUpsertManyResponse(
   response: UpsertManyBackendResponse | undefined,
 ): MonthlyPlanningUpsertResponse {
-  const { count = 0, rows, planType, drrType, isDetailedByWeeks } = response ?? {};
+  const {
+    count = 0,
+    rows,
+    totals,
+    plan_type: planType,
+    drr_type: drrType,
+    is_detailed_by_weeks: isDetailedByWeeks,
+  } = response ?? {};
 
   return {
     count,
     rows: normalizeUpsertRows(rows),
+    totals,
     planType,
     drrType,
     isDetailedByWeeks,
