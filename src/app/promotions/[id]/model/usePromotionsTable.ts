@@ -14,10 +14,12 @@ import {
   buildPromotionUpdatePayload,
   mergePromotionRowById,
 } from '@/app/promotions/[id]/utils/upsertRow';
+import { useRequestErrorToast } from '@/hooks/useRequestErrorToast';
 
 const DRAFT_ROW_ID = 'draft-promotion-row';
 
 export function usePromotionsTable(workspaceId: number | null) {
+  const handleRequestError = useRequestErrorToast();
   const [rows, setRows] = useState<PromotionRow[]>([]);
   const [draftRow, setDraftRow] = useState<PromotionRow | null>(null);
   const [rowPinning, setRowPinning] = useState<RowPinningState>({});
@@ -39,15 +41,15 @@ export function usePromotionsTable(workspaceId: number | null) {
         }
         const response = await getPromotions(workspaceId);
         setRows(response.items ?? []);
-      } catch {
-        setRows([]);
+      } catch (error) {
+        handleRequestError(error, 'Не удалось загрузить раздачи');
       } finally {
         if (!background) {
           setIsLoading(false);
         }
       }
     },
-    [workspaceId],
+    [handleRequestError, workspaceId],
   );
 
   useEffect(() => {
@@ -108,10 +110,10 @@ export function usePromotionsTable(workspaceId: number | null) {
       await createPromotion(workspaceId, payload);
       closeDraftRow();
       await fetchPromotions({ background: true });
-    } catch (e) {
-      console.error(e instanceof Error ? e.message : 'Ошибка создания');
+    } catch (error) {
+      handleRequestError(error, 'Не удалось создать раздачу');
     }
-  }, [workspaceId, draftRow, closeDraftRow, fetchPromotions]);
+  }, [workspaceId, draftRow, closeDraftRow, fetchPromotions, handleRequestError]);
 
   const updateRow = useCallback((rowId: string, updates: Partial<PromotionRow>) => {
     setRows((current) => mergePromotionRowById(current, rowId, updates));
@@ -121,11 +123,15 @@ export function usePromotionsTable(workspaceId: number | null) {
     async (row: PromotionRow, updates: Partial<PromotionRow>) => {
       if (!workspaceId || Number.isNaN(workspaceId)) return;
 
-      const payload: UpdateWbPromotionRequestDto = buildPromotionUpdatePayload(updates);
-      const response = await updatePromotion(row.id, workspaceId, payload);
-      updateRow(row.id, response.item);
+      try {
+        const payload: UpdateWbPromotionRequestDto = buildPromotionUpdatePayload(updates);
+        const response = await updatePromotion(row.id, workspaceId, payload);
+        updateRow(row.id, response.item);
+      } catch (error) {
+        handleRequestError(error, 'Не удалось сохранить изменения');
+      }
     },
-    [workspaceId, updateRow],
+    [handleRequestError, workspaceId, updateRow],
   );
 
   const deleteRow = useCallback(
@@ -133,14 +139,18 @@ export function usePromotionsTable(workspaceId: number | null) {
       if (!workspaceId || Number.isNaN(workspaceId)) return;
       if (row.id === DRAFT_ROW_ID) return;
 
-      const response = await deletePromotion(workspaceId, row.id);
-      if (!response.success) {
-        console.error('Ошибка удаления');
-        return;
+      try {
+        const response = await deletePromotion(workspaceId, row.id);
+        if (!response.success) {
+          handleRequestError(undefined, 'Не удалось удалить раздачу');
+          return;
+        }
+        setRows((current) => current.filter((r) => r.id !== row.id));
+      } catch (error) {
+        handleRequestError(error, 'Не удалось удалить раздачу');
       }
-      setRows((current) => current.filter((r) => r.id !== row.id));
     },
-    [workspaceId],
+    [handleRequestError, workspaceId],
   );
 
   const tableData = useMemo(() => (draftRow ? [draftRow, ...rows] : rows), [draftRow, rows]);

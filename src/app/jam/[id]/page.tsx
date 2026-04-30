@@ -15,9 +15,11 @@ import {
 } from '@tanstack/react-table';
 import { getJamColumns, JAM_CLUSTER_COLUMN_ID } from '@/app/jam/[id]/columns';
 import { getWbJamData } from '@/api/wb-jam.api';
+import { useRequestErrorToast } from '@/hooks/useRequestErrorToast';
 
 export default function JamPage() {
   const workspaceId = useWorkspaceId();
+  const handleRequestError = useRequestErrorToast();
   const {
     selectedFromDate,
     selectedToDate,
@@ -56,7 +58,7 @@ export default function JamPage() {
       })
       .catch((error) => {
         if (cancelled) return;
-        console.error(error);
+        handleRequestError(error, 'Не удалось загрузить данные джема');
         setRows([]);
         setSummary(null);
       });
@@ -64,7 +66,7 @@ export default function JamPage() {
     return () => {
       cancelled = true;
     };
-  }, [workspaceId, selectedNmIdNumber, dateFrom, dateTo]);
+  }, [workspaceId, selectedNmIdNumber, dateFrom, dateTo, handleRequestError]);
 
   const table = useReactTable({
     data: rows,
