@@ -9,6 +9,7 @@ import styles from './PromotionDraft.module.scss';
 
 const config: TableConfig = {
   enableLeftShadow: true,
+  headerDropShadowPinnedColumnOnly: true,
   headerHeight: 60,
   estimateRowHeight: 59,
   enableVirtualization: false,
