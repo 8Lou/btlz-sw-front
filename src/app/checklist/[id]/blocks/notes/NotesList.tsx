@@ -9,7 +9,12 @@ import Textarea from '@/shared/ui/textarea/Textarea';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
-import { useNotes, useCreateNote, useUpdateNote } from '@/app/checklist/[id]/model/useNotes';
+import {
+  useNotes,
+  useCreateNote,
+  useUpdateNote,
+  useDeleteNote,
+} from '@/app/checklist/[id]/model/useNotes';
 import { useChecklistStore } from '@/app/checklist/[id]/model/checklistStore';
 import type { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
 import type { Row, Table } from '@tanstack/react-table';
@@ -101,6 +106,7 @@ const NotePopoverContent = ({
   const { showToast } = useToast();
   const { mutateAsync: createNote } = useCreateNote(workspaceId, nmId);
   const { mutateAsync: updateNote } = useUpdateNote(workspaceId, nmId);
+  const { mutateAsync: deleteNote } = useDeleteNote(workspaceId, nmId);
   const [text, setText] = useState(note?.text ?? '');
 
   const isEditing = !!note;
@@ -111,7 +117,6 @@ const NotePopoverContent = ({
 
   async function handleSave() {
     const trimmed = text.trim();
-    if (!trimmed) return;
     try {
       if (isEditing) {
         await updateNote({ id: note.id, text: trimmed });
@@ -124,12 +129,29 @@ const NotePopoverContent = ({
     }
   }
 
+  async function handleDelete() {
+    if (!note) return;
+    try {
+      await deleteNote(note.id);
+      onClose();
+    } catch (error) {
+      if (error instanceof Error) showToast(error.message, ToastType.Error);
+    }
+  }
+
   return (
     <div className="w-75">
       <div className="border-b border-b-gray-300 flex flex-col gap-2 p-3">
-        <span className="text-xs font-regular text-gray-700">
-          {isEditing ? 'Редактирование заметки' : 'Создание заметки'}
-        </span>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-regular text-gray-700">
+            {isEditing ? 'Редактирование заметки' : 'Создание заметки'}
+          </span>
+          {isEditing && (
+            <Button variant="ghost-danger" size="sm" onClick={handleDelete}>
+              Удалить
+            </Button>
+          )}
+        </div>
         <Textarea
           className="min-h-0! text-xs bg-white!"
           rows={3}
@@ -139,7 +161,7 @@ const NotePopoverContent = ({
         />
       </div>
       <div className="flex gap-4 p-3">
-        <Button variant="primary" size="sm" fullWidth onClick={handleSave} disabled={!text.trim()}>
+        <Button variant="primary" size="sm" fullWidth onClick={handleSave}>
           Сохранить
         </Button>
         <Button variant="outline" size="sm" fullWidth onClick={onClose}>
