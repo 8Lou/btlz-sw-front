@@ -281,7 +281,7 @@ export interface ChecklistDay {
   ordersCountCanceledFact: GradientValue;
   ordersSumRubReturnedFact: number;
   ordersCountReturnedFact: GradientValue;
-  entryPoints: {
+  entryPoints?: {
     orderPricePolki?: GradientValue;
     orderPriceSearch?: GradientValue;
     cartPricePolki?: GradientValue;

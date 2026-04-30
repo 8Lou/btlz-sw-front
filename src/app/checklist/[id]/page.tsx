@@ -263,17 +263,17 @@ export default function ChecklistPage() {
       formatFractionPercentNullable(checklistDisplay?.maxValues.maxDrr ?? null) ||
       formatFractionPercent(0, 2),
     orderPricePolki:
-      formatCurrencyRubNullableShort(checklistDisplay?.maxValues.maxDrr ?? null) ||
-      formatFractionPercent(0, 1),
+      formatCurrencyRubNullableShort(checklistDisplay?.maxValues.orderPricePolki ?? null, 1) ||
+      formatCurrencyRubNullableShort(0, 1),
     orderPriceSearch:
-      formatCurrencyRubNullableShort(checklistDisplay?.maxValues.maxDrr ?? null) ||
-      formatFractionPercent(0, 1),
+      formatCurrencyRubNullableShort(checklistDisplay?.maxValues.orderPriceSearch ?? null, 1) ||
+      formatCurrencyRubNullableShort(0, 1),
     cartPricePolki:
-      formatCurrencyRubNullableShort(checklistDisplay?.maxValues.maxDrr ?? null) ||
-      formatFractionPercent(0, 1),
+      formatCurrencyRubNullableShort(checklistDisplay?.maxValues.cartPricePolki ?? null, 1) ||
+      formatCurrencyRubNullableShort(0, 1),
     cartPriceSearch:
-      formatCurrencyRubNullableShort(checklistDisplay?.maxValues.maxDrr ?? null) ||
-      formatFractionPercent(0, 1),
+      formatCurrencyRubNullableShort(checklistDisplay?.maxValues.cartPriceSearch ?? null, 1) ||
+      formatCurrencyRubNullableShort(0, 1),
   };
 
   const table = useReactTable<ChecklistRow>({

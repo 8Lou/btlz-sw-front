@@ -37,8 +37,8 @@ export interface UnitRow {
   taxType: string | null;
   tax: number | null;
   vatPerc: number | null;
-  taxTotalPerc: number | null;
-  taxTotalRub: number | null;
+  taxTotalPercWithoutAdv: number | null;
+  taxTotalRubWithoutAdv: number | null;
   additionalCosts: number | null;
   discountedPrice: number | null;
   spp: number | null;
