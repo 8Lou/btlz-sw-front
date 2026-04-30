@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { ChecklistDay } from './checklist.types';
 import type { WbWarning } from '@/api/model';
 
-export type SearchPositionsGroupVariant = 0 | 1 | 2;
+export type SearchPositionsGroupVariant = string;
 
 interface ChecklistState {
   allRows: ChecklistDay[];
@@ -29,7 +29,7 @@ export const useChecklistStore = create<ChecklistState>((set) => ({
   warnings: [],
   setWarnings: (warnings) => set({ warnings }),
   setNmId: (nmId) => set({ nmId }),
-  searchPositionsGroupVariant: [0, 0, 0],
+  searchPositionsGroupVariant: ['', '', ''],
   setSearchPositionsGroupVariant: (groupIndex, variant) =>
     set((s) => {
       const next: [

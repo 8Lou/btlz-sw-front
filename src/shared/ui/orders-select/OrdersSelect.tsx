@@ -37,19 +37,24 @@ export const OrdersSelect = <T extends string>({
     [onChange],
   );
 
+  const updateDropdownPosition = useCallback(() => {
+    if (!triggerRef.current) return;
+
+    const rect = triggerRef.current.getBoundingClientRect();
+    setDropdownPosition({
+      top: rect.bottom + 4,
+      left: rect.left + rect.width / 2,
+    });
+  }, []);
+
   useEffect(() => {
-    if (isOpen && triggerRef.current) {
-      const rect = triggerRef.current.getBoundingClientRect();
-      const dropdownWidth = 179;
-      setDropdownPosition({
-        top: rect.bottom + 4,
-        left: rect.left + rect.width / 2 - dropdownWidth / 2,
-      });
+    if (isOpen) {
+      updateDropdownPosition();
       setHighlightedIndex(options.indexOf(selectedValue));
     } else {
       setHighlightedIndex(-1);
     }
-  }, [isOpen, options, selectedValue]);
+  }, [isOpen, options, selectedValue, updateDropdownPosition]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -78,18 +83,16 @@ export const OrdersSelect = <T extends string>({
   }, [defaultValue]);
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (isOpen) {
-        setIsOpen(false);
-      }
-    };
-
     if (isOpen) {
-      window.addEventListener('scroll', handleScroll, true);
+      window.addEventListener('scroll', updateDropdownPosition, true);
+      window.addEventListener('resize', updateDropdownPosition);
     }
 
-    return () => window.removeEventListener('scroll', handleScroll, true);
-  }, [isOpen]);
+    return () => {
+      window.removeEventListener('scroll', updateDropdownPosition, true);
+      window.removeEventListener('resize', updateDropdownPosition);
+    };
+  }, [isOpen, updateDropdownPosition]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -157,7 +160,7 @@ export const OrdersSelect = <T extends string>({
               setIsOpen(!isOpen);
             }}
           >
-            <span className="block max-w-23.75 truncate">
+            <span className="block max-w-64.75 truncate">
               {renderLabel ? renderLabel(selectedValue) : selectedValue}
             </span>
             <DownIcon
@@ -174,7 +177,7 @@ export const OrdersSelect = <T extends string>({
         createPortal(
           <div
             data-dropdown-menu
-            className="fixed bg-white p-2 shadow-lg overflow-hidden border border-gray-200 w-44.75 font-sans text-sm font-normal leading-[120%] z-[9999] rounded-lg"
+            className="fixed -translate-x-1/2 bg-white p-2 shadow-lg border border-gray-200 max-w-64.75 max-h-48.25 overflow-auto font-sans text-sm font-normal leading-[120%] z-[9999] rounded-lg"
             style={{
               top: `${dropdownPosition.top}px`,
               left: `${dropdownPosition.left}px`,
