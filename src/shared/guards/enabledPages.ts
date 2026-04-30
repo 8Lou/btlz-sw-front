@@ -1,13 +1,8 @@
-import { isAllEnabled, isDevEnvironment, isTestEnabled } from '@/shared/consts/environment';
+import { isAllEnabled, isDevEnvironment, isProdEnvironment } from '@/shared/consts/environment';
 
 export type PageEnabled = boolean | ((workspaceId: number) => boolean);
 
-const UNIT_ALLOWED_WORKSPACE_IDS = (process.env.NEXT_PUBLIC_UNIT_ALLOWED_WORKSPACE_IDS ?? '')
-  .split(',')
-  .map((s) => Number(s.trim()))
-  .filter(Boolean);
-
-const PLAN_ALLOWED_WORKSPACE_IDS = (process.env.NEXT_PUBLIC_PLAN_ALLOWED_WORKSPACE_IDS ?? '')
+const ALLOWED_WORKSPACE_IDS = (process.env.NEXT_PUBLIC_ALLOWED_WORKSPACE_IDS ?? '')
   .split(',')
   .map((s) => Number(s.trim()))
   .filter(Boolean);
@@ -21,15 +16,18 @@ export const isPageEnabled = (enabled: PageEnabled, workspaceId?: number): boole
 
 export const ENABLED_PAGES = {
   RNP: isAllEnabled,
-  Checklist: isDevEnvironment,
+  Checklist: (workspaceId: number) =>
+    !isProdEnvironment || ALLOWED_WORKSPACE_IDS.includes(workspaceId),
   ConsolidatedChecklist: isDevEnvironment,
-  Unit: (workspaceId: number) => UNIT_ALLOWED_WORKSPACE_IDS.includes(workspaceId),
-  Promotions: isTestEnabled,
+  Unit: isAllEnabled,
+  Promotions: (workspaceId: number) =>
+    !isProdEnvironment || ALLOWED_WORKSPACE_IDS.includes(workspaceId),
   OPIU: isDevEnvironment,
   FinReportSKU: isDevEnvironment,
-  Jam: isDevEnvironment,
+  Jam: (workspaceId: number) => !isProdEnvironment || ALLOWED_WORKSPACE_IDS.includes(workspaceId),
   Stock: isDevEnvironment,
   TelegramReport: isDevEnvironment,
-  ExternalCosts: isTestEnabled,
-  Planning: (workspaceId: number) => PLAN_ALLOWED_WORKSPACE_IDS.includes(workspaceId),
+  ExternalCosts: (workspaceId: number) =>
+    !isProdEnvironment || ALLOWED_WORKSPACE_IDS.includes(workspaceId),
+  Planning: isAllEnabled,
 } satisfies Record<string, PageEnabled>;
