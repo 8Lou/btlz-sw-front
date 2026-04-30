@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
 import clsx from 'clsx';
 import { columnHelper } from '@/app/checklist/[id]/columns/utils';
@@ -105,6 +105,12 @@ function SearchPositionsVariantSelect({ groupIndex }: { groupIndex: number }) {
     return ordered.length ? ordered : [EMPTY_SEARCH_CLUSTER];
   }, [allRows]);
   const selectedValue = selectDisplayValue(variant, options, groupIndex);
+
+  useEffect(() => {
+    if (variant !== selectedValue) {
+      setVariant(groupIndex, selectedValue);
+    }
+  }, [groupIndex, selectedValue, setVariant, variant]);
 
   const handleChange = (value: SearchPositionsGroupVariant) => {
     setVariant(groupIndex, value);
