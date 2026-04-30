@@ -55,45 +55,54 @@ export default function ExternalCostsPage() {
   sortingRef.current = sorting;
   const lastKnownOrderRef = useRef<Record<string, number>>({});
 
-  const fetchData = useCallback(async () => {
-    if (!workspaceId || Number.isNaN(workspaceId)) {
-      setIsLoading(false);
-      return;
-    }
+  const fetchData = useCallback(
+    async (options?: { background?: boolean }) => {
+      const background = options?.background ?? false;
 
-    try {
-      setIsLoading(true);
-
-      const keepOrder = sortingRef.current.length === 0;
-      if (keepOrder) {
-        lastKnownOrderRef.current = Object.fromEntries(
-          rowsRef.current.map((r, idx) => [String(r.id), idx]),
-        );
+      if (!workspaceId || Number.isNaN(workspaceId)) {
+        setIsLoading(false);
+        return;
       }
 
-      const normalized = await getExternalCostsData(workspaceId);
-      const nextItems = normalized.items ?? [];
+      try {
+        if (!background) {
+          setIsLoading(true);
+        }
 
-      if (keepOrder) {
-        setRows(preserveRowsOrder(nextItems, lastKnownOrderRef.current));
-      } else {
-        setRows(nextItems);
-      }
-      setTotal(typeof normalized.total === 'number' ? normalized.total : null);
+        const keepOrder = sortingRef.current.length === 0;
+        if (keepOrder) {
+          lastKnownOrderRef.current = Object.fromEntries(
+            rowsRef.current.map((r, idx) => [String(r.id), idx]),
+          );
+        }
 
-      if (typeof normalized.page === 'number' && typeof normalized.limit === 'number') {
-        setPagination({
-          pageIndex: Math.max(0, normalized.page - 1),
-          pageSize: normalized.limit,
-        });
+        const normalized = await getExternalCostsData(workspaceId);
+        const nextItems = normalized.items ?? [];
+
+        if (keepOrder) {
+          setRows(preserveRowsOrder(nextItems, lastKnownOrderRef.current));
+        } else {
+          setRows(nextItems);
+        }
+        setTotal(typeof normalized.total === 'number' ? normalized.total : null);
+
+        if (typeof normalized.page === 'number' && typeof normalized.limit === 'number') {
+          setPagination({
+            pageIndex: Math.max(0, normalized.page - 1),
+            pageSize: normalized.limit,
+          });
+        }
+      } catch {
+        setRows([]);
+        setTotal(null);
+      } finally {
+        if (!background) {
+          setIsLoading(false);
+        }
       }
-    } catch {
-      setRows([]);
-      setTotal(null);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [workspaceId]);
+    },
+    [workspaceId],
+  );
 
   useEffect(() => {
     fetchData();
@@ -104,13 +113,10 @@ export default function ExternalCostsPage() {
       if (!workspaceId || Number.isNaN(workspaceId)) return;
 
       try {
-        setIsLoading(true);
         await deleteExternalCostById(row.id, workspaceId);
-        await fetchData();
+        await fetchData({ background: true });
       } catch (e) {
         console.error(e instanceof Error ? e.message : 'Ошибка загрузки');
-      } finally {
-        setIsLoading(false);
       }
     },
     [workspaceId, fetchData],
@@ -127,7 +133,7 @@ export default function ExternalCostsPage() {
         const updatedRow = await updateExternalCost(row.id, workspaceId, payload);
         applyRowPatch({ ...updatedRow, ...updates });
       } catch (e) {
-        await fetchData();
+        await fetchData({ background: true });
         console.error(e instanceof Error ? e.message : 'Ошибка сохранения');
       }
     },
@@ -185,8 +191,6 @@ export default function ExternalCostsPage() {
     if (!isDraftValid) return;
 
     try {
-      setIsLoading(true);
-
       await createExternalCost(workspaceId, {
         nmId: draftRow.nmId,
         source: draftRow.source,
@@ -197,11 +201,9 @@ export default function ExternalCostsPage() {
       });
 
       handleDraftClose();
-      await fetchData();
+      await fetchData({ background: true });
     } catch (e) {
       console.error(e instanceof Error ? e.message : 'Ошибка создания');
-    } finally {
-      setIsLoading(false);
     }
   }, [workspaceId, draftRow, handleDraftClose, fetchData]);
 
