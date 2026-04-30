@@ -7,7 +7,6 @@ import {
   conversionsBuyoutsGroupColumn,
   conversionsCanceledGroupColumn,
   conversionsCardCrColumn,
-  conversionsDeferredGroupColumn,
   conversionsOrdersGroupColumn,
   conversionsPromoGroupColumn,
   conversionsReturnedGroupColumn,
@@ -33,7 +32,8 @@ export const conversionsBlock: ChecklistTableBlock<ChecklistRow> = {
     columnIds: CONVERSIONS_SECTION_LEAF_COLUMN_IDS,
   },
   columns: [
-    conversionsDeferredGroupColumn,
+    //TODO нет на бэке
+    // conversionsDeferredGroupColumn,
     conversionsBasketGroupColumn,
     conversionsOrdersGroupColumn,
     conversionsPromoGroupColumn,

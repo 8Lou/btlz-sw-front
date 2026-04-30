@@ -27,7 +27,7 @@ export interface ConversionOrdersSubgroupParams {
 }
 
 export function formatConversionsPiecesCountTooltip(entityLabel: string): string {
-  return `Количество полученных ${entityLabel} за день, без накопительного итога`;
+  return `Количество раздач по дням. Количество загружается из раздела Раздачи. ${entityLabel}`;
 }
 
 type BuildConversionsPiecesCountMetricColumnParams = {
@@ -116,7 +116,7 @@ function buildPiecesMoneyShareMetricColumns({
     {
       id: shareFractionColumn.id,
       headerLabel: '%',
-      tooltip: 'Конверсия из клика в корзину, по дням',
+      tooltip: 'Конверсия из корзины в заказ, по дням',
       rowValue: shareFractionColumn.rowValue,
       metricRaw: shareFractionColumn.metricRaw,
       summaryValue: shareFractionColumn.summaryValue,

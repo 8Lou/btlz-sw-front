@@ -51,7 +51,11 @@ const profitPlanColumn = columnHelper.accessor((row: ChecklistRow) => row.profit
   meta: {
     thClassName: clsx(STYLES.thBase, VIEW_PLAN_HEADER_BG_CLASS),
     tdClassName: clsx(STYLES.tdBase, VIEW_PLAN_CELL_BG_CLASS),
-    tooltipText: 'Прибыль План',
+    tooltipText:
+      'План по прибыли, который вы выставляете во вкладке "План месяц", разбитый по дням.\n' +
+      '\n' +
+      'Красный - план не выполнен\n' +
+      'Зелёный - план выполнен\n',
     showSortIcon: false,
     getExportValue: (cell) => {
       const raw = cell.getValue();
@@ -87,7 +91,11 @@ const profitPlanCompletePercColumn = columnHelper.accessor(
     meta: {
       thClassName: clsx(STYLES.thBase, VIEW_PLAN_HEADER_BG_CLASS, '!border-l-1'),
       tdClassName: clsx(STYLES.tdBase, VIEW_PLAN_CELL_BG_CLASS, '!border-l-1'),
-      tooltipText: 'Выполнено',
+      tooltipText:
+        '% выполнения плана по дням\n' +
+        '\n' +
+        'Красный - план не выполнен\n' +
+        'Зелёный - план выполнен\n',
       showSortIcon: false,
       getExportValue: (cell) => {
         const raw = cell.getValue();

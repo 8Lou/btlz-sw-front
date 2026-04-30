@@ -62,7 +62,7 @@ export const builtChecklistTableBlocks: (
   manualBidSearchBlock,
   createTableGapBlock('dividing_block_3', { showRightLine: false }),
   manualBidPpcBlock,
-  createTableGapBlock('dividing_block_4', { showRightLine: true }),
+  createTableGapBlock('dividing_block_4', { showRightLine: false }),
   entryPointsBlock,
   createTableGapBlock('dividing_block_4_5', { showRightLine: true }),
   externalBlock,

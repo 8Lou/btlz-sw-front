@@ -25,6 +25,9 @@ export const advPercentScale = COLOR_SCALES.threshold([
   { gt: 0.5, color: COLOR_SCALE_COLORS.cell.negative },
 ]);
 
+const MAX_DRR_BADGE_TOOLTIP =
+  'MAX ДРР. \nПредельная доля рекламных расходов, при которой товар остается безубыточным.';
+
 const advPercentColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   id: 'advPercent',
   header: (ctx) => {
@@ -44,6 +47,7 @@ const advPercentColumn: ColumnDef<ChecklistRow> = columnHelper.display({
           <ColumnHeaderBadge
             color="var(--color-danger-500)"
             title="MAX"
+            tooltipText={MAX_DRR_BADGE_TOOLTIP}
             value={(ctx.table.options.meta as DrrTableMeta)?.maxDrr ?? '—'}
           />
         </div>
@@ -64,7 +68,7 @@ const advPercentColumn: ColumnDef<ChecklistRow> = columnHelper.display({
       '[&::before]:hidden overflow-visible border-l! border-l-gray-600! bg-water-300 border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
     tdClassName: 'p-0! border-l! border-l-gray-600!',
     tooltipText:
-      'Доля рекламных расходов за день, по всем рекламным кампаниям и внешнему трафику. Считается всегда от того, на что можем повлиять в рекламе  - от заказов',
+      'Сумма отзывов с оценкой 3* и ниже включительно, за крайние 5 отзывов. \nЕсли товар находится в склейке с другими товарами, то система будет учитывать отзывы именно из склейки - именно так, как видит покупатель',
     tdStyles: (row) => ({
       background: advPercentScale(row.advPercent?.gradientValue ?? 0),
     }),

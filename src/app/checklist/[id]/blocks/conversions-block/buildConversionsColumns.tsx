@@ -386,7 +386,7 @@ export const conversionsReturnedGroupColumn = columnHelper.group({
   columns: mapSubgroupLeafColumns(CONVERSIONS_RETURNED_METRIC_COLUMNS),
 }) as ColumnDef<ChecklistRow>;
 
-const CARD_CR_TOOLTIP = 'Конверсия из клика в заказ, по дням';
+const CARD_CR_TOOLTIP = 'Конверсия из корзины в заказ, по дням';
 
 const cardCrRowValue = (row: ChecklistRow) => unwrapChecklistNumeric(row.clickToOrderConversion);
 
