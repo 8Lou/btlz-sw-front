@@ -33,6 +33,7 @@ import type { WbWarning } from '@/api/model';
 import { PRODUCT_IMAGE_URL_SUFFIX } from '@/shared/consts/productImage';
 import { useFilterController } from '@/features/filter-controller';
 import { useChecklistStore } from './model/checklistStore';
+import { useSearchPositionsSelectionSync } from './model/useSearchPositionsSelectionSync';
 import { useChecklistTableBlocks } from './model/useChecklistTableBlocks';
 const EMPTY_WARNINGS: WbWarning[] = [];
 
@@ -181,6 +182,15 @@ export default function ChecklistPage() {
   const { columns, columnVisibility } = useChecklistSections(checklistTableBlock, SECTION_CONFIGS);
 
   const general = checklistDisplay?.general;
+  const responseNmId =
+    general?.nmId != null && general.nmId !== '' ? Number(general.nmId) : undefined;
+  useSearchPositionsSelectionSync(
+    workspaceId ?? undefined,
+    nmId,
+    responseNmId,
+    checklistDisplay?.days,
+  );
+
   const imageUrl = general?.imageUrl;
   const [sorting, setSorting] = useState<SortingState>([]);
   const conversionData = checklistDisplay?.conversion;

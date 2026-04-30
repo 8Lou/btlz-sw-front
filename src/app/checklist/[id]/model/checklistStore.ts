@@ -21,6 +21,9 @@ interface ChecklistState {
     groupIndex: number,
     variant: SearchPositionsGroupVariant,
   ) => void;
+  setSearchPositionsGroupVariantsAll: (
+    next: [SearchPositionsGroupVariant, SearchPositionsGroupVariant, SearchPositionsGroupVariant],
+  ) => void;
 }
 
 export const useChecklistStore = create<ChecklistState>((set) => ({
@@ -40,4 +43,5 @@ export const useChecklistStore = create<ChecklistState>((set) => ({
       if (groupIndex >= 0 && groupIndex < 3) next[groupIndex] = variant;
       return { searchPositionsGroupVariant: next };
     }),
+  setSearchPositionsGroupVariantsAll: (next) => set({ searchPositionsGroupVariant: next }),
 }));
