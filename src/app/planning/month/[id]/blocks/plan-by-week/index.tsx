@@ -19,7 +19,10 @@ import { parsePercentInput } from '@/app/planning/month/[id]/blocks/lib/parsers'
 import EditableCell from '@/app/planning/month/[id]/ui/cells/EditableCell';
 import { useWeek5Days } from '@/app/planning/month/[id]/lib/week-days';
 import clsx from 'clsx';
-import { ColumnSumHeader } from '@/app/planning/month/[id]/ui/ColumnSumHeader';
+import {
+  ColumnSumHeader,
+  type ColumnSumAccessor,
+} from '@/app/planning/month/[id]/ui/ColumnSumHeader';
 
 const STYLES = {
   groupTh: clsx(
@@ -33,9 +36,21 @@ const STYLES = {
   td: clsx('!p-0 !text-center !font-sans !text-sm'),
 } as const;
 
-const PLAN2_SUM_KEYS = ['drrRubW1', 'drrRubW2', 'drrRubW3', 'drrRubW4', 'drrRubW5'] as const;
+const PLAN2_SUM_KEYS = [
+  'drrRubW1',
+  'drrRubW2',
+  'drrRubW3',
+  'drrRubW4',
+  'drrRubW5',
+] as const satisfies readonly ColumnSumAccessor[];
 
-const PLAN2_COUNT_KEYS = ['drrW1', 'drrW2', 'drrW3', 'drrW4', 'drrW5'] as const;
+const PLAN2_COUNT_KEYS = [
+  'drrW1',
+  'drrW2',
+  'drrW3',
+  'drrW4',
+  'drrW5',
+] as const satisfies readonly ColumnSumAccessor[];
 
 const Week5GroupHeader = () => {
   const days = useWeek5Days();
@@ -44,13 +59,17 @@ const Week5GroupHeader = () => {
 
 function buildWeekGroup(weekKey: number) {
   const index = weekKey - 1;
-  const sumKey = PLAN2_SUM_KEYS[index] as keyof MonthlyPlanningRow;
-  const countKey = PLAN2_COUNT_KEYS[index] as keyof MonthlyPlanningRow;
+  const sumKey = PLAN2_SUM_KEYS[index];
+  const countKey = PLAN2_COUNT_KEYS[index];
+
+  if (!sumKey || !countKey) return [];
 
   return [
     columnHelper.accessor((row) => row[sumKey] as number | null, {
       id: `plan_by_week2_w${weekKey}_sum`,
-      header: () => <ColumnSumHeader accessor={sumKey} format="currency" />,
+      header: ({ table }) => (
+        <ColumnSumHeader accessor={sumKey} format="currency" totals={table.options.meta?.totals} />
+      ),
       size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
       meta: {
         showSortIcon: true,
@@ -85,7 +104,13 @@ function buildWeekGroup(weekKey: number) {
     }),
     columnHelper.accessor((row) => row[countKey] as number | null, {
       id: `plan_by_week2_w${weekKey}_count`,
-      header: () => <ColumnSumHeader accessor={countKey} format="fractionPercent" />,
+      header: ({ table }) => (
+        <ColumnSumHeader
+          accessor={countKey}
+          format="fractionPercent"
+          totals={table.options.meta?.totals}
+        />
+      ),
       size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
       meta: {
         showSortIcon: true,

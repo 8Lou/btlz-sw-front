@@ -60,7 +60,7 @@ const createDrrColumn = (config: DrrColumnConfig) => {
 
   return columnHelper.accessor((row: MonthlyPlanningRow) => row[config.fieldName], {
     id: config.id,
-    header: ({ column }) => {
+    header: ({ column, table }) => {
       const sortState = getColumnSortIconState(column);
       const canSort = column.getCanSort();
       return (
@@ -73,6 +73,7 @@ const createDrrColumn = (config: DrrColumnConfig) => {
                 accessor={config.fieldName}
                 format={config.format === CELL_FORMAT.RUB ? 'currency' : 'fractionPercent'}
                 fractionDigits={config.format === CELL_FORMAT.PERCENT ? 2 : undefined}
+                totals={table.options.meta?.totals}
                 className="w-full text-center"
               />
             </div>

@@ -30,10 +30,11 @@ export interface UseMonthlyPlanningUpsertQueueParams {
 function mergeUpsertedRows(
   prev: MonthlyPlanningResponse | undefined,
   rows: MonthlyPlanningRow[],
+  totals: MonthlyPlanningResponse['totals'] | undefined,
 ): MonthlyPlanningResponse | undefined {
-  if (!prev?.data) return prev;
+  if (!prev?.data) return prev && totals ? { ...prev, totals } : prev;
   const byNmId = new Map(rows.map((row) => [row.nmId, row]));
-  if (byNmId.size === 0) return prev;
+  if (byNmId.size === 0) return totals ? { ...prev, totals } : prev;
 
   let changed = false;
   const merged = prev.data.map((row) => {
@@ -43,18 +44,19 @@ function mergeUpsertedRows(
     return { ...update, abcCategory: update.abcCategory ?? row.abcCategory };
   });
 
-  if (!changed) return prev;
-  return { ...prev, data: merged };
+  if (!changed && !totals) return prev;
+  return { ...prev, data: changed ? merged : prev.data, ...(totals ? { totals } : {}) };
 }
 
 function mergeUpsertedRowsIntoInfiniteData(
   prev: InfiniteData<MonthlyPlanningResponse> | undefined,
   rows: MonthlyPlanningRow[],
+  totals: MonthlyPlanningResponse['totals'] | undefined,
 ): InfiniteData<MonthlyPlanningResponse> | undefined {
   if (!prev) return prev;
   return {
     ...prev,
-    pages: prev.pages.map((page) => mergeUpsertedRows(page, rows) ?? page),
+    pages: prev.pages.map((page) => mergeUpsertedRows(page, rows, totals) ?? page),
   };
 }
 
@@ -114,12 +116,17 @@ export function useMonthlyPlanningUpsertQueue({
           if (!USE_MONTHLY_PLANNING_MOCK) {
             const listKey = getListQueryKey?.();
             const rows = response.rows;
+            const totals = response.totals;
 
-            if (rows && rows.length > 0 && listKey) {
+            const canPatchCache = !!listKey && ((rows && rows.length > 0) || totals);
+
+            if (canPatchCache) {
               queryClient.setQueryData<InfiniteData<MonthlyPlanningResponse>>(listKey, (prev) =>
-                mergeUpsertedRowsIntoInfiniteData(prev, rows),
+                mergeUpsertedRowsIntoInfiniteData(prev, rows ?? [], totals),
               );
-            } else {
+            }
+
+            if (!listKey || !rows || rows.length === 0) {
               needsMarkStaleRef.current = true;
             }
           }

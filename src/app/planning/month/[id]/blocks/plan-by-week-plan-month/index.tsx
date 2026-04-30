@@ -137,7 +137,7 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
 
   return columnHelper.accessor((row: MonthlyPlanningRow) => row[config.fieldName], {
     id: `${COLUMN_ID_PREFIX}${config.id}`,
-    header: ({ column }) => {
+    header: ({ column, table }) => {
       const sortState = getColumnSortIconState(column);
       const canSort = column.getCanSort();
       return (
@@ -157,6 +157,7 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
                 accessor={config.fieldName}
                 format={config.headerFormat}
                 fractionDigits={2}
+                totals={table.options.meta?.totals}
               />
             </div>
             <div className="flex min-h-0 min-w-0 flex-1 items-center justify-end pr-0.5">
