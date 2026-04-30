@@ -1,11 +1,12 @@
 'use client';
 
+import { useEffect, useMemo } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
 import clsx from 'clsx';
 import { columnHelper } from '@/app/checklist/[id]/columns/utils';
 import type { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
 import type { ChecklistTableBlock } from '../types';
-import { formatNumber } from '@/utils/format';
+import { formatFractionPercentNullable, formatNumber } from '@/utils/format';
 import { OrdersSelect } from '@/shared/ui/orders-select';
 import {
   useChecklistStore,
@@ -15,37 +16,37 @@ import {
 const TRIPLET_LABEL = 'Позиции в поиске (кластеры)';
 
 const HEADER_ROW1 = clsx(
-  '!bg-purple-100 [&::before]:hidden !border-b !border-gray-300',
+  '!bg-purple-150 [&::before]:hidden !border-b !border-gray-300',
   'h-8.75! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0!',
 );
 
 // Высота ячейки = высота триггера OrdersSelect (35px)
 const HEADER_ROW_SELECT = clsx(
   'h-8.75! min-h-8.75! [&::before]:hidden !border-b !border-gray-300',
-  '!bg-purple-100 font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0!',
+  '!bg-purple-150 font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0!',
 );
 
 const HEADER_LEAF = clsx(
   'h-8.75! min-h-8.75! max-h-8.75! self-start!',
-  '!bg-purple-100 [&::before]:hidden border-b! border-b-gray-600!',
+  '!bg-purple-150 [&::before]:hidden border-b! border-b-gray-600!',
   'font-sans! p-0! [&::before]:hidden !overflow-visible flex min-h-0! flex-col',
   'font-medium! text-sm! leading-[120%]! text-center!',
 );
 
 const TD_BASE = 'h-10! p-0! text-center! font-sans! text-sm! bg-white';
 
-const VARIANT_OPTIONS = ['0', '1', '2'] as const;
-type VariantOpt = (typeof VARIANT_OPTIONS)[number];
-
-const VARIANT_LABELS: Record<VariantOpt, string> = {
-  '0': 'Вариант 1',
-  '1': 'Вариант 2',
-  '2': 'Вариант 3',
-};
+const EMPTY_CLUSTER_OPTION = '__empty__';
 
 const LEAF_HEADERS = ['Частота 30Д', '% охвата', 'Средняя позиция'] as const;
+const SEARCH_POSITION_METRICS = {
+  frequency30d: 0,
+  coveragePercent: 1,
+  avgPosition: 2,
+} as const;
 
 type LeftBorderKind = 'section' | 'triplet' | 'none';
+type SearchPositionMetricIndex =
+  (typeof SEARCH_POSITION_METRICS)[keyof typeof SEARCH_POSITION_METRICS];
 
 function tripletLeftBorder(kind: LeftBorderKind): string | undefined {
   if (kind === 'section') return 'border-l! border-l-gray-600!';
@@ -53,26 +54,73 @@ function tripletLeftBorder(kind: LeftBorderKind): string | undefined {
   return '!border-l-0';
 }
 
-function getCubeMetric(row: ChecklistRow, groupIndex: number): number | null | undefined {
-  return row.searchPositionsCube?.[groupIndex];
+type SearchPositionMetric = number | null | undefined;
+
+function getSelectedClusterKey(groupIndex: number): SearchPositionsGroupVariant {
+  return useChecklistStore.getState().searchPositionsGroupVariant[groupIndex] ?? '';
+}
+
+function getClusterMetric(
+  row: ChecklistRow,
+  clusterKey: string,
+  metricIndex: SearchPositionMetricIndex,
+): SearchPositionMetric {
+  if (!clusterKey || clusterKey === EMPTY_CLUSTER_OPTION) return null;
+  const cluster = row.searchClusters?.find((item) => item.searchCluster === clusterKey);
+  if (!cluster) return null;
+
+  if (metricIndex === SEARCH_POSITION_METRICS.frequency30d) return cluster.frequency30d;
+  if (metricIndex === SEARCH_POSITION_METRICS.coveragePercent) return cluster.coveragePercent;
+  return cluster.avgPosition;
+}
+
+function formatMetricValue(
+  raw: SearchPositionMetric,
+  metricIndex: SearchPositionMetricIndex,
+): string {
+  if (raw == null || !Number.isFinite(raw)) return '—';
+  if (metricIndex === SEARCH_POSITION_METRICS.coveragePercent)
+    return formatFractionPercentNullable(raw, 2);
+  if (metricIndex === SEARCH_POSITION_METRICS.avgPosition) return formatNumber(raw, 2);
+  return formatNumber(raw);
 }
 
 function SearchPositionsVariantSelect({ groupIndex }: { groupIndex: number }) {
   const variant = useChecklistStore((s) => s.searchPositionsGroupVariant[groupIndex]);
+  const allRows = useChecklistStore((state) => state.allRows);
   const setVariant = useChecklistStore((s) => s.setSearchPositionsGroupVariant);
-  const key = String(variant) as VariantOpt;
+  const options = useMemo(() => {
+    const seen = new Set<string>();
+    const result: string[] = [];
+    allRows.forEach((row) => {
+      row.searchClusters?.forEach((cluster) => {
+        if (cluster.searchCluster && !seen.has(cluster.searchCluster)) {
+          seen.add(cluster.searchCluster);
+          result.push(cluster.searchCluster);
+        }
+      });
+    });
+    return result.length ? result : [EMPTY_CLUSTER_OPTION];
+  }, [allRows]);
+  const selectedValue =
+    variant && options.includes(variant) ? variant : (options[0] ?? EMPTY_CLUSTER_OPTION);
 
-  // TODO: mock реализация для отображения верстки, требует переработки после появления апи
-  const handleChange = (value: string | number) => {
-    setVariant(groupIndex, Number(value) as SearchPositionsGroupVariant);
+  useEffect(() => {
+    if (variant !== selectedValue) {
+      setVariant(groupIndex, selectedValue);
+    }
+  }, [groupIndex, selectedValue, setVariant, variant]);
+
+  const handleChange = (value: SearchPositionsGroupVariant) => {
+    setVariant(groupIndex, value);
   };
 
   return (
     <OrdersSelect
-      options={VARIANT_OPTIONS}
-      defaultValue={key}
+      options={options}
+      defaultValue={selectedValue}
       onChange={handleChange}
-      renderLabel={(value) => VARIANT_LABELS[value]}
+      renderLabel={(value) => (value === EMPTY_CLUSTER_OPTION ? '—' : value)}
     />
   );
 }
@@ -80,22 +128,26 @@ function SearchPositionsVariantSelect({ groupIndex }: { groupIndex: number }) {
 function SearchPositionMetricCell({
   row,
   groupIndex,
+  metricIndex,
 }: {
   row: ChecklistRow;
   groupIndex: number;
-  metricIndex: number;
+  metricIndex: SearchPositionMetricIndex;
 }) {
-  const raw = getCubeMetric(row, groupIndex);
+  const selectedClusterKey = useChecklistStore(
+    (s) => s.searchPositionsGroupVariant[groupIndex] ?? '',
+  );
+  const raw = getClusterMetric(row, selectedClusterKey, metricIndex);
   return (
     <div className="flex justify-center text-center items-center h-full w-full">
-      {raw == null || !Number.isFinite(raw) ? '—' : formatNumber(raw)}
+      {formatMetricValue(raw, metricIndex)}
     </div>
   );
 }
 
 function buildMetricColumn(
   groupIndex: number,
-  metricIndex: number,
+  metricIndex: SearchPositionMetricIndex,
   leftBorder: LeftBorderKind,
 ): ColumnDef<ChecklistRow> {
   const id = `search_positions_g${groupIndex}_m${metricIndex}`;
@@ -108,7 +160,7 @@ function buildMetricColumn(
         {LEAF_HEADERS[metricIndex]}
       </div>
     ),
-    size: metricIndex === 0 ? 100 : 80,
+    size: metricIndex === SEARCH_POSITION_METRICS.frequency30d ? 100 : 80,
     enableSorting: false,
     meta: {
       thClassName: clsx(HEADER_LEAF, borderClass),
@@ -117,7 +169,8 @@ function buildMetricColumn(
       showSortIcon: false,
       headerLabel: `${TRIPLET_LABEL} — ${LEAF_HEADERS[metricIndex]}`,
       getExportValue: (cell) => {
-        const value = getCubeMetric(cell.row.original, groupIndex);
+        const selectedClusterKey = getSelectedClusterKey(groupIndex);
+        const value = getClusterMetric(cell.row.original, selectedClusterKey, metricIndex);
         return value == null || !Number.isFinite(value) ? '' : String(value);
       },
     },
@@ -142,9 +195,9 @@ function buildTripletColumn(groupIndex: number): ColumnDef<ChecklistRow> {
       thClassName: clsx(HEADER_ROW_SELECT, tripletLeftBorder(tripletBorder)),
     },
     columns: [
-      buildMetricColumn(groupIndex, 0, tripletBorder),
-      buildMetricColumn(groupIndex, 1, 'none'),
-      buildMetricColumn(groupIndex, 2, 'none'),
+      buildMetricColumn(groupIndex, SEARCH_POSITION_METRICS.frequency30d, tripletBorder),
+      buildMetricColumn(groupIndex, SEARCH_POSITION_METRICS.coveragePercent, 'triplet'),
+      buildMetricColumn(groupIndex, SEARCH_POSITION_METRICS.avgPosition, 'triplet'),
     ],
   }) as ColumnDef<ChecklistRow>;
 }
@@ -167,7 +220,7 @@ export const searchPositionsBlock: ChecklistTableBlock<ChecklistRow> = {
   section: {
     id: 'search_positions_section',
     label: 'Позиции в поиске (кластеры)',
-    barColor: 'var(--color-purple-100)',
+    barColor: 'var(--color-purple-150)',
     defaultExpanded: false,
     barMarginLeft: 0,
     barHeaderHeight: 105,

@@ -154,6 +154,14 @@ export interface GradientValue {
 
 export type ChecklistNumericValue = number | GradientValue;
 
+export interface ChecklistSearchCluster {
+  searchCluster: string;
+  frequency30d: number | null;
+  coveragePercent: number | null;
+  avgPosition: number | null;
+  avgPositionGradient: number | null;
+}
+
 export interface ChecklistDay {
   date: string;
   viewsAuto: number;
@@ -229,7 +237,8 @@ export interface ChecklistDay {
   openCardDynamic: number;
   // TODO: на 15 апреля это поле ещё не приходит с бэка. Когда будет исправлено, убрать опциональность
   avgPosition?: number;
-  // TODO: пока что не понятно какие поля должны быть для группы "Позиции в поиске" и сам контракт
+  searchClusters?: ChecklistSearchCluster[];
+  // TODO: оставить как legacy-совместимость, пока полностью не перейдем на searchClusters
   searchPositionsCube?: number[];
   advSum: number;
   externalCosts: number;

@@ -44,7 +44,7 @@ export function formatCurrencyRubNullableShort(
   value: number | string | null | undefined,
   minFraction: number = 0,
 ): string {
-  return formatCurrencyRubNullable(value).replace('₽', 'р.', minFraction);
+  return formatCurrencyRubNullable(value, minFraction).replace('₽', 'р.');
 }
 
 export function formatPercentWithOptions(
