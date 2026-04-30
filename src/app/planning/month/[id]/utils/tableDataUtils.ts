@@ -21,14 +21,14 @@ export const extractSelectOptions = (
     .map((v) => ({ title: v, value: v }));
 };
 
-// Extracts cluster options from mainCluster and clusters/cluster_options arrays
+// Extracts cluster options from mainCluster and clusters arrays
 export const extractClusterOptions = (
   rows: { original: MonthlyPlanningRow }[],
 ): Array<{ title: string; value: string }> => {
   const set = new Set<string>();
   for (const { original } of rows) {
     if (original.mainCluster) set.add(original.mainCluster);
-    const clusters = original.clusters ?? original.cluster_options ?? [];
+    const clusters = original.clusters ?? [];
     for (const c of clusters) {
       if (c && typeof c === 'string') set.add(c);
     }
