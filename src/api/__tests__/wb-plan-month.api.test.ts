@@ -129,15 +129,15 @@ describe('wb-plan-month.api', () => {
       expect(result).toEqual(response);
     });
 
-    it('normalizes snake_case profit fields and string numbers from API', async () => {
+    it('coerces string numbers in camelCase profit fields from API', async () => {
       apiJson.mockResolvedValue({
         data: [
           {
             nmId: 1,
-            markirovka_rub: 12.5,
-            price_before_spp: 199.99,
+            markirovkaRub: 12.5,
+            priceBeforeSpp: 199.99,
             spp: '0.25',
-            sebes_rub: '100',
+            sebesRub: '100',
           },
         ],
       });

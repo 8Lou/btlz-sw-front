@@ -142,6 +142,5 @@ export function getMonthlyPlanningMockResponse(isDetailedByWeeks = false): Month
     totals: undefined,
     pagination: { total: mockData.length },
     clusters: MOCK_ROW.clusters,
-    cluster_options: MOCK_ROW.clusters,
   } as unknown as MonthlyPlanningResponse;
 }

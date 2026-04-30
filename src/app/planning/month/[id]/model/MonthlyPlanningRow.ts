@@ -4,7 +4,6 @@ export interface MonthlyPlanningRow {
   productTitle?: string;
   vendorCode?: string;
   clusters?: string[];
-  cluster_options?: string[];
   avgPrice: number;
   daysInStock: number | null;
   checklistOrdersSum: number | null;

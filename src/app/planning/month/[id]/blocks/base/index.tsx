@@ -132,7 +132,7 @@ export const baseBlockColumns = [
   columnHelper.accessor(
     (row): number | null => {
       const { searchPositions, mainCluster } = row;
-      const clusters = row.clusters ?? row.cluster_options;
+      const clusters = row.clusters;
       if (!searchPositions?.length || !clusters?.length || mainCluster == null) return null;
       const index = clusters.indexOf(mainCluster);
       if (index < 0 || index >= searchPositions.length) return null;

@@ -2,7 +2,7 @@ import type { MonthlyPlanningRow } from '@/app/planning/month/[id]/model/Monthly
 
 import { apiJson } from './client';
 import { API_URL } from './config';
-import { applySnakeCaseAliases, coercePlanningNumber } from './utils/wb-plan-month-row.utils';
+import { coercePlanningNumber } from './utils/wb-plan-month-row.utils';
 import {
   MONTHLY_PLANNING_UPSERT_NULL_IF_ZERO,
   type DrrType,
@@ -113,29 +113,14 @@ function readOptionalString(source: object, key: string): string | undefined {
 }
 
 function normalizeRowImage(row: MonthlyPlanningRow): MonthlyPlanningRow {
-  const productImageUrl =
-    row.productImageUrl ??
-    readOptionalString(row, 'imageUrl') ??
-    readOptionalString(row, 'product_image_url');
-
-  let forecastMarketPercent = row.forecastMarketPercent;
-  if (forecastMarketPercent === undefined) {
-    const fromSnakeCase = Reflect.get(row, 'forecast_market_percent');
-    if (typeof fromSnakeCase === 'number' && Number.isFinite(fromSnakeCase)) {
-      forecastMarketPercent = fromSnakeCase;
-    }
-  }
-
-  const updates: Partial<MonthlyPlanningRow> = {};
-  if (productImageUrl) updates.productImageUrl = productImageUrl;
-  if (forecastMarketPercent !== undefined) updates.forecastMarketPercent = forecastMarketPercent;
-
-  if (Object.keys(updates).length === 0) return row;
-  return { ...row, ...updates };
+  const productImageUrl = row.productImageUrl ?? readOptionalString(row, 'imageUrl');
+  if (!productImageUrl) return row;
+  if (row.productImageUrl === productImageUrl) return row;
+  return { ...row, productImageUrl };
 }
 
 function normalizePlanningRow(row: MonthlyPlanningRow): MonthlyPlanningRow {
-  return normalizeRowImage(coerceNumericStringsInRow(applySnakeCaseAliases(row)));
+  return normalizeRowImage(coerceNumericStringsInRow(row));
 }
 
 function normalizeMonthlyPlanningResponse(
@@ -146,7 +131,7 @@ function normalizeMonthlyPlanningResponse(
   if (Array.isArray(responseOrRows)) {
     return { data: normalizeData(responseOrRows) };
   }
-  const clusterOptions = responseOrRows.clusters ?? responseOrRows.cluster_options;
+  const clusterOptions = responseOrRows.clusters;
   if (clusterOptions?.length && responseOrRows.data) {
     return {
       ...responseOrRows,
@@ -247,13 +232,7 @@ function firstNonEmptyString(values: unknown[]): string | undefined {
 }
 
 function resolveSkuSelectorImageUrl(item: SkuSelectorItem): string | undefined {
-  return firstNonEmptyString([
-    item.basket,
-    item.imageUrl,
-    Reflect.get(item, 'productImageUrl'),
-    Reflect.get(item, 'image_url'),
-    Reflect.get(item, 'product_image_url'),
-  ]);
+  return firstNonEmptyString([item.basket, item.imageUrl, item.productImageUrl]);
 }
 
 function normalizeSkuSelectorItems(items?: SkuSelectorItem[]): SkuSelectorItem[] {
@@ -402,9 +381,9 @@ export interface MonthlyPlanningUpsertResponse {
 interface UpsertManyBackendResponse {
   count?: number;
   rows?: MonthlyPlanningRow[];
-  plan_type?: PlanType;
-  drr_type?: DrrType;
-  is_detailed_by_weeks?: boolean;
+  planType?: PlanType;
+  drrType?: DrrType;
+  isDetailedByWeeks?: boolean;
 }
 
 interface UpsertManyRequestBody {
@@ -422,13 +401,7 @@ function normalizeUpsertRows(rows?: MonthlyPlanningRow[]): MonthlyPlanningRow[] 
 function normalizeUpsertManyResponse(
   response: UpsertManyBackendResponse | undefined,
 ): MonthlyPlanningUpsertResponse {
-  const {
-    count = 0,
-    rows,
-    plan_type: planType,
-    drr_type: drrType,
-    is_detailed_by_weeks: isDetailedByWeeks,
-  } = response ?? {};
+  const { count = 0, rows, planType, drrType, isDetailedByWeeks } = response ?? {};
 
   return {
     count,

@@ -47,7 +47,6 @@ export interface MonthlyPlanningResponse {
   pagination?: MonthlyPlanningPagination;
   totals?: MonthlyPlanningTotals;
   clusters?: string[];
-  cluster_options?: string[];
 }
 
 export interface MonthlyPlanningUpsertItem {
@@ -126,6 +125,7 @@ export interface SkuSelectorItem {
   cabinet: string;
   tags: string[];
   imageUrl?: string;
+  productImageUrl?: string;
 }
 
 export interface SkuSelectorResponse {
