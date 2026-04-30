@@ -1,5 +1,4 @@
-import { TanstackTable } from '@/shared/ui/table';
-import Spinner from '@/shared/ui/spinner/Spinner';
+import { TableLoadingOverlay, TanstackTable } from '@/shared/ui/table';
 import { createEditableCellContext } from '@/shared/ui/table/cells/editable/createEditableCellContext';
 import {
   createEditableCellStore,
@@ -113,11 +112,7 @@ export default function UnitTable({
           getIsRowExpanded={(row) => row.original.nmId === activeNmId}
           accordionHeight={328}
         />
-        {isLoading && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/55 backdrop-blur-[1px]">
-            <Spinner size={28} />
-          </div>
-        )}
+        {isLoading && <TableLoadingOverlay />}
       </div>
     </UnitEditingContext>
   );
