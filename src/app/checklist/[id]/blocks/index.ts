@@ -40,6 +40,7 @@ import { costPerPieceBlock } from '@/app/checklist/[id]/blocks/cost-per-piece';
 import { transfersBlock } from './transfers';
 import { ratingBlock } from './rating';
 import { marginalityBlock } from '@/app/checklist/[id]/blocks/marginality';
+import { entryPointsBlock } from './entryPoints';
 
 export const builtChecklistTableBlocks: (
   response?: ChecklistResponse,
@@ -62,6 +63,8 @@ export const builtChecklistTableBlocks: (
   createTableGapBlock('dividing_block_3', { showRightLine: false }),
   manualBidPpcBlock,
   createTableGapBlock('dividing_block_4', { showRightLine: true }),
+  entryPointsBlock,
+  createTableGapBlock('dividing_block_4_5', { showRightLine: true }),
   externalBlock,
   drrBlock,
   createTableGapBlock('dividing_block_5', { showRightLine: false }),
