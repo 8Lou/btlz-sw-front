@@ -30,12 +30,14 @@ import {
   buildExternalCostUpdatePayload,
   mergeExternalCostRowById,
 } from '@/app/external-costs/[id]/utils/upsertRow';
+import { useRequestErrorToast } from '@/hooks/useRequestErrorToast';
 
 const DRAFT_ROW_ID = 'draft-external-cost-row';
 
 export default function ExternalCostsPage() {
   const params = useParams();
   const workspaceId = parseRouteParam(params?.id) ?? null;
+  const handleRequestError = useRequestErrorToast();
 
   const [rows, setRows] = useState<ExternalCostRow[]>([]);
   const [draftRow, setDraftRow] = useState<ExternalCostRow | null>(null);
@@ -92,16 +94,15 @@ export default function ExternalCostsPage() {
             pageSize: normalized.limit,
           });
         }
-      } catch {
-        setRows([]);
-        setTotal(null);
+      } catch (error) {
+        handleRequestError(error, 'Не удалось загрузить внешние расходы');
       } finally {
         if (!background) {
           setIsLoading(false);
         }
       }
     },
-    [workspaceId],
+    [handleRequestError, workspaceId],
   );
 
   useEffect(() => {
@@ -115,11 +116,11 @@ export default function ExternalCostsPage() {
       try {
         await deleteExternalCostById(row.id, workspaceId);
         await fetchData({ background: true });
-      } catch (e) {
-        console.error(e instanceof Error ? e.message : 'Ошибка загрузки');
+      } catch (error) {
+        handleRequestError(error, 'Не удалось удалить внешний расход');
       }
     },
-    [workspaceId, fetchData],
+    [workspaceId, fetchData, handleRequestError],
   );
 
   const handleUpsertRow = useCallback(
@@ -132,12 +133,12 @@ export default function ExternalCostsPage() {
         const payload = buildExternalCostUpdatePayload(updates);
         const updatedRow = await updateExternalCost(row.id, workspaceId, payload);
         applyRowPatch({ ...updatedRow, ...updates });
-      } catch (e) {
+      } catch (error) {
         await fetchData({ background: true });
-        console.error(e instanceof Error ? e.message : 'Ошибка сохранения');
+        handleRequestError(error, 'Не удалось сохранить изменения');
       }
     },
-    [workspaceId, fetchData],
+    [workspaceId, fetchData, handleRequestError],
   );
 
   const handleCreateDraftRow = useCallback(() => {
@@ -202,10 +203,10 @@ export default function ExternalCostsPage() {
 
       handleDraftClose();
       await fetchData({ background: true });
-    } catch (e) {
-      console.error(e instanceof Error ? e.message : 'Ошибка создания');
+    } catch (error) {
+      handleRequestError(error, 'Не удалось создать внешний расход');
     }
-  }, [workspaceId, draftRow, handleDraftClose, fetchData]);
+  }, [workspaceId, draftRow, handleDraftClose, fetchData, handleRequestError]);
 
   const tableData = useMemo(() => (draftRow ? [draftRow, ...rows] : rows), [draftRow, rows]);
 

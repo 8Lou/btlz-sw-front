@@ -4,10 +4,12 @@ import { type WbJamFiltersBodyDto, type WbJamFiltersResponseDto } from '@/api/mo
 import { useJamPeriod } from '@/app/jam/[id]/model/useJamPeriod';
 import { useJamProductSelectorStore } from '@/app/jam/[id]/model/jamProductSelectorStore';
 import { formatLocalDate } from '@/shared/utils/dateUtils';
+import { useRequestErrorToast } from '@/hooks/useRequestErrorToast';
 
 const EMPTY_FILTERS: WbJamFiltersBodyDto = {};
 
 export function useJamFilters(workspaceId: number | null) {
+  const handleRequestError = useRequestErrorToast();
   const [filtersResponse, setFiltersResponse] = useState<WbJamFiltersResponseDto | null>(null);
   const selectedNmId = useJamProductSelectorStore((state) => state.selectedNmId);
 
@@ -26,14 +28,14 @@ export function useJamFilters(workspaceId: number | null) {
       })
       .catch((e) => {
         if (cancelled) return;
-        console.error(e);
+        handleRequestError(e, 'Не удалось загрузить фильтры джема');
         setFiltersResponse(null);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [workspaceId]);
+  }, [workspaceId, handleRequestError]);
 
   const period = useJamPeriod(workspaceId, filtersResponse?.range ?? null);
   const dateFrom = period.selectedFromDate ? formatLocalDate(period.selectedFromDate) : null;

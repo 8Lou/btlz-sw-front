@@ -4,6 +4,7 @@ import { useWorkspaceId } from '@/contexts/WorkspaceContext';
 import { useFilterController } from '@/features/filter-controller/model/useFilterController';
 import type { FilterPopoverRenderContext } from '@/shared/ui/filter-popover/FilterPopoverTrigger';
 import { useJamProductSelectorStore } from './jamProductSelectorStore';
+import { useRequestErrorToast } from '@/hooks/useRequestErrorToast';
 
 function findNmIdPreview(
   filtersResponse: WbJamFiltersResponseDto | null,
@@ -22,6 +23,7 @@ export function useJamProductSelector(): {
   onFilterOpenChange: (next: boolean) => void;
 } {
   const workspaceId = useWorkspaceId();
+  const handleRequestError = useRequestErrorToast();
   const storeWorkspaceId = useJamProductSelectorStore((state) => state.workspaceId);
   const filtersResponse = useJamProductSelectorStore((state) => state.filtersResponse);
   const appliedFiltersResponse = useJamProductSelectorStore(
@@ -47,18 +49,25 @@ export function useJamProductSelector(): {
     }
 
     loadInitialFilters(workspaceId).catch((error) => {
-      console.error(error);
+      handleRequestError(error, 'Не удалось загрузить товары джема');
     });
-  }, [workspaceId, storeWorkspaceId, filtersResponse, setWorkspaceId, loadInitialFilters]);
+  }, [
+    workspaceId,
+    storeWorkspaceId,
+    filtersResponse,
+    setWorkspaceId,
+    loadInitialFilters,
+    handleRequestError,
+  ]);
 
   const handleCategoryFiltersChange = useCallback(
     (resolved: Record<string, string[]> | null) => {
       if (!workspaceId) return;
       applyResolvedFilters(workspaceId, resolved).catch((error) => {
-        console.error(error);
+        handleRequestError(error, 'Не удалось применить фильтры джема');
       });
     },
-    [workspaceId, applyResolvedFilters],
+    [workspaceId, applyResolvedFilters, handleRequestError],
   );
 
   const selectedNmIdsSeed = useMemo(() => {

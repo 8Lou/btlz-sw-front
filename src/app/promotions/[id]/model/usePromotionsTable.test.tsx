@@ -4,11 +4,19 @@ import { waitFor } from '@testing-library/react';
 import type { CreateWbPromotionRequestDto, PromotionRow } from '../types';
 import { usePromotionsTable } from './usePromotionsTable';
 
+const mockShowToast = jest.fn();
+
 jest.mock('@/app/promotions/[id]/api/promotions.api', () => ({
   getPromotions: jest.fn(),
   createPromotion: jest.fn(),
   updatePromotion: jest.fn(),
   deletePromotion: jest.fn(),
+}));
+
+jest.mock('@/contexts/ToastContext/ToastContext', () => ({
+  useToast: () => ({
+    showToast: mockShowToast,
+  }),
 }));
 
 import {
@@ -51,6 +59,7 @@ const createRow = (id: string, overrides: Partial<PromotionRow> = {}): Promotion
 describe('usePromotionsTable', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockShowToast.mockClear();
   });
 
   it('loads promotions on mount', async () => {
@@ -208,5 +217,32 @@ describe('usePromotionsTable', () => {
 
     expect(deletePromotion).toHaveBeenCalledWith(123, '1');
     expect(result.current.tableData).toEqual([row2]);
+  });
+
+  it('shows backend message when promotions request fails', async () => {
+    (getPromotions as jest.Mock).mockRejectedValueOnce(new Error('Ошибка бэка'));
+
+    const { result } = renderHook(() => usePromotionsTable(123));
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.tableData).toEqual([]);
+    expect(mockShowToast).toHaveBeenCalledWith('Ошибка бэка', 'error');
+  });
+
+  it('shows backend message when row update fails', async () => {
+    const initial = createRow('1', { comment: 'before' });
+    (getPromotions as jest.Mock).mockResolvedValueOnce({ items: [initial] });
+    (updatePromotion as jest.Mock).mockRejectedValueOnce(new Error('Нельзя изменить запись'));
+
+    const { result } = renderHook(() => usePromotionsTable(123));
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    await act(async () => {
+      await result.current.upsertRow(initial, { comment: 'after' });
+    });
+
+    expect(mockShowToast).toHaveBeenCalledWith('Нельзя изменить запись', 'error');
+    expect(result.current.tableData).toEqual([initial]);
   });
 });
