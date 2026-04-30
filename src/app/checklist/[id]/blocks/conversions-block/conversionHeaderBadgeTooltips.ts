@@ -1,7 +1,3 @@
-const CONVERSION_HEADER_MAX_BADGE_TAIL =
-  'Превышаете показатель — работаете в минус.\n' +
-  'Показатель динамичен и перерассчитывается ежедневно, с учётом конверсий, % выкупа, % органики и других показателей';
-
 export const CONVERSION_HEADER_MARKET_BADGE_TOOLTIP =
   'Среднерыночный показатель процента выкупа конкретно по категории выбранного товара.\n' +
   'Чем уже категория — тем точнее данные.\n' +
@@ -9,11 +5,9 @@ export const CONVERSION_HEADER_MARKET_BADGE_TOOLTIP =
   'Берём обезличенные данные от наших партнёров с десятками тысяч РК и статистикой из кабинетов ВБ';
 
 export const CONVERSION_HEADER_MAX_CART_PRICE_BADGE_TOOLTIP =
-  'Расчётная максимальная цена в корзине, при которой товар будет работать в 0.' +
-  CONVERSION_HEADER_MAX_BADGE_TAIL;
+  'MAX цена корзины. \nПредельная стоимость привлечения добавления товара в корзину без выхода в убыток.';
 
 export const CONVERSION_HEADER_MAX_ORDER_PRICE_BADGE_TOOLTIP =
-  'Расчётная максимальная цена заказа, при которой товар будет работать в 0.' +
-  CONVERSION_HEADER_MAX_BADGE_TAIL;
+  'MAX цена заказа. \nПредельная стоимость привлечения одного заказа без выхода в убыток.';
 
 export const CONVERSION_COLUMN_PRICE_TOOLTIP = 'Цена в рублях за каждый день.';

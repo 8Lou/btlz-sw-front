@@ -64,6 +64,9 @@ const GROUP_HEADER_TH_CLASSNAME = {
   ppc: clsx(PPC_TONES.headerMainBgClass, STYLES.groupHeaderThBase),
 } as const;
 
+const MAX_CPC_BADGE_TOOLTIP =
+  'MAX цена клика. \nПредельная стоимость одного клика, при которой товар работает без убытка.';
+
 const renderSortableHeaderTitle = (
   title: string,
   sortState: 'asc' | 'desc' | 'none',
@@ -92,9 +95,33 @@ const renderColumnBadge = (columnId: string, tableMeta?: TableMeta<ChecklistRow>
         ?.ctrPpcBadge ?? '—',
   } as const;
   const marketBadge = marketBadgeByColumnId[columnId as keyof typeof marketBadgeByColumnId];
+  const marketBadgeTooltipByColumnId = {
+    ctrAuto:
+      'Среднерыночный показатель CTR. Основан на обезличенных данных от наших партнеров с десятками тысяч РК.',
+    ctrRsAuto:
+      'Среднерыночный показатель CTR. Основан на обезличенных данных от наших партнеров с десятками тысяч РК.',
+    ctrSearchAuto:
+      'Среднерыночный показатель CTR именно в Поисковой рекламе. Берем обезличенные данные от наших партнеров с десятками тысяч РК.',
+    ctrManual:
+      'Среднерыночный показатель CTR именно в ПРК. Берем обезличенные данные от наших партнеров с десятками тысяч РК.',
+    ctrRsManual:
+      'Среднерыночный показатель CTR именно в каталог + полки. Берем обезличенные данные от наших партнеров с десятками тысяч РК.',
+    ctrSearchManual:
+      'Среднерыночный показатель CTR именно в Поисковой рекламе. Берем обезличенные данные от наших партнеров с десятками тысяч РК.',
+    ctrPpc: 'Среднерыночный показатель CTR.',
+  } as const;
+  const marketBadgeTooltip =
+    marketBadgeTooltipByColumnId[columnId as keyof typeof marketBadgeTooltipByColumnId];
 
   if (marketBadge !== undefined) {
-    return <ColumnHeaderBadge color="var(--color-primary-500)" title="Рынок" value={marketBadge} />;
+    return (
+      <ColumnHeaderBadge
+        color="var(--color-primary-500)"
+        title="Рынок"
+        value={marketBadge}
+        tooltipText={marketBadgeTooltip}
+      />
+    );
   }
 
   const maxBadge = tableMeta?.maxCpcBadge ?? '—';
@@ -108,7 +135,14 @@ const renderColumnBadge = (columnId: string, tableMeta?: TableMeta<ChecklistRow>
     columnId === 'cpcSearchManual' ||
     columnId === 'cpcPpc'
   ) {
-    return <ColumnHeaderBadge color="var(--color-danger-500)" title="MAX" value={maxBadge} />;
+    return (
+      <ColumnHeaderBadge
+        color="var(--color-danger-500)"
+        title="MAX"
+        tooltipText={MAX_CPC_BADGE_TOOLTIP}
+        value={maxBadge}
+      />
+    );
   }
 
   return null;

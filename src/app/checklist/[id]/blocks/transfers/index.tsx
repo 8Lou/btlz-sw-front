@@ -233,7 +233,7 @@ const stocksTurnoverGroupColumn: ColumnDef<ChecklistRow> = columnHelper.group({
         thClassName:
           '[&::before]:hidden bg-purple-100 border-l! border-l-gray-600! border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
         tdClassName: 'p-0! border-l! border-l-gray-600!',
-        tooltipText: 'Общая сумма остатков в рублях с учетом плана возврата',
+        tooltipText: 'Скорость заказов за крайние 7 дней накопительным итогом по дням',
         tdStyles: (row) => ({
           background: greenScale(row.ordersDyn?.gradientValue ?? 0),
         }),
@@ -259,7 +259,10 @@ const stocksTurnoverGroupColumn: ColumnDef<ChecklistRow> = columnHelper.group({
         thClassName:
           '[&::before]:hidden bg-purple-100 border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
         tdClassName: 'p-0!',
-        tooltipText: 'Общая сумма остатков в рублях с учетом плана возврата',
+        tooltipText:
+          'На сколько дней хватит фактических остатков на складе с учетом скорости продаж.\n' +
+          '\n' +
+          'Оборачиваемость - другими словами\n',
       },
       cell: StocksEnoughForCell,
     }),

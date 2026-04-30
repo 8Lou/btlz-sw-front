@@ -26,11 +26,14 @@ const STYLES = {
 const colorScale = (value: number | undefined) =>
   value == null ? undefined : COLOR_SCALES.checklist([0, 1])(value);
 
-const MAX_TOOLTIP_TEXT = `Расчётная максимальная цена заказа, при которой товар будет работать в 0.
-
-Превышаете показатель - работаете в минус.
-
-Показатель динамичен и перерассчитывается ежедневно, с учётом конверсий, % выкупа, % органики и других показателей`;
+const MAX_CART_PRICE_POLKI_TOOLTIP_TEXT =
+  'MAX цена корзины Полки. \nПредельная стоимость привлечения добавления товара в корзину без выхода в убыток.';
+const MAX_CART_PRICE_SEARCH_TOOLTIP_TEXT =
+  'MAX цена корзины Поиск. \nПредельная стоимость привлечения добавления товара в корзину без выхода в убыток.';
+const MAX_ORDER_PRICE_POLKI_TOOLTIP_TEXT =
+  'MAX цена заказа Полки. \nПредельная стоимость привлечения одного заказа без выхода в убыток.';
+const MAX_ORDER_PRICE_SEARCH_TOOLTIP_TEXT =
+  'MAX цена заказа Поиск. \nПредельная стоимость привлечения одного заказа без выхода в убыток.';
 
 const cartPricePolkiColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   id: 'cartPricePolki',
@@ -43,7 +46,7 @@ const cartPricePolkiColumn: ColumnDef<ChecklistRow> = columnHelper.display({
         <ColumnHeaderBadge
           color="var(--color-danger-500)"
           title="MAX"
-          tooltipText={MAX_TOOLTIP_TEXT}
+          tooltipText={MAX_ORDER_PRICE_POLKI_TOOLTIP_TEXT}
           value={(ctx.table.options.meta as EntryPointsTableMeta)?.orderPricePolki ?? '—'}
         />
         <div className={clsx(headerClass, 'border-b! border-gray-300!')}>
@@ -69,7 +72,7 @@ const cartPricePolkiColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     thClassName:
       'overflow-visible [&::before]:hidden border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
     tdStyles: (row) => ({
-      background: colorScale(row.entryPoints.cartPricePolki?.gradientValue),
+      background: colorScale(row.entryPoints?.cartPricePolki?.gradientValue),
     }),
     tdClassName: 'p-0!',
     tooltipText: 'Данные из листа "Точки Входа”',
@@ -77,7 +80,7 @@ const cartPricePolkiColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   cell: ({ row }) => {
     return (
       <div className="w-full h-full flex gap-2.5 justify-center items-center">
-        {formatValueOrDash(row.original.entryPoints.cartPricePolki?.value, (v) =>
+        {formatValueOrDash(row.original.entryPoints?.cartPricePolki?.value, (v) =>
           formatCurrencyRubNullable(v, 2, 2),
         )}
       </div>
@@ -96,7 +99,7 @@ const cartPriceSearchColumn: ColumnDef<ChecklistRow> = columnHelper.display({
         <ColumnHeaderBadge
           color="var(--color-danger-500)"
           title="MAX"
-          tooltipText={MAX_TOOLTIP_TEXT}
+          tooltipText={MAX_ORDER_PRICE_SEARCH_TOOLTIP_TEXT}
           value={(ctx.table.options.meta as EntryPointsTableMeta)?.orderPriceSearch ?? '—'}
         />
         <div className={clsx(headerClass, 'border-b! border-gray-300!')}>
@@ -122,7 +125,7 @@ const cartPriceSearchColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     thClassName:
       'overflow-visible [&::before]:hidden border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
     tdStyles: (row) => ({
-      background: colorScale(row.entryPoints.cartPriceSearch?.gradientValue),
+      background: colorScale(row.entryPoints?.cartPriceSearch?.gradientValue),
     }),
     tdClassName: 'p-0! bg-white!',
     tooltipText: 'Данные из листа "Точки Входа”',
@@ -130,7 +133,7 @@ const cartPriceSearchColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   cell: ({ row }) => {
     return (
       <div className="w-full h-full flex gap-2.5 justify-center items-center">
-        {formatValueOrDash(row.original.entryPoints.cartPriceSearch?.value, (v) =>
+        {formatValueOrDash(row.original.entryPoints?.cartPriceSearch?.value, (v) =>
           formatCurrencyRubNullable(v, 2, 2),
         )}
       </div>
@@ -159,7 +162,7 @@ const orderPricePolkiColumn: ColumnDef<ChecklistRow> = columnHelper.display({
         <ColumnHeaderBadge
           color="var(--color-danger-500)"
           title="MAX"
-          tooltipText={MAX_TOOLTIP_TEXT}
+          tooltipText={MAX_CART_PRICE_POLKI_TOOLTIP_TEXT}
           value={(ctx.table.options.meta as EntryPointsTableMeta)?.cartPricePolki ?? '—'}
         />
         <div className={clsx(headerClass, 'border-b! border-gray-300!')}>
@@ -185,7 +188,7 @@ const orderPricePolkiColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     thClassName:
       'overflow-visible [&::before]:hidden border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
     tdStyles: (row) => ({
-      background: colorScale(row.entryPoints.orderPricePolki?.gradientValue),
+      background: colorScale(row.entryPoints?.orderPricePolki?.gradientValue),
     }),
     tdClassName: 'p-0!',
     tooltipText: 'Данные из листа "Точки Входа”',
@@ -193,7 +196,7 @@ const orderPricePolkiColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   cell: ({ row }) => {
     return (
       <div className="w-full h-full flex gap-2.5 justify-center items-center">
-        {formatValueOrDash(row.original.entryPoints.orderPricePolki?.value, (v) =>
+        {formatValueOrDash(row.original.entryPoints?.orderPricePolki?.value, (v) =>
           formatCurrencyRubNullable(v, 2, 2),
         )}
       </div>
@@ -212,7 +215,7 @@ const orderPriceSearchColumn: ColumnDef<ChecklistRow> = columnHelper.display({
         <ColumnHeaderBadge
           color="var(--color-danger-500)"
           title="MAX"
-          tooltipText={MAX_TOOLTIP_TEXT}
+          tooltipText={MAX_CART_PRICE_SEARCH_TOOLTIP_TEXT}
           value={(ctx.table.options.meta as EntryPointsTableMeta)?.cartPriceSearch ?? '—'}
         />
         <div className={clsx(headerClass, 'border-b! border-gray-300!')}>
@@ -238,7 +241,7 @@ const orderPriceSearchColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     thClassName:
       'overflow-visible [&::before]:hidden border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
     tdStyles: (row) => ({
-      background: colorScale(row.entryPoints.orderPriceSearch?.gradientValue),
+      background: colorScale(row.entryPoints?.orderPriceSearch?.gradientValue),
     }),
     tdClassName: 'p-0! bg-white!',
     tooltipText: 'Данные из листа "Точки Входа”',
@@ -246,7 +249,7 @@ const orderPriceSearchColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   cell: ({ row }) => {
     return (
       <div className="w-full h-full flex gap-2.5 justify-center items-center">
-        {formatValueOrDash(row.original.entryPoints.orderPriceSearch?.value, (v) =>
+        {formatValueOrDash(row.original.entryPoints?.orderPriceSearch?.value, (v) =>
           formatCurrencyRubNullable(v, 2, 2),
         )}
       </div>

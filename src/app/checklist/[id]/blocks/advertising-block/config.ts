@@ -316,7 +316,7 @@ export const FLAT_RATE_COLUMNS: FlatRateColumnConfig[] = [
   {
     id: 'viewsRsAuto',
     name: 'Показов',
-    tooltip: 'описание',
+    tooltip: 'Сумма показов по Рекомендательным полкам за день',
     fieldName: 'viewsRsAuto',
     format: CELL_FORMAT.NUMBER,
     type: 'standard',
@@ -324,7 +324,7 @@ export const FLAT_RATE_COLUMNS: FlatRateColumnConfig[] = [
   {
     id: 'clicksRsAuto',
     name: 'Кликов',
-    tooltip: 'описание',
+    tooltip: 'Сумма кликов по Рекомендательным полкам за день',
     fieldName: 'clicksRsAuto',
     format: CELL_FORMAT.NUMBER,
     type: 'standard',
@@ -351,7 +351,7 @@ export const FLAT_RATE_COLUMNS: FlatRateColumnConfig[] = [
   {
     id: 'cpmRsAuto',
     name: 'CPM',
-    tooltip: 'описание',
+    tooltip: 'Цена за 1000 показов в Рекомендательных полках за день',
     fieldName: 'cpmRsAuto',
     format: CELL_FORMAT.RUB,
     type: 'standard',
@@ -359,7 +359,7 @@ export const FLAT_RATE_COLUMNS: FlatRateColumnConfig[] = [
   {
     id: 'advSumRsAuto',
     name: 'Расходы',
-    tooltip: 'описание',
+    tooltip: 'Расходы по Рекомендательным полкам за день',
     fieldName: 'advSumRsAuto',
     format: CELL_FORMAT.RUB,
     type: 'standard',
@@ -370,7 +370,7 @@ export const FLAT_RATE_SEARCH_AUTO_COLUMNS: FlatRateColumnConfig[] = [
   {
     id: 'viewsSearchAuto',
     name: 'Показов',
-    tooltip: 'описание',
+    tooltip: 'Сумма показов через Поиск + каталог за день',
     fieldName: 'viewsSearchAuto',
     format: CELL_FORMAT.NUMBER,
     type: 'standard',
@@ -378,7 +378,7 @@ export const FLAT_RATE_SEARCH_AUTO_COLUMNS: FlatRateColumnConfig[] = [
   {
     id: 'clicksSearchAuto',
     name: 'Кликов',
-    tooltip: 'описание',
+    tooltip: 'Сумма кликов по товару через Поиск + каталог за день',
     fieldName: 'clicksSearchAuto',
     format: CELL_FORMAT.NUMBER,
     type: 'standard',
@@ -405,7 +405,7 @@ export const FLAT_RATE_SEARCH_AUTO_COLUMNS: FlatRateColumnConfig[] = [
   {
     id: 'cpmSearchAuto',
     name: 'CPM',
-    tooltip: 'описание',
+    tooltip: 'Цена за 1000 показов в Поиск + каталог за день',
     fieldName: 'cpmSearchAuto',
     format: CELL_FORMAT.RUB,
     type: 'standard',
@@ -413,7 +413,7 @@ export const FLAT_RATE_SEARCH_AUTO_COLUMNS: FlatRateColumnConfig[] = [
   {
     id: 'advSumSearchAuto',
     name: 'Расходы',
-    tooltip: 'описание',
+    tooltip: 'Расходы на Поиск+каталог за день',
     fieldName: 'advSumSearchAuto',
     format: CELL_FORMAT.RUB,
     type: 'standard',
@@ -483,7 +483,7 @@ export const MANUAL_BID_RS_COLUMNS: FlatRateColumnConfig[] = [
   {
     id: 'viewsRsManual',
     name: 'Показов',
-    tooltip: 'описание',
+    tooltip: 'Сумма показов по Рекомендательным полкам за день',
     fieldName: 'viewsRsManual',
     format: CELL_FORMAT.NUMBER,
     type: 'standard',
@@ -491,7 +491,7 @@ export const MANUAL_BID_RS_COLUMNS: FlatRateColumnConfig[] = [
   {
     id: 'clicksRsManual',
     name: 'Кликов',
-    tooltip: 'описание',
+    tooltip: 'Сумма кликов по Рекомендательным полкам за день',
     fieldName: 'clicksRsManual',
     format: CELL_FORMAT.NUMBER,
     type: 'standard',
@@ -499,7 +499,7 @@ export const MANUAL_BID_RS_COLUMNS: FlatRateColumnConfig[] = [
   {
     id: 'ctrRsManual',
     name: 'CTR',
-    tooltip: 'описание',
+    tooltip: 'Показатель кликабельности карточки товара в Рекомендательных полках за день',
     fieldName: 'ctrRsManual',
     subjectDiffFieldName: 'ctrRsManualSubjectDiff',
     format: CELL_FORMAT.PERCENT,
@@ -508,7 +508,7 @@ export const MANUAL_BID_RS_COLUMNS: FlatRateColumnConfig[] = [
   {
     id: 'cpcRsManual',
     name: 'CPC',
-    tooltip: 'описание',
+    tooltip: 'Средняя цена за клик, за день',
     fieldName: 'cpcRsManual',
     format: CELL_FORMAT.RUB,
     fractionDigits: 2,
@@ -517,7 +517,7 @@ export const MANUAL_BID_RS_COLUMNS: FlatRateColumnConfig[] = [
   {
     id: 'cpmRsManual',
     name: 'CPM',
-    tooltip: 'описание',
+    tooltip: 'Цена за 1000 показов в Рекомендательных полках за день',
     fieldName: 'cpmRsManual',
     format: CELL_FORMAT.RUB,
     type: 'standard',
@@ -525,7 +525,7 @@ export const MANUAL_BID_RS_COLUMNS: FlatRateColumnConfig[] = [
   {
     id: 'advSumRsManual',
     name: 'Расходы',
-    tooltip: 'описание',
+    tooltip: 'Расходы по Рекомендательным полкам за день',
     fieldName: 'advSumRsManual',
     format: CELL_FORMAT.RUB,
     type: 'standard',
@@ -536,7 +536,7 @@ export const MANUAL_BID_SEARCH_COLUMNS: FlatRateColumnConfig[] = [
   {
     id: 'viewsSearchManual',
     name: 'Показов',
-    tooltip: 'описание',
+    tooltip: 'Сумма показов через Поиск + каталог за день',
     fieldName: 'viewsSearchManual',
     format: CELL_FORMAT.NUMBER,
     type: 'standard',
@@ -544,7 +544,7 @@ export const MANUAL_BID_SEARCH_COLUMNS: FlatRateColumnConfig[] = [
   {
     id: 'clicksSearchManual',
     name: 'Кликов',
-    tooltip: 'описание',
+    tooltip: 'Сумма кликов по товару через Поиск + каталог за день',
     fieldName: 'clicksSearchManual',
     format: CELL_FORMAT.NUMBER,
     type: 'standard',
@@ -552,7 +552,7 @@ export const MANUAL_BID_SEARCH_COLUMNS: FlatRateColumnConfig[] = [
   {
     id: 'ctrSearchManual',
     name: 'CTR',
-    tooltip: 'описание',
+    tooltip: 'Показатель кликабельности карточки товара в Поиск + каталог за день',
     fieldName: 'ctrSearchManual',
     subjectDiffFieldName: 'ctrSearchManualSubjectDiff',
     format: CELL_FORMAT.PERCENT,
@@ -561,7 +561,7 @@ export const MANUAL_BID_SEARCH_COLUMNS: FlatRateColumnConfig[] = [
   {
     id: 'cpcSearchManual',
     name: 'CPC',
-    tooltip: 'описание',
+    tooltip: 'Средняя цена за клик, за день',
     fieldName: 'cpcSearchManual',
     format: CELL_FORMAT.RUB,
     fractionDigits: 2,
@@ -570,7 +570,7 @@ export const MANUAL_BID_SEARCH_COLUMNS: FlatRateColumnConfig[] = [
   {
     id: 'cpmSearchManual',
     name: 'CPM',
-    tooltip: 'описание',
+    tooltip: 'Цена за 1000 показов в Поиск + каталог за день',
     fieldName: 'cpmSearchManual',
     format: CELL_FORMAT.RUB,
     type: 'standard',
@@ -578,7 +578,7 @@ export const MANUAL_BID_SEARCH_COLUMNS: FlatRateColumnConfig[] = [
   {
     id: 'advSumSearchManual',
     name: 'Расходы',
-    tooltip: 'описание',
+    tooltip: 'Расходы на Поиск+каталог за день',
     fieldName: 'advSumSearchManual',
     format: CELL_FORMAT.RUB,
     type: 'standard',

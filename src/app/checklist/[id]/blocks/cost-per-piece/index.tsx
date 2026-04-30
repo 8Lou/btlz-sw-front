@@ -76,7 +76,8 @@ const costPerPieceColumnConfigs: CostPerPieceColumnConfig[] = [
     primaryField: 'percMpRub',
     secondaryPercentField: 'percMpRubAvgPricePerc',
     valueType: 'rub',
-    tooltipText: 'Слева сумма расхода на 1 шт\n' + 'Справа % расхода от цены до СПП',
+    tooltipText:
+      'Слева комиссия WB на 1 единицу товара за день, по UNIT экономике. \nСправа % расхода от цены до СПП',
   },
   {
     id: 'delivery_mp_with_buyout_rub',
