@@ -40,6 +40,7 @@ export default function Sidebar() {
   const urlId = params?.id as string;
   const userWorkspaceId = user?.workspaceIds?.[0];
   const workspaceId = urlId || (userWorkspaceId ? String(userWorkspaceId) : undefined);
+  const currentWorkspaceId = workspaceId ? Number(workspaceId) : undefined;
   const [isCollapsed, setIsCollapsed] = useState(true);
   const { navigateToWorkspaceRoute } = useWorkspaceNavigation();
 
@@ -61,77 +62,77 @@ export default function Sidebar() {
       label: 'РНП',
       icon: RNPIcon,
       requiresWorkspace: true,
-      enabled: ENABLED_PAGES.RNP,
+      enabled: isPageEnabled(ENABLED_PAGES.RNP, currentWorkspaceId),
     },
     {
       href: getRoute(routes.CHECKLIST, workspaceId),
       label: 'Чек-лист',
       icon: ChecklistIcon,
       requiresWorkspace: false,
-      enabled: ENABLED_PAGES.Checklist,
+      enabled: isPageEnabled(ENABLED_PAGES.Checklist, currentWorkspaceId),
     },
     {
       href: '',
       label: 'Сводный чек-лист',
       icon: ChecklistIcon,
       requiresWorkspace: false,
-      enabled: ENABLED_PAGES.ConsolidatedChecklist,
+      enabled: isPageEnabled(ENABLED_PAGES.ConsolidatedChecklist, currentWorkspaceId),
     },
     {
       href: getRoute(routes.UNIT, workspaceId),
       label: 'Unit',
       icon: UnitIcon,
       requiresWorkspace: false,
-      enabled: isPageEnabled(ENABLED_PAGES.Unit, workspaceId ? Number(workspaceId) : undefined),
+      enabled: isPageEnabled(ENABLED_PAGES.Unit, currentWorkspaceId),
     },
     {
       href: getRoute(routes.PROMOTIONS, workspaceId),
       label: 'Раздачи',
       icon: PromotionsIcon,
       requiresWorkspace: false,
-      enabled: ENABLED_PAGES.Promotions,
+      enabled: isPageEnabled(ENABLED_PAGES.Promotions, currentWorkspaceId),
     },
     {
       href: '',
       label: 'ОпиУ',
       icon: OPIUIcon,
       requiresWorkspace: false,
-      enabled: ENABLED_PAGES.OPIU,
+      enabled: isPageEnabled(ENABLED_PAGES.OPIU, currentWorkspaceId),
     },
     {
       href: '',
       label: 'Фин отчет SKU',
       icon: FinReportSKUIcon,
       requiresWorkspace: false,
-      enabled: ENABLED_PAGES.FinReportSKU,
+      enabled: isPageEnabled(ENABLED_PAGES.FinReportSKU, currentWorkspaceId),
     },
     {
       href: getRoute(routes.JAM, workspaceId),
       label: 'Джем',
       icon: JamIcon,
       requiresWorkspace: false,
-      enabled: ENABLED_PAGES.Jam,
+      enabled: isPageEnabled(ENABLED_PAGES.Jam, currentWorkspaceId),
     },
     {
       href: '',
       label: 'Акции',
       icon: StockIcon,
       requiresWorkspace: false,
-      enabled: ENABLED_PAGES.Stock,
+      enabled: isPageEnabled(ENABLED_PAGES.Stock, currentWorkspaceId),
     },
     {
       href: '',
       label: 'Отчет Telegram',
       icon: TelegramReportIcon,
       requiresWorkspace: false,
-      enabled: ENABLED_PAGES.TelegramReport,
+      enabled: isPageEnabled(ENABLED_PAGES.TelegramReport, currentWorkspaceId),
     },
     {
       href: getRoute(routes.EXTERNAL_COSTS, workspaceId),
       label: 'Внешние расходы',
       icon: ExternalCostsIcon,
       requiresWorkspace: true,
-      enabled: ENABLED_PAGES.ExternalCosts,
+      enabled: isPageEnabled(ENABLED_PAGES.ExternalCosts, currentWorkspaceId),
     },
   ];
 
@@ -213,9 +214,7 @@ export default function Sidebar() {
             workspaceId={workspaceId}
             isCollapsed={isCollapsed}
             setIsCollapsed={setIsCollapsed}
-            disabled={
-              !isPageEnabled(ENABLED_PAGES.Planning, workspaceId ? Number(workspaceId) : undefined)
-            }
+            disabled={!isPageEnabled(ENABLED_PAGES.Planning, currentWorkspaceId)}
           />
         </div>
       </nav>
