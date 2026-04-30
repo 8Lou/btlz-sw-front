@@ -170,7 +170,7 @@ const PROFIT_PLANNING_MARGIN_COLUMNS: PlanProfitingColumnConfig[] = [
     id: 'margin_before_drr',
     header: () => (
       <InfoTooltip
-        text="Рассчитывается на основе средней цены в столбце AJ"
+        text="Рассчитывается на основе Средней цены до СПП"
         position="bottom"
         delay={300}
         className="!flex !items-center !justify-center !w-full"
@@ -187,7 +187,7 @@ const PROFIT_PLANNING_MARGIN_COLUMNS: PlanProfitingColumnConfig[] = [
     id: 'margin_with_drr',
     header: () => (
       <InfoTooltip
-        text="Рассчитывается на основе средней цены в столбце AJ"
+        text="Рассчитывается на основе Средней цены до СПП"
         position="bottom"
         delay={300}
         className="!flex !items-center !justify-center !w-full"
