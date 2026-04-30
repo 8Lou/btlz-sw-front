@@ -35,6 +35,10 @@ export interface ChecklistMaxValues {
   maxCpm: number;
   maxOrderPrice: number;
   maxCartPrice: number;
+  orderPricePolki?: number;
+  orderPriceSearch?: number;
+  cartPricePolki?: number;
+  cartPriceSearch?: number;
 }
 
 export interface ChecklistSummary {
@@ -137,6 +141,10 @@ export interface ChecklistSummary {
   ordersCountCanceled?: number;
   ordersSumRubReturned?: number;
   ordersCountReturned?: number;
+  orderPricePolki?: number;
+  orderPriceSearch?: number;
+  cartPricePolki?: number;
+  cartPriceSearch?: number;
 }
 
 export interface GradientValue {
@@ -273,6 +281,12 @@ export interface ChecklistDay {
   ordersCountCanceledFact: GradientValue;
   ordersSumRubReturnedFact: number;
   ordersCountReturnedFact: GradientValue;
+  entryPoints: {
+    orderPricePolki?: GradientValue;
+    orderPriceSearch?: GradientValue;
+    cartPricePolki?: GradientValue;
+    cartPriceSearch?: GradientValue;
+  };
 }
 
 export interface ChecklistResponse {

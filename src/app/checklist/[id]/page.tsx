@@ -202,6 +202,10 @@ export default function ChecklistPage() {
     conversionsCardRatingSubject: string;
     conversionsCardRatingSubjectRaw?: number;
     maxDrr: string;
+    orderPricePolki: string;
+    orderPriceSearch: string;
+    cartPricePolki: string;
+    cartPriceSearch: string;
   } = {
     headerThumbnail: {
       imageUrl: imageUrl ? imageUrl + PRODUCT_IMAGE_URL_SUFFIX : undefined,
@@ -258,6 +262,18 @@ export default function ChecklistPage() {
     maxDrr:
       formatFractionPercentNullable(checklistDisplay?.maxValues.maxDrr ?? null) ||
       formatFractionPercent(0, 2),
+    orderPricePolki:
+      formatCurrencyRubNullableShort(checklistDisplay?.maxValues.maxDrr ?? null) ||
+      formatFractionPercent(0, 1),
+    orderPriceSearch:
+      formatCurrencyRubNullableShort(checklistDisplay?.maxValues.maxDrr ?? null) ||
+      formatFractionPercent(0, 1),
+    cartPricePolki:
+      formatCurrencyRubNullableShort(checklistDisplay?.maxValues.maxDrr ?? null) ||
+      formatFractionPercent(0, 1),
+    cartPriceSearch:
+      formatCurrencyRubNullableShort(checklistDisplay?.maxValues.maxDrr ?? null) ||
+      formatFractionPercent(0, 1),
   };
 
   const table = useReactTable<ChecklistRow>({

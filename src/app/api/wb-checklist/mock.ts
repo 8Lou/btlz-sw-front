@@ -197,6 +197,12 @@ function buildMockDay(index: number, total: number, date: string): ChecklistDay 
     ordersCountCanceledFact: gv(ordersCountCanceledFactVal),
     ordersSumRubReturnedFact: Math.round(900 + t * 26_000),
     ordersCountReturnedFact: gv(ordersCountReturnedFactVal),
+    entryPoints: {
+      orderPricePolki: gv(0),
+      orderPriceSearch: gv(0),
+      cartPricePolki: gv(0),
+      cartPriceSearch: gv(0),
+    },
   } satisfies ChecklistDay;
 
   return day;

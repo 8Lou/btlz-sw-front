@@ -5,7 +5,7 @@ export interface SectionConfig {
   barColor?: string;
   fontColor?: string;
   defaultExpanded?: boolean;
-  columnIds?: string[];
+  columnIds?: readonly string[];
   barMarginLeft?: number;
   barHeaderHeight?: number;
   /** Смещение `top` (px) для липкой вертикальной подписи в теле бара; совпадайте с высотой sticky thead */
