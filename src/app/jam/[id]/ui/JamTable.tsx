@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { TanstackTable } from '@/shared/ui/table';
+import { TableLoadingOverlay, TanstackTable } from '@/shared/ui/table';
 import { rowSelectionOverlayClassName } from '@/shared/ui/table/rowSelectionOverlay';
 import type { TableBodyRowWrapperProps } from '@/shared/ui/table/TableBodyRow.types';
 import { type Table } from '@tanstack/react-table';
@@ -25,6 +25,7 @@ const config: TableConfig = {
 interface Props {
   table: Table<WbJamRowDto>;
   className?: string;
+  isLoading?: boolean;
 }
 
 function RowWrapper({
@@ -50,13 +51,16 @@ function RowWrapper({
   );
 }
 
-export function JamTable({ table, className }: Props) {
+export function JamTable({ table, className, isLoading = false }: Props) {
   return (
-    <TanstackTable
-      config={config}
-      table={table}
-      className={clsx('select-none', className)}
-      slots={{ RowWrapper }}
-    />
+    <div className={clsx('relative min-h-0', className)}>
+      <TanstackTable
+        config={config}
+        table={table}
+        className="h-full select-none"
+        slots={{ RowWrapper }}
+      />
+      {isLoading && <TableLoadingOverlay />}
+    </div>
   );
 }

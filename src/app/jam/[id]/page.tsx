@@ -17,6 +17,8 @@ import { getJamColumns, JAM_CLUSTER_COLUMN_ID } from '@/app/jam/[id]/columns';
 import { getWbJamData } from '@/api/wb-jam.api';
 import { useRequestErrorToast } from '@/hooks/useRequestErrorToast';
 
+type RequestStatus = 'idle' | 'loading' | 'success' | 'error';
+
 export default function JamPage() {
   const workspaceId = useWorkspaceId();
   const handleRequestError = useRequestErrorToast();
@@ -37,36 +39,53 @@ export default function JamPage() {
   const [rows, setRows] = useState<WbJamRowDto[]>([]);
   const [summary, setSummary] = useState<WbJamRowDto | null>(null);
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+  const [requestStatus, setRequestStatus] = useState<RequestStatus>('idle');
   const columns = useMemo(() => getJamColumns(rows), [rows]);
+  const hasRequestParams =
+    workspaceId != null && selectedNmIdNumber != null && dateFrom != null && dateTo != null;
 
   useEffect(() => {
-    if (!workspaceId || !selectedNmIdNumber || !dateFrom || !dateTo) {
+    if (!hasRequestParams) {
       setRows([]);
       setSummary(null);
       setRowSelection({});
+      setRequestStatus('idle');
       return;
     }
 
     let cancelled = false;
-    setRowSelection({});
+    const currentWorkspaceId = workspaceId;
+    const currentNmId = selectedNmIdNumber;
+    const currentDateFrom = dateFrom;
+    const currentDateTo = dateTo;
 
-    getWbJamData(workspaceId, selectedNmIdNumber, dateFrom, dateTo)
+    if (!currentWorkspaceId || !currentNmId || !currentDateFrom || !currentDateTo) {
+      setRequestStatus('idle');
+      return;
+    }
+
+    setRowSelection({});
+    setRequestStatus('loading');
+
+    getWbJamData(currentWorkspaceId, currentNmId, currentDateFrom, currentDateTo)
       .then((response) => {
         if (cancelled) return;
         setRows(response.rows);
         setSummary(response.summary);
+        setRequestStatus('success');
       })
       .catch((error) => {
         if (cancelled) return;
         handleRequestError(error, 'Не удалось загрузить данные джема');
         setRows([]);
         setSummary(null);
+        setRequestStatus('error');
       });
 
     return () => {
       cancelled = true;
     };
-  }, [workspaceId, selectedNmIdNumber, dateFrom, dateTo, handleRequestError]);
+  }, [hasRequestParams, workspaceId, selectedNmIdNumber, dateFrom, dateTo, handleRequestError]);
 
   const table = useReactTable({
     data: rows,
@@ -88,6 +107,8 @@ export default function JamPage() {
     },
   });
 
+  const showEmptyState = requestStatus === 'success' && rows.length === 0;
+
   return (
     <LayoutTablePage>
       <LayoutTablePage.Header>Джем</LayoutTablePage.Header>
@@ -102,8 +123,17 @@ export default function JamPage() {
           onPresetChange={handlePresetChange}
         />
 
-        <div className="overflow-hidden flex-1 flex flex-col min-h-0">
-          <JamTable table={table} className="flex-1 min-h-0" />
+        <div className="relative overflow-hidden flex-1 flex flex-col min-h-0">
+          <JamTable
+            table={table}
+            className="flex-1 min-h-0"
+            isLoading={requestStatus === 'loading'}
+          />
+          {showEmptyState && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 top-22.5 z-10 flex items-center justify-center text-sm text-gray-700">
+              Нет данных по товару
+            </div>
+          )}
         </div>
       </LayoutTablePage.Content>
     </LayoutTablePage>
