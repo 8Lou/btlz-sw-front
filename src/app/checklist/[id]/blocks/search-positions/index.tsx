@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
 import clsx from 'clsx';
 import { columnHelper } from '@/app/checklist/[id]/columns/utils';
@@ -12,6 +12,12 @@ import {
   useChecklistStore,
   type SearchPositionsGroupVariant,
 } from '@/app/checklist/[id]/model/checklistStore';
+import {
+  EMPTY_SEARCH_CLUSTER,
+  getOrderedSearchClusterOptions,
+  saveSearchPositionsClusters,
+} from '@/app/checklist/[id]/model/searchClustersSelection';
+import { useWorkspaceId } from '@/contexts/WorkspaceContext';
 
 const TRIPLET_LABEL = 'Позиции в поиске (кластеры)';
 
@@ -34,8 +40,6 @@ const HEADER_LEAF = clsx(
 );
 
 const TD_BASE = 'h-10! p-0! text-center! font-sans! text-sm! bg-white';
-
-const EMPTY_CLUSTER_OPTION = '__empty__';
 
 const LEAF_HEADERS = ['Частота 30Д', '% охвата', 'Средняя позиция'] as const;
 const SEARCH_POSITION_METRICS = {
@@ -65,7 +69,7 @@ function getClusterMetric(
   clusterKey: string,
   metricIndex: SearchPositionMetricIndex,
 ): SearchPositionMetric {
-  if (!clusterKey || clusterKey === EMPTY_CLUSTER_OPTION) return null;
+  if (!clusterKey || clusterKey === EMPTY_SEARCH_CLUSTER) return null;
   const cluster = row.searchClusters?.find((item) => item.searchCluster === clusterKey);
   if (!cluster) return null;
 
@@ -85,34 +89,30 @@ function formatMetricValue(
   return formatNumber(raw);
 }
 
+function selectDisplayValue(variant: string, options: string[], groupIndex: number): string {
+  if (variant && options.includes(variant)) return variant;
+  return options[groupIndex] ?? options[0] ?? EMPTY_SEARCH_CLUSTER;
+}
+
 function SearchPositionsVariantSelect({ groupIndex }: { groupIndex: number }) {
+  const workspaceId = useWorkspaceId();
   const variant = useChecklistStore((s) => s.searchPositionsGroupVariant[groupIndex]);
   const allRows = useChecklistStore((state) => state.allRows);
+  const nmId = useChecklistStore((s) => s.nmId);
   const setVariant = useChecklistStore((s) => s.setSearchPositionsGroupVariant);
   const options = useMemo(() => {
-    const seen = new Set<string>();
-    const result: string[] = [];
-    allRows.forEach((row) => {
-      row.searchClusters?.forEach((cluster) => {
-        if (cluster.searchCluster && !seen.has(cluster.searchCluster)) {
-          seen.add(cluster.searchCluster);
-          result.push(cluster.searchCluster);
-        }
-      });
-    });
-    return result.length ? result : [EMPTY_CLUSTER_OPTION];
+    const ordered = getOrderedSearchClusterOptions(allRows);
+    return ordered.length ? ordered : [EMPTY_SEARCH_CLUSTER];
   }, [allRows]);
-  const selectedValue =
-    variant && options.includes(variant) ? variant : (options[0] ?? EMPTY_CLUSTER_OPTION);
-
-  useEffect(() => {
-    if (variant !== selectedValue) {
-      setVariant(groupIndex, selectedValue);
-    }
-  }, [groupIndex, selectedValue, setVariant, variant]);
+  const selectedValue = selectDisplayValue(variant, options, groupIndex);
 
   const handleChange = (value: SearchPositionsGroupVariant) => {
     setVariant(groupIndex, value);
+    if (!workspaceId || !nmId) return;
+    const { searchPositionsGroupVariant } = useChecklistStore.getState();
+    const next = [...searchPositionsGroupVariant] as [string, string, string];
+    next[groupIndex] = value;
+    saveSearchPositionsClusters(workspaceId, nmId, next);
   };
 
   return (
@@ -120,7 +120,7 @@ function SearchPositionsVariantSelect({ groupIndex }: { groupIndex: number }) {
       options={options}
       defaultValue={selectedValue}
       onChange={handleChange}
-      renderLabel={(value) => (value === EMPTY_CLUSTER_OPTION ? '—' : value)}
+      renderLabel={(value) => (value === EMPTY_SEARCH_CLUSTER ? '—' : value)}
     />
   );
 }
