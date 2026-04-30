@@ -96,20 +96,20 @@ const coreFinancialMetrics = [
       tooltipText: 'Стоимость налога на 1 ед. товара (% + руб)',
     },
     columns: [
-      columnHelper.accessor('taxTotalPerc', {
+      columnHelper.accessor('taxTotalPercWithoutAdv', {
         header: '',
-        id: 'taxTotalPerc',
+        id: 'taxTotalPercWithoutAdv',
         size: WIDTHS.SM,
         meta: {
           tooltipText: 'Стоимость налога на 1 ед. товара, %',
           thStyles: defaultThStyles,
           hideHeader: true,
         },
-        cell: ({ row }) => formatPercentOrDash(row.original.taxTotalPerc, 1),
+        cell: ({ row }) => formatPercentOrDash(row.original.taxTotalPercWithoutAdv, 1),
       }),
-      columnHelper.accessor('taxTotalRub', {
+      columnHelper.accessor('taxTotalRubWithoutAdv', {
         header: '',
-        id: 'taxTotalRub',
+        id: 'taxTotalRubWithoutAdv',
         size: WIDTHS.LG,
         meta: {
           tooltipText: 'Стоимость налога на 1 ед. товара, руб',
@@ -117,9 +117,9 @@ const coreFinancialMetrics = [
           hideHeader: true,
         },
         cell: ({ row }) =>
-          row.original.taxTotalRub == null
+          row.original.taxTotalRubWithoutAdv == null
             ? '—'
-            : formatCurrencyRubNullable(row.original.taxTotalRub, 2),
+            : formatCurrencyRubNullable(row.original.taxTotalRubWithoutAdv, 2),
       }),
     ],
   }),

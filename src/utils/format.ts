@@ -40,8 +40,11 @@ export function formatCurrencyRubNullable(
   return formatCurrencyRub(num as number, minimumFraction, maximumFraction);
 }
 
-export function formatCurrencyRubNullableShort(value: number | string | null | undefined): string {
-  return formatCurrencyRubNullable(value).replace('₽', 'р.');
+export function formatCurrencyRubNullableShort(
+  value: number | string | null | undefined,
+  minFraction: number = 0,
+): string {
+  return formatCurrencyRubNullable(value).replace('₽', 'р.', minFraction);
 }
 
 export function formatPercentWithOptions(

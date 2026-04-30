@@ -69,7 +69,7 @@ const cartPricePolkiColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     thClassName:
       'overflow-visible [&::before]:hidden border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
     tdStyles: (row) => ({
-      background: colorScale(row.entryPoints.cartPricePolki?.gradientValue),
+      background: colorScale(row.entryPoints?.cartPricePolki?.gradientValue),
     }),
     tdClassName: 'p-0!',
     tooltipText: 'Данные из листа "Точки Входа”',
@@ -77,7 +77,7 @@ const cartPricePolkiColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   cell: ({ row }) => {
     return (
       <div className="w-full h-full flex gap-2.5 justify-center items-center">
-        {formatValueOrDash(row.original.entryPoints.cartPricePolki?.value, (v) =>
+        {formatValueOrDash(row.original.entryPoints?.cartPricePolki?.value, (v) =>
           formatCurrencyRubNullable(v, 2, 2),
         )}
       </div>
@@ -122,7 +122,7 @@ const cartPriceSearchColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     thClassName:
       'overflow-visible [&::before]:hidden border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
     tdStyles: (row) => ({
-      background: colorScale(row.entryPoints.cartPriceSearch?.gradientValue),
+      background: colorScale(row.entryPoints?.cartPriceSearch?.gradientValue),
     }),
     tdClassName: 'p-0! bg-white!',
     tooltipText: 'Данные из листа "Точки Входа”',
@@ -130,7 +130,7 @@ const cartPriceSearchColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   cell: ({ row }) => {
     return (
       <div className="w-full h-full flex gap-2.5 justify-center items-center">
-        {formatValueOrDash(row.original.entryPoints.cartPriceSearch?.value, (v) =>
+        {formatValueOrDash(row.original.entryPoints?.cartPriceSearch?.value, (v) =>
           formatCurrencyRubNullable(v, 2, 2),
         )}
       </div>
@@ -185,7 +185,7 @@ const orderPricePolkiColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     thClassName:
       'overflow-visible [&::before]:hidden border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
     tdStyles: (row) => ({
-      background: colorScale(row.entryPoints.orderPricePolki?.gradientValue),
+      background: colorScale(row.entryPoints?.orderPricePolki?.gradientValue),
     }),
     tdClassName: 'p-0!',
     tooltipText: 'Данные из листа "Точки Входа”',
@@ -193,7 +193,7 @@ const orderPricePolkiColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   cell: ({ row }) => {
     return (
       <div className="w-full h-full flex gap-2.5 justify-center items-center">
-        {formatValueOrDash(row.original.entryPoints.orderPricePolki?.value, (v) =>
+        {formatValueOrDash(row.original.entryPoints?.orderPricePolki?.value, (v) =>
           formatCurrencyRubNullable(v, 2, 2),
         )}
       </div>
@@ -238,7 +238,7 @@ const orderPriceSearchColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     thClassName:
       'overflow-visible [&::before]:hidden border-b! border-b-gray-600! h-full! font-sans! font-medium! text-sm! leading-[120%]! text-center! p-0! flex items-center justify-center',
     tdStyles: (row) => ({
-      background: colorScale(row.entryPoints.orderPriceSearch?.gradientValue),
+      background: colorScale(row.entryPoints?.orderPriceSearch?.gradientValue),
     }),
     tdClassName: 'p-0! bg-white!',
     tooltipText: 'Данные из листа "Точки Входа”',
@@ -246,7 +246,7 @@ const orderPriceSearchColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   cell: ({ row }) => {
     return (
       <div className="w-full h-full flex gap-2.5 justify-center items-center">
-        {formatValueOrDash(row.original.entryPoints.orderPriceSearch?.value, (v) =>
+        {formatValueOrDash(row.original.entryPoints?.orderPriceSearch?.value, (v) =>
           formatCurrencyRubNullable(v, 2, 2),
         )}
       </div>
