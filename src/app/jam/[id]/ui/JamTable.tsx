@@ -8,6 +8,7 @@ import { type TableConfig } from '@/shared/ui/table/config';
 
 const config: TableConfig = {
   enableLeftShadow: true,
+  headerDropShadowPinnedColumnOnly: true,
   headerHeight: 90,
   rowHeight: 40,
   estimateRowHeight: 40,
