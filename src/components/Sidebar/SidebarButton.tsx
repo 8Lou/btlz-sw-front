@@ -35,7 +35,7 @@ export const SidebarButton: React.FC<SidebarButtonProps> = ({
 
   return (
     <div
-      className={clsx('flex cursor-pointer', {
+      className={clsx('flex cursor-pointer w-full', {
         'justify-center': isCollapsed,
         'justify-start': !isCollapsed,
       })}
@@ -49,6 +49,7 @@ export const SidebarButton: React.FC<SidebarButtonProps> = ({
             'font-normal': !isActive,
             'cursor-not-allowed': !isAble,
             'opacity-50': !isAble,
+            'w-full': !isCollapsed,
           },
         )}
         role="link"

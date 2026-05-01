@@ -116,8 +116,8 @@ const warningColumnConfigs = [
     key: 'indicator',
     title: 'Показатель',
     headerClassName: 'w-25 h-full flex items-center justify-center',
-    cellClassName: clsx('w-25 px-3 py-2 flex items-center', headerCellClass),
-    useTooltip: false,
+    cellClassName: clsx('w-25 min-w-0 px-3 py-2 flex items-center', headerCellClass),
+    useTooltip: true,
   },
   {
     key: 'problem',
@@ -182,7 +182,12 @@ const WarningsList = () => {
                     <TruncatedTextWithTooltip
                       text={item[column.key]}
                       position="left"
-                      className="line-clamp-3"
+                      parentClassName={column.key === 'indicator' ? 'w-full min-w-0' : undefined}
+                      className={
+                        column.key === 'indicator'
+                          ? 'block w-full min-w-0 overflow-hidden text-ellipsis cursor-pointer'
+                          : 'line-clamp-3 cursor-pointer'
+                      }
                     />
                   ) : (
                     item[column.key]
