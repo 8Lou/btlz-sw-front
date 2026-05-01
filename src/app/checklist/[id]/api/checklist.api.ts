@@ -7,7 +7,7 @@ import type {
 
 export const USE_CHECKLIST_MOCK = false;
 
-const CHECKLIST_API_URL = USE_CHECKLIST_MOCK ? `${window?.origin ?? ''}/api-mock` : API_URL;
+const CHECKLIST_API_URL = USE_CHECKLIST_MOCK ? '/api-mock' : API_URL;
 
 const FOURTEEN_DAYS = 14;
 
@@ -25,10 +25,11 @@ export async function getWbChecklist(
   workspaceId: number,
   dateFrom: string,
 ): Promise<ChecklistResponse> {
-  const url = new URL(`${CHECKLIST_API_URL}/wb-checklist/getAll`);
-  url.searchParams.append('workspaceId', workspaceId.toString());
+  const url = `${CHECKLIST_API_URL}/wb-checklist/getAll?${new URLSearchParams({
+    workspaceId: workspaceId.toString(),
+  }).toString()}`;
 
-  const res = await fetch(url.toString(), {
+  const res = await fetch(url, {
     method: 'POST',
     headers: getAuthHeaders(),
     body: JSON.stringify({
@@ -44,10 +45,11 @@ export async function getWbChecklistFilters(
   workspaceId: number,
   body: ChecklistFiltersRequest,
 ): Promise<ChecklistFiltersResponse> {
-  const url = new URL(`${CHECKLIST_API_URL}/wb-checklist/filters`);
-  url.searchParams.append('workspaceId', workspaceId.toString());
+  const url = `${CHECKLIST_API_URL}/wb-checklist/filters?${new URLSearchParams({
+    workspaceId: workspaceId.toString(),
+  }).toString()}`;
 
-  const res = await fetch(url.toString(), {
+  const res = await fetch(url, {
     method: 'POST',
     headers: getAuthHeaders(),
     body: JSON.stringify(body),

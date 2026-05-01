@@ -1,0 +1,659 @@
+{
+  "warnings": [],
+  "general": {
+    "imageUrl": "https://basket-12.wbbasket.ru/vol1722/part172251/123456789/",
+    "nmId": "123456789",
+    "title": "Тестовый Товар: Трусы высокие кружевные набор 5 штук",
+    "category": "Трусы",
+    "vendorCode": "K-N1",
+    "brand": "ИП Тест",
+    "cabinetName": "ИП Тест"
+  },
+  "conversion": {
+    "avgCtrRsAuto": 0.0426,
+    "avgCtrRsManual": 0.0348,
+    "avgCtrSearchAuto": 0.0475,
+    "avgCtrSearchManual": 0.0597,
+    "avgCtrPpc": 0.0536,
+    "avgCtrAuto": 0.0451,
+    "avgCtrManual": 0.0473,
+    "clickToCartSubject": 0.0846,
+    "cartToOrderSubject": 0.2623,
+    "clickToOrderSubject": 0.0204,
+    "buyoutPercentSubject": 0.7838,
+    "cardRatingSubject": 4.91
+  },
+  "maxValues": {
+    "maxDrr": 0.1633,
+    "maxCpc": 10.6123,
+    "maxCpm": 706.5831,
+    "maxOrderPrice": 736.6655,
+    "maxCartPrice": 78.1621,
+    "cartPricePolki": null,
+    "cartPriceSearch": null,
+    "orderPricePolki": null,
+    "orderPriceSearch": null
+  },
+  "summary": {
+    "viewsAuto": 8131,
+    "clicksAuto": 589,
+    "ctrAuto": 0.0724,
+    "cpcAuto": 1.6037,
+    "cpmAuto": 116.1702,
+    "advSumAuto": 944.58,
+    "viewsRsAuto": 8123,
+    "clicksRsAuto": 588,
+    "ctrRsAuto": 0.0724,
+    "cpcRsAuto": 1.6048,
+    "cpmRsAuto": 116.1664,
+    "advSumRsAuto": 943.62,
+    "viewsSearchAuto": 8,
+    "clicksSearchAuto": 1,
+    "ctrSearchAuto": 0.125,
+    "cpcSearchAuto": 0.96,
+    "cpmSearchAuto": 120,
+    "advSumSearchAuto": 0.96,
+    "viewsManual": 0,
+    "clicksManual": 0,
+    "ctrManual": null,
+    "cpcManual": null,
+    "cpmManual": null,
+    "advSumManual": 0,
+    "viewsRsManual": 0,
+    "clicksRsManual": 0,
+    "ctrRsManual": null,
+    "cpcRsManual": null,
+    "cpmRsManual": null,
+    "advSumRsManual": 0,
+    "viewsSearchManual": 0,
+    "clicksSearchManual": 0,
+    "ctrSearchManual": null,
+    "cpcSearchManual": null,
+    "cpmSearchManual": null,
+    "advSumSearchManual": 0,
+    "viewsPpc": 0,
+    "clicksPpc": 0,
+    "ctrPpc": null,
+    "cpcPpc": null,
+    "cpmPpc": null,
+    "advSumPpc": 0,
+    "openCardCountJam": 1,
+    "advSum": 944.58,
+    "externalCosts": 0,
+    "advPercent": 0.0201,
+    "maxAdvPercent": 0.0201,
+    "cardRating": 4.82,
+    "ordersCountTotalCentral": 1,
+    "localizationPercentCentral": 1,
+    "ordersPercentCentral": 0.25,
+    "ordersCountTotalNorthwest": 0,
+    "localizationPercentNorthwest": 0,
+    "ordersPercentNorthwest": 0,
+    "ordersCountTotalSouthCaucasus": 0,
+    "localizationPercentSouthCaucasus": 0,
+    "ordersPercentSouthCaucasus": 0,
+    "ordersCountTotalVolga": 1,
+    "localizationPercentVolga": 1,
+    "ordersPercentVolga": 0.25,
+    "ordersCountTotalFareast": 1,
+    "localizationPercentFareast": 0,
+    "ordersPercentFareast": 0.25,
+    "ordersCountTotalUral": 1,
+    "localizationPercentUral": 0,
+    "ordersPercentUral": 0.25,
+    "addToCartCount": 116,
+    "cardPrice": 8.14,
+    "addToCartConversion": 0.1314,
+    "ordersSumRub": 46977,
+    "ordersCount": 21,
+    "orderPrice": 44.98,
+    "cartPricePolki": 11.31,
+    "cartPriceSearch": 0.14,
+    "orderPricePolki": 88.79,
+    "orderPriceSearch": 0.5,
+    "cartToOrderConversion": 0.181,
+    "promoSum": 0,
+    "promoCount": 0,
+    "promoTotalCost": 0,
+    "clickToOrderConversion": 0.0238,
+    "ordersBuyoutsSumRubFact": 0,
+    "ordersBuyoutsCountFact": 0,
+    "ordersSumRubCanceledFact": 0,
+    "ordersCountCanceledFact": 0,
+    "ordersSumRubReturnedFact": 0,
+    "ordersCountReturnedFact": 0,
+    "buyoutPercentMonth": 0.737,
+    "buyoutPercentDay": null,
+    "ordersBuyoutsSumRub": 0,
+    "ordersBuyoutsCount": 0,
+    "ordersSumRubCanceled": 0,
+    "ordersCountCanceled": 0,
+    "ordersSumRubReturned": 0,
+    "ordersCountReturned": 0
+  },
+  "days": [
+    {
+      "date": "2026-04-30",
+      "viewsAuto": 8131,
+      "clicksAuto": {
+        "value": 589,
+        "gradientValue": null
+      },
+      "ctrAuto": 0.0724,
+      "ctrAutoSubjectDiff": 0.0273,
+      "cpcAuto": {
+        "value": 1.6,
+        "gradientValue": null
+      },
+      "cpmAuto": {
+        "value": 116,
+        "gradientValue": null
+      },
+      "advSumAuto": 944.58,
+      "viewsRsAuto": 8123,
+      "clicksRsAuto": {
+        "value": 588,
+        "gradientValue": null
+      },
+      "ctrRsAuto": 0.0724,
+      "ctrRsAutoSubjectDiff": 0.0298,
+      "cpcRsAuto": {
+        "value": 1.6,
+        "gradientValue": null
+      },
+      "cpmRsAuto": {
+        "value": 116,
+        "gradientValue": null
+      },
+      "advSumRsAuto": 943.62,
+      "viewsSearchAuto": 8,
+      "clicksSearchAuto": {
+        "value": 1,
+        "gradientValue": null
+      },
+      "ctrSearchAuto": 0.125,
+      "ctrSearchAutoSubjectDiff": 0.0775,
+      "cpcSearchAuto": {
+        "value": 0.12,
+        "gradientValue": null
+      },
+      "cpmSearchAuto": {
+        "value": 15,
+        "gradientValue": null
+      },
+      "advSumSearchAuto": 0.96,
+      "viewsManual": 0,
+      "clicksManual": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "ctrManual": 0,
+      "ctrManualSubjectDiff": -0.0473,
+      "cpcManual": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "cpmManual": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "advSumManual": 0,
+      "viewsRsManual": 0,
+      "clicksRsManual": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "ctrRsManual": 0,
+      "ctrRsManualSubjectDiff": -0.0348,
+      "cpcRsManual": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "cpmRsManual": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "advSumRsManual": 0,
+      "viewsSearchManual": 0,
+      "clicksSearchManual": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "ctrSearchManual": 0,
+      "ctrSearchManualSubjectDiff": -0.0597,
+      "cpcSearchManual": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "cpmSearchManual": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "advSumSearchManual": 0,
+      "viewsPpc": 0,
+      "clicksPpc": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "ctrPpc": 0,
+      "ctrPpcSubjectDiff": 0.0536,
+      "cpcPpc": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "cpmPpc": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "advSumPpc": 0,
+      "openCardCountJam": {
+        "value": 1,
+        "gradientValue": null
+      },
+      "organicPercent": {
+        "value": 0.3318,
+        "gradientValue": null
+      },
+      "openCardCount": {
+        "value": 883,
+        "gradientValue": null
+      },
+      "openCardDynamic": -0.8827,
+      "advSum": 944.58,
+      "externalCosts": 0,
+      "externalSources": "",
+      "advPercent": {
+        "value": 0.0201,
+        "gradientValue": null
+      },
+      "inWayToClient": 504,
+      "inWayFromClient": 71,
+      "returnsPlan": 204,
+      "stocksTotal": {
+        "value": 1964,
+        "gradientValue": null
+      },
+      "stocksRub": 1056000,
+      "returnsPlanRub": 122130,
+      "allStocksRub": {
+        "value": 1178130,
+        "gradientValue": null
+      },
+      "ordersDyn": {
+        "value": 99,
+        "gradientValue": null
+      },
+      "stocksEnoughFor": {
+        "value": 17.78,
+        "gradientValue": null
+      },
+      "stocksEnoughForWithBuyoutPerc": {
+        "value": 26.91,
+        "gradientValue": null
+      },
+      "valuationCount": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "cardRating": 4.82,
+      "stocks": 1760,
+      "stocksSizes": {
+        "L": 0,
+        "2XL": 0,
+        "3XL": 0,
+        "4XL": 0,
+        "6XL": 0,
+        "15XL": 0,
+        "100XL": 84,
+        "42-44": 143,
+        "44-46": 170,
+        "46-48": 194,
+        "48-50": 199,
+        "50-52": 233,
+        "52-54": 213,
+        "54-56": 146,
+        "56-58": 132,
+        "60-62": 111,
+        "62-64": 134,
+        "ОБРАЗЕЦ 1ШТ": 1
+      },
+      "localization": {
+        "value": 0.6047,
+        "gradientValue": null
+      },
+      "ordersCountTotalCentral": 1,
+      "localizationPercentCentral": {
+        "value": 1,
+        "gradientValue": null
+      },
+      "ordersCountTotalNorthwest": 0,
+      "localizationPercentNorthwest": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "ordersCountTotalSouthCaucasus": 0,
+      "localizationPercentSouthCaucasus": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "ordersCountTotalVolga": 1,
+      "localizationPercentVolga": {
+        "value": 1,
+        "gradientValue": null
+      },
+      "ordersCountTotalFareast": 1,
+      "localizationPercentFareast": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "ordersCountTotalUral": 1,
+      "localizationPercentUral": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "addToCartCount": {
+        "value": 116,
+        "gradientValue": null
+      },
+      "cardPrice": {
+        "value": 8.14,
+        "gradientValue": null
+      },
+      "addToCartConversion": 0.1314,
+      "ordersSumRub": 46977,
+      "ordersCount": {
+        "value": 21,
+        "gradientValue": null
+      },
+      "orderPrice": {
+        "value": 44.98,
+        "gradientValue": null
+      },
+      "cartToOrderConversion": 0.181,
+      "promoSum": 0,
+      "promoCount": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "promoTotalCost": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "clickToOrderConversion": {
+        "value": 0.0238,
+        "gradientValue": null
+      },
+      "ordersBuyoutsSumRubFact": 0,
+      "ordersBuyoutsCountFact": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "ordersSumRubCanceledFact": 0,
+      "ordersCountCanceledFact": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "ordersSumRubReturnedFact": 0,
+      "ordersCountReturnedFact": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "buyoutPercentMonth": {
+        "value": 0.737,
+        "gradientValue": null
+      },
+      "buyoutPercentDay": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "ordersBuyoutsSumRub": 0,
+      "ordersBuyoutsCount": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "ordersSumRubCanceled": 0,
+      "ordersCountCanceled": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "ordersSumRubReturned": 0,
+      "ordersCountReturned": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "ordersFinalizationRate": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "avgPrice": {
+        "value": 2237,
+        "gradientValue": null
+      },
+      "unitExpenses": 1727.56,
+      "sebesRub": {
+        "value": 600,
+        "gradientValue": null
+      },
+      "sebesRubAvgPricePerc": 0.2682,
+      "markirovkaRub": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "markirovkaRubAvgPricePerc": 0,
+      "percMpRub": {
+        "value": 771.76,
+        "gradientValue": null
+      },
+      "percMpRubAvgPricePerc": 0.345,
+      "deliveryMpWithBuyoutRub": {
+        "value": 181.34,
+        "gradientValue": null
+      },
+      "deliveryMpWithBuyoutRubAvgPricePerc": 0.0811,
+      "hranenieRub": {
+        "value": 5.47,
+        "gradientValue": null
+      },
+      "hranenieRubAvgPricePerc": 0.0024,
+      "acquiringRub": {
+        "value": 60.12,
+        "gradientValue": null
+      },
+      "acquiringRubAvgPricePerc": 0.0269,
+      "priemkaRub": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "priemkaRubAvgPricePerc": 0,
+      "taxTotalRub": {
+        "value": 108.87,
+        "gradientValue": null
+      },
+      "taxTotalRubAvgPricePerc": 0.0487,
+      "additionalCosts": {
+        "value": 0,
+        "gradientValue": null
+      },
+      "additionalCostsAvgPricePerc": 0,
+      "spp": {
+        "value": 0.27,
+        "gradientValue": null
+      },
+      "avgPriceWithSpp": {
+        "value": 1633.01,
+        "gradientValue": null
+      },
+      "margWithoutAdv": {
+        "value": 0.2277,
+        "gradientValue": null
+      },
+      "margWithAdv": {
+        "value": 0.1996,
+        "gradientValue": null
+      },
+      "profitWithoutAdv": {
+        "value": 7641.6,
+        "gradientValue": null
+      },
+      "profitWithAdv": {
+        "value": 6697.02,
+        "gradientValue": null
+      },
+      "krrr": {
+        "value": 0.8764,
+        "gradientValue": null
+      },
+      "profitPlan": {
+        "value": 613.89,
+        "gradientValue": null
+      },
+      "profitFulfilled": {
+        "value": 10.9092,
+        "gradientValue": null
+      },
+      "entryPoints": null,
+      "searchClusters": [
+        {
+          "searchCluster": "трусы женский",
+          "frequency30d": 3402,
+          "coveragePercent": null,
+          "avgPosition": 23,
+          "avgPositionGradient": 0.7895
+        },
+        {
+          "searchCluster": "трусы женские набор",
+          "frequency30d": 1928,
+          "coveragePercent": null,
+          "avgPosition": 14.5,
+          "avgPositionGradient": 0.8789
+        },
+        {
+          "searchCluster": "трусы",
+          "frequency30d": 648,
+          "coveragePercent": null,
+          "avgPosition": 19,
+          "avgPositionGradient": 0.8316
+        },
+        {
+          "searchCluster": "трусы для женщин из хлопка",
+          "frequency30d": 574,
+          "coveragePercent": null,
+          "avgPosition": 22,
+          "avgPositionGradient": 0.8
+        },
+        {
+          "searchCluster": "трусы с высокой посадкой женские",
+          "frequency30d": 502,
+          "coveragePercent": null,
+          "avgPosition": 98,
+          "avgPositionGradient": 0
+        },
+        {
+          "searchCluster": "трусы кружевные женские",
+          "frequency30d": 326,
+          "coveragePercent": null,
+          "avgPosition": 3,
+          "avgPositionGradient": 1
+        },
+        {
+          "searchCluster": "комплект нижнего белья женский",
+          "frequency30d": 123,
+          "coveragePercent": null,
+          "avgPosition": null,
+          "avgPositionGradient": null
+        },
+        {
+          "searchCluster": "трусы женские с высокой талией набор",
+          "frequency30d": 75,
+          "coveragePercent": null,
+          "avgPosition": 14,
+          "avgPositionGradient": 0.8842
+        },
+        {
+          "searchCluster": "насос для матраса",
+          "frequency30d": 62,
+          "coveragePercent": null,
+          "avgPosition": 4,
+          "avgPositionGradient": 0.9895
+        },
+        {
+          "searchCluster": "нижнее белье для женщин",
+          "frequency30d": 28,
+          "coveragePercent": null,
+          "avgPosition": null,
+          "avgPositionGradient": null
+        },
+        {
+          "searchCluster": "трусы с высокой посадкой",
+          "frequency30d": 16,
+          "coveragePercent": null,
+          "avgPosition": null,
+          "avgPositionGradient": null
+        },
+        {
+          "searchCluster": "женские трусы с кружевом",
+          "frequency30d": 5,
+          "coveragePercent": null,
+          "avgPosition": null,
+          "avgPositionGradient": null
+        },
+        {
+          "searchCluster": "трусы женские гипюровые",
+          "frequency30d": 4,
+          "coveragePercent": null,
+          "avgPosition": 15,
+          "avgPositionGradient": 0.8737
+        },
+        {
+          "searchCluster": "трусы женские набор хлопок высокие",
+          "frequency30d": 1,
+          "coveragePercent": null,
+          "avgPosition": 12,
+          "avgPositionGradient": 0.9053
+        },
+        {
+          "searchCluster": "трусы женские 100% хлопок набор",
+          "frequency30d": 1,
+          "coveragePercent": null,
+          "avgPosition": 78,
+          "avgPositionGradient": 0.2105
+        },
+        {
+          "searchCluster": "трусы женские набор кружевные 54-56",
+          "frequency30d": 1,
+          "coveragePercent": null,
+          "avgPosition": null,
+          "avgPositionGradient": null
+        },
+        {
+          "searchCluster": "женские трусы хб",
+          "frequency30d": 1,
+          "coveragePercent": null,
+          "avgPosition": null,
+          "avgPositionGradient": null
+        },
+        {
+          "searchCluster": "трусы 58-60 женские красивые 5 штук",
+          "frequency30d": 1,
+          "coveragePercent": null,
+          "avgPosition": 60,
+          "avgPositionGradient": 0.4
+        },
+        {
+          "searchCluster": "трусики женские слипы кружевные цвет розово-золотой",
+          "frequency30d": 1,
+          "coveragePercent": null,
+          "avgPosition": 4,
+          "avgPositionGradient": 0.9895
+        },
+        {
+          "searchCluster": "трусы женские кружевные наборы",
+          "frequency30d": 0,
+          "coveragePercent": null,
+          "avgPosition": null,
+          "avgPositionGradient": null
+        }
+      ]
+    }
+  ]
+}
