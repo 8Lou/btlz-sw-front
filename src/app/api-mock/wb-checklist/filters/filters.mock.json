@@ -1,0 +1,220 @@
+{
+  "filters": [
+    {
+      "type": "nmId",
+      "label": "SKU",
+      "values": [
+        {
+          "title": "Тестовый Товар: Трусы высокие кружевные набор 5 штук",
+          "value": "123456789",
+          "vendorCode": "K-N1",
+          "imageUrl": "https://basket-12.wbbasket.ru/vol1722/part172251/123456789/"
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Категория",
+      "values": [
+        {
+          "title": "Бюстгальтеры",
+          "value": "Бюстгальтеры"
+        },
+        {
+          "title": "Трусы",
+          "value": "Трусы"
+        }
+      ]
+    },
+    {
+      "type": "tag",
+      "label": "Теги",
+      "values": [
+        {
+          "title": "10Х",
+          "value": "4"
+        },
+        {
+          "title": "B-N",
+          "value": "2"
+        },
+        {
+          "title": "K-N",
+          "value": "3"
+        },
+        {
+          "title": "S-N",
+          "value": "1"
+        },
+        {
+          "title": "Вед",
+          "value": "6"
+        },
+        {
+          "title": "СР",
+          "value": "5"
+        }
+      ]
+    },
+    {
+      "type": "tradeMark",
+      "label": "Бренды",
+      "values": [
+        {
+          "title": "CF Brand",
+          "value": "CF Brand"
+        },
+        {
+          "title": "ИП Тест",
+          "value": "ИП Тест"
+        },
+        {
+          "title": "Golden Size",
+          "value": "Golden Size"
+        }
+      ]
+    },
+    {
+      "type": "splice",
+      "label": "Склейка",
+      "values": [
+        {
+          "title": "157386699 - S-N6",
+          "value": "157386699"
+        },
+        {
+          "title": "188298268 - B-N1",
+          "value": "188298268"
+        },
+        {
+          "title": "203642998 - C_lace_n16",
+          "value": "203642998"
+        },
+        {
+          "title": "218688628 - S-N2-print",
+          "value": "218688628"
+        },
+        {
+          "title": "231559641 - K-N6",
+          "value": "231559641"
+        },
+        {
+          "title": "232812072 - trusi_slip_n3_pudr_roz_ser_ch_bel-пастель",
+          "value": "232812072"
+        },
+        {
+          "title": "236912626 - trusi_slip_n3_pudr_roz_ser_ch_bel",
+          "value": "236912626"
+        },
+        {
+          "title": "243160188 - trusi_slip_n2_bel+sir+kr+sin+ch",
+          "value": "243160188"
+        },
+        {
+          "title": "258745952 - C_slips_n2",
+          "value": "258745952"
+        },
+        {
+          "title": "267179662 - K1-N1",
+          "value": "267179662"
+        },
+        {
+          "title": "406547183 - K-N16red",
+          "value": "406547183"
+        },
+        {
+          "title": "454027344 - C_bikini_n1",
+          "value": "454027344"
+        },
+        {
+          "title": "485082317 - K-N3-print",
+          "value": "485082317"
+        },
+        {
+          "title": "614368106 - PREMIUM-K9",
+          "value": "614368106"
+        },
+        {
+          "title": "628931870 - K-N17 Golden Size",
+          "value": "628931870"
+        },
+        {
+          "title": "647977077 - Premium-B401",
+          "value": "647977077"
+        },
+        {
+          "title": "656433111 - Premium-B410",
+          "value": "656433111"
+        },
+        {
+          "title": "802795624 - Premium-U02H",
+          "value": "802795624"
+        },
+        {
+          "title": "1188657596 - K-N3cott",
+          "value": "1188657596"
+        },
+        {
+          "title": "1445913835 - K-N12black",
+          "value": "1445913835"
+        },
+        {
+          "title": "1446112150 - Premium K-10",
+          "value": "1446112150"
+        },
+        {
+          "title": "1446116509 - Premium-S12",
+          "value": "1446116509"
+        },
+        {
+          "title": "1548905892 - К-N2",
+          "value": "1548905892"
+        },
+        {
+          "title": "1597226198 - K-N3",
+          "value": "1597226198"
+        }
+      ]
+    },
+    {
+      "type": "cabinet",
+      "label": "Кабинет",
+      "values": [
+        {
+          "title": "ООО \"ПРЕМИУМ\"",
+          "value": "399dd0a3-6069-4418-8e67-d500b3f8999c"
+        },
+        {
+          "title": "ИП Сафонова Г. П.",
+          "value": "d1c1c1a8-e88f-41f3-a540-143061ab6748"
+        },
+        {
+          "title": "ИП Тест",
+          "value": "fc5e367e-a60c-4a67-a6d4-3b6636dd8de8"
+        }
+      ]
+    },
+    {
+      "type": "abc",
+      "label": "ABC-анализ",
+      "values": [
+        {
+          "title": "Удерживать",
+          "value": "Удерживать"
+        },
+        {
+          "title": "ТОП Развивать",
+          "value": "ТОП Развивать"
+        },
+        {
+          "title": "Развивать",
+          "value": "Развивать"
+        },
+        {
+          "title": "Сливать",
+          "value": "Сливать"
+        }
+      ]
+    }
+  ]
+}

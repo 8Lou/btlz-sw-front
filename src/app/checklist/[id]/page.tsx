@@ -20,8 +20,7 @@ import {
 import type { ChecklistRow } from './model/ChecklistRow';
 import ChecklistTable from './ui/ChecklistTable';
 import { ChecklistTableToolbar } from './ui/ChecklistTableToolbar';
-import { getWbChecklist, getDateFrom, getWbChecklistFilters, USE_CHECKLIST_MOCK } from './api';
-import { CHECKLIST_MOCK } from '@/app/api/wb-checklist/mock';
+import { getWbChecklist, getDateFrom, getWbChecklistFilters } from './api';
 import {
   formatCurrencyRubNullableShort,
   formatFractionPercent,
@@ -161,7 +160,6 @@ export default function ChecklistPage() {
 
   const checklistDisplay = useMemo<ChecklistResponse | undefined>(() => {
     if (data?.days?.length) return data;
-    if (USE_CHECKLIST_MOCK) return CHECKLIST_MOCK;
     return data;
   }, [data]);
 
