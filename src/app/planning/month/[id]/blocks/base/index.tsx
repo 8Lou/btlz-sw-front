@@ -11,7 +11,6 @@ import { columnHelper, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
 import { getAbcColor } from '../../model/AbcCategory';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import type { PlanningTableBlock } from '../types';
-import { formatValueOrDash } from '@/utils/format';
 
 const thLavenderBase = clsx(
   '!bg-lavender !font-medium !font-sans border-b border-gray-600 leading-[120%]',
@@ -38,7 +37,7 @@ export const baseBlockColumns = [
     header: 'Товар',
     size: WIDTHS.XL5 + SORT_ICON_COLUMN_WIDTH,
     enableHiding: true,
-    cell: ({ row }) => <ProductCell row={row} />,
+    cell: ({ row, table }) => <ProductCell row={row} table={table} />,
     meta: {
       thClassName: clsx(thLavenderBase),
       tdClassName: clsx('bg-white'),
@@ -54,7 +53,7 @@ export const baseBlockColumns = [
   columnHelper.accessor('abcCategory', {
     id: 'abc_category',
     header: 'ABC\nанализ\n30Д',
-    size: WIDTHS.XL + SORT_ICON_COLUMN_WIDTH,
+    size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
     cell: (ctx) => <AbcAnalysisCell row={ctx.row} />,
     meta: {
       thClassName: abcAnalysisThClassName,
@@ -117,7 +116,6 @@ export const baseBlockColumns = [
     enableSorting: false,
     meta: {
       thClassName: clsx(thLavenderBase),
-      tooltipText: true,
       tdClassName: clsx('bg-white'),
       disableCellSelection: true,
       disableMouseCellSelection: true,
@@ -162,7 +160,7 @@ export const baseBlockColumns = [
         headerLabel: 'Позиция по запросу',
         getExportValue: (cell) => {
           const raw = cell.getValue();
-          return formatValueOrDash(raw, (value) => String(value));
+          return raw == null ? '' : String(raw);
         },
       },
       cell: (ctx) => <RequestedPositionCell row={ctx.row} />,

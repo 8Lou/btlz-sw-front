@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import MonthlyPlanningTable from '../MonthlyPlanningTable';
+import { TableDataProvider } from '../../context/TableDataContext';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 
 const columnHelper = createColumnHelper<MonthlyPlanningRow>();
@@ -17,7 +18,16 @@ function TableWrapper() {
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
-  return <MonthlyPlanningTable table={table} />;
+  return (
+    <TableDataProvider
+      updateRowData={() => {}}
+      enqueuePlanningMutation={async (fn) => {
+        await fn();
+      }}
+    >
+      <MonthlyPlanningTable table={table} />
+    </TableDataProvider>
+  );
 }
 
 describe('MonthlyPlanningTable', () => {

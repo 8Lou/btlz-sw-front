@@ -182,8 +182,15 @@ const COLORS = {
   RED: '#e67c73',
   ORANGE: '#f3a96d',
   YELLOW: '#fbd880',
+  MARGIN_MID: '#ffd667',
   GREEN_LIGHT: '#abc978',
   GREEN: '#57bb8a',
+} as const;
+
+export const MARGIN_PLAN_DIVERGING_HEX = {
+  low: COLORS.RED,
+  mid: COLORS.MARGIN_MID,
+  high: COLORS.GREEN,
 } as const;
 
 export const COLOR_SCALE_COLORS = {
@@ -199,6 +206,11 @@ export const COLOR_SCALE_COLORS = {
   },
   text: {
     white: 'var(--color-white)',
+  },
+  planMargin: {
+    low: 'var(--color-margin-scale-low)',
+    mid: 'var(--color-margin-scale-mid)',
+    high: 'var(--color-margin-scale-high)',
   },
   token: {
     white: 'var(--color-white)',

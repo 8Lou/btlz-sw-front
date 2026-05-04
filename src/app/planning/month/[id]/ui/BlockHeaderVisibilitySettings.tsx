@@ -72,11 +72,11 @@ export default function BlockHeaderVisibilitySettings<TRowData extends RowData>(
   );
 
   const handleSelectAll = () => {
-    allHeaderColumns.forEach((col) => handleToggleVisibility(col, true));
+    table.toggleAllColumnsVisible(true);
   };
 
   const handleReset = () => {
-    allHeaderColumns.forEach((col) => handleToggleVisibility(col, false));
+    table.toggleAllColumnsVisible(false);
   };
 
   return (
@@ -96,7 +96,7 @@ export default function BlockHeaderVisibilitySettings<TRowData extends RowData>(
             />
           </div>
           <div className="absolute left-0 w-full border border-gray-200" />
-          <div className="-mx-2 px-2 py-2 h-80 overflow-y-auto overscroll-y-contain">
+          <div className="-mx-2 px-2 py-2 h-80 overflow-y-auto">
             {filteredCols.map((column, i) => (
               <div
                 className={clsx('cursor-pointer h-10 flex items-center border-gray-400', {

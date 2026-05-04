@@ -24,18 +24,14 @@ interface MonthPickerProps {
 
 export default function MonthPicker({ month, year, onMonthChange }: MonthPickerProps) {
   const currentMonth = useMemo(() => month || new Date().getMonth() + 1, [month]);
-  const currentYear = useMemo(() => year ?? new Date().getFullYear(), [year]);
   const monthLabel = useMemo(() => getMonthLabel(currentMonth), [currentMonth]);
 
   const dateFromLabel = useMemo(() => {
-    const start = getThirtyDayDataWindowStartDate(currentMonth, currentYear);
+    const start = getThirtyDayDataWindowStartDate(currentMonth, year);
     return formatDateToRu(start);
-  }, [currentMonth, currentYear]);
+  }, [currentMonth, year]);
 
-  const selectedDate = useMemo(
-    () => getSelectedDate(currentMonth, currentYear),
-    [currentMonth, currentYear],
-  );
+  const selectedDate = useMemo(() => getSelectedDate(currentMonth, year), [currentMonth, year]);
 
   return (
     <InfoTooltip

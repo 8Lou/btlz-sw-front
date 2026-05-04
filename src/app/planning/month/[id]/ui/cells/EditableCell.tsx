@@ -6,7 +6,8 @@ import { EditableCell as SharedEditableCell } from '@/shared/ui/table/cells/edit
 import { useTableData } from '../../context/TableDataContext';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { selectScrollAndActivateEditableCell } from '@/shared/lib/cellTableNavigation';
-import { parseNumberValue } from '@/utils/format';
+import { parseNumberValue, roundTo } from '@/utils/format';
+import { parsePercentInput } from '@/app/planning/month/[id]/blocks/lib/parsers';
 import {
   getCellElement,
   useCellSelectionStore,
@@ -18,6 +19,9 @@ interface EditableCellProps {
   fieldName: keyof MonthlyPlanningRow;
   formatValue?: (val: number | string | null | undefined) => string;
   parseValue?: (str: string) => number | null;
+  /** Округлять до этого числа знаков при редактировании. По умолчанию: 0 для всех полей,
+   *  кроме процентных (там сохраняется точность исходного значения). */
+  editFractionDigits?: number;
 }
 
 export default function EditableCell({
@@ -25,6 +29,7 @@ export default function EditableCell({
   fieldName,
   formatValue = (val) => (val === null || val === undefined ? '' : String(val)),
   parseValue = parseNumberValue,
+  editFractionDigits,
 }: EditableCellProps) {
   const { onUpsertAndRefetch, editableCellStore, updateRowData } = useTableData();
   const nmId = cell.row.original.nmId;
@@ -70,10 +75,8 @@ export default function EditableCell({
         return;
       }
 
-      // Оптимистично показываем введённое значение (без ререндера всей таблицы — patch в zustand)
       updateRowData(nmId, { [fieldName]: normalizedValue } as Partial<MonthlyPlanningRow>);
 
-      // Апсерт в фоне; ошибка — откатываем и логируем
       void onUpsertAndRefetch?.([
         {
           nmId,
@@ -92,21 +95,28 @@ export default function EditableCell({
       e: React.KeyboardEvent<HTMLInputElement>,
       controls: {
         save: () => Promise<boolean>;
-        saveInBackground: () => void;
         cancel: () => void;
       },
     ): boolean => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        controls.saveInBackground();
-        moveSelection('down');
+        void (async () => {
+          const saved = await controls.save();
+          if (saved) {
+            moveSelection('down');
+          }
+        })();
         return true;
       }
 
       if (e.key === 'Tab') {
         e.preventDefault();
-        controls.saveInBackground();
-        moveSelection(e.shiftKey ? 'left' : 'right');
+        void (async () => {
+          const saved = await controls.save();
+          if (saved) {
+            moveSelection(e.shiftKey ? 'left' : 'right');
+          }
+        })();
         return true;
       }
 
@@ -122,14 +132,26 @@ export default function EditableCell({
     [colIndex, moveSelection, rowIndex],
   );
 
+  // Процентные поля хранятся как доля (0.2), но в редакторе показываем процент (20) —
+  // умножаем на 100 и округляем до 2 знаков. Округление сохранения не применяется,
+  // чтобы не потерять точность дробных процентов (1.75% → 0.0175).
+  const isPercentField = parseValue === parsePercentInput;
+  const resolvedEditFractionDigits = editFractionDigits ?? (isPercentField ? undefined : 0);
+  const percentToEditStr = isPercentField
+    ? (v: number | null) => (v == null ? '' : String(roundTo(v * 100, 2)))
+    : undefined;
+
   return (
     <SharedEditableCell
       cell={normalizedCell}
       editableCellStore={editableCellStore}
       onSave={handleSave}
+      editInputSelection="cursorEnd"
       displayValueOverride={optimisticValue}
       formatValue={formatValue}
       parseValue={parseValue}
+      editFractionDigits={resolvedEditFractionDigits}
+      toEditStr={percentToEditStr}
       activationTitle="Клик для редактирования"
       displayClassName="px-2"
       editingClassName="bg-primary-clarity-light"

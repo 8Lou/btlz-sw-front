@@ -68,6 +68,7 @@ import {
   skuSelectorResponseToFilterSources,
   filterFilterSourcesToPlannedNmIds,
 } from './lib/planMonthSkuFilterSources';
+import { nullsLastSorting } from './lib/sorting';
 import {
   getDefaultExpandedSections,
   loadExpandedSections,
@@ -78,7 +79,19 @@ import { useResetCellOptimisticStoreOnContextChange } from './hooks/useResetCell
 import { useMonthPlanningTableVisibility } from './hooks/useMonthPlanningTableVisibility';
 import { useCellOptimisticStore } from './store/cellOptimisticStore';
 
+const TABLE_DEFAULT_COLUMN = {
+  sortingFn: nullsLastSorting,
+};
+
 const PINNED_COLUMNS = ['product', 'nm_id'] as const;
+
+// Секции, состояние которых синхронизируется с чекбоксом «Понедельный расчёт плана».
+const WEEKLY_SECTION_IDS = [
+  'weekly_plan_calculation',
+  'orders_plan',
+  'buyouts_plan',
+  'plan_by_week2',
+] as const;
 
 export default function MonthlyPlanningPage() {
   const { isAuth } = useAuthRedirect();
@@ -345,6 +358,8 @@ export default function MonthlyPlanningPage() {
   }, [monthlyPlanningData, isPlaceholderData]);
 
   const weeklyCalcSyncedRef = useRef(false);
+  const weeklyCalculationPrevRef = useRef<MonthlyPlanningFilters['isWeeklyCalculation']>(undefined);
+
   useEffect(() => {
     if (filters.isWeeklyCalculation === undefined) return;
 
@@ -360,11 +375,39 @@ export default function MonthlyPlanningPage() {
 
   // Оптимистичные правки идут в отдельный zustand-стор, а не в page.tsx state —
   // чтобы редактирование одной ячейки НЕ ререндерило всю таблицу. Stable callback ⇒
-  // TableDataProvider context не пересоздаётся; ячейки подписываются точечно через
-  // selectOptimisticFieldValue.
+  // TableDataProvider context не пересоздаётся; ячейки подписываются точечно на патч.
   const updateRowData = useCallback((nmId: number, updates: Partial<MonthlyPlanningRow>) => {
     useCellOptimisticStore.getState().applyPatch(nmId, updates);
   }, []);
+
+  // Чекбокс «Понедельный расчёт плана» сворачивает/разворачивает понедельные секции.
+  // Первое зафиксированное значение фильтра не трогает expandedSections — сохраняем localStorage.
+  useEffect(() => {
+    const cur = filters.isWeeklyCalculation;
+    if (cur === undefined) {
+      weeklyCalculationPrevRef.current = undefined;
+      return;
+    }
+
+    const prev = weeklyCalculationPrevRef.current;
+    if (prev === undefined) {
+      weeklyCalculationPrevRef.current = cur;
+      return;
+    }
+    if (prev === cur) {
+      return;
+    }
+
+    weeklyCalculationPrevRef.current = cur;
+    const shouldExpand = cur === true;
+    setExpandedSections((previous) => {
+      const next = { ...previous };
+      for (const sectionId of WEEKLY_SECTION_IDS) {
+        next[sectionId] = shouldExpand;
+      }
+      return next;
+    });
+  }, [filters.isWeeklyCalculation]);
 
   const planningMutationQueueRef = useRef<Promise<void>>(Promise.resolve());
 
@@ -625,6 +668,7 @@ export default function MonthlyPlanningPage() {
     onColumnVisibilityChange,
     onSortingChange: handleSortingChange,
     meta: { totals },
+    defaultColumn: TABLE_DEFAULT_COLUMN,
     initialState: {
       columnPinning: { left: [...PINNED_COLUMNS] },
     },

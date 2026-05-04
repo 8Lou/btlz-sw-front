@@ -28,10 +28,7 @@ export function getDynamicsBackgroundClassName(value: number): string {
   return DYNAMICS_BG_CLASS.neutral;
 }
 
-type RowWithDynamics = Pick<
-  MonthlyPlanningRow,
-  'ordersDynamicsPrevMonth' | 'drrPrevMonth' | 'nmId'
->;
+type RowWithDynamics = Pick<MonthlyPlanningRow, 'ordersDynamicsPrevMonth'>;
 
 export function getDynamicsBgStyleForRow(row: RowWithDynamics): { backgroundColor: string } {
   const value = row.ordersDynamicsPrevMonth ?? 0;

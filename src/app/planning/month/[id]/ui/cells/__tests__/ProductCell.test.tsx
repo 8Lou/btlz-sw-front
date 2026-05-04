@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { Row } from '@tanstack/react-table';
+import { Row, Table } from '@tanstack/react-table';
 import ProductCell from '../ProductCell';
 import type { MonthlyPlanningRow } from '../../../model/MonthlyPlanningRow';
 import { TableDataProvider } from '../../../context/TableDataContext';
@@ -9,6 +9,7 @@ function renderWithProvider(row: Row<MonthlyPlanningRow>) {
   const updateRowData = jest.fn();
   const setFilters = jest.fn();
   const enqueuePlanningMutation = (fn: () => Promise<void>) => fn();
+  const table = {} as Table<MonthlyPlanningRow>;
   return render(
     <TableDataProvider
       updateRowData={updateRowData}
@@ -17,7 +18,7 @@ function renderWithProvider(row: Row<MonthlyPlanningRow>) {
       setFilters={setFilters}
       filters={{}}
     >
-      <ProductCell row={row} />
+      <ProductCell row={row} table={table} />
     </TableDataProvider>,
   );
 }

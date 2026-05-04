@@ -6,210 +6,186 @@ import type { MonthlyPlanningRow } from '@/app/planning/month/[id]/model/Monthly
 import type { MonthlyPlanningTotals } from '@/app/planning/month/[id]/model/MonthlyPlanningTotals';
 import {
   columnHelper,
+  getColumnSortIconState,
+  type PlanningTotalsHeaderContext,
   SORT_ICON_COLUMN_WIDTH,
   WIDTHS,
 } from '@/app/planning/month/[id]/blocks/utils';
 import { CENTER_CELL_CLASS } from '@/app/planning/month/[id]/blocks/constants';
 import clsx from 'clsx';
-import { formatCurrencyRubNullable, formatNumber, formatValueOrDash } from '@/utils/format';
+import { formatCurrencyRub, formatCurrencyRubNullable, formatNumber } from '@/utils/format';
 import { useWeek5Days } from '@/app/planning/month/[id]/lib/week-days';
+import SortIcon from '@/shared/ui/table/SortIcon';
 
-const borderBottomLight = 'border-b-1 border-b-gray-300';
-const borderBottomDark = 'border-b-1 border-b-gray-600';
 const weekSeparatorBorder = 'border-r border-r-gray-600';
-const fontStyle = '!font-sans !font-medium';
 
-const groupThClassName = clsx(borderBottomLight, fontStyle, '!bg-lavender', '[&::before]:hidden');
-const groupThWithRightBorder = clsx(groupThClassName, weekSeparatorBorder);
-const leafThClassName = clsx(borderBottomDark, fontStyle, '!bg-lavender');
+// Стили заимствованы из plan-drr — единый формат шапки.
+const STYLES = {
+  headerSub: clsx('h-7.5 flex items-center justify-center font-medium text-sm', 'leading-[100%]'),
+  cell: clsx('w-full h-full flex items-center justify-center'),
+  thBase: clsx('!bg-lavender !font-sans !p-0 [&::before]:hidden', 'flex flex-col'),
+  tdBase: clsx('bg-gray-100', 'text-center'),
+} as const;
 
-const tdClassName = clsx('bg-gray-100', 'text-center');
-const tdWithRightBorder = clsx(tdClassName, weekSeparatorBorder);
+const groupThClassName =
+  '!bg-lavender [&::before]:hidden !border-b !border-gray-300 !max-h-15 !min-h-7.5 !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0';
 
-const BUYOUTS_WEEK_NAMES: Record<number, string> = {
-  1: 'Неделя 1',
-  2: 'Неделя 2',
-  3: 'Неделя 3',
-  4: 'Неделя 4',
-  5: 'Неделя 5',
-};
-
-const Week5GroupHeader = () => {
+const Week5DaysSuffix = () => {
   const days = useWeek5Days();
-  return <>{`Неделя 5 (${days} дн.)`}</>;
+  return <>{` (${days} дн.)`}</>;
 };
 
-function buildWeekGroup(weekKey: number) {
-  const sumKey = `buyoutsSumW${weekKey}` as keyof MonthlyPlanningRow;
-  const countKey = `buyoutsCountW${weekKey}` as keyof MonthlyPlanningRow;
-  const totalsSumKey = `buyoutsSumW${weekKey}` as keyof MonthlyPlanningTotals;
-  const totalsCountKey = `buyoutsCountW${weekKey}` as keyof MonthlyPlanningTotals;
-  const weekName = BUYOUTS_WEEK_NAMES[weekKey] ?? `Неделя ${weekKey}`;
-  return [
-    columnHelper.accessor((row) => row[sumKey] as number, {
-      id: `buyouts_plan_w${weekKey}_sum`,
-      header: ({ table }) =>
-        table.options.meta?.totals?.[totalsSumKey] == null
-          ? '—'
-          : formatCurrencyRubNullable(table.options.meta?.totals?.[totalsSumKey]),
-      size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
-      meta: {
-        showSortIcon: true,
-        thClassName: leafThClassName,
-        tdClassName: tdClassName,
-        headerLabel: `Сумма (${weekName})`,
-        getExportValue: (cell) => {
-          const raw = cell.getValue();
-          return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
-        },
-      },
-      cell: ({ getValue }) => (
-        <span className={CENTER_CELL_CLASS}>
-          {formatValueOrDash(getValue(), (v) => formatCurrencyRubNullable(v))}
-        </span>
-      ),
-    }),
-    columnHelper.accessor((row) => row[countKey] as number, {
-      id: `buyouts_plan_w${weekKey}_count`,
-      header: ({ table }) => {
-        const value = table.options.meta?.totals?.[totalsCountKey];
-        return formatValueOrDash(value, (v) => formatNumber(v));
-      },
-      size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
-      meta: {
-        showSortIcon: true,
-        thClassName: leafThClassName,
-        tdClassName: tdWithRightBorder,
-        headerLabel: `Кол-во (${weekName})`,
-        getExportValue: (cell) => String(cell.getValue() ?? ''),
-      },
-      cell: ({ getValue }) => {
-        const value = getValue();
-        return (
-          <span className={CENTER_CELL_CLASS}>
-            {formatValueOrDash(value, (v) => formatNumber(v))}
-          </span>
-        );
-      },
-    }),
-  ];
+interface BuyoutsLeafConfig {
+  id: string;
+  fieldName: keyof MonthlyPlanningRow;
+  totalsKey: keyof MonthlyPlanningTotals;
+  format: 'rub' | 'number';
+  /** Заголовок колонки. Может быть строкой или ReactNode (например, для Недели 5 с динамическим числом дней). */
+  name: React.ReactNode;
+  /** Чёткий разделитель справа (например, в конце пары неделя/месяц). */
+  withRightBorder?: boolean;
+  exportLabel: string;
 }
 
-const buyoutsPlanBlockColumns = [
-  columnHelper.group({
-    id: 'buyouts_plan_section',
-    header: 'План по Выкупам',
-    meta: {
-      thClassName: groupThWithRightBorder,
+const LEAF_CONFIGS: BuyoutsLeafConfig[] = [
+  ...[1, 2, 3, 4].flatMap((w) => [
+    {
+      id: `buyouts_plan_w${w}_sum`,
+      fieldName: `buyoutsSumW${w}` as keyof MonthlyPlanningRow,
+      totalsKey: `buyoutsSumW${w}` as keyof MonthlyPlanningTotals,
+      format: 'rub' as const,
+      name: `Неделя ${w}, ₽`,
+      exportLabel: `Сумма (Неделя ${w})`,
     },
-    columns: [
-      columnHelper.group({
-        id: 'buyouts_plan_week_1',
-        header: 'Неделя 1',
-        meta: {
-          thClassName: groupThClassName,
-          headerLabel: 'Неделя 1 (выкупы)',
-        },
-        columns: buildWeekGroup(1),
-      }),
-      columnHelper.group({
-        id: 'buyouts_plan_week_2',
-        header: 'Неделя 2',
-        meta: {
-          thClassName: groupThClassName,
-          headerLabel: 'Неделя 2 (выкупы)',
-        },
-        columns: buildWeekGroup(2),
-      }),
-      columnHelper.group({
-        id: 'buyouts_plan_week_3',
-        header: 'Неделя 3',
-        meta: {
-          thClassName: groupThClassName,
-          headerLabel: 'Неделя 3 (выкупы)',
-        },
-        columns: buildWeekGroup(3),
-      }),
-      columnHelper.group({
-        id: 'buyouts_plan_week_4',
-        header: 'Неделя 4',
-        meta: {
-          thClassName: groupThClassName,
-          headerLabel: 'Неделя 4 (выкупы)',
-        },
-        columns: buildWeekGroup(4),
-      }),
-      columnHelper.group({
-        id: 'buyouts_plan_week_5',
-        header: () => <Week5GroupHeader />,
-        size: WIDTHS.XL3 + SORT_ICON_COLUMN_WIDTH * 2,
-        meta: {
-          thClassName: groupThClassName,
-          headerLabel: 'Неделя 5 (выкупы)',
-        },
-        columns: buildWeekGroup(5),
-      }),
-      columnHelper.group({
-        id: 'buyouts_plan_month',
-        header: 'Месяц',
-        meta: {
-          thClassName: groupThWithRightBorder,
-          headerLabel: 'План месяц (выкупы)',
-        },
-        columns: [
-          columnHelper.accessor('buyoutsSum', {
-            id: 'buyouts_plan_month_sum',
-            header: ({ table }) =>
-              table.options.meta?.totals?.buyoutsSum == null
-                ? '—'
-                : formatCurrencyRubNullable(table.options.meta?.totals?.buyoutsSum),
-            size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
-            meta: {
-              showSortIcon: true,
-              thClassName: leafThClassName,
-              tdClassName: tdClassName,
-              headerLabel: 'Сумма (Месяц)',
-              getExportValue: (cell) => {
-                const raw = cell.getValue();
-                return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
-              },
-            },
-            cell: ({ getValue }) => (
-              <span className={CENTER_CELL_CLASS}>
-                {formatValueOrDash(getValue(), (v) => formatCurrencyRubNullable(v))}
-              </span>
-            ),
-          }),
-          columnHelper.accessor('buyoutsCount', {
-            id: 'buyouts_plan_month_count',
-            header: ({ table }) => {
-              const value = table.options.meta?.totals?.buyoutsCount;
-              return formatValueOrDash(value, (v) => formatNumber(v));
-            },
-            size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
-            meta: {
-              showSortIcon: true,
-              thClassName: clsx(leafThClassName, weekSeparatorBorder),
-              tdClassName: tdWithRightBorder,
-              headerLabel: 'Кол-во (Месяц)',
-              getExportValue: (cell) => String(cell.getValue() ?? ''),
-            },
-            cell: ({ getValue }) => {
-              const value = getValue();
-              return (
-                <span className={CENTER_CELL_CLASS}>
-                  {formatValueOrDash(value, (v) => formatNumber(v))}
-                </span>
-              );
-            },
-          }),
-        ],
-      }),
-    ],
-  }),
+    {
+      id: `buyouts_plan_w${w}_count`,
+      fieldName: `buyoutsCountW${w}` as keyof MonthlyPlanningRow,
+      totalsKey: `buyoutsCountW${w}` as keyof MonthlyPlanningTotals,
+      format: 'number' as const,
+      name: `Неделя ${w}, шт`,
+      withRightBorder: true,
+      exportLabel: `Кол-во (Неделя ${w})`,
+    },
+  ]),
+  {
+    id: 'buyouts_plan_w5_sum',
+    fieldName: 'buyoutsSumW5',
+    totalsKey: 'buyoutsSumW5',
+    format: 'rub',
+    name: (
+      <>
+        Неделя 5<Week5DaysSuffix />, ₽
+      </>
+    ),
+    exportLabel: 'Сумма (Неделя 5)',
+  },
+  {
+    id: 'buyouts_plan_w5_count',
+    fieldName: 'buyoutsCountW5',
+    totalsKey: 'buyoutsCountW5',
+    format: 'number',
+    name: (
+      <>
+        Неделя 5<Week5DaysSuffix />, шт
+      </>
+    ),
+    withRightBorder: true,
+    exportLabel: 'Кол-во (Неделя 5)',
+  },
+  {
+    id: 'buyouts_plan_month_sum',
+    fieldName: 'buyoutsSum',
+    totalsKey: 'buyoutsSum',
+    format: 'rub',
+    name: 'Месяц, ₽',
+    exportLabel: 'Сумма (Месяц)',
+  },
+  {
+    id: 'buyouts_plan_month_count',
+    fieldName: 'buyoutsCount',
+    totalsKey: 'buyoutsCount',
+    format: 'number',
+    name: 'Месяц, шт',
+    withRightBorder: true,
+    exportLabel: 'Кол-во (Месяц)',
+  },
 ];
 
-const buyoutsPlanColumnIds = [
+function renderTotalsHeader(config: BuyoutsLeafConfig) {
+  // eslint-disable-next-line react/display-name
+  return ({ column, table }: PlanningTotalsHeaderContext) => {
+    const sortState = getColumnSortIconState(column);
+    const canSort = column.getCanSort();
+    const sortHandler = column.getToggleSortingHandler();
+    const totalRaw = table.options.meta?.totals?.[config.totalsKey];
+    const totalNum = typeof totalRaw === 'number' ? totalRaw : 0;
+    const totalText =
+      config.format === 'rub' ? formatCurrencyRub(totalNum) : formatNumber(totalNum);
+
+    const headerClass = clsx('!bg-lavender', STYLES.headerSub);
+
+    return (
+      <div
+        className={clsx('flex flex-col h-full w-full', canSort && 'cursor-pointer')}
+        onClick={canSort ? sortHandler : undefined}
+        role={canSort ? 'button' : undefined}
+        tabIndex={canSort ? 0 : undefined}
+      >
+        <div className={clsx(headerClass, '!border-b !border-gray-300')}>{config.name}</div>
+        <div className={clsx(headerClass, 'flex flex-row items-center')}>
+          <div className="min-h-0 min-w-0 flex-1" aria-hidden />
+          <div className="flex min-h-0 min-w-0 shrink items-center justify-center px-1">
+            {totalText}
+          </div>
+          <div className="flex min-h-0 min-w-0 flex-1 items-center justify-end pr-0.5">
+            {canSort ? <SortIcon width={14} height={14} sortState={sortState} /> : null}
+          </div>
+        </div>
+      </div>
+    );
+  };
+}
+
+const buyoutsPlanLeafColumns = LEAF_CONFIGS.map((config) =>
+  columnHelper.accessor((row) => row[config.fieldName] as number, {
+    id: config.id,
+    header: renderTotalsHeader(config),
+    size:
+      config.format === 'rub'
+        ? WIDTHS.SM + SORT_ICON_COLUMN_WIDTH
+        : WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
+    meta: {
+      showSortIcon: false,
+      thClassName: clsx(STYLES.thBase, config.withRightBorder && weekSeparatorBorder),
+      tdClassName: clsx(STYLES.tdBase, config.withRightBorder && weekSeparatorBorder),
+      headerLabel: config.exportLabel,
+      getExportValue: (cell) => {
+        const raw = cell.getValue();
+        if (typeof raw !== 'number') return '';
+        return config.format === 'rub' ? (formatCurrencyRubNullable(raw) ?? '') : String(raw);
+      },
+    },
+    cell: ({ getValue }) =>
+      config.format === 'rub' ? (
+        <span className={CENTER_CELL_CLASS}>{formatCurrencyRubNullable(getValue())}</span>
+      ) : (
+        <span className={CENTER_CELL_CLASS}>{formatNumber(getValue() ?? 0)}</span>
+      ),
+  }),
+);
+
+const buyoutsPlanGroupColumn = columnHelper.group({
+  id: 'buyouts_plan_section',
+  header: 'План по Выкупам',
+  meta: {
+    thClassName: clsx(groupThClassName, weekSeparatorBorder),
+  },
+  columns: buyoutsPlanLeafColumns,
+});
+
+// Понедельные колонки сворачиваются вместе с секцией. Месячный итог
+// (buyouts_plan_month_*) всегда виден — он не входит в columnIds.
+const buyoutsPlanWeeklyColumnIds = [
   'buyouts_plan_w1_sum',
   'buyouts_plan_w1_count',
   'buyouts_plan_w2_sum',
@@ -220,18 +196,16 @@ const buyoutsPlanColumnIds = [
   'buyouts_plan_w4_count',
   'buyouts_plan_w5_sum',
   'buyouts_plan_w5_count',
-  'buyouts_plan_month_sum',
-  'buyouts_plan_month_count',
 ];
 
 export const buyoutsPlanBlock: PlanningTableBlock<MonthlyPlanningRow> = {
   id: 'buyouts_plan',
   section: {
     id: 'buyouts_plan',
-    label: 'План по Выкупам',
+    label: 'План по выкупам (понедельно)',
     barColor: 'var(--color-lavender)',
     defaultExpanded: true,
-    columnIds: buyoutsPlanColumnIds,
+    columnIds: buyoutsPlanWeeklyColumnIds,
   },
-  columns: buyoutsPlanBlockColumns as ColumnDef<MonthlyPlanningRow>[],
+  columns: [buyoutsPlanGroupColumn] as ColumnDef<MonthlyPlanningRow>[],
 };

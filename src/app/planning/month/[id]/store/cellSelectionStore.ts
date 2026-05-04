@@ -144,6 +144,36 @@ export function getCellSelectionVisualFlat(
   };
 }
 
+/** Визуальное состояние ячейки относительно «бегущей рамки» (скопированный диапазон). */
+export function getCopyMarqueeVisualFlat(
+  state: { copyMarquee: CellSelectionRange | null },
+  rowIndex: number,
+  colIndex: number,
+): CellSelectionVisualFlat {
+  const m = state.copyMarquee ? normalizeRange(state.copyMarquee) : null;
+  if (!m) {
+    return {
+      selected: false,
+      edgeTop: false,
+      edgeBottom: false,
+      edgeLeft: false,
+      edgeRight: false,
+    };
+  }
+  const inside =
+    rowIndex >= m.startRow &&
+    rowIndex <= m.endRow &&
+    colIndex >= m.startCol &&
+    colIndex <= m.endCol;
+  return {
+    selected: inside,
+    edgeTop: inside && rowIndex === m.startRow,
+    edgeBottom: inside && rowIndex === m.endRow,
+    edgeLeft: inside && colIndex === m.startCol,
+    edgeRight: inside && colIndex === m.endCol,
+  };
+}
+
 const THROTTLE_MS = 32;
 
 let extendRafId: number | null = null;
@@ -176,26 +206,79 @@ export function clearCellElementRegistry() {
   cellElementRegistry.clear();
 }
 
+/** Контекст последнего mousedown — нужен, чтобы отличать «click по уже выделенной ячейке» (запуск редактора) от «начало drag-выделения». */
+export type MouseDownContext = {
+  row: number;
+  col: number;
+  /** Была ли ячейка единственной выделенной до mousedown */
+  wasAlreadySingleSelected: boolean;
+  /** Появилось ли расширение выделения (mouseenter в другую ячейку) */
+  dragOccurred: boolean;
+};
+
 type CellSelectionStore = {
   table: Table<RowData> | null;
   selection: CellSelectionRange | null;
   isPointerDown: boolean;
+  mouseDownContext: MouseDownContext | null;
+  /** «Бегущая рамка» вокруг скопированного диапазона (как в Google Sheets). */
+  copyMarquee: CellSelectionRange | null;
   setTable: (table: Table<RowData> | null) => void;
+  setCopyMarquee: (range: CellSelectionRange) => void;
+  clearCopyMarquee: () => void;
+  /** Начало взаимодействия мышью на ячейке. Кэширует, была ли она уже выделена единственной. */
+  beginPointerSelection: (rowIndex: number, colIndex: number) => void;
   startSelection: (rowIndex: number, colIndex: number) => void;
   extendSelection: (rowIndex: number, colIndex: number) => void;
   clearSelection: () => void;
   releasePointer: () => void;
   selectCell: (rowIndex: number, colIndex: number) => void;
+  setSelection: (range: CellSelectionRange) => void;
+  /** Возвращает контекст mousedown и сбрасывает его. Вызывается из onClick для решения select-vs-edit. */
+  consumeMouseDownContext: () => MouseDownContext | null;
   getSelectedSingleCell: () => CellCoord | null;
   getNextCell: (direction: 'right' | 'left' | 'down' | 'up') => CellCoord | null;
 };
+
+function isCurrentSingleSelected(
+  selection: CellSelectionRange | null,
+  row: number,
+  col: number,
+): boolean {
+  if (!selection) return false;
+  const n = normalizeRange(selection);
+  return n.startRow === row && n.endRow === row && n.startCol === col && n.endCol === col;
+}
 
 export const useCellSelectionStore = create<CellSelectionStore>((set, get) => ({
   table: null,
   selection: null,
   isPointerDown: false,
+  mouseDownContext: null,
+  copyMarquee: null,
 
   setTable: (table) => set({ table }),
+  setCopyMarquee: (range) => set({ copyMarquee: { ...range } }),
+  clearCopyMarquee: () => set({ copyMarquee: null }),
+
+  beginPointerSelection: (rowIndex, colIndex) => {
+    const wasAlreadySingleSelected = isCurrentSingleSelected(get().selection, rowIndex, colIndex);
+    set({
+      isPointerDown: true,
+      mouseDownContext: {
+        row: rowIndex,
+        col: colIndex,
+        wasAlreadySingleSelected,
+        dragOccurred: false,
+      },
+      selection: {
+        startRow: rowIndex,
+        startCol: colIndex,
+        endRow: rowIndex,
+        endCol: colIndex,
+      },
+    });
+  },
 
   startSelection: (rowIndex, colIndex) => {
     set({
@@ -220,6 +303,9 @@ export const useCellSelectionStore = create<CellSelectionStore>((set, get) => ({
         lastExtendTime = now;
         extendPending = null;
         const prev = get().selection;
+        const ctx = get().mouseDownContext;
+        const isDifferentFromAnchor =
+          ctx == null || ctx.row !== pending.rowIndex || ctx.col !== pending.colIndex;
         set({
           selection: prev
             ? { ...prev, endRow: pending.rowIndex, endCol: pending.colIndex }
@@ -229,6 +315,10 @@ export const useCellSelectionStore = create<CellSelectionStore>((set, get) => ({
                 endRow: pending.rowIndex,
                 endCol: pending.colIndex,
               },
+          mouseDownContext:
+            ctx && isDifferentFromAnchor && !ctx.dragOccurred
+              ? { ...ctx, dragOccurred: true }
+              : ctx,
         });
       } else {
         extendRafId = requestAnimationFrame(run);
@@ -245,14 +335,25 @@ export const useCellSelectionStore = create<CellSelectionStore>((set, get) => ({
       cancelAnimationFrame(extendRafId);
       extendRafId = null;
     }
-    set({ selection: null, isPointerDown: false });
+    set({ selection: null, isPointerDown: false, mouseDownContext: null });
   },
 
-  releasePointer: () => set({ isPointerDown: false }),
+  releasePointer: () => {
+    // Если был drag без последующего click (mousedown/mouseup на разных ячейках —
+    // браузер не диспатчит click), контекст должен быть сброшен здесь, иначе
+    // следующий программный click (от Tab/Enter) ошибочно подхватит dragOccurred.
+    const ctx = get().mouseDownContext;
+    if (ctx?.dragOccurred) {
+      set({ isPointerDown: false, mouseDownContext: null });
+    } else {
+      set({ isPointerDown: false });
+    }
+  },
 
   selectCell: (rowIndex, colIndex) => {
     set({
       isPointerDown: false,
+      mouseDownContext: null,
       selection: {
         startRow: rowIndex,
         startCol: colIndex,
@@ -260,6 +361,16 @@ export const useCellSelectionStore = create<CellSelectionStore>((set, get) => ({
         endCol: colIndex,
       },
     });
+  },
+
+  setSelection: (range) => {
+    set({ selection: { ...range } });
+  },
+
+  consumeMouseDownContext: () => {
+    const ctx = get().mouseDownContext;
+    if (ctx) set({ mouseDownContext: null });
+    return ctx;
   },
 
   getSelectedSingleCell: () => {
@@ -330,7 +441,73 @@ export function normalizeRangeForCopy(range: CellSelectionRange): CellSelectionR
   return normalizeRange(range);
 }
 
-/** Подключает table к стору и глобальные pointer-обработчики. Рендерить один раз вокруг таблицы. */
+/**
+ * Парсит TSV из буфера обмена (Sheets/Excel): табы, `\r\n` / `\n`, поля в кавычках и `""`.
+ * Должен соответствовать обратному преобразованию в {@link buildTSV}.
+ *
+ * TODO: логика разрослась — вынести в отдельный модуль, покрыть тестами и упростить чтение
+ * (например явные фазы или конечный автомат вместо одного цикла со флагом `inQuotes`).
+ */
+export function parseTSV(text: string): string[][] {
+  const rows: string[][] = [];
+  let cur: string[] = [];
+  let field = '';
+  let inQuotes = false;
+
+  const len = text.length;
+  for (let i = 0; i < len; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += ch;
+      }
+      continue;
+    }
+    if (ch === '"' && field === '') {
+      inQuotes = true;
+      continue;
+    }
+    if (ch === '\t') {
+      cur.push(field);
+      field = '';
+      continue;
+    }
+    if (ch === '\r') {
+      if (text[i + 1] === '\n') i++;
+      cur.push(field);
+      rows.push(cur);
+      cur = [];
+      field = '';
+      continue;
+    }
+    if (ch === '\n') {
+      cur.push(field);
+      rows.push(cur);
+      cur = [];
+      field = '';
+      continue;
+    }
+    field += ch;
+  }
+  if (field !== '' || cur.length > 0) {
+    cur.push(field);
+    rows.push(cur);
+  }
+  while (rows.length > 0) {
+    const last = rows[rows.length - 1];
+    if (last.length === 1 && last[0] === '') rows.pop();
+    else break;
+  }
+  return rows;
+}
+
 export function CellSelectionStoreBridge<TRow extends RowData>({
   table,
   children,
@@ -342,6 +519,7 @@ export function CellSelectionStoreBridge<TRow extends RowData>({
     useCellSelectionStore.getState().setTable(table as Table<RowData>);
     return () => {
       useCellSelectionStore.getState().setTable(null);
+      useCellSelectionStore.getState().clearCopyMarquee();
       clearCellElementRegistry();
     };
   }, [table]);

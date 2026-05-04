@@ -13,8 +13,8 @@ describe('planByWeekDrrBlock', () => {
     expect(planByWeekDrrBlock.id).toBe('plan_by_week_drr');
   });
 
-  it('accessor returns primary numeric field for sorting (drrPrevMonth)', () => {
-    const row = createRow({ drrPrevMonth: 0.35 });
+  it('accessor returns drrMonth (planned DRR) for sorting', () => {
+    const row = createRow({ drrMonth: 0.42 });
 
     const [column] = planByWeekDrrBlock.columns as {
       accessorFn: (r: MonthlyPlanningRow) => unknown;
@@ -22,6 +22,6 @@ describe('planByWeekDrrBlock', () => {
 
     const value = column.accessorFn(row);
 
-    expect(value).toBe(0.35);
+    expect(value).toBe(0.42);
   });
 });

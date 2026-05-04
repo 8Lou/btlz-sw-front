@@ -1,10 +1,11 @@
 'use client';
 
-import type { ColumnDef } from '@tanstack/react-table';
+import type { Column, ColumnDef, Table } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '@/app/planning/month/[id]/blocks/types';
 import type { MonthlyPlanningRow } from '@/app/planning/month/[id]/model/MonthlyPlanningRow';
 import {
   columnHelper,
+  getColumnSortIconState,
   SORT_ICON_COLUMN_WIDTH,
   WIDTHS,
 } from '@/app/planning/month/[id]/blocks/utils';
@@ -12,7 +13,6 @@ import { CENTER_CELL_CLASS } from '@/app/planning/month/[id]/blocks/constants';
 import {
   formatCurrencyRubNullable,
   formatFractionPercentNullable,
-  formatValueOrDash,
   parseRubValue,
 } from '@/utils/format';
 import { parsePercentInput } from '@/app/planning/month/[id]/blocks/lib/parsers';
@@ -23,175 +23,175 @@ import {
   ColumnSumHeader,
   type ColumnSumAccessor,
 } from '@/app/planning/month/[id]/ui/ColumnSumHeader';
+import SortIcon from '@/shared/ui/table/SortIcon';
 
+const weekSeparatorBorder = 'border-r border-r-gray-600';
+
+// Стили заимствованы из plan-drr — единый формат шапки.
 const STYLES = {
-  groupTh: clsx(
-    '!bg-lavender [&::before]:hidden !font-sans !font-medium',
-    'border-b-1 border-b-gray-300 !row-end-3',
-  ),
-  leafTh: clsx(
-    '!bg-lavender !font-sans !font-medium',
-    'border-b-1 border-b-gray-600 !row-start-3 !row-end-4',
-  ),
+  headerSub: clsx('h-7.5 flex items-center justify-center font-medium text-sm', 'leading-[100%]'),
+  thBase: clsx('!bg-lavender !font-sans !p-0 [&::before]:hidden', 'flex flex-col'),
   td: clsx('!p-0 !text-center !font-sans !text-sm'),
+  tdWithSeparator: clsx('!p-0 !text-center !font-sans !text-sm', weekSeparatorBorder),
 } as const;
 
-const PLAN2_SUM_KEYS = [
-  'drrRubW1',
-  'drrRubW2',
-  'drrRubW3',
-  'drrRubW4',
-  'drrRubW5',
-] as const satisfies readonly ColumnSumAccessor[];
+const groupThClassName =
+  '!bg-lavender [&::before]:hidden !border-b !border-gray-300 !max-h-15 !min-h-7.5 !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0';
 
-const PLAN2_COUNT_KEYS = [
-  'drrW1',
-  'drrW2',
-  'drrW3',
-  'drrW4',
-  'drrW5',
-] as const satisfies readonly ColumnSumAccessor[];
-
-const Week5GroupHeader = () => {
+const Week5DaysSuffix = () => {
   const days = useWeek5Days();
-  return <>{`Неделя 5 (${days} дн.)`}</>;
+  return <>{` (${days} дн.)`}</>;
 };
 
-function buildWeekGroup(weekKey: number) {
-  const index = weekKey - 1;
-  const sumKey = PLAN2_SUM_KEYS[index];
-  const countKey = PLAN2_COUNT_KEYS[index];
-
-  if (!sumKey || !countKey) return [];
-
-  return [
-    columnHelper.accessor((row) => row[sumKey] as number | null, {
-      id: `plan_by_week2_w${weekKey}_sum`,
-      header: ({ table }) => (
-        <ColumnSumHeader accessor={sumKey} format="currency" totals={table.options.meta?.totals} />
-      ),
-      size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
-      meta: {
-        showSortIcon: true,
-        thClassName: STYLES.leafTh,
-        tdClassName: (row: MonthlyPlanningRow) =>
-          clsx(STYLES.td, row.isDetailedByWeeks ? 'bg-white' : 'bg-gray-100'),
-        fieldName: sumKey,
-        disableCellSelection: true,
-        getExportValue: (cell) => formatCurrencyRubNullable(cell.getValue()) ?? '—',
-      },
-      cell: (ctx) => {
-        const value = ctx.getValue() as number | null;
-        const { isDetailedByWeeks } = ctx.row.original;
-
-        if (isDetailedByWeeks) {
-          return (
-            <EditableCell
-              cell={ctx.cell}
-              fieldName={sumKey}
-              formatValue={(v) => formatValueOrDash(v, (value) => formatCurrencyRubNullable(value))}
-              parseValue={parseRubValue}
-            />
-          );
-        }
-
-        return (
-          <span className={CENTER_CELL_CLASS}>
-            {formatValueOrDash(value, (v) => formatCurrencyRubNullable(v))}
-          </span>
-        );
-      },
-    }),
-    columnHelper.accessor((row) => row[countKey] as number | null, {
-      id: `plan_by_week2_w${weekKey}_count`,
-      header: ({ table }) => (
-        <ColumnSumHeader
-          accessor={countKey}
-          format="fractionPercent"
-          totals={table.options.meta?.totals}
-        />
-      ),
-      size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
-      meta: {
-        showSortIcon: true,
-        thClassName: STYLES.leafTh,
-        tdClassName: (row: MonthlyPlanningRow) =>
-          clsx(STYLES.td, row.isDetailedByWeeks ? 'bg-white' : 'bg-gray-100'),
-        fieldName: countKey,
-        disableCellSelection: true,
-        getExportValue: (cell) =>
-          formatFractionPercentNullable(cell.getValue() as number | null, 2) ?? '',
-      },
-      cell: (ctx) => {
-        const value = ctx.getValue() as number | null;
-        const { isDetailedByWeeks } = ctx.row.original;
-
-        if (isDetailedByWeeks) {
-          return (
-            <EditableCell
-              cell={ctx.cell}
-              fieldName={countKey}
-              formatValue={(v) =>
-                formatValueOrDash(v, (value) => formatFractionPercentNullable(value, 2))
-              }
-              parseValue={parsePercentInput}
-            />
-          );
-        }
-
-        return (
-          <span className={CENTER_CELL_CLASS}>
-            {formatValueOrDash(value, (v) => formatFractionPercentNullable(v, 2))}
-          </span>
-        );
-      },
-    }),
-  ];
+interface PlanByWeekLeafConfig {
+  id: string;
+  fieldName: keyof MonthlyPlanningRow;
+  format: 'rub' | 'percent';
+  name: React.ReactNode;
+  withRightBorder?: boolean;
 }
 
-const planByWeekBlockColumns = [
-  columnHelper.group({
-    id: 'plan_by_week2_week_1',
-    header: 'Неделя 1',
-    meta: {
-      thClassName: STYLES.groupTh,
+const LEAF_CONFIGS: PlanByWeekLeafConfig[] = [
+  ...[1, 2, 3, 4].flatMap((w) => [
+    {
+      id: `plan_by_week2_w${w}_sum`,
+      fieldName: `drrRubW${w}` as keyof MonthlyPlanningRow,
+      format: 'rub' as const,
+      name: `Неделя ${w}, ₽`,
     },
-    columns: buildWeekGroup(1),
-  }),
-  columnHelper.group({
-    id: 'plan_by_week2_week_2',
-    header: 'Неделя 2',
-    meta: {
-      thClassName: STYLES.groupTh,
+    {
+      id: `plan_by_week2_w${w}_count`,
+      fieldName: `drrW${w}` as keyof MonthlyPlanningRow,
+      format: 'percent' as const,
+      name: `Неделя ${w}, %`,
+      withRightBorder: true,
     },
-    columns: buildWeekGroup(2),
-  }),
-  columnHelper.group({
-    id: 'plan_by_week2_week_3',
-    header: 'Неделя 3',
-    meta: {
-      thClassName: STYLES.groupTh,
-    },
-    columns: buildWeekGroup(3),
-  }),
-  columnHelper.group({
-    id: 'plan_by_week2_week_4',
-    header: 'Неделя 4',
-    meta: {
-      thClassName: STYLES.groupTh,
-    },
-    columns: buildWeekGroup(4),
-  }),
-  columnHelper.group({
-    id: 'plan_by_week2_week_5',
-    header: () => <Week5GroupHeader />,
-    size: WIDTHS.XL3 + SORT_ICON_COLUMN_WIDTH * 2,
-    meta: {
-      thClassName: STYLES.groupTh,
-    },
-    columns: buildWeekGroup(5),
-  }),
+  ]),
+  {
+    id: 'plan_by_week2_w5_sum',
+    fieldName: 'drrRubW5',
+    format: 'rub',
+    name: (
+      <>
+        Неделя 5<Week5DaysSuffix />, ₽
+      </>
+    ),
+  },
+  {
+    id: 'plan_by_week2_w5_count',
+    fieldName: 'drrW5',
+    format: 'percent',
+    name: (
+      <>
+        Неделя 5<Week5DaysSuffix />, %
+      </>
+    ),
+    withRightBorder: true,
+  },
 ];
+
+function renderTotalsHeader(config: PlanByWeekLeafConfig) {
+  // eslint-disable-next-line react/display-name
+  return ({
+    column,
+    table,
+  }: {
+    column: Column<MonthlyPlanningRow, unknown>;
+    table: Table<MonthlyPlanningRow>;
+  }) => {
+    const sortState = getColumnSortIconState(column);
+    const canSort = column.getCanSort();
+    const sortHandler = column.getToggleSortingHandler();
+    const headerClass = clsx('!bg-lavender', STYLES.headerSub);
+
+    return (
+      <div
+        className={clsx('flex flex-col h-full w-full', canSort && 'cursor-pointer')}
+        onClick={canSort ? sortHandler : undefined}
+        role={canSort ? 'button' : undefined}
+        tabIndex={canSort ? 0 : undefined}
+      >
+        <div className={clsx(headerClass, '!border-b !border-gray-300')}>{config.name}</div>
+        <div className={clsx(headerClass, 'flex flex-row items-center')}>
+          <div className="min-h-0 min-w-0 flex-1" aria-hidden />
+          <div className="flex min-h-0 min-w-0 shrink items-center justify-center px-1">
+            <ColumnSumHeader
+              accessor={config.fieldName as ColumnSumAccessor}
+              format={config.format === 'rub' ? 'currency' : 'fractionPercent'}
+              fractionDigits={config.format === 'percent' ? 2 : undefined}
+              totals={table.options.meta?.totals}
+            />
+          </div>
+          <div className="flex min-h-0 min-w-0 flex-1 items-center justify-end pr-0.5">
+            {canSort ? <SortIcon width={14} height={14} sortState={sortState} /> : null}
+          </div>
+        </div>
+      </div>
+    );
+  };
+}
+
+const planByWeekLeafColumns = LEAF_CONFIGS.map((config) =>
+  columnHelper.accessor((row) => row[config.fieldName] as number | null, {
+    id: config.id,
+    header: renderTotalsHeader(config),
+    size:
+      config.format === 'rub'
+        ? WIDTHS.SM + SORT_ICON_COLUMN_WIDTH
+        : WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
+    meta: {
+      showSortIcon: false,
+      thClassName: clsx(STYLES.thBase, config.withRightBorder && weekSeparatorBorder),
+      tdClassName: (row: MonthlyPlanningRow) =>
+        clsx(
+          config.withRightBorder ? STYLES.tdWithSeparator : STYLES.td,
+          row.isDetailedByWeeks ? 'bg-white' : 'bg-gray-100',
+        ),
+      fieldName: config.fieldName,
+      parseValue: config.format === 'rub' ? parseRubValue : parsePercentInput,
+      getExportValue: (cell) =>
+        config.format === 'rub'
+          ? (formatCurrencyRubNullable(cell.getValue()) ?? '')
+          : (formatFractionPercentNullable(cell.getValue(), 2) ?? ''),
+    },
+    cell: (ctx) => {
+      const value = ctx.getValue();
+      const { isDetailedByWeeks } = ctx.row.original;
+
+      if (isDetailedByWeeks) {
+        return (
+          <EditableCell
+            cell={ctx.cell}
+            fieldName={config.fieldName}
+            formatValue={
+              config.format === 'rub'
+                ? formatCurrencyRubNullable
+                : (v) => formatFractionPercentNullable(v, 2)
+            }
+            parseValue={config.format === 'rub' ? parseRubValue : parsePercentInput}
+          />
+        );
+      }
+
+      return (
+        <span className={CENTER_CELL_CLASS}>
+          {config.format === 'rub'
+            ? formatCurrencyRubNullable(value)
+            : formatFractionPercentNullable(value, 2)}
+        </span>
+      );
+    },
+  }),
+);
+
+const planByWeekGroupColumn = columnHelper.group({
+  id: 'plan_by_week2_section',
+  header: 'План ДРР по неделям',
+  meta: {
+    thClassName: groupThClassName,
+  },
+  columns: planByWeekLeafColumns,
+});
 
 const planByWeekColumnIds = [
   'plan_by_week2_w1_sum',
@@ -210,10 +210,10 @@ export const planByWeekBlock: PlanningTableBlock<MonthlyPlanningRow> = {
   id: 'plan_by_week2',
   section: {
     id: 'plan_by_week2',
-    label: 'План  дрр  по  неделям',
+    label: 'План ДРР (понедельно)',
     barColor: 'var(--color-lavender)',
     defaultExpanded: true,
     columnIds: planByWeekColumnIds,
   },
-  columns: planByWeekBlockColumns as ColumnDef<MonthlyPlanningRow>[],
+  columns: [planByWeekGroupColumn] as ColumnDef<MonthlyPlanningRow>[],
 };

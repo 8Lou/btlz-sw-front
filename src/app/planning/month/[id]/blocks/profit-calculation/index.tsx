@@ -1,10 +1,15 @@
 import type { Column, ColumnDef, Table } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
+import type { MonthlyPlanningTotals } from '../../model/MonthlyPlanningTotals';
 import { columnHelper, getColumnSortIconState, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
 import { CELL_FORMAT, type CellFormat } from '../constants';
 import clsx from 'clsx';
-import { formatCurrencyRubNullable, formatSignedPercentDelta } from '@/utils/format';
+import {
+  formatCurrencyRub,
+  formatCurrencyRubNullable,
+  formatSignedPercentDelta,
+} from '@/utils/format';
 import PlanningCheckboxCell from '@/app/planning/month/[id]/ui/cells/PlanningCheckboxCell';
 import { headerWithBreak } from '@/app/planning/month/[id]/blocks/profit-planning/lib';
 import { PlanningTwoRowSortHeader } from '@/app/planning/month/[id]/ui/PlanningTwoRowSortHeader';
@@ -47,19 +52,6 @@ const PROFIT_COLUMNS: ProfitColumnConfig[] = [
   },
 ];
 
-function formatProfitDisplayValue(raw?: number | string | null, format?: CellFormat) {
-  const value = typeof raw === 'number' ? raw : null;
-  const absValue = value != null ? Math.abs(value) : null;
-
-  const formatted =
-    format === CELL_FORMAT.RUB
-      ? formatCurrencyRubNullable(absValue)
-      : formatSignedPercentDelta(absValue, 1);
-
-  if (formatted == null || formatted === '') return '—';
-  return value != null && value < 0 ? `-${formatted}` : formatted;
-}
-
 const ProfitColumnHeader = ({
   config,
   column,
@@ -70,21 +62,40 @@ const ProfitColumnHeader = ({
   table: Table<MonthlyPlanningRow>;
 }) => {
   const headerBgClass = '!bg-green-100';
-  const headerClass = clsx(headerBgClass, STYLES.headerSub);
+  const titleClass = clsx(headerBgClass, STYLES.headerMain);
+  const subClass = clsx(headerBgClass, STYLES.headerSub);
   const sortState = getColumnSortIconState(column);
   const canSort = column.getCanSort();
-  const totalRaw = table.options.meta?.totals?.[config.fieldName];
-  const subContent = formatProfitDisplayValue(totalRaw, config.format);
+  const totalKey = config.fieldName as keyof MonthlyPlanningTotals;
+  const totalRaw = table.options.meta?.totals?.[totalKey];
+  const totalValue = typeof totalRaw === 'number' ? totalRaw : 0;
+  const isNegativeTotal = totalValue < 0;
+  const subContent = (
+    <span
+      className={clsx(isNegativeTotal && 'rounded px-1.5 py-0.5')}
+      style={isNegativeTotal ? { backgroundColor: CELL_BG_NEGATIVE } : undefined}
+    >
+      {formatCurrencyRub(totalValue)}
+    </span>
+  );
+  const sortHandler = column.getToggleSortingHandler();
 
   return (
-    <PlanningTwoRowSortHeader
-      title={config.name}
-      titleClassName={clsx(headerClass, '!border-b !border-b-gray-300')}
-      subRowClassName={headerClass}
-      subContent={subContent}
-      canSort={canSort}
-      sortState={sortState}
-    />
+    <div
+      className={clsx('flex h-full w-full flex-col', canSort && 'cursor-pointer')}
+      onClick={canSort ? sortHandler : undefined}
+      role={canSort ? 'button' : undefined}
+      tabIndex={canSort ? 0 : undefined}
+    >
+      <PlanningTwoRowSortHeader
+        title={config.name}
+        titleClassName={clsx(titleClass, '!border-b !border-b-gray-300')}
+        subRowClassName={subClass}
+        subContent={subContent}
+        canSort={canSort}
+        sortState={sortState}
+      />
+    </div>
   );
 };
 
@@ -101,14 +112,30 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
     meta: {
       showSortIcon: false,
       headerCellStretch: true,
+      spanAllRows: true,
       thClassName,
       tdClassName: clsx(STYLES.tdBase, '!border-r !border-r-gray-300'),
-      getExportValue: (cell) => formatProfitDisplayValue(cell.getValue(), config.format),
+      getExportValue: (cell) => {
+        const raw = cell.getValue();
+        const value = typeof raw === 'number' ? raw : null;
+        const absValue = value == null ? null : Math.abs(value);
+        const formatted =
+          config.format === CELL_FORMAT.RUB
+            ? formatCurrencyRubNullable(absValue)
+            : formatSignedPercentDelta(absValue, 1);
+        if (formatted == null) return '';
+        return value != null && value < 0 ? `-${formatted}` : formatted;
+      },
     },
     cell: (ctx) => {
       const raw = ctx.getValue();
       const value = typeof raw === 'number' ? raw : null;
-      const displayValue = formatProfitDisplayValue(raw, config.format);
+      const absValue = value == null ? null : Math.abs(value);
+      const formattedValue =
+        config.format === CELL_FORMAT.RUB
+          ? formatCurrencyRubNullable(absValue)
+          : formatSignedPercentDelta(absValue, 1);
+      const displayValue = value != null && value < 0 ? `-${formattedValue}` : formattedValue;
       const backgroundColor =
         value != null && value > 0
           ? CELL_BG_POSITIVE
@@ -142,13 +169,14 @@ const agreedColumn = columnHelper.accessor((row) => row.isAgreed, {
   size: WIDTHS.XXSM + SORT_ICON_COLUMN_WIDTH,
   meta: {
     showSortIcon: true,
+    spanAllRows: true,
     thClassName: clsx(
       STYLES.thBase,
-      '!bg-lavender !border-l-0 !border-t-0 !border-b !border-r border-gray-600',
+      '!bg-green-100 !border-l-0 !border-t-0 !border-b !border-r border-gray-60',
     ),
     tdClassName: clsx(
       STYLES.tdBase,
-      'bg-color-white! border-l-0! border-t-0! border-r! border-r-gray-600',
+      'bg-color-background! border-l-0! border-t-0! border-r! border-r-gray-60',
     ),
     disableCellSelection: true,
     disableMouseCellSelection: true,
@@ -157,20 +185,10 @@ const agreedColumn = columnHelper.accessor((row) => row.isAgreed, {
   cell: (ctx) => <PlanningCheckboxCell row={ctx.row} field="isAgreed" />,
 });
 
-const profitCalculationGroupColumn = columnHelper.group({
-  id: 'profit_calculation_prev_30_days',
-  header: 'Расчет прибыли',
-  meta: {
-    thClassName: clsx(
-      '!bg-green-100 [&::before]:hidden !border-b !border-gray-300',
-      '!max-h-15 !min-h-7.5 !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0',
-      '!border-r !border-r-gray-300',
-    ),
-  },
-  columns: PROFIT_COLUMNS.map((column) => createProfitColumn(column)),
-});
-
 export const profitCalculationBlock: PlanningTableBlock<MonthlyPlanningRow> = {
   id: 'profit_calculation',
-  columns: [profitCalculationGroupColumn, agreedColumn] as ColumnDef<MonthlyPlanningRow>[],
+  columns: [
+    ...PROFIT_COLUMNS.map((column) => createProfitColumn(column)),
+    agreedColumn,
+  ] as ColumnDef<MonthlyPlanningRow>[],
 };

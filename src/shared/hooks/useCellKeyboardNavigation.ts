@@ -45,6 +45,10 @@ export function useCellKeyboardNavigation<
   isEditableElement?: (activeElement: Element | null) => boolean;
   activateEditableCell?: (cellEl: HTMLElement) => void;
   onCopyText?: (tsv: string) => void;
+  /** Вызывается после успешного копирования с нормализованным диапазоном. */
+  onCopyRange?: (range: TNormalizedRange) => void;
+  /** Обработчик вставки. Получает сырой текст из буфера и текущее (нормализованное) выделение. */
+  onPasteText?: (text: string, range: TNormalizedRange) => void;
 }) {
   const {
     store,
@@ -56,6 +60,8 @@ export function useCellKeyboardNavigation<
     onCopyText = (tsv) => {
       navigator.clipboard.writeText(tsv);
     },
+    onCopyRange,
+    onPasteText,
   } = params;
 
   useEffect(() => {
@@ -128,15 +134,33 @@ export function useCellKeyboardNavigation<
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'c' && selection && t) {
         const normalized = normalizeRangeForCopy(selection);
         const tsv = buildTSV(t, normalized);
+        e.preventDefault();
         if (tsv) {
           onCopyText(tsv);
-          e.preventDefault();
+          onCopyRange?.(normalized);
         }
+        return;
       }
     };
 
+    /** Вставка через событие paste: текст из clipboardData доступен без Clipboard API (readText). */
+    const onPaste = (e: ClipboardEvent) => {
+      if (e.defaultPrevented) return;
+      if (isEditableElement(document.activeElement)) return;
+      const { selection } = store.getState();
+      if (!selection || !onPasteText) return;
+      const text = e.clipboardData?.getData('text/plain') ?? '';
+      if (!text) return;
+      e.preventDefault();
+      onPasteText(text, normalizeRangeForCopy(selection));
+    };
+
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('paste', onPaste);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('paste', onPaste);
+    };
   }, [
     activateEditableCell,
     buildTSV,
@@ -144,6 +168,8 @@ export function useCellKeyboardNavigation<
     isEditableElement,
     normalizeRangeForCopy,
     onCopyText,
+    onCopyRange,
+    onPasteText,
     store,
   ]);
 }

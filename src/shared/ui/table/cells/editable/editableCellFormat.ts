@@ -96,6 +96,8 @@ export function resolveFormatConfig({
   max,
   customFormatValue,
   customParseValue,
+  customEditFractionDigits,
+  customToEditStr,
 }: {
   format?: CellFormat;
   fractionDigits: number;
@@ -103,14 +105,31 @@ export function resolveFormatConfig({
   max?: number;
   customFormatValue?: (v: number | null) => string;
   customParseValue?: (s: string) => number | null;
+  /** В кастомном режиме округлять значение в редакторе до этого числа знаков (и десятичный разряд инпута). */
+  customEditFractionDigits?: number;
+  /** Полное переопределение преобразования «значение → строка редактора» в кастомном режиме. */
+  customToEditStr?: (v: number | null) => string;
 }): FormatConfig {
   if (format) {
     return buildFormatConfig(format, fractionDigits, min, max);
   }
+  const fd = customEditFractionDigits;
+  const baseParse = customParseValue ?? parseNumberValue;
+  const defaultToEditStr = (v: number | null) =>
+    v == null ? '' : String(fd != null ? roundTo(v, fd) : v);
   return {
     displayFn: customFormatValue ?? formatNumber,
-    toEditStr: (v) => (v == null ? '' : String(v)),
-    parseSave: customParseValue ?? parseNumberValue,
+    toEditStr: customToEditStr ?? defaultToEditStr,
+    parseSave: (s) => {
+      const n = baseParse(s);
+      if (n === null) return null;
+      return fd != null ? roundTo(n, fd) : n;
+    },
     suffix: '',
+    // NumericFormat включаем только когда нужен дробный ввод (fd > 0). Для целых чисел
+    // используем обычный <input> — react-number-format при инициализации с value сбрасывает
+    // позицию курсора в начало, что ломает «курсор в конце» при входе в редактор.
+    numericInputConfig:
+      fd != null && fd > 0 ? { decimalScale: fd, allowNegative: true } : undefined,
   };
 }
