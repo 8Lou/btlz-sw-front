@@ -30,7 +30,7 @@ function planningCellNumericValue(raw: unknown): number | null {
 }
 
 const STYLES = {
-  cell: clsx('w-full h-full flex items-center justify-center', '!bg-gray-light'),
+  cell: clsx('w-full h-full flex items-center justify-center', '!bg-gray-100'),
   thBase: clsx(
     '!bg-lavender !font-sans !p-0 [&::before]:hidden !font-medium !text-sm !text-center',
     '!whitespace-normal !break-words !leading-[120%] !overflow-visible !min-w-0',
@@ -225,7 +225,7 @@ const createPlanProfitingColumn = (config: PlanProfitingColumnConfig) =>
       ...((config.id === 'margin_before_drr' || config.id === 'margin_with_drr') && {
         tooltipText: true,
       }),
-      thClassName: clsx(STYLES.thBase, '!border-b !border-b-gray'),
+      thClassName: clsx(STYLES.thBase, '!border-b !border-b-gray-600'),
       tdClassName: clsx(
         STYLES.tdBase,
         config.id === 'additional_costs' && '!border-r !border-r-gray-600',

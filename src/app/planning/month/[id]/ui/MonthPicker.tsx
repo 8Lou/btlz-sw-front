@@ -60,7 +60,7 @@ export default function MonthPicker({ month, year, onMonthChange }: MonthPickerP
             <div
               className={clsx(
                 'flex items-center justify-center w-[calc(100%-16px)] mx-2 py-1.5 text-sm transition-colors cursor-pointer rounded-lg',
-                isSelected ? 'text-primary-active' : 'text-gray-900 hover:bg-primary-500/20',
+                isSelected ? 'text-primary-700' : 'text-gray-900 hover:bg-primary-500/20',
               )}
             >
               <span className="capitalize">{longMonth}</span>

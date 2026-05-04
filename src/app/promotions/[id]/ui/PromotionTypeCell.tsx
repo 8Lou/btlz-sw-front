@@ -51,7 +51,7 @@ export function PromotionTypeCell({ value, onChange, className }: Props) {
             onClick={() => handleOptionClick(option.value)}
             className={clsx(
               'w-full text-left px-3 py-2 rounded-lg text-sm cursor-pointer transition-colors',
-              value === option.value ? 'text-primary-active' : 'text-black hover:bg-primary-500/20',
+              value === option.value ? 'text-primary-700' : 'text-black hover:bg-primary-500/20',
             )}
           >
             {option.label}

@@ -115,7 +115,7 @@ export function FileImportModal<T = Record<string, string | number | null>>({
     >
       <div className="relative p-6 h-full overflow-y-auto">
         {currentIsImporting && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center rounded-lg bg-background/85">
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center rounded-lg bg-white/85">
             <LoadingSpinner size={48} />
             <p className="mt-4 text-sm font-medium text-gray-800">Импорт данных...</p>
             <p className="mt-1 text-xs text-gray-600">

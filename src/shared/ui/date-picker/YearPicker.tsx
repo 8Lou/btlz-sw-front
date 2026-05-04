@@ -61,7 +61,7 @@ export function YearPicker({
                 className={clsx(
                   'flex h-8 shrink-0 items-center justify-center rounded-lg px-2.5 text-base font-medium transition-colors',
                   y === year
-                    ? 'text-primary-active hover:bg-primary-500/20'
+                    ? 'text-primary-700 hover:bg-primary-500/20'
                     : 'text-gray-900 hover:bg-gray-75',
                 )}
               >

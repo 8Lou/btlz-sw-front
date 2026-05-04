@@ -49,13 +49,13 @@ export const ColorSchemes = {
     above80: '#71B98D',
   },
   warnings: {
-    lessThen2: 'var(--color-text-white)',
+    lessThen2: 'var(--color-white)',
     from2To5: '#F9D878',
     from5To8: '#E7AB76',
     above8: '#E37E73',
   },
   abcAnalysis: {
-    default: 'var(--color-text-white)',
+    default: 'var(--color-white)',
     hold: '#CDD9F5',
     develop: '#BFE0CE',
     merge: '#EDCDCD',

@@ -16,7 +16,7 @@ export default function WeeklyCalculationToggle({
   return (
     <div className="flex items-center gap-2 cursor-pointer select-none ml-72">
       <Checkbox className="border-primary-500" size="md" checked={checked} onChange={onToggle} />
-      <span className="text-sm text-text-primary" onClick={onClick}>
+      <span className="text-sm text--gray-800" onClick={onClick}>
         Понедельный расчёт плана
       </span>
     </div>

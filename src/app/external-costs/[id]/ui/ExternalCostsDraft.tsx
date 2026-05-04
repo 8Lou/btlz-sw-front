@@ -45,7 +45,7 @@ function DraftCell({ descriptor, TableCellComponent, children }: DraftCellProps)
   );
 }
 
-const datePickerClassName = `[&_button]:p-3 [&_button]:w-full bg-background 
+const datePickerClassName = `[&_button]:p-3 [&_button]:w-full bg-white 
   rounded-md border border-gray-300
   transition-all duration-200 ease-in-out
   focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/20`;
@@ -149,7 +149,7 @@ export default function ExternalCostsDraft({
               <Input
                 type="text"
                 placeholder="Введите"
-                className="bg-background!"
+                className="bg-white!"
                 value={draftRow?.source ?? ''}
                 onChange={(event) => onDraftChange({ source: event.target.value })}
                 onKeyDown={handleKeyDown}
@@ -205,7 +205,7 @@ export default function ExternalCostsDraft({
             <Input
               type="number"
               placeholder="0"
-              className="bg-background!"
+              className="bg-white!"
               value={draftRow?.costs ?? ''}
               maxLength={MAX_COST_INPUT_LENGTH}
               onChange={handleCostsChange}
@@ -225,7 +225,7 @@ export default function ExternalCostsDraft({
               <Input
                 type="text"
                 placeholder="Введите"
-                className="bg-background!"
+                className="bg-white!"
                 value={draftRow?.comment ?? ''}
                 onChange={(event) => onDraftChange({ comment: event.target.value })}
                 onKeyDown={handleKeyDown}

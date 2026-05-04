@@ -78,9 +78,9 @@ export const PlanningGroup: React.FC<PlanningGroupProps> = ({
         >
           <div
             className={clsx(
-              'flex items-center p-3 text-text-primary transition-all duration-200 rounded-lg',
+              'flex items-center p-3 text--gray-800 transition-all duration-200 rounded-lg',
               {
-                'font-medium bg-bg-hover': isAnyPlanningRouteActive() && !disabled,
+                'font-medium bg-gray-100': isAnyPlanningRouteActive() && !disabled,
                 'font-normal': !isAnyPlanningRouteActive() || disabled,
               },
             )}
@@ -102,11 +102,11 @@ export const PlanningGroup: React.FC<PlanningGroupProps> = ({
     <div className={styles.planningGroup}>
       <div
         className={clsx(
-          'flex items-center p-3 text-text-primary transition-all duration-200 rounded-lg',
+          'flex items-center p-3 text--gray-800 transition-all duration-200 rounded-lg',
           {
             'cursor-pointer': !disabled,
             'cursor-not-allowed opacity-50': disabled,
-            'font-medium bg-bg-hover': isAnyPlanningRouteActive() && !disabled,
+            'font-medium bg-gray-100': isAnyPlanningRouteActive() && !disabled,
             'font-normal': !isAnyPlanningRouteActive() || disabled,
           },
         )}
@@ -126,7 +126,7 @@ export const PlanningGroup: React.FC<PlanningGroupProps> = ({
         </div>
         <span
           className={clsx('ml-3 text-base overflow-hidden whitespace-nowrap inline-block flex-1', {
-            'font-medium bg-bg-hover text-primary-700': isAnyPlanningRouteActive() && !disabled,
+            'font-medium bg-gray-100 text-primary-700': isAnyPlanningRouteActive() && !disabled,
           })}
         >
           Планирование

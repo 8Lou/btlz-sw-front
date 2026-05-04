@@ -106,7 +106,7 @@ const createDrrColumn = (config: DrrColumnConfig) => {
           : formatFractionPercentNullable(value);
 
       return (
-        <div className={clsx('!bg-gray-light', STYLES.cell)}>
+        <div className={clsx('!bg-gray-100', STYLES.cell)}>
           {formatValueOrDash(value, () => formattedValue)}
         </div>
       );

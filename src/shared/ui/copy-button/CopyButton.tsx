@@ -53,7 +53,7 @@ const CopyButton = ({
     <CopyIcon
       width="100%"
       height="100%"
-      className="p-0.5 text-gray-600 hover:fill-(--color-primary)"
+      className="p-0.5 text-gray-600 hover:fill-(--color-primary-500)"
     />
   );
 

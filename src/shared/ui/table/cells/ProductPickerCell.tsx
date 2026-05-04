@@ -68,7 +68,7 @@ export function ProductPickerCell({ workspaceId, selectedNmId, onSelect }: Props
       <div
         className={clsx(
           'flex items-center justify-center w-full h-full',
-          'bg-background border-2 border-dashed rounded-md border-primary/20',
+          'bg-white border-2 border-dashed rounded-md border-primary-500/20',
           'cursor-pointer',
         )}
       >

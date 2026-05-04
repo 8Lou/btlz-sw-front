@@ -195,10 +195,10 @@ export const COLOR_SCALE_COLORS = {
   },
   semantic: {
     positiveSoft: 'var(--color-semantic-positive-soft)',
-    negativeSoft: 'var(--color-semantic-negative-soft)',
+    negativeSoft: 'var(--color-cell-negative)',
   },
   text: {
-    white: 'var(--color-text-white)',
+    white: 'var(--color-white)',
   },
   token: {
     white: 'var(--color-white)',

@@ -3,13 +3,13 @@ import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 export const DYNAMICS_BG = {
   positive: 'var(--color-weekly-positive-alpha)',
   negative: 'var(--color-weekly-negative-alpha)',
-  neutral: 'var(--color-gray-light)',
+  neutral: 'var(--color-gray-100)',
 } as const;
 
 export const DYNAMICS_BG_CLASS = {
   positive: 'bg-weekly-positive-alpha',
   negative: 'bg-weekly-negative-alpha',
-  neutral: 'bg-gray-light',
+  neutral: 'bg-gray-100',
 } as const;
 
 export function getDynamicsBackgroundStyle(value: number): { backgroundColor: string } {

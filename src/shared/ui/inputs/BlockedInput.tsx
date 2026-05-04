@@ -11,7 +11,7 @@ export function BlockedInput({ value = '—', className }: Props) {
     <div
       className={clsx(
         'w-full h-full flex items-center justify-center',
-        'rounded-md border border-gray-300 bg-background text-gray-500',
+        'rounded-md border border-gray-300 bg-white text-gray-500',
         'select-none opacity-50',
         className,
       )}

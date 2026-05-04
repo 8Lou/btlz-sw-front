@@ -96,7 +96,7 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
           : formatFractionPercentNullable(value, 2);
 
       return (
-        <div className={clsx('!bg-gray-light', STYLES.cell)}>
+        <div className={clsx('!bg-gray-100', STYLES.cell)}>
           {formatValueOrDash(value, () => formattedValue)}
         </div>
       );

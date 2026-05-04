@@ -27,8 +27,8 @@ export const YearPickerButton = ({
         'flex items-center justify-between',
         'h-10 w-37.5 px-3',
         'rounded-md border border-gray-300',
-        'bg-white text-sm text-text-primary',
-        'hover:bg-bg-hover transition-colors',
+        'bg-white text-sm text-gray-800',
+        'hover:bg-gray-100 transition-colors',
         className,
       )}
     >

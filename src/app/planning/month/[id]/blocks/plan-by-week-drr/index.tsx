@@ -49,8 +49,8 @@ const getWeekExportValue = (row: MonthlyPlanningRow, week: WeekColumnConfig): st
 
 const createWeekColumn = (week: WeekColumnConfig): ColumnDef<MonthlyPlanningRow> => {
   const headerBgClass = '!bg-lavender';
-  const headerMainClass = clsx(headerBgClass, STYLES.headerMain, '!border-gray-20');
-  const headerSubClass = clsx(headerBgClass, STYLES.headerSub, '!border-gray-60');
+  const headerMainClass = clsx(headerBgClass, STYLES.headerMain, '!border-gray-300');
+  const headerSubClass = clsx(headerBgClass, STYLES.headerSub, '!border-gray-600');
   const thClassName = clsx(STYLES.thBase, headerBgClass);
 
   return columnHelper.accessor(

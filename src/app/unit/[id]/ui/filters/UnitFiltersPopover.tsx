@@ -77,10 +77,10 @@ export const UnitFiltersPopover = ({
           <button
             type="button"
             onClick={() => setSkuModalOpen((v) => !v)}
-            className="flex items-center justify-between w-full h-8 px-3 text-sm border border-gray-300 rounded-md bg-white hover:bg-bg-hover transition-colors disabled:opacity-50"
+            className="flex items-center justify-between w-full h-8 px-3 text-sm border border-gray-300 rounded-md bg-white hover:bg-gray-100 transition-colors disabled:opacity-50"
             disabled={isLoading}
           >
-            <span className={selectedSkuIds.length > 0 ? 'text-text-primary' : 'text-gray-400'}>
+            <span className={selectedSkuIds.length > 0 ? 'text--gray-800' : 'text-gray-400'}>
               {selectedSkuIds.length > 0 ? `Выбрано: ${selectedSkuIds.length}` : 'Все'}
             </span>
             <ChevronDownIcon className="shrink-0 text-gray-400" />

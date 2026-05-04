@@ -33,8 +33,7 @@ export default function MiniLineChart({
           contentStyle={{
             fontSize: '12px',
             padding: '4px 8px',
-            //TODO var(--color-background) белый цвет, нужен рефактор по неймингу всех цветов
-            background: 'var(--color-background)',
+            background: 'var(--color-white)',
             border: '1px solid #ddd',
             borderRadius: '4px',
             boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
