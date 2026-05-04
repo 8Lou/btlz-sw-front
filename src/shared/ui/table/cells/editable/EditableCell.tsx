@@ -37,10 +37,15 @@ interface EditableCellBaseProps<TRowData, TValue> {
     e: React.KeyboardEvent<HTMLInputElement>,
     controls: {
       save: () => Promise<boolean>;
-      saveInBackground: () => void;
       cancel: () => void;
     },
   ) => boolean | void;
+  /**
+   * Поведение курсора при входе в редактирование.
+   * - `selectAll` (по умолчанию) — весь текст выделен, ввод заменяет значение.
+   * - `cursorEnd` — курсор в конце (как в Google Sheets), удобно для дописывания.
+   */
+  editInputSelection?: 'selectAll' | 'cursorEnd';
   render?: (formattedValue: string) => React.ReactNode;
 }
 
@@ -57,6 +62,10 @@ interface EditableCellCustomProps<TRowData, TValue>
   extends EditableCellBaseProps<TRowData, TValue> {
   formatValue: (val: TValue) => string;
   parseValue: (str: string) => TValue;
+  /** Округлять значение в редакторе до этого числа знаков и ограничить ввод. По умолчанию — без округления. */
+  editFractionDigits?: number;
+  /** Полное переопределение преобразования «значение → строка для редактора». */
+  toEditStr?: (val: TValue) => string;
 }
 
 export default function EditableCell<TRowData>(
@@ -79,17 +88,20 @@ export default function EditableCell<TRowData>({
   max,
   formatValue,
   parseValue,
+  editFractionDigits,
+  toEditStr: customToEditStr,
   activationMode = 'click',
   activationTitle,
   showActionButtons = false,
   onInputCopy,
   onInputKeyDown,
+  editInputSelection = 'selectAll',
   render,
-}: EditableCellNumericProps<TRowData>) {
-  // Подписываемся ТОЛЬКО на boolean isEditing (а не на объект editingCell):
-  // при смене редактируемой ячейки ререндерятся лишь две ячейки (старая+новая),
-  // а не вся таблица. Иначе при ~100 строках × 50 колонок открытие каждой ячейки
-  // делало 5000+ ререндеров и видимо тормозило.
+}: EditableCellNumericProps<TRowData> & {
+  editFractionDigits?: number;
+  toEditStr?: (v: NumericValue) => string;
+}) {
+  // Подписываемся только на boolean isEditing — иначе при смене ячейки ререндерится каждая строка.
   const isEditing = useStore(editableCellStore, (s) => s.editingCell?.id === cell.id);
   const startEditing = useStore(editableCellStore, (s) => s.startEditing);
   const stopEditing = useStore(editableCellStore, (s) => s.stopEditing);
@@ -109,8 +121,10 @@ export default function EditableCell<TRowData>({
     fractionDigits: fd,
     min,
     max,
+    customEditFractionDigits: editFractionDigits,
     customFormatValue: formatValue,
     customParseValue: parseValue,
+    customToEditStr,
   });
 
   const handleStartEditing = () => {
@@ -122,10 +136,11 @@ export default function EditableCell<TRowData>({
   useLayoutEffect(() => {
     const wasEditing = prevIsEditingRef.current;
     if (isEditing && !wasEditing) {
-      setEditValue(toEditStr(value));
+      const seeded = editableCellStore.getState().consumePendingInitialValue();
+      setEditValue(seeded != null ? seeded : toEditStr(value));
     }
     prevIsEditingRef.current = isEditing;
-  }, [isEditing, value, toEditStr]);
+  }, [isEditing, value, toEditStr, editableCellStore]);
 
   const handleCancel = useCallback(() => {
     stopEditing();
@@ -147,28 +162,26 @@ export default function EditableCell<TRowData>({
     }
   }, [onSave, editValue, parseSave, stopEditing]);
 
-  const handleSaveInBackground = useCallback(() => {
-    const parsed = parseSave(editValue);
-    stopEditing();
-    setEditValue('');
-    void (async () => {
-      try {
-        setIsSaving(true);
-        await onSave(parsed);
-      } catch (error) {
-        console.error('Failed to save cell value:', error);
-      } finally {
-        setIsSaving(false);
-      }
-    })();
-  }, [onSave, editValue, parseSave, stopEditing]);
-
   useEffect(() => {
-    if (isEditing && inputRef.current) {
-      inputRef.current.focus();
-      inputRef.current.select();
-    }
-  }, [isEditing]);
+    if (!isEditing || !inputRef.current) return;
+    const el = inputRef.current;
+    el.focus();
+    // Через rAF — чтобы перебить внутреннюю логику NumericFormat, которая после
+    // монтирования может сбрасывать позицию курсора.
+    const applySelection = () => {
+      if (!inputRef.current) return;
+      const input = inputRef.current;
+      const len = input.value.length;
+      if (editInputSelection === 'cursorEnd') {
+        input.setSelectionRange(len, len);
+      } else {
+        input.setSelectionRange(0, len);
+      }
+    };
+    applySelection();
+    const rafId = requestAnimationFrame(applySelection);
+    return () => cancelAnimationFrame(rafId);
+  }, [isEditing, editInputSelection]);
 
   useEffect(() => {
     if (!isEditing) return;
@@ -199,7 +212,6 @@ export default function EditableCell<TRowData>({
     if (onInputKeyDown) {
       const handled = onInputKeyDown(e, {
         save: handleSave,
-        saveInBackground: handleSaveInBackground,
         cancel: handleCancel,
       });
       if (handled) return;

@@ -35,6 +35,8 @@ declare module '@tanstack/table-core' {
     isSeparator?: boolean;
     isEditable?: boolean;
     fieldName?: string;
+    /** Парсер строки в значение. Используется для вставки (Ctrl+V) в редактируемые ячейки. */
+    parseValue?: (text: string) => number | null;
     getExportValue?: (cell: Cell<TData, TValue>) => string;
     disableCellSelection?: boolean;
     /** Не начинать выделение ячейки мышью вся ячейка кликабельна только для контрола */

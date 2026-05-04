@@ -5,7 +5,7 @@ import clsx from 'clsx';
 import { ImageCell } from '@/components/table/TableBody';
 import ImageXIcon from '@/icons/ImageXIcon';
 import { LucideMoreVertical } from '@/icons';
-import { Row } from '@tanstack/react-table';
+import { Row, Table } from '@tanstack/react-table';
 import type { MonthlyPlanningRow } from '@/app/planning/month/[id]/model';
 import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
 import { PopoverDeleteMenuContent } from '@/shared/ui/popover/PopoverDeleteMenuContent';
@@ -21,7 +21,13 @@ const portalPopoverSurfaceBase = clsx(
 
 const deleteMenuPortalSurfaceClass = clsx(portalPopoverSurfaceBase, '!min-w-29 !w-29');
 
-export default function ProductCell({ row }: { row: Row<MonthlyPlanningRow> }) {
+export default function ProductCell({
+  row,
+  table,
+}: {
+  row: Row<MonthlyPlanningRow>;
+  table: Table<MonthlyPlanningRow>;
+}) {
   const data = row.original;
   const productTitle = data.productTitle ?? '';
   const skuLine = `${data.nmId ?? ''} / ${data.vendorCode ?? ''}`;
@@ -48,6 +54,18 @@ export default function ProductCell({ row }: { row: Row<MonthlyPlanningRow> }) {
     if (!open) closeConfirmModal();
   };
 
+  const handleRowSelect = (e: React.MouseEvent) => {
+    if (e.shiftKey) {
+      row.toggleSelected();
+      return;
+    }
+    const isSelected = row.getIsSelected();
+    table.resetRowSelection();
+    if (!isSelected) {
+      row.toggleSelected(true);
+    }
+  };
+
   return (
     <div
       className={clsx('flex h-full min-h-full w-full', 'items-stretch gap-0.5')}
@@ -60,6 +78,7 @@ export default function ProductCell({ row }: { row: Row<MonthlyPlanningRow> }) {
           'relative box-border flex h-full min-h-full w-full',
           'cursor-pointer items-center justify-between gap-2 overflow-hidden p-2',
         )}
+        onClick={handleRowSelect}
       >
         <div className={clsx('flex min-w-0 flex-1', 'items-center overflow-hidden')}>
           <div className={clsx('mr-2.5 h-8 w-8 shrink-0', '[&_img]:h-8 [&_img]:w-8')}>

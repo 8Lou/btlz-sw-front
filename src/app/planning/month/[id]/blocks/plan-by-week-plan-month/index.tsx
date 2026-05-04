@@ -4,12 +4,7 @@ import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, getColumnSortIconState, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
 import { CELL_FORMAT, type CellFormat } from '../constants';
 import clsx from 'clsx';
-import {
-  formatCurrencyRubNullable,
-  formatFractionPercentNullable,
-  formatValueOrDash,
-  parseRubValue,
-} from '@/utils/format';
+import { formatCurrencyRub, formatFractionPercent, parseRubValue } from '@/utils/format';
 import { OrdersSelect } from '@/shared/ui/orders-select';
 import EditableCell from '../../ui/cells/EditableCell';
 import { parsePercentInput } from '../lib/parsers';
@@ -109,12 +104,8 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
       return (
         <div className={clsx('!bg-gray-100', STYLES.cell)}>
           {config.format === CELL_FORMAT.RUB
-            ? value == null
-              ? '—'
-              : formatCurrencyRubNullable(value)
-            : value == null
-              ? '—'
-              : formatFractionPercentNullable(value, 2)}
+            ? formatCurrencyRub(value)
+            : formatFractionPercent(value, 2)}
         </div>
       );
     }
@@ -126,8 +117,8 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
           fieldName={fieldName}
           formatValue={
             config.format === CELL_FORMAT.RUB
-              ? (v) => formatValueOrDash(v, (value) => formatCurrencyRubNullable(value))
-              : (v) => formatValueOrDash(v, (value) => formatFractionPercentNullable(value, 2))
+              ? formatCurrencyRub
+              : (v) => formatFractionPercent(v, 2)
           }
           parseValue={config.format === CELL_FORMAT.RUB ? parseRubValue : parsePercentInput}
         />
@@ -140,6 +131,7 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
     header: ({ column, table }) => {
       const sortState = getColumnSortIconState(column);
       const canSort = column.getCanSort();
+      const sortHandler = column.getToggleSortingHandler();
       return (
         <div className="flex flex-col h-full w-full">
           <div
@@ -150,7 +142,12 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
           >
             {config.header ? config.header() : config.name}
           </div>
-          <div className={clsx(headerClass, 'flex flex-row items-center')}>
+          <div
+            className={clsx(headerClass, 'flex flex-row items-center', canSort && 'cursor-pointer')}
+            onClick={canSort ? sortHandler : undefined}
+            role={canSort ? 'button' : undefined}
+            tabIndex={canSort ? 0 : undefined}
+          >
             <div className="min-h-0 min-w-0 flex-1" aria-hidden />
             <div className="flex min-h-0 min-w-0 shrink items-center justify-center px-1">
               <ColumnSumHeader
@@ -167,19 +164,23 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
         </div>
       );
     },
-    size: WIDTHS.MD + SORT_ICON_COLUMN_WIDTH,
+    size:
+      config.format === CELL_FORMAT.RUB
+        ? WIDTHS.SM + SORT_ICON_COLUMN_WIDTH
+        : WIDTHS.MD + SORT_ICON_COLUMN_WIDTH,
     meta: {
       showSortIcon: false,
       thClassName,
       tdClassName: STYLES.tdBase,
-      disableCellSelection: true,
+      fieldName: config.fieldName,
+      parseValue: config.format === CELL_FORMAT.RUB ? parseRubValue : parsePercentInput,
       getExportValue: (cell) => {
         const rawAny = cell.getValue();
         const value = typeof rawAny === 'number' ? rawAny : null;
         if (config.format === CELL_FORMAT.RUB) {
-          return formatCurrencyRubNullable(value) || '';
+          return formatCurrencyRub(value);
         }
-        return formatFractionPercentNullable(value, 2) || '';
+        return formatFractionPercent(value, 2);
       },
     },
     cell: (ctx) => <Cell ctx={ctx} />,
@@ -190,7 +191,7 @@ const planByWeekPlanMonthBlockColumns = PROFIT_COLUMNS.map((column) => createPro
 
 const planByWeekPlanMonthGroupColumn = columnHelper.group({
   id: 'plan_by_week_plan_month_prev_30_days',
-  header: 'План месяц',
+  header: 'План ДРР',
   meta: {
     thClassName:
       '!bg-lavender [&::before]:hidden !border-b !border-gray-300 !max-h-15 !min-h-7.5 !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0',

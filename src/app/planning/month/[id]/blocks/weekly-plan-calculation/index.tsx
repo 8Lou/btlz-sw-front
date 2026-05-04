@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import type { CellContext, Column, ColumnDef } from '@tanstack/react-table';
 import type { PlanningTableBlock } from '@/app/planning/month/[id]/blocks/types';
 import type { MonthlyPlanningRow } from '@/app/planning/month/[id]/model/MonthlyPlanningRow';
@@ -41,6 +42,9 @@ const WEEK_CONFIG = {
   columnWidth: 100 + SORT_ICON_COLUMN_WIDTH,
 } as const;
 
+const groupThClassName =
+  '!bg-weekly-header [&::before]:hidden !border-b !border-gray-300 !max-h-15 !min-h-7.5 !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0';
+
 const STYLES = {
   headerMain: clsx(
     'box-border flex h-16.5 w-full min-w-0 shrink-0 items-center justify-center',
@@ -64,7 +68,7 @@ type EditMode = 'byWeeks' | 'byMonth' | false;
 
 interface WeekColumnConfig {
   id: number;
-  name: string;
+  name: ReactNode;
   fieldName: ColumnSumAccessor;
   editMode: EditMode;
   formatType: CellFormat;
@@ -78,7 +82,12 @@ const WEEK_HEADER_LABELS: Record<number, string> = {
   4: 'Неделя 4 (понедельный)',
   5: 'Неделя 5 (понедельный)',
   [WEEK_COLUMN_IDS.ALL_WEEKS]: 'План месяц (понедельный)',
-  [WEEK_COLUMN_IDS.ORDERS_DYNAMICS]: 'Дин. заказов от пред. мес. (понедельный)',
+  [WEEK_COLUMN_IDS.ORDERS_DYNAMICS]: 'Динамика',
+};
+
+const Week5DaysSuffix = () => {
+  const days = useWeek5Days();
+  return <>{` (${days} дн.)`}</>;
 };
 
 const WEEKS: WeekColumnConfig[] = [
@@ -116,7 +125,12 @@ const WEEKS: WeekColumnConfig[] = [
   },
   {
     id: 5,
-    name: 'Неделя 5',
+    name: (
+      <>
+        Неделя 5
+        <Week5DaysSuffix />
+      </>
+    ),
     fieldName: 'planMonthW5',
     editMode: 'byWeeks',
     formatType: CELL_FORMAT.RUB,
@@ -132,7 +146,7 @@ const WEEKS: WeekColumnConfig[] = [
   },
   {
     id: WEEK_COLUMN_IDS.ORDERS_DYNAMICS,
-    name: 'Дин. заказов от пред. мес.',
+    name: 'Динамика',
     fieldName: 'ordersDynamicsPrevMonth',
     editMode: false,
     formatType: CELL_FORMAT.PERCENT,
@@ -154,16 +168,13 @@ const WeekHeader = ({
   const planType = filters?.planType;
   const isRubMode = !planType || planType.endsWith('_sum');
   const format = isDynamics ? 'signedFractionPercentDelta' : isRubMode ? 'currency' : 'number';
-  const week5Days = useWeek5Days();
-
-  const headerName = week.id === 5 ? `Неделя 5\n(${week5Days} дн.)` : week.name;
 
   const sortState = getColumnSortIconState(column);
   const canSort = column.getCanSort();
 
   return (
     <PlanningTwoRowSortHeader
-      title={headerName}
+      title={week.name}
       titleClassName={clsx(STYLES.headerMain, STYLES.headerMainWeekly)}
       subRowClassName={clsx(STYLES.headerSub, STYLES.headerSubWeekly)}
       subContent={
@@ -259,6 +270,8 @@ const getWeekMeta = (week: WeekColumnConfig, isDynamics: boolean) => ({
   thClassName: clsx(STYLES.thBase, STYLES.thWeekly),
   tdClassName: getWeekTdClassName(week, isDynamics),
   ...(week.editable && { disableCellSelection: true }),
+  // parseRubValue — paste из буфера («1 234 ₽» и «1 234» в режиме штук).
+  ...(week.editable && { parseValue: parseRubValue }),
   ...(isDynamics && {
     tdStyles: (row: MonthlyPlanningRow) => getDynamicsBgStyleForRow(row),
   }),
@@ -306,17 +319,32 @@ const createWeekColumns = (week: WeekColumnConfig) => {
   );
 };
 
-const weeklyPlanCalcBlockColumns = WEEKS.map((week) => createWeekColumns(week));
+const weeklyPlanCalcLeafColumns = WEEKS.map((week) => createWeekColumns(week));
+
+const weeklyPlanCalcGroupColumn = columnHelper.group({
+  id: 'weekly_plan_calculation_section',
+  header: 'План продаж',
+  meta: {
+    thClassName: groupThClassName,
+  },
+  columns: weeklyPlanCalcLeafColumns,
+});
+
+// При свёрнутом баре скрываем только понедельные колонки (Неделя 1–5).
+// «План месяц» и «Динамика» всегда видны.
+const WEEKLY_PLAN_COLLAPSIBLE_COLUMN_IDS = WEEKS.filter(
+  (week) => week.id !== WEEK_COLUMN_IDS.ALL_WEEKS && week.id !== WEEK_COLUMN_IDS.ORDERS_DYNAMICS,
+).map((week) => `week_${week.id}_plan`);
 
 export const weeklyPlanCalcBlock: PlanningTableBlock<MonthlyPlanningRow> = {
   id: 'weekly_plan_calculation',
   section: {
     id: 'weekly_plan_calculation',
-    label: 'Понедельный расчёт плана',
+    label: 'План продаж (понедельно)',
     barColor: 'var(--color-weekly-header)',
     defaultExpanded: true,
     barMarginLeft: 0,
-    columnIds: WEEKS.map((week) => `week_${week.id}_plan`),
+    columnIds: WEEKLY_PLAN_COLLAPSIBLE_COLUMN_IDS,
   },
-  columns: weeklyPlanCalcBlockColumns as ColumnDef<MonthlyPlanningRow>[],
+  columns: [weeklyPlanCalcGroupColumn] as ColumnDef<MonthlyPlanningRow>[],
 };

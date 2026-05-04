@@ -1,5 +1,12 @@
 import { createColumnHelper, type Column } from '@tanstack/react-table';
-import { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
+import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
+import type { MonthlyPlanningTotals } from '../model/MonthlyPlanningTotals';
+
+/** Кастомный header колонок плана, где `table.options.meta.totals` — строка итогов. */
+export interface PlanningTotalsHeaderContext {
+  column: Column<MonthlyPlanningRow, unknown>;
+  table: { options: { meta?: { totals?: MonthlyPlanningTotals } } };
+}
 
 export type PlanningColumnSortIconState = 'none' | 'asc' | 'desc';
 

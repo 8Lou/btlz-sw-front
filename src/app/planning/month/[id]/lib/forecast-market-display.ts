@@ -8,7 +8,7 @@ export function getMarketPeriodsVolumeDiff(
 }
 
 export function formatForecastMarketPercentLabel(value: unknown): string {
-  if (value == null || !Number.isFinite(Number(value))) return '—';
+  if (value == null || !Number.isFinite(Number(value))) return '';
   const num = Number(value) * 100;
   if (num === 0) return '0%';
   const sign = num > 0 ? '+' : '';
@@ -20,12 +20,10 @@ export function formatForecastMarketPercentCellLabel(
 ): string {
   const diff = getMarketPeriodsVolumeDiff(row);
   let label = formatForecastMarketPercentLabel(row.forecastMarketPercent);
-  const isSignedPercentLabel = label.endsWith('%') && label !== '0%';
-
-  if (diff < 0 && isSignedPercentLabel) {
+  if (diff < 0 && label && label !== '0%') {
     label = `-${label.replace(/^\+/, '')}`;
   }
-  if (diff > 0 && isSignedPercentLabel && !label.startsWith('+')) {
+  if (diff > 0 && label && label !== '0%' && !label.startsWith('+')) {
     label = `+${label}`;
   }
   return label;

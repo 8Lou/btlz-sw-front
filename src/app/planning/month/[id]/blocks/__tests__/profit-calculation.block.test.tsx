@@ -16,13 +16,12 @@ describe('profitCalculationBlock', () => {
     expect(profitCalculationBlock.id).toBe('profit_calculation');
   });
 
-  it('group columns read profitBeforeDrr and profitWithDrr', () => {
+  it('top-level columns read profitBeforeDrr and profitWithDrr', () => {
     const row = createRow({});
 
-    const [group] = profitCalculationBlock.columns as {
-      columns: { accessorFn: (r: MonthlyPlanningRow) => unknown }[];
+    const [beforeCol, withCol] = profitCalculationBlock.columns as {
+      accessorFn: (r: MonthlyPlanningRow) => unknown;
     }[];
-    const [beforeCol, withCol] = group.columns;
 
     expect(beforeCol.accessorFn(row)).toBe(100);
     expect(withCol.accessorFn(row)).toBe(-50);

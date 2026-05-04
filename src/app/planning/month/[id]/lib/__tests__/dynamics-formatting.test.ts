@@ -36,18 +36,10 @@ describe('dynamics-formatting helpers', () => {
   });
 
   describe('getDynamicsBgStyleForRow', () => {
-    it('falls back to 0 when ordersDynamicsPrevMonth is null or undefined', () => {
+    it('falls back to 0 when ordersDynamicsPrevMonth is null', () => {
       expect(
         getDynamicsBgStyleForRow({
-          nmId: 1,
           ordersDynamicsPrevMonth: null,
-        }),
-      ).toEqual({ backgroundColor: DYNAMICS_BG.neutral });
-
-      expect(
-        getDynamicsBgStyleForRow({
-          nmId: 2,
-          ordersDynamicsPrevMonth: undefined,
         }),
       ).toEqual({ backgroundColor: DYNAMICS_BG.neutral });
     });
@@ -55,7 +47,6 @@ describe('dynamics-formatting helpers', () => {
     it('delegates to getDynamicsBackgroundStyle with the value from row', () => {
       expect(
         getDynamicsBgStyleForRow({
-          nmId: 3,
           ordersDynamicsPrevMonth: 0.1,
         }),
       ).toEqual({ backgroundColor: DYNAMICS_BG.positive });

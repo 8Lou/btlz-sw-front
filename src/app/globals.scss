@@ -171,6 +171,9 @@
   --color-cell-positive: #d9ead3;
   --color-cell-negative: #f4cccc;
   --color-cell-warning: #fce5cd;
+  --color-margin-scale-low: var(--color-red-100);
+  --color-margin-scale-mid: #ffd667;
+  --color-margin-scale-high: var(--color-mint-300);
 }
 
 @keyframes blink {

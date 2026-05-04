@@ -2,7 +2,9 @@
 // Новый блок: папка в blocks/, добавление в PLANNING_TABLE_BLOCKS
 // и при необходимости в PLANNING_ROW_BLOCKS.
 
+import type { ColumnDef } from '@tanstack/react-table';
 import { planDrrBlock } from '@/app/planning/month/[id]/blocks/plan-drr';
+import { getSectionBarColumnId } from '@/shared/ui/section-bar-table';
 
 export {
   composeColumns,
@@ -56,3 +58,37 @@ export const PLANNING_TABLE_BLOCKS: PlanningTableBlock<MonthlyPlanningRow>[] = [
 export const PLANNING_ROW_BLOCKS: PlanningRowBlock<MonthlyPlanningRow>[] = [
   { id: 'main', label: 'Основные', getRows: (rows) => rows },
 ];
+
+function flattenLeafColumnIds<T>(columns: ColumnDef<T>[]): string[] {
+  const result: string[] = [];
+  for (const col of columns) {
+    const nested = (col as { columns?: ColumnDef<T>[] }).columns;
+    if (Array.isArray(nested) && nested.length > 0) {
+      result.push(...flattenLeafColumnIds(nested));
+    } else if (col.id) {
+      result.push(col.id);
+    }
+  }
+  return result;
+}
+
+/**
+ * Бар «План продаж» (revenue_plan) — внешний: сворачивает цепочку блоков ДО блока
+ * «План ДРР» (planDrrBlock остаётся видимым). ID колонок (включая бары вложенных
+ * секций), которые надо скрыть при свёрнутом revenue_plan.
+ */
+const PLAN_SALES_OUTER_COLLAPSE_BLOCKS: PlanningTableBlock<MonthlyPlanningRow>[] = [
+  monthlyForecastBlock,
+  weeklyPlanCalcBlock,
+  ordersPlanBlock,
+  buyoutsPlanBlock,
+];
+
+export const PLAN_SALES_OUTER_COLLAPSE_COLUMN_IDS: string[] = [
+  ...PLAN_SALES_OUTER_COLLAPSE_BLOCKS.flatMap((b) => flattenLeafColumnIds(b.columns)),
+  ...PLAN_SALES_OUTER_COLLAPSE_BLOCKS.map((b) => b.section?.id)
+    .filter((id): id is string => id != null)
+    .map(getSectionBarColumnId),
+];
+
+export const PLAN_SALES_OUTER_SECTION_ID = 'revenue_plan';

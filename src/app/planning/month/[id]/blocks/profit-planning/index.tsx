@@ -8,7 +8,7 @@ import { CELL_FORMAT, type CellFormat } from '../constants';
 import {
   formatCurrencyRubNullable,
   formatFractionPercentNullable,
-  formatValueOrDash,
+  parseRubValue,
 } from '@/utils/format';
 import { parsePercentInput } from '../lib/parsers';
 import EditableCell from '../../ui/cells/EditableCell';
@@ -32,7 +32,7 @@ function planningCellNumericValue(raw: unknown): number | null {
 const STYLES = {
   cell: clsx('w-full h-full flex items-center justify-center', '!bg-gray-100'),
   thBase: clsx(
-    '!bg-lavender !font-sans !p-0 [&::before]:hidden !font-medium !text-sm !text-center',
+    '!bg-green-100 !font-sans !p-0 [&::before]:hidden !font-medium !text-sm !text-center',
     '!whitespace-normal !break-words !leading-[120%] !overflow-visible !min-w-0',
   ),
   tdBase: clsx('!p-0 !text-center !font-sans !text-sm', '!bg-white'),
@@ -215,22 +215,29 @@ function getRowValue(
   return null;
 }
 
-const createPlanProfitingColumn = (config: PlanProfitingColumnConfig) =>
+const createPlanProfitingColumn = (
+  config: PlanProfitingColumnConfig,
+  options?: { thBgClass?: string; spanAllRows?: boolean },
+) =>
   columnHelper.accessor((row: MonthlyPlanningRow) => getRowValue(row, config), {
     id: config.id,
     header: typeof config.header === 'function' ? config.header : config.header,
-    size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
+    size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
     meta: {
       showSortIcon: true,
+      ...(options?.spanAllRows && { spanAllRows: true }),
       ...((config.id === 'margin_before_drr' || config.id === 'margin_with_drr') && {
         tooltipText: true,
       }),
-      thClassName: clsx(STYLES.thBase, '!border-b !border-b-gray-600'),
+      thClassName: clsx(STYLES.thBase, '!border-b !border-b-gray-600', options?.thBgClass),
       tdClassName: clsx(
         STYLES.tdBase,
         config.id === 'additional_costs' && '!border-r !border-r-gray-600',
       ),
-      ...(config.editable && { disableCellSelection: true }),
+      ...(config.editable && {
+        fieldName: (config.fieldName ?? config.extendedFieldName) as string,
+        parseValue: config.format === CELL_FORMAT.PERCENT ? parsePercentInput : parseRubValue,
+      }),
       getExportValue: (cell) => {
         const raw = cell.getValue();
         if (typeof raw !== 'number') return '';
@@ -249,9 +256,8 @@ const createPlanProfitingColumn = (config: PlanProfitingColumnConfig) =>
 
       if (isMarginColumn && rawValue != null) {
         const range = getColumnMinMax(ctx);
-        const min = range?.min ?? 0;
-        const max = range?.max ?? 1;
-        marginBgColor = getMarginBackgroundColor(rawValue, min, max);
+        const max = range?.max ?? 0;
+        marginBgColor = getMarginBackgroundColor(rawValue, max);
       }
 
       if (!config.editable) {
@@ -266,17 +272,15 @@ const createPlanProfitingColumn = (config: PlanProfitingColumnConfig) =>
             }
             style={marginBgColor ? { backgroundColor: marginBgColor } : undefined}
           >
-            {formatValueOrDash(rawValue, () => formatted)}
+            {formatted}
           </div>
         );
       }
       const fieldName = (config.fieldName ?? config.extendedFieldName) as keyof MonthlyPlanningRow;
       const formatValue =
         config.format === CELL_FORMAT.RUB
-          ? (v?: string | number | null) =>
-              formatValueOrDash(v, (value) => formatCurrencyRubNullable(value))
-          : (v?: string | number | null) =>
-              formatValueOrDash(v, (value) => formatFractionPercentNullable(value, 2));
+          ? formatCurrencyRubNullable
+          : (v?: string | number | null) => formatFractionPercentNullable(v, 2);
       const parseValue = config.format === CELL_FORMAT.PERCENT ? parsePercentInput : undefined;
 
       return (
@@ -296,7 +300,7 @@ const planProfitingMainGroupColumn = columnHelper.group({
   meta: {
     thClassName: clsx(STYLES.thBase, '!border-b !border-gray-300'),
   },
-  columns: PROFIT_PLANNING_MAIN_COLUMNS.map(createPlanProfitingColumn),
+  columns: PROFIT_PLANNING_MAIN_COLUMNS.map((c) => createPlanProfitingColumn(c)),
 });
 
 const PROFIT_PLANNING_EXPENSE_COLUMN_IDS = PROFIT_PLANNING_EXPENSE_COLUMNS.map((c) => c.id);
@@ -307,17 +311,12 @@ const planProfitingExpensesGroupColumn = columnHelper.group({
   meta: {
     thClassName: clsx(STYLES.thBase, '!border-b !border-gray-300'),
   },
-  columns: PROFIT_PLANNING_EXPENSE_COLUMNS.map(createPlanProfitingColumn),
+  columns: PROFIT_PLANNING_EXPENSE_COLUMNS.map((c) => createPlanProfitingColumn(c)),
 });
 
-const planProfitingMarginsGroupColumn = columnHelper.group({
-  id: 'profit_planing_margins_section',
-  header: 'Планирование Прибыли',
-  meta: {
-    thClassName: clsx(STYLES.thBase, '!border-b !border-gray-300'),
-  },
-  columns: PROFIT_PLANNING_MARGIN_COLUMNS.map(createPlanProfitingColumn),
-});
+const planProfitingMarginColumns = PROFIT_PLANNING_MARGIN_COLUMNS.map((c) =>
+  createPlanProfitingColumn(c, { thBgClass: '!bg-green-100', spanAllRows: true }),
+);
 
 export const planProfitingMainBlock: PlanningTableBlock<MonthlyPlanningRow> = {
   id: 'profit_planing_main',
@@ -329,7 +328,7 @@ export const planProfitingExpensesBlock: PlanningTableBlock<MonthlyPlanningRow> 
   section: {
     id: 'profit_planing_per_unit_expenses',
     label: 'Расходы на 1 шт.',
-    barColor: 'var(--color-lavender)',
+    barColor: 'var(--color-green-100)',
     defaultExpanded: false,
     columnIds: PROFIT_PLANNING_EXPENSE_COLUMN_IDS,
   },
@@ -338,5 +337,5 @@ export const planProfitingExpensesBlock: PlanningTableBlock<MonthlyPlanningRow> 
 
 export const planProfitingMarginsBlock: PlanningTableBlock<MonthlyPlanningRow> = {
   id: 'profit_planing_margins',
-  columns: [planProfitingMarginsGroupColumn] as ColumnDef<MonthlyPlanningRow>[],
+  columns: planProfitingMarginColumns as ColumnDef<MonthlyPlanningRow>[],
 };

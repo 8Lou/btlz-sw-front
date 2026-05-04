@@ -8,6 +8,7 @@ import { TableCell, TableCellProps } from '@/shared/ui/table/StyledTable';
 import {
   useCellSelectionStore,
   getCellSelectionVisualFlat,
+  getCopyMarqueeVisualFlat,
   registerCellElement,
 } from '@/app/planning/month/[id]/store/cellSelectionStore';
 import { useTableData } from '@/app/planning/month/[id]/context/TableDataContext';
@@ -61,13 +62,21 @@ export function SelectableTableCell(props: TableCellProps) {
         }
       : {};
   const table = useCellSelectionStore((s) => s.table);
-  const startSelection = useCellSelectionStore((s) => s.startSelection);
+  const beginPointerSelection = useCellSelectionStore((s) => s.beginPointerSelection);
   const extendSelection = useCellSelectionStore((s) => s.extendSelection);
   const selectCell = useCellSelectionStore((s) => s.selectCell);
+  const consumeMouseDownContext = useCellSelectionStore((s) => s.consumeMouseDownContext);
   const flat = useCellSelectionStore(
     useShallow((s) =>
       rowIndex != null && colIndex != null
         ? getCellSelectionVisualFlat(s, rowIndex, colIndex)
+        : EMPTY_VISUAL_FLAT,
+    ),
+  );
+  const marquee = useCellSelectionStore(
+    useShallow((s) =>
+      rowIndex != null && colIndex != null
+        ? getCopyMarqueeVisualFlat(s, rowIndex, colIndex)
         : EMPTY_VISUAL_FLAT,
     ),
   );
@@ -118,15 +127,36 @@ export function SelectableTableCell(props: TableCellProps) {
     if (pointerTargetSkipsTableCellSelection(e.target)) return;
     if (disableSelection) return;
     if (e.button === 0) {
-      startSelection(rowIndex, colIndex);
+      beginPointerSelection(rowIndex, colIndex);
     }
   };
 
-  const handleCellClick = (e: React.MouseEvent) => {
+  /**
+   * Click — capture-phase: гасим клик пользователя на редактируемой ячейке, если это
+   * первый клик / drag, чтобы не активировался встроенный onClick редактора.
+   * Программные клики (Tab/Enter через .click()) сюда тоже попадают, но у них нет
+   * предшествующего mousedown, поэтому mouseDownContext равен null — пропускаем.
+   */
+  const handleCellClickCapture = (e: React.MouseEvent) => {
     if (disableMouseCellSelection) return;
     if (pointerTargetSkipsTableCellSelection(e.target)) return;
-    if (!disableSelection) return;
-    selectCell(rowIndex, colIndex);
+
+    // Колонки с disableCellSelection: только single-cell select по клику; редактора нет.
+    if (disableSelection) {
+      selectCell(rowIndex, colIndex);
+      return;
+    }
+
+    const ctx = consumeMouseDownContext();
+    if (!ctx) return; // программный click — пропускаем без вмешательства
+    if (ctx.row !== rowIndex || ctx.col !== colIndex) return;
+
+    // Drag или первый клик по невыделенной ячейке — гасим, чтобы редактор не открылся.
+    if (ctx.dragOccurred || !ctx.wasAlreadySingleSelected) {
+      e.stopPropagation();
+    }
+    // Второй клик по уже выделенной ячейке — propagation не гасим, дочерний onClick
+    // в EditableCell сам откроет редактор.
   };
 
   const handleMouseEnter = () => {
@@ -162,6 +192,20 @@ export function SelectableTableCell(props: TableCellProps) {
         }
       : rest.style;
 
+  const showMarqueeOverlay = marquee.selected && !isSectionBarColumn;
+  // 2px dashed более тёмным фиолетом — явно видно, даже когда marquee совпадает с
+  // активным выделением (сплошная фиолетовая рамка selection). 1px dashed визуально
+  // сливался бы со сплошной 1px рамкой того же цвета.
+  const MARQUEE_BORDER = '2px dashed var(--color-primary-600)';
+  const marqueeBorderStyle: React.CSSProperties | undefined = showMarqueeOverlay
+    ? {
+        borderTop: marquee.edgeTop ? MARQUEE_BORDER : undefined,
+        borderBottom: marquee.edgeBottom ? MARQUEE_BORDER : undefined,
+        borderLeft: marquee.edgeLeft ? MARQUEE_BORDER : undefined,
+        borderRight: marquee.edgeRight ? MARQUEE_BORDER : undefined,
+      }
+    : undefined;
+
   return (
     <TableCell
       {...rest}
@@ -172,7 +216,7 @@ export function SelectableTableCell(props: TableCellProps) {
       colIndex={colIndex}
       className={clsx(className, 'cursor-pointer', showSelectionOverlay && '!bg-transparent')}
       onMouseDown={handleMouseDown}
-      onClick={handleCellClick}
+      onClickCapture={handleCellClickCapture}
       onMouseEnter={handleMouseEnter}
     >
       {showSelectionOverlay ? (
@@ -185,9 +229,25 @@ export function SelectableTableCell(props: TableCellProps) {
               ...overlayBorderStyle,
             }}
           />
+          {showMarqueeOverlay && (
+            <div
+              aria-hidden
+              className="absolute inset-0 pointer-events-none"
+              style={{ zIndex: 5, ...marqueeBorderStyle }}
+            />
+          )}
           <div className="relative z-[1] flex h-full w-full items-center justify-center [&>*]:!bg-transparent">
             {children}
           </div>
+        </>
+      ) : showMarqueeOverlay ? (
+        <>
+          <div
+            aria-hidden
+            className="absolute inset-0 pointer-events-none"
+            style={{ zIndex: 5, ...marqueeBorderStyle }}
+          />
+          {children}
         </>
       ) : (
         children

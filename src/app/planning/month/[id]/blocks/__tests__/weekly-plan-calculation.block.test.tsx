@@ -9,17 +9,15 @@ describe('weeklyPlanCalcBlock', () => {
   it('has correct id and section configuration', () => {
     expect(weeklyPlanCalcBlock.id).toBe('weekly_plan_calculation');
     expect(weeklyPlanCalcBlock.section?.id).toBe('weekly_plan_calculation');
-    expect(weeklyPlanCalcBlock.section?.columnIds).toEqual(
-      expect.arrayContaining([
-        'week_1_plan',
-        'week_2_plan',
-        'week_3_plan',
-        'week_4_plan',
-        'week_5_plan',
-        'week_6_plan',
-        'week_7_plan',
-      ]),
-    );
+    // При свёртке скрываются только понедельные колонки 1-5;
+    // «План месяц» (week_6) и «Динамика» (week_7) всегда видны.
+    expect(weeklyPlanCalcBlock.section?.columnIds).toEqual([
+      'week_1_plan',
+      'week_2_plan',
+      'week_3_plan',
+      'week_4_plan',
+      'week_5_plan',
+    ]);
   });
 
   it('provides columns with working accessors for week values', () => {
@@ -33,11 +31,13 @@ describe('weeklyPlanCalcBlock', () => {
       ordersDynamicsPrevMonth: 0.1,
     });
 
-    const columns = weeklyPlanCalcBlock.columns as {
-      accessorFn: (r: MonthlyPlanningRow) => unknown;
-    }[];
+    // Колонки лежат под верхней группой «План продаж».
+    const groupCol = weeklyPlanCalcBlock.columns[0] as unknown as {
+      columns: { accessorFn: (r: MonthlyPlanningRow) => unknown }[];
+    };
+    const leafColumns = groupCol.columns;
 
-    const accessorValues = columns.map((col) => col.accessorFn(row));
+    const accessorValues = leafColumns.map((col) => col.accessorFn(row));
 
     expect(accessorValues).toEqual([10, 20, 30, 40, 50, 150, 0.1]);
   });

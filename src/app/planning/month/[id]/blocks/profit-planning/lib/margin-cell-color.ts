@@ -1,22 +1,21 @@
 import type { CellContext } from '@tanstack/react-table';
 import { getDivergingColor } from '@/shared/lib/color-scale';
 import type { MonthlyPlanningRow } from '@/app/planning/month/[id]/model';
+import { MARGIN_PLAN_DIVERGING_HEX } from '@/shared/ui/table/cells/colorScale';
 
-const MARGIN_COLOR_YELLOW = '#F9D878';
-const MARGIN_COLOR_GREEN = '#71B98D';
-const MARGIN_COLOR_RED = '#E37E73';
+const MARGIN_MIN_POINT = 0;
 
 export function getMarginBackgroundColor(
   value: number | null | undefined,
-  min: number,
   max: number,
 ): string | null {
   if (value == null || !Number.isFinite(value)) return null;
-  if (value < 0) return MARGIN_COLOR_RED;
-  return getDivergingColor(value, min, max, {
-    midColor: MARGIN_COLOR_YELLOW,
-    lowColor: MARGIN_COLOR_RED,
-    highColor: MARGIN_COLOR_GREEN,
+  if (value <= MARGIN_MIN_POINT) return MARGIN_PLAN_DIVERGING_HEX.low;
+  if (!Number.isFinite(max) || max <= MARGIN_MIN_POINT) return MARGIN_PLAN_DIVERGING_HEX.low;
+  return getDivergingColor(value, MARGIN_MIN_POINT, max, {
+    midColor: MARGIN_PLAN_DIVERGING_HEX.mid,
+    lowColor: MARGIN_PLAN_DIVERGING_HEX.low,
+    highColor: MARGIN_PLAN_DIVERGING_HEX.high,
   });
 }
 

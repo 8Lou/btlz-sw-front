@@ -1,27 +1,31 @@
 import type { ColumnDef } from '@tanstack/react-table';
+import type { ReactNode } from 'react';
 import clsx from 'clsx';
 import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
-import { columnHelper, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
+import type { MonthlyPlanningTotals } from '../../model/MonthlyPlanningTotals';
+import {
+  columnHelper,
+  getColumnSortIconState,
+  type PlanningTotalsHeaderContext,
+  SORT_ICON_COLUMN_WIDTH,
+  WIDTHS,
+} from '../utils';
 import { CENTER_CELL_CLASS } from '../constants';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import { formatPieces } from '@/utils/format';
+import SortIcon from '@/shared/ui/table/SortIcon';
 
-const remainsBorderBottomLight = 'border-b-1 border-b-gray-300';
-const remainsBorderBottomDark = 'border-b-1 border-b-gray-600';
-const remainsBorderRight = 'border-r-1 border-r-gray-600';
-const fontStyle = '!font-sans !font-medium';
+const borderRight = 'border-r-1 border-r-gray-600';
 
-const remainsGroupThClassName = clsx(
-  fontStyle,
-  remainsBorderBottomLight,
-  '!bg-light-blue',
-  '[&::before]:hidden',
-  'whitespace-nowrap',
-);
-const remainsGroupThWithRightBorder = clsx(remainsGroupThClassName, remainsBorderRight);
-const remainsLeafThClassName = clsx(remainsBorderBottomDark, fontStyle, '!bg-light-blue');
-const remainsLeafThWithRightBorder = clsx(remainsLeafThClassName, remainsBorderRight);
+const STYLES = {
+  headerSub: clsx('h-7.5 flex items-center justify-center font-medium text-sm', 'leading-[100%]'),
+  thBase: clsx('!bg-light-blue !font-sans !p-0 [&::before]:hidden', 'flex flex-col'),
+} as const;
+
+const groupThClassName =
+  '!bg-light-blue [&::before]:hidden !border-b !border-gray-300 !max-h-15 !min-h-7.5 !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0 ' +
+  borderRight;
 
 const remainsTdClassName = clsx('bg-gray-100', 'text-center');
 
@@ -42,171 +46,136 @@ const getRemainsToDeliveryTdClassName = (row: MonthlyPlanningRow): string => {
   const value = row.toSupply;
 
   if (value == null) {
-    return clsx('text-center', remainsBorderRight, 'bg-gray-100');
+    return clsx('text-center', borderRight, 'bg-gray-100');
   }
 
   const isHighlighted = value > 0;
-  return clsx('text-center', remainsBorderRight, isHighlighted ? 'bg-rose-light' : 'bg-gray-100');
+  return clsx('text-center', borderRight, isHighlighted ? 'bg-rose-light' : 'bg-gray-100');
 };
 
-const remainsCalculationBlockColumns = [
-  columnHelper.group({
-    id: 'remains_calculation_section',
-    header: 'Расчёт остатков',
-    meta: {
-      thClassName: remainsGroupThWithRightBorder,
-    },
-    columns: [
-      columnHelper.group({
-        id: 'remains_fbo_group',
-        header: () => (
-          <InfoTooltip
-            text="FBO - остатки на складах маркетплейса"
-            position="bottom"
-            delay={300}
-            className="!flex !items-center !justify-center"
-            textWrap
-          >
-            <span>Остатки FBO</span>
-          </InfoTooltip>
-        ),
-        size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
-        meta: {
-          thClassName: remainsGroupThClassName,
-          tooltipText: true,
-          headerLabel: 'Остатки FBO',
-        },
-        columns: [
-          columnHelper.accessor('stocksFbo', {
-            id: 'remains_stocks_fbo',
-            header: ({ table }) => formatPieces(table.options.meta?.totals?.stocksFbo ?? 0),
-            size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
-            meta: {
-              showSortIcon: true,
-              thClassName: remainsLeafThClassName,
-              tdClassName: remainsTdClassName,
-              headerLabel: 'Остатки FBO',
-              getExportValue: (cell) => String(cell.getValue() ?? ''),
-            },
-            cell: ({ getValue }) => (
-              <span className={CENTER_CELL_CLASS}>{formatPieces(getValue())}</span>
-            ),
-          }),
-        ],
-      }),
-      columnHelper.group({
-        id: 'remains_fbs_group',
-        header: () => (
-          <InfoTooltip
-            text="FBS - остатки на складе селлера"
-            position="bottom"
-            delay={300}
-            className="!flex !items-center !justify-center"
-            textWrap
-          >
-            <span>Остатки FBS</span>
-          </InfoTooltip>
-        ),
-        meta: {
-          thClassName: remainsGroupThClassName,
-          tooltipText: true,
-          headerLabel: 'Остатки FBS',
-        },
-        columns: [
-          columnHelper.accessor('stocksFbs', {
-            id: 'remains_stocks_fbs',
-            header: ({ table }) => formatPieces(table.options.meta?.totals?.stocksFbs ?? 0),
-            size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
-            meta: {
-              showSortIcon: true,
-              thClassName: remainsLeafThClassName,
-              tdClassName: remainsTdClassName,
-              headerLabel: 'Остатки FBS',
-              getExportValue: (cell) => String(cell.getValue() ?? ''),
-            },
-            cell: ({ getValue }) => (
-              <span className={CENTER_CELL_CLASS}>{formatPieces(getValue())}</span>
-            ),
-          }),
-        ],
-      }),
-      columnHelper.group({
-        id: 'remains_required_group',
-        header: () => (
-          <InfoTooltip
-            text="С учётом % выкупа"
-            position="bottom"
-            delay={300}
-            className="!flex !items-center !justify-center"
-            textWrap
-          >
-            <span>Необходимо</span>
-          </InfoTooltip>
-        ),
-        meta: {
-          thClassName: remainsGroupThClassName,
-          tooltipText: true,
-          headerLabel: 'Необходимо',
-        },
-        columns: [
-          columnHelper.accessor('requiredCount', {
-            id: 'remains_required',
-            header: ({ table }) => formatPieces(table.options.meta?.totals?.requiredCount ?? 0),
-            size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
-            meta: {
-              showSortIcon: true,
-              thClassName: remainsLeafThClassName,
-              tdClassName: getRemainsRequiredTdClassName,
-              headerLabel: 'Необходимо',
-              getExportValue: (cell) => String(cell.getValue() ?? ''),
-            },
-            cell: ({ getValue }) => (
-              <span className={CENTER_CELL_CLASS}>{formatPieces(getValue())}</span>
-            ),
-          }),
-        ],
-      }),
-      columnHelper.group({
-        id: 'remains_to_delivery_group',
-        header: () => (
-          <InfoTooltip
-            text="Добавляет +30% к необходимому количеству"
-            position="bottom"
-            delay={300}
-            height={58}
-            className="!flex !items-center !justify-center !min-w-38.5"
-            contentClassName="!flex !flex-col !w-full !items-center !justify-center !text-center !leading-[120%]"
-            textWrap
-          >
-            <span>К поставке</span>
-          </InfoTooltip>
-        ),
-        meta: {
-          thClassName: remainsGroupThWithRightBorder,
-          tooltipText: true,
-          headerLabel: 'К поставке',
-        },
-        columns: [
-          columnHelper.accessor('toSupply', {
-            id: 'remains_to_delivery',
-            header: ({ table }) => formatPieces(table.options.meta?.totals?.toSupply ?? 0),
-            size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
-            meta: {
-              showSortIcon: true,
-              thClassName: remainsLeafThWithRightBorder,
-              tdClassName: getRemainsToDeliveryTdClassName,
-              headerLabel: 'К поставке',
-              getExportValue: (cell) => String(cell.getValue() ?? ''),
-            },
-            cell: ({ getValue }) => (
-              <span className={CENTER_CELL_CLASS}>{formatPieces(getValue())}</span>
-            ),
-          }),
-        ],
-      }),
-    ],
-  }),
+interface RemainsLeafConfig {
+  id: string;
+  fieldName: keyof MonthlyPlanningRow;
+  totalsKey: keyof MonthlyPlanningTotals;
+  name: ReactNode;
+  exportLabel: string;
+  withRightBorder?: boolean;
+  tdClassName?: string | ((row: MonthlyPlanningRow) => string);
+}
+
+const REMAINS_FBO_TOOLTIP = 'FBO - остатки на складах маркетплейса';
+const REMAINS_FBS_TOOLTIP = 'FBS - остатки на складе селлера';
+const REMAINS_REQUIRED_TOOLTIP = 'С учётом % выкупа';
+const REMAINS_TO_DELIVERY_TOOLTIP = 'Добавляет +30% к необходимому количеству';
+
+const TitleWithTooltip = ({ text, children }: { text: string; children: ReactNode }) => (
+  <InfoTooltip
+    text={text}
+    position="bottom"
+    delay={300}
+    className="!flex !items-center !justify-center"
+    textWrap
+  >
+    <span>{children}</span>
+  </InfoTooltip>
+);
+
+const LEAF_CONFIGS: RemainsLeafConfig[] = [
+  {
+    id: 'remains_stocks_fbo',
+    fieldName: 'stocksFbo',
+    totalsKey: 'stocksFbo',
+    name: <TitleWithTooltip text={REMAINS_FBO_TOOLTIP}>Остатки FBO</TitleWithTooltip>,
+    exportLabel: 'Остатки FBO',
+    tdClassName: remainsTdClassName,
+  },
+  {
+    id: 'remains_stocks_fbs',
+    fieldName: 'stocksFbs',
+    totalsKey: 'stocksFbs',
+    name: <TitleWithTooltip text={REMAINS_FBS_TOOLTIP}>Остатки FBS</TitleWithTooltip>,
+    exportLabel: 'Остатки FBS',
+    tdClassName: remainsTdClassName,
+  },
+  {
+    id: 'remains_required',
+    fieldName: 'requiredCount',
+    totalsKey: 'requiredCount',
+    name: <TitleWithTooltip text={REMAINS_REQUIRED_TOOLTIP}>Необходимо</TitleWithTooltip>,
+    exportLabel: 'Необходимо',
+    tdClassName: getRemainsRequiredTdClassName,
+  },
+  {
+    id: 'remains_to_delivery',
+    fieldName: 'toSupply',
+    totalsKey: 'toSupply',
+    name: <TitleWithTooltip text={REMAINS_TO_DELIVERY_TOOLTIP}>К поставке</TitleWithTooltip>,
+    exportLabel: 'К поставке',
+    tdClassName: getRemainsToDeliveryTdClassName,
+    withRightBorder: true,
+  },
 ];
+
+function renderTotalsHeader(config: RemainsLeafConfig) {
+  // eslint-disable-next-line react/display-name
+  return ({ column, table }: PlanningTotalsHeaderContext) => {
+    const sortState = getColumnSortIconState(column);
+    const canSort = column.getCanSort();
+    const sortHandler = column.getToggleSortingHandler();
+    const totalRaw = table.options.meta?.totals?.[config.totalsKey];
+    const totalNum = typeof totalRaw === 'number' ? totalRaw : 0;
+    const totalText = formatPieces(totalNum);
+
+    const headerClass = clsx('!bg-light-blue', STYLES.headerSub);
+
+    return (
+      <div
+        className={clsx('flex flex-col h-full w-full', canSort && 'cursor-pointer')}
+        onClick={canSort ? sortHandler : undefined}
+        role={canSort ? 'button' : undefined}
+        tabIndex={canSort ? 0 : undefined}
+      >
+        <div className={clsx(headerClass, '!border-b !border-gray-300')}>{config.name}</div>
+        <div className={clsx(headerClass, 'flex flex-row items-center')}>
+          <div className="min-h-0 min-w-0 flex-1" aria-hidden />
+          <div className="flex min-h-0 min-w-0 shrink items-center justify-center px-1">
+            {totalText}
+          </div>
+          <div className="flex min-h-0 min-w-0 flex-1 items-center justify-end pr-0.5">
+            {canSort ? <SortIcon width={14} height={14} sortState={sortState} /> : null}
+          </div>
+        </div>
+      </div>
+    );
+  };
+}
+
+const remainsLeafColumns = LEAF_CONFIGS.map((config) =>
+  columnHelper.accessor(config.fieldName as 'stocksFbo', {
+    id: config.id,
+    header: renderTotalsHeader(config),
+    size: WIDTHS.SM + SORT_ICON_COLUMN_WIDTH,
+    meta: {
+      showSortIcon: false,
+      thClassName: clsx(STYLES.thBase, config.withRightBorder && borderRight),
+      tdClassName: config.tdClassName,
+      headerLabel: config.exportLabel,
+      getExportValue: (cell) => String(cell.getValue() ?? ''),
+    },
+    cell: ({ getValue }) => (
+      <span className={CENTER_CELL_CLASS}>{formatPieces(getValue() as number | null)}</span>
+    ),
+  }),
+);
+
+const remainsCalculationGroupColumn = columnHelper.group({
+  id: 'remains_calculation_section',
+  header: 'Расчёт остатков',
+  meta: {
+    thClassName: groupThClassName,
+  },
+  columns: remainsLeafColumns,
+});
 
 const remainsCalculationColumnIds = [
   'remains_stocks_fbo',
@@ -225,5 +194,5 @@ export const remainsCalculationBlock: PlanningTableBlock<MonthlyPlanningRow> = {
     defaultExpanded: true,
     columnIds: remainsCalculationColumnIds,
   },
-  columns: remainsCalculationBlockColumns as ColumnDef<MonthlyPlanningRow>[],
+  columns: [remainsCalculationGroupColumn] as ColumnDef<MonthlyPlanningRow>[],
 };

@@ -51,10 +51,8 @@ describe('planProfiting blocks', () => {
     expect(value).not.toBeNull();
   });
 
-  it('margins block exposes margin columns', () => {
-    const [group] = planProfitingMarginsBlock.columns as {
-      columns: { id: string }[];
-    }[];
-    expect(group.columns.map((c) => c.id)).toEqual(['margin_before_drr', 'margin_with_drr']);
+  it('margins block exposes margin columns at top level', () => {
+    const cols = planProfitingMarginsBlock.columns as { id: string }[];
+    expect(cols.map((c) => c.id)).toEqual(['margin_before_drr', 'margin_with_drr']);
   });
 });
