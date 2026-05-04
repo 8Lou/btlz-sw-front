@@ -23,10 +23,7 @@ export const SkuList = ({ items, selectedIds, search, onToggle, listRef }: SkuLi
   return (
     <div
       ref={listRef}
-      className="flex flex-col gap-3 flex-1 px-3 py-3 overflow-y-auto overflow-x-hidden
-        [&::-webkit-scrollbar]:w-1.5
-        [&::-webkit-scrollbar-track]:bg-gray-15 [&::-webkit-scrollbar-track]:rounded
-        [&::-webkit-scrollbar-thumb]:bg-gray-25 [&::-webkit-scrollbar-thumb]:rounded"
+      className="flex flex-col gap-3 flex-1 px-3 py-3 overflow-y-auto overflow-x-hidden"
     >
       {items.map((item) => (
         <SkuItemRow

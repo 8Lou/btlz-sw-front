@@ -236,7 +236,7 @@ export const FilterPopoverContent = ({
         </div>
       </div>
       <div>
-        <div className="h-70 overflow-y-auto ml-2 mr-4 [&::-webkit-scrollbar]:w-2.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300 [&::-webkit-scrollbar-thumb]:rounded [&::-webkit-scrollbar-thumb]:min-h-21.75">
+        <div className="h-70 overflow-y-auto ml-2 mr-4">
           <SkuList
             items={sortedDisplayItems}
             selectedIds={skuSelectedIds}

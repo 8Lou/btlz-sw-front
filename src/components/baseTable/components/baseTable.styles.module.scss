@@ -182,19 +182,6 @@
   }
 }
 
-.fixedColsWp {
-  display: flex;
-  position: sticky;
-  background-color: var(--color-white);
-  box-shadow: 7px 0px 15px 0px #0000001a;
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE и Edge */
-
-  &::-webkit-scrollbar {
-    display: none; /* WebKit */
-  }
-}
-
 .bodyFixedCols {
   flex-direction: column;
   overflow: hidden;
@@ -621,14 +608,6 @@
   position: relative;
 }
 
-.tableBodyScrollsHidden {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
 .tableBodyHorizontalScrolls {
   overflow: auto;
   position: relative;
