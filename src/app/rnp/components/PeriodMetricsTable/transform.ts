@@ -234,8 +234,7 @@ export function buildPeriodData(response: ChartApiResponse | undefined): {
       chartData.openCardCount?.map((item: ChartDataItem) => formatDate(item.date)) || [];
     const stocksEnoughForValue =
       actualData?.stocksEnoughForWithBuyoutPercent ?? actualData?.stocksEnoughFor ?? 0;
-    const stocksEnoughForTextColor =
-      Number(stocksEnoughForValue) <= 7 ? 'var(--color-text-white)' : '';
+    const stocksEnoughForTextColor = Number(stocksEnoughForValue) <= 7 ? 'var(--color-white)' : '';
     const buyoutValues = [formatNumber(actualData?.stocks), `${stocksEnoughForValue}`];
     chartsData.push(
       {
@@ -818,8 +817,7 @@ export function buildProductData(product: ProductApiData | undefined): {
       chartData.openCardCount?.map((item: ChartDataItem) => formatDate(item.date)) || [];
     const stocksEnoughForValue =
       actualData?.stocksEnoughForWithBuyoutPercent ?? actualData?.stocksEnoughFor ?? 0;
-    const stocksEnoughForTextColor =
-      Number(stocksEnoughForValue) <= 7 ? 'var(--color-text-white)' : '';
+    const stocksEnoughForTextColor = Number(stocksEnoughForValue) <= 7 ? 'var(--color-white)' : '';
 
     chartsData.push(
       {

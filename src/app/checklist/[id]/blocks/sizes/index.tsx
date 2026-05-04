@@ -53,7 +53,7 @@ export const buildSizesBlock: (stockDays?: ChecklistDay[]) => ChecklistTableBloc
       id: 'sizes_section',
       label: 'Размеры',
       barColor: 'var(--color-gray-500)',
-      fontColor: 'var(--color-text-white)',
+      fontColor: 'var(--color-white)',
       defaultExpanded: true,
       barHeaderHeight: 105,
       columnIds: COLUMNS.map((c) => c.id!),

@@ -175,7 +175,7 @@ export function WbCardsProductPicker({ workspaceId, selectedNmId, onSelect }: Pr
       <div
         className={clsx(
           'flex items-center justify-center w-full h-full min-h-10',
-          'bg-background border-2 border-dashed rounded-md border-primary/20',
+          'bg-white border-2 border-dashed rounded-md border-primary-500/20',
         )}
         aria-hidden
       >
@@ -195,7 +195,7 @@ export function WbCardsProductPicker({ workspaceId, selectedNmId, onSelect }: Pr
         <div
           className={clsx(
             'flex items-center justify-center w-full h-full min-h-10 min-w-0',
-            'bg-background border-2 border-dashed rounded-md border-primary/20',
+            'bg-white border-2 border-dashed rounded-md border-primary-500/20',
             'cursor-pointer',
           )}
         >

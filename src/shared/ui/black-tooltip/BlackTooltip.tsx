@@ -79,7 +79,7 @@ const BlackTooltip = ({
     transform: left === '50%' ? 'translateX(-50%)' : 'none',
     zIndex: 9999,
     background: 'var(--color-gray-900)',
-    color: 'var(--color-text-white)',
+    color: 'var(--color-white)',
     padding: '4px 8px',
     borderRadius: '6px',
     display: 'inline-flex',

@@ -156,7 +156,7 @@ export const baseBlockColumns = [
       size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
       meta: {
         thClassName: clsx(commonThClassNameWithRightBorder),
-        tdClassName: clsx('bg-gray-light', 'border-r border-gray-600'),
+        tdClassName: clsx('bg-gray-100', 'border-r border-gray-600'),
         tooltipText: true,
         showSortIcon: true,
         headerLabel: 'Позиция по запросу',

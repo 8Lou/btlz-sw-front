@@ -13,7 +13,7 @@ import { DeleteConfirmPopoverContent } from '@/shared/ui/popover/DeleteConfirmPo
 import { useProductCellDeleteFlow } from '@/app/planning/month/[id]/hooks/useProductCellDeleteFlow';
 
 const portalPopoverSurfaceBase = clsx(
-  'box-border! animate-none! rounded-lg! border! border-gray-300! bg-background!',
+  'box-border! animate-none! rounded-lg! border! border-gray-300! bg-white!',
   '[&_.popover-inner]:!rounded-none [&_.popover-inner]:!bg-transparent [&_.popover-inner]:!shadow-none',
   '[&_.popover-inner-content]:!p-0',
   '[&_.popover-inner-content]:!text-[length:inherit] [&_.popover-inner-content]:!leading-[inherit]',

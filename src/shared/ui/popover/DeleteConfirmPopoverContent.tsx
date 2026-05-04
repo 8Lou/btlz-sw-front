@@ -29,7 +29,7 @@ export function DeleteConfirmPopoverContent({
     >
       <div
         className={clsx(
-          'mb-2 w-full border-b border-b-gray-20 pb-2.25 text-xs font-medium text-gray-700',
+          'mb-2 w-full border-b border-b-gray-300 pb-2.25 text-xs font-medium text-gray-700',
         )}
       >
         {title}

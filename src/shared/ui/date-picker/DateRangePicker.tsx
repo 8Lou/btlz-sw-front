@@ -41,7 +41,7 @@ export function DateRangePicker({
     <div
       className={clsx(
         'h-full flex items-center justify-center text-center',
-        'bg-background rounded-md border border-gray-300',
+        'bg-white rounded-md border border-gray-300',
         'transition-all duration-200 ease-in-out',
         'focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/20',
       )}

@@ -40,9 +40,8 @@ const getBuyoutPercentColorByGradient = (
   min: number | null,
   max: number | null,
 ): string | null => {
-  //TODO var(--color-background) белый цвет, нужен рефактор по неймингу всех цветов
-  if (ratio === null || min === null || max === null) return 'var(--color-background)';
-  if (max <= min || ratio <= min) return 'var(--color-background)';
+  if (ratio === null || min === null || max === null) return 'var(--color-white)';
+  if (max <= min || ratio <= min) return 'var(--color-white)';
   const normalizedRatio = (ratio - min) / (max - min);
   return buyoutPercentGradientScale(Math.max(0, Math.min(1, normalizedRatio)));
 };

@@ -443,8 +443,7 @@ const MiniChart = React.memo(function MiniChart({
       position: 'fixed' as const,
       fontSize: '10px',
       padding: '8px',
-      //TODO var(--color-background) белый цвет, нужен рефактор по неймингу всех цветов
-      background: 'var(--color-background)',
+      background: 'var(--color-white)',
       borderRadius: '8px',
       boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
       pointerEvents: 'none' as const,

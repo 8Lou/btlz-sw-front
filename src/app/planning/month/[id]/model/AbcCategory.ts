@@ -12,7 +12,7 @@ export type AbcCategoryColors = {
 };
 
 export const ABC_COLORS: AbcCategoryColors = {
-  [AbcCategory.TOP]: '!bg-secondary-light !text-gray-800',
+  [AbcCategory.TOP]: '!bg-purple-200 !text-gray-800',
   [AbcCategory.DEVELOP]: '!bg-warning-light !text-gray-800',
   [AbcCategory.MAINTAIN]: '!bg-success-light !text-gray-800',
   [AbcCategory.SELL]: '!bg-cell-negative !text-gray-800',

@@ -64,7 +64,7 @@
     background-color: transparent;
 
     &:hover:not(:disabled) {
-      background-color: var(--color-bg-hover);
+      background-color: var(--color-gray-100);
     }
 
     &:active:not(:disabled) {

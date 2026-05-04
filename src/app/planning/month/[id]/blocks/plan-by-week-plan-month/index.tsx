@@ -107,7 +107,7 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
 
     if (!isEditable) {
       return (
-        <div className={clsx('!bg-gray-light', STYLES.cell)}>
+        <div className={clsx('!bg-gray-100', STYLES.cell)}>
           {config.format === CELL_FORMAT.RUB
             ? value == null
               ? '—'

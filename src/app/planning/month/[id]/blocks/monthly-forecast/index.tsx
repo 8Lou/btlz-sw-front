@@ -71,7 +71,7 @@ const periodSharedStyles = clsx(
 );
 
 const marketForecastReadOnlyCellStyles = clsx(
-  'bg-gray-light! p-0! text-center! font-sans! font-medium! text-sm! leading-[120%]!',
+  'bg-gray-100! p-0! text-center! font-sans! font-medium! text-sm! leading-[120%]!',
   'flex items-center justify-center',
 );
 
@@ -187,7 +187,7 @@ const monthlyForecastColumns = [
             meta: {
               showSortIcon: true,
               thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),
-              tdClassName: clsx('bg-gray-light', 'flex items-center justify-center'),
+              tdClassName: clsx('bg-gray-100', 'flex items-center justify-center'),
               getExportValue: (cell) => formatCurrencyRubNullable(cell.getValue()) ?? '',
             },
             cell: (ctx) => (
@@ -210,7 +210,7 @@ const monthlyForecastColumns = [
             meta: {
               showSortIcon: true,
               thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),
-              tdClassName: clsx('bg-gray-light', 'flex items-center justify-center'),
+              tdClassName: clsx('bg-gray-100', 'flex items-center justify-center'),
               getExportValue: (cell) => formatNumberNullable(cell.getValue()) ?? '',
             },
             cell: (ctx) => (

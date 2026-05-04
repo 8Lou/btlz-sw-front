@@ -45,7 +45,7 @@ function DraftCell({ descriptor, TableCellComponent, children }: DraftCellProps)
   );
 }
 
-const INPUT_WRAPPER_CLASS_NAME = `[&_button]:p-3 bg-background 
+const INPUT_WRAPPER_CLASS_NAME = `[&_button]:p-3 bg-white 
   rounded-md border border-gray-300
   transition-all duration-200 ease-in-out
   focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/20`;
@@ -134,7 +134,7 @@ export default function PromotionDraft({
             <Input
               type="text"
               placeholder="Введите"
-              className="bg-background!"
+              className="bg-white!"
               value={draftRow?.srid ?? ''}
               onChange={(event) => onDraftChange({ srid: event.target.value })}
               onKeyDown={handleKeyDown}
@@ -173,7 +173,7 @@ export default function PromotionDraft({
             ) : (
               <Input
                 placeholder="0"
-                className="bg-background!"
+                className="bg-white!"
                 value={draftRow?.count ?? ''}
                 maxLength={4}
                 onChange={(event) =>
@@ -197,7 +197,7 @@ export default function PromotionDraft({
             ) : (
               <Input
                 placeholder="0"
-                className="bg-background!"
+                className="bg-white!"
                 value={draftRow?.priceWithSpp ?? ''}
                 maxLength={10}
                 onChange={(event) =>
@@ -233,7 +233,7 @@ export default function PromotionDraft({
           >
             <Input
               placeholder="0"
-              className="bg-background!"
+              className="bg-white!"
               value={draftRow?.promoProductCost ?? ''}
               maxLength={9}
               onChange={(event) =>
@@ -253,7 +253,7 @@ export default function PromotionDraft({
           >
             <Input
               placeholder="0"
-              className="bg-background!"
+              className="bg-white!"
               value={draftRow?.promoBuyoutCost ?? ''}
               maxLength={9}
               onChange={(event) =>
@@ -275,7 +275,7 @@ export default function PromotionDraft({
               <Input
                 type="text"
                 placeholder="Введите"
-                className="bg-background!"
+                className="bg-white!"
                 value={draftRow?.comment ?? ''}
                 onChange={(event) => onDraftChange({ comment: event.target.value })}
                 onKeyDown={handleKeyDown}
@@ -294,7 +294,7 @@ export default function PromotionDraft({
             <Input
               type="text"
               placeholder="Введите"
-              className="bg-background!"
+              className="bg-white!"
               value={draftRow?.contractor ?? ''}
               onChange={(event) => onDraftChange({ contractor: event.target.value })}
               onKeyDown={handleKeyDown}

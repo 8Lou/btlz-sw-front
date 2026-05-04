@@ -23,8 +23,8 @@ export const DayPickerButton = ({
         'h-10 px-4 w-50',
         'rounded-md border-1 border-gray-500',
         'bg-white text-md font-normal text-nowrap',
-        'hover:bg-bg-hover transition-colors',
-        value ? 'text-text-primary' : 'text-gray-500',
+        'hover:bg-gray-100 transition-colors',
+        value ? 'text--gray-800' : 'text-gray-500',
         className,
       )}
     >

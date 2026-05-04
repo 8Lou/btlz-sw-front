@@ -244,12 +244,12 @@ const getWeekTdClassName = (week: WeekColumnConfig, isDynamics: boolean) => {
   if (isDynamics) return STYLES.tdBase;
 
   if (!week.editable) {
-    return clsx(STYLES.tdBase, 'bg-gray-light');
+    return clsx(STYLES.tdBase, 'bg-gray-100');
   }
 
   return (row: MonthlyPlanningRow) => {
     const isEditable = week.editMode === 'byWeeks' ? row.isDetailedByWeeks : !row.isDetailedByWeeks;
-    return clsx(STYLES.tdBase, isEditable ? 'bg-white' : 'bg-gray-light');
+    return clsx(STYLES.tdBase, isEditable ? 'bg-white' : 'bg-gray-100');
   };
 };
 

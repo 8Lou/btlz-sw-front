@@ -23,7 +23,7 @@
 
 .tableHeadOuter {
   padding-top: 1px;
-  background: var(--color-background);
+  background: var(--color-white);
 }
 .headScrolled {
   display: flex;
@@ -32,7 +32,7 @@
   display: flex;
   position: sticky;
   top: 32px;
-  background-color: var(--color-background);
+  background-color: var(--color-white);
   z-index: 3;
   margin-bottom: 1px;
 }
@@ -185,7 +185,7 @@
 .fixedColsWp {
   display: flex;
   position: sticky;
-  background-color: var(--color-background);
+  background-color: var(--color-white);
   box-shadow: 7px 0px 15px 0px #0000001a;
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE и Edge */
@@ -206,7 +206,7 @@
 
 .delimCol {
   box-shadow: none;
-  background-color: var(--color-background);
+  background-color: var(--color-white);
   border-left: 1px solid var(--color-gray-600);
   border-right: 1px solid var(--color-gray-600);
   position: relative;
@@ -217,7 +217,7 @@
     position: absolute;
     left: 0;
     top: -1;
-    border-top: 1px solid var(--color-text-white);
+    border-top: 1px solid var(--color-white);
     z-index: 3;
   }
 }
@@ -474,7 +474,7 @@
 
 .menu {
   padding: 8px;
-  background: var(--color-background);
+  background: var(--color-white);
   border-radius: 6px;
 
   .menuItem {
@@ -523,7 +523,7 @@
   min-width: 140px;
 
   &.editCellWithTitle {
-    background: var(--color-background);
+    background: var(--color-white);
     height: 40px;
     margin-bottom: 35px;
 
@@ -588,7 +588,7 @@
 
 .blackToolltip {
   background: #000;
-  color: var(--color-text-white);
+  color: var(--color-white);
   max-width: 400px;
 
   * {

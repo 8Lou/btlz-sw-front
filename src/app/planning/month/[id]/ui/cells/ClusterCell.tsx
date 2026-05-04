@@ -84,7 +84,7 @@ export default function ClusterCell({
           onClick={() => handleSelect(option)}
           className={clsx(
             'w-full text-left px-4 py-2 rounded-lg text-sm cursor-pointer transition-colors font-sans font-normal leading-[120%]',
-            value === option && 'text-primary-active',
+            value === option && 'text-primary-700',
             value !== option && 'text-black hover:bg-primary-500/20',
             highlightedIndex === index && 'bg-primary-500/20',
           )}

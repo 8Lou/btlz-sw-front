@@ -144,11 +144,11 @@ const agreedColumn = columnHelper.accessor((row) => row.isAgreed, {
     showSortIcon: true,
     thClassName: clsx(
       STYLES.thBase,
-      '!bg-lavender !border-l-0 !border-t-0 !border-b !border-r border-gray-60',
+      '!bg-lavender !border-l-0 !border-t-0 !border-b !border-r border-gray-600',
     ),
     tdClassName: clsx(
       STYLES.tdBase,
-      'bg-color-background! border-l-0! border-t-0! border-r! border-r-gray-60',
+      'bg-color-white! border-l-0! border-t-0! border-r! border-r-gray-600',
     ),
     disableCellSelection: true,
     disableMouseCellSelection: true,

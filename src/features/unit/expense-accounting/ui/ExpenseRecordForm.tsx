@@ -89,7 +89,7 @@ function ExpenseRecordFormComponent({
         'border-[#0E84E31A]': errors.length === 0,
         'opacity-50 pointer-events-none': disabled,
         'bg-primary-500/7': !isSaved,
-        'border-primary': !isSaved && errors.length === 0,
+        'border-primary-500': !isSaved && errors.length === 0,
         'bg-primary-500/5': isSaved,
       })}
       aria-labelledby={`record-${date}-title`}
