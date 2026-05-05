@@ -137,15 +137,49 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
             <>
               <div className={styles.daysSpacer} />
               {datesData.map((dateItem, dateIndex) => {
-                const isLast = dateIndex !== datesData.length - 1;
+                const isLastDate = dateIndex === datesData.length - 1;
+                const isLastInWeek = (dateIndex + 1) % 7 === 0;
                 return (
-                  <div
-                    key={dateIndex}
-                    className={clsx(styles.dateColumn, isLast && styles.dateColumnWithBorder)}
-                    style={{ backgroundColor: dateItem.headerBg }}
-                  >
-                    {dateItem.date}
-                  </div>
+                  <React.Fragment key={dateIndex}>
+                    <div
+                      className={clsx(
+                        styles.dateColumn,
+                        !isLastDate && !isLastInWeek && styles.dateColumnWithBorder,
+                        isLastInWeek && styles.dateColumnWeekEndBorder,
+                      )}
+                      style={{ backgroundColor: dateItem.headerBg }}
+                    >
+                      {dateItem.date}
+                    </div>
+                    {isLastInWeek && (
+                      <>
+                        <InfoTooltip
+                          text="Плановые значения за неделю"
+                          position="bottom"
+                          delay={1000}
+                          textWrap
+                          className={styles.tooltip}
+                        >
+                          <div className={clsx(styles.weekGroupHeader, 'has-tooltip-indicator')}>
+                            План нед.
+                          </div>
+                        </InfoTooltip>
+                        <InfoTooltip
+                          text="Прогнозные значения выполнения плана за неделю"
+                          position="bottom"
+                          delay={1000}
+                          textWrap
+                          className={styles.tooltip}
+                        >
+                          <div
+                            className={clsx(styles.weekGroupMergedHeader, 'has-tooltip-indicator')}
+                          >
+                            Прогноз нед.
+                          </div>
+                        </InfoTooltip>
+                      </>
+                    )}
+                  </React.Fragment>
                 );
               })}
             </>

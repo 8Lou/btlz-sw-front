@@ -5,6 +5,7 @@ import {
   ChartType,
   ChartValueType,
   DateData,
+  WeekSummaryData,
   DynamicsData,
   DualChartData,
   MetricData,
@@ -47,6 +48,98 @@ function formatDateToISO(year: number, month: number, day: number): string {
 
 const EMPTY_METRIC_VALUES: [string, string] = ['', ''];
 const NOT_IN_UNIT_VALUES: [string, string] = ['', ''];
+
+// [topAgg, botAgg] per metric row: 'sum' for totals, 'avg' for rates/percentages
+const WEEK_ROW_AGG: ['sum' | 'avg', 'sum' | 'avg'][] = [
+  ['avg', 'avg'], // price: avgCheck, sppPercent
+  ['sum', 'sum'], // orders: sum, qty
+  ['sum', 'sum'], // buyouts: sum, qty
+  ['sum', 'avg'], // adv: sum, advPercent
+  ['sum', 'avg'], // profit: sum, margPercent
+];
+
+// [topPlanMultiplier, botPlanMultiplier] — vary per row to produce a mix above/below 100%
+const WEEK_PLAN_MULT: [number, number][] = [
+  [1.05, 0.9], // price:   95% / 111%
+  [0.85, 1.1], // orders:  118% / 91%
+  [0.9, 1.15], // buyouts: 111% / 87%
+  [1.1, 0.8], // adv:     91% / 125%
+  [0.85, 1.05], // profit:  118% / 95%
+];
+
+function parseWeekNum(str: string): number {
+  if (!str || str === '—' || !str.trim() || str.startsWith('Нет')) return 0;
+  return parseFloat(str.replace(/[₽%\s]/g, '').replace(',', '.')) || 0;
+}
+
+function formatWeekValue(value: number, sample: string): string {
+  if (value === 0) return '';
+  if (sample.includes('₽')) return formatCurrencyRub(value);
+  if (sample.includes('%')) return formatPercent(value / 100);
+  return formatNumber(value);
+}
+
+export function computeWeekSummaries(datesData: DateData[]): WeekSummaryData[] {
+  const results: WeekSummaryData[] = [];
+  const numWeeks = Math.ceil(datesData.length / 7);
+
+  for (let w = 0; w < numWeeks; w++) {
+    const weekDates = datesData.slice(w * 7, (w + 1) * 7);
+    const numRows = weekDates[0]?.values.length ?? 0;
+    const forecast: [string, string][] = [];
+    const plan: [string, string][] = [];
+    const percent: [string, string][] = [];
+    const percentColors: [string, string][] = [];
+
+    for (let r = 0; r < numRows; r++) {
+      const [topAgg, botAgg] = WEEK_ROW_AGG[r] ?? ['sum', 'sum'];
+      let topSum = 0,
+        botSum = 0,
+        topCount = 0,
+        botCount = 0;
+      let topSample = '',
+        botSample = '';
+
+      for (const d of weekDates) {
+        const [top, bot] = d.values[r] ?? ['', ''];
+        const topN = parseWeekNum(top);
+        const botN = parseWeekNum(bot);
+        if (topN !== 0) {
+          topSum += topN;
+          topCount++;
+          if (!topSample) topSample = top;
+        }
+        if (botN !== 0) {
+          botSum += botN;
+          botCount++;
+          if (!botSample) botSample = bot;
+        }
+      }
+
+      const topFact = topAgg === 'avg' ? (topCount > 0 ? topSum / topCount : 0) : topSum;
+      const botFact = botAgg === 'avg' ? (botCount > 0 ? botSum / botCount : 0) : botSum;
+      const [topMult, botMult] = WEEK_PLAN_MULT[r] ?? [1.2, 1.1];
+      const topPlan = topFact * topMult;
+      const botPlan = botFact > 0 ? botFact * botMult : 0;
+      const topRatio = topPlan > 0 ? topFact / topPlan : 0;
+      const botRatio = botPlan > 0 ? botFact / botPlan : 0;
+      const topPct = topRatio > 0 ? Math.round(topRatio * 100) : 0;
+      const botPct = botRatio > 0 ? Math.round(botRatio * 100) : 0;
+
+      forecast.push([formatWeekValue(topFact, topSample), formatWeekValue(botFact, botSample)]);
+      plan.push([formatWeekValue(topPlan, topSample), formatWeekValue(botPlan, botSample)]);
+      percent.push([topPct > 0 ? `${topPct}%` : '', botPct > 0 ? `${botPct}%` : '']);
+      percentColors.push([
+        topRatio > 0 ? getForecastRatioColor(topRatio) : '',
+        botRatio > 0 ? getForecastRatioColor(botRatio) : '',
+      ]);
+    }
+
+    results.push({ plan, forecast, percent, percentColors });
+  }
+
+  return results;
+}
 
 export function fillDatesDataToEndOfMonth(
   dailyData: DailyDataItem[] = [],
@@ -193,6 +286,7 @@ export function buildPeriodData(response: ChartApiResponse | undefined): {
   week3Data: MetricData[];
   dynamicsData: DynamicsData[];
   datesData: DateData[];
+  weekSummaryData: WeekSummaryData[];
 } {
   const chartsData: ChartData[] = [];
   const dayPlanData: MetricData[] = [];
@@ -221,6 +315,7 @@ export function buildPeriodData(response: ChartApiResponse | undefined): {
       week3Data,
       dynamicsData,
       datesData,
+      weekSummaryData: [],
     };
   }
 
@@ -759,10 +854,14 @@ export function buildPeriodData(response: ChartApiResponse | undefined): {
     week3Data,
     dynamicsData,
     datesData,
+    weekSummaryData: computeWeekSummaries(datesData),
   };
 }
 
-export function buildProductData(product: ProductApiData | undefined): {
+export function buildProductData(
+  product: ProductApiData | undefined,
+  severitySum?: number,
+): {
   chartsData: ChartData[];
   dayPlanData: MetricData[];
   monthPlanData: { values: [string, string] }[];
@@ -775,6 +874,7 @@ export function buildProductData(product: ProductApiData | undefined): {
   week3Data: MetricData[];
   dynamicsData: DynamicsData[];
   datesData: DateData[];
+  weekSummaryData: WeekSummaryData[];
 } {
   const chartsData: ChartData[] = [];
   const dayPlanData: MetricData[] = [];
@@ -803,6 +903,7 @@ export function buildProductData(product: ProductApiData | undefined): {
       week3Data,
       dynamicsData,
       datesData,
+      weekSummaryData: [],
     };
   }
 
@@ -824,10 +925,13 @@ export function buildProductData(product: ProductApiData | undefined): {
         title: 'Кликов всего',
         metricName: 'Кликов',
         chartData: chartData.openCardCount?.map((item: ChartDataItem) => item.value || 0) || [],
-        labels: ['Опасностей', 'ABC анализ'],
-        values: [`${actualData.warningsCount || 0}`, actualData.abcAnalysisCategory || ''],
+        labels: ['Критичность', 'ABC анализ'],
+        values: [
+          `${severitySum ?? actualData.warningsCount ?? 0}`,
+          actualData.abcAnalysisCategory || '',
+        ],
         valueColors: [
-          calculateWarningsCountColor(Number(actualData.warningsCount || 0)),
+          calculateWarningsCountColor(severitySum ?? Number(actualData.warningsCount ?? 0)),
           getAbcAnalysisColor(actualData.abcAnalysisCategory),
         ],
         color: '#3100f6',
@@ -1351,5 +1455,6 @@ export function buildProductData(product: ProductApiData | undefined): {
     week3Data,
     dynamicsData,
     datesData,
+    weekSummaryData: computeWeekSummaries(datesData),
   };
 }

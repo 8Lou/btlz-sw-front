@@ -6,6 +6,8 @@ interface DayPickerButtonProps {
   onClick?: () => void;
   className?: string;
   placeholder?: string;
+  label?: string;
+  showIcon?: boolean;
 }
 
 export const DayPickerButton = ({
@@ -13,6 +15,8 @@ export const DayPickerButton = ({
   onClick,
   className,
   placeholder = 'дд.мм.гггг',
+  label = 'Дата с',
+  showIcon = true,
 }: DayPickerButtonProps) => {
   return (
     <button
@@ -29,11 +33,14 @@ export const DayPickerButton = ({
       )}
     >
       <div>
-        Дата с <span className="ml-2">{value || placeholder}</span>
+        {label && <span className="mr-2">{label}</span>}
+        {value || placeholder}
       </div>
-      <span className="text-gray-500 transition-colors group-hover:text-[#762ADA]">
-        <CalendarIcon width={16} height={16} color="currentColor" />
-      </span>
+      {showIcon && (
+        <span className="text-gray-500 transition-colors group-hover:text-[#762ADA]">
+          <CalendarIcon width={16} height={16} color="currentColor" />
+        </span>
+      )}
     </button>
   );
 };

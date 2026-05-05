@@ -11,6 +11,8 @@ interface DayPickerProps {
   onDateChange: (date: Date | null) => void;
   placeholder?: string;
   className?: string;
+  label?: string;
+  showIcon?: boolean;
   minSelectablePastDays?: number;
   minDate?: Date;
   maxDate?: Date;
@@ -22,6 +24,8 @@ export function DayPicker({
   onDateChange,
   placeholder,
   className,
+  label,
+  showIcon,
   minSelectablePastDays,
   minDate,
   maxDate,
@@ -57,7 +61,13 @@ export function DayPicker({
       enableTabLoop={false}
       showPopperArrow={false}
       customInput={
-        <DayPickerButton placeholder={placeholder} className={className} value={formattedValue} />
+        <DayPickerButton
+          placeholder={placeholder}
+          className={className}
+          label={label}
+          showIcon={showIcon}
+          value={formattedValue}
+        />
       }
     />
   );

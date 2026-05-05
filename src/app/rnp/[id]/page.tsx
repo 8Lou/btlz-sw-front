@@ -2,6 +2,7 @@
 'use client';
 
 import { getWbRnpCards } from '@/api/api';
+import { getProductSeveritySum } from '@/api/wb-rnp.api';
 import { PeriodMetricsTable, PeriodTableHeader, RnpProductItem } from '@/app/rnp/components';
 import {
   buildProductData,
@@ -15,11 +16,127 @@ import { CustomScrollbarHandle } from '@/shared/ui/scrollbar/CustomScrollbar';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import { parseRouteParam } from '@/utils/webUtils';
 import { useParams } from 'next/navigation';
-import { startTransition, UIEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  startTransition,
+  UIEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from 'react';
 import styles from './styles.module.scss';
 
 interface ProductsResponse {
   data: ProductApiData[];
+}
+
+function getSeverityDateFrom(): string {
+  const date = new Date();
+  date.setDate(date.getDate() - 14);
+  return date.toISOString().slice(0, 10);
+}
+
+type ComputedMetricsMap = Map<number, ReturnType<typeof buildProductData>>;
+
+const DEFAULT_VISIBLE_INDICES = [0, 1, 2];
+const TAIL_PREFETCH_SIZE = 3;
+
+function collectSeverityNmIds(
+  productsApiData: ProductApiData[],
+  visibleProductIndices: Set<number>,
+  isSeverityPending: (nmId: number) => boolean,
+): number[] {
+  const visibleIndices = visibleProductIndices.size
+    ? Array.from(visibleProductIndices)
+    : DEFAULT_VISIBLE_INDICES.filter((index) => index < productsApiData.length);
+  const visibleProducts = visibleIndices
+    .map((index) => productsApiData[index])
+    .filter((item): item is ProductApiData => Boolean(item));
+  const visibleNmIds = Array.from(new Set(visibleProducts.map((product) => product.nmId))).filter(
+    isSeverityPending,
+  );
+  const tailNmIds = productsApiData
+    .map((product) => product.nmId)
+    .filter(isSeverityPending)
+    .slice(0, TAIL_PREFETCH_SIZE);
+
+  return Array.from(new Set([...visibleNmIds, ...tailNmIds]));
+}
+
+function useRnpSeverityLoader({
+  workspaceId,
+  productsApiData,
+  visibleProductIndices,
+  setComputedMetrics,
+}: {
+  workspaceId: number | null;
+  productsApiData: ProductApiData[];
+  visibleProductIndices: Set<number>;
+  setComputedMetrics: Dispatch<SetStateAction<ComputedMetricsMap>>;
+}) {
+  const severityByNmIdRef = useRef<Map<number, number>>(new Map());
+  const severityInFlightRef = useRef<Set<number>>(new Set());
+  const severityEpochRef = useRef(0);
+
+  const reset = useCallback(() => {
+    severityByNmIdRef.current = new Map();
+    severityInFlightRef.current = new Set();
+    severityEpochRef.current += 1;
+  }, []);
+
+  const getSeverityByNmId = useCallback((nmId: number) => severityByNmIdRef.current.get(nmId), []);
+
+  useEffect(() => {
+    if (!workspaceId || productsApiData.length === 0) return;
+
+    const isSeverityPending = (nmId: number) =>
+      !severityByNmIdRef.current.has(nmId) && !severityInFlightRef.current.has(nmId);
+    const nmIdsToFetch = collectSeverityNmIds(
+      productsApiData,
+      visibleProductIndices,
+      isSeverityPending,
+    );
+    if (nmIdsToFetch.length === 0) return;
+
+    const epoch = severityEpochRef.current;
+    const dateFrom = getSeverityDateFrom();
+    nmIdsToFetch.forEach((nmId) => severityInFlightRef.current.add(nmId));
+
+    // TODO: убрать fan-out запросов в checklist после того, как бэкенд вернет severity в ответах RNP cards/common.
+    Promise.allSettled(
+      nmIdsToFetch.map((nmId) => getProductSeveritySum(nmId, workspaceId, dateFrom)),
+    )
+      .then((results) => {
+        nmIdsToFetch.forEach((nmId) => severityInFlightRef.current.delete(nmId));
+        if (severityEpochRef.current !== epoch) return;
+
+        const newSeverityMap = new Map<number, number>(severityByNmIdRef.current);
+        results.forEach((result, index) => {
+          if (result.status === 'fulfilled') {
+            newSeverityMap.set(nmIdsToFetch[index], result.value);
+          }
+        });
+        severityByNmIdRef.current = newSeverityMap;
+        setComputedMetrics((prev) => {
+          if (prev.size === 0) return prev;
+          const next = new Map(prev);
+          productsApiData.forEach((product, index) => {
+            if (next.has(index)) {
+              next.set(index, buildProductData(product, newSeverityMap.get(product.nmId)));
+            }
+          });
+          return next;
+        });
+      })
+      .catch(() => {
+        nmIdsToFetch.forEach((nmId) => severityInFlightRef.current.delete(nmId));
+      });
+  }, [workspaceId, productsApiData, visibleProductIndices, setComputedMetrics]);
+
+  return { reset, getSeverityByNmId };
 }
 
 export interface ProductData {
@@ -54,6 +171,7 @@ export default function RnpPage() {
   const [datesData, setDatesData] = useState<DateData[]>(fillDatesDataToEndOfMonth());
   const [products, setProducts] = useState<ProductData[]>([]);
   const [productsApiData, setProductsApiData] = useState<ProductApiData[]>([]);
+  const [computedMetrics, setComputedMetrics] = useState<ComputedMetricsMap>(new Map());
   const prevLimitRef = useRef(10);
   const initialLoadDoneRef = useRef(false);
   const productsCountRef = useRef(0);
@@ -77,6 +195,12 @@ export default function RnpPage() {
   const productsRequestIdRef = useRef(0);
   const [initialLoadDone, setInitialLoadDone] = useState(false);
   const infiniteArmedRef = useRef(false);
+  const { reset: resetSeverityLoader, getSeverityByNmId } = useRnpSeverityLoader({
+    workspaceId,
+    productsApiData,
+    visibleProductIndices,
+    setComputedMetrics,
+  });
 
   const handleTagsChange = useCallback(() => {
     void loadOptions();
@@ -161,6 +285,7 @@ export default function RnpPage() {
     setProducts([]);
     setProductsApiData([]);
     setComputedMetrics(new Map());
+    resetSeverityLoader();
     computationQueueRef.current = [];
     setHasMore(true);
     prevCountRef.current = 0;
@@ -174,7 +299,7 @@ export default function RnpPage() {
     prefetchTriggeredRef.current = false;
     prevLimitRef.current = 10;
     productsCountRef.current = 0;
-  }, [params?.id, currentFiltersData]);
+  }, [params?.id, currentFiltersData, resetSeverityLoader]);
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -392,9 +517,6 @@ export default function RnpPage() {
     };
   }, [products.length, datesData.length, scheduleScrollbarSync]);
 
-  const [computedMetrics, setComputedMetrics] = useState<
-    Map<number, ReturnType<typeof buildProductData>>
-  >(new Map());
   const computationQueueRef = useRef<number[]>([]);
   const isComputingRef = useRef(false);
 
@@ -438,7 +560,10 @@ export default function RnpPage() {
         indicesToCompute.forEach((index) => {
           const productApiData = productsApiData[index];
           if (productApiData && !newMap.has(index)) {
-            newMap.set(index, buildProductData(productApiData));
+            newMap.set(
+              index,
+              buildProductData(productApiData, getSeverityByNmId(productApiData.nmId)),
+            );
           }
         });
         return newMap;
@@ -575,7 +700,10 @@ export default function RnpPage() {
           indicesToCompute.forEach((index) => {
             const productApiData = productsApiData[index];
             if (productApiData && !newMap.has(index)) {
-              newMap.set(index, buildProductData(productApiData));
+              newMap.set(
+                index,
+                buildProductData(productApiData, getSeverityByNmId(productApiData.nmId)),
+              );
             }
           });
           return newMap;

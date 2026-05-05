@@ -122,7 +122,7 @@
 
 .planMonthColumn {
   @include rnp-width(column, plan-month);
-  border-color: var(--color-gray-600);
+  border-color: var(--color-gray-300);
 }
 
 .metricRow {
@@ -230,6 +230,10 @@
 .dateColumn {
   @include rnp-width(column, metric);
   height: 100%;
+  border-right: 1px solid var(--color-gray-300);
+}
+
+.dateColumnWeekEnd {
   border-right: 1px solid var(--color-gray-600);
 }
 
@@ -281,4 +285,39 @@
   align-items: center;
   display: flex;
   box-sizing: border-box;
+}
+
+.weekSummaryColumn {
+  @include rnp-width(column, metric);
+  height: 100%;
+  border-right: 1px solid var(--color-gray-300);
+}
+
+.weekSummaryPercentColumn {
+  @include rnp-width(column, forecast-percent);
+  height: 100%;
+  overflow: hidden;
+  border-right: 1px solid var(--color-gray-300);
+}
+
+.weekSummaryColumnLast {
+  border-right: 1px solid var(--color-gray-600);
+}
+
+.weekSummaryCellTop {
+  width: 100%;
+  height: 50%;
+  background-color: var(--white-active);
+  border-bottom: 1px solid var(--color-gray-300);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.weekSummaryCellBottom {
+  width: 100%;
+  height: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }

@@ -5,7 +5,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-height: 190px;
+  max-height: 210px;
   height: 100%;
   @include rnp-width-sum(
     (column, plan-month),
@@ -23,7 +23,6 @@
   height: 40px;
   flex-shrink: 0;
   align-items: center;
-  padding: 2px 16px;
   background-color: rgba(246, 177, 0, 0.2);
   border-top: 1px solid var(--color-gray-300);
   border-bottom: 1px solid var(--color-gray-300);
@@ -33,16 +32,20 @@
 
 .headerCell {
   text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid var(--color-gray-300);
+
+  &:last-child {
+    border-right: none;
+  }
 }
 
 .taskPlanHeader {
-  display: flex;
   gap: 19px;
-  text-align: left;
-}
-
-.indicatorHeader {
-  text-align: left;
+  justify-content: flex-start;
+  padding-left: 4px;
 }
 
 .taskAdd {
@@ -55,63 +58,167 @@
 }
 
 .taskList {
-  overflow-y: auto;
-  scrollbar-gutter: stable;
   overflow-y: scroll;
+  scrollbar-gutter: stable;
   width: 100%;
   height: 100%;
 }
 
 .taskRow {
-  height: 31px;
-  align-items: center;
+  min-height: 38px;
   border-bottom: 1px solid var(--color-gray-300);
   color: var(--text-black);
-  text-align: center;
 
   > div {
-    height: 100%;
-    width: 100%;
     min-width: 0;
     display: flex;
     justify-content: center;
     align-items: center;
-    overflow: hidden;
+    align-self: center;
+    overflow: visible;
+  }
 
-    > div {
-      width: 100%;
-      min-width: 0;
-      overflow: hidden;
-    }
+  .taskTitle {
+    padding: 6px 8px 6px 4px;
+    justify-content: flex-start;
+    align-self: stretch;
+    align-items: flex-start;
+    overflow: hidden;
 
     span {
       display: block;
       width: 100%;
       min-width: 0;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
-  }
-
-  .taskIndicator,
-  .taskTitle {
-    padding-left: 16px;
-    span {
+      white-space: normal;
+      word-break: break-word;
       text-align: left;
     }
   }
 
-  .taskIndicator {
-    @include typography(headings, h3);
-    padding-right: 2px;
-    border-right: 1px solid var(--color-gray-300);
+  .taskDate {
+    padding: 4px;
+  }
+
+  .taskStaff {
+    padding: 4px;
+  }
+
+  .taskCheck {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-right: none;
+    border-left: none;
+  }
+}
+
+.newTaskRow {
+  min-height: 38px;
+
+  .taskTitle {
+    padding: 6px 8px 6px 4px;
+    align-items: flex-start;
+    overflow: hidden;
+  }
+
+  .taskDate {
+    padding: 4px;
+  }
+
+  .taskStaff {
+    padding: 4px;
+  }
+
+  .taskCheck {
+    border-left: none;
+  }
+}
+
+.localTaskText {
+  display: block;
+  width: 100%;
+  white-space: normal;
+  word-break: break-word;
+  text-align: left;
+}
+
+.newTaskInput {
+  width: 100%;
+  font-size: 12px;
+  color: var(--text-black);
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 0;
+
+  &::placeholder {
+    color: var(--color-gray-400);
   }
 }
 
 .header,
-.taskRow {
+.taskRow,
+.newTaskRow {
   display: grid;
-  grid-template-columns: 0.9fr 5fr repeat(2, 1fr);
-  padding-right: 0px;
+  grid-template-columns: 28px 4fr 115px 1fr;
+}
+
+.newTaskRow > div {
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  align-self: center;
+  overflow: visible;
+}
+
+.popoverContent {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 4px;
+  min-width: 110px;
+}
+
+.popoverDone,
+.popoverDelete {
+  width: 100%;
+  padding: 6px 12px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  background: none;
+  border: none;
+  cursor: pointer;
+  border-radius: 4px;
+
+  &:hover {
+    background: var(--color-gray-100);
+  }
+}
+
+.popoverDone {
+  color: var(--color-green-500, #17c653);
+}
+
+.popoverDelete {
+  color: #e53935;
+}
+
+.checkButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  color: var(--color-gray-300);
+  transition: color 0.15s;
+
+  &:hover {
+    color: var(--color-green-500, #17c653);
+  }
 }
