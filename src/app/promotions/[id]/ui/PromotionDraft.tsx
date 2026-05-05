@@ -10,10 +10,15 @@ import Input from '@/shared/ui/input/Input';
 import TableDateField from '@/shared/ui/table/cells/TableDateField';
 import { PromotionTypeCell } from '@/app/promotions/[id]/ui/PromotionTypeCell';
 import Checkbox from '@/shared/ui/checkbox/Checkbox';
-import { isPromotionDraftValid, parseNumberOrNull } from '@/app/promotions/[id]/utils/upsertRow';
+import {
+  getPromotionDraftErrors,
+  isPromotionDraftValid,
+  parseNumberOrNull,
+} from '@/app/promotions/[id]/utils/upsertRow';
 import { WbCardsProductPicker } from '@/shared/ui/wb-cards/WbCardsProductPicker';
 import { BlockedInput } from '@/shared/ui/inputs/BlockedInput';
 import styles from './PromotionDraft.module.scss';
+import { useState } from 'react';
 
 interface Props extends PinnedRowRenderProps<PromotionRow> {
   draftRow: PromotionRow | null;
@@ -63,8 +68,10 @@ export default function PromotionDraft({
   onDraftConfirm,
   onDraftCancel,
 }: Props) {
+  const [showRequiredHints, setShowRequiredHints] = useState(false);
   const hasSrid = Boolean(draftRow?.srid?.trim());
   const isDraftValid = isPromotionDraftValid(draftRow);
+  const draftErrors = getPromotionDraftErrors(draftRow, showRequiredHints);
 
   const renderActionCell = (descriptor: TableCellDescriptor<PromotionRow>) => (
     <DraftCell key={descriptor.key} descriptor={descriptor} TableCellComponent={TableCellComponent}>
@@ -101,6 +108,11 @@ export default function PromotionDraft({
     }
   };
 
+  const handleDraftChange = (updates: Partial<PromotionRow>) => {
+    setShowRequiredHints(true);
+    onDraftChange(updates);
+  };
+
   const renderDescriptor = (descriptor: TableCellDescriptor<PromotionRow>) => {
     switch (descriptor.cell.column.id) {
       case 'date':
@@ -114,8 +126,9 @@ export default function PromotionDraft({
               <BlockedInput />
             ) : (
               <TableDateField
+                error={draftErrors.date}
                 value={draftRow?.date ?? ''}
-                onChange={(value) => onDraftChange({ date: value })}
+                onChange={(value) => handleDraftChange({ date: value })}
                 containerClassName={INPUT_WRAPPER_CLASS_NAME}
                 portalId={DATE_PICKER_PORTAL_ID}
                 popperClassName={DATE_PICKER_POPPER_CLASS}
@@ -134,9 +147,10 @@ export default function PromotionDraft({
             <Input
               type="text"
               placeholder="Введите"
+              error={draftErrors.srid}
               className="bg-white!"
               value={draftRow?.srid ?? ''}
-              onChange={(event) => onDraftChange({ srid: event.target.value })}
+              onChange={(event) => handleDraftChange({ srid: event.target.value })}
               onKeyDown={handleKeyDown}
             />
           </DraftCell>
@@ -153,9 +167,10 @@ export default function PromotionDraft({
               <BlockedInput />
             ) : (
               <WbCardsProductPicker
+                error={draftErrors.nmId}
                 workspaceId={workspaceId}
                 selectedNmId={draftRow?.nmId ?? null}
-                onSelect={(nmId) => onDraftChange({ nmId })}
+                onSelect={(nmId) => handleDraftChange({ nmId })}
               />
             )}
           </DraftCell>
@@ -173,11 +188,12 @@ export default function PromotionDraft({
             ) : (
               <Input
                 placeholder="0"
+                error={draftErrors.count}
                 className="bg-white!"
                 value={draftRow?.count ?? ''}
                 maxLength={4}
                 onChange={(event) =>
-                  onDraftChange({ count: parseNumberOrNull(event.target.value) })
+                  handleDraftChange({ count: parseNumberOrNull(event.target.value) })
                 }
                 onKeyDown={handleKeyDown}
               />
@@ -197,11 +213,12 @@ export default function PromotionDraft({
             ) : (
               <Input
                 placeholder="0"
+                error={draftErrors.priceWithSpp}
                 className="bg-white!"
                 value={draftRow?.priceWithSpp ?? ''}
                 maxLength={10}
                 onChange={(event) =>
-                  onDraftChange({ priceWithSpp: parseNumberOrNull(event.target.value) })
+                  handleDraftChange({ priceWithSpp: parseNumberOrNull(event.target.value) })
                 }
                 onKeyDown={handleKeyDown}
               />
@@ -218,8 +235,9 @@ export default function PromotionDraft({
           >
             <PromotionTypeCell
               className={INPUT_WRAPPER_CLASS_NAME}
+              error={draftErrors.promosType}
               value={draftRow?.promosType ?? null}
-              onChange={(next) => onDraftChange({ promosType: next })}
+              onChange={(next) => handleDraftChange({ promosType: next })}
             />
           </DraftCell>
         );
@@ -233,11 +251,12 @@ export default function PromotionDraft({
           >
             <Input
               placeholder="0"
+              error={draftErrors.promoProductCost}
               className="bg-white!"
               value={draftRow?.promoProductCost ?? ''}
               maxLength={9}
               onChange={(event) =>
-                onDraftChange({ promoProductCost: parseNumberOrNull(event.target.value) })
+                handleDraftChange({ promoProductCost: parseNumberOrNull(event.target.value) })
               }
               onKeyDown={handleKeyDown}
             />
@@ -253,11 +272,12 @@ export default function PromotionDraft({
           >
             <Input
               placeholder="0"
+              error={draftErrors.promoBuyoutCost}
               className="bg-white!"
               value={draftRow?.promoBuyoutCost ?? ''}
               maxLength={9}
               onChange={(event) =>
-                onDraftChange({ promoBuyoutCost: parseNumberOrNull(event.target.value) })
+                handleDraftChange({ promoBuyoutCost: parseNumberOrNull(event.target.value) })
               }
               onKeyDown={handleKeyDown}
             />
@@ -277,7 +297,7 @@ export default function PromotionDraft({
                 placeholder="Введите"
                 className="bg-white!"
                 value={draftRow?.comment ?? ''}
-                onChange={(event) => onDraftChange({ comment: event.target.value })}
+                onChange={(event) => handleDraftChange({ comment: event.target.value })}
                 onKeyDown={handleKeyDown}
               />
             </div>
@@ -296,7 +316,7 @@ export default function PromotionDraft({
               placeholder="Введите"
               className="bg-white!"
               value={draftRow?.contractor ?? ''}
-              onChange={(event) => onDraftChange({ contractor: event.target.value })}
+              onChange={(event) => handleDraftChange({ contractor: event.target.value })}
               onKeyDown={handleKeyDown}
             />
           </DraftCell>
@@ -312,7 +332,7 @@ export default function PromotionDraft({
             <div className="w-full h-full flex items-center justify-center">
               <Checkbox
                 checked={Boolean(draftRow?.review)}
-                onChange={(checked) => onDraftChange({ review: checked })}
+                onChange={(checked) => handleDraftChange({ review: checked })}
               />
             </div>
           </DraftCell>
@@ -328,7 +348,7 @@ export default function PromotionDraft({
             <div className="w-full h-full flex items-center justify-center">
               <Checkbox
                 checked={Boolean(draftRow?.cashback)}
-                onChange={(checked) => onDraftChange({ cashback: checked })}
+                onChange={(checked) => handleDraftChange({ cashback: checked })}
               />
             </div>
           </DraftCell>

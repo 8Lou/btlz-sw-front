@@ -6,6 +6,7 @@ import type {
 import {
   buildPromotionUpdatePayload,
   buildPromotionCreatePayload,
+  getPromotionDraftErrors,
   isPromotionDraftValid,
   mergePromotionRowById,
   parseNumberOrNull,
@@ -199,6 +200,54 @@ describe('promotions upsertRow utils', () => {
         promoBuyoutCost: 120,
       });
       expect(isPromotionDraftValid(draft)).toBe(true);
+    });
+  });
+
+  describe('getPromotionDraftErrors', () => {
+    it('returns no errors while required hints are hidden', () => {
+      expect(getPromotionDraftErrors(createRow(), false)).toEqual({
+        srid: false,
+        date: false,
+        nmId: false,
+        count: false,
+        priceWithSpp: false,
+        promosType: false,
+        promoProductCost: false,
+        promoBuyoutCost: false,
+      });
+    });
+
+    it('highlights srid and required fields when draft is empty', () => {
+      expect(getPromotionDraftErrors(createRow(), true)).toEqual({
+        srid: true,
+        date: true,
+        nmId: true,
+        count: true,
+        priceWithSpp: true,
+        promosType: true,
+        promoProductCost: true,
+        promoBuyoutCost: true,
+      });
+    });
+
+    it('turns off srid error when user fills manual branch', () => {
+      const draft = createRow({
+        date: '2026-03-10',
+        promosType: 1,
+        promoProductCost: 450,
+        promoBuyoutCost: 120,
+      });
+
+      expect(getPromotionDraftErrors(draft, true)).toEqual({
+        srid: false,
+        date: false,
+        nmId: true,
+        count: true,
+        priceWithSpp: true,
+        promosType: false,
+        promoProductCost: false,
+        promoBuyoutCost: false,
+      });
     });
   });
 

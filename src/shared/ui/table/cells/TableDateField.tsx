@@ -46,6 +46,7 @@ function DateFieldInput({ value, readonly, className, ref, ...props }: DateField
 export interface TableDateFieldProps {
   value: string;
   readOnly?: boolean;
+  error?: boolean;
   onChange?: (value: string) => void | Promise<void>;
   minDate?: string;
   maxDate?: string;
@@ -58,6 +59,7 @@ export interface TableDateFieldProps {
 export default function TableDateField({
   value,
   readOnly,
+  error,
   onChange,
   minDate,
   maxDate,
@@ -90,6 +92,7 @@ export default function TableDateField({
       className={clsx(
         'w-full h-full flex items-center justify-center text-center',
         containerClassName,
+        error && 'border-red-500 focus-within:border-red-500 focus-within:ring-red-500/20',
       )}
     >
       <DatePicker

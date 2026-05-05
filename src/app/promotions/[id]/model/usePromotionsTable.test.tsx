@@ -5,6 +5,7 @@ import type { CreateWbPromotionRequestDto, PromotionRow } from '../types';
 import { usePromotionsTable } from './usePromotionsTable';
 
 const mockShowToast = jest.fn();
+let consoleErrorSpy: jest.SpyInstance;
 
 jest.mock('@/app/promotions/[id]/api/promotions.api', () => ({
   getPromotions: jest.fn(),
@@ -60,6 +61,11 @@ describe('usePromotionsTable', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockShowToast.mockClear();
+    consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    consoleErrorSpy.mockRestore();
   });
 
   it('loads promotions on mount', async () => {

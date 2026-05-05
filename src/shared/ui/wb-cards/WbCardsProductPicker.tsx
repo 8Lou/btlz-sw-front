@@ -19,6 +19,7 @@ interface Props {
   workspaceId: number | null;
   selectedNmId: number | null;
   onSelect: (nmId: number) => void;
+  error?: boolean;
 }
 
 function wbFiltersApiToFilterSources(filters: WbCardsFilterGroup[]): FilterSource[] {
@@ -65,7 +66,12 @@ function resolvedFiltersToSearchBody(resolved: Record<string, string[]>): WbCard
   return { sids: [], filters };
 }
 
-export function WbCardsProductPicker({ workspaceId, selectedNmId, onSelect }: Props) {
+export function WbCardsProductPicker({
+  workspaceId,
+  selectedNmId,
+  onSelect,
+  error = false,
+}: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const [dimensions, setDimensions] = useState<FilterSource[] | undefined>();
   const [wbItems, setWbItems] = useState<ProductSelectItem[]>([]);
@@ -176,6 +182,7 @@ export function WbCardsProductPicker({ workspaceId, selectedNmId, onSelect }: Pr
         className={clsx(
           'flex items-center justify-center w-full h-full min-h-10',
           'bg-white border-2 border-dashed rounded-md border-primary-500/20',
+          error && 'border-red-500',
         )}
         aria-hidden
       >
@@ -197,6 +204,7 @@ export function WbCardsProductPicker({ workspaceId, selectedNmId, onSelect }: Pr
             'flex items-center justify-center w-full h-full min-h-10 min-w-0',
             'bg-white border-2 border-dashed rounded-md border-primary-500/20',
             'cursor-pointer',
+            error && 'border-red-500',
           )}
         >
           {displayText ? (

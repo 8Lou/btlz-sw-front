@@ -6,9 +6,13 @@ import type {
   TableCellDescriptor,
 } from '@/shared/ui/table/TableBodyRow.types';
 import type { ExternalCostRow } from '../types';
+import {
+  getExternalCostDraftErrors,
+  isExternalCostDraftValid,
+} from '@/app/external-costs/[id]/utils/upsertRow';
 import TableDateField from '@/shared/ui/table/cells/TableDateField';
 import Input from '@/shared/ui/input/Input';
-import React from 'react';
+import React, { useState } from 'react';
 import { WbCardsProductPicker } from '@/shared/ui/wb-cards/WbCardsProductPicker';
 import styles from './ExternalCostsDraft.module.scss';
 const MAX_COST_INPUT_LENGTH = 15;
@@ -63,25 +67,14 @@ export default function ExternalCostsDraft({
   onDraftConfirm,
   onDraftCancel,
 }: Props) {
-  const hasValidDateRange =
-    !draftRow?.dateIntegration ||
-    !draftRow?.dateEnd ||
-    draftRow.dateEnd >= draftRow.dateIntegration;
-
-  const isDraftValid =
-    typeof draftRow?.nmId === 'number' &&
-    !Number.isNaN(draftRow.nmId) &&
-    Boolean(draftRow?.source?.trim()) &&
-    Boolean(draftRow?.dateIntegration) &&
-    Boolean(draftRow?.dateEnd) &&
-    hasValidDateRange &&
-    typeof draftRow?.costs === 'number' &&
-    !Number.isNaN(draftRow.costs);
+  const [showRequiredHints, setShowRequiredHints] = useState(false);
+  const isDraftValid = isExternalCostDraftValid(draftRow);
+  const draftErrors = getExternalCostDraftErrors(draftRow, showRequiredHints);
 
   const handleCostsChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const nextValue = sanitizeCostsInput(event.target.value);
 
-    onDraftChange({
+    handleDraftChange({
       costs: nextValue === '' ? null : Number(nextValue),
     });
   };
@@ -90,6 +83,11 @@ export default function ExternalCostsDraft({
     if (event.key === 'Enter') {
       event.currentTarget.blur();
     }
+  };
+
+  const handleDraftChange = (updates: Partial<ExternalCostRow>) => {
+    setShowRequiredHints(true);
+    onDraftChange(updates);
   };
 
   const renderActionCell = (descriptor: TableCellDescriptor<ExternalCostRow>) => (
@@ -131,9 +129,10 @@ export default function ExternalCostsDraft({
             TableCellComponent={TableCellComponent}
           >
             <WbCardsProductPicker
+              error={draftErrors.nmId}
               workspaceId={workspaceId}
               selectedNmId={draftRow?.nmId ?? null}
-              onSelect={(nmId) => onDraftChange({ nmId })}
+              onSelect={(nmId) => handleDraftChange({ nmId })}
             />
           </DraftCell>
         );
@@ -149,9 +148,10 @@ export default function ExternalCostsDraft({
               <Input
                 type="text"
                 placeholder="Введите"
+                error={draftErrors.source}
                 className="bg-white!"
                 value={draftRow?.source ?? ''}
-                onChange={(event) => onDraftChange({ source: event.target.value })}
+                onChange={(event) => handleDraftChange({ source: event.target.value })}
                 onKeyDown={handleKeyDown}
                 maxLength={255}
               />
@@ -167,8 +167,9 @@ export default function ExternalCostsDraft({
             TableCellComponent={TableCellComponent}
           >
             <TableDateField
+              error={draftErrors.dateIntegration}
               value={draftRow?.dateIntegration ?? ''}
-              onChange={(value) => onDraftChange({ dateIntegration: value })}
+              onChange={(value) => handleDraftChange({ dateIntegration: value })}
               maxDate={draftRow?.dateEnd ?? undefined}
               containerClassName={datePickerClassName}
               portalId={DATE_PICKER_PORTAL_ID}
@@ -185,8 +186,9 @@ export default function ExternalCostsDraft({
             TableCellComponent={TableCellComponent}
           >
             <TableDateField
+              error={draftErrors.dateEnd}
               value={draftRow?.dateEnd ?? ''}
-              onChange={(value) => onDraftChange({ dateEnd: value })}
+              onChange={(value) => handleDraftChange({ dateEnd: value })}
               minDate={draftRow?.dateIntegration ?? undefined}
               containerClassName={datePickerClassName}
               portalId={DATE_PICKER_PORTAL_ID}
@@ -205,6 +207,7 @@ export default function ExternalCostsDraft({
             <Input
               type="number"
               placeholder="0"
+              error={draftErrors.costs}
               className="bg-white!"
               value={draftRow?.costs ?? ''}
               maxLength={MAX_COST_INPUT_LENGTH}
@@ -227,7 +230,7 @@ export default function ExternalCostsDraft({
                 placeholder="Введите"
                 className="bg-white!"
                 value={draftRow?.comment ?? ''}
-                onChange={(event) => onDraftChange({ comment: event.target.value })}
+                onChange={(event) => handleDraftChange({ comment: event.target.value })}
                 onKeyDown={handleKeyDown}
                 maxLength={255}
               />
