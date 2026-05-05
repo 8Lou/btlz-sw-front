@@ -47,8 +47,6 @@ export function usePendingImportRefresh({
 
   const registerImportedRows = useCallback(
     (rows: RowLike[]) => {
-      if (!workspaceId) return;
-
       setPending((prev) => {
         const next = { ...prev };
         const now = Date.now();

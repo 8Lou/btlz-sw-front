@@ -1,5 +1,3 @@
-//TODO: 945295310106e7ffda6b8caf0fe021487a7d0b6b - hotfix rewrite after demo
-
 import { useWorkspaceId } from '@/contexts/WorkspaceContext';
 import { ExpenseAccounting } from '@/features/unit/expense-accounting';
 import { useUnitCalcSignal } from '@/features/unit/expense-accounting/socket-processing';
@@ -15,14 +13,18 @@ import { useRefetchRow } from '../model/useRefetchRow';
 
 export default function ExpenseAccountingRow({ row }: { row: Row<UnitRow> }) {
   const { close } = useExpenseAccountingStore();
-  const workspaceId = useWorkspaceId();
-  const { statuses, isConnected } = useUnitCalcSignal([workspaceId].filter(Boolean) as number[]);
+  const workspaceId = useWorkspaceId() ?? NaN;
+
+  if (!Number.isFinite(workspaceId) || workspaceId <= 0) {
+    throw new Error('Workspace id is required for expense accounting row.');
+  }
+  const { statuses, isConnected } = useUnitCalcSignal([workspaceId]);
   const [hasDraftChanges, setHasDraftChanges] = useState(false);
   const [pendingRefreshMarker, setPendingRefreshMarker] = useState<string | null>(null);
   const [hasSeenRecalcStart, setHasSeenRecalcStart] = useState(false);
   const { patchRow } = useContext(UnitDataContext);
-  const statusKey = workspaceId ? `${workspaceId}-${row.original.nmId}` : '';
-  const currentStatus = statusKey ? statuses[statusKey] : undefined;
+  const statusKey = `${workspaceId}-${row.original.nmId}`;
+  const currentStatus = statuses[statusKey];
   const currentStatusMarker = `${currentStatus?.calcId ?? ''}|${currentStatus?.date ?? ''}`;
   const queryClient = useQueryClient();
   const refetchRow = useRefetchRow(patchRow);
@@ -49,10 +51,7 @@ export default function ExpenseAccountingRow({ row }: { row: Row<UnitRow> }) {
       [UnitStatusType.DONE, UnitStatusType.SKIPPED].includes(currentStatus?.status)
     ) {
       queryClient.invalidateQueries({
-        // TODO: Тут невозможно, чтобы workspaceId был пуст. После рефакторинга
-        // должно быть так, что workspaceId в принципе никогда не может быть пустым,
-        // поэтому пока костыль через !
-        queryKey: expenseQueryKeys.detail(workspaceId!, row.original.nmId),
+        queryKey: expenseQueryKeys.detail(workspaceId, row.original.nmId),
       });
       return;
     }
@@ -102,8 +101,6 @@ export default function ExpenseAccountingRow({ row }: { row: Row<UnitRow> }) {
     refetchRow,
     row.original.nmId,
   ]);
-
-  if (!workspaceId) return null;
 
   return (
     <div className="h-full overflow-auto border-t border-b border-gray-300">

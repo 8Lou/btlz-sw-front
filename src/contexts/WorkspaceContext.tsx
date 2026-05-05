@@ -182,6 +182,12 @@ export const useWorkspace = () => {
 
 export const useWorkspaceId = () => {
   const params = useParams();
-  const id = params?.id;
-  return id ? parseInt(id as string) : null;
+  const raw = params?.id;
+  const idStr = Array.isArray(raw) ? raw[0] : raw;
+
+  if (idStr == null || idStr === '') return null;
+  const parsed = Number.parseInt(String(idStr), 10);
+
+  if (!Number.isFinite(parsed) || parsed <= 0) return null;
+  return parsed;
 };
