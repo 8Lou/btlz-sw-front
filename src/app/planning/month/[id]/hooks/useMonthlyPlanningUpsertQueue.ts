@@ -41,7 +41,14 @@ function mergeUpsertedRows(
     const update = byNmId.get(row.nmId);
     if (!update) return row;
     changed = true;
-    return { ...update, abcCategory: update.abcCategory ?? row.abcCategory };
+    return {
+      ...update,
+      abcCategory: update.abcCategory ?? row.abcCategory,
+      // Поля могут отсутствовать в ответе бэка (напр., новые поля прогноза) —
+      // сохраняем предыдущее значение, чтобы оптимистичный апдейт не сбрасывался.
+      forecastSalesTrend: update.forecastSalesTrend ?? row.forecastSalesTrend,
+      forecastExternalSales: update.forecastExternalSales ?? row.forecastExternalSales,
+    };
   });
 
   if (!changed && !totals) return prev;

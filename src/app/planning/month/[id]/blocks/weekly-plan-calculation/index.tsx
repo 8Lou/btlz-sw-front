@@ -8,10 +8,12 @@ import {
   columnHelper,
   getColumnSortIconState,
   SORT_ICON_COLUMN_WIDTH,
+  WIDTHS,
 } from '@/app/planning/month/[id]/blocks/utils';
 import EditableCell from '@/app/planning/month/[id]/ui/cells/EditableCell';
 import {
   formatCurrencyRubNullable,
+  formatFractionPercentNullable,
   formatNumberNullable,
   formatSignedFractionPercentDelta,
   formatValueOrDash,
@@ -32,6 +34,11 @@ import { useWeek5Days } from '@/app/planning/month/[id]/lib/week-days';
 import clsx from 'clsx';
 import { PlanningTwoRowSortHeader } from '@/app/planning/month/[id]/ui/PlanningTwoRowSortHeader';
 import type { MonthlyPlanningTotals } from '@/app/planning/month/[id]/model/MonthlyPlanningTotals';
+import { WeekPercentCell } from './ui/WeekPercentCell';
+import { WeekPercentHeader } from './ui/WeekPercentHeader';
+import { WEEK_PERCENT_FIELDS } from './weekPercentShared';
+
+const weekSeparatorBorder = 'border-r border-r-gray-600';
 
 const WEEK_COLUMN_IDS = {
   ALL_WEEKS: 6,
@@ -40,6 +47,7 @@ const WEEK_COLUMN_IDS = {
 
 const WEEK_CONFIG = {
   columnWidth: 100 + SORT_ICON_COLUMN_WIDTH,
+  percentColumnWidth: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
 } as const;
 
 const groupThClassName =
@@ -47,15 +55,15 @@ const groupThClassName =
 
 const STYLES = {
   headerMain: clsx(
-    'box-border flex h-16.5 w-full min-w-0 shrink-0 items-center justify-center',
-    'border-b border-gray-300 font-semibold text-sm leading-[120%] whitespace-pre-line',
+    'box-border flex h-7.5 w-full min-w-0 shrink-0 items-center justify-center',
+    'border-b border-gray-300 font-medium text-sm leading-[120%] whitespace-pre-line',
   ),
   headerSub: clsx(
     'relative flex h-7.5 min-h-0 w-full min-w-0 flex-1 items-center justify-center font-medium text-sm',
   ),
   cell: clsx('w-full h-full min-h-full flex items-center justify-center'),
   thBase: clsx(
-    'h-24! font-sans! p-0! [&::before]:hidden',
+    'font-sans! p-0! [&::before]:hidden',
     'flex min-h-0 w-full flex-col !items-stretch overflow-visible',
   ),
   tdBase: clsx('!p-0 !text-center !font-sans !text-sm'),
@@ -93,7 +101,7 @@ const Week5DaysSuffix = () => {
 const WEEKS: WeekColumnConfig[] = [
   {
     id: 1,
-    name: 'Неделя 1',
+    name: 'Нед. 1',
     fieldName: 'planMonthW1',
     editMode: 'byWeeks',
     formatType: CELL_FORMAT.RUB,
@@ -101,7 +109,7 @@ const WEEKS: WeekColumnConfig[] = [
   },
   {
     id: 2,
-    name: 'Неделя 2',
+    name: 'Нед. 2',
     fieldName: 'planMonthW2',
     editMode: 'byWeeks',
     formatType: CELL_FORMAT.RUB,
@@ -109,7 +117,7 @@ const WEEKS: WeekColumnConfig[] = [
   },
   {
     id: 3,
-    name: 'Неделя 3',
+    name: 'Нед. 3',
     fieldName: 'planMonthW3',
     editMode: 'byWeeks',
     formatType: CELL_FORMAT.RUB,
@@ -117,7 +125,7 @@ const WEEKS: WeekColumnConfig[] = [
   },
   {
     id: 4,
-    name: 'Неделя 4',
+    name: 'Нед. 4',
     fieldName: 'planMonthW4',
     editMode: 'byWeeks',
     formatType: CELL_FORMAT.RUB,
@@ -127,7 +135,7 @@ const WEEKS: WeekColumnConfig[] = [
     id: 5,
     name: (
       <>
-        Неделя 5
+        Нед. 5
         <Week5DaysSuffix />
       </>
     ),
@@ -171,6 +179,7 @@ const WeekHeader = ({
 
   const sortState = getColumnSortIconState(column);
   const canSort = column.getCanSort();
+  const sortHandler = column.getToggleSortingHandler();
 
   return (
     <PlanningTwoRowSortHeader
@@ -188,6 +197,7 @@ const WeekHeader = ({
       }
       canSort={canSort}
       sortState={sortState}
+      onSortClick={sortHandler}
     />
   );
 };
@@ -319,7 +329,60 @@ const createWeekColumns = (week: WeekColumnConfig) => {
   );
 };
 
-const weeklyPlanCalcLeafColumns = WEEKS.map((week) => createWeekColumns(week));
+const createWeekPercentColumn = (week: WeekColumnConfig, weekIdx: number) =>
+  columnHelper.accessor(
+    (row: MonthlyPlanningRow) => {
+      const planMonth = row.planMonth;
+      if (!planMonth || planMonth <= 0) return null;
+      const sum = row[WEEK_PERCENT_FIELDS[weekIdx]];
+      return typeof sum === 'number' ? sum / planMonth : null;
+    },
+    {
+      id: `week_${week.id}_percent`,
+      header: ({ table }) => (
+        <WeekPercentHeader
+          weekIdx={weekIdx}
+          table={table}
+          headerClassName={clsx(STYLES.headerMain, STYLES.headerMainWeekly)}
+          subClassName={STYLES.headerSub}
+          subReadonlyClassName={STYLES.headerSubWeekly}
+        />
+      ),
+      size: WEEK_CONFIG.percentColumnWidth,
+      enableSorting: false,
+      meta: {
+        showSortIcon: false,
+        headerCellStretch: true,
+        thClassName: clsx(STYLES.thBase, weekSeparatorBorder),
+        // Белый фон когда ячейка редактируется (isDetailedByWeeks), серый — когда заблокирована
+        // глобальным чекбоксом. Справа — тёмный разделитель пар недель.
+        tdClassName: (row: MonthlyPlanningRow) =>
+          clsx(
+            STYLES.tdBase,
+            row.isDetailedByWeeks ? 'bg-white' : 'bg-gray-100',
+            weekSeparatorBorder,
+          ),
+        disableCellSelection: true,
+        fieldName: WEEK_PERCENT_FIELDS[weekIdx],
+        headerLabel: `Неделя ${week.id}, % (понедельный)`,
+        getExportValue: (cell: { getValue: () => number | null }) =>
+          formatFractionPercentNullable(cell.getValue(), 2) ?? '',
+      },
+      cell: (ctx) => (
+        <WeekPercentCell cell={ctx.cell} weekIdx={weekIdx} cellClassName={STYLES.cell} />
+      ),
+    },
+  );
+
+const weeklyPlanCalcLeafColumns = WEEKS.flatMap((week) => {
+  const sumCol = createWeekColumns(week);
+  // Парный % выводим только для понедельных колонок W1..W5.
+  // «План месяц» (=100% по определению) и «Динамика» — без %.
+  const isWeeklyShare = week.id >= 1 && week.id <= 5;
+  if (!isWeeklyShare) return [sumCol];
+  const weekIdx = week.id - 1;
+  return [sumCol, createWeekPercentColumn(week, weekIdx)];
+});
 
 const weeklyPlanCalcGroupColumn = columnHelper.group({
   id: 'weekly_plan_calculation_section',
@@ -330,11 +393,11 @@ const weeklyPlanCalcGroupColumn = columnHelper.group({
   columns: weeklyPlanCalcLeafColumns,
 });
 
-// При свёрнутом баре скрываем только понедельные колонки (Неделя 1–5).
+// При свёрнутом баре скрываем только понедельные колонки (Неделя 1–5) — и сумму, и %.
 // «План месяц» и «Динамика» всегда видны.
 const WEEKLY_PLAN_COLLAPSIBLE_COLUMN_IDS = WEEKS.filter(
   (week) => week.id !== WEEK_COLUMN_IDS.ALL_WEEKS && week.id !== WEEK_COLUMN_IDS.ORDERS_DYNAMICS,
-).map((week) => `week_${week.id}_plan`);
+).flatMap((week) => [`week_${week.id}_plan`, `week_${week.id}_percent`]);
 
 export const weeklyPlanCalcBlock: PlanningTableBlock<MonthlyPlanningRow> = {
   id: 'weekly_plan_calculation',

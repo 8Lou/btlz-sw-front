@@ -15,6 +15,7 @@ import type {
 type MemoCellProps<TRowData extends RowData> = {
   row: Row<TRowData>;
   index: number;
+  displayRowIndex: number;
   width?: number;
   rowHeight?: number;
   isSeparator?: boolean;
@@ -46,8 +47,8 @@ const shallowStyleEqual = (a?: CSSProperties, b?: CSSProperties) => {
 
 const MemoCell = memo(
   function MemoCell<TRowData extends RowData>({
-    row,
     index,
+    displayRowIndex,
     width,
     rowHeight,
     isSeparator,
@@ -65,7 +66,7 @@ const MemoCell = memo(
         isEditable={isEditable}
         className={className}
         style={style}
-        rowIndex={row.index}
+        rowIndex={displayRowIndex}
         colIndex={index}
       >
         {children}
@@ -76,6 +77,7 @@ const MemoCell = memo(
     return (
       prev.row === next.row &&
       prev.index === next.index &&
+      prev.displayRowIndex === next.displayRowIndex &&
       prev.width === next.width &&
       prev.rowHeight === next.rowHeight &&
       prev.isSeparator === next.isSeparator &&
@@ -253,6 +255,7 @@ const TableBodyRowInner = <TRowData extends RowData>({
         key={c.key}
         row={c.row}
         index={c.index}
+        displayRowIndex={displayRowIndex}
         width={c.width}
         rowHeight={rowHeight}
         isSeparator={c.isSeparator}

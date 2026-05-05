@@ -94,6 +94,8 @@ export interface MonthlyPlanningRow {
   isDetailedByWeeks: boolean;
   drrType?: string;
   forecastDaysInStock: number | null;
+  forecastSalesTrend: number | null;
+  forecastExternalSales: number | null;
   priceBeforeSpp: number;
   priceWithSpp: number;
   drrFromOrdersPrev: number | null;

@@ -13,6 +13,7 @@ import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 import type { MonthlyPlanningFilters } from '../model/types';
 import MonthPicker from './MonthPicker';
 import WeeklyCalculationToggle from './WeeklyCalculationToggle';
+import ApplyForecastToggle from './ApplyForecastToggle';
 import { useMonthlyPlanningFilters } from '../hooks/useMonthlyPlanningFilters';
 import { getCurrentMonth } from '@/shared/utils/dateUtils';
 import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
@@ -163,6 +164,8 @@ const MonthlyPlanningHeader = ({
           onToggle={handleWeeklyToggle}
           onClick={handleWeeklyCalculationClick}
         />
+
+        <ApplyForecastToggle table={table} />
       </div>
     </div>
   );

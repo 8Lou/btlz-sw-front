@@ -70,6 +70,7 @@ function RowWrapper({
             gridColumn: '1 / -1',
             gridRow: displayRowIndex + 1,
             zIndex: 9999,
+            ...(isFirstRow ? { marginTop: 3 } : null),
           }}
         />
       )}

@@ -105,6 +105,8 @@ const MOCK_ROW: MonthlyPlanningRow = {
   isDetailedByWeeks: false,
   drrType: 'from_orders',
   forecastDaysInStock: null,
+  forecastSalesTrend: null,
+  forecastExternalSales: null,
   priceBeforeSpp: 2333.6820944366527,
   priceWithSpp: 1478.97,
   drrFromOrdersPrev: 0.0249,

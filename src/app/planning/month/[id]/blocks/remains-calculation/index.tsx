@@ -16,7 +16,7 @@ import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import { formatPieces } from '@/utils/format';
 import SortIcon from '@/shared/ui/table/SortIcon';
 
-const borderRight = 'border-r-1 border-r-gray-600';
+const borderRight = '!border-r !border-r-gray-600';
 
 const STYLES = {
   headerSub: clsx('h-7.5 flex items-center justify-center font-medium text-sm', 'leading-[100%]'),

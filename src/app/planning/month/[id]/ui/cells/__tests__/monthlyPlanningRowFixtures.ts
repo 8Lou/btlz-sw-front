@@ -94,6 +94,8 @@ export const defaultRowData: MonthlyPlanningRow = {
   isPlanCompleted: false,
   isDetailedByWeeks: false,
   forecastDaysInStock: null,
+  forecastSalesTrend: null,
+  forecastExternalSales: null,
   priceBeforeSpp: 0,
   priceWithSpp: 0,
   drrFromOrdersPrev: null,

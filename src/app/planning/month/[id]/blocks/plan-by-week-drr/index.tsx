@@ -9,8 +9,8 @@ import SortIcon from '@/shared/ui/table/SortIcon';
 
 const STYLES = {
   headerMain: clsx(
-    'h-15 flex items-center justify-center font-semibold text-sm whitespace-pre-line',
-    '!border-b !leading-[120%]',
+    'h-15 flex items-center justify-center font-medium text-sm whitespace-pre-line',
+    'border-b border-gray-300 !leading-[120%]',
   ),
   headerSub: clsx('h-7.5 flex items-center justify-center font-medium text-sm'),
   cell: clsx('w-full h-full flex items-center justify-center'),
@@ -77,7 +77,7 @@ export const planByWeekDrrBlock: PlanningTableBlock<MonthlyPlanningRow> = {
       id: 'plan_by_week_w6',
       header: ({ column }) => {
         const headerBgClass = '!bg-lavender';
-        const headerMainClass = clsx(headerBgClass, STYLES.headerMain, '!border-gray-20');
+        const headerMainClass = clsx(headerBgClass, STYLES.headerMain);
         const headerSubClass = clsx(headerBgClass, STYLES.headerSub, '!border-gray-60');
         const sortState = getColumnSortIconState(column);
         const canSort = column.getCanSort();

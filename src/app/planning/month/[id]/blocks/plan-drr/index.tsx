@@ -63,8 +63,14 @@ const createDrrColumn = (config: DrrColumnConfig) => {
     header: ({ column, table }) => {
       const sortState = getColumnSortIconState(column);
       const canSort = column.getCanSort();
+      const sortHandler = column.getToggleSortingHandler();
       return (
-        <div className="flex flex-col h-full w-full">
+        <div
+          className={clsx('flex flex-col h-full w-full', canSort && 'cursor-pointer')}
+          onClick={canSort ? sortHandler : undefined}
+          role={canSort ? 'button' : undefined}
+          tabIndex={canSort ? 0 : undefined}
+        >
           <div className={clsx(headerClass, '!border-b !border-gray-300')}>{config.name}</div>
           <div className={clsx(headerClass, 'flex flex-row items-center')}>
             <div className="min-h-0 min-w-0 flex-1" aria-hidden />

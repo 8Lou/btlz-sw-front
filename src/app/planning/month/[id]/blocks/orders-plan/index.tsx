@@ -51,7 +51,7 @@ const LEAF_CONFIGS: OrdersLeafConfig[] = [
       fieldName: `ordersSumW${w}` as keyof MonthlyPlanningRow,
       totalsKey: `ordersSumW${w}` as keyof MonthlyPlanningTotals,
       format: 'rub' as const,
-      name: `Неделя ${w}, ₽`,
+      name: `Нед. ${w}, ₽`,
       exportLabel: `Сумма (Неделя ${w})`,
     },
     {
@@ -59,7 +59,7 @@ const LEAF_CONFIGS: OrdersLeafConfig[] = [
       fieldName: `ordersCountW${w}` as keyof MonthlyPlanningRow,
       totalsKey: `ordersCountW${w}` as keyof MonthlyPlanningTotals,
       format: 'number' as const,
-      name: `Неделя ${w}, шт`,
+      name: `Нед. ${w}, шт`,
       withRightBorder: true,
       exportLabel: `Кол-во (Неделя ${w})`,
     },
@@ -71,7 +71,7 @@ const LEAF_CONFIGS: OrdersLeafConfig[] = [
     format: 'rub',
     name: (
       <>
-        Неделя 5<Week5DaysSuffix />, ₽
+        Нед. 5<Week5DaysSuffix />, ₽
       </>
     ),
     exportLabel: 'Сумма (Неделя 5)',
@@ -83,7 +83,7 @@ const LEAF_CONFIGS: OrdersLeafConfig[] = [
     format: 'number',
     name: (
       <>
-        Неделя 5<Week5DaysSuffix />, шт
+        Нед. 5<Week5DaysSuffix />, шт
       </>
     ),
     withRightBorder: true,

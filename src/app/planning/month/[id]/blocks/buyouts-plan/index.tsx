@@ -54,7 +54,7 @@ const LEAF_CONFIGS: BuyoutsLeafConfig[] = [
       fieldName: `buyoutsSumW${w}` as keyof MonthlyPlanningRow,
       totalsKey: `buyoutsSumW${w}` as keyof MonthlyPlanningTotals,
       format: 'rub' as const,
-      name: `Неделя ${w}, ₽`,
+      name: `Нед. ${w}, ₽`,
       exportLabel: `Сумма (Неделя ${w})`,
     },
     {
@@ -62,7 +62,7 @@ const LEAF_CONFIGS: BuyoutsLeafConfig[] = [
       fieldName: `buyoutsCountW${w}` as keyof MonthlyPlanningRow,
       totalsKey: `buyoutsCountW${w}` as keyof MonthlyPlanningTotals,
       format: 'number' as const,
-      name: `Неделя ${w}, шт`,
+      name: `Нед. ${w}, шт`,
       withRightBorder: true,
       exportLabel: `Кол-во (Неделя ${w})`,
     },
@@ -74,7 +74,7 @@ const LEAF_CONFIGS: BuyoutsLeafConfig[] = [
     format: 'rub',
     name: (
       <>
-        Неделя 5<Week5DaysSuffix />, ₽
+        Нед. 5<Week5DaysSuffix />, ₽
       </>
     ),
     exportLabel: 'Сумма (Неделя 5)',
@@ -86,7 +86,7 @@ const LEAF_CONFIGS: BuyoutsLeafConfig[] = [
     format: 'number',
     name: (
       <>
-        Неделя 5<Week5DaysSuffix />, шт
+        Нед. 5<Week5DaysSuffix />, шт
       </>
     ),
     withRightBorder: true,

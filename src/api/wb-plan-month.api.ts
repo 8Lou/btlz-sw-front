@@ -326,6 +326,8 @@ const UPSERT_OPTIONAL_KEYS: (keyof Omit<MonthlyPlanningUpsertItem, 'nmId' | 'dat
   'marketPeriod2',
   'forecastDaysInStock',
   'forecastMarketPercent',
+  // TODO(backend): добавить поддержку forecastSalesTrend / forecastExternalSales,
+  // пока поля живут только в локальном optimistic-патче.
   'strategy',
   'fromSeasonPlan',
   'mainCluster',

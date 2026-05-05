@@ -82,6 +82,8 @@ export interface MonthlyPlanningUpsertItem {
   marketPeriod2?: number | null;
   forecastDaysInStock?: number | null;
   forecastMarketPercent?: number | null;
+  forecastSalesTrend?: number | null;
+  forecastExternalSales?: number | null;
   strategy?: string | null;
   fromSeasonPlan?: boolean;
   mainCluster?: string | null;
