@@ -21,9 +21,10 @@ interface Props {
   value: number | null;
   onChange: (next: number) => Promise<void> | void;
   className?: string;
+  error?: boolean;
 }
 
-export function PromotionTypeCell({ value, onChange, className }: Props) {
+export function PromotionTypeCell({ value, onChange, className, error = false }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const { label, theme } = getPromotionTypeOption(value);
   const handleOptionClick = useCallback(
@@ -70,7 +71,11 @@ export function PromotionTypeCell({ value, onChange, className }: Props) {
       content={content}
       position="bottom"
       offset={8}
-      triggerClassName={clsx('w-full h-full min-w-0', className)}
+      triggerClassName={clsx(
+        'w-full h-full min-w-0',
+        error && 'border-red-500 focus-within:border-red-500 focus-within:ring-red-500/20',
+        className,
+      )}
     >
       <div className="flex items-center justify-between w-full h-full px-3 py-1 cursor-pointer">
         <span className={clsx('text-sm font-normal shrink-0', !value && 'text-gray-500', theme)}>

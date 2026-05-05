@@ -46,6 +46,20 @@ export function buildPromotionUpdatePayload(
 const hasNumber = (value: number | null | undefined): value is number =>
   typeof value === 'number' && !Number.isNaN(value);
 
+type PromotionDraftRequiredFields = keyof Pick<
+  PromotionRow,
+  | 'srid'
+  | 'date'
+  | 'nmId'
+  | 'count'
+  | 'priceWithSpp'
+  | 'promosType'
+  | 'promoProductCost'
+  | 'promoBuyoutCost'
+>;
+
+export type PromotionDraftErrors = Record<PromotionDraftRequiredFields, boolean>;
+
 export const parseNumberOrNull = (value: string): number | undefined => {
   const sanitized = value.replace(/\D/g, '');
   if (!sanitized) return undefined;
@@ -93,6 +107,29 @@ export function buildPromotionCreatePayload(
 export function isPromotionDraftValid(draftRow: PromotionRow | null): boolean {
   if (!draftRow) return false;
   return !!buildPromotionCreatePayload(draftRow);
+}
+
+export function getPromotionDraftErrors(
+  draftRow: PromotionRow | null,
+  showRequiredHints: boolean,
+): PromotionDraftErrors {
+  const hasSrid = Boolean(draftRow?.srid?.trim());
+  const hasManualBranchValue =
+    Boolean(draftRow?.date) ||
+    hasNumber(draftRow?.nmId) ||
+    hasNumber(draftRow?.count) ||
+    hasNumber(draftRow?.priceWithSpp);
+
+  return {
+    srid: showRequiredHints && !hasSrid && !hasManualBranchValue,
+    date: showRequiredHints && !hasSrid && !draftRow?.date,
+    nmId: showRequiredHints && !hasSrid && !hasNumber(draftRow?.nmId),
+    count: showRequiredHints && !hasSrid && !hasNumber(draftRow?.count),
+    priceWithSpp: showRequiredHints && !hasSrid && !hasNumber(draftRow?.priceWithSpp),
+    promosType: showRequiredHints && !hasNumber(draftRow?.promosType),
+    promoProductCost: showRequiredHints && !hasNumber(draftRow?.promoProductCost),
+    promoBuyoutCost: showRequiredHints && !hasNumber(draftRow?.promoBuyoutCost),
+  };
 }
 
 export function mergePromotionRowById(

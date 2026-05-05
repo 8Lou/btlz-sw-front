@@ -28,6 +28,7 @@ import { parseRouteParam } from '@/utils/webUtils';
 import { preserveRowsOrder } from '@/app/external-costs/[id]/utils/preserveRowsOrder';
 import {
   buildExternalCostUpdatePayload,
+  isExternalCostDraftValid,
   mergeExternalCostRowById,
 } from '@/app/external-costs/[id]/utils/upsertRow';
 import { useRequestErrorToast } from '@/hooks/useRequestErrorToast';
@@ -173,23 +174,7 @@ export default function ExternalCostsPage() {
 
   const handleDraftConfirm = useCallback(async () => {
     if (!workspaceId || Number.isNaN(workspaceId) || !draftRow) return;
-
-    const hasValidDateRange =
-      !draftRow.dateIntegration ||
-      !draftRow.dateEnd ||
-      draftRow.dateEnd >= draftRow.dateIntegration;
-
-    const isDraftValid =
-      typeof draftRow.nmId === 'number' &&
-      !Number.isNaN(draftRow.nmId) &&
-      Boolean(draftRow.source?.trim()) &&
-      Boolean(draftRow.dateIntegration) &&
-      Boolean(draftRow.dateEnd) &&
-      hasValidDateRange &&
-      typeof draftRow.costs === 'number' &&
-      !Number.isNaN(draftRow.costs);
-
-    if (!isDraftValid) return;
+    if (!isExternalCostDraftValid(draftRow)) return;
 
     try {
       await createExternalCost(workspaceId, {
