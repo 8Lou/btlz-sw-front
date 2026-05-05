@@ -4,6 +4,12 @@ import MonthlyPlanningTable from '../MonthlyPlanningTable';
 import { TableDataProvider } from '../../context/TableDataContext';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 
+jest.mock('@/contexts/ToastContext/ToastContext', () => ({
+  useToast: () => ({
+    showToast: jest.fn(),
+  }),
+}));
+
 const columnHelper = createColumnHelper<MonthlyPlanningRow>();
 
 function TableWrapper() {
