@@ -17,6 +17,7 @@ import {
   MonthData,
   ApiTaskItem,
   DateData,
+  WeekSummaryData,
 } from '../../types';
 import { useTableCellSelection } from '@/hooks/useTableCellSelection';
 import clsx from 'clsx';
@@ -100,10 +101,12 @@ interface ProductMetricsTableProps {
   week3Data: MetricData[];
   dynamicsData: DynamicsData[];
   datesData: DateData[];
+  weekSummaryData: WeekSummaryData[];
   chartDates?: string[];
   productData?: ProductData;
   warnings?: Array<{ problem: string; indicator: string }>;
   tasks?: ApiTaskItem[];
+  nmId?: number;
   actionLog?: { date: string | Date; actionLog: string[] }[];
   currentFiltersData?: RnpFiltersData | null;
   onTagsChange?: () => void;
@@ -200,6 +203,7 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
   factMonthData,
   monthlyForecastData,
   datesData,
+  weekSummaryData,
   chartDates,
   productData,
   chartFor30days,
@@ -209,6 +213,7 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
   dynamicsData,
   warnings,
   tasks,
+  nmId,
   actionLog,
   currentFiltersData,
   onTagsChange,
@@ -448,10 +453,24 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                   <div className={styles.daysSpacer}></div>
                   {datesData.map((dateItem, dateIndex) => {
                     const isLastColumn = dateIndex === datesData.length - 1;
+                    const isLastInWeek = (dateIndex + 1) % 7 === 0;
+                    const numRows = dateItem.values.length;
+                    const weekIdx = Math.floor(dateIndex / 7);
+                    const weekSummary = weekSummaryData[weekIdx];
+                    const weekCols: [string, [string, string][], [string, string][]?][] = [
+                      ['plan', weekSummary?.plan ?? [], undefined],
+                      ['forecast', weekSummary?.forecast ?? [], undefined],
+                      ['percent', weekSummary?.percent ?? [], weekSummary?.percentColors ?? []],
+                    ];
+
                     return (
-                      <div key={dateIndex}>
+                      <React.Fragment key={dateIndex}>
                         <div
-                          className={clsx(styles.dateColumn, isLastColumn && styles.dateColumnLast)}
+                          className={clsx(
+                            styles.dateColumn,
+                            isLastInWeek && styles.dateColumnWeekEnd,
+                            isLastColumn && !isLastInWeek && styles.dateColumnLast,
+                          )}
                         >
                           {dateItem.values.map((valuePair, index) => {
                             const isLastRow = index === dateItem.values.length - 1;
@@ -485,16 +504,67 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                             );
                           })}
                         </div>
-                      </div>
+                        {isLastInWeek &&
+                          weekCols.map(([_key, colValues, colors], colIdx) => {
+                            const isPercentCol = colIdx === 2;
+                            return (
+                              <div
+                                key={`ws-${dateIndex}-${colIdx}`}
+                                className={clsx(
+                                  isPercentCol
+                                    ? styles.weekSummaryPercentColumn
+                                    : styles.weekSummaryColumn,
+                                  colIdx === weekCols.length - 1 && styles.weekSummaryColumnLast,
+                                )}
+                              >
+                                {Array.from({ length: numRows }, (_, rowIdx) => {
+                                  const [top, bot] = colValues[rowIdx] ?? ['', ''];
+                                  const topColor = colors?.[rowIdx]?.[0];
+                                  const botColor = colors?.[rowIdx]?.[1];
+                                  return (
+                                    <div
+                                      key={rowIdx}
+                                      className={clsx(
+                                        styles.dateRow,
+                                        rowIdx === numRows - 1 && styles.dateRowLast,
+                                      )}
+                                    >
+                                      <div className={styles.dateCell}>
+                                        <div className={styles.weekSummaryCellTop}>
+                                          <div
+                                            className={styles.dateValue}
+                                            style={topColor ? { color: topColor } : undefined}
+                                            data-cell-value
+                                          >
+                                            {top || '—'}
+                                          </div>
+                                        </div>
+                                        <div className={styles.weekSummaryCellBottom}>
+                                          <div
+                                            className={styles.dateValue}
+                                            style={botColor ? { color: botColor } : undefined}
+                                            data-cell-value
+                                          >
+                                            {bot || '—'}
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            );
+                          })}
+                      </React.Fragment>
                     );
                   })}
                 </div>
               </div>
               {warningsOpen && (
                 <div className={styles.sectionsContainer}>
-                  <TasksSection tasks={tasks} />
+                  <TasksSection tasks={tasks} nmId={nmId} />
                   <div className={styles.daysSpacer}></div>
-                  <ActionsSection actionLog={formatActionLog(actionLog, datesData)} />
+                  <ActionsSection actionLog={formatActionLog(actionLog, datesData)} nmId={nmId} />
                 </div>
               )}
             </div>

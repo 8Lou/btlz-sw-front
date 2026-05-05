@@ -1,4 +1,5 @@
 import { API_URL, getAuthHeaders, handleResponse } from '@/api/api';
+import { getWbChecklist as getWbChecklistApi } from '@/api/wb-checklist.api';
 import type {
   ChecklistFiltersRequest,
   ChecklistFiltersResponse,
@@ -25,20 +26,16 @@ export async function getWbChecklist(
   workspaceId: number,
   dateFrom: string,
 ): Promise<ChecklistResponse> {
-  const url = `${CHECKLIST_API_URL}/wb-checklist/getAll?${new URLSearchParams({
-    workspaceId: workspaceId.toString(),
-  }).toString()}`;
-
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: getAuthHeaders(),
-    body: JSON.stringify({
+  return getWbChecklistApi<ChecklistResponse>(
+    {
       nmId,
+      workspaceId,
       dateFrom,
-    }),
-  });
-
-  return handleResponse<ChecklistResponse>(res);
+    },
+    {
+      baseUrl: CHECKLIST_API_URL,
+    },
+  );
 }
 
 export async function getWbChecklistFilters(

@@ -16,6 +16,13 @@ export interface DateData {
   colors?: [string, string][];
 }
 
+export interface WeekSummaryData {
+  plan: [string, string][];
+  forecast: [string, string][];
+  percent: [string, string][];
+  percentColors: [string, string][];
+}
+
 export enum ChartType {
   BAR = 'bar',
   LINE = 'line',
@@ -474,6 +481,7 @@ export interface ProductApiData {
 }
 
 export interface ApiTaskItem {
+  id?: number | string;
   hypothesis: string;
   date_from: string;
   date_to: string;

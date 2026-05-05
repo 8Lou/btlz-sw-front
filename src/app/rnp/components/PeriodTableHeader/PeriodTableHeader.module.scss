@@ -126,7 +126,7 @@
 .planMonthColumn {
   @include rnp-width(column, plan-month);
   padding: 0 12px;
-  border-right: 1px solid var(--color-gray-600);
+  border-right: 1px solid var(--color-gray-300);
 }
 
 .forecastColumn {
@@ -210,9 +210,43 @@
 }
 
 .dateColumnWithBorder {
+  border-right: 1px solid var(--color-gray-300);
+}
+
+.dateColumnWeekEndBorder {
   border-right: 1px solid var(--color-gray-600);
 }
 
 .tooltip {
   max-width: 200px;
+}
+
+.weekGroupHeader {
+  height: 100%;
+  @include rnp-width(column, metric);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2px 4px;
+  background-color: var(--color-gray-200);
+  border-right: 1px solid var(--color-gray-300);
+  word-break: break-word;
+  white-space: normal;
+  color: var(--text-black);
+}
+
+.weekGroupMergedHeader {
+  height: 100%;
+  @include rnp-width-sum((column, metric), (column, forecast-percent));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2px 4px;
+  background-color: var(--color-gray-200);
+  border-right: 1px solid var(--color-gray-600);
+  word-break: break-word;
+  white-space: normal;
+  color: var(--text-black);
 }
