@@ -3,7 +3,17 @@ import { renderHook } from '@testing-library/react';
 import { useUnitCalcWatch } from './useUnitCalcWatch';
 import { UnitStatusType } from '@/features/unit/expense-accounting/socket-processing/types';
 
+const mockRefetchRow = jest.fn();
+
+jest.mock('./useRefetchRow', () => ({
+  useRefetchRow: () => mockRefetchRow,
+}));
+
 describe('useUnitCalcWatch', () => {
+  beforeEach(() => {
+    mockRefetchRow.mockClear();
+  });
+
   test('returns session-level errors even when calcId is empty', () => {
     const calcSignalErrors = [
       {
