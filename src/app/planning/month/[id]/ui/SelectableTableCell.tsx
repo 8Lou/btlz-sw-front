@@ -64,6 +64,7 @@ export function SelectableTableCell(props: TableCellProps) {
   const table = useCellSelectionStore((s) => s.table);
   const beginPointerSelection = useCellSelectionStore((s) => s.beginPointerSelection);
   const extendSelection = useCellSelectionStore((s) => s.extendSelection);
+  const shiftExtendSelection = useCellSelectionStore((s) => s.shiftExtendSelection);
   const selectCell = useCellSelectionStore((s) => s.selectCell);
   const consumeMouseDownContext = useCellSelectionStore((s) => s.consumeMouseDownContext);
   const flat = useCellSelectionStore(
@@ -121,14 +122,22 @@ export function SelectableTableCell(props: TableCellProps) {
     : null;
 
   const showSelectionOverlay = selected && !isThisCellEditing && !isSectionBarColumn;
+  // Одиночная ячейка — все 4 границы принадлежат ей. Для одиночного выделения
+  // показываем только окантовку без фиолетового фона.
+  const isSingleCellSelection = edgeTop && edgeBottom && edgeLeft && edgeRight;
 
   const handleMouseDown = (e: React.MouseEvent) => {
     if (disableMouseCellSelection) return;
     if (pointerTargetSkipsTableCellSelection(e.target)) return;
     if (disableSelection) return;
-    if (e.button === 0) {
-      beginPointerSelection(rowIndex, colIndex);
+    if (e.button !== 0) return;
+    if (e.shiftKey) {
+      // Shift+Click: расширяем существующее выделение от якоря до текущей ячейки.
+      e.preventDefault();
+      shiftExtendSelection(rowIndex, colIndex);
+      return;
     }
+    beginPointerSelection(rowIndex, colIndex);
   };
 
   /**
@@ -214,21 +223,24 @@ export function SelectableTableCell(props: TableCellProps) {
       style={cellStyle}
       rowIndex={rowIndex}
       colIndex={colIndex}
-      className={clsx(className, 'cursor-pointer', showSelectionOverlay && '!bg-transparent')}
+      className={clsx(
+        className,
+        'cursor-pointer',
+        showSelectionOverlay && !isSingleCellSelection && '!bg-transparent',
+      )}
       onMouseDown={handleMouseDown}
       onClickCapture={handleCellClickCapture}
       onMouseEnter={handleMouseEnter}
     >
       {showSelectionOverlay ? (
         <>
-          <div
-            aria-hidden
-            className="absolute inset-0 bg-primary-100 pointer-events-none"
-            style={{
-              zIndex: 0,
-              ...overlayBorderStyle,
-            }}
-          />
+          {!isSingleCellSelection && (
+            <div
+              aria-hidden
+              className="absolute inset-0 pointer-events-none bg-primary-100"
+              style={{ zIndex: 0 }}
+            />
+          )}
           {showMarqueeOverlay && (
             <div
               aria-hidden
@@ -236,9 +248,20 @@ export function SelectableTableCell(props: TableCellProps) {
               style={{ zIndex: 5, ...marqueeBorderStyle }}
             />
           )}
-          <div className="relative z-[1] flex h-full w-full items-center justify-center [&>*]:!bg-transparent">
+          <div
+            className={clsx(
+              'relative z-[1] flex h-full w-full items-center justify-center',
+              !isSingleCellSelection && '[&>*]:!bg-transparent',
+            )}
+          >
             {children}
           </div>
+          {/* Окантовка поверх контента — border-only выделение видно даже над непрозрачными ячейками */}
+          <div
+            aria-hidden
+            className="absolute inset-0 pointer-events-none"
+            style={{ zIndex: 2, ...overlayBorderStyle }}
+          />
         </>
       ) : showMarqueeOverlay ? (
         <>

@@ -30,8 +30,8 @@ const STYLES = {
   ),
   thBase: clsx('!font-sans !p-0 [&::before]:hidden', 'flex flex-col'),
   tdBase: clsx('!p-0 !text-center !font-sans !text-sm', '!bg-gray-100'),
-  borderRight: clsx('!border-r-1 !border-r-gray-600'),
-  borderLeft: clsx('!border-l-1 !border-l-gray-600'),
+  borderRight: clsx('!border-r !border-r-gray-600'),
+  borderLeft: clsx('!border-l !border-l-gray-600'),
   lavenderHeaderBg: '!bg-lavender',
   greenHeaderBg: '!bg-green-100',
 } as const;

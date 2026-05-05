@@ -230,6 +230,8 @@ type CellSelectionStore = {
   beginPointerSelection: (rowIndex: number, colIndex: number) => void;
   startSelection: (rowIndex: number, colIndex: number) => void;
   extendSelection: (rowIndex: number, colIndex: number) => void;
+  /** Shift+Click: расширяет выделение от существующего якоря, без isPointerDown и без открытия редактора. */
+  shiftExtendSelection: (rowIndex: number, colIndex: number) => void;
   clearSelection: () => void;
   releasePointer: () => void;
   selectCell: (rowIndex: number, colIndex: number) => void;
@@ -276,6 +278,37 @@ export const useCellSelectionStore = create<CellSelectionStore>((set, get) => ({
         startCol: colIndex,
         endRow: rowIndex,
         endCol: colIndex,
+      },
+    });
+  },
+
+  shiftExtendSelection: (rowIndex, colIndex) => {
+    const prev = get().selection;
+    if (!prev) {
+      // Якоря нет — ведём себя как обычный клик.
+      set({
+        selection: {
+          startRow: rowIndex,
+          startCol: colIndex,
+          endRow: rowIndex,
+          endCol: colIndex,
+        },
+        mouseDownContext: {
+          row: rowIndex,
+          col: colIndex,
+          wasAlreadySingleSelected: false,
+          dragOccurred: true,
+        },
+      });
+      return;
+    }
+    set({
+      selection: { ...prev, endRow: rowIndex, endCol: colIndex },
+      mouseDownContext: {
+        row: rowIndex,
+        col: colIndex,
+        wasAlreadySingleSelected: false,
+        dragOccurred: true,
       },
     });
   },

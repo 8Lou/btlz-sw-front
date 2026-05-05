@@ -26,7 +26,7 @@ const groupThClassName =
   '!bg-peach [&::before]:hidden !border-b !border-gray-300 !max-h-15 !min-h-7.5 !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0';
 
 const pairSeparatorBorder = 'border-r border-r-gray-600';
-const blockEndBorder = 'border-r-1 border-r-gray-600';
+const blockEndBorder = '!border-r !border-r-gray-600';
 
 type RevenueFormat = 'rub' | 'number' | 'percent';
 

@@ -78,6 +78,7 @@ import { useMonthlyPlanningUpsertQueue } from './hooks/useMonthlyPlanningUpsertQ
 import { useResetCellOptimisticStoreOnContextChange } from './hooks/useResetCellOptimisticStoreOnContextChange';
 import { useMonthPlanningTableVisibility } from './hooks/useMonthPlanningTableVisibility';
 import { useCellOptimisticStore } from './store/cellOptimisticStore';
+import { useForecastLocalPersistence } from './store/forecastLocalPersistence';
 
 const TABLE_DEFAULT_COLUMN = {
   sortingFn: nullsLastSorting,
@@ -150,6 +151,8 @@ export default function MonthlyPlanningPage() {
     month: planningMonth,
     year: planningYear,
   });
+
+  useForecastLocalPersistence(workspaceId, planningMonth, planningYear);
 
   const handleCategoryFiltersChange = useCallback(
     (resolved: Record<string, string[]> | null) => {

@@ -57,13 +57,13 @@ const LEAF_CONFIGS: PlanByWeekLeafConfig[] = [
       id: `plan_by_week2_w${w}_sum`,
       fieldName: `drrRubW${w}` as keyof MonthlyPlanningRow,
       format: 'rub' as const,
-      name: `Неделя ${w}, ₽`,
+      name: `Нед. ${w}, ₽`,
     },
     {
       id: `plan_by_week2_w${w}_count`,
       fieldName: `drrW${w}` as keyof MonthlyPlanningRow,
       format: 'percent' as const,
-      name: `Неделя ${w}, %`,
+      name: `Нед. ${w}, %`,
       withRightBorder: true,
     },
   ]),
@@ -73,7 +73,7 @@ const LEAF_CONFIGS: PlanByWeekLeafConfig[] = [
     format: 'rub',
     name: (
       <>
-        Неделя 5<Week5DaysSuffix />, ₽
+        Нед. 5<Week5DaysSuffix />, ₽
       </>
     ),
   },
@@ -83,7 +83,7 @@ const LEAF_CONFIGS: PlanByWeekLeafConfig[] = [
     format: 'percent',
     name: (
       <>
-        Неделя 5<Week5DaysSuffix />, %
+        Нед. 5<Week5DaysSuffix />, %
       </>
     ),
     withRightBorder: true,

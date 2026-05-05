@@ -189,7 +189,14 @@ const InfoTooltip = ({
   return (
     <div
       ref={triggerRef}
-      className={clsx(styles.container, parentClassName, indicator && 'has-tooltip-indicator')}
+      className={clsx(
+        styles.container,
+        // По умолчанию курсор-вопрос — единый сигнал «здесь есть подсказка».
+        // Интерактивные потомки (кнопки/инпуты) перебивают через cursor: pointer на себе.
+        'cursor-help',
+        parentClassName,
+        indicator && 'has-tooltip-indicator',
+      )}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >

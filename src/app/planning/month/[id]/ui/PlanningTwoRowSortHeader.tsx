@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import SortIcon from '@/shared/ui/table/SortIcon';
-import type { ReactNode } from 'react';
+import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import type { PlanningColumnSortIconState } from '@/app/planning/month/[id]/blocks/utils';
 
 export type PlanningSortHeaderState = PlanningColumnSortIconState;
@@ -12,6 +12,7 @@ interface PlanningTwoRowSortHeaderProps {
   subContent: ReactNode;
   canSort: boolean;
   sortState: PlanningColumnSortIconState;
+  onSortClick?: (event: MouseEvent | KeyboardEvent) => void;
 }
 
 /** Двухстрочный заголовок колонки с опциональной иконкой сортировки во второй строке */
@@ -22,9 +23,24 @@ export function PlanningTwoRowSortHeader({
   subContent,
   canSort,
   sortState,
+  onSortClick,
 }: PlanningTwoRowSortHeaderProps) {
+  const handleClick = canSort ? onSortClick : undefined;
+  const handleKeyDown = canSort
+    ? (event: KeyboardEvent<HTMLDivElement>) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        onSortClick?.(event);
+      }
+    : undefined;
   return (
-    <div className="flex h-full min-h-0 w-full min-w-0 flex-col">
+    <div
+      className={clsx('flex h-full min-h-0 w-full min-w-0 flex-col', canSort && 'cursor-pointer')}
+      onClick={handleClick}
+      onKeyDown={handleKeyDown}
+      role={canSort ? 'button' : undefined}
+      tabIndex={canSort ? 0 : undefined}
+    >
       <div className={titleClassName}>{title}</div>
       <div className={clsx(subRowClassName, 'relative', canSort && 'pr-5')}>
         {subContent}

@@ -11,6 +11,7 @@ import Popover from '@/shared/ui/popover/PopoverWithTriggerRoot';
 import { PopoverDeleteMenuContent } from '@/shared/ui/popover/PopoverDeleteMenuContent';
 import { DeleteConfirmPopoverContent } from '@/shared/ui/popover/DeleteConfirmPopoverContent';
 import { useProductCellDeleteFlow } from '@/app/planning/month/[id]/hooks/useProductCellDeleteFlow';
+import { CopyButton } from '@/shared/ui/copy-button';
 
 const portalPopoverSurfaceBase = clsx(
   'box-border! animate-none! rounded-lg! border! border-gray-300! bg-white!',
@@ -75,7 +76,7 @@ export default function ProductCell({
     >
       <div
         className={clsx(
-          'relative box-border flex h-full min-h-full w-full',
+          'group relative box-border flex h-full min-h-full w-full',
           'cursor-pointer items-center justify-between gap-2 overflow-hidden p-2',
         )}
         onClick={handleRowSelect}
@@ -116,6 +117,16 @@ export default function ProductCell({
             </div>
           </div>
         </div>
+
+        {data.nmId != null && (
+          <div
+            className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            <CopyButton textToCopy={String(data.nmId)} />
+          </div>
+        )}
       </div>
 
       {showActions ? (

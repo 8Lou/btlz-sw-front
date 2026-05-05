@@ -225,7 +225,9 @@ export const parseNumberValue = (str: string): number | null => {
 
 export function formatDigitForCopyBuffer(value: string): string {
   if (!value) return value;
-  return stripDigitGroupSeparatorsIfChanged(value) ?? value;
+  const stripped = stripDigitGroupSeparatorsIfChanged(value) ?? value;
+  // Убираем символы валюты/процентов после числа: "1935665 ₽" → "1935665", "5,15%" → "5,15"
+  return stripped.replace(/\s*[₽$€%]\s*$/u, '').trim();
 }
 
 /** Текст для text/plain при копировании выделения в числовом поле */

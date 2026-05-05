@@ -5,13 +5,21 @@ import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
 import { OrdersSelect } from '@/shared/ui/orders-select';
 import EditableCell from '../../ui/cells/EditableCell';
-import { formatCurrencyRubNullable, formatNumberNullable, parseNumberValue } from '@/utils/format';
+import {
+  formatCurrencyRubNullable,
+  formatFractionPercentNullable,
+  formatNumberNullable,
+  parseNumberValue,
+} from '@/utils/format';
+import { parsePercentInput } from '../lib/parsers';
 import {
   formatForecastMarketPercentCellLabel,
   formatForecastMarketPercentLabel,
   getForecastMarketPercentTdClassName,
 } from '@/app/planning/month/[id]/lib/forecast-market-display';
+import { getEffectiveForecastValue } from '@/app/planning/month/[id]/lib/forecast-effective-value';
 import { ColumnSumHeader } from '@/app/planning/month/[id]/ui/ColumnSumHeader';
+import { useCellOptimisticStore } from '../../store/cellOptimisticStore';
 import { useTableData } from '../../context/TableDataContext';
 import type { PlanType } from '../../model/types';
 
@@ -54,6 +62,13 @@ const MonthlyForecastOrdersHeader = () => {
       renderLabel={(value) => PLAN_TYPE_LABELS[value]}
     />
   );
+};
+
+const ForecastSumCell = ({ row }: { row: MonthlyPlanningRow }) => {
+  const { filters } = useTableData();
+  const patch = useCellOptimisticStore((s) => s.patches.get(row.nmId));
+  const value = getEffectiveForecastValue(row, patch, filters?.planType);
+  return <div>{formatCurrencyRubNullable(value)}</div>;
 };
 
 const monthlyForecastSharedStyles = clsx(
@@ -157,6 +172,48 @@ const monthlyForecastColumns = [
           />
         ),
       }),
+      columnHelper.accessor((row) => row.forecastSalesTrend ?? null, {
+        id: 'forecast_sales_trend',
+        header: 'Прогноз\nтренда\nпродаж',
+        size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
+        meta: {
+          showSortIcon: true,
+          thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),
+          tdClassName: periodSharedStyles,
+          fieldName: 'forecastSalesTrend',
+          parseValue: parsePercentInput,
+          getExportValue: (cell) => formatFractionPercentNullable(cell.getValue(), 2) ?? '',
+        },
+        cell: (ctx) => (
+          <EditableCell
+            cell={ctx.cell}
+            fieldName="forecastSalesTrend"
+            formatValue={(v) => formatFractionPercentNullable(v, 2)}
+            parseValue={parsePercentInput}
+          />
+        ),
+      }),
+      columnHelper.accessor((row) => row.forecastExternalSales ?? null, {
+        id: 'forecast_external_sales',
+        header: 'Прогноз\nпродаж\nвнешки',
+        size: WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
+        meta: {
+          showSortIcon: true,
+          thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),
+          tdClassName: periodSharedStyles,
+          fieldName: 'forecastExternalSales',
+          parseValue: parsePercentInput,
+          getExportValue: (cell) => formatFractionPercentNullable(cell.getValue(), 2) ?? '',
+        },
+        cell: (ctx) => (
+          <EditableCell
+            cell={ctx.cell}
+            fieldName="forecastExternalSales"
+            formatValue={(v) => formatFractionPercentNullable(v, 2)}
+            parseValue={parsePercentInput}
+          />
+        ),
+      }),
       columnHelper.group({
         id: 'orders',
         header: () => <MonthlyForecastOrdersHeader />,
@@ -185,7 +242,7 @@ const monthlyForecastColumns = [
               tdClassName: clsx('bg-gray-100', 'flex items-center justify-center'),
               getExportValue: (cell) => formatCurrencyRubNullable(cell.getValue()) ?? '',
             },
-            cell: (ctx) => <div>{formatCurrencyRubNullable(ctx.getValue())}</div>,
+            cell: (ctx) => <ForecastSumCell row={ctx.row.original} />,
           }),
           columnHelper.accessor((row) => row.forecastPlanMonthCount ?? null, {
             id: 'forecast_plan_month_count',

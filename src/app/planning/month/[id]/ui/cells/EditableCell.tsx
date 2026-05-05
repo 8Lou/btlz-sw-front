@@ -152,7 +152,7 @@ export default function EditableCell({
       parseValue={parseValue}
       editFractionDigits={resolvedEditFractionDigits}
       toEditStr={percentToEditStr}
-      activationTitle="Клик для редактирования"
+      activationTitle=""
       displayClassName="px-2"
       editingClassName="bg-primary-clarity-light"
       onInputKeyDown={handleInputKeyDown}

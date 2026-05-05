@@ -42,6 +42,12 @@ export const useCellOptimisticStore = create<CellOptimisticStore>((set) => ({
         const remaining: Record<string, unknown> = {};
         for (const [field, value] of Object.entries(patch)) {
           const canonical = (row as unknown as Record<string, unknown>)[field];
+          // Если бэк не вернул поле (undefined) — патч оставляем,
+          // иначе оптимистичное значение сбросится в "—" сразу после ответа.
+          if (canonical === undefined) {
+            remaining[field] = value;
+            continue;
+          }
           if (canonical === value) {
             changed = true;
             continue;

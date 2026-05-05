@@ -8,6 +8,7 @@ export const MONTHLY_PLANNING_WEEK5_COLUMN_IDS = [
   'plan_by_week2_w5_sum',
   'plan_by_week2_w5_count',
   'week_5_plan',
+  'week_5_percent',
 ] as const;
 
 export function getMonthPlanningWeek5DayCount(year: number, month: number) {
