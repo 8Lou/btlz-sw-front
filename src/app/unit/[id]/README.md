@@ -111,5 +111,4 @@ LayoutTablePage
 
 ### Особые поля `UnitRow`
 
-- `workspaceId`, `basket` — присутствуют в типе, но не приходят с бэка (TODO)
 - Поля калькуляторов (`drr`, `margWith*` и др.) — не приходят с бэка, заполняются через WB-Calculator

@@ -2,7 +2,6 @@ import { SearchKeyDto } from '@/api/api';
 import { ProductOption } from '@/features/unit/expense-accounting';
 
 export interface UnitRow {
-  workspaceId: number; // TODO: Этого поля нет
   date: string;
   sid: string;
   imageUrl: string;
@@ -90,7 +89,4 @@ export interface UnitRow {
   drrMaxCpm?: number | null;
   drrMaxCpc?: number | null;
   // --------------------------------------
-
-  /**  TODO: это поле не приходит, но ожидается в {@link ItemColumn} */
-  basket?: string;
 }

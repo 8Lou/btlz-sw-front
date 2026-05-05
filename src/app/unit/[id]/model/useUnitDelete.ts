@@ -11,15 +11,6 @@ interface UseUnitDeleteOptions {
   onSuccess: () => void;
 }
 
-const normalizeWorkspaceId = (value: number, fallback: number): number => {
-  if (typeof value === 'number') return value;
-  if (typeof value === 'string') {
-    const parsed = Number(value);
-    return isNaN(parsed) ? fallback : parsed;
-  }
-  return fallback;
-};
-
 export function useUnitDelete({ workspaceId, onSuccess }: UseUnitDeleteOptions) {
   const { showToast } = useToast();
   const [selectedItems, setSelectedItems] = useState<UnitRow[]>([]);
@@ -27,7 +18,7 @@ export function useUnitDelete({ workspaceId, onSuccess }: UseUnitDeleteOptions) 
   const [isDeleting, setIsDeleting] = useState(false);
 
   const createDeleteItem = (item: UnitRow) => ({
-    workspaceId: normalizeWorkspaceId(item.workspaceId, workspaceId),
+    workspaceId,
     sid: String(item.sid ?? ''),
     date: String(item.date ?? ''),
     nmId: String(item.nmId ?? ''),

@@ -31,7 +31,7 @@ import {
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table';
-import { useParams } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import columnDefs from './columns';
 import type { frontFilters, UnitRow } from './model';
@@ -64,7 +64,16 @@ const googleTemplateUrl = process.env.NEXT_PUBLIC_EXAMPLE_UNIT_IMPORT_EXPORT_URL
 
 export default function UnitMain() {
   const params = useParams();
-  const id = Number(params?.id);
+  const rawId = params?.id;
+  const idSegment = Array.isArray(rawId) ? rawId[0] : rawId;
+  const parsedWorkspaceId = Number(idSegment);
+  const isValidWorkspaceId =
+    idSegment !== undefined &&
+    idSegment !== '' &&
+    Number.isFinite(parsedWorkspaceId) &&
+    parsedWorkspaceId > 0;
+  const id = isValidWorkspaceId ? parsedWorkspaceId : 0;
+
   const { isAuth, isLoading } = useAuthRedirect();
   const { workspace } = useWorkspace();
   const [selectedCabinetSid, setSelectedCabinetSid] = useState<string>('');
@@ -296,6 +305,10 @@ export default function UnitMain() {
     },
   });
 
+  if (!isValidWorkspaceId) {
+    notFound();
+  }
+
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -305,8 +318,6 @@ export default function UnitMain() {
   }
 
   if (!isAuth) return null;
-
-  if (!id) return null;
 
   return (
     <LayoutTablePage>

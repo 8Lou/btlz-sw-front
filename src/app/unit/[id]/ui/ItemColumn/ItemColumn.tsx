@@ -6,12 +6,7 @@ import styles from './item.styles.module.scss';
 
 const ItemColumn = ({ row, table }: { row: Row<UnitRow>; table: Table<UnitRow> }) => {
   const data = row.original;
-  const imageUrl =
-    typeof data.imageUrl === 'string'
-      ? data.imageUrl
-      : typeof data.basket === 'string'
-        ? data.basket
-        : '';
+  const imageUrl = typeof data.imageUrl === 'string' ? data.imageUrl : '';
 
   function handleClick(e: React.MouseEvent): void {
     if (e.shiftKey) {

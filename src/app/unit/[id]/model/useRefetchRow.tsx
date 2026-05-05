@@ -5,10 +5,12 @@ import { useCallback } from 'react';
 export const useRefetchRow = (
   patchRow: (nmId: string | number, patch: Record<string, unknown>) => void,
 ) => {
-  const workspaceId = useWorkspaceId();
+  const workspaceId = useWorkspaceId() ?? NaN;
+  if (!Number.isFinite(workspaceId) || workspaceId <= 0) {
+    throw new Error('Workspace id is required for refetching unitRow');
+  }
   return useCallback(
     async (nmId: number | string) => {
-      if (!workspaceId) return;
       try {
         const res = await getUnitData(workspaceId, [], 1, 1, {
           nmId: [String(nmId)],
