@@ -1,0 +1,454 @@
+// ============= Tokens =============
+$gray-100: #f9f9f9;
+$gray-200: #f1f1f4;
+$gray-300: #dbdfe9;
+$gray-400: #c4cada;
+$gray-500: #99a1b7;
+$gray-600: #78829d;
+$gray-700: #4b5675;
+$gray-800: #252f4a;
+$gray-900: #000000;
+
+$bg-blue: #e4eeff;
+$bg-yellow: #fcf3d0;
+$bg-amber: #f9e7a2;
+$bg-green: #caeada;
+
+// Flat (precomputed-on-white) so sticky cells stay opaque over scrolling cells
+$src-search: #d5d7fd;
+$src-shelves: #fdefcc;
+$src-external: #fed4de;
+
+// % РК (advertising %) conditional formatting palette
+$rk-green: #c8e6c9; // < 30%
+$rk-peach: #ffe6cc; // 30-50%
+$rk-orange: #ffd9a3; // 50-70%
+$rk-pink: #f8d7da; // > 70%
+
+// ДРРз uses dynamic inline gradient from white (0) to #e67c73 (30%) — see drrzStyle()
+
+// Цена vs MAX (per row): exceeds MAX → pink, exceeds 70% of MAX → peach
+$price-over: #f4cccc;
+$price-warn: #fce5cd;
+
+$col-left: 200px;
+$col-source: 120px;
+$col-metric: 86px;
+$col-potential: 86px;
+$row-h: 36px;
+$head-group-h: 32px;
+$head-sub-h: 28px;
+
+$radius: 8px;
+$gap: 24px;
+
+// ============= Outer scroll =============
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0;
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 100%;
+  padding: 0 0 16px;
+}
+
+.card {
+  margin-top: $gap;
+}
+
+// (stickyHeader + .card rule moved to the stickyHeader block above)
+
+// ============= Cards =============
+.card,
+.stickyHeader {
+  background: white;
+  border: 1px solid $gray-600;
+  border-radius: $radius;
+  // overflow: hidden makes element a scroll container which captures
+  // sticky positioning of inner cells. overflow: clip clips visually
+  // without establishing a scroll container — sticky still anchors to
+  // the outer .scroll element.
+  overflow: hidden;
+  overflow: clip;
+}
+
+.stickyHeader {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  align-self: flex-start;
+  border-radius: $radius $radius 0 0;
+}
+
+.stickyHeader + .card {
+  margin-top: -1px;
+  border-radius: 0 0 $radius $radius;
+}
+
+// ============= Tables =============
+// Total table width: 200 (left) + 120 (source) + 28*86 (metrics) + 86 (potential) = 2814px
+.table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: inherit;
+  font-size: 13px;
+  color: $gray-900;
+  table-layout: fixed;
+  width: 2814px;
+}
+
+// ============= Header =============
+.groupRow th {
+  height: $head-group-h;
+  font-size: 13px;
+  font-weight: 500;
+  color: $gray-900;
+  text-align: center;
+  padding: 0 6px;
+  white-space: nowrap;
+  border-right: 1px solid $gray-600;
+  border-bottom: 1px solid $gray-300;
+}
+
+.subRow th {
+  height: $head-sub-h;
+  font-size: 12px;
+  font-weight: 500;
+  color: $gray-900;
+  text-align: center;
+  padding: 0 4px;
+  white-space: nowrap;
+  border-right: 1px solid $gray-300;
+  border-bottom: 1px solid $gray-300;
+}
+
+// Group divider — gray-600 between groups (header sub-row and body cells)
+.groupEnd {
+  border-right: 1px solid $gray-600 !important;
+}
+
+.groupBlue {
+  background: $bg-blue !important;
+}
+.groupYellow {
+  background: $bg-yellow !important;
+}
+.groupAmber {
+  background: $bg-amber !important;
+}
+.groupGreen {
+  background: $bg-green !important;
+}
+
+.leftHeaderCell {
+  background: white !important;
+  padding: 0 !important;
+  border-right: 1px solid $gray-600 !important;
+  position: sticky;
+  left: 0;
+  z-index: 12;
+  overflow: hidden;
+  max-width: $col-left;
+}
+
+.leftHeaderInner {
+  height: calc($head-group-h + $head-sub-h);
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.leftHeaderInner :global(.popover-trigger) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.sourceColHeader {
+  background: $bg-blue !important;
+  border-right: 1px solid $gray-600 !important;
+  position: sticky;
+  left: $col-left;
+  z-index: 11;
+  box-shadow: 4px 0 8px 0 rgba(0, 0, 0, 0.06);
+}
+
+.potentialCol {
+  width: $col-potential;
+}
+
+// ============= Body =============
+.table tbody td {
+  height: $row-h;
+  font-size: 13px;
+  font-weight: 400;
+  color: $gray-900;
+  text-align: center;
+  vertical-align: middle;
+  padding: 0 8px;
+  white-space: nowrap;
+  border-right: 1px solid $gray-300;
+  border-bottom: 1px solid $gray-300;
+  background: white;
+}
+
+// Last row of a card body has no bottom border (card has rounded corners)
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+// Left body cell (photo / filters / products list)
+.leftBodyCell {
+  vertical-align: top;
+  padding: 9px 12px !important;
+  background: white !important;
+  border-right: 1px solid $gray-600 !important;
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  overflow: hidden;
+  max-width: $col-left;
+}
+
+// Spanning cells (cards 1 and 2): suppress bottom border that lands at the card's
+// bottom edge — combined with the card's own border it would be a double line.
+.leftBodyCell[rowspan] {
+  border-bottom: none !important;
+}
+
+// Total row's left cell remains white when overlapping totalRow gray bg
+.totalRow td.sourceCell {
+  z-index: 4;
+}
+
+// Source label cell ("Итог", "Поиск + Кат.", ...)
+.sourceCell {
+  font-weight: 500 !important;
+  border-right: 1px solid $gray-600 !important;
+  position: sticky;
+  left: $col-left;
+  z-index: 4;
+  box-shadow: 4px 0 8px 0 rgba(0, 0, 0, 0.06);
+}
+
+.srcSearch {
+  background: $src-search !important;
+}
+.srcShelves {
+  background: $src-shelves !important;
+}
+.srcExternal {
+  background: $src-external !important;
+}
+.srcOther {
+  background: white !important;
+}
+
+// Total row — gray bg + bolder + gray-600 bottom border
+.totalRow td {
+  background: $gray-100 !important;
+  font-weight: 500 !important;
+  border-bottom: 1px solid $gray-600 !important;
+}
+
+.totalRow td.leftBodyCell {
+  background: white !important;
+}
+
+// Sortable row (Итог row in Products section) — clickable cells with sort icon
+.sortableRow td {
+  cursor: pointer;
+}
+
+.sortableCell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+}
+
+// Heatmap
+.cellRkGreen {
+  background: $rk-green !important;
+}
+.cellRkPeach {
+  background: $rk-peach !important;
+}
+.cellRkOrange {
+  background: $rk-orange !important;
+}
+.cellRkPink {
+  background: $rk-pink !important;
+}
+
+.cellPriceOver {
+  background: $price-over !important;
+}
+.cellPriceWarn {
+  background: $price-warn !important;
+}
+
+.dashCell {
+  font-size: 14px;
+  color: $gray-900;
+}
+
+// ============= Left body content =============
+.product {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+}
+
+.productImage {
+  width: 100%;
+  flex: 1;
+  min-height: 120px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #f0f0f0 0%, #d8d8d8 100%);
+}
+
+.productPicker {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.productPickerChevron {
+  flex-shrink: 0;
+  margin-top: 3px;
+  transition: transform 150ms ease;
+}
+
+.productMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+}
+
+.productTitle {
+  font-size: 13px;
+  font-weight: 500;
+  color: $gray-900;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.productArticle {
+  font-size: 12px;
+  color: $gray-700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.smallProductRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.smallProductImage {
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #f0f0f0 0%, #d8d8d8 100%);
+  flex-shrink: 0;
+}
+
+.smallProductMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+}
+
+.smallProductTitle {
+  font-size: 13px;
+  font-weight: 400;
+  color: $gray-900;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.smallProductArticle {
+  font-size: 11px;
+  color: $gray-700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.filterTitle {
+  font-size: 13px;
+  font-weight: 500;
+  color: $gray-900;
+  margin-bottom: 10px;
+}
+
+.filterStack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dropdown {
+  height: 28px;
+  padding: 6px 8px;
+  background: rgba(236, 236, 240, 0.54);
+  border: 1px solid $gray-300;
+  border-radius: 6px;
+  font-size: 13px;
+  color: $gray-900;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.dropdownChevron {
+  font-size: 10px;
+  color: $gray-700;
+}
+
+.productsLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: $gray-900;
+}

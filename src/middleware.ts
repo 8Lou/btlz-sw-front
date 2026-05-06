@@ -15,6 +15,7 @@ const PROTECTED_ROUTES: Record<keyof typeof ENABLED_PAGES, string[]> = {
   Stock: ['/stock/:path*'],
   TelegramReport: ['/telegram-report/:path*'],
   ExternalCosts: ['/external-costs/:path*'],
+  EntryPoints: ['/entry-points/:path*'],
   Planning: ['/planning/:path*'],
 } as const;
 
@@ -53,6 +54,7 @@ export const config = {
     '/stock/:path*',
     '/telegram-report/:path*',
     '/external-costs/:path*',
+    '/entry-points/:path*',
     '/planning/:path*',
   ],
 };

@@ -15,6 +15,7 @@ export const routes = {
   JAM: (id: string) => `/jam/${id}`,
   EXTERNAL_COSTS: (id: string) => `/external-costs/${id}`,
   RNP: (id: string) => `/rnp/${id}`,
+  ENTRY_POINTS: (id: string) => `/entry-points/${id}`,
   PLANNING: (section: 'month' | 'season' | 'summary' | 'actions' | 'giveaways', id: string) =>
     `/planning/${section}/${id}`,
 } as const;

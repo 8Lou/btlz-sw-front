@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useWorkspaceNavigation } from '@/hooks/useWorkspaceNavigation';
 import ChatIcon from '@/icons/ChatIcon';
 import ChecklistIcon from '@/icons/ChecklistIcon';
+import EntryPointsIcon from '@/icons/EntryPointsIcon';
 import ExternalCostsIcon from '@/icons/ExternalCostsIcon';
 import FinReportSKUIcon from '@/icons/FinReportSKUIcon';
 import JamIcon from '@/icons/JamIcon';
@@ -133,6 +134,13 @@ export default function Sidebar() {
       icon: ExternalCostsIcon,
       requiresWorkspace: true,
       enabled: isPageEnabled(ENABLED_PAGES.ExternalCosts, currentWorkspaceId),
+    },
+    {
+      href: getRoute(routes.ENTRY_POINTS, workspaceId),
+      label: 'Точки входа',
+      icon: EntryPointsIcon,
+      requiresWorkspace: true,
+      enabled: isPageEnabled(ENABLED_PAGES.EntryPoints, currentWorkspaceId),
     },
   ];
 
