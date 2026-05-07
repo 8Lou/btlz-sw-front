@@ -19,7 +19,7 @@ const config: TableConfig = {
   lastDataRowBorder: true,
   trailingEmptySpacePx: 1030,
   headerGridRows: '60px 30px',
-  tableClassName: 'border-b border-gray-600 w-fit',
+  tableClassName: 'w-fit',
   firstHeaderRowBorder: true,
 };
 
@@ -40,7 +40,7 @@ function RowWrapper({
   return (
     <tr
       className={clsx(
-        'relative',
+        'relative w-fit!',
         isSelected && 'before:z-15!',
         isSelected && rowSelectionOverlayClassName(row.index),
         rowClassName,

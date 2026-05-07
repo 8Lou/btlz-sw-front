@@ -107,6 +107,9 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
   const metricsGapColumn = createTableGapColumn<WbJamRowDto>('metrics_gap', {
     borderClassName: 'border-x! border-gray-600!',
   });
+  const rightEdgeGapColumn = createTableGapColumn<WbJamRowDto>('right_edge_gap', {
+    borderClassName: 'border-l! border-l-gray-600!',
+  });
 
   return [
     {
@@ -1030,6 +1033,15 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
             ),
         },
       ],
+    },
+    {
+      ...rightEdgeGapColumn,
+      meta: {
+        ...rightEdgeGapColumn.meta,
+        spanAllRows: true,
+      },
+      size: 0,
+      maxSize: 0,
     },
   ];
 }

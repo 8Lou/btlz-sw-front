@@ -17,7 +17,7 @@ const config: TableConfig = {
   columnOverscan: 5,
   lastDataRowBorder: true,
   trailingEmptySpacePx: 1080,
-  tableClassName: 'border-b border-gray-600 w-fit',
+  tableClassName: 'w-fit',
 };
 
 interface Props {
