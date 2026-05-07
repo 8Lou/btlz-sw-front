@@ -3,7 +3,6 @@ import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import React, { useState } from 'react';
 import { Button } from '@/shared/ui/button';
 import PlusIcon from '@/icons/PlusIcon';
-import Spinner from '@/shared/ui/spinner/Spinner';
 import { PromotionTable } from '@/app/promotions/[id]/ui/PromotionTable';
 import { PromotionRow } from '@/app/promotions/[id]/types';
 import {
@@ -60,20 +59,15 @@ export default function PromotionsPage() {
         </div>
 
         <div className="overflow-hidden flex-1 flex flex-col min-h-0">
-          {isLoading ? (
-            <div className="flex items-center justify-center h-full">
-              <Spinner />
-            </div>
-          ) : (
-            <PromotionTable
-              table={table}
-              draftRow={draftRow}
-              workspaceId={workspaceId}
-              onDraftCancel={closeDraftRow}
-              onDraftChange={changeDraftRow}
-              onDraftConfirm={confirmDraftRow}
-            />
-          )}
+          <PromotionTable
+            table={table}
+            isLoading={isLoading}
+            draftRow={draftRow}
+            workspaceId={workspaceId}
+            onDraftCancel={closeDraftRow}
+            onDraftChange={changeDraftRow}
+            onDraftConfirm={confirmDraftRow}
+          />
         </div>
       </LayoutTablePage.Content>
     </LayoutTablePage>

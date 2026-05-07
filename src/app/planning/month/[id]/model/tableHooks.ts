@@ -13,6 +13,7 @@ export const useMonthlyPlanningData = (
   const {
     data: plannedSkusData,
     isLoading: isPlannedSkusLoading,
+    isFetching: isPlannedSkusFetching,
     error: plannedSkusError,
   } = usePlannedSkusQuery(workspaceId, filters);
 
@@ -26,6 +27,7 @@ export const useMonthlyPlanningData = (
   const {
     data,
     isLoading: isDataLoading,
+    isFetching: isDataFetching,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
@@ -45,6 +47,7 @@ export const useMonthlyPlanningData = (
     ? (firstPage?.pagination?.total ?? lastPage?.pagination?.total ?? monthlyPlanningData.length)
     : 0;
   const hasMore = shouldLoadData && (hasNextPage ?? false);
+  const isTableFetching = isPlannedSkusFetching || (isDataFetching && !isFetchingNextPage);
 
   const loadMore = useCallback(() => {
     if (!hasMore || isFetchingNextPage) return;
@@ -55,7 +58,7 @@ export const useMonthlyPlanningData = (
     monthlyPlanningData,
     plannedNmIds,
     totals,
-    isLoading: isPlannedSkusLoading || isDataLoading,
+    isLoading: isPlannedSkusLoading || isDataLoading || isTableFetching,
     isLoadingMore: isFetchingNextPage,
     isPlaceholderData: shouldLoadData ? isPlaceholderData : false,
     totalData,
