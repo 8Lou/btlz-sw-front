@@ -172,9 +172,9 @@ export default function EntryPointsProductPicker({
       resetAll();
       setAppliedWbItems(undefined);
       if (workspaceId) {
-        searchWbCards(workspaceId, { sids: [], filters: [] }).then((resp) =>
-          setWbItems(resp.items ?? []),
-        );
+        searchWbCards(workspaceId, { sids: [], filters: [] })
+          .then((resp) => setWbItems(resp.items ?? []))
+          .catch(() => setWbItems([]));
       }
       ctx.close();
     },

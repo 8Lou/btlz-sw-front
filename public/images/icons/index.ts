@@ -13,6 +13,7 @@ export { default as CrossIcon } from './CrossIcon';
 export { default as CrossLit } from './CrossLit';
 export { default as DownIcon } from './DownIcon';
 export { default as DownloadIcon } from './DownloadIcon';
+export { default as EntryPointsIcon } from './EntryPointsIcon';
 export { default as ExternalCostsIcon } from './ExternalCostsIcon';
 export { default as EyeIcon } from './EyeIcon';
 export { default as EyeSlashIcon } from './EyeSlashIcon';

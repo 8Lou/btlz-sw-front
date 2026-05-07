@@ -188,16 +188,50 @@ const PRODUCT_TITLES = [
   'Шорты пляжные',
 ];
 
-function scaleRow(row: EntryRow, m: number): EntryRow {
-  const scaled: Record<string, unknown> = { ...row };
-  for (const [k, v] of Object.entries(row)) {
-    if (k === 'source') continue;
-    if (v === null) continue;
-    if (typeof v === 'number') {
-      scaled[k] = Math.round(v * m * 100) / 100;
-    }
+type NumericKey = {
+  [K in keyof EntryRow]: EntryRow[K] extends number | null ? K : never;
+}[keyof EntryRow];
+
+const NUMERIC_KEYS: NumericKey[] = [
+  'spent',
+  'adImpressions',
+  'adClicks',
+  'cpm',
+  'adPercent',
+  'organicPercent',
+  'drrz',
+  'marginPercent',
+  'marginRub',
+  'impressionsCount',
+  'impressionsShare',
+  'clicksCount',
+  'clicksShare',
+  'ctr',
+  'clicksPrice',
+  'clicksMax',
+  'bagsCount',
+  'bagsShare',
+  'clickToBag',
+  'bagsPrice',
+  'bagsMax',
+  'ordersCount',
+  'ordersShare',
+  'bagToOrder',
+  'ordersPrice',
+  'ordersMax',
+  'impressionToOrder',
+  'clickToOrder',
+  'potential10x',
+];
+
+function scaleRow(row: EntryRow, multiplier: number): EntryRow {
+  const next: EntryRow = { ...row };
+  for (const key of NUMERIC_KEYS) {
+    const value = row[key];
+    if (value === null) continue;
+    next[key] = Math.round(value * multiplier * 100) / 100;
   }
-  return scaled as unknown as EntryRow;
+  return next;
 }
 
 function makeProducts(count: number): ProductGroup[] {

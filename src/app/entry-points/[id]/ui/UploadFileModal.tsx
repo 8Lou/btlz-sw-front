@@ -1,29 +1,60 @@
 'use client';
 
-import { useState } from 'react';
+import clsx from 'clsx';
+import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { LucideUpload } from '@/icons';
 import Modal from '@/shared/ui/modal/Modal';
 import Button from '@/shared/ui/button/Button';
+import styles from './UploadFileModal.module.scss';
 
-interface UploadFileModalProps {
+interface Props {
   isOpen: boolean;
   onClose: () => void;
   onUpload: (name: string) => void;
 }
 
-export default function UploadFileModal({ isOpen, onClose, onUpload }: UploadFileModalProps) {
+const UploadFileModal = ({ isOpen, onClose, onUpload }: Props) => {
   const [name, setName] = useState('');
   const [isDragOver, setIsDragOver] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const isSubmitDisabled = !name.trim();
 
   const handleSubmit = () => {
-    if (!name.trim()) return;
-    onUpload(name.trim());
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    onUpload(trimmed);
     setName('');
     onClose();
   };
 
+  const handleNameChange = (event: ChangeEvent<HTMLInputElement>) => setName(event.target.value);
+
+  const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragOver(true);
+  };
+
+  const handleDragLeave = () => setIsDragOver(false);
+
+  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragOver(false);
+    const file = event.dataTransfer.files?.[0];
+    if (file?.name) setName(file.name);
+  };
+
+  const handlePickFile = () => fileInputRef.current?.click();
+
+  const handleFileInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file?.name) setName(file.name);
+    event.target.value = '';
+  };
+
   const headerButtons = (
     <div className="flex gap-2">
-      <Button size="md" variant="primary" onClick={handleSubmit} disabled={!name.trim()}>
+      <Button size="md" variant="primary" onClick={handleSubmit} disabled={isSubmitDisabled}>
         Загрузить
       </Button>
       <Button size="md" variant="outline" onClick={onClose}>
@@ -40,58 +71,39 @@ export default function UploadFileModal({ isOpen, onClose, onUpload }: UploadFil
       size="md"
       additionalButtonsTop={headerButtons}
     >
-      <div className="p-6">
+      <div className={styles.body}>
         <input
           type="text"
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={handleNameChange}
           placeholder="Введите название"
-          className="w-full h-10 px-3 border border-gray-300 rounded-md text-sm placeholder:text-gray-400 focus:outline-none focus:border-primary-500"
+          className={styles.nameInput}
         />
 
         <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsDragOver(true);
-          }}
-          onDragLeave={() => setIsDragOver(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setIsDragOver(false);
-          }}
-          style={{
-            marginTop: 16,
-            border: `1px dashed ${isDragOver ? 'var(--color-primary-500)' : 'var(--color-gray-300)'}`,
-            background: 'var(--color-gray-50)',
-            borderRadius: 12,
-            height: 280,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 12,
-            color: 'var(--color-gray-600)',
-            fontSize: 14,
-          }}
+          role="button"
+          tabIndex={0}
+          onClick={handlePickFile}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          className={clsx(styles.dropZone, isDragOver && styles.dropZoneActive)}
         >
-          <svg
-            width="36"
-            height="36"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-          >
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="17 8 12 3 7 8" />
-            <line x1="12" y1="3" x2="12" y2="15" />
-          </svg>
-          <span>
+          <LucideUpload size={36} />
+          <span className={styles.dropZoneHint}>
             Перетащите файл в данную область или{' '}
-            <span style={{ color: 'var(--color-primary-500)', cursor: 'pointer' }}>загрузите</span>
+            <span className={styles.dropZoneAccent}>загрузите</span>
           </span>
+          <input
+            ref={fileInputRef}
+            type="file"
+            onChange={handleFileInputChange}
+            className={styles.hiddenFileInput}
+          />
         </div>
       </div>
     </Modal>
   );
-}
+};
+
+export default UploadFileModal;
