@@ -7,6 +7,22 @@ export interface LocalChange {
   [key: string]: string | number | boolean | null;
 }
 
+export interface ReusableTableValidationConfig<TRow extends Row> {
+  numericFields?: ColumnName<TRow>[];
+  booleanFields?: ColumnName<TRow>[];
+  selectFields?: ColumnName<TRow>[];
+}
+
+export interface ReusableTableFilters<TRow extends Row> {
+  productFilter?: (row: TRow, selectedProduct: string) => boolean;
+  dateFilter?: (row: TRow, dateRange: { from: string; to: string }) => boolean;
+}
+
+export interface CreateRowContext<TRow extends Row> {
+  visibleColumns: ColumnName<TRow>[];
+  sourceRow?: TRow;
+}
+
 export interface ReusableTableProps<TRow extends Row> {
   data: TRow[];
   columns: ColumnName<TRow>[];
@@ -44,6 +60,9 @@ export interface ReusableTableProps<TRow extends Row> {
   totalCount?: number;
   totalPages?: number;
   total?: boolean;
+  validationConfig?: ReusableTableValidationConfig<TRow>;
+  filters?: ReusableTableFilters<TRow>;
+  createRow?: (context: CreateRowContext<TRow>) => TRow;
   columnGroups?: Array<{
     type: 'group' | 'single';
     title?: string;

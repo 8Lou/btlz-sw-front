@@ -6,6 +6,12 @@ import { useTableSelection } from '@/components/table/hooks/useTableSelection';
 import { TableBody } from '@/components/table/TableBody';
 import { TableHeader } from '@/components/table/TableHeader';
 import { LocalChange, ReusableTableProps, SortDirection } from '@/components/table/types/types';
+import {
+  DEFAULT_BOOLEAN_FIELDS,
+  DEFAULT_NUMERIC_FIELDS,
+  DEFAULT_SELECT_FIELDS,
+  getDefaultCellValue,
+} from '@/components/table/config/reusableTable.config';
 import { getSelectOptions } from '@/components/table/utils/getSelectOptions';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
@@ -47,6 +53,9 @@ export function ReusableTable<TRow extends Row>({
   totalCount,
   totalPages,
   total = false,
+  validationConfig,
+  filters,
+  createRow,
   columnGroups,
   isBlockBoundary,
 }: ReusableTableProps<TRow>) {
@@ -81,53 +90,33 @@ export function ReusableTable<TRow extends Row>({
     }
   }, [localChanges, onLocalChangesChange]);
 
-  //TODO move to a separate config
-  const NUMERIC_FIELDS: (string | number | symbol)[] = [
-    'count',
-    'priceWithSpp',
-    'promosCosts',
-    'spp',
-    'priceWithoutSpp',
-    'sum',
-    'promoTotalCost',
-    'sebesRub',
-    'markirovkaRub',
-    'tax',
-    'vatPerc',
-    'additionalCosts',
-    'priemkaBaseL',
-    'drr',
-    'discountedPrice',
-    'volume',
-    'percMp',
-    'turnover',
-    'deliveryMpWithBuyoutRub',
-    'hranenieRub',
-    'buyoutPercent',
-    'Кол-во',
-    'Цена с СПП за 1 шт',
-    'Затраты',
-    'СПП',
-    'Цена без СПП за шт',
-    'Итого сумма',
-    'Итого затраты',
-  ];
-
-  //TODO move to a separate config
-  const BOOLEAN_FIELDS: (string | number | symbol)[] = [
-    'review',
-    'cashback',
-    'isReturned',
-    'Отзыв',
-    'Выплачен кешбэк',
-    'Возврат',
-  ];
+  const numericFieldsSet = useMemo(
+    () =>
+      new Set(
+        (validationConfig?.numericFields ?? [...DEFAULT_NUMERIC_FIELDS]) as Array<ColumnName<TRow>>,
+      ),
+    [validationConfig?.numericFields],
+  );
+  const booleanFieldsSet = useMemo(
+    () =>
+      new Set(
+        (validationConfig?.booleanFields ?? [...DEFAULT_BOOLEAN_FIELDS]) as Array<ColumnName<TRow>>,
+      ),
+    [validationConfig?.booleanFields],
+  );
+  const selectFieldsSet = useMemo(
+    () =>
+      new Set(
+        (validationConfig?.selectFields ?? [...DEFAULT_SELECT_FIELDS]) as Array<ColumnName<TRow>>,
+      ),
+    [validationConfig?.selectFields],
+  );
 
   const validateNumericField = (
     column: ColumnName<TRow>,
     value: string | number | boolean,
   ): { isValid: boolean; errorMessage?: string } => {
-    if (!NUMERIC_FIELDS.includes(column)) {
+    if (!numericFieldsSet.has(column)) {
       return { isValid: true };
     }
 
@@ -157,7 +146,7 @@ export function ReusableTable<TRow extends Row>({
     column: ColumnName<TRow>,
     value: string | number | boolean,
   ): { isValid: boolean; errorMessage?: string } => {
-    if (!BOOLEAN_FIELDS.includes(column)) {
+    if (!booleanFieldsSet.has(column)) {
       return { isValid: true };
     }
 
@@ -233,7 +222,7 @@ export function ReusableTable<TRow extends Row>({
   }, [openSelect]);
 
   const isSelectColumn = (column: ColumnName<TRow>): boolean => {
-    return (['taxType'] as (string | number | symbol)[]).includes(column);
+    return selectFieldsSet.has(column);
   };
 
   const handleSelectCellClick = (rowIdx: number, colIdx: number, e: React.MouseEvent) => {
@@ -282,6 +271,8 @@ export function ReusableTable<TRow extends Row>({
     hiddenRows,
     sortConfig,
     summableColumns,
+    productFilter: filters?.productFilter,
+    dateFilter: filters?.dateFilter,
   });
 
   const handleSort = (key: ColumnName<TRow>) => {
@@ -556,7 +547,30 @@ export function ReusableTable<TRow extends Row>({
     return columnColors?.[column] || '';
   };
 
-  const isRowEmpty = (row: TRow) => visibleColumns.every((col) => !row[col]);
+  const isRowEmpty = (row: TRow) =>
+    visibleColumns.every((col) => {
+      const value = row[col];
+
+      if (value === null || value === undefined || value === '') return true;
+      if (numericFieldsSet.has(col) && value === 0) return true;
+      if (booleanFieldsSet.has(col) && value === false) return true;
+
+      return false;
+    });
+
+  const createDraftRow = (): TRow => {
+    if (createRow) {
+      return createRow({ visibleColumns, sourceRow: tableData[0] });
+    }
+
+    const sourceRow = tableData[0];
+    const draftRow = {} as Partial<TRow>;
+    visibleColumns.forEach((col) => {
+      const sourceValue = sourceRow?.[col];
+      draftRow[col] = getDefaultCellValue(sourceValue) as TRow[typeof col];
+    });
+    return draftRow as TRow;
+  };
 
   const handleAddRow = () => {
     if (
@@ -568,10 +582,7 @@ export function ReusableTable<TRow extends Row>({
       return;
     }
     setTableData((prev) => {
-      const newRow: TRow = {} as TRow;
-      visibleColumns.forEach((col: ColumnName<TRow>) => {
-        newRow[col] = '' as never; // TODO: Row заполняется пустыми строками, что может не соответствовать интерфейсу
-      });
+      const newRow = createDraftRow();
       const newData = [...prev, newRow];
       setSelectionStart({ row: newData.length - 1, col: 0 });
       setSelectionEnd({ row: newData.length - 1, col: visibleColumns.length - 1 });
@@ -594,10 +605,7 @@ export function ReusableTable<TRow extends Row>({
       return;
     }
     setTableData((prev) => {
-      const newRow: TRow = {} as TRow;
-      visibleColumns.forEach((col: ColumnName<TRow>) => {
-        newRow[col] = '' as never; // TODO: Row заполняется пустыми строками, что может не соответствовать интерфейсу
-      });
+      const newRow = createDraftRow();
       const newData = [...prev.slice(0, rowIdx + 1), newRow, ...prev.slice(rowIdx + 1)];
       setSelectionStart({ row: rowIdx + 1, col: 0 });
       setSelectionEnd({ row: rowIdx + 1, col: visibleColumns.length - 1 });

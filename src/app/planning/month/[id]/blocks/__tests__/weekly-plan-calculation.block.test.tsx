@@ -11,12 +11,18 @@ describe('weeklyPlanCalcBlock', () => {
     expect(weeklyPlanCalcBlock.section?.id).toBe('weekly_plan_calculation');
     // При свёртке скрываются только понедельные колонки 1-5;
     // «План месяц» (week_6) и «Динамика» (week_7) всегда видны.
+    // Для недель 1-5 скрываются и сумма, и %.
     expect(weeklyPlanCalcBlock.section?.columnIds).toEqual([
       'week_1_plan',
+      'week_1_percent',
       'week_2_plan',
+      'week_2_percent',
       'week_3_plan',
+      'week_3_percent',
       'week_4_plan',
+      'week_4_percent',
       'week_5_plan',
+      'week_5_percent',
     ]);
   });
 
@@ -39,6 +45,19 @@ describe('weeklyPlanCalcBlock', () => {
 
     const accessorValues = leafColumns.map((col) => col.accessorFn(row));
 
-    expect(accessorValues).toEqual([10, 20, 30, 40, 50, 150, 0.1]);
+    expect(accessorValues).toEqual([
+      10,
+      10 / 150,
+      20,
+      20 / 150,
+      30,
+      30 / 150,
+      40,
+      40 / 150,
+      50,
+      50 / 150,
+      150,
+      0.1,
+    ]);
   });
 });

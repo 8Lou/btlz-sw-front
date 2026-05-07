@@ -3,6 +3,7 @@ import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/re
 import MonthlyPlanningHeader from '../MonthlyPlanningHeader';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import type { MonthlyPlanningFilters } from '../../model/types';
+import { TableDataProvider } from '../../context/TableDataContext';
 
 class ResizeObserverMock {
   observe = jest.fn();
@@ -38,25 +39,34 @@ function TableWrapper({
   };
   const setFilters = jest.fn();
   return (
-    <MonthlyPlanningHeader
-      table={table}
-      filters={filters}
+    <TableDataProvider
+      updateRowData={jest.fn()}
+      enqueuePlanningMutation={async (fn) => fn()}
+      onUpsertAndRefetch={jest.fn().mockResolvedValue(undefined)}
+      allProducts={[]}
       setFilters={setFilters}
-      filterProps={{}}
-      onFilterApply={jest.fn()}
-      onFilterReset={jest.fn()}
-      addSkuFilterProps={{}}
-      onAddSkuApply={jest.fn()}
-      onAddSkuReset={jest.fn()}
-      addSkuRemoveConfirmPopover={{
-        open: false,
-        onOpenChange: jest.fn(),
-        onClose: jest.fn(),
-        onConfirm: jest.fn(),
-        isLoading: false,
-      }}
-      isProductFilterEnabled
-    />
+      filters={filters}
+    >
+      <MonthlyPlanningHeader
+        table={table}
+        filters={filters}
+        setFilters={setFilters}
+        filterProps={{}}
+        onFilterApply={jest.fn()}
+        onFilterReset={jest.fn()}
+        addSkuFilterProps={{}}
+        onAddSkuApply={jest.fn()}
+        onAddSkuReset={jest.fn()}
+        addSkuRemoveConfirmPopover={{
+          open: false,
+          onOpenChange: jest.fn(),
+          onClose: jest.fn(),
+          onConfirm: jest.fn(),
+          isLoading: false,
+        }}
+        isProductFilterEnabled
+      />
+    </TableDataProvider>
   );
 }
 

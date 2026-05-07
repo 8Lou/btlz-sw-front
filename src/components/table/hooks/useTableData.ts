@@ -12,7 +12,42 @@ interface UseTableDataProps<TRow extends Row> {
   hiddenRows: Set<number>;
   sortConfig: { key: '' | ColumnName<TRow>; direction: SortDirection };
   summableColumns?: ColumnName<TRow>[];
+  productFilter?: (row: TRow, selectedProduct: string) => boolean;
+  dateFilter?: (row: TRow, dateRange: { from: string; to: string }) => boolean;
 }
+
+const defaultProductFilter = <TRow extends Row>(row: TRow, selectedProduct: string): boolean => {
+  if (selectedProduct === 'all') {
+    return true;
+  }
+
+  const nmIdValue = 'nm_id' in row ? row.nm_id : undefined;
+  const parsedNmId = typeof nmIdValue === 'number' ? nmIdValue : Number(nmIdValue);
+  return Number.isFinite(parsedNmId) && parsedNmId === Number(selectedProduct);
+};
+
+const defaultDateFilter = <TRow extends Row>(
+  row: TRow,
+  dateRange: { from: string; to: string },
+): boolean => {
+  if (!dateRange.from && !dateRange.to) {
+    return true;
+  }
+
+  const dateValue = 'date' in row ? row.date : undefined;
+  if (!dateValue) {
+    return false;
+  }
+
+  const rowDate = new Date(String(dateValue));
+  if (Number.isNaN(rowDate.getTime())) {
+    return false;
+  }
+
+  const fromDate = dateRange.from ? new Date(dateRange.from) : null;
+  const toDate = dateRange.to ? new Date(dateRange.to) : null;
+  return (!fromDate || rowDate >= fromDate) && (!toDate || rowDate <= toDate);
+};
 
 export function useTableData<TRow extends Row>({
   data,
@@ -23,25 +58,18 @@ export function useTableData<TRow extends Row>({
   hiddenRows,
   sortConfig,
   summableColumns,
+  productFilter = defaultProductFilter,
+  dateFilter = defaultDateFilter,
 }: UseTableDataProps<TRow>) {
   const filteredData = useMemo(() => {
     const safeData = Array.isArray(data) ? data : [];
 
     const filtered = safeData
-      .filter((row) => {
-        const dryRow = row as { nm_id: number; date: string }; // TODO: Почему строго ожидается наличие этих полей
-        const matchesProduct =
-          selectedProduct === 'all' || dryRow.nm_id === Number(selectedProduct);
-        const rowDate = new Date(dryRow.date as string);
-        const fromDate = dateRange.from ? new Date(dateRange.from) : null;
-        const toDate = dateRange.to ? new Date(dateRange.to) : null;
-        const matchesDate = (!fromDate || rowDate >= fromDate) && (!toDate || rowDate <= toDate);
-        return matchesProduct && matchesDate;
-      })
+      .filter((row) => productFilter(row, selectedProduct) && dateFilter(row, dateRange))
       .filter((_, idx) => !hiddenRows.has(idx));
 
     return filtered;
-  }, [data, selectedProduct, dateRange, hiddenRows]);
+  }, [data, selectedProduct, dateRange, hiddenRows, productFilter, dateFilter]);
 
   const sortedData = useMemo(() => {
     if (!sortConfig.key || !sortConfig.direction) {
