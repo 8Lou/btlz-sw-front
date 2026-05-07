@@ -9,6 +9,12 @@ function stripDigitGroupSeparatorsIfChanged(s: string): string | null {
   return next === s ? null : next;
 }
 
+function toFiniteNumber(value: number | string | null | undefined): number | null {
+  if (value === null || value === undefined) return null;
+  const num = typeof value === 'string' ? Number(value) : value;
+  return Number.isFinite(num) ? num : null;
+}
+
 export function formatPieces(value?: number | null): string {
   return `${formatNumber(value, 0)} шт.`;
 }
@@ -18,8 +24,7 @@ export function formatCurrencyRub(
   minimumFraction: number = 0,
   maximumFraction: number | undefined = undefined,
 ): string {
-  const num = typeof value === 'string' ? Number(value) : value;
-  const checkedNum = num === null || num === undefined || !isFinite(num as number) ? 0 : num;
+  const checkedNum = toFiniteNumber(value) ?? 0;
   return new Intl.NumberFormat('ru-RU', {
     style: 'currency',
     currency: Currency.RUB,
@@ -34,10 +39,9 @@ export function formatCurrencyRubNullable(
   minimumFraction: number = 0,
   maximumFraction: number | undefined = undefined,
 ): string {
-  if (value === null || value === undefined) return '';
-  const num = typeof value === 'string' ? Number(value) : value;
-  if (!isFinite(num as number)) return '';
-  return formatCurrencyRub(num as number, minimumFraction, maximumFraction);
+  const num = toFiniteNumber(value);
+  if (num === null) return '';
+  return formatCurrencyRub(num, minimumFraction, maximumFraction);
 }
 
 export function formatCurrencyRubNullableShort(
@@ -65,11 +69,10 @@ export function formatPercentWithOptions(
     roundingDigits?: number;
   },
 ): string {
-  if (value === null || value === undefined) return emptyValue;
-  const num = typeof value === 'string' ? Number(value) : value;
-  if (!isFinite(num as number)) return emptyValue;
+  const num = toFiniteNumber(value);
+  if (num === null) return emptyValue;
 
-  const percentValue = (num as number) * multiplier;
+  const percentValue = num * multiplier;
   const digitsForDisplay = roundingDigits ?? fractionDigits;
   const normalizedPercentValue =
     roundingDigits === undefined ? percentValue : roundTo(percentValue, roundingDigits);
@@ -107,9 +110,9 @@ export function formatFractionPercentNullable(
   fractionDigits: number = 2,
 ): string {
   if (value === null || value === undefined) return '—';
-  const num = typeof value === 'string' ? Number(value) : value;
-  if (!isFinite(num as number)) return '';
-  return formatFractionPercent(num as number, fractionDigits);
+  const num = toFiniteNumber(value);
+  if (num === null) return '';
+  return formatFractionPercent(num, fractionDigits);
 }
 
 export function formatSignedPercentDelta(
@@ -164,14 +167,13 @@ export function formatNumber(
   value: number | string | null | undefined,
   fractionDigits = 0,
 ): string {
-  if (value === null || value === undefined) return '0';
-  const num = typeof value === 'string' ? Number(value) : value;
-  if (!isFinite(num as number)) return '0';
+  const num = toFiniteNumber(value);
+  if (num === null) return '0';
   return new Intl.NumberFormat('ru-RU', {
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
     useGrouping: true,
-  }).format(num as number);
+  }).format(num);
 }
 
 export const parseRubValue = (str: string): number | null => {
@@ -202,10 +204,9 @@ export function formatNumberNullable(
   value: number | string | null | undefined,
   fractionDigits = 0,
 ): string {
-  if (value === null || value === undefined) return '';
-  const num = typeof value === 'string' ? Number(value) : value;
-  if (!isFinite(num as number)) return '';
-  return formatNumber(num as number, fractionDigits);
+  const num = toFiniteNumber(value);
+  if (num === null) return '';
+  return formatNumber(num, fractionDigits);
 }
 
 export function formatValueOrDash<T>(
@@ -247,12 +248,12 @@ export function roundTo(value: number, fractionDigits: number, numSystem: number
   return Math.round(value * factor) / factor;
 }
 
-//TODO refactor, duplicate logic with formatNumber
 export function formatDecimalValueRender(value?: string | null | number, toFixed: number = 2) {
-  if (!value && value !== 0 && value !== '') {
-    return '0,00';
+  if (value === null || value === undefined) {
+    return formatNumber(0, toFixed);
   }
-  return `${Number(value).toFixed(toFixed).replace('.', ',')}`;
+
+  return formatNumber(value, toFixed);
 }
 
 export const formatDateToDDMM = (dateStr: string): string => {

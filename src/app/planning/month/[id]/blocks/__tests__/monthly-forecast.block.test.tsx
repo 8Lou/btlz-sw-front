@@ -34,6 +34,6 @@ describe('monthlyForecastBlock', () => {
 
     const accessorValues = leafColumns.map((col) => col.accessorFn(row));
 
-    expect(accessorValues).toEqual([10, 20, 0.5, 15, 1000, 200]);
+    expect(accessorValues).toEqual([10, 20, 0.5, 15, null, null, 1000, 200]);
   });
 });
