@@ -14,6 +14,7 @@ import {
 import { getPromotionColumns } from '@/app/promotions/[id]/columns';
 import { useWorkspaceId } from '@/contexts/WorkspaceContext';
 import { usePromotionsTable } from '@/app/promotions/[id]/model/usePromotionsTable';
+import { createEmptyLastDefaultColumn } from '@/widgets/table/sorting';
 
 export default function PromotionsPage() {
   const workspaceId = useWorkspaceId();
@@ -38,6 +39,7 @@ export default function PromotionsPage() {
       onUpsert: upsertRow,
       onDelete: deleteRow,
     }),
+    defaultColumn: createEmptyLastDefaultColumn<PromotionRow>(),
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getRowId: (row: PromotionRow) => row.id ?? row.sid ?? 'promotion-row',
