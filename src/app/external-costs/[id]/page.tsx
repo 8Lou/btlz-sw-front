@@ -31,6 +31,7 @@ import {
   mergeExternalCostRowById,
 } from '@/app/external-costs/[id]/utils/upsertRow';
 import { useRequestErrorToast } from '@/hooks/useRequestErrorToast';
+import { createEmptyLastDefaultColumn } from '@/widgets/table/sorting';
 
 const DRAFT_ROW_ID = 'draft-external-cost-row';
 
@@ -206,6 +207,7 @@ export default function ExternalCostsPage() {
   const table = useReactTable({
     data: tableData,
     columns,
+    defaultColumn: createEmptyLastDefaultColumn<ExternalCostRow>(),
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getRowId: (row) => row.id,

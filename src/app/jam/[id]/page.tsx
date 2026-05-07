@@ -16,6 +16,7 @@ import {
 import { getJamColumns, JAM_CLUSTER_COLUMN_ID } from '@/app/jam/[id]/columns';
 import { getWbJamData } from '@/api/wb-jam.api';
 import { useRequestErrorToast } from '@/hooks/useRequestErrorToast';
+import { createEmptyLastDefaultColumn } from '@/widgets/table/sorting';
 
 type RequestStatus = 'idle' | 'loading' | 'success' | 'error';
 
@@ -90,6 +91,7 @@ export default function JamPage() {
   const table = useReactTable({
     data: rows,
     columns,
+    defaultColumn: createEmptyLastDefaultColumn<WbJamRowDto>(),
     enableRowSelection: true,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
