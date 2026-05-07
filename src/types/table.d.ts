@@ -3,7 +3,6 @@ import type { CSSProperties } from 'react';
 import type { MonthlyPlanningTotals } from '@/app/planning/month/[id]/model/MonthlyPlanningTotals';
 
 declare module '@tanstack/table-core' {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface TableMeta<TData extends RowData> {
     totals?: MonthlyPlanningTotals;
     onTagsChange?: () => void;
@@ -17,6 +16,7 @@ declare module '@tanstack/table-core' {
     ctrSearchManualBadge?: string;
     maxCpcBadge?: string;
     summary?: TData;
+    entryPointsHasMarginGradient?: boolean;
   }
   interface ColumnMeta<TData extends RowData, TValue> {
     /** Текст заголовка колонки. Нужен, если header это шаблон. */

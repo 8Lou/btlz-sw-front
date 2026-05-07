@@ -29,5 +29,6 @@ export const ENABLED_PAGES = {
   TelegramReport: isDevEnvironment,
   ExternalCosts: (workspaceId: number) =>
     !isProdEnvironment || ALLOWED_WORKSPACE_IDS.includes(workspaceId),
+  EntryPoints: isDevEnvironment,
   Planning: isAllEnabled,
 } satisfies Record<string, PageEnabled>;

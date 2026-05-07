@@ -285,6 +285,10 @@ const CHECKLIST_WHITE_TO_GREEN_STOPS = ['#FFFFFF', '#57BB89'] as const;
 const CHECKLIST_SPP_GREEN_STOPS = ['#D4EDE2', '#57BB89'] as const;
 const CHECKLIST_WARNINGS_SEVERITY_STOPS = ['#F4CCCC', '#EA9999', '#E06666'] as const;
 
+const ENTRY_POINTS_SHARE_STOPS = [COLORS.WHITE, COLORS.MARGIN_MID] as const;
+const ENTRY_POINTS_POTENTIAL_STOPS = [COLORS.WHITE, COLORS.GREEN] as const;
+const ENTRY_POINTS_DRR_STOPS = [COLORS.WHITE, COLORS.RED] as const;
+
 export const COLOR_SCALES = {
   threshold: createThresholdColorScale,
   colorMix: createColorMixScale,
@@ -362,6 +366,30 @@ export const COLOR_SCALES = {
     createColorScale({
       colors: CHECKLIST_SPP_GREEN_STOPS,
       breakpoints,
+    }),
+  entryPointsShare: () =>
+    createColorScale({
+      colors: ENTRY_POINTS_SHARE_STOPS,
+      breakpoints: [0, 1],
+    }),
+  entryPointsPotential: () =>
+    createColorScale({
+      colors: ENTRY_POINTS_POTENTIAL_STOPS,
+      breakpoints: [0, 1],
+    }),
+  entryPointsDrr: () =>
+    createColorScale({
+      colors: ENTRY_POINTS_DRR_STOPS,
+      breakpoints: [0, 1],
+    }),
+  entryPointsMargin: () =>
+    createColorScale({
+      colors: [
+        MARGIN_PLAN_DIVERGING_HEX.low,
+        MARGIN_PLAN_DIVERGING_HEX.mid,
+        MARGIN_PLAN_DIVERGING_HEX.high,
+      ],
+      breakpoints: [10, 15, 25],
     }),
   checklistWarningsSeverity: () =>
     createColorScale({
