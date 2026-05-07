@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { ChevronDownIcon, TrashIcon } from '@/icons';
 import useClickOutside from '@/hooks/useClickOutside';
-import type { UploadedReport } from '../types';
+import type { UploadedReport } from '../model/entryPointsTypes';
 import styles from '../page.module.scss';
 
 interface Props {

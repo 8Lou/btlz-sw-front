@@ -1,20 +1,32 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
+import {
+  getCoreRowModel,
+  getSortedRowModel,
+  useReactTable,
+  type ColumnDef,
+  type SortingState,
+} from '@tanstack/react-table';
 import {
   FILTER_BLOCK_ROWS,
+  PRODUCTS_FLAT_ROWS,
   PRODUCTS_MOCK,
   SOURCE_BLOCK_ROWS,
   SOURCE_HEADER_PRODUCT,
 } from '../mocks';
-import type { FilterDimension } from '../types';
-import { useEntryPointsSort } from '../lib/useEntryPointsSort';
-import { useGradientMaxes } from '../lib/useGradientMaxes';
+import { COL_LEFT_WIDTH, COL_SOURCE_WIDTH, ENTRY_POINTS_BLOCKS, composeColumns } from '../blocks';
+import type {
+  EntryPointsProductGroup,
+  EntryPointsRow,
+  FilterDimension,
+} from '../model/entryPointsTypes';
 import EntryPointsProductPicker from './EntryPointsProductPicker';
-import FilterDimensionSelect from './FilterDimensionSelect';
-import MetricRow from './MetricRow';
-import StickyHeader from './StickyHeader';
-import TableCard from './TableCard';
+import EntryPointsTableBody from './EntryPointsTableBody';
+import EntryPointsTableHeader from './EntryPointsTableHeader';
+import FilterCardLeftCell from './FilterCardLeftCell';
+import ProductSmallCard from './ProductSmallCard';
+import SourceCardLeftCell from './SourceCardLeftCell';
 import styles from './EntryPointsTable.module.scss';
 
 interface PickedProduct {
@@ -28,22 +40,59 @@ interface Props {
   workspaceId: number;
 }
 
+const useColumns = (): ColumnDef<EntryPointsRow>[] =>
+  useMemo(() => composeColumns(ENTRY_POINTS_BLOCKS), []);
+
+const findProductForRow = (row: EntryPointsRow): EntryPointsProductGroup | undefined =>
+  PRODUCTS_MOCK.find((product) => row.rowId.startsWith(`${product.productId}-`));
+
 const EntryPointsTable = ({ workspaceId }: Props) => {
   const [picked, setPicked] = useState<PickedProduct | null>(null);
   const [filterPrimary, setFilterPrimary] = useState<FilterDimension>('all');
   const [filterSecondary, setFilterSecondary] = useState<FilterDimension>('all');
-  const { sortColumn, sortDir, handleSort } = useEntryPointsSort();
-  const gradientMaxes = useGradientMaxes();
+  const [productsSorting, setProductsSorting] = useState<SortingState>([]);
 
-  const productRows = useMemo(() => {
-    const flat = PRODUCTS_MOCK.flatMap((product) => product.rows.map((row) => ({ product, row })));
-    if (!sortColumn) return flat;
-    return [...flat].sort((a, b) => {
-      const av = Number(a.row[sortColumn]) || 0;
-      const bv = Number(b.row[sortColumn]) || 0;
-      return sortDir === 'desc' ? bv - av : av - bv;
-    });
-  }, [sortColumn, sortDir]);
+  const columns = useColumns();
+
+  const sourceTable = useReactTable<EntryPointsRow>({
+    columns,
+    data: SOURCE_BLOCK_ROWS,
+    getCoreRowModel: getCoreRowModel(),
+    enableSorting: false,
+    getRowId: (row) => row.rowId,
+  });
+
+  const filterTable = useReactTable<EntryPointsRow>({
+    columns,
+    data: FILTER_BLOCK_ROWS,
+    getCoreRowModel: getCoreRowModel(),
+    enableSorting: false,
+    getRowId: (row) => row.rowId,
+  });
+
+  const totalRow = SOURCE_BLOCK_ROWS[0];
+  const productsData = useMemo<EntryPointsRow[]>(
+    () => [totalRow, ...PRODUCTS_FLAT_ROWS],
+    [totalRow],
+  );
+
+  const productsTable = useReactTable<EntryPointsRow>({
+    columns,
+    data: productsData,
+    state: {
+      sorting: productsSorting,
+      rowPinning: { top: [totalRow.rowId], bottom: [] },
+    },
+    onSortingChange: setProductsSorting,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    enableSorting: true,
+    enableMultiSort: false,
+    sortDescFirst: true,
+    keepPinnedRows: true,
+    getRowId: (row) => row.rowId,
+    meta: { entryPointsHasMarginGradient: true },
+  });
 
   const sourceProduct = SOURCE_HEADER_PRODUCT;
   const displayedTitle = picked?.title ?? sourceProduct.title;
@@ -59,98 +108,92 @@ const EntryPointsTable = ({ workspaceId }: Props) => {
     />
   );
 
-  const sourceLeftCell = (
-    <div className={styles.product}>
-      <div
-        className={styles.productImage}
-        aria-label={displayedTitle}
-        style={
-          picked?.imageUrl
-            ? {
-                background: `url(${picked.imageUrl}) center/cover no-repeat, linear-gradient(135deg, #f0f0f0 0%, #d8d8d8 100%)`,
-              }
-            : undefined
-        }
-      />
-    </div>
-  );
-
-  const filterLeftCell = (
-    <div>
-      <div className={styles.filterTitle}>Группировка по фильтрам</div>
-      <div className={styles.filterStack}>
-        <FilterDimensionSelect value={filterPrimary} onChange={setFilterPrimary} />
-        <FilterDimensionSelect value={filterSecondary} onChange={setFilterSecondary} />
-      </div>
-    </div>
-  );
-
-  const productsLabelCell = <div className={styles.productsLabel}>Товары</div>;
-
-  const renderProductLeftCell = (product: (typeof PRODUCTS_MOCK)[number]) => (
-    <div className={styles.smallProductRow}>
-      <div className={styles.smallProductImage} />
-      <div className={styles.smallProductMeta}>
-        <span className={styles.smallProductTitle} title={product.title}>
-          {product.title}
-        </span>
-        <span className={styles.smallProductArticle} title={product.article}>
-          {product.article}
-        </span>
-      </div>
-    </div>
-  );
-
   return (
     <div className={styles.scroll}>
-      <div className={styles.rail}>
-        <StickyHeader picker={picker} />
+      <div
+        className={styles.rail}
+        style={
+          {
+            '--entry-points-col-left': `${COL_LEFT_WIDTH}px`,
+            '--entry-points-col-source': `${COL_SOURCE_WIDTH}px`,
+          } as CSSProperties
+        }
+      >
+        <div className={styles.stickyHeader}>
+          <table className={styles.table}>
+            <EntryPointsTableHeader table={productsTable} leftCell={picker} isSortable />
+          </table>
+        </div>
 
-        <TableCard>
-          {sourceProduct.rows.map((row, idx) => (
-            <MetricRow
-              key={`src-${idx}`}
-              row={row}
-              leftCell={idx === 0 ? sourceLeftCell : undefined}
-              leftRowSpan={idx === 0 ? sourceProduct.rows.length : undefined}
-              gradientMaxes={gradientMaxes}
+        <div className={styles.card}>
+          <table className={styles.table}>
+            <EntryPointsTableBody
+              table={sourceTable}
+              renderLeftCell={(_row, idx) =>
+                idx === 0
+                  ? {
+                      leftCell: (
+                        <SourceCardLeftCell imageUrl={picked?.imageUrl} title={displayedTitle} />
+                      ),
+                      leftRowSpan: SOURCE_BLOCK_ROWS.length,
+                      showLeftCell: true,
+                    }
+                  : { showLeftCell: false }
+              }
             />
-          ))}
-        </TableCard>
+          </table>
+        </div>
 
-        <TableCard>
-          {FILTER_BLOCK_ROWS.map((row, idx) => (
-            <MetricRow
-              key={`filter-${idx}`}
-              row={row}
-              leftCell={idx === 0 ? filterLeftCell : undefined}
-              leftRowSpan={idx === 0 ? FILTER_BLOCK_ROWS.length : undefined}
-              gradientMaxes={gradientMaxes}
+        <div className={styles.card}>
+          <table className={styles.table}>
+            <EntryPointsTableBody
+              table={filterTable}
+              renderLeftCell={(_row, idx) =>
+                idx === 0
+                  ? {
+                      leftCell: (
+                        <FilterCardLeftCell
+                          primary={filterPrimary}
+                          secondary={filterSecondary}
+                          onPrimaryChange={setFilterPrimary}
+                          onSecondaryChange={setFilterSecondary}
+                        />
+                      ),
+                      leftRowSpan: FILTER_BLOCK_ROWS.length,
+                      showLeftCell: true,
+                    }
+                  : { showLeftCell: false }
+              }
             />
-          ))}
-        </TableCard>
+          </table>
+        </div>
 
-        <TableCard>
-          <MetricRow
-            row={SOURCE_BLOCK_ROWS[0]}
-            leftCell={productsLabelCell}
-            isSortable
-            sortColumn={sortColumn}
-            sortDir={sortDir}
-            onSort={handleSort}
-            hasMarginGradient
-            gradientMaxes={gradientMaxes}
-          />
-          {productRows.map(({ product, row }) => (
-            <MetricRow
-              key={`${product.productId}-${row.source}`}
-              row={row}
-              leftCell={renderProductLeftCell(product)}
-              hasMarginGradient
-              gradientMaxes={gradientMaxes}
+        <div className={styles.card}>
+          <table className={styles.table}>
+            <EntryPointsTableBody
+              table={productsTable}
+              pinnedTopRows={productsTable.getTopRows()}
+              renderPinnedLeftCell={() => ({
+                leftCell: <div className={styles.productsLabel}>Товары</div>,
+                showLeftCell: true,
+              })}
+              renderLeftCell={(row) => {
+                const product = findProductForRow(row.original);
+                if (!product) return { showLeftCell: false };
+                return {
+                  leftCell: (
+                    <ProductSmallCard
+                      title={product.title}
+                      article={product.article}
+                      imageUrl={product.imageUrl}
+                    />
+                  ),
+                  showLeftCell: true,
+                };
+              }}
             />
-          ))}
-        </TableCard>
+          </table>
+        </div>
       </div>
     </div>
   );

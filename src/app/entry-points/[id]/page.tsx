@@ -9,7 +9,7 @@ import EntryPointsTable from './ui/EntryPointsTable';
 import ReportsDropdown from './ui/ReportsDropdown';
 import UploadFileModal from './ui/UploadFileModal';
 import { UPLOADED_REPORTS_MOCK } from './mocks';
-import type { UploadedReport } from './types';
+import type { UploadedReport } from './model/entryPointsTypes';
 import styles from './page.module.scss';
 
 const EntryPointsPage = () => {

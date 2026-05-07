@@ -7,56 +7,68 @@ export const SOURCE_LABEL: Record<EntrySource, string> = {
   other: 'Другое',
 };
 
-export interface EntryRowMetrics {
-  // Реклама
+export type AdPercentState = 'none' | 'green' | 'peach' | 'orange' | 'pink';
+export type PriceState = 'none' | 'warn' | 'over';
+
+export interface MetricCell {
+  value: number | null;
+  gradientValue?: number;
+}
+
+export interface EntryPointsRowMetrics {
   spent: number;
   adImpressions: number;
   adClicks: number;
   cpm: number;
   adPercent: number;
+  adPercentState: AdPercentState;
   organicPercent: number;
-  drrz: number;
-  // Маржа до ДРР
-  marginPercent: number;
+  drrz: MetricCell;
+
+  marginPercent: MetricCell;
   marginRub: number;
-  // Показы
+
   impressionsCount: number;
-  impressionsShare: number;
-  // Клики
+  impressionsShare: MetricCell;
+
   clicksCount: number;
-  clicksShare: number;
+  clicksShare: MetricCell;
   ctr: number;
   clicksPrice: number;
+  clicksPriceState: PriceState;
   clicksMax: number;
-  // Корзины
+
   bagsCount: number;
-  bagsShare: number;
-  clickToBag: number;
+  bagsShare: MetricCell;
+  clickToBag: MetricCell;
   bagsPrice: number;
+  bagsPriceState: PriceState;
   bagsMax: number;
-  // Заказы
+
   ordersCount: number;
-  ordersShare: number;
-  bagToOrder: number;
+  ordersShare: MetricCell;
+  bagToOrder: MetricCell;
   ordersPrice: number;
+  ordersPriceState: PriceState;
   ordersMax: number;
-  // Конверсии
-  impressionToOrder: number;
-  clickToOrder: number;
-  // Потенциал 10X
-  potential10x: number | null;
+
+  impressionToOrder: MetricCell;
+  clickToOrder: MetricCell;
+
+  potential10x: MetricCell;
 }
 
-export interface EntryRow extends EntryRowMetrics {
+export interface EntryPointsRow extends EntryPointsRowMetrics {
+  rowId: string;
   source: EntrySource | 'total';
 }
 
-export interface ProductGroup {
+export interface EntryPointsProductGroup {
   productId: string;
   title: string;
   article: string;
   imageUrl: string;
-  rows: EntryRow[];
+  rows: EntryPointsRow[];
 }
 
 export type FilterDimension = 'all' | 'cabinet' | 'category' | 'brand' | 'splice';
