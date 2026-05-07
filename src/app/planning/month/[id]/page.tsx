@@ -719,11 +719,7 @@ export default function MonthlyPlanningPage() {
             }}
             isProductFilterEnabled={plannedNmIds.length > 0}
           />
-          {isLoading && monthlyPlanningData.length === 0 ? (
-            <div className="flex flex-1 items-center justify-center py-12">
-              <p className="text-gray-500">Загрузка данных...</p>
-            </div>
-          ) : monthlyPlanningData.length === 0 ? (
+          {!isLoading && monthlyPlanningData.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-4 py-12">
               <p className="text-gray-500">В этом месяце пока нет добавленных SKU</p>
               <Button
@@ -741,6 +737,7 @@ export default function MonthlyPlanningPage() {
               <MonthlyPlanningTable
                 table={table}
                 className="flex-1"
+                isLoading={isLoading}
                 hasMore={hasMore}
                 isLoadingMore={isLoadingMore}
                 onLoadMore={loadMore}

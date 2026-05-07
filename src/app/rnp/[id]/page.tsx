@@ -859,7 +859,7 @@ export default function RnpPage() {
 
             {(isLoadingMore || isPrefetching) && (
               <div className="flex items-center justify-center py-6 w-full">
-                <Spinner />
+                <Spinner size={60} />
               </div>
             )}
             <div ref={sentinelRef} />

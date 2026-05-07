@@ -76,6 +76,7 @@ export default function ChecklistPage() {
   const [nmId, setNmId] = useState<number | undefined>();
 
   const [data, setData] = useState<ChecklistResponse | undefined>();
+  const [isLoading, setIsLoading] = useState(false);
   const [filtersData, setFiltersData] = useState<ChecklistFiltersResponse | undefined>();
   const [appliedFiltersData, setAppliedFiltersData] = useState<
     ChecklistFiltersResponse | undefined
@@ -114,7 +115,22 @@ export default function ChecklistPage() {
   useEffect(() => {
     if (!nmId || !workspaceId || !date) return;
     if ((datePersistKey ?? null) !== restoredDateKey) return;
-    getWbChecklist(nmId, workspaceId, formatDateToIso(date)).then(setData);
+    let cancelled = false;
+
+    setIsLoading(true);
+    getWbChecklist(nmId, workspaceId, formatDateToIso(date))
+      .then((response) => {
+        if (cancelled) return;
+        setData(response);
+      })
+      .finally(() => {
+        if (cancelled) return;
+        setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [nmId, workspaceId, date, datePersistKey, restoredDateKey]);
 
   useEffect(() => {
@@ -318,6 +334,7 @@ export default function ChecklistPage() {
         <ChecklistTable
           table={table}
           className="flex-1"
+          isLoading={isLoading}
           prependHeader={
             <ChecklistTableToolbar
               generalTitle={general?.title ?? ''}

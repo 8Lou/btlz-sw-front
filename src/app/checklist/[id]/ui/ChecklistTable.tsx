@@ -22,10 +22,12 @@ export default function ChecklistTable({
   table,
   className,
   prependHeader,
+  isLoading = false,
 }: {
   table: Table<ChecklistRow>;
   className?: string;
   prependHeader?: ReactNode;
+  isLoading?: boolean;
 }) {
   const config: TableConfig = {
     ...baseConfig,
@@ -36,7 +38,8 @@ export default function ChecklistTable({
     <TanstackTable
       config={config}
       table={table}
-      className={clsx(className, 'select-none checklist-row-selection')}
+      isLoading={isLoading}
+      className={clsx('h-full select-none checklist-row-selection flex-1 min-h-0', className)}
     />
   );
 }

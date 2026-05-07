@@ -1,4 +1,4 @@
-import { TableLoadingOverlay, TanstackTable } from '@/shared/ui/table';
+import { TanstackTable } from '@/shared/ui/table';
 import { createEditableCellContext } from '@/shared/ui/table/cells/editable/createEditableCellContext';
 import {
   createEditableCellStore,
@@ -106,13 +106,13 @@ export default function UnitTable({
         <TanstackTable
           config={tableConfig}
           table={table}
+          isLoading={isLoading}
           className="h-full"
           slots={{ RowWrapper }}
           renderExpandedRow={renderExpandedRow}
           getIsRowExpanded={(row) => row.original.nmId === activeNmId}
           accordionHeight={328}
         />
-        {isLoading && <TableLoadingOverlay />}
       </div>
     </UnitEditingContext>
   );

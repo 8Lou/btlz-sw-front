@@ -11,6 +11,7 @@ import clsx from 'clsx';
 import React, { type CSSProperties } from 'react';
 import { InfoTooltip } from '../tooltip';
 import { TableConfig } from './config';
+import TableLoadingOverlay from './TableLoadingOverlay';
 import {
   getHeaderCellGridStyle,
   getHeaderGridTemplateColumns,
@@ -41,6 +42,7 @@ interface Props<TRowData extends RowData> extends ExpandedRowPluginProps<TRowDat
   table: Table<TRowData>;
   className?: string;
   config?: TableConfig;
+  isLoading?: boolean;
   slots?: TableSlots<TRowData>;
   getIsHighlighted?: (row: Row<TRowData>) => boolean;
   renderPinnedRow?: (props: PinnedRowRenderProps<TRowData>) => React.ReactNode;
@@ -145,6 +147,7 @@ const TanstackTable = <TRowData extends RowData>({
     headerHeight: 60,
     enableVirtualization: true,
   },
+  isLoading = false,
   slots,
   getIsHighlighted,
   renderExpandedRow,
@@ -417,6 +420,7 @@ const TanstackTable = <TRowData extends RowData>({
           />
         </table>
       </div>
+      {isLoading && <TableLoadingOverlay />}
     </div>
   );
 };

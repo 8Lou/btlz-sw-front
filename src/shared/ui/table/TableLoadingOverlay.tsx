@@ -13,7 +13,7 @@ export default function TableLoadingOverlay({ containerClassName, ...spinnerProp
         containerClassName,
       )}
     >
-      <Spinner {...spinnerProps} />
+      <Spinner size={120} {...spinnerProps} />
     </div>
   );
 }

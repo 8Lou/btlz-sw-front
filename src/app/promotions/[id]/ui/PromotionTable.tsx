@@ -24,6 +24,7 @@ const config: TableConfig = {
 interface Props {
   table: Table<PromotionRow>;
   className?: string;
+  isLoading?: boolean;
   draftRow: PromotionRow | null;
   workspaceId: number | null;
   onDraftChange: (updates: Partial<PromotionRow>) => void;
@@ -34,6 +35,7 @@ interface Props {
 export const PromotionTable = ({
   table,
   className,
+  isLoading = false,
   draftRow,
   workspaceId,
   onDraftChange,
@@ -62,7 +64,12 @@ export const PromotionTable = ({
     <TanstackTable
       config={config}
       table={table}
-      className={clsx('flex-1 min-h-0 select-none', styles.tableWithDraftRowShadow, className)}
+      isLoading={isLoading}
+      className={clsx(
+        'h-full select-none flex-1 min-h-0',
+        styles.tableWithDraftRowShadow,
+        className,
+      )}
       renderPinnedRow={renderPinnedRow}
     />
   );

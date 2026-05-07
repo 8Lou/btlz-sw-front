@@ -23,6 +23,7 @@ const config: TableConfig = {
 interface Props {
   table: Table<ExternalCostRow>;
   className?: string;
+  isLoading?: boolean;
   draftRow: ExternalCostRow | null;
   workspaceId: number | null;
   onDraftChange: (updates: Partial<ExternalCostRow>) => void;
@@ -33,6 +34,7 @@ interface Props {
 export default function ExternalCostsTable({
   table,
   className,
+  isLoading = false,
   draftRow,
   workspaceId,
   onDraftChange,
@@ -61,7 +63,12 @@ export default function ExternalCostsTable({
     <TanstackTable
       config={config}
       table={table}
-      className={clsx(className, 'select-none', styles.tableWithDraftRowShadow)}
+      isLoading={isLoading}
+      className={clsx(
+        'h-full select-none flex-1 min-h-0',
+        styles.tableWithDraftRowShadow,
+        className,
+      )}
       renderPinnedRow={renderPinnedRow}
     />
   );

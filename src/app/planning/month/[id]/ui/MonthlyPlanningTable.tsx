@@ -81,6 +81,7 @@ function RowWrapper({
 export default function MonthlyPlanningTable({
   table,
   className,
+  isLoading = false,
   hasMore = false,
   isLoadingMore = false,
   onLoadMore,
@@ -88,6 +89,7 @@ export default function MonthlyPlanningTable({
 }: {
   table: Table<MonthlyPlanningRow>;
   className?: string;
+  isLoading?: boolean;
   hasMore?: boolean;
   isLoadingMore?: boolean;
   onLoadMore?: () => void;
@@ -300,6 +302,7 @@ export default function MonthlyPlanningTable({
         <TanstackTable
           config={config}
           table={table}
+          isLoading={isLoading}
           className="h-full select-none"
           slots={{ TableCell: SelectableTableCell, RowWrapper }}
         />

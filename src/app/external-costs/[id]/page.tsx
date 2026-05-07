@@ -8,7 +8,6 @@ import {
 } from '@/app/external-costs/[id]/api/externalCosts.api';
 import PlusIcon from '@/icons/PlusIcon';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
-import Spinner from '@/shared/ui/spinner/Spinner';
 import { Button } from '@/shared/ui/button';
 import {
   getCoreRowModel,
@@ -236,21 +235,16 @@ export default function ExternalCostsPage() {
         </div>
 
         <div className="overflow-hidden flex-1 flex flex-col min-h-0">
-          {isLoading ? (
-            <div className="flex items-center justify-center h-full">
-              <Spinner />
-            </div>
-          ) : (
-            <ExternalCostsTable
-              table={table}
-              className="flex-1 min-h-0"
-              draftRow={draftRow}
-              workspaceId={workspaceId}
-              onDraftChange={handleDraftChange}
-              onDraftConfirm={handleDraftConfirm}
-              onDraftCancel={handleDraftClose}
-            />
-          )}
+          <ExternalCostsTable
+            table={table}
+            className="flex-1 min-h-0"
+            isLoading={isLoading}
+            draftRow={draftRow}
+            workspaceId={workspaceId}
+            onDraftChange={handleDraftChange}
+            onDraftConfirm={handleDraftConfirm}
+            onDraftCancel={handleDraftClose}
+          />
         </div>
       </LayoutTablePage.Content>
     </LayoutTablePage>
