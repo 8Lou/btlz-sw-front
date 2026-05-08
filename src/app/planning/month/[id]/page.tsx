@@ -42,7 +42,7 @@ import {
 } from './model/useMonthlyPlanningQuery';
 import MonthlyPlanningTable from './ui/MonthlyPlanningTable';
 import MonthlyPlanningHeader from './ui/MonthlyPlanningHeader';
-import { Button } from '@/shared/ui/button';
+import { TableStartScreen } from '@/shared/ui/table-start-screen';
 
 import './styles.module.scss';
 import { useParams } from 'next/navigation';
@@ -720,17 +720,13 @@ export default function MonthlyPlanningPage() {
             isProductFilterEnabled={plannedNmIds.length > 0}
           />
           {!isLoading && monthlyPlanningData.length === 0 ? (
-            <div className="flex flex-1 flex-col items-center justify-center gap-4 py-12">
-              <p className="text-gray-500">В этом месяце пока нет добавленных SKU</p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="h-9 px-3 border-gray-500 font-medium text-gray-900"
-                onClick={() => handleAddSkuModalOpenChange(true)}
-              >
-                Добавить SKU
-              </Button>
+            <div className="flex flex-1">
+              <TableStartScreen
+                message="В этом месяце пока нет добавленных SKU"
+                buttonLabel="Добавить SKU"
+                onButtonClick={() => handleAddSkuModalOpenChange(true)}
+                className="static! flex-1"
+              />
             </div>
           ) : (
             <div className="overflow-hidden flex-1 flex flex-col">

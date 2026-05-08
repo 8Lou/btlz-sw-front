@@ -157,6 +157,7 @@ export function usePromotionsTable(workspaceId: number | null) {
 
   return {
     tableData,
+    hasRows: rows.length > 0,
     draftRow,
     rowPinning,
     isLoading,

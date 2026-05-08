@@ -9,6 +9,7 @@ import {
 import PlusIcon from '@/icons/PlusIcon';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import { Button } from '@/shared/ui/button';
+import { TableStartScreen } from '@/shared/ui/table-start-screen';
 import {
   getCoreRowModel,
   getSortedRowModel,
@@ -194,6 +195,8 @@ export default function ExternalCostsPage() {
   }, [workspaceId, draftRow, handleDraftClose, fetchData, handleRequestError]);
 
   const tableData = useMemo(() => (draftRow ? [draftRow, ...rows] : rows), [draftRow, rows]);
+  const hasRows = rows.length > 0;
+  const showStartScreen = !isLoading && !hasRows;
 
   const columns = useMemo<ColumnDef<ExternalCostRow>[]>(
     () =>
@@ -237,16 +240,26 @@ export default function ExternalCostsPage() {
         </div>
 
         <div className="overflow-hidden flex-1 flex flex-col min-h-0">
-          <ExternalCostsTable
-            table={table}
-            className="flex-1 min-h-0"
-            isLoading={isLoading}
-            draftRow={draftRow}
-            workspaceId={workspaceId}
-            onDraftChange={handleDraftChange}
-            onDraftConfirm={handleDraftConfirm}
-            onDraftCancel={handleDraftClose}
-          />
+          <div className="relative flex flex-1 flex-col min-h-0">
+            <ExternalCostsTable
+              table={table}
+              className="flex-1 min-h-0"
+              isLoading={isLoading}
+              draftRow={draftRow}
+              workspaceId={workspaceId}
+              onDraftChange={handleDraftChange}
+              onDraftConfirm={handleDraftConfirm}
+              onDraftCancel={handleDraftClose}
+            />
+            {showStartScreen ? (
+              <TableStartScreen
+                message="У вас пока нет добавленных внешних расходов"
+                buttonLabel="Добавить расходы"
+                onButtonClick={handleCreateDraftRow}
+                isButtonDisabled={Boolean(draftRow)}
+              />
+            ) : null}
+          </div>
         </div>
       </LayoutTablePage.Content>
     </LayoutTablePage>
