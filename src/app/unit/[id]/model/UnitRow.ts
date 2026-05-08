@@ -42,7 +42,7 @@ export interface UnitRow {
   discountedPrice: number | null;
   spp: number | null;
   discountedPriceWithSpp: number | null;
-  expenses: number | null;
+  expensesWithoutAdv: number | null;
   profitWithoutAdv: number | null;
   margWithoutAdv: number | null;
   roiWithoutAdv: number | null;
