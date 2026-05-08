@@ -3,6 +3,7 @@ import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import React, { useState } from 'react';
 import { Button } from '@/shared/ui/button';
 import PlusIcon from '@/icons/PlusIcon';
+import { TableStartScreen } from '@/shared/ui/table-start-screen';
 import { PromotionTable } from '@/app/promotions/[id]/ui/PromotionTable';
 import { PromotionRow } from '@/app/promotions/[id]/types';
 import {
@@ -21,6 +22,7 @@ export default function PromotionsPage() {
   const [sorting, setSorting] = useState<SortingState>([]);
   const {
     tableData,
+    hasRows,
     draftRow,
     rowPinning,
     isLoading,
@@ -32,6 +34,7 @@ export default function PromotionsPage() {
     deleteRow,
     setRowPinning,
   } = usePromotionsTable(workspaceId);
+  const showStartScreen = !isLoading && !hasRows;
 
   const table = useReactTable({
     data: tableData,
@@ -56,20 +59,30 @@ export default function PromotionsPage() {
         <div className="py-3 px-4 flex gap-4 border-b border-b-gray-400">
           <Button className="w-38" size="sm" onClick={createDraftRow} disabled={Boolean(draftRow)}>
             <PlusIcon />
-            <span className="ml-1.5 text-xs font-medium">Добавить раздачу</span>
+            <span className="ml-1.5 text-xs font-medium">Добавить раздачи</span>
           </Button>
         </div>
 
         <div className="overflow-hidden flex-1 flex flex-col min-h-0">
-          <PromotionTable
-            table={table}
-            isLoading={isLoading}
-            draftRow={draftRow}
-            workspaceId={workspaceId}
-            onDraftCancel={closeDraftRow}
-            onDraftChange={changeDraftRow}
-            onDraftConfirm={confirmDraftRow}
-          />
+          <div className="relative flex flex-1 flex-col min-h-0">
+            <PromotionTable
+              table={table}
+              isLoading={isLoading}
+              draftRow={draftRow}
+              workspaceId={workspaceId}
+              onDraftCancel={closeDraftRow}
+              onDraftChange={changeDraftRow}
+              onDraftConfirm={confirmDraftRow}
+            />
+            {showStartScreen ? (
+              <TableStartScreen
+                message="У вас пока нет добавленных раздач"
+                buttonLabel="Добавить раздачи"
+                onButtonClick={createDraftRow}
+                isButtonDisabled={Boolean(draftRow)}
+              />
+            ) : null}
+          </div>
         </div>
       </LayoutTablePage.Content>
     </LayoutTablePage>
