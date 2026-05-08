@@ -26,17 +26,17 @@ const finalFinancesWithoutCRR = [
       thStyles: financesThStyles,
     },
     columns: [
-      columnHelper.accessor('expenses', {
+      columnHelper.accessor('expensesWithoutAdv', {
         header: 'Расходы',
-        id: 'expenses',
+        id: 'expensesWithoutAdv',
         size: WIDTHS.LG,
         meta: {
           tooltipText: 'Стоимость всех расходов на 1 ед. товара',
           thStyles: financesThStyles,
-          tdStyles: (row) => formatPositiveNegative(row.expenses),
+          tdStyles: (row) => formatPositiveNegative(row.expensesWithoutAdv),
         },
         cell: ({ row }) =>
-          formatValueOrDash(row.original.expenses, (v) => formatCurrencyRubNullable(v)),
+          formatValueOrDash(row.original.expensesWithoutAdv, (v) => formatCurrencyRubNullable(v)),
       }),
       columnHelper.accessor('profitWithoutAdv', {
         header: 'Прибыль',

@@ -53,13 +53,13 @@
 
 Группа: `final-finances-without-crr`
 
-| Название (RU) | Поле               |
-| ------------- | ------------------ |
-| Расходы       | `expenses`         |
-| Прибыль       | `profitWithoutAdv` |
-| Маржа         | `margWithoutAdv`   |
-| ROI           | `roiWithoutAdv`    |
-| На Р/С        | `forPayWithoutAdv` |
+| Название (RU) | Поле                 |
+| ------------- | -------------------- |
+| Расходы       | `expensesWithoutAdv` |
+| Прибыль       | `profitWithoutAdv`   |
+| Маржа         | `margWithoutAdv`     |
+| ROI           | `roiWithoutAdv`      |
+| На Р/С        | `forPayWithoutAdv`   |
 
 ---
 
