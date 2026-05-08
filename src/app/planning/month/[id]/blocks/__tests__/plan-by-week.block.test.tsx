@@ -27,11 +27,14 @@ describe('planByWeekBlock', () => {
   it('group columns expose week sums and counts', () => {
     const row = createRow({});
 
-    const [firstGroup] = planByWeekBlock.columns as {
-      columns: { accessorFn: (r: MonthlyPlanningRow) => unknown }[];
-    }[];
+    type LeafColumn = { accessorFn: (r: MonthlyPlanningRow) => unknown };
+    type GroupColumn = { columns: (LeafColumn | GroupColumn)[] };
 
-    const [sumCol, countCol] = firstGroup.columns;
+    const getLeafColumns = (group: GroupColumn): LeafColumn[] =>
+      group.columns.flatMap((column) => ('columns' in column ? getLeafColumns(column) : [column]));
+
+    const [firstGroup] = planByWeekBlock.columns as GroupColumn[];
+    const [sumCol, countCol] = getLeafColumns(firstGroup);
 
     expect(sumCol.accessorFn(row)).toBe(10);
     expect(countCol.accessorFn(row)).toBe(1);

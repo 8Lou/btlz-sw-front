@@ -14,7 +14,10 @@ const STYLES = {
   ),
   headerSub: clsx('h-7.5 flex items-center justify-center font-medium text-sm'),
   cell: clsx('w-full h-full flex items-center justify-center'),
-  thBase: clsx(' !font-sans !p-0 [&::before]:hidden flex flex-col', 'border-r border-r-gray-600'),
+  thBase: clsx(
+    ' !font-sans !p-0 [&::before]:hidden !-mt-1.5 flex flex-col',
+    'border-r border-r-gray-600',
+  ),
   tdBase: clsx('!p-0 !text-center !font-sans !text-sm', 'border-r border-r-gray-600'),
 } as const;
 

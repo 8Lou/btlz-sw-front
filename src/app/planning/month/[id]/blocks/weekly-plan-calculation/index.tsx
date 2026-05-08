@@ -353,7 +353,7 @@ const createWeekPercentColumn = (week: WeekColumnConfig, weekIdx: number) =>
       meta: {
         showSortIcon: false,
         headerCellStretch: true,
-        thClassName: clsx(STYLES.thBase, weekSeparatorBorder),
+        thClassName: clsx(STYLES.thBase),
         // Белый фон когда ячейка редактируется (isDetailedByWeeks), серый — когда заблокирована
         // глобальным чекбоксом. Справа — тёмный разделитель пар недель.
         tdClassName: (row: MonthlyPlanningRow) =>

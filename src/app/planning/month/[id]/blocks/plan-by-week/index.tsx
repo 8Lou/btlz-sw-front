@@ -29,14 +29,16 @@ const weekSeparatorBorder = 'border-r border-r-gray-600';
 
 // Стили заимствованы из plan-drr — единый формат шапки.
 const STYLES = {
-  headerSub: clsx('h-7.5 flex items-center justify-center font-medium text-sm', 'leading-[100%]'),
-  thBase: clsx('!bg-lavender !font-sans !p-0 [&::before]:hidden', 'flex flex-col'),
+  headerSub: clsx('h-full flex items-center justify-center font-medium text-sm', 'leading-[100%]'),
+  thBase: clsx('!bg-lavender !font-sans !p-0 [&::before]:hidden', '!-mt-1.5 flex flex-col'),
   td: clsx('!p-0 !text-center !font-sans !text-sm'),
   tdWithSeparator: clsx('!p-0 !text-center !font-sans !text-sm', weekSeparatorBorder),
 } as const;
 
 const groupThClassName =
   '!bg-lavender [&::before]:hidden !border-b !border-gray-300 !max-h-15 !min-h-7.5 !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0';
+const periodGroupThClassName =
+  '!bg-lavender [&::before]:hidden !border-b !border-gray-300 !h-7.5 !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0';
 
 const Week5DaysSuffix = () => {
   const days = useWeek5Days();
@@ -47,7 +49,6 @@ interface PlanByWeekLeafConfig {
   id: string;
   fieldName: keyof MonthlyPlanningRow;
   format: 'rub' | 'percent';
-  name: React.ReactNode;
   withRightBorder?: boolean;
 }
 
@@ -57,13 +58,11 @@ const LEAF_CONFIGS: PlanByWeekLeafConfig[] = [
       id: `plan_by_week2_w${w}_sum`,
       fieldName: `drrRubW${w}` as keyof MonthlyPlanningRow,
       format: 'rub' as const,
-      name: `Нед. ${w}, ₽`,
     },
     {
       id: `plan_by_week2_w${w}_count`,
       fieldName: `drrW${w}` as keyof MonthlyPlanningRow,
       format: 'percent' as const,
-      name: `Нед. ${w}, %`,
       withRightBorder: true,
     },
   ]),
@@ -71,21 +70,11 @@ const LEAF_CONFIGS: PlanByWeekLeafConfig[] = [
     id: 'plan_by_week2_w5_sum',
     fieldName: 'drrRubW5',
     format: 'rub',
-    name: (
-      <>
-        Нед. 5<Week5DaysSuffix />, ₽
-      </>
-    ),
   },
   {
     id: 'plan_by_week2_w5_count',
     fieldName: 'drrW5',
     format: 'percent',
-    name: (
-      <>
-        Нед. 5<Week5DaysSuffix />, %
-      </>
-    ),
     withRightBorder: true,
   },
 ];
@@ -106,25 +95,26 @@ function renderTotalsHeader(config: PlanByWeekLeafConfig) {
 
     return (
       <div
-        className={clsx('flex flex-col h-full w-full', canSort && 'cursor-pointer')}
+        className={clsx(
+          headerClass,
+          'flex h-full w-full flex-row items-center',
+          canSort && 'cursor-pointer',
+        )}
         onClick={canSort ? sortHandler : undefined}
         role={canSort ? 'button' : undefined}
         tabIndex={canSort ? 0 : undefined}
       >
-        <div className={clsx(headerClass, '!border-b !border-gray-300')}>{config.name}</div>
-        <div className={clsx(headerClass, 'flex flex-row items-center')}>
-          <div className="min-h-0 min-w-0 flex-1" aria-hidden />
-          <div className="flex min-h-0 min-w-0 shrink items-center justify-center px-1">
-            <ColumnSumHeader
-              accessor={config.fieldName as ColumnSumAccessor}
-              format={config.format === 'rub' ? 'currency' : 'fractionPercent'}
-              fractionDigits={config.format === 'percent' ? 2 : undefined}
-              totals={table.options.meta?.totals}
-            />
-          </div>
-          <div className="flex min-h-0 min-w-0 flex-1 items-center justify-end pr-0.5">
-            {canSort ? <SortIcon width={14} height={14} sortState={sortState} /> : null}
-          </div>
+        <div className="min-h-0 min-w-0 flex-1" aria-hidden />
+        <div className="flex min-h-0 min-w-0 shrink items-center justify-center px-1">
+          <ColumnSumHeader
+            accessor={config.fieldName as ColumnSumAccessor}
+            format={config.format === 'rub' ? 'currency' : 'fractionPercent'}
+            fractionDigits={config.format === 'percent' ? 2 : undefined}
+            totals={table.options.meta?.totals}
+          />
+        </div>
+        <div className="flex min-h-0 min-w-0 flex-1 items-center justify-end pr-0.5">
+          {canSort ? <SortIcon width={14} height={14} sortState={sortState} /> : null}
         </div>
       </div>
     );
@@ -141,7 +131,7 @@ const planByWeekLeafColumns = LEAF_CONFIGS.map((config) =>
         : WIDTHS.XSM + SORT_ICON_COLUMN_WIDTH,
     meta: {
       showSortIcon: false,
-      thClassName: clsx(STYLES.thBase, config.withRightBorder && weekSeparatorBorder),
+      thClassName: clsx(STYLES.thBase, config.withRightBorder, 'border-t! border-t-gray-300!'),
       tdClassName: (row: MonthlyPlanningRow) =>
         clsx(
           config.withRightBorder ? STYLES.tdWithSeparator : STYLES.td,
@@ -184,13 +174,43 @@ const planByWeekLeafColumns = LEAF_CONFIGS.map((config) =>
   }),
 );
 
+const planByWeekWeekGroupColumns = [1, 2, 3, 4].map((week) =>
+  columnHelper.group({
+    id: `plan_by_week2_w${week}`,
+    header: `Неделя ${week}`,
+    meta: {
+      thClassName: periodGroupThClassName,
+    },
+    columns: [
+      planByWeekLeafColumns.find((column) => column.id === `plan_by_week2_w${week}_sum`)!,
+      planByWeekLeafColumns.find((column) => column.id === `plan_by_week2_w${week}_count`)!,
+    ],
+  }),
+);
+
+const planByWeekWeek5GroupColumn = columnHelper.group({
+  id: 'plan_by_week2_w5',
+  header: () => (
+    <>
+      Нед. 5<Week5DaysSuffix />
+    </>
+  ),
+  meta: {
+    thClassName: periodGroupThClassName,
+  },
+  columns: [
+    planByWeekLeafColumns.find((column) => column.id === 'plan_by_week2_w5_sum')!,
+    planByWeekLeafColumns.find((column) => column.id === 'plan_by_week2_w5_count')!,
+  ],
+});
+
 const planByWeekGroupColumn = columnHelper.group({
   id: 'plan_by_week2_section',
   header: 'План ДРР по неделям',
   meta: {
     thClassName: groupThClassName,
   },
-  columns: planByWeekLeafColumns,
+  columns: [...planByWeekWeekGroupColumns, planByWeekWeek5GroupColumn],
 });
 
 const planByWeekColumnIds = [

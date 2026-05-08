@@ -94,7 +94,7 @@ const LEAF_CONFIGS: RevenueLeafConfig[] = [
     format: 'rub',
     name: 'Заказов без внешки',
     exportLabel: 'Заказов без внешки',
-    withBlockEndBorder: true,
+    withBlockEndBorder: false,
   },
 ];
 
@@ -186,7 +186,7 @@ const revenuePlanLeafColumns = LEAF_CONFIGS.map((config) =>
       showSortIcon: false,
       thClassName: clsx(
         STYLES.thBase,
-        config.withRightBorder && pairSeparatorBorder,
+        config.withRightBorder,
         config.withBlockEndBorder && blockEndBorder,
       ),
       tdClassName: clsx(

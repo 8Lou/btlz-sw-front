@@ -11,6 +11,7 @@ import {
   runPlanningCheckboxMutation,
   type PlanningCheckboxField,
 } from './runPlanningCheckboxMutation';
+import { useCellOptimisticStore } from '../../store/cellOptimisticStore';
 
 interface PlanningCheckboxCellProps {
   row: Row<MonthlyPlanningRow>;
@@ -18,7 +19,10 @@ interface PlanningCheckboxCellProps {
 }
 
 export default function PlanningCheckboxCell({ row, field }: PlanningCheckboxCellProps) {
-  const checked = row.original[field];
+  const optimisticChecked = useCellOptimisticStore(
+    (store) => store.patches.get(row.original.nmId)?.[field],
+  );
+  const checked = optimisticChecked ?? row.original[field];
   const { updateRowData, onUpsertAndRefetch, enqueuePlanningMutation } = useTableData();
   const { showToast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
@@ -51,6 +55,7 @@ export default function PlanningCheckboxCell({ row, field }: PlanningCheckboxCel
         size="md"
         checked={checked}
         disabled={isSaving}
+        preserveCheckedStyleWhenDisabled
         onChange={handleChange}
         className="shrink-0 border !border-primary-500"
       />

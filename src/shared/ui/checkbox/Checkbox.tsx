@@ -14,16 +14,52 @@ interface CheckboxProps {
   checked?: boolean;
   indeterminate?: boolean;
   disabled?: boolean;
+  preserveCheckedStyleWhenDisabled?: boolean;
   onChange?: (checked: boolean) => void;
   size?: 'sm' | 'md' | 'lg';
   className?: string;
   variant?: 'default' | 'light';
 }
 
+interface CheckboxStylesParams {
+  keepActiveCheckedStyle: boolean;
+  disabled: boolean;
+  isLightVariant: boolean;
+  checked: boolean;
+  indeterminate: boolean;
+}
+
+const getCheckboxStyles = ({
+  keepActiveCheckedStyle,
+  disabled,
+  isLightVariant,
+  checked,
+  indeterminate,
+}: CheckboxStylesParams): string => {
+  if (keepActiveCheckedStyle) {
+    return `${CHECKBOX_STYLES.checked} cursor-not-allowed`;
+  }
+
+  if (disabled) {
+    return CHECKBOX_STYLES.disabled;
+  }
+
+  if (isLightVariant) {
+    return CHECKBOX_STYLES.light;
+  }
+
+  if (checked || indeterminate) {
+    return CHECKBOX_STYLES.checked;
+  }
+
+  return CHECKBOX_STYLES.default;
+};
+
 const Checkbox = ({
   disabled = false,
   checked = false,
   indeterminate = false,
+  preserveCheckedStyleWhenDisabled = false,
   onChange,
   size = 'md',
   className = '',
@@ -50,16 +86,19 @@ const Checkbox = ({
 
   const currentIconSize = iconSizes[size];
   const isLightVariant = variant === 'light';
+  const keepActiveCheckedStyle =
+    disabled && preserveCheckedStyleWhenDisabled && (checked || indeterminate);
 
-  const checkboxStyles = disabled
-    ? CHECKBOX_STYLES.disabled
-    : isLightVariant
-      ? CHECKBOX_STYLES.light
-      : checked || indeterminate
-        ? CHECKBOX_STYLES.checked
-        : CHECKBOX_STYLES.default;
+  const checkboxStyles = getCheckboxStyles({
+    keepActiveCheckedStyle,
+    disabled,
+    isLightVariant,
+    checked,
+    indeterminate,
+  });
 
   const getCheckmarkColor = () => {
+    if (keepActiveCheckedStyle) return 'white';
     if (disabled) return 'var(--color-gray-500)';
     if (isLightVariant) return 'var(--color-primary-500)';
     return 'white';
@@ -71,7 +110,7 @@ const Checkbox = ({
       onClick={handleClick}
       className={`${sizeClasses[size]} rounded-md border flex items-center justify-center transition-colors opacity-100 ${checkboxStyles} ${className}`}
     >
-      {!disabled && checked && !indeterminate && (
+      {checked && !indeterminate && (
         <svg
           width={currentIconSize.checkWidth}
           height={currentIconSize.checkHeight}
@@ -88,7 +127,7 @@ const Checkbox = ({
           />
         </svg>
       )}
-      {!disabled && indeterminate && (
+      {indeterminate && (
         <svg
           width={currentIconSize.minusWidth}
           height="2"
@@ -97,23 +136,6 @@ const Checkbox = ({
           xmlns="http://www.w3.org/2000/svg"
         >
           <path d="M1 1H11" stroke={getCheckmarkColor()} strokeWidth="2" strokeLinecap="round" />
-        </svg>
-      )}
-      {disabled && (checked || indeterminate) && (
-        <svg
-          width={currentIconSize.checkWidth}
-          height={currentIconSize.checkHeight}
-          viewBox="0 0 12 10"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M1 5L4.5 8.5L11 1"
-            stroke="var(--color-gray-500)"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
         </svg>
       )}
     </div>
