@@ -29,8 +29,9 @@ export async function runPlanningCheckboxMutation({
     [field]: newChecked,
   };
 
+  updateRowData(nmId, { [field]: newChecked });
+
   await enqueuePlanningMutation(async () => {
-    updateRowData(nmId, { [field]: newChecked });
     try {
       await onUpsertAndRefetch([upsertPayload]);
     } catch (err) {
