@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
+export TG_CHAT_ID=$(eval echo \$$TG_CHAT_ID_VAR)
+export TG_THREAD_ID=$(eval echo \$$TG_THREAD_ID_VAR)
+
 : "${TG_BOT_TOKEN:?}"
 : "${TG_CHAT_ID:?}"
 

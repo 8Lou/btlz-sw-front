@@ -6,6 +6,8 @@ dev-deploy:
   needs: ["dev-build"]
   variables:
     JOB: "dev"
+    TG_CHAT_ID_VAR: "TG_CHAT_ID_DEV"
+    TG_THREAD_ID_VAR: "TG_THREAD_ID_DEV"
 
   before_script:
     - bash ./.ci/scripts/getauth.sh
@@ -24,6 +26,7 @@ dev-deploy:
     - |
       ssh develop@$DEV_IP "bash -c '
         cd /opt/sw-front
+        rm -rf .next
         git pull
         source .ci/scripts/check_ports.sh
 
@@ -44,3 +47,6 @@ dev-deploy:
 
         echo \"Доступен по адресу: https://\$SUBDOMAIN.btlz-api.ru\"
       '"
+
+  after_script:
+    - bash ./.ci/scripts/telegram_notify.sh
