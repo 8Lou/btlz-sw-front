@@ -10,12 +10,16 @@ import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
 import { useTableData } from '../../context/TableDataContext';
 import { Strategy, STRATEGY_OPTIONS, getStrategyTextColor } from '../../model/Strategy';
+import { useCellOptimisticStore } from '../../store/cellOptimisticStore';
 
 export default function StrategyCell({ row }: { row: Row<MonthlyPlanningRow> }) {
   const [isOpen, setIsOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
-  const value = (row.original.strategy as Strategy) || '';
-  const { updateRowData, onUpsertAndRefetch } = useTableData();
+  const optimisticStrategy = useCellOptimisticStore(
+    (store) => store.patches.get(row.original.nmId)?.strategy,
+  );
+  const value = (optimisticStrategy ?? row.original.strategy) || '';
+  const { updateRowData, onUpsertAndRefetch, enqueuePlanningMutation } = useTableData();
   const { showToast } = useToast();
 
   const handleSelect = async (newValue: Strategy) => {
@@ -25,12 +29,14 @@ export default function StrategyCell({ row }: { row: Row<MonthlyPlanningRow> }) 
     }
     if (!onUpsertAndRefetch) return;
 
-    const prevValue = row.original.strategy;
+    const prevValue = (optimisticStrategy ?? row.original.strategy) || null;
     updateRowData(row.original.nmId, { strategy: newValue });
     setIsOpen(false);
 
     try {
-      await onUpsertAndRefetch([{ nmId: row.original.nmId, strategy: newValue }]);
+      await enqueuePlanningMutation(async () => {
+        await onUpsertAndRefetch([{ nmId: row.original.nmId, strategy: newValue }]);
+      });
     } catch {
       updateRowData(row.original.nmId, { strategy: prevValue });
       showToast('Не удалось сохранить стратегию', ToastType.Error);
