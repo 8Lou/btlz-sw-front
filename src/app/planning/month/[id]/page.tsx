@@ -74,6 +74,8 @@ import {
   loadExpandedSections,
   saveExpandedSections,
 } from './model/expandedSectionsStorage';
+import { loadPlanningPeriod, savePlanningPeriod } from './model/planningPeriodStorage';
+import { scrollSectionToggleIntoView } from './lib/scrollSectionToggleIntoView';
 import { useMonthlyPlanningUpsertQueue } from './hooks/useMonthlyPlanningUpsertQueue';
 import { useResetCellOptimisticStoreOnContextChange } from './hooks/useResetCellOptimisticStoreOnContextChange';
 import { useMonthPlanningTableVisibility } from './hooks/useMonthPlanningTableVisibility';
@@ -85,6 +87,7 @@ const TABLE_DEFAULT_COLUMN = {
 };
 
 const PINNED_COLUMNS = ['product', 'nm_id'] as const;
+const FACT_DATA_SECTION_ID = 'fact_data';
 
 // Секции, состояние которых синхронизируется с чекбоксом «Понедельный расчёт плана».
 const WEEKLY_SECTION_IDS = [
@@ -110,6 +113,8 @@ export default function MonthlyPlanningPage() {
   } | null>(null);
   const [isAddSkuRemoveConfirmLoading, setIsAddSkuRemoveConfirmLoading] = useState(false);
   const [filters, setFilters] = useState<MonthlyPlanningFilters>(getInitialFilters);
+  const planningMonth = filters.month ?? new Date().getMonth() + 1;
+  const planningYear = filters.year ?? new Date().getFullYear();
   const [sorting, handleSortingChange] = useSingleSorting({ id: 'nm_id', desc: false });
   const sectionConfigs = useMemo(() => composeSections(PLANNING_TABLE_BLOCKS), []);
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>(() =>
@@ -132,6 +137,21 @@ export default function MonthlyPlanningPage() {
 
     const loaded = loadExpandedSections(workspaceId, sectionConfigs);
     if (loaded) setExpandedSections(loaded);
+
+    const loadedPlanningPeriod = loadPlanningPeriod(workspaceId);
+    if (loadedPlanningPeriod) {
+      setFilters((prev) => {
+        if (prev.month === loadedPlanningPeriod.month && prev.year === loadedPlanningPeriod.year) {
+          return prev;
+        }
+        return {
+          ...prev,
+          month: loadedPlanningPeriod.month,
+          year: loadedPlanningPeriod.year,
+        };
+      });
+    }
+
     setStorageReadyWorkspaceId(workspaceId);
   }, [workspaceId, sectionConfigs]);
 
@@ -140,11 +160,13 @@ export default function MonthlyPlanningPage() {
     saveExpandedSections(workspaceId, expandedSections);
   }, [expandedSections, storageReadyWorkspaceId, workspaceId]);
 
+  useEffect(() => {
+    if (workspaceId === undefined || storageReadyWorkspaceId !== workspaceId) return;
+    savePlanningPeriod(workspaceId, { month: planningMonth, year: planningYear });
+  }, [planningMonth, planningYear, storageReadyWorkspaceId, workspaceId]);
+
   const [filtersData, setFiltersData] = useState<FilterSource[] | undefined>();
   const [appliedFiltersData, setAppliedFiltersData] = useState<FilterSource[] | undefined>();
-
-  const planningMonth = filters.month ?? new Date().getMonth() + 1;
-  const planningYear = filters.year ?? new Date().getFullYear();
 
   useResetCellOptimisticStoreOnContextChange({
     workspaceId,
@@ -633,13 +655,27 @@ export default function MonthlyPlanningPage() {
     columnVisibility,
   });
 
+  const handleExpandedSectionsChange = (nextExpandedSections: Record<string, boolean>) => {
+    const wasFactDataExpanded = expandedSections[FACT_DATA_SECTION_ID] ?? true;
+    const isFactDataExpanded = nextExpandedSections[FACT_DATA_SECTION_ID] ?? true;
+
+    setExpandedSections(nextExpandedSections);
+
+    if (!wasFactDataExpanded && isFactDataExpanded) {
+      scrollSectionToggleIntoView({
+        scrollContainer: scrollContainerRef.current,
+        sectionId: FACT_DATA_SECTION_ID,
+      });
+    }
+  };
+
   const columns = useMemo(
     () =>
       composeColumnsWithSectionBars(
         PLANNING_TABLE_BLOCKS,
         {
           expandedSections,
-          onExpandedSectionsChange: setExpandedSections,
+          onExpandedSectionsChange: handleExpandedSectionsChange,
         },
         { stickyBodyLabelTopPx: 90 },
       ),

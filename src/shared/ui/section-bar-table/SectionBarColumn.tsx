@@ -10,7 +10,6 @@ const BAR_BORDER_COLOR = 'var(--color-gray-600)';
 const RIGHT_BAR_BORDER_COLOR = 'var(--color-gray-300)';
 const DEFAULT_BAR_WIDTH = 32;
 const HEADER_BAR_HEIGHT = 90;
-/** Подгонка к визуальному низу sticky thead: бордеры th/td и субпиксель (~1–2px) */
 const SECTION_BAR_STICKY_TOP_ALIGN_PX = 2;
 
 export function getSectionBarColumnId(sectionId: string): string {
@@ -60,6 +59,7 @@ export function createSectionBarColumnDef<TRow extends RowData>(
           e.stopPropagation();
           state.onToggle();
         }}
+        data-section-toggle-id={section.id}
         className="flex items-center justify-center h-full overflow-hidden cursor-pointer hover:opacity-95 transition-opacity"
         style={{
           width: barWidth,

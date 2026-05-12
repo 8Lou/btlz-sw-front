@@ -372,7 +372,7 @@ const factDataBlockColumns = [
       meta: {
         showSortIcon: false,
         thClassName: clsx(STYLES.thHeaderCell, STYLES.greenHeaderBg, STYLES.borderRight),
-        tdClassName: clsx(STYLES.borderRight, 'bg-gray-100'),
+        tdClassName: clsx(STYLES.borderRight, 'bg-white'),
         disableCellSelection: true,
         disableMouseCellSelection: true,
         headerLabel: 'Выполнен',

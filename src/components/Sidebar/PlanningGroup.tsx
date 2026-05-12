@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { routes } from '@/routes/routes';
 import { usePlanningDropdown } from '@/hooks/usePlanningDropdown';
@@ -11,6 +11,7 @@ import PlusIcon from '@/icons/PlusIcon';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import { isDevEnvironment } from '@/shared/consts/environment';
 import { handleKeyboardActivation } from '@/shared/utils/keyboardUtils';
+import { scrollPlanningGroupIntoView } from './lib/scrollPlanningGroupIntoView';
 import styles from './Sidebar.module.scss';
 import clsx from 'clsx';
 
@@ -38,9 +39,15 @@ export const PlanningGroup: React.FC<PlanningGroupProps> = ({
   disabled = false,
 }) => {
   const pathname = usePathname();
+  const planningGroupRef = useRef<HTMLDivElement | null>(null);
   const { navigateToWorkspaceRoute } = useWorkspaceNavigation();
   const { isPlanningOpen, setIsPlanningOpen, togglePlanning, isAnyPlanningRouteActive } =
     usePlanningDropdown(workspaceId, isCollapsed);
+
+  useEffect(() => {
+    if (!isPlanningOpen || disabled || isCollapsed) return;
+    return scrollPlanningGroupIntoView({ planningGroup: planningGroupRef.current });
+  }, [isPlanningOpen, disabled, isCollapsed]);
 
   const getPlanningRoute = (section: PlanningSection) => {
     if (!workspaceId) return '';
@@ -99,7 +106,7 @@ export const PlanningGroup: React.FC<PlanningGroupProps> = ({
   }
 
   return (
-    <div className={styles.planningGroup}>
+    <div ref={planningGroupRef} className={styles.planningGroup}>
       <div
         className={clsx(
           'flex items-center p-3 text--gray-800 transition-all duration-200 rounded-lg',
