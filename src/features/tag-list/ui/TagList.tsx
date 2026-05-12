@@ -73,6 +73,7 @@ const TagList = ({ list, nmId, sid, onTagsChange }: TagListProps) => {
                 enabled={name != null}
                 delay={500}
                 parentClassName={chipsStyles.chipTooltipWrap}
+                textWrap
               >
                 <div className={chipsStyles.chipContent}>{name}</div>
               </InfoTooltip>
@@ -104,6 +105,7 @@ type TagPopoverProps = TagListProps & {
 };
 
 type TagItem = WbTag & SelectableItem;
+const TAG_MAX_LENGTH = 40;
 
 const TagContent = ({ list, nmId, sid, onTagsUpdate, onTagsChange, onClose }: TagPopoverProps) => {
   const { workspace } = useWorkspace();
@@ -132,6 +134,13 @@ const TagContent = ({ list, nmId, sid, onTagsUpdate, onTagsChange, onClose }: Ta
 
   const addNewTagHandler = async (name: string) => {
     if (!workspace || !name) {
+      return;
+    }
+    if (name.length > TAG_MAX_LENGTH) {
+      showToast(
+        `Название тега не должно быть длиннее ${TAG_MAX_LENGTH} символов`,
+        ToastType.Warning,
+      );
       return;
     }
     const created = await createTag({ name });
@@ -239,6 +248,7 @@ const TagContent = ({ list, nmId, sid, onTagsUpdate, onTagsChange, onClose }: Ta
         searchPlaceholder="Поиск тега"
         addNewItemLabel="Добавить новый тег"
         addNewItemTitle="Название нового тега"
+        addNewItemMaxLength={TAG_MAX_LENGTH}
         items={tagItems}
         selectedItemIds={selectedTagIds}
         isItemSelected={isTagSelected}

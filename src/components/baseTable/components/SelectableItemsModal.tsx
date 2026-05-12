@@ -73,6 +73,7 @@ interface SelectableItemsModalProps<T extends SelectableItem> {
   showSaveCancelButtons?: boolean;
   disabledDuringEdit?: boolean;
   addNewItemTitle?: string;
+  addNewItemMaxLength?: number;
   renderItemContent?: (item: T) => React.ReactNode;
 }
 
@@ -93,6 +94,7 @@ function SelectableItemsModal<T extends SelectableItem>({
   showSaveCancelButtons = false,
   disabledDuringEdit = false,
   addNewItemTitle,
+  addNewItemMaxLength,
   renderItemContent,
 }: SelectableItemsModalProps<T>) {
   const [isAddNewItem, setIsAddNewItem] = useState(false);
@@ -266,6 +268,7 @@ function SelectableItemsModal<T extends SelectableItem>({
                 value={newItemName || ''}
                 onClick={(e) => e.stopPropagation()}
                 type="text"
+                maxLength={addNewItemMaxLength}
               />
               <div className={styles.inputButtons}>
                 <div className={styles.acceptIcon} onClick={handleAcceptNewItemClick}>

@@ -1,6 +1,12 @@
 import { UnitRow } from '@/app/unit/[id]/model';
 import { COLOR_SCALES } from '@/shared/ui/table/cells/colorScale';
-import { createColumnHelper } from '@tanstack/react-table';
+import {
+  ColumnDef,
+  GroupColumnDef,
+  RowData,
+  VisibilityState,
+  createColumnHelper,
+} from '@tanstack/react-table';
 
 export const columnHelper = createColumnHelper<UnitRow>();
 
@@ -20,6 +26,82 @@ export const separator = (name: string) => {
     },
   });
 };
+
+type FlatColumnDescriptor = {
+  id: string;
+  isSeparator: boolean;
+};
+
+function getColumnId<TData extends RowData>(columnDef: ColumnDef<TData>): string | null {
+  if ('id' in columnDef && typeof columnDef.id === 'string') {
+    return columnDef.id;
+  }
+
+  if ('accessorKey' in columnDef && typeof columnDef.accessorKey === 'string') {
+    return columnDef.accessorKey;
+  }
+
+  return null;
+}
+
+function flattenColumnDefs<TData extends RowData>(
+  columnDefs: ColumnDef<TData>[],
+): FlatColumnDescriptor[] {
+  return columnDefs.flatMap((columnDef) => {
+    const nestedColumns = (columnDef as GroupColumnDef<TData>).columns;
+
+    if (nestedColumns?.length) {
+      return flattenColumnDefs(nestedColumns);
+    }
+
+    const id = getColumnId(columnDef);
+
+    if (!id) {
+      return [];
+    }
+
+    return [
+      {
+        id,
+        isSeparator: Boolean(columnDef.meta?.isSeparator),
+      },
+    ];
+  });
+}
+
+export function normalizeUnitColumnVisibility<TData extends RowData>(
+  columnDefs: ColumnDef<TData>[],
+  columnVisibility: VisibilityState,
+): VisibilityState {
+  const flatColumns = flattenColumnDefs(columnDefs);
+  const normalizedVisibility: VisibilityState = { ...columnVisibility };
+  const isColumnVisible = (id: string) => columnVisibility[id] ?? true;
+
+  let hasSeenVisibleData = false;
+  let pendingGapId: string | null = null;
+
+  for (const col of flatColumns) {
+    if (col.isSeparator) {
+      normalizedVisibility[col.id] = false;
+      if (hasSeenVisibleData && pendingGapId === null) {
+        pendingGapId = col.id;
+      }
+      continue;
+    }
+
+    if (!isColumnVisible(col.id)) {
+      continue;
+    }
+
+    if (hasSeenVisibleData && pendingGapId !== null) {
+      normalizedVisibility[pendingGapId] = true;
+    }
+    hasSeenVisibleData = true;
+    pendingGapId = null;
+  }
+
+  return normalizedVisibility;
+}
 
 export const WIDTHS = {
   /** Базовая ширина колонки 80 */
