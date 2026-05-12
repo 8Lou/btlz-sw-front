@@ -6,6 +6,8 @@ qa-deploy:
   needs: ["qa-build"]
   variables:
     JOB: "qa"
+    TG_CHAT_ID_VAR: "TG_CHAT_ID_QA"
+    TG_THREAD_ID_VAR: "TG_THREAD_ID_QA"
 
   before_script:
     - bash ./.ci/scripts/getauth.sh

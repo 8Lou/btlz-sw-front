@@ -9,6 +9,8 @@ dev-branch-deploy:
 
   variables:
     JOB: "dev"
+    TG_CHAT_ID_VAR: "TG_CHAT_ID_DEV"
+    TG_THREAD_ID_VAR: "TG_THREAD_ID_DEV"
 
   before_script:
     - bash ./.ci/scripts/getauth.sh
@@ -27,9 +29,13 @@ dev-branch-deploy:
     - |
       ssh develop@$DEV_IP "bash -c '
         cd /opt/sw-front 
+        rm -rf .next
         git pull
         docker login $DOCKER_REGISTRY -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD
         docker pull $DOCKER_REGISTRY/sw-front/app:$CI_COMMIT_SHORT_SHA
         docker ps --filter publish=5000 -q | xargs -r docker rm -f
         docker run -d --name front-$CI_COMMIT_SHORT_SHA --env-file .env -p 5000:3000 $DOCKER_REGISTRY/sw-front/app:$CI_COMMIT_SHORT_SHA
       '"
+
+  after_script:
+    - bash ./.ci/scripts/telegram_notify.sh
