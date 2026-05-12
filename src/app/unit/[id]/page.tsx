@@ -34,6 +34,7 @@ import {
 import { notFound, useParams } from 'next/navigation';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import columnDefs from './columns';
+import { normalizeUnitColumnVisibility } from './columns/utils';
 import type { frontFilters, UnitRow } from './model';
 import { UnitDataContext } from './model/dataContext';
 import { useUnitTableData } from './model/tableHooks';
@@ -267,6 +268,10 @@ export default function UnitMain() {
     'unit',
     columnDefs as ColumnDef<UnitRow>[],
   );
+  const normalizedColumnVisibility = useMemo(
+    () => normalizeUnitColumnVisibility(columnDefs as ColumnDef<UnitRow>[], columnVisibility),
+    [columnVisibility],
+  );
 
   const handleExport = async () => {
     const data = await barcodesHistory(id);
@@ -290,7 +295,7 @@ export default function UnitMain() {
     manualSorting: true,
     defaultColumn: { enableSorting: false },
     state: {
-      columnVisibility: columnVisibility,
+      columnVisibility: normalizedColumnVisibility,
       sorting: sorting,
     },
     onSortingChange: handleSortingChange,
