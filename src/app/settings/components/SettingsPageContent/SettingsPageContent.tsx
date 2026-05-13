@@ -13,22 +13,24 @@ import { useWorkspaceNavigation } from '@/hooks/useWorkspaceNavigation';
 import styles from '@/app/settings/[id]/SettingsPage.module.scss';
 import PersonalData from '@/app/settings/components/PersonalData/PersonalData';
 import TokensAndCabinets from '@/app/settings/components/TokensAndCabinets/TokensAndCabinets';
+import TariffsData from '@/app/settings/components/TariffsData/TariffsData';
 import UsersAndRoles from '@/app/settings/components/UsersAndRoles/UsersAndRoles';
 import TaxRate from '@/app/settings/components/TaxRate/TaxRate';
-import { isPageEnabled } from '@/shared/guards/enabledPages';
+import { isDevEnvironment } from '@/shared/consts/environment';
 import { SettingsTab, UserRow, Cabinet, Role } from '@/app/settings/types/types';
 import { getUsers } from '@/api/api';
-import { TariffPageWidget } from '@/widgets/tariff-page';
 
 interface SettingsPageContentProps {
   workspaceId?: string;
 }
 
+// TODO wait adding tariffs
 const allTabs: {
   key: SettingsTab;
   label: string;
   hasSaveButtons: boolean;
   requiresWorkspace: boolean;
+  devOnly?: boolean;
 }[] = [
   { key: SettingsTab.Profile, label: 'Профиль', hasSaveButtons: true, requiresWorkspace: false },
   {
@@ -42,6 +44,7 @@ const allTabs: {
     label: 'Тариф',
     hasSaveButtons: false,
     requiresWorkspace: false,
+    devOnly: true,
   },
   {
     key: SettingsTab.TaxRate,
@@ -57,17 +60,11 @@ const allTabs: {
   },
 ];
 
-const getTabFromString = (
-  tabString: string | null | undefined,
-  tariffsEnabled: boolean,
-): SettingsTab => {
+const getTabFromString = (tabString?: string | null): SettingsTab => {
   if (tabString === 'tokens') return SettingsTab.Tokens;
 
   if (tabString === 'roles') return SettingsTab.Roles;
-
-  if (tabString === 'tarrif' || tabString === 'tariff')
-    return tariffsEnabled ? SettingsTab.Tariff : SettingsTab.Profile;
-
+  if (tabString === 'tarrif') return isDevEnvironment ? SettingsTab.Tariff : SettingsTab.Profile;
   if (tabString === 'tax-rate') return SettingsTab.TaxRate;
 
   return SettingsTab.Profile;
@@ -96,38 +93,16 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
   const { loading: workspaceLoading, error: workspaceError } = useWorkspace();
   const [justUpdated, setJustUpdated] = useState(false);
   const [notFound, setNotFound] = useState(false);
-  const [activeTab, setActiveTab] = useState<SettingsTab>(() =>
-    getTabFromString(tabParam, isPageEnabled('tariffs', undefined)),
-  );
+  const [activeTab, setActiveTab] = useState<SettingsTab>(getTabFromString(tabParam));
   const hasHandledError = useRef(false);
   const [users, setUsers] = useState<UserRow[]>([]);
   const hasFetchedUsers = useRef(false);
 
   const hasWorkspace = Boolean(workspaceId);
 
-  const workspaceIdNum =
-    workspaceId !== undefined && workspaceId !== '' ? Number(workspaceId) : undefined;
-  const tariffsEnabled = isPageEnabled(
-    'tariffs',
-    workspaceIdNum !== undefined && Number.isFinite(workspaceIdNum) ? workspaceIdNum : undefined,
-  );
-
   useEffect(() => {
-    setActiveTab(getTabFromString(tabParam, tariffsEnabled));
-  }, [tabParam, tariffsEnabled]);
-
-  useEffect(() => {
-    if ((tabParam !== 'tarrif' && tabParam !== 'tariff') || tariffsEnabled) return;
-
-    const wid =
-      workspaceId ?? (user?.workspaceIds?.[0] != null ? String(user.workspaceIds[0]) : undefined);
-
-    if (wid) {
-      router.replace(routes.SETTINGS_TAB(wid, 'profile'));
-    } else {
-      router.replace(routes.SETTINGS_BASE);
-    }
-  }, [tabParam, tariffsEnabled, workspaceId, user?.workspaceIds, router]);
+    setActiveTab(getTabFromString(tabParam));
+  }, [tabParam]);
 
   const fetchUsers = useCallback(() => {
     if (!workspaceId) return;
@@ -230,7 +205,7 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
       <div className={styles.container}>
         <div className={styles.tabsHeader}>
           {allTabs
-            .filter((t) => t.key !== SettingsTab.Tariff || tariffsEnabled)
+            .filter((t) => !t.devOnly || isDevEnvironment)
             .map((t) => (
               <div
                 key={t.key}
@@ -259,9 +234,9 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
               />
             </div>
           )}
-          {tariffsEnabled && activeTab === SettingsTab.Tariff && (
+          {isDevEnvironment && activeTab === SettingsTab.Tariff && (
             <div className={styles.tabPanel}>
-              <TariffPageWidget workspaceId={workspaceId} />
+              <TariffsData />
             </div>
           )}
           {activeTab === SettingsTab.Roles && hasWorkspace && workspaceId && (

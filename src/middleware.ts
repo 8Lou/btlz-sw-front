@@ -17,7 +17,6 @@ const PROTECTED_ROUTES: Record<keyof typeof ENABLED_PAGES, string[]> = {
   ExternalCosts: ['/external-costs/:path*'],
   EntryPoints: ['/entry-points/:path*'],
   Planning: ['/planning/:path*'],
-  tariffs: [],
 } as const;
 
 export function middleware(request: NextRequest) {
