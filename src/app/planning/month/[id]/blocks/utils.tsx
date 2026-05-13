@@ -14,6 +14,7 @@ export function getColumnSortIconState<TData, TValue>(
   column: Column<TData, TValue>,
 ): PlanningColumnSortIconState {
   const raw = column.getIsSorted();
+
   return raw === 'asc' || raw === 'desc' ? raw : 'none';
 }
 

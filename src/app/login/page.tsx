@@ -31,6 +31,7 @@ export default function LoginPage() {
   useEffect(() => {
     if (!isLoading && isAuth && user) {
       const workspaceId = String(user.workspaceIds?.[0]);
+
       if (user.hasCabinets) {
         router.push(routes.RNP(workspaceId));
       } else {

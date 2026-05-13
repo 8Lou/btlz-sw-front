@@ -89,22 +89,28 @@ export const createTableColumns = ({
         if (key === 'cabinets') {
           const cabinets = (row[key] ?? []) as Cabinet[];
           const values = cabinets.map((c) => c.name);
+
           return values.join(', ').toLowerCase();
         }
+
         const values = (row[key] ?? []) as string[];
+
         return values.join(', ').toLowerCase();
       },
       cellClassName: (row: UserRow) => {
         const popoverKey = `${row.id}-${popoverKeyBase}`;
         const isActive = openPopovers[popoverKey] || false;
+
         return isActive ? styles.cellActive : undefined;
       },
       render: (row: UserRow) => {
         const getValues = () => {
           if (key === 'cabinets') {
             const cabinets = (row[key] ?? []) as Cabinet[];
+
             return cabinets.map((c) => c.name);
           }
+
           return (row[key] ?? []) as string[];
         };
 

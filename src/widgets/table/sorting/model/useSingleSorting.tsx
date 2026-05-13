@@ -13,6 +13,7 @@ function useSingleSorting(defaultValue: ColumnSort) {
         if (newSorting.length === 0) {
           return [defaultValue];
         }
+
         return [newSorting[0]];
       });
     },

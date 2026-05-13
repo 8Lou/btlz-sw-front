@@ -54,6 +54,7 @@ const validateNumericField = (
   }
 
   const numValue = parseFloat(value);
+
   if (isNaN(numValue)) {
     return {
       isValid: false,
@@ -110,9 +111,11 @@ export function useTableEditing<TRow extends Row>({
     const column = visibleColumns[colIdx];
     const currentValue = currentData[rowIdx][column];
     let valueToEdit = currentValue?.toString() || '';
+
     if (isIsoDate(valueToEdit)) {
       valueToEdit = valueToEdit.slice(0, 10);
     }
+
     setEditValue(valueToEdit);
     setIsEditing(true);
     setValidationError(null);
@@ -130,16 +133,20 @@ export function useTableEditing<TRow extends Row>({
       const column = visibleColumns[col];
 
       const numericValidation = validateNumericField(column, editValue);
+
       if (!numericValidation.isValid) {
         setValidationError(numericValidation.errorMessage || 'Некорректное значение');
         showToast(numericValidation.errorMessage || 'Некорректное значение', ToastType.Error);
+
         return;
       }
 
       const booleanValidation = validateBooleanField(column, editValue);
+
       if (!booleanValidation.isValid) {
         setValidationError(booleanValidation.errorMessage || 'Некорректное значение');
         showToast(booleanValidation.errorMessage || 'Некорректное значение', ToastType.Error);
+
         return;
       }
 
@@ -153,6 +160,7 @@ export function useTableEditing<TRow extends Row>({
         onCellEdit(row, column, value);
       }
     }
+
     finishEditing();
   };
 
@@ -167,14 +175,18 @@ export function useTableEditing<TRow extends Row>({
       setEditValue(newValue);
 
       const numericValidation = validateNumericField(column, newValue);
+
       if (!numericValidation.isValid) {
         setValidationError(numericValidation.errorMessage || 'Некорректное значение');
+
         return;
       }
 
       const booleanValidation = validateBooleanField(column, newValue);
+
       if (!booleanValidation.isValid) {
         setValidationError(booleanValidation.errorMessage || 'Некорректное значение');
+
         return;
       }
 

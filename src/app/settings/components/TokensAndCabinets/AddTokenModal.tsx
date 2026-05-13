@@ -39,9 +39,7 @@ const AddTokenModal = ({
   const { showToast, toasts } = useToast({ isShortVariant: true });
   const [loading, setLoading] = useState(false);
 
-  const modalToasts = useMemo(() => {
-    return toasts.filter((t) => t.isShortVariant === true);
-  }, [toasts]);
+  const modalToasts = useMemo(() => toasts.filter((t) => t.isShortVariant === true), [toasts]);
 
   const handleTextareaChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     onTokenChange(event.target.value.replace(/\s/g, ''));
@@ -56,25 +54,33 @@ const AddTokenModal = ({
   const handleTextareaPaste = (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
     event.preventDefault();
     const text = event.clipboardData.getData('text').replace(/\s/g, '');
+
     onTokenChange(`${tokenValue}${text}`);
   };
 
   const handleSubmit = useCallback(async () => {
     if (!canManageTokens) {
       showToast('Недостаточно прав', ToastType.Error);
+
       return;
     }
+
     if (!tokenValue) {
       showToast('Введите пожалуйста токен', ToastType.Error);
+
       return;
     }
+
     if (!workspaceId) {
       showToast('Ошибка id пространства', ToastType.Error);
+
       return;
     }
+
     try {
       setLoading(true);
       const marketplace = selectedMarketplace === 'option1' ? 'Wildberries' : 'Ozon';
+
       await addWbCabinetToken(tokenValue, workspaceId, marketplace);
       showToast('Токен успешно добавлен', ToastType.Access);
       onClose();

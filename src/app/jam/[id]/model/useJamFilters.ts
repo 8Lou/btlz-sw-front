@@ -16,6 +16,7 @@ export function useJamFilters(workspaceId: number | null) {
   useEffect(() => {
     if (!workspaceId) {
       setFiltersResponse(null);
+
       return;
     }
 
@@ -24,10 +25,12 @@ export function useJamFilters(workspaceId: number | null) {
     getWbJamFilters(workspaceId, { filters: EMPTY_FILTERS })
       .then((response) => {
         if (cancelled) return;
+
         setFiltersResponse(response);
       })
       .catch((e) => {
         if (cancelled) return;
+
         handleRequestError(e, 'Не удалось загрузить фильтры джема');
         setFiltersResponse(null);
       });

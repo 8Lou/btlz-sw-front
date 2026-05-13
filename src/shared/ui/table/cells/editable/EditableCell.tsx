@@ -133,12 +133,16 @@ export default function EditableCell<TRowData>({
   };
 
   const prevIsEditingRef = useRef(false);
+
   useLayoutEffect(() => {
     const wasEditing = prevIsEditingRef.current;
+
     if (isEditing && !wasEditing) {
       const seeded = editableCellStore.getState().consumePendingInitialValue();
+
       setEditValue(seeded != null ? seeded : toEditStr(value));
     }
+
     prevIsEditingRef.current = isEditing;
   }, [isEditing, value, toEditStr, editableCellStore]);
 
@@ -153,9 +157,11 @@ export default function EditableCell<TRowData>({
       await onSave(parseSave(editValue));
       stopEditing();
       setEditValue('');
+
       return true;
     } catch (error) {
       console.error('Failed to save cell value:', error);
+
       return false;
     } finally {
       setIsSaving(false);
@@ -164,33 +170,42 @@ export default function EditableCell<TRowData>({
 
   useEffect(() => {
     if (!isEditing || !inputRef.current) return;
+
     const el = inputRef.current;
+
     el.focus();
     // Через rAF — чтобы перебить внутреннюю логику NumericFormat, которая после
     // монтирования может сбрасывать позицию курсора.
     const applySelection = () => {
       if (!inputRef.current) return;
+
       const input = inputRef.current;
       const len = input.value.length;
+
       if (editInputSelection === 'cursorEnd') {
         input.setSelectionRange(len, len);
       } else {
         input.setSelectionRange(0, len);
       }
     };
+
     applySelection();
     const rafId = requestAnimationFrame(applySelection);
+
     return () => cancelAnimationFrame(rafId);
   }, [isEditing, editInputSelection]);
 
   useEffect(() => {
     if (!isEditing) return;
+
     const handleClickOutside = (event: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         handleCancel();
       }
     };
+
     document.addEventListener('mousedown', handleClickOutside);
+
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
@@ -199,11 +214,15 @@ export default function EditableCell<TRowData>({
   const handleCopy = (e: React.ClipboardEvent<HTMLInputElement>) => {
     if (onInputCopy) {
       onInputCopy(e);
+
       return;
     }
+
     const el = e.currentTarget;
     const plain = plainTextOverrideForInputCopy(el.value, el.selectionStart, el.selectionEnd);
+
     if (plain == null) return;
+
     e.preventDefault();
     e.clipboardData.setData('text/plain', plain);
   };
@@ -214,8 +233,10 @@ export default function EditableCell<TRowData>({
         save: handleSave,
         cancel: handleCancel,
       });
+
       if (handled) return;
     }
+
     if (e.key === 'Enter') {
       e.preventDefault();
       handleSave();

@@ -8,13 +8,17 @@ const getChartDimensions = () => {
   }
 
   const width = window.innerWidth;
+
   if (width <= 1439) {
     return { width: 138, height: 48 };
-  } else if (width <= 1919) {
-    return { width: 138, height: 48 };
-  } else {
-    return { width: 150, height: 58 };
   }
+
+ if (width <= 1919) {
+    return { width: 138, height: 48 };
+  }
+ 
+    return { width: 150, height: 58 };
+  
 };
 
 function useChartAdaptiveResize() {
@@ -27,6 +31,7 @@ function useChartAdaptiveResize() {
 
     updateDimensions();
     window.addEventListener('resize', updateDimensions);
+
     return () => window.removeEventListener('resize', updateDimensions);
   }, []);
 

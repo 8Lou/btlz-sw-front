@@ -40,7 +40,9 @@ export const useChecklistStore = create<ChecklistState>((set) => ({
         SearchPositionsGroupVariant,
         SearchPositionsGroupVariant,
       ] = [...s.searchPositionsGroupVariant];
+
       if (groupIndex >= 0 && groupIndex < 3) next[groupIndex] = variant;
+
       return { searchPositionsGroupVariant: next };
     }),
   setSearchPositionsGroupVariantsAll: (next) => set({ searchPositionsGroupVariant: next }),

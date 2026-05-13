@@ -42,16 +42,20 @@ export function useUnitFilterOptions({
       try {
         setIsLoadingFilters(true);
         const res = await getUnitFilterOptions(workspace.id, buildSlFiltersForOptions(curFilters));
+
         if (seq !== requestSeq.current) return;
 
         const newFilterFields = mapUnitOptionsToFilterFields(res.options ?? {});
+
         setFilterFields(newFilterFields);
+
         if (!didInitFiltersRef.current) {
           didInitFiltersRef.current = true;
           onFiltersLoaded();
         }
       } catch (error) {
         if (seq !== requestSeq.current) return;
+
         console.error('[useUnitFilterOptions] Error fetching filter options:', error);
       } finally {
         if (seq === requestSeq.current) {

@@ -17,8 +17,7 @@ interface DateFieldInputProps extends React.ComponentPropsWithRef<'button'> {
   className?: string;
 }
 
-function DateFieldInput({ value, readonly, className, ref, ...props }: DateFieldInputProps) {
-  return (
+const DateFieldInput = ({ value, readonly, className, ref, ...props }: DateFieldInputProps) => (
     <button
       ref={ref}
       type="button"
@@ -40,8 +39,7 @@ function DateFieldInput({ value, readonly, className, ref, ...props }: DateField
         <CalendarIcon color="currentColor" />
       </span>
     </button>
-  );
-}
+  )
 
 export interface TableDateFieldProps {
   value: string;
@@ -80,6 +78,7 @@ export default function TableDateField({
   const handleChange = useCallback(
     (date: Date | null) => {
       if (!date || readOnly || !onChange) return;
+
       void Promise.resolve(onChange(formatLocalDate(date))).then(() => {
         setIsOpen(false);
       });

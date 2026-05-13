@@ -84,6 +84,7 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
           },
         );
         const built = buildPeriodData(response);
+
         setChartsData(built.chartsData);
         setDayPlanData(built.dayPlanData);
         setMonthPlanData(built.monthPlanData);
@@ -94,7 +95,9 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
         setWeek2Data(built.week2Data);
         setWeek3Data(built.week3Data);
         setDynamicsData(built.dynamicsData);
+
         if (built.dates30) setChartDates30(built.dates30);
+
         setDatesData(built.datesData);
         setWeekSummaryData(built.weekSummaryData);
         onDatesDataChange?.(built.datesData);
@@ -139,6 +142,7 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                       currentFiltersData && item.linkButtonTitle
                         ? getActiveFilterValue(item.title, item.linkButtonTitle, currentFiltersData)
                         : undefined;
+
                     return (
                       <MetricRow
                         key={index}
@@ -364,6 +368,7 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                         {dateItem.values.map((valuePair, index) => {
                           const isLastRow = index === dateItem.values.length - 1;
                           const colorPair = dateItem.colors?.[index];
+
                           return (
                             <div
                               key={index}
@@ -396,6 +401,7 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                       {isLastInWeek &&
                         weekCols.map(([_key, colValues, colors], colIdx) => {
                           const isPercentCol = colIdx === 2;
+
                           return (
                             <div
                               key={`ws-${dateIndex}-${colIdx}`}
@@ -410,6 +416,7 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                                 const [top, bot] = colValues[rowIdx] ?? ['', ''];
                                 const topColor = colors?.[rowIdx]?.[0];
                                 const botColor = colors?.[rowIdx]?.[1];
+
                                 return (
                                   <div
                                     key={rowIdx}

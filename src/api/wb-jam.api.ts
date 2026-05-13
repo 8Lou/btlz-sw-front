@@ -16,6 +16,7 @@ export async function getWbJamData<T = WbJamDataResponseDto>(
   dateTo: string,
 ): Promise<T> {
   const url = new URL(`${API_URL}/v1/wb-jam/data`);
+
   url.search = new URLSearchParams(
     stringifyData({ workspaceId, nmId, dateFrom, dateTo }),
   ).toString();
@@ -30,6 +31,7 @@ export async function getWbJamFilters<T = WbJamFiltersResponseDto>(
   payload: WbJamFiltersRequestDto,
 ): Promise<T> {
   const url = new URL(`${API_URL}/v1/wb-jam/filters`);
+
   url.search = new URLSearchParams(stringifyData({ workspaceId })).toString();
 
   return apiJson<T>(url.toString(), {

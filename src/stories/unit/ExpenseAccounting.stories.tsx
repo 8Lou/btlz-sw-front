@@ -9,8 +9,7 @@ const ExpenseAccountingStory = (props: {
   workspaceId: number;
   nmId: number;
   productOptions: ProductOption[];
-}) => {
-  return (
+}) => (
     <QueryClientProvider client={queryClient}>
       <div
         style={{
@@ -29,7 +28,6 @@ const ExpenseAccountingStory = (props: {
       </div>
     </QueryClientProvider>
   );
-};
 
 const meta = {
   component: ExpenseAccountingStory,

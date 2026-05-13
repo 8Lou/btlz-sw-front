@@ -1,7 +1,7 @@
 import { useThemeStore } from '@/shared/lib/themeStore';
 import Button from '@/shared/ui/button/Button';
 
-function ToggleTheme() {
+const ToggleTheme = () => {
   const { variant, setVariant } = useThemeStore();
 
   function toggleTheme() {

@@ -41,6 +41,7 @@ const ReportsDropdown = ({ reports, onRemove }: Props) => {
           <div className={styles.dataMenuList}>
             {reports.map((report) => {
               const handleRemove = () => onRemove(report.id);
+
               return (
                 <div key={report.id} className={styles.dataReportRow}>
                   <div className={styles.dataReportLabel}>{report.label}</div>

@@ -59,6 +59,7 @@ const profitPlanColumn = columnHelper.accessor((row: ChecklistRow) => row.profit
     showSortIcon: false,
     getExportValue: (cell) => {
       const raw = cell.getValue();
+
       return typeof raw === 'number' ? (formatNumber(raw) ?? '') : '';
     },
   },
@@ -68,6 +69,7 @@ const profitPlanColumn = columnHelper.accessor((row: ChecklistRow) => row.profit
       typeof raw === 'number' && Number.isFinite(raw) ? raw : null,
       (v) => formatCurrencyRubNullable(v) ?? '',
     );
+
     return <div className={clsx(VIEW_PLAN_CELL_BG_CLASS, STYLES.cell)}>{text}</div>;
   },
 });
@@ -99,6 +101,7 @@ const profitPlanCompletePercColumn = columnHelper.accessor(
       showSortIcon: false,
       getExportValue: (cell) => {
         const raw = cell.getValue();
+
         return typeof raw === 'number' ? formatPercent(raw) : '';
       },
     },
@@ -108,6 +111,7 @@ const profitPlanCompletePercColumn = columnHelper.accessor(
         typeof raw === 'number' && Number.isFinite(raw) ? raw : null,
         (v) => formatPercent(v),
       );
+
       return <div className={clsx(VIEW_PLAN_CELL_BG_CLASS, STYLES.cell)}>{text}</div>;
     },
   },

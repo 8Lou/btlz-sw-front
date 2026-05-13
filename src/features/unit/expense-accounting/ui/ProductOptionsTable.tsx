@@ -42,12 +42,13 @@ export default function ProductOptionsTable({ options }: Props) {
   );
 }
 
-function TruncatedTooltip({ text, children }: { text: string; children: React.ReactNode }) {
+const TruncatedTooltip = ({ text, children }: { text: string; children: React.ReactNode }) => {
   const ref = useRef<HTMLDivElement>(null);
   const [isTruncated, setIsTruncated] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
+
     if (el) {
       setIsTruncated(el.scrollWidth > el.clientWidth);
     }

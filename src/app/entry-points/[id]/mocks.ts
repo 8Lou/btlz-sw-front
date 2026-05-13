@@ -17,23 +17,33 @@ const cell = (value: number | null, gradientValue?: number): MetricCell =>
 
 function clamp01(value: number): number {
   if (Number.isNaN(value)) return 0;
+
   if (value < 0) return 0;
+
   if (value > 1) return 1;
+
   return value;
 }
 
 const adPercentStateOf = (value: number): AdPercentState => {
   if (value === 0) return 'none';
+
   if (value < 30) return 'green';
+
   if (value < 50) return 'peach';
+
   if (value < 70) return 'orange';
+
   return 'pink';
 };
 
 const priceStateOf = (price: number, max: number): PriceState => {
   if (max <= 0) return 'none';
+
   if (price > max) return 'over';
+
   if (price > max * 0.7) return 'warn';
+
   return 'none';
 };
 
@@ -264,8 +274,11 @@ const adjustMetricCell = (
   if (override !== undefined) {
     return { value: override, gradientValue: source.gradientValue };
   }
+
   if (source.value === null) return { value: null, gradientValue: source.gradientValue };
+
   const next = Math.round(source.value * multiplier * 100) / 100;
+
   return source.gradientValue === undefined
     ? { value: next }
     : { value: next, gradientValue: clamp01(source.gradientValue * multiplier) };

@@ -42,6 +42,7 @@ const periodGroupThClassName =
 
 const Week5DaysSuffix = () => {
   const days = useWeek5Days();
+
   return <>{` (${days} дн.)`}</>;
 };
 

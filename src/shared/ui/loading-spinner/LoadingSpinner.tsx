@@ -15,7 +15,7 @@ export default function LoadingSpinner({ size = 24, color = 'var(--color-primary
           className="absolute top-1/2 left-1/2"
           style={{
             width: thickness,
-            height: height,
+            height,
             transformOrigin: `center ${minArmRadius}px`,
             transform: `translateX(-50%) translateY(-${minArmRadius}px) rotate(${i * 30}deg)`,
           }}
@@ -24,7 +24,7 @@ export default function LoadingSpinner({ size = 24, color = 'var(--color-primary
             className="inline-block absolute rounded-full left-0 bottom-0"
             style={{
               width: thickness,
-              height: height,
+              height,
               background: color,
               animation: 'loading-spinner-spinfade 1.3s ease-in-out infinite',
 

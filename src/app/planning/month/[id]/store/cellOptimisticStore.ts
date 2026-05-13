@@ -25,37 +25,46 @@ export const useCellOptimisticStore = create<CellOptimisticStore>((set) => ({
     set((state) => {
       const next = new Map(state.patches);
       const existing = next.get(nmId) ?? {};
+
       next.set(nmId, { ...existing, ...patch });
+
       return { patches: next };
     }),
 
   clearMatching: (rows) =>
     set((state) => {
       if (state.patches.size === 0) return state;
+
       const next = new Map(state.patches);
       let changed = false;
 
       for (const row of rows) {
         const patch = next.get(row.nmId);
+
         if (!patch) continue;
 
         const remaining: Record<string, unknown> = {};
+
         for (const [field, value] of Object.entries(patch)) {
           const canonical = (row as unknown as Record<string, unknown>)[field];
+
           // Если бэк не вернул поле (undefined) — патч оставляем,
           // иначе оптимистичное значение сбросится в "—" сразу после ответа.
           if (canonical === undefined) {
             remaining[field] = value;
             continue;
           }
+
           if (canonical === value) {
             changed = true;
             continue;
           }
+
           remaining[field] = value;
         }
 
         const remainingKeys = Object.keys(remaining);
+
         if (remainingKeys.length === 0) {
           next.delete(row.nmId);
           changed = true;
@@ -65,6 +74,7 @@ export const useCellOptimisticStore = create<CellOptimisticStore>((set) => ({
       }
 
       if (!changed) return state;
+
       return { patches: next };
     }),
 

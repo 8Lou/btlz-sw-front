@@ -1,4 +1,5 @@
 'use client';
+
 import { useAuthRedirect } from '@/hooks/useAuthRedirect';
 import InvalidWorkspaceId from '@/shared/ui/layouts/InvalidWorkspaceId';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
@@ -123,7 +124,9 @@ export default function MonthlyPlanningPage() {
 
   const workspaceId = useMemo(() => {
     if (typeof id !== 'string' || id.trim() === '') return undefined;
+
     const parsedId = Number(id);
+
     return isNaN(parsedId) ? undefined : parsedId;
   }, [id]);
 
@@ -132,18 +135,22 @@ export default function MonthlyPlanningPage() {
   useLayoutEffect(() => {
     if (workspaceId === undefined) {
       setStorageReadyWorkspaceId(null);
+
       return;
     }
 
     const loaded = loadExpandedSections(workspaceId, sectionConfigs);
+
     if (loaded) setExpandedSections(loaded);
 
     const loadedPlanningPeriod = loadPlanningPeriod(workspaceId);
+
     if (loadedPlanningPeriod) {
       setFilters((prev) => {
         if (prev.month === loadedPlanningPeriod.month && prev.year === loadedPlanningPeriod.year) {
           return prev;
         }
+
         return {
           ...prev,
           month: loadedPlanningPeriod.month,
@@ -157,11 +164,13 @@ export default function MonthlyPlanningPage() {
 
   useEffect(() => {
     if (workspaceId === undefined || storageReadyWorkspaceId !== workspaceId) return;
+
     saveExpandedSections(workspaceId, expandedSections);
   }, [expandedSections, storageReadyWorkspaceId, workspaceId]);
 
   useEffect(() => {
     if (workspaceId === undefined || storageReadyWorkspaceId !== workspaceId) return;
+
     savePlanningPeriod(workspaceId, { month: planningMonth, year: planningYear });
   }, [planningMonth, planningYear, storageReadyWorkspaceId, workspaceId]);
 
@@ -179,10 +188,13 @@ export default function MonthlyPlanningPage() {
   const handleCategoryFiltersChange = useCallback(
     (resolved: Record<string, string[]> | null) => {
       if (!workspaceId) return;
+
       if (!resolved) {
         setAppliedFiltersData(undefined);
+
         return;
       }
+
       getSkuSelectorData(workspaceId, planningMonth, planningYear, {
         mode: 'filter',
         category: resolved.category?.[0],
@@ -204,10 +216,13 @@ export default function MonthlyPlanningPage() {
   const handleAddSkuCategoryFiltersChange = useCallback(
     (resolved: Record<string, string[]> | null) => {
       if (!workspaceId) return;
+
       if (!resolved) {
         setAddSkuAppliedFiltersData(undefined);
+
         return;
       }
+
       getSkuSelectorData(workspaceId, planningMonth, planningYear, {
         mode: 'manage',
         category: resolved.category?.[0],
@@ -243,6 +258,7 @@ export default function MonthlyPlanningPage() {
 
   useEffect(() => {
     if (!workspaceId) return;
+
     setAppliedFiltersData(undefined);
     getSkuSelectorData(workspaceId, planningMonth, planningYear, { mode: 'manage' })
       .then(skuSelectorResponseToFilterSources)
@@ -285,6 +301,7 @@ export default function MonthlyPlanningPage() {
     const allowed = new Set(plannedNmIds);
     const allowedNmIds = filters.nmId.filter((id) => {
       const n = Number(id);
+
       return Number.isFinite(n) && allowed.has(n);
     });
 
@@ -297,6 +314,7 @@ export default function MonthlyPlanningPage() {
     (ctx: FilterPopoverRenderContext) => {
       persist();
       const nmIds = getSelectedNmIds();
+
       setFilters((prev) => ({
         ...prev,
         ...MONTHLY_PLANNING_DEFAULT_PRODUCT_FILTERS,
@@ -311,11 +329,13 @@ export default function MonthlyPlanningPage() {
     (ctx: FilterPopoverRenderContext) => {
       resetAll();
       setAppliedFiltersData(undefined);
+
       if (workspaceId) {
         getSkuSelectorData(workspaceId, planningMonth, planningYear, { mode: 'filter' })
           .then(skuSelectorResponseToFilterSources)
           .then(setFiltersData);
       }
+
       setFilters((prev) => ({ ...prev, ...MONTHLY_PLANNING_DEFAULT_PRODUCT_FILTERS }));
       ctx.close();
     },
@@ -359,6 +379,7 @@ export default function MonthlyPlanningPage() {
 
   useEffect(() => {
     if (isPlaceholderData || monthlyPlanningData.length === 0) return;
+
     const firstRow = monthlyPlanningData[0];
 
     setFilters((prev) => {
@@ -370,11 +391,13 @@ export default function MonthlyPlanningPage() {
 
       if (prev.planType === undefined && firstRow.planType) {
         if (next === prev) next = { ...next };
+
         next.planType = firstRow.planType as PlanType;
       }
 
       if (prev.drrType === undefined && firstRow.drrType) {
         if (next === prev) next = { ...next };
+
         next.drrType = firstRow.drrType as DrrType;
       }
 
@@ -390,6 +413,7 @@ export default function MonthlyPlanningPage() {
 
     if (!weeklyCalcSyncedRef.current) {
       weeklyCalcSyncedRef.current = true;
+
       return;
     }
 
@@ -409,27 +433,35 @@ export default function MonthlyPlanningPage() {
   // Первое зафиксированное значение фильтра не трогает expandedSections — сохраняем localStorage.
   useEffect(() => {
     const cur = filters.isWeeklyCalculation;
+
     if (cur === undefined) {
       weeklyCalculationPrevRef.current = undefined;
+
       return;
     }
 
     const prev = weeklyCalculationPrevRef.current;
+
     if (prev === undefined) {
       weeklyCalculationPrevRef.current = cur;
+
       return;
     }
+
     if (prev === cur) {
       return;
     }
 
     weeklyCalculationPrevRef.current = cur;
     const shouldExpand = cur === true;
+
     setExpandedSections((previous) => {
       const next = { ...previous };
+
       for (const sectionId of WEEKLY_SECTION_IDS) {
         next[sectionId] = shouldExpand;
       }
+
       return next;
     });
   }, [filters.isWeeklyCalculation]);
@@ -438,22 +470,27 @@ export default function MonthlyPlanningPage() {
 
   const enqueuePlanningMutation = useCallback((fn: () => Promise<void>) => {
     const run = planningMutationQueueRef.current.then(() => fn());
+
     planningMutationQueueRef.current = run.catch(() => {});
+
     return run;
   }, []);
 
   const filtersRef = useRef(filters);
+
   useEffect(() => {
     filtersRef.current = filters;
   }, [filters]);
 
   const plannedNmIdsRef = useRef(plannedNmIds);
+
   useEffect(() => {
     plannedNmIdsRef.current = plannedNmIds;
   }, [plannedNmIds]);
 
   const getListQueryKey = useCallback(() => {
     if (workspaceId === undefined) return undefined;
+
     return getMonthlyPlanningListQueryKey(workspaceId, filtersRef.current, plannedNmIdsRef.current);
   }, [workspaceId]);
 
@@ -523,6 +560,7 @@ export default function MonthlyPlanningPage() {
         err instanceof ApiError
           ? err.message
           : 'Не удалось сохранить выбор SKU. Попробуйте ещё раз.';
+
       showToast(message, ToastType.Error);
     },
     [showToast],
@@ -531,14 +569,17 @@ export default function MonthlyPlanningPage() {
   const handleRemoveSkuFromMonth = useCallback(
     async (nmId: number) => {
       if (!workspaceId) return;
+
       const monthNum = filters.month ?? new Date().getMonth() + 1;
       const year = filters.year ?? new Date().getFullYear();
+
       try {
         await removeSkusFromMonth(workspaceId, monthNum, year, [nmId]);
         setFilters((prev) => ({
           ...prev,
           nmId: prev.nmId?.filter((id) => Number(id) !== nmId) ?? [],
         }));
+
         if (!USE_MONTHLY_PLANNING_MOCK) {
           removePlannedSkusFromCache(queryClient, {
             workspaceId,
@@ -552,6 +593,7 @@ export default function MonthlyPlanningPage() {
           err instanceof ApiError
             ? err.message
             : 'Не удалось удалить товар из плана. Попробуйте ещё раз.';
+
         showToast(message, ToastType.Error);
         throw err;
       }
@@ -565,6 +607,7 @@ export default function MonthlyPlanningPage() {
         addSkuResetAll();
         setAddSkuAppliedFiltersData(undefined);
       }
+
       setIsAddSkuModalOpen(open);
     },
     [addSkuResetAll],
@@ -579,6 +622,7 @@ export default function MonthlyPlanningPage() {
 
       if (plannedNmIds.some((id) => !selectedNmIds.includes(id))) {
         setAddSkuRemoveConfirm({ ctx, selectedNmIds });
+
         return;
       }
 
@@ -586,8 +630,10 @@ export default function MonthlyPlanningPage() {
         await handleApplySkuSelection(selectedNmIds);
       } catch (err) {
         showAddSkuApplyError(err);
+
         return;
       }
+
       ctx.close();
     },
     [
@@ -601,13 +647,17 @@ export default function MonthlyPlanningPage() {
 
   const handleCancelAddSkuRemoveConfirm = useCallback(() => {
     if (isAddSkuRemoveConfirmLoading) return;
+
     setAddSkuRemoveConfirm(null);
   }, [isAddSkuRemoveConfirmLoading]);
 
   const handleConfirmAddSkuRemove = useCallback(async () => {
     if (!addSkuRemoveConfirm) return;
+
     const { ctx, selectedNmIds } = addSkuRemoveConfirm;
+
     setIsAddSkuRemoveConfirmLoading(true);
+
     try {
       await handleApplySkuSelection(selectedNmIds);
       setAddSkuRemoveConfirm(null);
@@ -690,6 +740,7 @@ export default function MonthlyPlanningPage() {
           expandedSections,
           prev,
         );
+
         return typeof updaterOrValue === 'function'
           ? (updaterOrValue as (prev: VisibilityState) => VisibilityState)(fullState)
           : updaterOrValue;

@@ -41,11 +41,14 @@ const NotesList = ({ date, row, table }: Props) => {
 
   function handleVisibleChange(open: boolean) {
     setIsOpen(open);
+
     if (open) {
       table.resetRowSelection();
       row.toggleSelected(true);
+
       return;
     }
+
     row.toggleSelected(false);
   }
 
@@ -117,12 +120,14 @@ const NotePopoverContent = ({
 
   async function handleSave() {
     const trimmed = text.trim();
+
     try {
       if (isEditing) {
         await updateNote({ id: note.id, text: trimmed });
       } else {
         await createNote({ date, text: trimmed });
       }
+
       onClose();
     } catch (error) {
       if (error instanceof Error) showToast(error.message, ToastType.Error);
@@ -131,6 +136,7 @@ const NotePopoverContent = ({
 
   async function handleDelete() {
     if (!note) return;
+
     try {
       await deleteNote(note.id);
       onClose();

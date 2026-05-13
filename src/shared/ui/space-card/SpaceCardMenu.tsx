@@ -24,6 +24,7 @@ const SpaceCardMenu = ({ id, isOpen, onClose, onDelete }: SpaceCardMenuProps) =>
     if (isOpen) {
       document.addEventListener('mousedown', handleClickOutside);
     }
+
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isOpen, onClose]);
 

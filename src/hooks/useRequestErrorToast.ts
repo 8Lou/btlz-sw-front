@@ -17,6 +17,7 @@ export function useRequestErrorToast() {
   return useCallback((error: unknown, fallbackMessage: string = DEFAULT_ERROR_MESSAGE) => {
     console.error(error);
     const message = error instanceof Error ? error.message : fallbackMessage;
+
     showToastRef.current(message, ToastType.Error);
   }, []);
 }

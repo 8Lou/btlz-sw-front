@@ -56,6 +56,7 @@ export const TasksSection: React.FC<TasksSectionProps> = ({ tasks, nmId }) => {
 
   useEffect(() => {
     const nextItems = tasks ?? [];
+
     setTaskStates(
       nextItems.map((t) => ({
         date: t.date_from ? new Date(t.date_from) : null,
@@ -66,6 +67,7 @@ export const TasksSection: React.FC<TasksSectionProps> = ({ tasks, nmId }) => {
 
   useEffect(() => {
     if (!workspaceId) return;
+
     type ApiUser = { id: number | string; name: string; email: string };
     type GetUsersResponse = { data: ApiUser[]; message: string; success?: boolean };
     getUsers<GetUsersResponse>(String(workspaceId))
@@ -76,6 +78,7 @@ export const TasksSection: React.FC<TasksSectionProps> = ({ tasks, nmId }) => {
   const updateDate = (index: number, date: Date | null) => {
     setTaskStates((prev) => prev.map((s, i) => (i === index ? { ...s, date } : s)));
     const task = items[index];
+
     if (task?.id) {
       updateRnpActionPlanTask(task.id, { date_from: toDateStr(date) }).catch(() => {});
     }
@@ -84,6 +87,7 @@ export const TasksSection: React.FC<TasksSectionProps> = ({ tasks, nmId }) => {
   const updateStaff = (index: number, staff: string) => {
     setTaskStates((prev) => prev.map((s, i) => (i === index ? { ...s, staff } : s)));
     const task = items[index];
+
     if (task?.id) {
       updateRnpActionPlanTask(task.id, { staff }).catch(() => {});
     }
@@ -92,6 +96,7 @@ export const TasksSection: React.FC<TasksSectionProps> = ({ tasks, nmId }) => {
   const handleNewTaskKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== 'Enter' || !newTask.text.trim() || isCreatingTask || !workspaceId || !nmId)
       return;
+
     setIsCreatingTask(true);
     createRnpActionPlanTask({
       workspaceId,
@@ -111,6 +116,7 @@ export const TasksSection: React.FC<TasksSectionProps> = ({ tasks, nmId }) => {
   const removeRow = (task: ApiTaskItem, taskKey: string, callApi: boolean) => {
     setOpenPopoverKey(null);
     setHiddenApiRows((prev) => new Set(prev).add(taskKey));
+
     if (callApi && task.id) {
       deleteRnpActionPlanTask(task.id).catch(() => {});
     }
@@ -141,6 +147,7 @@ export const TasksSection: React.FC<TasksSectionProps> = ({ tasks, nmId }) => {
         </button>
       </div>
     );
+
     return (
       <div className={styles.taskCheck}>
         <Popover
@@ -186,6 +193,7 @@ export const TasksSection: React.FC<TasksSectionProps> = ({ tasks, nmId }) => {
           const origIndex = visibleKeys[rowIndex];
           const state = visibleStates[rowIndex] ?? { date: null, staff: '' };
           const rowKey = getApiTaskKey(task, origIndex);
+
           return (
             <div key={rowKey} className={styles.taskRow}>
               <CheckCell rowKey={rowKey} task={task} />

@@ -49,12 +49,15 @@ const isGradientValue = (value: FlatRateNumericValue): value is GradientValue =>
 
 const getNumberValue = (value: FlatRateNumericValue): number | null => {
   if (typeof value === 'number') return value;
+
   if (isGradientValue(value)) return value.value;
+
   return null;
 };
 
 const getGradientRatio = (value: FlatRateNumericValue): number | null => {
   if (!isGradientValue(value)) return null;
+
   return typeof value.gradientValue === 'number' && Number.isFinite(value.gradientValue)
     ? value.gradientValue
     : null;
@@ -218,15 +221,21 @@ export const AdvertisingStandardCell = ({
   const formattedValue = formatCellValue(value, format, fractionDigits);
   const cpcColor = (() => {
     if (!isCpcFieldName(fieldName)) return null;
+
     if (gradientRatio !== null) return getFlatRateCpcShareColorByGradient(gradientRatio);
+
     if (value === null || value === 0) return null;
+
     const cpcValues = rows.reduce<number[]>((acc, tableRow) => {
       const rowValue = getCpcNumeratorValue(fieldName, tableRow);
+
       if (rowValue !== null && Number.isFinite(rowValue)) acc.push(rowValue);
+
       return acc;
     }, []);
     const cpcMin = cpcValues.length ? Math.min(...cpcValues) : null;
     const cpcMax = cpcValues.length ? Math.max(...cpcValues) : null;
+
     return getFlatRateCpcShareColor(value, cpcMin, cpcMax, checklistMaxCpc);
   })();
   const clicksValues = rows.reduce<number[]>((acc, tableRow) => {

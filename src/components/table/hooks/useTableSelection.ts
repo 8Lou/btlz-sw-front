@@ -18,19 +18,24 @@ export function useTableSelection({ columnsLength, rowsLength }: UseTableSelecti
 
   const isSelected = (rowIdx: number, colIdx: number) => {
     if (!selectionStart || !selectionEnd) return false;
+
     const rowStart = Math.min(selectionStart.row, selectionEnd.row);
     const rowEnd = Math.max(selectionStart.row, selectionEnd.row);
     const colStart = Math.min(selectionStart.col, selectionEnd.col);
     const colEnd = Math.max(selectionStart.col, selectionEnd.col);
+
     if (colIdx === -1) {
       return rowIdx >= rowStart && rowIdx <= rowEnd;
     }
+
     return rowIdx >= rowStart && rowIdx <= rowEnd && colIdx >= colStart && colIdx <= colEnd;
   };
 
   const handleCellClick = (rowIdx: number, colIdx: number, e: React.MouseEvent) => {
     if (isDragging) return;
+
     e.stopPropagation();
+
     if (e.shiftKey && initialSelection) {
       if (
         (rowIdx >= 0 && initialSelection.row >= 0) ||
@@ -41,11 +46,13 @@ export function useTableSelection({ columnsLength, rowsLength }: UseTableSelecti
         const rowEnd = Math.max(initialSelection.row, rowIdx);
         const colStart = Math.min(initialSelection.col, colIdx);
         const colEnd = Math.max(initialSelection.col, colIdx);
+
         setSelectionStart({ row: rowStart, col: colStart });
         setSelectionEnd({ row: rowEnd, col: colEnd });
       }
     } else {
       const point = { row: rowIdx, col: colIdx };
+
       setInitialSelection(point);
       setSelectionStart(point);
       setSelectionEnd(point);
@@ -54,9 +61,11 @@ export function useTableSelection({ columnsLength, rowsLength }: UseTableSelecti
 
   const handleRowNumberClick = (rowIdx: number, e: React.MouseEvent) => {
     if (isDragging) return;
+
     e.preventDefault();
     e.stopPropagation();
     const point = { row: rowIdx, col: 0 };
+
     setInitialSelection(point);
     setSelectionStart({ row: rowIdx, col: 0 });
     setSelectionEnd({ row: rowIdx, col: columnsLength - 1 });
@@ -67,6 +76,7 @@ export function useTableSelection({ columnsLength, rowsLength }: UseTableSelecti
       e.preventDefault();
       setIsDragging(true);
       const point = { row: rowIdx, col: -1 };
+
       setInitialSelection(point);
       setSelectionStart({ row: rowIdx, col: 0 });
       setSelectionEnd({ row: rowIdx, col: columnsLength - 1 });
@@ -77,6 +87,7 @@ export function useTableSelection({ columnsLength, rowsLength }: UseTableSelecti
     if (isDragging && initialSelection) {
       const startRow = Math.min(initialSelection.row, rowIdx);
       const endRow = Math.max(initialSelection.row, rowIdx);
+
       setSelectionStart({ row: startRow, col: 0 });
       setSelectionEnd({ row: endRow, col: columnsLength - 1 });
     }
@@ -84,9 +95,11 @@ export function useTableSelection({ columnsLength, rowsLength }: UseTableSelecti
 
   const handleColumnClick = (colIdx: number, e: React.MouseEvent) => {
     if (isDragging) return;
+
     e.preventDefault();
     e.stopPropagation();
     const point = { row: 0, col: colIdx };
+
     setInitialSelection(point);
     setSelectionStart({ row: -2, col: colIdx });
     setSelectionEnd({ row: rowsLength - 1, col: colIdx });
@@ -97,6 +110,7 @@ export function useTableSelection({ columnsLength, rowsLength }: UseTableSelecti
       e.preventDefault();
       setIsDragging(true);
       const point = { row: 0, col: colIdx };
+
       setInitialSelection(point);
       setSelectionStart({ row: -2, col: colIdx });
       setSelectionEnd({ row: rowsLength - 1, col: colIdx });
@@ -107,6 +121,7 @@ export function useTableSelection({ columnsLength, rowsLength }: UseTableSelecti
     if (isDragging && initialSelection) {
       const startCol = Math.min(initialSelection.col, colIdx);
       const endCol = Math.max(initialSelection.col, colIdx);
+
       setSelectionStart({ row: -2, col: startCol });
       setSelectionEnd({ row: rowsLength - 1, col: endCol });
     }

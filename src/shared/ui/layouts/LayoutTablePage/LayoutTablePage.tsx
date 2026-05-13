@@ -6,21 +6,18 @@ interface LayoutTablePageProps {
   className?: string;
 }
 
-function LayoutTablePage({ children, className }: LayoutTablePageProps) {
-  return (
+const LayoutTablePage = ({ children, className }: LayoutTablePageProps) => (
     <div className={clsx('h-full flex flex-col px-4 pb-4.5 py-page-padding-y', className)}>
       {children}
     </div>
-  );
-}
+  )
 
 interface HeaderProps {
   children: ReactNode;
   className?: string;
 }
 
-function Header({ children, className }: HeaderProps) {
-  return (
+const Header = ({ children, className }: HeaderProps) => (
     <div className="h-17.5 flex items-center">
       <h1
         className={clsx(
@@ -31,23 +28,20 @@ function Header({ children, className }: HeaderProps) {
         {children}
       </h1>
     </div>
-  );
-}
+  )
 
 interface ContentProps {
   children: ReactNode;
   className?: string;
 }
 
-function Content({ children, className }: ContentProps) {
-  return (
+const Content = ({ children, className }: ContentProps) => (
     <div className={clsx('flex-1 min-h-0 flex flex-col', className)}>
       <div className="relative h-full min-h-0 flex flex-col overflow-hidden border border-gray-600 rounded-[10px]">
         {children}
       </div>
     </div>
-  );
-}
+  )
 
 LayoutTablePage.Header = Header;
 LayoutTablePage.Content = Content;

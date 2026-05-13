@@ -7,8 +7,7 @@ export const useTableVirtualizer = <TRowData extends RowData>(
   rows: Row<TRowData>[],
   containerRef: React.RefObject<HTMLDivElement | null>,
   config: TableConfig,
-) => {
-  return useVirtualizer<HTMLDivElement, Element>({
+) => useVirtualizer<HTMLDivElement, Element>({
     count: rows.length,
     estimateSize: () => config.estimateRowHeight ?? 33,
     getScrollElement: () => containerRef.current,
@@ -18,7 +17,6 @@ export const useTableVirtualizer = <TRowData extends RowData>(
         : undefined,
     overscan: config.rowOverscan ?? 5,
   });
-};
 
 export const useTableColumnVirtualization = <TRowData extends RowData>(
   table: Table<TRowData>,
@@ -61,6 +59,7 @@ const getColumnVirtualPadding = (
   virtualColumns: VirtualItem[],
 ): { left: number; right: number } => {
   if (!virtualColumns.length) return { left: 0, right: 0 };
+
   return {
     left: virtualColumns[0].start,
     right: columnVirtualizer.getTotalSize() - virtualColumns[virtualColumns.length - 1].end,

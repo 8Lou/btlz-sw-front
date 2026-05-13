@@ -20,13 +20,13 @@ export class WbBarcodesMockApi implements IWbBarcodesApi {
 
       const datesData: WbBarcodeResponse['dates'] = [];
 
-      const barcodes = Array.from({ length: barcodesPerNmId }, (_, barcodeIndex) => {
-        return `200000000${nmId}${barcodeIndex.toString().padStart(3, '0')}`;
-      });
+      const barcodes = Array.from({ length: barcodesPerNmId }, (_, barcodeIndex) => `200000000${nmId}${barcodeIndex.toString().padStart(3, '0')}`);
 
       const barcodeDates = Array.from({ length: datesPerNmId }, (_, dateIndex) => {
         const date = new Date(startDate);
+
         date.setDate(startDate.getDate() + dateIndex);
+
         return date;
       });
 
@@ -38,14 +38,12 @@ export class WbBarcodesMockApi implements IWbBarcodesApi {
 
       for (let dateIndex = 0; dateIndex < datesPerNmId; dateIndex++) {
         const dateItems = barcodes.map<WbBarcodeResponse['dates'][number]['items'][number]>(
-          (barcode) => {
-            return {
-              barcode: barcode,
+          (barcode) => ({
+              barcode,
               sebesRub: Math.floor(Math.random() * 5000) + 1000,
               markirovkaRub: Math.floor(Math.random() * 1000),
               additionalCosts: Math.random() > 0.7 ? Math.floor(Math.random() * 500) : null,
-            };
-          },
+            }),
         );
 
         datesData.push({
@@ -60,6 +58,7 @@ export class WbBarcodesMockApi implements IWbBarcodesApi {
     await this.delay(1100);
 
     let filtered = [...this.mockData];
+
     filtered = filtered.filter((b) => nmIds.includes(b.nmId));
 
     if (!filtered.length) {
@@ -84,6 +83,7 @@ export class WbBarcodesMockApi implements IWbBarcodesApi {
     await this.delay(11000);
 
     let nmIdObject = this.mockData.find((v) => v.nmId === data.nmId);
+
     if (!nmIdObject) {
       nmIdObject = {
         dates: [],
@@ -100,6 +100,7 @@ export class WbBarcodesMockApi implements IWbBarcodesApi {
     nmIdObject.dates.sort(
       (a, b) => new Date(a.entryDate).getTime() - new Date(b.entryDate).getTime(),
     );
+
     return nmIdObject;
   }
 
@@ -111,6 +112,7 @@ export class WbBarcodesMockApi implements IWbBarcodesApi {
     await this.delay(1100);
 
     const nmIdObject = this.mockData.find((v) => v.nmId === nmId);
+
     if (!nmIdObject) {
       throw new Error(`nmId ${nmId} not found.`);
     }

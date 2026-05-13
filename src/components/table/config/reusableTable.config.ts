@@ -44,14 +44,18 @@ export const getDefaultCellValue = (sourceValue: unknown): unknown => {
   if (typeof sourceValue === 'number') {
     return null;
   }
+
   if (typeof sourceValue === 'boolean') {
     return null;
   }
+
   if (typeof sourceValue === 'string') {
     return '';
   }
+
   if (sourceValue instanceof Date) {
     return null;
   }
+
   return null;
 };

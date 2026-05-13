@@ -70,6 +70,7 @@ export const expectElementDisabledForRole = (
   expectedDisabled: boolean,
 ) => {
   expect(element).toBeInTheDocument();
+
   if (expectedDisabled) {
     expect(element).toBeDisabled();
   } else {

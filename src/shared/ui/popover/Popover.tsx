@@ -52,6 +52,7 @@ export default function Popover({
       switch (position) {
         case 'bottom':
           top = triggerRect.bottom + offset;
+
           if (align === 'center') {
             left = triggerRect.left + triggerRect.width / 2 - popoverWidth / 2;
           } else if (align === 'end') {
@@ -59,9 +60,11 @@ export default function Popover({
           } else {
             left = triggerRect.left;
           }
+
           break;
         case 'top':
           top = triggerRect.top - popoverHeight - offset;
+
           if (align === 'center') {
             left = triggerRect.left + triggerRect.width / 2 - popoverWidth / 2;
           } else if (align === 'end') {
@@ -69,9 +72,11 @@ export default function Popover({
           } else {
             left = triggerRect.left;
           }
+
           break;
         case 'right':
           left = triggerRect.right + offset;
+
           if (align === 'center') {
             top = triggerRect.top + triggerRect.height / 2 - popoverHeight / 2;
           } else if (align === 'end') {
@@ -79,9 +84,11 @@ export default function Popover({
           } else {
             top = triggerRect.top;
           }
+
           break;
         case 'left':
           left = triggerRect.left - popoverWidth - offset;
+
           if (align === 'center') {
             top = triggerRect.top + triggerRect.height / 2 - popoverHeight / 2;
           } else if (align === 'end') {
@@ -89,6 +96,7 @@ export default function Popover({
           } else {
             top = triggerRect.top;
           }
+
           break;
       }
 
@@ -107,6 +115,7 @@ export default function Popover({
       }
 
       if (left < 0) left = 16;
+
       if (top < 0) top = 16;
 
       setPopoverPosition({ top, left });
@@ -150,9 +159,11 @@ export default function Popover({
 
     const handleScroll = (event: Event) => {
       const target = event.target as Node | null;
+
       if (popoverRef.current && target && popoverRef.current.contains(target)) {
         return;
       }
+
       onClose();
     };
 

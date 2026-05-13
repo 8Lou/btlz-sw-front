@@ -5,5 +5,6 @@
 export function colorMixCss(from: string, to: string, t: number): string {
   const a = (1 - t) * 100;
   const b = t * 100;
+
   return `color-mix(in srgb, ${from} ${a}%, ${to} ${b}%)`;
 }

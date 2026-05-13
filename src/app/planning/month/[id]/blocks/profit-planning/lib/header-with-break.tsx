@@ -6,6 +6,8 @@ export function headerWithBreak(before: string, after: string) {
       {after}
     </>
   );
+
   HeaderWithBreak.displayName = `HeaderBr(${before}|${after})`;
+
   return HeaderWithBreak;
 }

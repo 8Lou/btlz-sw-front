@@ -4,6 +4,7 @@ import type { WbTag } from './model';
 
 export async function getTags(workspaceId: number): Promise<WbTag[]> {
   const url = new URL(`${API_URL}/wb-tags`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   return apiJson<WbTag[]>(url.toString(), {
@@ -13,6 +14,7 @@ export async function getTags(workspaceId: number): Promise<WbTag[]> {
 
 export async function addNewTag<T>(workspaceId: number, tag: { name: string }): Promise<T> {
   const url = new URL(`${API_URL}/wb-tags`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   return apiJson<T>(url.toString(), {
@@ -26,6 +28,7 @@ export async function updateTag<T>(
   tag: { name: string; id: number | string },
 ): Promise<T> {
   const url = new URL(`${API_URL}/wb-tags`);
+
   url.searchParams.append('tagId', tag.id.toString());
   url.searchParams.append('workspaceId', workspaceId.toString());
 
@@ -37,6 +40,7 @@ export async function updateTag<T>(
 
 export async function deleteTag<T>(workspaceId: number, tag: { id: number | string }): Promise<T> {
   const url = new URL(`${API_URL}/wb-tags`);
+
   url.searchParams.append('tagId', tag.id.toString());
   url.searchParams.append('workspaceId', workspaceId.toString());
 
@@ -51,6 +55,7 @@ export async function addTagsToCard<T>(
 ): Promise<T> {
   const { sid, nmId, tagIds } = data;
   const url = new URL(`${API_URL}/wb-tags/cards/${sid}/${nmId}/add`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   return apiJson<T>(url.toString(), {
@@ -65,6 +70,7 @@ export async function deleteTagFromCard<T>(
 ): Promise<T> {
   const { sid, nmId, tagId } = data;
   const url = new URL(`${API_URL}/wb-tags/cards/${sid}/${nmId}/tags/${tagId}`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   return apiJson<T>(url.toString(), {

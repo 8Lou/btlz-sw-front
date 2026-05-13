@@ -35,6 +35,7 @@ describe('useProductSelect', () => {
         onClose,
       }),
     );
+
     expect(result.current.selectedProductIds).toEqual([1]);
     act(() => result.current.setSearchValue('Apple'));
     expect(result.current.filteredProducts).toHaveLength(1);
@@ -51,6 +52,7 @@ describe('useProductSelect', () => {
         onClose,
       }),
     );
+
     act(() => result.current.handleApply());
     expect(onApply).toHaveBeenCalledWith([2]);
     expect(onClose).toHaveBeenCalled();
@@ -67,6 +69,7 @@ describe('useProductSelect', () => {
         onClose,
       }),
     );
+
     act(() => result.current.handleReset());
     expect(result.current.selectedProductIds).toEqual([]);
   });

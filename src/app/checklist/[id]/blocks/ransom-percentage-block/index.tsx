@@ -14,6 +14,7 @@ const commonThClassName = clsx(
 );
 const ransomPercentageThClassName = clsx(commonThClassName, '!text-center', 'leading-[120%]');
 const ransomPercentageTdClassName = clsx('flex items-center justify-center p-0! bg-white');
+
 type BuyoutPercentValue = number | GradientValue | null | undefined;
 const BUYOUT_PERCENT_GRADIENT_BREAKPOINTS = [0, 0.5, 1];
 const buyoutPercentGradientScale = COLOR_SCALES.unit(BUYOUT_PERCENT_GRADIENT_BREAKPOINTS);
@@ -26,12 +27,15 @@ const isGradientValue = (value: BuyoutPercentValue): value is GradientValue =>
 
 const getNumericValue = (value: BuyoutPercentValue): number | null => {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
+
   if (isGradientValue(value) && Number.isFinite(value.value)) return value.value;
+
   return null;
 };
 
 const getGradientRatio = (value: BuyoutPercentValue): number | null => {
   if (!isGradientValue(value)) return null;
+
   return Number.isFinite(value.gradientValue) ? value.gradientValue : null;
 };
 
@@ -41,8 +45,11 @@ const getBuyoutPercentColorByGradient = (
   max: number | null,
 ): string | null => {
   if (ratio === null || min === null || max === null) return 'var(--color-white)';
+
   if (max <= min || ratio <= min) return 'var(--color-white)';
+
   const normalizedRatio = (ratio - min) / (max - min);
+
   return buyoutPercentGradientScale(Math.max(0, Math.min(1, normalizedRatio)));
 };
 
@@ -52,7 +59,9 @@ const getBuyoutPercentColor = (
   max: number | null,
 ): string | null => {
   if (value === null || min === null || max === null) return null;
+
   if (max <= min) return null;
+
   return COLOR_SCALES.checklist([min, max])(value);
 };
 
@@ -62,9 +71,11 @@ const getBuyoutPercentMinMax = (
 ): { min: number | null; max: number | null } => {
   const values = rows.reduce<number[]>((acc, row) => {
     const value = getNumericValue(row[fieldName]);
+
     if (value !== null) {
       acc.push(value);
     }
+
     return acc;
   }, []);
 
@@ -80,9 +91,11 @@ const getBuyoutPercentGradientMinMax = (
 ): { min: number | null; max: number | null } => {
   const ratios = rows.reduce<number[]>((acc, row) => {
     const ratio = getGradientRatio(row[fieldName]);
+
     if (ratio !== null) {
       acc.push(ratio);
     }
+
     return acc;
   }, []);
 
@@ -126,6 +139,7 @@ const ransomPercentageColumns = [
       getExportValue: (cell) => {
         const raw = cell.getValue();
         const value = getNumericValue(raw);
+
         return value !== null ? (formatPercent(value) ?? '') : '';
       },
     },
@@ -174,6 +188,7 @@ const ransomPercentageColumns = [
       getExportValue: (cell) => {
         const raw = cell.getValue();
         const value = getNumericValue(raw);
+
         return value !== null ? (formatPercent(value) ?? '') : '';
       },
     },

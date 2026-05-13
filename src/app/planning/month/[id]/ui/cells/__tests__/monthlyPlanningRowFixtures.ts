@@ -119,6 +119,7 @@ export const defaultRowData: MonthlyPlanningRow = {
 
 export function createMockRow(original: Partial<MonthlyPlanningRow>): Row<MonthlyPlanningRow> {
   const data = { ...defaultRowData, ...original };
+
   return {
     id: String(data.nmId),
     index: 0,
@@ -143,6 +144,7 @@ export function createMockRow(original: Partial<MonthlyPlanningRow>): Row<Monthl
 describe('monthlyPlanningRowFixtures', () => {
   it('creates valid mock row', () => {
     const row = createMockRow({ nmId: 1 });
+
     expect(row.original.nmId).toBe(1);
   });
 });

@@ -17,8 +17,7 @@ export const FooterTableControlPanel = ({
   totalPages,
   startIndex,
   endIndex,
-}: FooterTableControlPanelProps) => {
-  return (
+}: FooterTableControlPanelProps) => (
     <div className="sticky bottom-0 z-30 bg-white border-t border-gray-200 shadow-lg">
       <div className="p-4">
         <div className="flex justify-end mb-4">
@@ -57,4 +56,3 @@ export const FooterTableControlPanel = ({
       </div>
     </div>
   );
-};

@@ -16,9 +16,13 @@ const sppGreenColorScale = COLOR_SCALES.checklistSppGreen([0, 1]);
 
 const getGradientField = (row: ChecklistRow, fieldName: string): GradientValue | null => {
   const rawValue = row[fieldName as keyof ChecklistRow];
+
   if (typeof rawValue !== 'object' || rawValue === null) return null;
+
   const candidate = rawValue as Partial<GradientValue>;
+
   if (typeof candidate.value !== 'number' || !Number.isFinite(candidate.value)) return null;
+
   const gradientValue =
     typeof candidate.gradientValue === 'number' && Number.isFinite(candidate.gradientValue)
       ? candidate.gradientValue
@@ -152,7 +156,9 @@ const formatPrimaryValue = (
   valueType: marginalityColumnConfig['valueType'],
 ): string => {
   if (value === null) return '—';
+
   if (valueType === 'rub') return formatCurrencyRubNullable(value);
+
   if (valueType === 'percent') {
     return formatPercentWithOptions(value, {
       fractionDigits: 2,
@@ -161,17 +167,25 @@ const formatPrimaryValue = (
       roundingDigits: 2,
     });
   }
+
   return formatNumberNullable(value, 2);
 };
 
 const getKrrrCellBackground = (value: number | null): string | undefined => {
   if (value === null) return undefined;
+
   if (value === 0) return '#FFFFFF';
+
   if (value < 0.2) return '#EA9999';
+
   if (value < 0.3) return '#F4CCCC';
+
   if (value < 0.5) return '#FDE5CD';
+
   if (value < 0.7) return '#D9EAD3';
+
   if (value < 0.8) return '#94C47D';
+
   return '#57BB8A';
 };
 
@@ -180,6 +194,7 @@ const getSppCellBackground = (
   defaultGradientColor: string | undefined,
 ): string | undefined => {
   if (value !== null && value < 0.12) return '#FFFFFF';
+
   return defaultGradientColor;
 };
 
@@ -188,6 +203,7 @@ const getNegativeValueAlertBackground = (
   defaultGradientColor: string | undefined,
 ): string | undefined => {
   if (value !== null && value < 0) return '#F4CCCC';
+
   return defaultGradientColor;
 };
 
@@ -252,6 +268,7 @@ const createmarginalityColumn = (config: marginalityColumnConfig) =>
         value,
         gradientCellBackgroundColor,
       );
+
       return (
         <div
           className="w-full h-full flex gap-1 justify-center items-center overflow-hidden"

@@ -1,4 +1,5 @@
 'use client';
+
 import React, { useEffect, useState, useMemo } from 'react';
 import VideoFilePlayIcon from '@/icons/VideoFilePlayIcon';
 import Button from '@/shared/ui/button/Button';
@@ -27,14 +28,17 @@ const EducationModal = () => {
 
   useEffect(() => {
     setMounted(true);
+
     if (!curEducationPageName) return;
 
     const allEducations = readFromLocalStorage('education');
 
     if (!allEducations) {
       const initial = Object.fromEntries(educationPages.map((page) => [page, true]));
+
       saveToLocalStorage('education', initial);
       setShowEducation(true);
+
       return;
     }
 
@@ -43,7 +47,9 @@ const EducationModal = () => {
 
   const handleSkip = () => {
     if (!curEducationPageName) return;
+
     const all = readFromLocalStorage('education') || {};
+
     saveToLocalStorage('education', { ...all, [curEducationPageName]: false });
     setShowEducation(false);
     setShowPlayerModal(false);

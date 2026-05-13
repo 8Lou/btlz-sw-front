@@ -13,8 +13,11 @@ const financesThStyles = () => ({
 
 const formatPositiveNegative = (value: string | number | null) => {
   const numberValue = Number(value);
+
   if (numberValue > 0) return { background: 'var(--color-cell-positive)' };
+
   if (numberValue < 0) return { background: 'var(--color-cell-negative)' };
+
   return {};
 };
 
@@ -59,9 +62,7 @@ const finalFinancesWithoutCRR = [
           tooltipText:
             'Расчетная маржинальность с учетом всех расходов на ВБ по UNIT экономике, по средней цене до СПП',
           thStyles: financesThStyles,
-          tdStyles: (row) => {
-            return margWithoutAdvScale(Number(row.margWithoutAdv));
-          },
+          tdStyles: (row) => margWithoutAdvScale(Number(row.margWithoutAdv)),
         },
         cell: ({ row }) => formatPercentOrDash(row.original.margWithoutAdv),
       }),
@@ -76,6 +77,7 @@ const finalFinancesWithoutCRR = [
           thStyles: financesThStyles,
           tdStyles: (row) => {
             if (row.roiWithoutAdv == null) return {};
+
             return roiWithoutAdvScale(Number(row.roiWithoutAdv));
           },
         },

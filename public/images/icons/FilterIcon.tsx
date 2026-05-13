@@ -6,8 +6,7 @@ const FilterIcon = ({
   height = 13,
   color = 'var(--color-gray-700)',
   className = '',
-}: IconProps) => {
-  return (
+}: IconProps) => (
     <svg
       width={width}
       height={height}
@@ -22,6 +21,5 @@ const FilterIcon = ({
       />
     </svg>
   );
-};
 
 export default FilterIcon;

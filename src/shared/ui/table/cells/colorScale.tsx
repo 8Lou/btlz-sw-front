@@ -27,16 +27,18 @@ export interface ColorMixStop {
 function hexToRgb(hex: Color): [number, number, number] {
   const clean = hex.replace('#', '');
   const int = parseInt(clean, 16);
+
   return [(int >> 16) & 255, (int >> 8) & 255, int & 255];
 }
 
 function rgbToHex(r: number, g: number, b: number): Color {
-  return '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+  return `#${  [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
 }
 
 function interpolateColor(colorA: Color, colorB: Color, t: number): Color {
   const [r1, g1, b1] = hexToRgb(colorA);
   const [r2, g2, b2] = hexToRgb(colorB);
+
   return rgbToHex(r1 + (r2 - r1) * t, g1 + (g2 - g1) * t, b1 + (b2 - b1) * t);
 }
 
@@ -60,9 +62,11 @@ export function createColorScale(options: ColorScaleOptions): ColorScaleFunction
   if (colors.length < 2) {
     throw new Error('At least 2 colors are required');
   }
+
   if (breakpoints.length < 2) {
     throw new Error('At least 2 breakpoints are required (min and max)');
   }
+
   if (!isAscending(breakpoints)) {
     throw new Error('Breakpoints must be in strictly ascending order');
   }
@@ -74,12 +78,15 @@ export function createColorScale(options: ColorScaleOptions): ColorScaleFunction
 
   return function getColor(value: number): Color {
     if (value <= min) return colors[0];
+
     if (value >= max) return colors[colors.length - 1];
 
     let t = 0;
+
     for (let i = 0; i < bpSegments; i++) {
       if (value <= breakpoints[i + 1]) {
         const localT = (value - breakpoints[i]) / (breakpoints[i + 1] - breakpoints[i]);
+
         t = (i + localT) / bpSegments;
         break;
       }
@@ -95,10 +102,15 @@ export function createColorScale(options: ColorScaleOptions): ColorScaleFunction
 
 function matchesThresholdRule(value: number, rule: ThresholdColorRule): boolean {
   if (rule.equals !== undefined && value !== rule.equals) return false;
+
   if (rule.lt !== undefined && !(value < rule.lt)) return false;
+
   if (rule.lte !== undefined && !(value <= rule.lte)) return false;
+
   if (rule.gt !== undefined && !(value > rule.gt)) return false;
+
   if (rule.gte !== undefined && !(value >= rule.gte)) return false;
+
   return true;
 }
 
@@ -106,9 +118,7 @@ export function createThresholdColorScale(
   rules: readonly ThresholdColorRule[],
   defaultColor: Color = '',
 ): ColorScaleFunction {
-  return (value: number) => {
-    return rules.find((rule) => matchesThresholdRule(value, rule))?.color ?? defaultColor;
-  };
+  return (value: number) => rules.find((rule) => matchesThresholdRule(value, rule))?.color ?? defaultColor;
 }
 
 export function createColorMixScale(stops: readonly ColorMixStop[]): ColorScaleFunction {
@@ -120,12 +130,15 @@ export function createColorMixScale(stops: readonly ColorMixStop[]): ColorScaleF
 
   return (value: number) => {
     const clamped = Math.min(1, Math.max(0, value));
+
     for (let i = 0; i < sortedStops.length - 1; i++) {
       const a = sortedStops[i];
       const b = sortedStops[i + 1];
+
       if (clamped <= b.t) {
         const span = b.t - a.t;
         const localT = span === 0 ? 0 : (clamped - a.t) / span;
+
         return colorMixCss(a.color, b.color, localT);
       }
     }
@@ -150,6 +163,7 @@ export function getComparisonColor(
 
   const equalPasses = options.equalPasses ?? true;
   const passes = equalPasses ? value >= benchmark : value > benchmark;
+
   return passes
     ? (options.pass ?? COLOR_SCALE_COLORS.cell.positive)
     : (options.fail ?? COLOR_SCALE_COLORS.cell.negative);
@@ -168,8 +182,11 @@ export function getOrderedComparisonColor(
   ) {
     return options.fallback ?? options.equal;
   }
+
   if (value > benchmark) return options.greater;
+
   if (value < benchmark) return options.less;
+
   return options.equal;
 }
 
@@ -314,24 +331,18 @@ export const COLOR_SCALES = {
       { t: 0, color: COLOR_SCALE_COLORS.token.yellow120 },
       { t: 1, color: COLOR_SCALE_COLORS.token.yellow320 },
     ]),
-  unit: (breakpoints: number[]) => {
-    return createColorScale({
+  unit: (breakpoints: number[]) => createColorScale({
       colors: [COLORS.RED, COLORS.YELLOW, COLORS.GREEN],
-      breakpoints: breakpoints,
-    });
-  },
-  checklist: (breakpoints: number[]) => {
-    return createColorScale({
+      breakpoints,
+    }),
+  checklist: (breakpoints: number[]) => createColorScale({
       colors: [COLORS.WHITE, COLORS.GREEN],
-      breakpoints: breakpoints,
-    });
-  },
-  cr: (breakpoints: number[]) => {
-    return createColorScale({
+      breakpoints,
+    }),
+  cr: (breakpoints: number[]) => createColorScale({
       colors: [COLORS.PINK, COLORS.ORANGE, COLORS.YELLOW, COLORS.GREEN_LIGHT, COLORS.GREEN],
-      breakpoints: breakpoints,
-    });
-  },
+      breakpoints,
+    }),
   conversionsSumGradient: () =>
     createColorScale({
       colors: CHECKLIST_CONVERSION_SUM_STOPS,

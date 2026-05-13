@@ -8,8 +8,7 @@ interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement
   error?: boolean;
 }
 
-const Textarea = ({ label, error, className, ...props }: TextareaProps) => {
-  return (
+const Textarea = ({ label, error, className, ...props }: TextareaProps) => (
     <div className={styles.container}>
       {label && <label className={styles.label}>{label}</label>}
       <textarea
@@ -18,7 +17,6 @@ const Textarea = ({ label, error, className, ...props }: TextareaProps) => {
       />
     </div>
   );
-};
 
 export { Textarea };
 export default Textarea;

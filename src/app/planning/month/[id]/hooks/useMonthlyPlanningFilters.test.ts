@@ -14,6 +14,7 @@ const useFiltersWithState = (initialFilters?: Partial<MonthlyPlanningFilters>) =
     ...initialFilters,
   });
   const handlers = useMonthlyPlanningFilters({ setFilters });
+
   return { filters, ...handlers };
 };
 

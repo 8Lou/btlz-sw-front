@@ -26,7 +26,7 @@ interface SelectProps {
   style?: React.CSSProperties;
 }
 
-export function Select({
+export const Select = ({
   label,
   value,
   onChange,
@@ -42,7 +42,7 @@ export function Select({
   isLoading = false,
   hasError = false,
   style,
-}: SelectProps) {
+}: SelectProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0, width: 0 });
   const [isMounted, setIsMounted] = useState(false);
@@ -70,6 +70,7 @@ export function Select({
     const updatePosition = () => {
       if (triggerRef.current && isOpen) {
         const rect = triggerRef.current.getBoundingClientRect();
+
         setPosition({
           top: rect.bottom + window.scrollY + 8,
           left: rect.left + window.scrollX,
@@ -96,29 +97,19 @@ export function Select({
     setIsMounted(true);
   }, []);
 
-  const getVariantClass = () => {
-    return variant === 'default-active' ? styles.defaultActive : styles.default;
-  };
+  const getVariantClass = () => variant === 'default-active' ? styles.defaultActive : styles.default;
 
-  const getDropdownVariantClass = () => {
-    return variant === 'default-active' ? styles.dropdownDefaultActive : styles.dropdownDefault;
-  };
+  const getDropdownVariantClass = () => variant === 'default-active' ? styles.dropdownDefaultActive : styles.dropdownDefault;
 
-  const getSizeClass = () => {
-    return size === 'sm' ? styles.sm : size === 'lg' ? styles.lg : styles.md;
-  };
+  const getSizeClass = () => size === 'sm' ? styles.sm : size === 'lg' ? styles.lg : styles.md;
 
-  const getOptionSizeClass = () => {
-    return size === 'sm' ? styles.optionSm : size === 'lg' ? styles.optionLg : styles.optionMd;
-  };
+  const getOptionSizeClass = () => size === 'sm' ? styles.optionSm : size === 'lg' ? styles.optionLg : styles.optionMd;
 
-  const getDropdownTextSizeClass = () => {
-    return size === 'sm'
+  const getDropdownTextSizeClass = () => size === 'sm'
       ? styles.dropdownTextSm
       : size === 'lg'
         ? styles.dropdownTextLg
         : styles.dropdownTextMd;
-  };
 
   const getWidthClass = () => {
     if (width === undefined) return '';
@@ -139,6 +130,7 @@ export function Select({
         260: styles.width260,
         280: styles.width280,
       };
+
       return widthMap[width] || styles.width200;
     }
 
@@ -181,6 +173,7 @@ export function Select({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
+
                   if (!disabled) {
                     handleSelect(id);
                   }

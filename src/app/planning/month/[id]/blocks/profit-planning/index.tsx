@@ -18,14 +18,19 @@ import { getMarginBackgroundColor, getColumnMinMax, headerWithBreak } from './li
 /** Значение для отображения/редактирования: API может отдать строку, пока нормализация строки не прошла. */
 function planningCellNumericValue(raw: unknown): number | null {
   if (raw === null || raw === undefined) return null;
+
   if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
+
   if (typeof raw === 'string') {
     const s = raw.trim();
+
     if (!s) return null;
 
     const n = Number(s.replace(',', '.'));
+
     return Number.isFinite(n) ? n : null;
   }
+
   return null;
 }
 
@@ -209,9 +214,11 @@ function getRowValue(
   if (config.fieldName) {
     return row[config.fieldName];
   }
+
   if (config.extendedFieldName) {
     return row[config.extendedFieldName];
   }
+
   return null;
 }
 
@@ -240,7 +247,9 @@ const createPlanProfitingColumn = (
       }),
       getExportValue: (cell) => {
         const raw = cell.getValue();
+
         if (typeof raw !== 'number') return '';
+
         return config.format === CELL_FORMAT.RUB
           ? (formatCurrencyRubNullable(raw) ?? '')
           : (formatFractionPercentNullable(raw, 2) ?? '');
@@ -257,6 +266,7 @@ const createPlanProfitingColumn = (
       if (isMarginColumn && rawValue != null) {
         const range = getColumnMinMax(ctx);
         const max = range?.max ?? 0;
+
         marginBgColor = getMarginBackgroundColor(rawValue, max);
       }
 
@@ -265,6 +275,7 @@ const createPlanProfitingColumn = (
           config.format === CELL_FORMAT.RUB
             ? formatCurrencyRubNullable(rawValue)
             : formatFractionPercentNullable(rawValue, 2);
+
         return (
           <div
             className={
@@ -276,6 +287,7 @@ const createPlanProfitingColumn = (
           </div>
         );
       }
+
       const fieldName = (config.fieldName ?? config.extendedFieldName) as keyof MonthlyPlanningRow;
       const formatValue =
         config.format === CELL_FORMAT.RUB

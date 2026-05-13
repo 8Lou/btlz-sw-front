@@ -15,7 +15,7 @@ interface SelectPeriodProps {
   variant?: 'default' | 'outline';
 }
 
-export function SelectPeriod({ value, onChange, variant = 'default' }: SelectPeriodProps) {
+export const SelectPeriod = ({ value, onChange, variant = 'default' }: SelectPeriodProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -27,10 +27,12 @@ export function SelectPeriod({ value, onChange, variant = 'default' }: SelectPer
 
   useEffect(() => {
     document.addEventListener('mousedown', handleClickOutside);
+
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   let variantClass = '';
+
   switch (variant) {
     case 'outline':
       variantClass = 'border border-blue-300 text-blue-700 hover:bg-blue-50';

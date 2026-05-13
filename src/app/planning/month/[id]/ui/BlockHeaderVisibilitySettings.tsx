@@ -13,9 +13,13 @@ import { useMemo, useState } from 'react';
 
 function getHeaderLabel<TRowData>(column: Column<TRowData, unknown>): string {
   const meta = column.columnDef.meta;
+
   if (meta?.headerLabel) return meta.headerLabel;
+
   const h = column.columnDef.header;
+
   if (typeof h === 'string') return h;
+
   return column.id ?? '';
 }
 
@@ -27,6 +31,7 @@ function getIsVisible<TRowData>(column: Column<TRowData, unknown>): boolean {
   if (column.columns.length) {
     return column.columns.some((c) => c.getIsVisible());
   }
+
   return column.getIsVisible();
 }
 
@@ -36,6 +41,7 @@ function handleToggleVisibility<TRowData>(
 ): void {
   if (column.columns.length) {
     const newValue = value !== undefined ? value : !getIsVisible(column);
+
     column.toggleVisibility(newValue);
     column.columns.forEach((c) => handleToggleVisibility(c, newValue));
   } else {
@@ -53,11 +59,17 @@ export default function BlockHeaderVisibilitySettings<TRowData extends RowData>(
     () =>
       table.getAllColumns().filter((column) => {
         const meta = column.columnDef.meta;
+
         if (meta?.isSeparator) return false;
+
         if (column.id.startsWith('section_')) return false;
+
         if (column.id === 'nm_id') return false;
+
         const label = getHeaderLabel(column);
+
         if (!label || label.trim() === '') return false;
+
         return !!meta?.blockId;
       }),
     [table],

@@ -16,13 +16,16 @@ function toComparable(value: unknown): string | number {
   if (typeof value === 'string') {
     if (/^\d{2}\.\d{2}\.\d{4}$/.test(value)) {
       const [day, month, year] = value.split('.');
+
       return new Date(`${year}-${month}-${day}`).getTime();
     }
+
     return value.toLowerCase();
   }
 
   if (typeof value === 'object') {
     const primitive = (value as { valueOf: () => unknown }).valueOf?.();
+
     if (primitive !== value) {
       return toComparable(primitive);
     }
@@ -44,6 +47,7 @@ export function sortTableData<T extends Record<string, unknown>>(
   }
 
   const column = columns.find((col) => col.key === sortKey && col.sortable);
+
   if (!column) {
     return dataCopy;
   }

@@ -33,7 +33,7 @@ export type FilterPopoverProps = {
   triggerBlock?: boolean;
 };
 
-export function FilterPopoverTrigger({
+export const FilterPopoverTrigger = ({
   placement = 'bottom',
   open: controlledOpen,
   defaultOpen = false,
@@ -51,7 +51,7 @@ export function FilterPopoverTrigger({
   disabled = false,
   className,
   triggerBlock = false,
-}: FilterPopoverProps) {
+}: FilterPopoverProps) => {
   const [uncontrolledOpen, setUncontrolledOpen] = useState<boolean>(defaultOpen);
   const isControlled = controlledOpen !== undefined;
   const isOpen = isControlled ? !!controlledOpen : uncontrolledOpen;
@@ -59,7 +59,9 @@ export function FilterPopoverTrigger({
   const setOpen = useCallback(
     (next: boolean) => {
       if (next && disabled) return;
+
       if (!isControlled) setUncontrolledOpen(next);
+
       onOpenChange?.(next);
     },
     [disabled, isControlled, onOpenChange],
@@ -67,6 +69,7 @@ export function FilterPopoverTrigger({
 
   useEffect(() => {
     if (!disabled || !isOpen) return;
+
     setOpen(false);
   }, [disabled, isOpen, setOpen]);
 

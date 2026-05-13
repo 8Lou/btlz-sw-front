@@ -21,7 +21,9 @@ function findPreviousRecord(
 
   for (const record of allRecords) {
     if (!record.isSaved) continue;
+
     if (!isBefore(record.entryDate, targetDate)) continue;
+
     if (isSameDay(record.entryDate, targetDate)) continue;
 
     if (!best || isBefore(best.entryDate, record.entryDate)) {
@@ -39,12 +41,14 @@ function applyInheritedValues(
   if (!inheritedItems || inheritedItems.length === 0) return items;
 
   const inheritedMap = new Map<string, ExpenseItem>();
+
   for (const item of inheritedItems) {
     inheritedMap.set(item.barcode, item);
   }
 
   return items.map((item) => {
     const inherited = inheritedMap.get(item.barcode);
+
     if (!inherited) return item;
 
     return {
@@ -84,12 +88,11 @@ export const useExpenseAccounting = (
     const serverRecordsWithoutDraft = serverRecords.filter(
       (server) => !draftRecords.some((draft) => isSameDay(draft.entryDate, server.entryDate)),
     );
+
     return [...notSavedDraftRecords, ...savedDraftRecords, ...serverRecordsWithoutDraft];
   }, [serverRecords, draftRecords]);
 
-  const hasDraftChanges = useMemo(() => {
-    return draftRecords.some((r) => !r.isSaved);
-  }, [draftRecords]);
+  const hasDraftChanges = useMemo(() => draftRecords.some((r) => !r.isSaved), [draftRecords]);
 
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const createMutation = useCreateExpenseAccounting(workspaceId);
@@ -103,6 +106,7 @@ export const useExpenseAccounting = (
         entryDate: date,
         items: options.map((option) => {
           const existingItem = existingRecord?.items.find((i) => i.barcode === option.barcode);
+
           return {
             barcode: option.barcode,
             additionalCosts: existingItem?.additionalCosts ?? null,
@@ -115,6 +119,7 @@ export const useExpenseAccounting = (
 
       setDraftRecords((prev) => {
         const filtered = prev.filter((r) => !isSameDay(r.entryDate, date));
+
         return [newRecord, ...filtered];
       });
     },
@@ -142,13 +147,16 @@ export const useExpenseAccounting = (
               ),
             };
           }
+
           return record;
         }),
       );
 
       setErrors((prev) => {
         const newErrors = { ...prev };
+
         delete newErrors[entryDate.getTime()];
+
         return newErrors;
       });
     },
@@ -158,6 +166,7 @@ export const useExpenseAccounting = (
   const handleCreateRecord = useCallback(
     async (recordDateFrom: Date) => {
       const recordToCreate = draftRecords.find((r) => isSameDay(r.entryDate, recordDateFrom));
+
       if (!recordToCreate || recordToCreate.isSaved) return;
 
       const allRecords = mergedRecords;
@@ -179,6 +188,7 @@ export const useExpenseAccounting = (
           ...prev,
           [recordDateFrom.getTime()]: recordErrors,
         }));
+
         return;
       }
 
@@ -199,7 +209,9 @@ export const useExpenseAccounting = (
 
         setErrors((prev) => {
           const newErrors = { ...prev };
+
           delete newErrors[recordDateFrom.getTime()];
+
           return newErrors;
         });
 

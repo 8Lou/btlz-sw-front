@@ -17,7 +17,9 @@ describe('ChipsWithOverflow', () => {
   const flushRaf = (max = 20) => {
     for (let i = 0; i < max; i += 1) {
       if (rafQueue.length === 0) return;
+
       const batch = rafQueue;
+
       rafQueue = [];
       act(() => {
         batch.forEach((cb) => cb(0));
@@ -37,16 +39,20 @@ describe('ChipsWithOverflow', () => {
       configurable: true,
       get() {
         const parent = this.parentElement;
+
         if (!parent) return 0;
+
         const children = Array.from(parent.children);
         const idx = children.indexOf(this);
         const perRow = 2;
+
         return Math.floor(Math.max(0, idx) / perRow) * 10;
       },
     });
 
     global.requestAnimationFrame = ((cb: FrameRequestCallback) => {
       rafQueue.push(cb);
+
       return rafQueue.length;
     }) as unknown as typeof global.requestAnimationFrame;
 
@@ -59,9 +65,11 @@ describe('ChipsWithOverflow', () => {
     if (originalOffsetTop) {
       Object.defineProperty(HTMLElement.prototype, 'offsetTop', originalOffsetTop);
     }
+
     if (originalOffsetParent) {
       Object.defineProperty(HTMLElement.prototype, 'offsetParent', originalOffsetParent);
     }
+
     global.requestAnimationFrame = originalRaf;
     global.cancelAnimationFrame = originalCaf;
   });

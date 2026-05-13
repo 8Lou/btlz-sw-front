@@ -1,4 +1,5 @@
 'use client';
+
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 
 export const INVALID_WORKSPACE_ID_MESSAGE = 'Неверный ID рабочего пространства';

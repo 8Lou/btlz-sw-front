@@ -87,6 +87,7 @@ function getPercentSummaryHeaderBenchmark(
   meta: ConversionsTableMeta | undefined,
 ): number {
   if (!meta) return 0;
+
   switch (columnId) {
     case 'conversions_basket_addToCartConversion':
       return normalizePercentHeaderBenchmark(meta.conversionsSummaryBenchmarkAddToCart);
@@ -105,9 +106,12 @@ function getSummaryPercentHeaderUfStyle(
   meta: ConversionsTableMeta | undefined,
 ): CSSProperties | undefined {
   if (!CONVERSIONS_SUMMARY_PERCENT_HEADER_UF_COLUMN_IDS.has(columnId)) return undefined;
+
   const benchmark = getPercentSummaryHeaderBenchmark(columnId, meta);
   const v = unwrapChecklistNumeric(summaryRaw);
+
   if (typeof v !== 'number' || !Number.isFinite(v)) return undefined;
+
   return backgroundColorStyle(
     getComparisonColor(v, benchmark, {
       pass: COLOR_SCALE_COLORS.semantic.positiveSoft,
@@ -174,33 +178,46 @@ const renderConversionColumnBadge = (columnId: string, meta?: ConversionsTableMe
 const formatSummaryText = (raw: unknown, format: ConversionMetricFormat): string => {
   if (typeof raw !== 'number' || !Number.isFinite(raw)) {
     if (format === 'currency') return formatCurrencyRub(0);
+
     if (format === 'fractionPercent') return formatPercent(0);
+
     return formatNumber(0, 0);
   }
+
   if (format === 'currency') return formatCurrencyRub(raw);
+
   if (format === 'fractionPercent') return formatPercent(raw);
+
   return formatNumber(raw, 0);
 };
 
 const formatCellText = (raw: unknown, format: ConversionMetricFormat): string => {
   if (typeof raw !== 'number' || !Number.isFinite(raw)) return '—';
+
   if (format === 'currency') return formatCurrencyRubNullable(raw) ?? '';
+
   if (format === 'fractionPercent') return formatPercent(raw);
+
   return formatNumber(raw, 0);
 };
 
 const exportCellValue = (raw: unknown, format: ConversionMetricFormat): string => {
   if (typeof raw !== 'number' || !Number.isFinite(raw)) return '';
+
   if (format === 'currency') return formatNumber(raw, 2);
+
   if (format === 'fractionPercent') return formatPercent(raw);
+
   return formatNumber(raw, 0);
 };
 
 const pickConditionalStyle = (ctx: ConversionFormatContext, rules?: ConversionFormatRule[]) => {
   if (!rules?.length) return {};
+
   for (const rule of rules) {
     if (rule.when(ctx)) {
       const fromGetStyle = rule.getStyle?.(ctx);
+
       return {
         className: rule.cellClassName,
         style: { ...rule.style, ...fromGetStyle },
@@ -302,6 +319,7 @@ const createMetricColumn = (
       );
 
       const hasInlineBg = picked.style?.backgroundColor != null;
+
       return (
         <div
           className={clsx(!hasInlineBg && 'bg-white!', picked.className, STYLES.cell)}
@@ -479,6 +497,7 @@ export const conversionsCardCrColumn = columnHelper.accessor(
       );
 
       const hasInlineBg = picked.style?.backgroundColor != null;
+
       return (
         <div
           className={clsx(!hasInlineBg && 'bg-white!', picked.className, STYLES.cell)}

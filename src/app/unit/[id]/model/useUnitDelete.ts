@@ -26,11 +26,13 @@ export function useUnitDelete({ workspaceId, onSuccess }: UseUnitDeleteOptions) 
 
   const handleDeleteConfirmed = async () => {
     setIsDeleting(true);
+
     try {
       const body =
         selectedItems.length === 1
           ? createDeleteItem(selectedItems[0])
           : { items: selectedItems.map(createDeleteItem) };
+
       await deleteUnitData(body);
       showToast('Удаление успешно', ToastType.Access);
       setIsDeleteModalOpen(false);

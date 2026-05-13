@@ -15,6 +15,7 @@ export const useUnitCalcSignal = (clientIds: number[]) => {
   useEffect(() => {
     if (!isAuth) {
       disconnect();
+
       return;
     }
 
@@ -22,15 +23,18 @@ export const useUnitCalcSignal = (clientIds: number[]) => {
 
     if (clientIdsKey && token) {
       const parsedIds = clientIdsKey.split(',').map(Number);
+
       connect(BASE_URL, token, parsedIds);
     }
   }, [isAuth, clientIdsKey, connect, disconnect]);
 
   const errors = useMemo((): UnitCalcError[] => {
     const list: UnitCalcError[] = [];
+
     Object.values(statuses).forEach((s) => {
       if (s.errors?.length) list.push(...s.errors);
     });
+
     return list;
   }, [statuses]);
 
@@ -44,10 +48,12 @@ export const useUnitCalcSignal = (clientIds: number[]) => {
 
   const lastPayloadByKey = useMemo(() => {
     const map: Record<string, Record<string, unknown>> = {};
+
     Object.entries(statuses).forEach(([key, statusValue]) => {
       if (statusValue.unitData && statusValue.status === 'done')
         map[key] = statusValue.unitData as Record<string, unknown>;
     });
+
     return map;
   }, [statuses]);
 

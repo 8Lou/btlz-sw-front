@@ -62,18 +62,26 @@ const getTabFromString = (
   tariffsEnabled: boolean,
 ): SettingsTab => {
   if (tabString === 'tokens') return SettingsTab.Tokens;
+
   if (tabString === 'roles') return SettingsTab.Roles;
+
   if (tabString === 'tarrif' || tabString === 'tariff')
     return tariffsEnabled ? SettingsTab.Tariff : SettingsTab.Profile;
+
   if (tabString === 'tax-rate') return SettingsTab.TaxRate;
+
   return SettingsTab.Profile;
 };
 
 const getTabString = (tab: SettingsTab): SettingsTabParam => {
   if (tab === SettingsTab.Tokens) return 'tokens';
+
   if (tab === SettingsTab.Roles) return 'roles';
+
   if (tab === SettingsTab.Tariff) return 'tarrif';
+
   if (tab === SettingsTab.TaxRate) return 'tax-rate';
+
   return 'profile';
 };
 
@@ -113,6 +121,7 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
 
     const wid =
       workspaceId ?? (user?.workspaceIds?.[0] != null ? String(user.workspaceIds[0]) : undefined);
+
     if (wid) {
       router.replace(routes.SETTINGS_TAB(wid, 'profile'));
     } else {
@@ -148,6 +157,7 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
       .catch((error: unknown) => {
         const message =
           error instanceof Error ? error.message : 'Не удалось загрузить пользователей';
+
         showToast(message, ToastType.Error);
         console.error(error);
       });
@@ -155,7 +165,9 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
 
   useEffect(() => {
     if (!hasWorkspace) return;
+
     if (hasFetchedUsers.current) return;
+
     hasFetchedUsers.current = true;
 
     fetchUsers();
@@ -164,6 +176,7 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
   useEffect(() => {
     if (justUpdated) {
       const url = new URL(window.location.href);
+
       url.searchParams.delete('justUpdated');
       window.history.replaceState({}, '', url.pathname);
       setJustUpdated(false);
@@ -182,17 +195,21 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
   const handleTabClick = (tab: SettingsTab, requiresWorkspace: boolean) => {
     if (requiresWorkspace && !hasWorkspace) {
       const userWorkspaceId = String(user?.workspaceIds?.[0]);
+
       if (userWorkspaceId && userWorkspaceId !== 'undefined') {
         const tabRoute = routes.SETTINGS_TAB(userWorkspaceId, getTabString(tab));
+
         navigateToWorkspaceRoute(tabRoute, true);
       } else {
         navigateToWorkspaceRoute('', true);
       }
+
       return;
     }
 
     if (workspaceId) {
       const tabRoute = routes.SETTINGS_TAB(workspaceId, getTabString(tab));
+
       router.push(tabRoute);
     } else {
       router.push(routes.SETTINGS_BASE);

@@ -27,13 +27,11 @@ const STYLES = {
 
 export const valuationCountScale = COLOR_SCALES.checklistNegative([0, 1]);
 
-export const cardRatingHeaderScale = (value?: number, conversionValue?: number) => {
-  return getOrderedComparisonColor(value, conversionValue, {
+export const cardRatingHeaderScale = (value?: number, conversionValue?: number) => getOrderedComparisonColor(value, conversionValue, {
     greater: COLOR_SCALE_COLORS.className.cellPositive,
     less: COLOR_SCALE_COLORS.className.cellNegative,
     equal: COLOR_SCALE_COLORS.className.purple100,
   });
-};
 
 const valuationCountColumn: ColumnDef<ChecklistRow> = columnHelper.display({
   id: 'valuationCount',
@@ -49,8 +47,7 @@ const valuationCountColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     tooltipText:
       'Сумма отзывов с оценкой 3* и ниже включительно, за крайние 5 отзывов.\nЕсли товар находится в склейке с другими товарами, то система будет учитывать отзывы именно из склейки - именно так, как видит покупатель',
   },
-  cell: ({ row }) => {
-    return (
+  cell: ({ row }) => (
       <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
         {formatValueOrDash(
           typeof row.original.valuationCount?.value === 'number'
@@ -59,8 +56,7 @@ const valuationCountColumn: ColumnDef<ChecklistRow> = columnHelper.display({
           (v) => formatNumber(v, 0),
         )}
       </div>
-    );
-  },
+    ),
 });
 
 const cardRatingColumn: ColumnDef<ChecklistRow> = columnHelper.display({
@@ -113,13 +109,11 @@ const cardRatingColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     tdClassName: 'p-0!',
     tooltipText: 'Рейтинг товара по отзывам',
   },
-  cell: ({ row }) => {
-    return (
+  cell: ({ row }) => (
       <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden bg-white!">
         {formatNumber(row.original.cardRating, 2)}
       </div>
-    );
-  },
+    ),
 });
 
 export const ratingBlock: ChecklistTableBlock<ChecklistRow> = {

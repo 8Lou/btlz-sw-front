@@ -61,14 +61,17 @@ export const PLANNING_ROW_BLOCKS: PlanningRowBlock<MonthlyPlanningRow>[] = [
 
 function flattenLeafColumnIds<T>(columns: ColumnDef<T>[]): string[] {
   const result: string[] = [];
+
   for (const col of columns) {
     const nested = (col as { columns?: ColumnDef<T>[] }).columns;
+
     if (Array.isArray(nested) && nested.length > 0) {
       result.push(...flattenLeafColumnIds(nested));
     } else if (col.id) {
       result.push(col.id);
     }
   }
+
   return result;
 }
 

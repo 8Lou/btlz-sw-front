@@ -25,11 +25,14 @@ export default function StrategyCell({ row }: { row: Row<MonthlyPlanningRow> }) 
   const handleSelect = async (newValue: Strategy) => {
     if (!STRATEGY_OPTIONS.includes(newValue)) {
       console.error('Invalid strategy:', newValue);
+
       return;
     }
+
     if (!onUpsertAndRefetch) return;
 
     const prevValue = (optimisticStrategy ?? row.original.strategy) || null;
+
     updateRowData(row.original.nmId, { strategy: newValue });
     setIsOpen(false);
 
@@ -48,6 +51,7 @@ export default function StrategyCell({ row }: { row: Row<MonthlyPlanningRow> }) 
   useEffect(() => {
     if (isOpen) {
       const index = value ? memoizedOptions.indexOf(value as Strategy) : -1;
+
       setHighlightedIndex(index >= 0 ? index : -1);
     } else {
       setHighlightedIndex(-1);

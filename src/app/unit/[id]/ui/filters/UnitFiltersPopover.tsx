@@ -148,8 +148,10 @@ export const UnitFiltersPopover = ({
           onChange={(value) => {
             if (value?.value === '') {
               onUpdateFilter('gluing', '');
+
               return;
             }
+
             onUpdateFilter(
               'gluing',
               filterFields?.gluing?.find((el) => el.value === value?.value)!.value,

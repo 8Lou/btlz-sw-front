@@ -103,6 +103,7 @@ const Input: React.FC<InputProps> = ({
     if (!postfixIcon) return null;
 
     const isPasswordInput = type === 'password';
+
     if (isPasswordInput && React.isValidElement(postfixIcon) && !onPostfixIconClick) {
       return React.cloneElement(postfixIcon as React.ReactElement<PasswordToggleProps>, {
         isVisible: showPassword,
@@ -110,6 +111,7 @@ const Input: React.FC<InputProps> = ({
         disabled,
       });
     }
+
     if (onPostfixIconClick) {
       return (
         <button

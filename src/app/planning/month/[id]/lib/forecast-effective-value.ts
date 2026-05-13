@@ -19,12 +19,14 @@ export function computeForecastSum(
   externalSales: number | null | undefined,
 ): number | null {
   if (typeof ordersWithoutExternal !== 'number') return null;
+
   const days =
     typeof forecastDaysInStock === 'number' && forecastDaysInStock > 0 ? forecastDaysInStock : 30;
   const m = typeof marketPercent === 'number' ? marketPercent : 0;
   const s = typeof salesTrend === 'number' ? salesTrend : 0;
   const e = typeof externalSales === 'number' ? externalSales : 0;
   const base = (ordersWithoutExternal / 30) * days;
+
   return base * (1 + m + s + e);
 }
 
@@ -47,5 +49,6 @@ export function getEffectiveForecastValue(
   const computed = isFrontendComputable
     ? computeForecastSum(base, daysInStock, marketPercent, salesTrend, externalSales)
     : null;
+
   return computed ?? row.forecastPlanMonthSum ?? null;
 }

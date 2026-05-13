@@ -9,12 +9,17 @@ export function collectFiniteNumbersFromRows<TRow>(
   excludeZero?: boolean,
 ): number[] {
   const out: number[] = [];
+
   for (const row of rows) {
     const v = getValue(row);
+
     if (typeof v !== 'number' || !Number.isFinite(v)) continue;
+
     if (excludeZero && v === 0) continue;
+
     out.push(v);
   }
+
   return out;
 }
 
@@ -24,6 +29,7 @@ export function collectFiniteNumbersFromRows<TRow>(
  */
 export function linearPercentile(sortedAsc: readonly number[], pPercent: number): number | null {
   if (sortedAsc.length === 0) return null;
+
   if (sortedAsc.length === 1) return sortedAsc[0]!;
 
   const p = Math.min(100, Math.max(0, pPercent));
@@ -55,6 +61,7 @@ export function getNumericColumnMinMaxPercentileUpper<TRow>(
   options?: NumericColumnScaleOptions,
 ): NumericColumnScale {
   const values = collectFiniteNumbersFromRows(rows, getValue, options?.excludeZero);
+
   if (values.length === 0) {
     return { min: null, max: null, columnGradientScaleUpper: null };
   }

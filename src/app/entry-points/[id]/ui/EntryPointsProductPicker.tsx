@@ -32,6 +32,7 @@ function wbFiltersApiToFilterSources(filters: WbCardsFilterGroup[]): FilterSourc
 
 function wbCardPreviewBase(item: ProductSelectItem) {
   const trimmed = item.basket.trim();
+
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
@@ -52,15 +53,19 @@ function wbCardsToFilterSources(items: ProductSelectItem[]): FilterSource[] {
 
 function combineFilterSources(dimensions?: FilterSource[], items?: ProductSelectItem[]) {
   const nmIds = items?.length ? wbCardsToFilterSources(items) : wbCardsToFilterSources([]);
+
   return [...(dimensions ?? []), ...nmIds];
 }
 
 function resolvedFiltersToSearchBody(resolved: Record<string, string[]>): WbCardsSearchRequest {
   const filters: WbCardsSearchFilter[] = [];
+
   for (const [type, values] of Object.entries(resolved)) {
     if (type === 'nmId') continue;
+
     if (values?.length) filters.push({ type, values: [...values] });
   }
+
   return { sids: [], filters };
 }
 
@@ -78,13 +83,16 @@ export default function EntryPointsProductPicker({
 
   useEffect(() => {
     if (!workspaceId || !isOpen) return;
+
     let cancelled = false;
+
     Promise.all([
       getWbCardsFilterOptions(workspaceId),
       searchWbCards(workspaceId, { sids: [], filters: [] }),
     ])
       .then(([filtersRes, cardsRes]) => {
         if (cancelled) return;
+
         setDimensions(wbFiltersApiToFilterSources(filtersRes.filters ?? []));
         setWbItems(cardsRes.items ?? []);
         setAppliedWbItems(undefined);
@@ -95,6 +103,7 @@ export default function EntryPointsProductPicker({
           setWbItems([]);
         }
       });
+
     return () => {
       cancelled = true;
     };
@@ -103,10 +112,13 @@ export default function EntryPointsProductPicker({
   const handleCategoryFiltersChange = useCallback(
     (resolved: Record<string, string[]> | null) => {
       if (!workspaceId) return;
+
       if (!resolved) {
         setAppliedWbItems(undefined);
+
         return;
       }
+
       searchWbCards(workspaceId, resolvedFiltersToSearchBody(resolved))
         .then((r) => setAppliedWbItems(r.items ?? []))
         .catch(() => setAppliedWbItems([]));
@@ -140,9 +152,11 @@ export default function EntryPointsProductPicker({
 
   const displayItem = useMemo(() => {
     if (selectedNmId == null) return null;
+
     const nmIdStr = String(selectedNmId);
     const items = appliedWbItems ?? wbItems;
     const found = items.find((row) => String(row.nmId) === nmIdStr);
+
     return found ?? null;
   }, [selectedNmId, wbItems, appliedWbItems]);
 
@@ -150,9 +164,11 @@ export default function EntryPointsProductPicker({
     (ctx: FilterPopoverRenderContext) => {
       persist();
       const nmId = getSelectedNmId();
+
       if (nmId) {
         const items = appliedWbItems ?? wbItems;
         const found = items.find((row) => String(row.nmId) === nmId);
+
         if (found) {
           onSelect({
             nmId: Number(nmId),
@@ -162,6 +178,7 @@ export default function EntryPointsProductPicker({
           });
         }
       }
+
       ctx.close();
     },
     [persist, getSelectedNmId, onSelect, appliedWbItems, wbItems],
@@ -171,11 +188,13 @@ export default function EntryPointsProductPicker({
     (ctx: FilterPopoverRenderContext) => {
       resetAll();
       setAppliedWbItems(undefined);
+
       if (workspaceId) {
         searchWbCards(workspaceId, { sids: [], filters: [] })
           .then((resp) => setWbItems(resp.items ?? []))
           .catch(() => setWbItems([]));
       }
+
       ctx.close();
     },
     [resetAll, workspaceId],

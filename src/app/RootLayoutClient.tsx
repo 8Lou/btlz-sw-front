@@ -35,6 +35,7 @@ export default function RootLayoutClient({
 
   const showHeader = true;
   const showSidebar = true;
+
   return (
     <html data-theme={variant} lang="ru" suppressHydrationWarning={true}>
       <head>

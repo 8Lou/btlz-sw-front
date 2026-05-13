@@ -59,6 +59,7 @@ describe('UsersAndRoles - Role-based Access Control', () => {
       render(<UsersAndRoles users={mockUsersData} setUsers={mockSetUsers} workspaceId="1" />);
 
       const addButton = screen.getByRole('button', { name: /добавить пользователя/i });
+
       expect(addButton).toBeInTheDocument();
       expect(addButton).not.toBeDisabled();
     });
@@ -128,6 +129,7 @@ describe('UsersAndRoles - Role-based Access Control', () => {
       render(<UsersAndRoles users={mockUsersData} setUsers={mockSetUsers} workspaceId="1" />);
 
       const cabinetCells = screen.getAllByText(/ИП/i);
+
       expect(cabinetCells.length).toBeGreaterThan(0);
     });
 
@@ -185,6 +187,7 @@ describe('UsersAndRoles - Role-based Access Control', () => {
       render(<UsersAndRoles users={mockUsersData} setUsers={mockSetUsers} workspaceId="1" />);
 
       const addButton = screen.getByRole('button', { name: /добавить пользователя/i });
+
       expect(addButton).toBeInTheDocument();
       expect(addButton).toBeDisabled();
     });
@@ -215,6 +218,7 @@ describe('UsersAndRoles - Role-based Access Control', () => {
       render(<UsersAndRoles users={mockUsersData} setUsers={mockSetUsers} workspaceId="1" />);
 
       const deleteButtons = screen.queryAllByRole('button', { name: /удалить/i });
+
       deleteButtons.forEach((btn) => {
         expect(btn).toBeDisabled();
       });
@@ -274,6 +278,7 @@ describe('UsersAndRoles - Role-based Access Control', () => {
       render(<UsersAndRoles users={mockUsersData} setUsers={mockSetUsers} workspaceId="1" />);
 
       const roleCells = screen.getAllByText(/администратор/i);
+
       expect(roleCells.length).toBeGreaterThan(0);
     });
 

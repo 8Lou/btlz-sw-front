@@ -68,6 +68,7 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
 
   useEffect(() => {
     const newSelectedWorkspaceId = externalSelectedWorkspaceId || currentWorkspaceId || null;
+
     if (newSelectedWorkspaceId) {
       setLastSelectedWorkspaceId(newSelectedWorkspaceId);
     }
@@ -81,6 +82,7 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
 
     if (workspace) {
       const workspaceInGroups = groups.find((g) => g.id === String(workspace.id));
+
       if (!workspaceInGroups) {
         groups.push({ id: String(workspace.id), name: workspace.name, isDisabled: false });
       }
@@ -95,6 +97,7 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
   const loadedWorkspaceIds = useMemo(() => allWorkspaces.map((ws) => ws.id), [allWorkspaces]);
   const missingWorkspaceIds = useMemo(() => {
     if (!user?.workspaceIds || user.workspaceIds.length === 0) return [];
+
     return user.workspaceIds.filter((id) => !loadedWorkspaceIds.includes(id));
   }, [user?.workspaceIds, loadedWorkspaceIds]);
 
@@ -190,6 +193,7 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
       const target = event.target as HTMLElement;
 
       const clickedButton = target.closest('button');
+
       if (clickedButton && dropdownRef.current?.contains(clickedButton)) {
         return;
       }
@@ -241,12 +245,14 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
     if (currentRole === Role.Owner) {
       showToast('Владелец не может покинуть рабочее пространство', ToastType.Error);
       closeDropdown();
+
       return;
     }
 
     if (!selectedWorkspaceId) {
       showToast('Ошибка: не найден workspaceId', ToastType.Error);
       closeDropdown();
+
       return;
     }
 
@@ -262,6 +268,7 @@ const CabinetGroupSelect: React.FC<CabinetGroupSelectProps> = ({
     } catch (error) {
       const errorMsg =
         error instanceof Error ? error.message : 'Ошибка при выходе из рабочего пространства';
+
       showToast(errorMsg, ToastType.Error);
     } finally {
       closeDropdown();

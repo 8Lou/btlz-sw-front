@@ -42,13 +42,16 @@ const SpaceCard = ({ initialData, onSuccess }: SpaceCardProps) => {
     }
 
     setErrors(newErrors);
+
     return Object.keys(newErrors).length === 0;
   };
 
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+
     if (file) {
       const reader = new FileReader();
+
       reader.onloadend = () => {
         setPhotoPreview(reader.result as string);
       };
@@ -88,6 +91,7 @@ const SpaceCard = ({ initialData, onSuccess }: SpaceCardProps) => {
       onSuccess?.();
     } catch (error) {
       const apiError = error as ApiError;
+
       showToast(`Ошибка: ${apiError.message}`, ToastType.Error);
     } finally {
       setLoading(false);

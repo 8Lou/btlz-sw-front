@@ -54,7 +54,9 @@ type SearchPositionMetricIndex =
 
 function tripletLeftBorder(kind: LeftBorderKind): string | undefined {
   if (kind === 'section') return 'border-l! border-l-gray-600!';
+
   if (kind === 'triplet') return 'border-l! border-l-gray-300!';
+
   return '!border-l-0';
 }
 
@@ -70,11 +72,15 @@ function getClusterMetric(
   metricIndex: SearchPositionMetricIndex,
 ): SearchPositionMetric {
   if (!clusterKey || clusterKey === EMPTY_SEARCH_CLUSTER) return null;
+
   const cluster = row.searchClusters?.find((item) => item.searchCluster === clusterKey);
+
   if (!cluster) return null;
 
   if (metricIndex === SEARCH_POSITION_METRICS.frequency30d) return cluster.frequency30d;
+
   if (metricIndex === SEARCH_POSITION_METRICS.coveragePercent) return cluster.coveragePercent;
+
   return cluster.avgPosition;
 }
 
@@ -83,18 +89,22 @@ function formatMetricValue(
   metricIndex: SearchPositionMetricIndex,
 ): string {
   if (raw == null || !Number.isFinite(raw)) return '—';
+
   if (metricIndex === SEARCH_POSITION_METRICS.coveragePercent)
     return formatFractionPercentNullable(raw, 2);
+
   if (metricIndex === SEARCH_POSITION_METRICS.avgPosition) return formatNumber(raw, 2);
+
   return formatNumber(raw);
 }
 
 function selectDisplayValue(variant: string, options: string[], groupIndex: number): string {
   if (variant && options.includes(variant)) return variant;
+
   return options[groupIndex] ?? options[0] ?? EMPTY_SEARCH_CLUSTER;
 }
 
-function SearchPositionsVariantSelect({ groupIndex }: { groupIndex: number }) {
+const SearchPositionsVariantSelect = ({ groupIndex }: { groupIndex: number }) => {
   const workspaceId = useWorkspaceId();
   const variant = useChecklistStore((s) => s.searchPositionsGroupVariant[groupIndex]);
   const allRows = useChecklistStore((state) => state.allRows);
@@ -102,6 +112,7 @@ function SearchPositionsVariantSelect({ groupIndex }: { groupIndex: number }) {
   const setVariant = useChecklistStore((s) => s.setSearchPositionsGroupVariant);
   const options = useMemo(() => {
     const ordered = getOrderedSearchClusterOptions(allRows);
+
     return ordered.length ? ordered : [EMPTY_SEARCH_CLUSTER];
   }, [allRows]);
   const selectedValue = selectDisplayValue(variant, options, groupIndex);
@@ -114,9 +125,12 @@ function SearchPositionsVariantSelect({ groupIndex }: { groupIndex: number }) {
 
   const handleChange = (value: SearchPositionsGroupVariant) => {
     setVariant(groupIndex, value);
+
     if (!workspaceId || !nmId) return;
+
     const { searchPositionsGroupVariant } = useChecklistStore.getState();
     const next = [...searchPositionsGroupVariant] as [string, string, string];
+
     next[groupIndex] = value;
     saveSearchPositionsClusters(workspaceId, nmId, next);
   };
@@ -131,7 +145,7 @@ function SearchPositionsVariantSelect({ groupIndex }: { groupIndex: number }) {
   );
 }
 
-function SearchPositionMetricCell({
+const SearchPositionMetricCell = ({
   row,
   groupIndex,
   metricIndex,
@@ -139,11 +153,12 @@ function SearchPositionMetricCell({
   row: ChecklistRow;
   groupIndex: number;
   metricIndex: SearchPositionMetricIndex;
-}) {
+}) => {
   const selectedClusterKey = useChecklistStore(
     (s) => s.searchPositionsGroupVariant[groupIndex] ?? '',
   );
   const raw = getClusterMetric(row, selectedClusterKey, metricIndex);
+
   return (
     <div className="flex justify-center text-center items-center h-full w-full">
       {formatMetricValue(raw, metricIndex)}
@@ -177,6 +192,7 @@ function buildMetricColumn(
       getExportValue: (cell) => {
         const selectedClusterKey = getSelectedClusterKey(groupIndex);
         const value = getClusterMetric(cell.row.original, selectedClusterKey, metricIndex);
+
         return value == null || !Number.isFinite(value) ? '' : String(value);
       },
     },

@@ -35,13 +35,18 @@ const DefaultRowWrapper = <TRowData extends RowData>({
 
 const shallowStyleEqual = (a?: CSSProperties, b?: CSSProperties) => {
   if (a === b) return true;
+
   if (!a || !b) return false;
+
   const aKeys = Object.keys(a) as (keyof CSSProperties)[];
   const bKeys = Object.keys(b) as (keyof CSSProperties)[];
+
   if (aKeys.length !== bKeys.length) return false;
+
   for (const k of aKeys) {
     if (a[k] !== b[k]) return false;
   }
+
   return true;
 };
 
@@ -73,8 +78,7 @@ const MemoCell = memo(
       </TableCellComponent>
     );
   },
-  (prev, next) => {
-    return (
+  (prev, next) => (
       prev.row === next.row &&
       prev.index === next.index &&
       prev.displayRowIndex === next.displayRowIndex &&
@@ -86,8 +90,7 @@ const MemoCell = memo(
       shallowStyleEqual(prev.style, next.style) &&
       prev.children === next.children &&
       prev.TableCellComponent === next.TableCellComponent
-    );
-  },
+    ),
 ) as GenericMemoCell;
 
 const TableBodyRowInner = <TRowData extends RowData>({
@@ -144,6 +147,7 @@ const TableBodyRowInner = <TRowData extends RowData>({
       extraClassForLast?: string,
     ): TableCellDescriptor<TRowData>[] => {
       const res: TableCellDescriptor<TRowData>[] = [];
+
       cells.forEach(({ cell, index }, cellIndexInList) => {
         const isSectionBar = !!cell.column.columnDef.meta?.isSectionBar;
         const spansAllRows = isSectionBar || !!cell.column.columnDef.meta?.spanAllRowsInBody;
@@ -166,6 +170,7 @@ const TableBodyRowInner = <TRowData extends RowData>({
         const isUnpinned = cell.column.getIsPinned() !== 'left';
         const isFirstUnpinned =
           config?.enableLeftShadow && isUnpinned && !isFirstUnpinnedSeen.value;
+
         if (isUnpinned) {
           isFirstUnpinnedSeen.value = true;
         }
@@ -222,6 +227,7 @@ const TableBodyRowInner = <TRowData extends RowData>({
           child,
         });
       });
+
       return res;
     };
 
@@ -321,14 +327,18 @@ const TableBodyRowInner = <TRowData extends RowData>({
   const refCallback = rowVirtualizer
     ? (node: HTMLTableRowElement | null) => {
         if (!node) return; // guard null (unmount)
+
         try {
           const h = Math.round(node.getBoundingClientRect().height);
           const prev = measuredHeights.current.get(node);
+
           if (prev === h) return;
+
           measuredHeights.current.set(node, h);
         } catch {
           // ignore measurement errors in jsdom / SSR
         }
+
         rowVirtualizer.measureElement(node);
       }
     : undefined;

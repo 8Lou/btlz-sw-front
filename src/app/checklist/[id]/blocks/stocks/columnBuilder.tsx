@@ -100,6 +100,7 @@ export const buildRegionLocalizationColumn: (
     cell: ({ row }) => {
       const localizationRaw = row.original[localizationPropery];
       const localizationValue = isGradientValue(localizationRaw) ? localizationRaw.value : null;
+
       return (
         <div className="w-full h-full flex gap-2.5 justify-center items-center">
           {formatValueOrDash(localizationValue, (v) => formatPercent(v, 1))}
@@ -147,20 +148,17 @@ export const buildRegionCountTotalColumn: (
       tdClassName: 'p-0! border-l! border-l-gray-600! bg-white!',
       tooltipText: 'Количество заказов с конкретного региона, шт',
     },
-    cell: ({ row }) => {
-      return (
+    cell: ({ row }) => (
         <div className="w-full h-full flex gap-2.5 justify-center items-center">
           {formatNumber(row.original[ordersCountTotalProperty], 0)}
         </div>
-      );
-    },
+      ),
   });
 };
 
 export const buildRegionColumn: (
   region: (typeof REGIONS)[number],
-) => GroupColumnDef<ChecklistRow> = (region) => {
-  return columnHelper.group({
+) => GroupColumnDef<ChecklistRow> = (region) => columnHelper.group({
     id: region,
     header: REGION_RU[region],
     meta: {
@@ -169,4 +167,3 @@ export const buildRegionColumn: (
     },
     columns: [buildRegionCountTotalColumn(region), buildRegionLocalizationColumn(region)],
   });
-};

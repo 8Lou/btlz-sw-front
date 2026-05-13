@@ -47,6 +47,7 @@ describe('useTaxRateStore', () => {
     });
 
     const { draftMonths } = useTaxRateStore.getState();
+
     expect(draftMonths[10].rate).toBe(10);
     expect(draftMonths[11].rate).toBe(99);
     expect(draftMonths[12].rate).toBe(99);
@@ -58,6 +59,7 @@ describe('useTaxRateStore', () => {
     });
 
     const { draftMonths } = useTaxRateStore.getState();
+
     expect(draftMonths[9].rate).toBe(0);
     expect(draftMonths[10].rate).toBe(33);
     expect(draftMonths[11].rate).toBe(33);
@@ -70,6 +72,7 @@ describe('useTaxRateStore', () => {
     });
 
     const { draftMonths } = useTaxRateStore.getState();
+
     for (let m = 1; m <= 12; m++) {
       expect(draftMonths[m].rate).toBe(5);
     }
@@ -84,6 +87,7 @@ describe('useTaxRateStore', () => {
     });
 
     const { draftMonths } = useTaxRateStore.getState();
+
     expect(draftMonths[1].rate).toBe(0);
     expect(draftMonths[10].rate).toBe(10);
   });

@@ -93,6 +93,4 @@ export const formatAsRubles = (value: string | number | null): string => {
   return `${roundedValue.toLocaleString('ru-RU')} р.`;
 };
 
-export const isRubleField = (columnKey: string): boolean => {
-  return RUBLE_FIELDS.includes(columnKey);
-};
+export const isRubleField = (columnKey: string): boolean => RUBLE_FIELDS.includes(columnKey);

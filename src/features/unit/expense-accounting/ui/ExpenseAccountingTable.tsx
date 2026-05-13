@@ -37,7 +37,9 @@ function findInheritedItems(
 
   for (const record of records) {
     if (!record.isSaved) continue;
+
     if (!isBefore(record.entryDate, currentDate)) continue;
+
     if (isSameDay(record.entryDate, currentDate)) continue;
 
     if (!bestDate || isBefore(bestDate, record.entryDate)) {
@@ -68,6 +70,7 @@ export default function ExpenseAccountingTable({
       if (!onUpdateCost) return;
 
       let numValue: number | null = parseFloat(value);
+
       if (isNaN(numValue)) {
         numValue = null;
       }
@@ -81,11 +84,13 @@ export default function ExpenseAccountingTable({
 
   const inheritedItemsMap = useMemo(() => {
     const map = new Map<number, ExpenseItem[] | undefined>();
+
     for (const record of records) {
       if (!record.isSaved) {
         map.set(record.entryDate.getTime(), findInheritedItems(records, record.entryDate));
       }
     }
+
     return map;
   }, [records]);
 

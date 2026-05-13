@@ -13,7 +13,7 @@ interface Props {
   className?: string;
 }
 
-export function ProductInfoCell({ photoUrl, title, nmId, vendorCode, className }: Props) {
+export const ProductInfoCell = ({ photoUrl, title, nmId, vendorCode, className }: Props) => {
   const textFormatClasses = clsx('max-w-full overflow-hidden text-ellipsis whitespace-nowrap');
 
   return (

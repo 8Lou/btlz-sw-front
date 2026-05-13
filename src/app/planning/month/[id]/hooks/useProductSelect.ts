@@ -6,7 +6,9 @@ function filterProductsBySearch(
   searchValue: string,
 ): ProductSelectItem[] {
   if (!searchValue.trim()) return products;
+
   const searchLower = searchValue.toLowerCase();
+
   return products.filter(
     (product) =>
       product.title.toLowerCase().includes(searchLower) ||
@@ -40,6 +42,7 @@ export function useProductSelect({
 
   useEffect(() => {
     setSelectedProductIds(initialSelectedIds);
+
     if (isOpen) setSearchValue('');
   }, [initialSelectedIds, isOpen]);
 
@@ -52,8 +55,10 @@ export function useProductSelect({
     (productId: number) => {
       if (mode === 'single') {
         const nextSelectedIds = [productId];
+
         setSelectedProductIds(nextSelectedIds);
         onSelectionChange?.(nextSelectedIds);
+
         return;
       }
 
@@ -61,7 +66,9 @@ export function useProductSelect({
         const nextSelectedIds = prev.includes(productId)
           ? prev.filter((id) => id !== productId)
           : [...prev, productId];
+
         onSelectionChange?.(nextSelectedIds);
+
         return nextSelectedIds;
       });
     },
@@ -81,6 +88,7 @@ export function useProductSelect({
         : [...new Set([...prev, ...allIds])];
 
       onSelectionChange?.(nextSelectedIds);
+
       return nextSelectedIds;
     });
   }, [filteredProducts, mode, onSelectionChange]);
@@ -96,6 +104,7 @@ export function useProductSelect({
       onSelectionChange?.([]);
       onApply([]);
       onClose();
+
       return;
     }
 
@@ -105,7 +114,9 @@ export function useProductSelect({
 
   const isAllSelected = useMemo(() => {
     if (mode === 'single') return false;
+
     if (filteredProducts.length === 0) return false;
+
     return filteredProducts.every((product) => selectedProductIds.includes(Number(product.nmId)));
   }, [filteredProducts, mode, selectedProductIds]);
 

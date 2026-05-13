@@ -1,8 +1,7 @@
 import React from 'react';
 import { IconProps } from '@/shared/types/types';
 
-const MenuDotes = ({ color = '#C4CADA', width = 4, height = 14 }: IconProps) => {
-  return (
+const MenuDotes = ({ color = '#C4CADA', width = 4, height = 14 }: IconProps) => (
     <svg
       width={width}
       height={height}
@@ -24,6 +23,5 @@ const MenuDotes = ({ color = '#C4CADA', width = 4, height = 14 }: IconProps) => 
       />
     </svg>
   );
-};
 
 export default MenuDotes;

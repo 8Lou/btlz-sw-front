@@ -14,6 +14,7 @@ interface Props {
 
 function getQuarterMonthNumbers(quarter: number): [number, number, number] {
   const first = (quarter - 1) * 3 + 1;
+
   return [first, first + 1, first + 2];
 }
 

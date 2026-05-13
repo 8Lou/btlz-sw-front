@@ -1,4 +1,5 @@
 'use client';
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getWbNotes, createWbNote, updateWbNote, deleteWbNote } from '@/api/api';
 

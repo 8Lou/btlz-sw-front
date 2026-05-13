@@ -40,8 +40,7 @@ export default function ToastContainer({ toasts, position = {} }: ToastContainer
       className={`${isShortVariant ? styles.loginNote : styles.fixedNote}`}
     >
       <AnimatePresence>
-        {toasts.map(({ id, message, type }) => {
-          return (
+        {toasts.map(({ id, message, type }) => (
             <motion.div
               className={`${styles.toast} ${styles[type]}`}
               key={id}
@@ -56,8 +55,7 @@ export default function ToastContainer({ toasts, position = {} }: ToastContainer
               </div>
               <div className={`${styles.message}`}>{message}</div>
             </motion.div>
-          );
-        })}
+          ))}
       </AnimatePresence>
     </div>
   );

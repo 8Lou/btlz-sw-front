@@ -77,6 +77,7 @@ export function calculateForecastRatiosColors(
 ): CalculatedForecastRatios {
   const calcRatio = (planValue: number, forecastValue: number): number => {
     if (forecastValue === 0) return 0;
+
     return planValue / forecastValue;
   };
 

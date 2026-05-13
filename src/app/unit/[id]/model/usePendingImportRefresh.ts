@@ -43,6 +43,7 @@ export function usePendingImportRefresh({
 }: UsePendingImportRefreshOptions) {
   const [pending, setPending] = useState<Record<string, PendingEntry>>({});
   const statusesRef = useRef(statuses);
+
   statusesRef.current = statuses;
 
   const registerImportedRows = useCallback(
@@ -53,8 +54,10 @@ export function usePendingImportRefresh({
 
         rows.forEach((row) => {
           if (row.nmId === undefined || row.nmId === null) return;
+
           const nmIdStr = String(row.nmId);
           const currentStatus = statusesRef.current[`${workspaceId}-${nmIdStr}`];
+
           next[nmIdStr] = {
             marker: `${currentStatus?.calcId ?? ''}|${currentStatus?.date ?? ''}`,
             hasSeenRecalcStart: false,
@@ -70,6 +73,7 @@ export function usePendingImportRefresh({
 
   useEffect(() => {
     const trackedIds = Object.keys(pending);
+
     if (trackedIds.length === 0) return;
 
     const now = Date.now();
@@ -83,6 +87,7 @@ export function usePendingImportRefresh({
       if (now - tracked.registeredAt >= ttlMs) {
         delete nextState[nmIdStr];
         hasChanges = true;
+
         return;
       }
 
@@ -108,8 +113,10 @@ export function usePendingImportRefresh({
         if (currentStatus.status === UnitStatusType.DONE) {
           rowsToRefetch.push(Number(nmIdStr));
         }
+
         delete nextState[nmIdStr];
         hasChanges = true;
+
         return;
       }
 
@@ -130,6 +137,7 @@ export function usePendingImportRefresh({
 
   useEffect(() => {
     const entries = Object.values(pending);
+
     if (entries.length === 0) return;
 
     const now = Date.now();
@@ -141,6 +149,7 @@ export function usePendingImportRefresh({
         const next: Record<string, PendingEntry> = {};
         const t = Date.now();
         let removed = false;
+
         for (const [k, v] of Object.entries(prev)) {
           if (t - v.registeredAt < ttlMs) {
             next[k] = v;
@@ -148,6 +157,7 @@ export function usePendingImportRefresh({
             removed = true;
           }
         }
+
         return removed ? next : prev;
       });
     }, delay);

@@ -65,8 +65,7 @@ export default function TokensAndCabinets({
 
   const allCabinets = useMemo(() => getAllCabinetsFromMembers(users), [users]);
 
-  const wbTokens = useMemo(() => {
-    return allCabinets.map(
+  const wbTokens = useMemo(() => allCabinets.map(
       (cabinet): WbToken => ({
         sid: cabinet.sid,
         name: cabinet.name,
@@ -76,8 +75,7 @@ export default function TokensAndCabinets({
         marketplace: cabinet.marketplace || 'Wildberries',
         token: cabinet.token,
       }),
-    );
-  }, [allCabinets]);
+    ), [allCabinets]);
 
   const actorRole = useMemo(
     () => getActorRole({ workspaceOwnerId: workspace?.ownerId, currentUserId: currentUser?.id }),
@@ -89,12 +87,16 @@ export default function TokensAndCabinets({
     async (sid: string) => {
       if (!workspaceId) {
         showToast('Ошибка id пространства', ToastType.Error);
+
         return;
       }
+
       if (!canManageTokens) {
         showToast('Недостаточно прав', ToastType.Error);
+
         return;
       }
+
       try {
         await deleteWbCabinetToken(sid, workspaceId);
         showToast('Токен успешно деактивирован', ToastType.Access);
@@ -115,8 +117,10 @@ export default function TokensAndCabinets({
     (sid: string) => {
       if (!canManageTokens) {
         showToast('Недостаточно прав', ToastType.Error);
+
         return;
       }
+
       setTokenToDelete(sid);
       setIsDeleteTokenModalOpen(true);
     },
@@ -131,13 +135,16 @@ export default function TokensAndCabinets({
   const handleOpenAddTokenModal = () => {
     if (!canManageTokens) {
       showToast('Недостаточно прав', ToastType.Error);
+
       return;
     }
+
     setIsAddTokenModalOpen(true);
   };
 
   const handleConfirmDelete = useCallback(async () => {
     if (!tokenToDelete) return;
+
     await handleDeleteToken(tokenToDelete);
     handleCloseDeleteModal();
   }, [tokenToDelete, handleDeleteToken, handleCloseDeleteModal]);
@@ -152,6 +159,7 @@ export default function TokensAndCabinets({
     }
 
     const date = new Date(value);
+
     if (Number.isNaN(date.getTime())) {
       return value;
     }
@@ -170,6 +178,7 @@ export default function TokensAndCabinets({
   const getCabinetNamesForToken = useCallback(
     (token: WbToken): string[] => {
       const cabinet = allCabinets.find((cab) => cab.sid === token.sid);
+
       return cabinet ? [cabinet.name] : [];
     },
     [allCabinets],
@@ -186,8 +195,10 @@ export default function TokensAndCabinets({
         sortAccessor: (token) => {
           if (token.dateAdded) {
             const date = new Date(token.dateAdded);
+
             return Number.isNaN(date.getTime()) ? token.dateAdded : date.getTime();
           }
+
           return null;
         },
         render: (token) => (
@@ -211,11 +222,13 @@ export default function TokensAndCabinets({
         align: 'left',
         sortAccessor: (token: WbToken) => {
           const cabinetNames = getCabinetNamesForToken(token);
+
           return cabinetNames.join(', ').toLowerCase();
         },
         render: (token: WbToken) => {
           const cabinetNames = getCabinetNamesForToken(token);
           const label = formatDisplayValue(cabinetNames);
+
           return <div className={styles.field}>{label}</div>;
         },
       },
@@ -228,6 +241,7 @@ export default function TokensAndCabinets({
         sortAccessor: (token) => getTokenValue(token),
         render: (token) => {
           const value = getTokenValue(token);
+
           return (
             <span className={styles.tokenCell} title={value}>
               {value}
@@ -271,12 +285,16 @@ export default function TokensAndCabinets({
     async (newName: string) => {
       if (!workspaceId || !workspace) {
         showToast('Ошибка: рабочее пространство не найдено', ToastType.Error);
+
         return;
       }
+
       if (!canManageTokens) {
         showToast('Недостаточно прав', ToastType.Error);
+
         return;
       }
+
       try {
         await updateWorkspace(workspaceId, { name: newName });
         showToast('Название успешно обновлено', ToastType.Access);
@@ -347,6 +365,7 @@ export default function TokensAndCabinets({
         canManageTokens={canManageTokens}
         onSuccess={async () => {
           await refresh();
+
           if (onTokensUpdated) {
             onTokensUpdated();
           }

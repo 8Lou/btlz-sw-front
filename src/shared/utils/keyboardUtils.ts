@@ -1,8 +1,6 @@
 import type { KeyboardEvent } from 'react';
 
-export const isActivationKey = (key: string): boolean => {
-  return key === 'Enter' || key === ' ';
-};
+export const isActivationKey = (key: string): boolean => key === 'Enter' || key === ' ';
 
 export const handleKeyboardActivation = <T = void>(
   event: KeyboardEvent,

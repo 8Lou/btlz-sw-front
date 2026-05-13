@@ -42,14 +42,16 @@ const SKIP_SELECTION_SELECTOR = [
 
 function pointerTargetSkipsTableCellSelection(target: EventTarget | null): boolean {
   if (!target || !(target instanceof Element)) return false;
+
   return Boolean(target.closest(SKIP_SELECTION_SELECTOR));
 }
 
-export function SelectableTableCell(props: TableCellProps) {
+export const SelectableTableCell = (props: TableCellProps) => {
   const { rowIndex, colIndex, className, children, ...rest } = props;
   const handleCellRef = React.useCallback(
     (element: HTMLTableCellElement | null) => {
       if (rowIndex == null || colIndex == null) return;
+
       registerCellElement(rowIndex, colIndex, element);
     },
     [rowIndex, colIndex],
@@ -128,15 +130,21 @@ export function SelectableTableCell(props: TableCellProps) {
 
   const handleMouseDown = (e: React.MouseEvent) => {
     if (disableMouseCellSelection) return;
+
     if (pointerTargetSkipsTableCellSelection(e.target)) return;
+
     if (disableSelection) return;
+
     if (e.button !== 0) return;
+
     if (e.shiftKey) {
       // Shift+Click: расширяем существующее выделение от якоря до текущей ячейки.
       e.preventDefault();
       shiftExtendSelection(rowIndex, colIndex);
+
       return;
     }
+
     beginPointerSelection(rowIndex, colIndex);
   };
 
@@ -148,16 +156,20 @@ export function SelectableTableCell(props: TableCellProps) {
    */
   const handleCellClickCapture = (e: React.MouseEvent) => {
     if (disableMouseCellSelection) return;
+
     if (pointerTargetSkipsTableCellSelection(e.target)) return;
 
     // Колонки с disableCellSelection: только single-cell select по клику; редактора нет.
     if (disableSelection) {
       selectCell(rowIndex, colIndex);
+
       return;
     }
 
     const ctx = consumeMouseDownContext();
+
     if (!ctx) return; // программный click — пропускаем без вмешательства
+
     if (ctx.row !== rowIndex || ctx.col !== colIndex) return;
 
     // Drag или первый клик по невыделенной ячейке — гасим, чтобы редактор не открылся.
@@ -170,7 +182,9 @@ export function SelectableTableCell(props: TableCellProps) {
 
   const handleMouseEnter = () => {
     if (disableMouseCellSelection) return;
+
     if (disableSelection) return;
+
     if (useCellSelectionStore.getState().isPointerDown) {
       extendSelection(rowIndex, colIndex);
     }

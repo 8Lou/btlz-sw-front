@@ -2,9 +2,11 @@
 function deterministicRatio(seed: number, columnId: string): number {
   let h = 0;
   const str = String(seed) + columnId;
+
   for (let i = 0; i < str.length; i++) {
     h = ((h << 5) - h + str.charCodeAt(i)) | 0;
   }
+
   return (Math.abs(h) % 10000) / 10000;
 }
 
@@ -30,7 +32,10 @@ const MOCK_RANGES: Record<string, { min: number; max: number }> = {
 
 export function getMockPlanningValue(columnId: string, seed: number = 0): number {
   const range = MOCK_RANGES[columnId];
+
   if (!range) return 0;
+
   const ratio = deterministicRatio(seed, columnId);
+
   return range.min + ratio * (range.max - range.min);
 }

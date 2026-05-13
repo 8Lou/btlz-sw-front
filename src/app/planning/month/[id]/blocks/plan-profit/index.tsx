@@ -60,6 +60,7 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
       const sortState = getColumnSortIconState(column);
       const canSort = column.getCanSort();
       const sortHandler = column.getToggleSortingHandler();
+
       return (
         <div
           className={clsx('flex flex-col h-full w-full', canSort && 'cursor-pointer')}
@@ -87,7 +88,9 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
       tdClassName: STYLES.tdBase,
       getExportValue: (cell) => {
         const raw = cell.getValue();
+
         if (typeof raw !== 'number') return '';
+
         return config.format === CELL_FORMAT.RUB
           ? (formatCurrencyRubNullable(raw) ?? '')
           : (formatFractionPercentNullable(raw, 2) ?? '');

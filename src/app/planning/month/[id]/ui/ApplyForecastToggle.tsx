@@ -31,8 +31,11 @@ export default function ApplyForecastToggle({ table }: Props) {
       const orig = r.original;
       const patch = store.patches.get(orig.nmId);
       const forecast = getEffectiveForecastValue(orig, patch, filters?.planType);
+
       if (forecast == null) continue;
+
       const planMonth = Math.round(forecast);
+
       updateRowData(orig.nmId, { planMonth });
       upsertItems.push({ nmId: orig.nmId, planMonth });
     }
@@ -40,6 +43,7 @@ export default function ApplyForecastToggle({ table }: Props) {
     if (upsertItems.length === 0) return;
 
     setIsApplying(true);
+
     try {
       await onUpsertAndRefetch?.(upsertItems);
     } catch (e) {
@@ -52,7 +56,9 @@ export default function ApplyForecastToggle({ table }: Props) {
   const handleToggle = useCallback(
     (next: boolean) => {
       if (isApplying) return;
+
       setChecked(next);
+
       if (next) void apply();
     },
     [apply, isApplying],

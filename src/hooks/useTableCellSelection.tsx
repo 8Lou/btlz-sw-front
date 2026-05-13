@@ -14,19 +14,18 @@ export const useTableCellSelection = ({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const selectedCellRef = useRef<HTMLElement | null>(null);
 
-  const cleanValue = (text: string): string => {
-    return text
+  const cleanValue = (text: string): string => text
       .replace(/[^\d,.-]/g, '')
       .replace(/\s+/g, '')
       .replace(/\.(\d*)\.(?=\d)/g, '.$1')
       .replace(/,(\d{3})/g, '$1');
-  };
 
   const copyToClipboard = useCallback(async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
     } catch {
       const textarea = document.createElement('textarea');
+
       textarea.value = text;
       textarea.style.position = 'fixed';
       textarea.style.opacity = '0';
@@ -52,10 +51,12 @@ export const useTableCellSelection = ({
       const container = containerSelector
         ? (target.closest(containerSelector) as HTMLElement)
         : containerRef.current;
+
       if (!container || !container.contains(target)) return;
 
       if (!cell) {
         clearSelection();
+
         return;
       }
 
@@ -73,6 +74,7 @@ export const useTableCellSelection = ({
     (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       const container = containerRef.current;
+
       if (container && !container.contains(target)) {
         clearSelection();
       }
@@ -96,6 +98,7 @@ export const useTableCellSelection = ({
     (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       const cell = target.closest(cellSelector);
+
       if (!cell) return;
 
       if (selectedCellRef.current === cell) {
@@ -109,6 +112,7 @@ export const useTableCellSelection = ({
 
   useEffect(() => {
     const container = containerRef.current;
+
     if (!container) return;
 
     container.addEventListener('click', handleCellClick);

@@ -60,6 +60,7 @@ describe('PersonalData - Role Display', () => {
     render(<PersonalData users={mockUsersData} setUsers={mockSetUsers} />);
 
     const hasCabinets = mockUsersData.some((u) => u.cabinets && u.cabinets.length > 0);
+
     if (hasCabinets) {
       expect(screen.getByText(/юр\. лица/i)).toBeInTheDocument();
     }
@@ -81,6 +82,7 @@ describe('PersonalData - Role Display', () => {
     render(<PersonalData users={mockUsersData} setUsers={mockSetUsers} />);
 
     const roleCells = screen.getAllByText(/владелец|администратор/i);
+
     expect(roleCells.length).toBeGreaterThan(0);
   });
 });

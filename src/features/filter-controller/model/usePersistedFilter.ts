@@ -15,12 +15,15 @@ const CHECKLIST_DATE_KEY_PREFIX = 'date:checklist:';
 export function clearPersistedFilters(): void {
   try {
     const keysToRemove: string[] = [];
+
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
+
       if (key?.startsWith(FILTER_KEY_PREFIX) || key?.startsWith(CHECKLIST_DATE_KEY_PREFIX)) {
         keysToRemove.push(key);
       }
     }
+
     keysToRemove.forEach((key) => localStorage.removeItem(key));
   } catch (e) {
     console.warn('[filter-persist] Не удалось очистить сохраненные фильтры и дату:', e);
@@ -30,10 +33,13 @@ export function clearPersistedFilters(): void {
 function readFromStorage(key: string): PersistedFilterState | null {
   try {
     const raw = localStorage.getItem(key);
+
     if (!raw) return null;
+
     return JSON.parse(raw) as PersistedFilterState;
   } catch (e) {
     console.warn('[filter-persist] Не удалось прочитать фильтры:', e);
+
     return null;
   }
 }
@@ -48,6 +54,7 @@ function writeToStorage(key: string, state: PersistedFilterState): void {
 
 function isValidCategory(category: string, filterSources: FilterSource[] | undefined): boolean {
   if (!category) return true;
+
   return filterSources?.some((f) => f.label === category) ?? false;
 }
 
@@ -57,7 +64,9 @@ function isValidValue(
   filterSources: FilterSource[] | undefined,
 ): boolean {
   if (!value || !category) return true;
+
   const source = filterSources?.find((f) => f.label === category);
+
   return source?.values.some((v) => v.title === value) ?? false;
 }
 
@@ -98,6 +107,7 @@ export function usePersistedFilter({
     if (!persistKey || !filterSources || restoredRef.current) return null;
 
     const saved = readFromStorage(persistKey);
+
     if (!saved) return null;
 
     restoredRef.current = true;
@@ -138,6 +148,7 @@ export function usePersistedFilter({
       const selectedNmIds = selectedSkuIds
         .map((id) => {
           const entry = allSearchItemsMeta.get(id);
+
           return entry?.type === 'nmId' ? entry.value : undefined;
         })
         .filter((nmId): nmId is string => nmId !== undefined);

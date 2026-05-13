@@ -10,6 +10,7 @@ function renderWithProvider(row: Row<MonthlyPlanningRow>) {
   const setFilters = jest.fn();
   const enqueuePlanningMutation = (fn: () => Promise<void>) => fn();
   const table = {} as Table<MonthlyPlanningRow>;
+
   return render(
     <TableDataProvider
       updateRowData={updateRowData}
@@ -26,6 +27,7 @@ function renderWithProvider(row: Row<MonthlyPlanningRow>) {
 describe('ProductCell', () => {
   it('renders product title and nmId', () => {
     const row = createMockRow({ productTitle: 'My Product', nmId: 999 });
+
     renderWithProvider(row);
     expect(screen.getByText('My Product')).toBeInTheDocument();
     expect(screen.getByText(/999/)).toBeInTheDocument();
@@ -33,6 +35,7 @@ describe('ProductCell', () => {
 
   it('renders without image when productImageUrl is empty', () => {
     const row = createMockRow({ productImageUrl: undefined });
+
     renderWithProvider(row);
     expect(screen.getByText('Test Product')).toBeInTheDocument();
     expect(screen.getByText(/12345/)).toBeInTheDocument();
@@ -43,9 +46,11 @@ describe('ProductCell', () => {
     const row = createMockRow({
       productImageUrl: 'https://example.com/image.jpg',
     });
+
     renderWithProvider(row);
     expect(screen.getByText('Test Product')).toBeInTheDocument();
     const img = document.querySelector('img');
+
     expect(img).toBeInTheDocument();
     expect(img).toHaveAttribute('src', expect.stringContaining('example.com'));
   });

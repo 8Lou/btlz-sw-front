@@ -5,6 +5,7 @@ type Props = React.ButtonHTMLAttributes<HTMLButtonElement>;
 
 export default function CloseButton(props: Props) {
   const { className, ...rest } = props;
+
   return (
     <button
       className={clsx(

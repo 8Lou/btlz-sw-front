@@ -47,9 +47,12 @@ describe('fetchGoogleSheetData', () => {
 
   function mockFetch(responses: Array<Partial<Response> | Error>) {
     let call = 0;
+
     global.fetch = jest.fn(() => {
       const r = responses[call++];
+
       if (r instanceof Error) return Promise.reject(r);
+
       return Promise.resolve(r as Response);
     }) as unknown as typeof fetch;
   }
@@ -98,8 +101,10 @@ describe('fetchGoogleSheetData', () => {
       (_url, init) =>
         new Promise((_resolve, reject) => {
           const signal = (init as RequestInit | undefined)?.signal;
+
           signal?.addEventListener('abort', () => {
             const abortErr = new Error('aborted');
+
             abortErr.name = 'AbortError';
             reject(abortErr);
           });
@@ -111,6 +116,7 @@ describe('fetchGoogleSheetData', () => {
     const assertion = expect(promise).rejects.toThrow(
       'Не удалось загрузить данные из Google Таблицы',
     );
+
     await jest.advanceTimersByTimeAsync(120_000 + 10);
     await assertion;
     jest.useRealTimers();

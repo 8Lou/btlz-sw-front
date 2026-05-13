@@ -3,6 +3,7 @@ import type { filterFields, frontFilters } from './filter.types';
 
 export function toNumberIfPossible(v: string): string | number {
   const n = Number(v);
+
   return Number.isFinite(n) && v.trim() !== '' ? n : v;
 }
 
@@ -10,14 +11,23 @@ export function buildSlFiltersForOptions(
   cur: frontFilters,
 ): Record<string, Array<string | number>> {
   const sl: Record<string, Array<string | number>> = {};
+
   if (cur.nmId?.length) sl.nmId = cur.nmId.map(toNumberIfPossible);
+
   if (cur.vendorCode) sl.vendorCode = [cur.vendorCode];
+
   if (cur.brand) sl.tradeMark = [cur.brand];
+
   if (cur.subjectName) sl.category = [cur.subjectName];
+
   if (cur.tags) sl.tag = [toNumberIfPossible(cur.tags)];
+
   if (cur.gluing) sl.splice = [toNumberIfPossible(cur.gluing)];
+
   if (cur.cabinet) sl.cabinet = [toNumberIfPossible(cur.cabinet)];
+
   if (cur.abc) sl.abc = [cur.abc];
+
   return sl;
 }
 
@@ -40,10 +50,13 @@ export function filterSourcesToApiFilters(
   resolved: Record<string, string[]>,
 ): Record<string, Array<string | number>> {
   const result: Record<string, Array<string | number>> = {};
+
   for (const [type, values] of Object.entries(resolved)) {
     const apiKey = filterTypeToApiKey[type] ?? type;
+
     if (values.length) result[apiKey] = values.map(toNumberIfPossible);
   }
+
   return result;
 }
 
@@ -72,6 +85,7 @@ export function mapUnitOptionsToFilterFields(
       vendorCode: o.vendorCode,
       imageUrl: o.imageUrl,
     }));
+
   return {
     nmId: mapNmIdList(options.nmId),
     vendorCode: mapList(options.vendorCode),

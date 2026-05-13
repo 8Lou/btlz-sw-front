@@ -59,6 +59,7 @@ function getMidpointScaleStyle(
       0,
       Math.min(1, (value - minValue) / (midpointValue - minValue)),
     );
+
     return {
       backgroundColor:
         normalizedValue === 0 ? colors.low : colorMixCss(colors.low, colors.mid, normalizedValue),
@@ -73,6 +74,7 @@ function getMidpointScaleStyle(
     0,
     Math.min(1, (value - midpointValue) / (maxValue - midpointValue)),
   );
+
   return {
     backgroundColor:
       normalizedValue === 0 ? colors.mid : colorMixCss(colors.mid, colors.high, normalizedValue),
@@ -81,9 +83,11 @@ function getMidpointScaleStyle(
 
 export function getJamAveragePositionStyle(value: number | null | undefined): CSSProperties {
   if (!value) return { backgroundColor: JAM_AVERAGE_POSITION_BG.default };
+
   if (value > JAM_AVERAGE_POSITION_NEGATIVE_THRESHOLD) {
     return { backgroundColor: JAM_AVERAGE_POSITION_BG.negative };
   }
+
   if (value >= JAM_AVERAGE_POSITION_WARNING_THRESHOLD) {
     return { backgroundColor: JAM_AVERAGE_POSITION_BG.warning };
   }
@@ -194,9 +198,11 @@ export function getJamAdvPercentStyle(value: number | null | undefined): CSSProp
   if (value > JAM_ADV_PERCENT_NEGATIVE_THRESHOLD) {
     return { backgroundColor: JAM_CELL_NEGATIVE_BG };
   }
+
   if (value >= JAM_ADV_PERCENT_WARNING_THRESHOLD) {
     return { backgroundColor: JAM_CELL_WARNING_BG };
   }
+
   return { backgroundColor: JAM_CARD_CONV_POSITIVE_BG };
 }
 
@@ -281,9 +287,11 @@ export function getJamCpmStyle(
   }
 
   if (cpmApi >= maxCpm) return { backgroundColor: JAM_NEGATIVE_BG };
+
   if (cpmApi >= maxCpm * JAM_CPM_WARNING_RATIO) {
     return { backgroundColor: JAM_WARNING_BG };
   }
+
   return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
 }
 
@@ -305,8 +313,10 @@ export function getJamCpcStyle(
   }
 
   if (cpcGeneral >= maxCpcAdjusted) return { backgroundColor: JAM_NEGATIVE_BG };
+
   if (cpcGeneral >= maxCpcAdjusted * JAM_CPC_WARNING_RATIO) {
     return { backgroundColor: JAM_WARNING_BG };
   }
+
   return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
 }

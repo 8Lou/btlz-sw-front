@@ -15,7 +15,9 @@ const marginPercentColumn = columnHelper.accessor((row) => row.marginPercent.val
     thClassName: HEADER_TONE,
     tdStyles: (row, table) => {
       const useGradient = table.options.meta?.entryPointsHasMarginGradient === true;
+
       if (!useGradient) return {};
+
       return marginGradientStyle(row.marginPercent) ?? {};
     },
   },

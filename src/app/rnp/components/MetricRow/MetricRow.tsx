@@ -84,38 +84,53 @@ export const MetricRow: React.FC<MetricRowProps> = ({
     setSelectedValue(value);
     setIsPopoverOpen(false);
     setShowInstruction(false);
+
     if (onFilterChange && filterKey && linkButtonTitle && filterValues) {
       const idx = linkButtonTitle.indexOf(value);
+
       if (idx !== -1) {
         onFilterChange({ [filterKey]: filterValues[idx] });
+
         return;
       }
     }
+
     if (onFilterChange && linkButtonTitle) {
       const lower = value.toLowerCase();
+
       if (lower.includes('заказы')) {
         onFilterChange({ drrType: DrrType.ORDERS });
+
         return;
       }
+
       if (lower.includes('выкупы')) {
         onFilterChange({ drrType: DrrType.BUYOUTS });
+
         return;
       }
+
       if (lower.includes('факт')) {
         onFilterChange({ buyoutType: BuyoutType.FACT });
+
         return;
       }
+
       if (lower.includes('прогноз')) {
         onFilterChange({ buyoutType: BuyoutType.EXPECTED });
+
         return;
       }
+
       if (lower.includes('до спп')) {
         onFilterChange({ checkType: CheckType.WITHOUT_SPP });
+
         return;
       }
+
       if (lower.includes('с спп')) {
         onFilterChange({ checkType: CheckType.WITH_SPP });
-        return;
+        
       }
     }
   };

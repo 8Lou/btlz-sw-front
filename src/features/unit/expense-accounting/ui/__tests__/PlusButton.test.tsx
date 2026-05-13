@@ -12,9 +12,9 @@ jest.mock('@/contexts/ToastContext/ToastContext', () => ({
   }),
 }));
 
-jest.mock('@/shared/ui/date-picker', () => {
+jest.mock('@/shared/ui/date-picker', () => 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return function MockDatePicker({ onChange, customInput }: any) {
+   function MockDatePicker({ onChange, customInput }: any) {
     return (
       <div data-testid="mock-datepicker">
         {customInput}
@@ -37,8 +37,8 @@ jest.mock('@/shared/ui/date-picker', () => {
         </div>
       </div>
     );
-  };
-});
+  }
+);
 
 describe('PlusButton', () => {
   beforeEach(() => {
@@ -49,6 +49,7 @@ describe('PlusButton', () => {
     render(<PlusButton onDate={mockOnDate} occupiedDates={[]} />);
 
     const button = screen.getByTestId('plus-button');
+
     expect(button).toBeInTheDocument();
     expect(button).toHaveAttribute('type', 'button');
   });
@@ -64,11 +65,13 @@ describe('PlusButton', () => {
     );
 
     const button = screen.getByTestId('plus-button');
+
     expect(button).toHaveClass('custom-class');
   });
 
   it('calls onDate when selecting a free date', async () => {
     const user = userEvent.setup();
+
     render(<PlusButton onDate={mockOnDate} occupiedDates={[new Date(2024, 0, 15)]} />);
 
     await user.click(screen.getByTestId('plus-button'));
@@ -124,6 +127,7 @@ describe('PlusButton', () => {
     render(<PlusButton onDate={mockOnDate} occupiedDates={[]} />);
 
     const button = screen.getByTestId('plus-button');
+
     expect(button).toHaveClass('border-dashed');
     expect(button).toHaveClass('border-2');
     expect(button).toHaveClass('rounded-md');

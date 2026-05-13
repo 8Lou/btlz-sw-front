@@ -36,8 +36,11 @@ function isValidCheckType(v: unknown): v is CheckType {
 function loadPersistedState(workspaceId: number): PersistedFiltersState | null {
   try {
     const raw = readFromLocalStorage(getStorageKey(workspaceId));
+
     if (!raw || typeof raw !== 'object') return null;
+
     const stored = raw as Record<string, unknown>;
+
     if (
       stored &&
       typeof stored.filterFormState === 'object' &&
@@ -51,17 +54,22 @@ function loadPersistedState(workspaceId: number): PersistedFiltersState | null {
         sid: stored.sid as string,
         checkboxStates: stored.checkboxStates as CheckboxStates,
       };
+
       if (stored.buyoutType !== undefined && isValidBuyoutType(stored.buyoutType)) {
         result.buyoutType = stored.buyoutType;
       }
+
       if (stored.drrType !== undefined && isValidDrrType(stored.drrType)) {
         result.drrType = stored.drrType;
       }
+
       if (stored.checkType !== undefined && isValidCheckType(stored.checkType)) {
         result.checkType = stored.checkType;
       }
+
       return result;
     }
+
     return null;
   } catch {
     return null;
@@ -87,10 +95,14 @@ function buildPersistedState(
     sid,
     checkboxStates,
   };
+
   if (currentFiltersData?.buyoutType !== undefined)
     state.buyoutType = currentFiltersData.buyoutType;
+
   if (currentFiltersData?.drrType !== undefined) state.drrType = currentFiltersData.drrType;
+
   if (currentFiltersData?.checkType !== undefined) state.checkType = currentFiltersData.checkType;
+
   return state;
 }
 
@@ -138,6 +150,7 @@ const initialCheckboxStates: CheckboxStates = {
 
 function getDefaultDateValue(): FilterFormState['dateValue'] {
   const now = new Date();
+
   return { month: now.getMonth() + 1, year: now.getFullYear() };
 }
 
@@ -161,6 +174,7 @@ function buildCurrentFiltersData(
   if (selectedFilter && filterCategory !== ALL_OPTION && filterValue !== ALL_OPTION) {
     if (selectedFilter.type !== 'cabinet') {
       const selectedValue = selectedFilter.values?.find((v) => v.title === filterValue);
+
       if (selectedValue) {
         activeFilters.push({
           type: selectedFilter.type as FilterType,
@@ -169,9 +183,11 @@ function buildCurrentFiltersData(
       }
     }
   }
+
   if (selectedExtraFilter && extraCategory !== ALL_OPTION && extraValue !== ALL_OPTION) {
     if (selectedExtraFilter.type !== 'cabinet') {
       const selectedValue = selectedExtraFilter.values?.find((v) => v.title === extraValue);
+
       if (selectedValue) {
         activeFilters.push({
           type: selectedExtraFilter.type as FilterType,
@@ -228,7 +244,9 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
 
   setWorkspaceId: (id) => {
     const prev = get().workspaceId;
+
     if (prev === id) return;
+
     const defaultForm: FilterFormState = {
       dateValue: getDefaultDateValue(),
       sortValue: ALL_OPTION,
@@ -237,6 +255,7 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
       extraCategory: ALL_OPTION,
       extraValue: ALL_OPTION,
     };
+
     set({
       workspaceId: id,
       filters: [],
@@ -246,8 +265,10 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
       currentFiltersData: null,
       sid: '',
     });
+
     if (id !== null) {
       const persisted = loadPersistedState(id);
+
       if (persisted) {
         const patch: Partial<RnpFiltersState> = {
           filterFormState: persisted.filterFormState,
@@ -258,8 +279,10 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
           persisted.buyoutType !== undefined ||
           persisted.drrType !== undefined ||
           persisted.checkType !== undefined;
+
         if (hasInline) {
           const { dateValue } = persisted.filterFormState;
+
           patch.currentFiltersData = {
             ...DEFAULT_FILTERS,
             filters: [],
@@ -271,14 +294,17 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
             ...(persisted.checkType !== undefined && { checkType: persisted.checkType }),
           };
         }
+
         set(patch);
       }
+
       void get().loadOptions();
     }
   },
 
   loadOptions: async () => {
     const { workspaceId } = get();
+
     if (!workspaceId) return;
 
     set({ isLoadingOptions: true, hasErrorOptions: false });
@@ -288,6 +314,7 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
       const orderings = data?.orderings ?? [];
       const defaultSortLabel =
         orderings.find((o) => o.type === DEFAULT_SORT_TYPE)?.label ?? ALL_OPTION;
+
       set((s) => {
         const newFilters = data?.filters ?? [];
         const nextForm = {
@@ -302,6 +329,7 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
           mainFilter &&
           nextForm.filterValue !== ALL_OPTION &&
           !mainFilter.values?.some((v) => v.title === nextForm.filterValue);
+
         if (isMainValueNoLongerInOptions) {
           nextForm.filterValue = ALL_OPTION;
         }
@@ -311,9 +339,11 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
           extraFilter &&
           nextForm.extraValue !== ALL_OPTION &&
           !extraFilter.values?.some((v) => v.title === nextForm.extraValue);
+
         if (isExtraValueNoLongerInOptions) {
           nextForm.extraValue = ALL_OPTION;
         }
+
         const nextData = buildCurrentFiltersData(
           {
             ...s,
@@ -324,6 +354,7 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
           s.currentFiltersData,
         );
         const keepSameRef = isSameRequestPayload(s.currentFiltersData, nextData);
+
         return {
           filters: newFilters,
           orderings,
@@ -348,11 +379,14 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
     if (partial.filterCategory !== undefined) {
       nextForm = { ...nextForm, filterValue: ALL_OPTION };
       const prevFilter = filters.find((f) => f.label === state.filterFormState.filterCategory);
+
       if (prevFilter?.type === 'cabinet') nextSid = '';
     }
+
     if (partial.extraCategory !== undefined) {
       nextForm = { ...nextForm, extraValue: ALL_OPTION };
       const prevFilter = filters.find((f) => f.label === state.filterFormState.extraCategory);
+
       if (prevFilter?.type === 'cabinet') nextSid = '';
     }
 
@@ -379,7 +413,9 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
         currentFiltersData: nextData,
       });
     }
+
     const currentState = get();
+
     if (currentState.workspaceId !== null) {
       savePersistedState(
         currentState.workspaceId,
@@ -396,7 +432,9 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
   setSid: (sid) => {
     const state = get();
     const nextData = buildCurrentFiltersData({ ...state, sid }, state.currentFiltersData);
+
     set({ sid, currentFiltersData: nextData });
+
     if (state.workspaceId !== null) {
       savePersistedState(
         state.workspaceId,
@@ -408,12 +446,14 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
   setCheckboxState: (key, value) =>
     set((s) => {
       const next = { ...s.checkboxStates, [key]: value };
+
       if (s.workspaceId !== null) {
         savePersistedState(
           s.workspaceId,
           buildPersistedState(s.filterFormState, s.sid, next, s.currentFiltersData),
         );
       }
+
       return { checkboxStates: next };
     }),
 
@@ -429,7 +469,9 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
           sort: DEFAULT_SORT_TYPE,
           ...partial,
         };
+
     set({ currentFiltersData: next });
+
     if (state.workspaceId !== null) {
       savePersistedState(
         state.workspaceId,
@@ -462,12 +504,14 @@ export const useRnpFiltersStore = create<RnpFiltersState>((set, get) => ({
       },
       state.currentFiltersData,
     );
+
     set({
       filterFormState: nextForm,
       sid: '',
       currentFiltersData: nextData,
     });
     const currentState = get();
+
     if (currentState.workspaceId !== null) {
       savePersistedState(
         currentState.workspaceId,

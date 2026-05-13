@@ -11,12 +11,14 @@ export function readExcelFile<T = Record<string, string | number | null>>(
     reader.onload = (evt) => {
       if (!evt.target?.result) {
         reject(new FileImportError('Ошибка чтения файла'));
+
         return;
       }
 
       try {
         const bstr = evt.target.result as string;
         const parsed = parseExcelFile<T>(bstr);
+
         resolve(parsed);
       } catch (error) {
         reject(error);

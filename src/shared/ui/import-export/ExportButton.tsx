@@ -6,8 +6,7 @@ interface Props {
   disabled?: boolean;
 }
 
-export const ExportButton = ({ onExport, disabled = false }: Props) => {
-  return (
+export const ExportButton = ({ onExport, disabled = false }: Props) => (
     <div className="flex">
       <Button
         size="sm"
@@ -20,4 +19,3 @@ export const ExportButton = ({ onExport, disabled = false }: Props) => {
       </Button>
     </div>
   );
-};

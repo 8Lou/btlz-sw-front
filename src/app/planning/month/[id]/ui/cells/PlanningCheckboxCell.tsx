@@ -31,6 +31,7 @@ export default function PlanningCheckboxCell({ row, field }: PlanningCheckboxCel
     if (!onUpsertAndRefetch) return;
 
     setIsSaving(true);
+
     try {
       await runPlanningCheckboxMutation({
         enqueuePlanningMutation,

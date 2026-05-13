@@ -8,21 +8,27 @@ function getStorageKey(workspaceId: number): string {
 
 function isRecordOfBooleans(value: unknown): value is Record<string, boolean> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+
   return Object.values(value).every((v) => typeof v === 'boolean');
 }
 
 function readSaved(workspaceId: number): Record<string, boolean> | null {
   if (typeof window === 'undefined') return null;
+
   try {
     const raw = localStorage.getItem(getStorageKey(workspaceId));
+
     if (!raw) return null;
+
     const parsed: unknown = JSON.parse(raw);
+
     return isRecordOfBooleans(parsed) ? parsed : null;
   } catch (err) {
     console.warn(
       `Failed to read expandedSections from localStorage (${getStorageKey(workspaceId)})`,
       err,
     );
+
     return null;
   }
 }
@@ -38,15 +44,18 @@ export function loadExpandedSections(
   sectionConfigs: SectionConfig[],
 ): Record<string, boolean> | null {
   const saved = readSaved(workspaceId);
+
   if (!saved) return null;
 
   const merged: Record<string, boolean> = {};
+
   for (const section of sectionConfigs) {
     merged[section.id] =
       typeof saved[section.id] === 'boolean'
         ? saved[section.id]
         : (section.defaultExpanded ?? true);
   }
+
   return merged;
 }
 
@@ -55,6 +64,7 @@ export function saveExpandedSections(
   expandedSections: Record<string, boolean>,
 ): void {
   if (typeof window === 'undefined') return;
+
   try {
     localStorage.setItem(getStorageKey(workspaceId), JSON.stringify(expandedSections));
   } catch {

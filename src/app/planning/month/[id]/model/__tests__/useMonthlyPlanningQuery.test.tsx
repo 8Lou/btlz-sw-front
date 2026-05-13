@@ -13,6 +13,7 @@ import { getMonthlyPlanningData } from '@/api';
 jest.mock('@/api/wb-plan-month.api', () => {
   const actual =
     jest.requireActual<typeof import('@/api/wb-plan-month.api')>('@/api/wb-plan-month.api');
+
   return {
     ...actual,
     getMonthlyPlanningData: jest.fn(),
@@ -24,9 +25,12 @@ const getMonthlyPlanningDataMock = getMonthlyPlanningData as jest.Mock;
 const createWrapper = () => {
   const Wrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const queryClient = new QueryClient();
+
     return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
   };
+
   Wrapper.displayName = 'UseMonthlyPlanningQueryTestWrapper';
+
   return Wrapper;
 };
 
@@ -105,6 +109,7 @@ describe('removePlannedSkusFromCache', () => {
     const month = 3;
     const year = 2026;
     const key = monthlyPlanningQueryKeys.plannedSkus(workspaceId, month, year);
+
     queryClient.setQueryData(key, { nmIds: [10, 20, 30] });
 
     removePlannedSkusFromCache(queryClient, {

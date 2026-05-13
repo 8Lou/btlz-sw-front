@@ -18,6 +18,7 @@ describe('wb-jam.api', () => {
   describe('getWbJamData', () => {
     it('calls apiJson with GET and all query params', async () => {
       const response = { rows: [], summary: null };
+
       apiJson.mockResolvedValue(response);
 
       const result = await getWbJamData(77, 123456, '2026-04-01', '2026-04-24');
@@ -54,6 +55,7 @@ describe('wb-jam.api', () => {
           lastDate: '2026-04-24',
         },
       };
+
       apiJson.mockResolvedValue(response);
 
       const result = await getWbJamFilters(55, payload);

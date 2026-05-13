@@ -9,14 +9,19 @@ const activeChartClearRef = { current: null as (() => void) | null };
 
 let scrollThrottleLast = 0;
 const SCROLL_THROTTLE_MS = 120;
+
 function onScrollOrWheel() {
   const now = Date.now();
+
   if (now - scrollThrottleLast < SCROLL_THROTTLE_MS) return;
+
   scrollThrottleLast = now;
   const clear = activeChartClearRef.current;
+
   activeChartClearRef.current = null;
   clear?.();
 }
+
 if (typeof window !== 'undefined') {
   window.addEventListener('scroll', onScrollOrWheel, true);
   window.addEventListener('wheel', onScrollOrWheel, true);
@@ -93,6 +98,7 @@ const MiniChart = React.memo(function MiniChart({
     if (activeChartClearRef.current === clearHighlight) {
       activeChartClearRef.current = null;
     }
+
     clearHighlight();
   }, [clearHighlight]);
 
@@ -111,9 +117,11 @@ const MiniChart = React.memo(function MiniChart({
       minOriginalValue: number,
     ): number => {
       const nonZeroValues = values.filter((v) => v > 0);
+
       if (nonZeroValues.length === 0) {
         return 1;
       }
+
       if (maxValue === 0 || !isFinite(maxValue)) {
         return 1;
       }
@@ -127,9 +135,11 @@ const MiniChart = React.memo(function MiniChart({
       if (hasNegativeValues || hasPositiveValues) {
         const range = maxOriginalValue - minOriginalValue;
         const padding = range * 0.1 || 1;
+
         expectedDomainMax = hasPositiveValues ? maxOriginalValue + padding : 0;
       } else {
         const padding = maxOriginalValue > 0 ? maxOriginalValue * 0.1 : 1;
+
         expectedDomainMax = maxOriginalValue + padding;
       }
 
@@ -169,11 +179,13 @@ const MiniChart = React.memo(function MiniChart({
 
     if (minValue === maxValue) {
       const padding = Math.abs(minValue) * DOMAIN_PADDING_FOR_SAME_VALUES || MIN_DOMAIN_PADDING;
+
       return [minValue - padding, maxValue + padding];
     }
 
     const range = maxValue - minValue;
     const padding = range * 0.05;
+
     return [minValue - padding, maxValue + padding];
   }, []);
 
@@ -188,6 +200,7 @@ const MiniChart = React.memo(function MiniChart({
     ): [number, number] | undefined => {
       if (allOriginalValuesAreZero) {
         const maxDomainValue = minBarValue * 50;
+
         return [0, maxDomainValue];
       }
 
@@ -209,6 +222,7 @@ const MiniChart = React.memo(function MiniChart({
 
       const padding = maxOriginalValue > 0 ? maxOriginalValue * 0.1 : 1;
       const maxDomainValue = maxOriginalValue + padding;
+
       return [0, maxDomainValue];
     },
     [],
@@ -234,14 +248,14 @@ const MiniChart = React.memo(function MiniChart({
         result.push({
           index: i * 2,
           [metricName]: primaryValue,
-          date: date,
+          date,
           isSecondary: false,
           originalValue: data[i],
         });
         result.push({
           index: i * 2 + 1,
           [secondaryMetricName]: secondaryValue,
-          date: date,
+          date,
           isSecondary: true,
           originalValue: secondaryData[i],
         });
@@ -258,17 +272,16 @@ const MiniChart = React.memo(function MiniChart({
       dates: string[] | undefined,
       metricName: string,
       minBarValue: number,
-    ): ChartDataPoint[] => {
-      return data.map((value, index) => {
+    ): ChartDataPoint[] => data.map((value, index) => {
         const chartValue = value === 0 ? minBarValue : value;
+
         return {
           index,
           [metricName]: chartValue,
           date: dates?.[index] ?? '',
           originalValue: value,
         };
-      });
-    },
+      }),
     [],
   );
 
@@ -279,8 +292,10 @@ const MiniChart = React.memo(function MiniChart({
       }
 
       let maxValue = -Infinity;
+
       for (const d of chartData) {
         const val = d[metricName] || (secondaryMetricName ? d[secondaryMetricName] : undefined);
+
         if (typeof val === 'number' && val > maxValue) {
           maxValue = val;
         }
@@ -304,16 +319,17 @@ const MiniChart = React.memo(function MiniChart({
 
       for (let i = 0; i < len; i++) {
         const date = dates?.[i] ?? '';
+
         result.push({
           index: i * 2,
           [metricName]: data[i],
-          date: date,
+          date,
           isSecondary: false,
         });
         result.push({
           index: i * 2 + 1,
           [secondaryMetricName]: secondaryData[i],
-          date: date,
+          date,
           isSecondary: true,
         });
       }
@@ -324,13 +340,11 @@ const MiniChart = React.memo(function MiniChart({
   );
 
   const createLineChartData = useCallback(
-    (data: number[], dates: string[] | undefined, metricName: string): ChartDataPoint[] => {
-      return data.map((value, index) => ({
+    (data: number[], dates: string[] | undefined, metricName: string): ChartDataPoint[] => data.map((value, index) => ({
         index,
         [metricName]: value,
         date: dates?.[index] ?? '',
-      }));
-    },
+      })),
     [],
   );
 
@@ -386,6 +400,7 @@ const MiniChart = React.memo(function MiniChart({
         maxOriginalValue,
         minOriginalValue,
       );
+
       return { chartData, yAxisDomain: domain };
     }
 
@@ -399,11 +414,13 @@ const MiniChart = React.memo(function MiniChart({
       );
       const allValues = [...data, ...secondaryData];
       const domain = getLineChartDomain(allValues);
+
       return { chartData, yAxisDomain: domain };
     }
 
     const chartData = createLineChartData(data, dates, metricName);
     const domain = getLineChartDomain(data);
+
     return { chartData, yAxisDomain: domain };
   }, [
     data,
@@ -484,7 +501,9 @@ const MiniChart = React.memo(function MiniChart({
 
       if (valueType === ChartValueType.PERCENTAGE) {
         return formatPercent(value / 100, 2);
-      } else if (valueType === ChartValueType.CURRENCY) {
+      }
+
+ if (valueType === ChartValueType.CURRENCY) {
         return formatCurrencyRub(value);
       }
 
@@ -507,6 +526,7 @@ const MiniChart = React.memo(function MiniChart({
 
     for (const p of payload) {
       const point = p.payload as ChartDataPoint;
+
       if (p.name === metricName) {
         primaryValue =
           point?.originalValue ??

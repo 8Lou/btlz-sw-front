@@ -10,8 +10,7 @@ import {
 
 export const columnHelper = createColumnHelper<UnitRow>();
 
-export const separator = (name: string) => {
-  return columnHelper.display({
+export const separator = (name: string) => columnHelper.display({
     id: name,
     header: () => <></>,
     cell: () => <></>,
@@ -25,7 +24,6 @@ export const separator = (name: string) => {
       isSeparator: true,
     },
   });
-};
 
 type FlatColumnDescriptor = {
   id: string;
@@ -83,9 +81,11 @@ export function normalizeUnitColumnVisibility<TData extends RowData>(
   for (const col of flatColumns) {
     if (col.isSeparator) {
       normalizedVisibility[col.id] = false;
+
       if (hasSeenVisibleData && pendingGapId === null) {
         pendingGapId = col.id;
       }
+
       continue;
     }
 
@@ -96,6 +96,7 @@ export function normalizeUnitColumnVisibility<TData extends RowData>(
     if (hasSeenVisibleData && pendingGapId !== null) {
       normalizedVisibility[pendingGapId] = true;
     }
+
     hasSeenVisibleData = true;
     pendingGapId = null;
   }

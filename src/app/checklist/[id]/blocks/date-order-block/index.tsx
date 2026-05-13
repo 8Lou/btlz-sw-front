@@ -34,6 +34,7 @@ const WHITE_TO_YELLOW_SCALE = createColorScale({
 
 const getNumericValue = (value: unknown): number | null => {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
+
   return null;
 };
 
@@ -47,7 +48,9 @@ const getMetricMinMax = (
 ): { min: number | null; max: number | null } => {
   const values = rows.reduce<number[]>((acc, row) => {
     const value = getNumericValue(row[fieldName]);
+
     if (value !== null) acc.push(value);
+
     return acc;
   }, []);
 
@@ -64,8 +67,11 @@ const getRangeColor = (
   scale: (value: number) => string,
 ): string | null => {
   if (value === null || min === null || max === null) return null;
+
   if (max <= min || value <= min) return '#FFFFFF';
+
   const normalized = (value - min) / (max - min);
+
   return scale(Math.max(0, Math.min(1, normalized)));
 };
 
@@ -114,6 +120,7 @@ const dateOrderColumns = [
               headerLabel: 'Сумма выкупов',
               getExportValue: (cell) => {
                 const raw = cell.getValue();
+
                 return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
               },
             },
@@ -139,6 +146,7 @@ const dateOrderColumns = [
               getExportValue: (cell) => {
                 const raw = cell.getValue();
                 const value = getNumericValue(raw);
+
                 return value === null ? '' : String(value);
               },
             },
@@ -186,6 +194,7 @@ const dateOrderColumns = [
               headerLabel: 'Сумма отмен',
               getExportValue: (cell) => {
                 const raw = cell.getValue();
+
                 return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
               },
             },
@@ -211,6 +220,7 @@ const dateOrderColumns = [
               getExportValue: (cell) => {
                 const raw = cell.getValue();
                 const value = getNumericValue(raw);
+
                 return value === null ? '' : String(value);
               },
             },
@@ -258,6 +268,7 @@ const dateOrderColumns = [
               headerLabel: 'Сумма возвратов',
               getExportValue: (cell) => {
                 const raw = cell.getValue();
+
                 return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
               },
             },
@@ -283,6 +294,7 @@ const dateOrderColumns = [
               getExportValue: (cell) => {
                 const raw = cell.getValue();
                 const value = getNumericValue(raw);
+
                 return value === null ? '' : String(value);
               },
             },
@@ -326,6 +338,7 @@ const dateOrderColumns = [
           getExportValue: (cell) => {
             const raw = cell.getValue();
             const value = getNumericValue(raw);
+
             return value !== null ? (formatPercent(value) ?? '') : '';
           },
         },

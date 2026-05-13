@@ -28,8 +28,11 @@ const ActionsSection: React.FC<ActionsSectionProps> = ({ actionLog, nmId }) => {
 
   const handleBlur = (colIndex: number, item: ApiActionLogItem) => {
     const text = texts[colIndex];
+
     if (text === undefined || !workspaceId || !nmId) return;
+
     const actionLogLines = text.split('\n').filter((l) => l.trim());
+
     // TODO: на бэкенде отсутствует endpoint POST /wb-rnp/action-log; после реализации убрать silent-fail и добавить явную обработку ошибки/статус сохранения.
     updateRnpActionLog({
       workspaceId,

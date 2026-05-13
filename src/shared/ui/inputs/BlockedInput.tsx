@@ -6,8 +6,7 @@ interface Props {
   className?: string;
 }
 
-export function BlockedInput({ value = '—', className }: Props) {
-  return (
+export const BlockedInput = ({ value = '—', className }: Props) => (
     <div
       className={clsx(
         'w-full h-full flex items-center justify-center',
@@ -18,5 +17,4 @@ export function BlockedInput({ value = '—', className }: Props) {
     >
       {value}
     </div>
-  );
-}
+  )

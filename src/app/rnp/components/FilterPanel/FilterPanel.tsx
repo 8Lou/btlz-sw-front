@@ -32,22 +32,30 @@ const checkboxOptions = [
 
 function formatDateValueToLabel({ month, year }: DateFilter): string {
   let result = months[month - 1]?.label ?? '—';
+
   if (year) result += ` ${year}`;
+
   return result;
 }
 
 function parseLabelToDateValue(label: string): DateFilter {
   const [monthName, yearStr] = label.trim().split(/\s+/);
   const month = months.find((m) => m.label === monthName);
+
   if (!month) {
     const now = new Date();
+
     return { month: now.getMonth() + 1, year: now.getFullYear() };
   }
+
   const result: DateFilter = { month: parseInt(month.value, 10) };
+
   if (yearStr) {
     const year = parseInt(yearStr, 10);
+
     if (!isNaN(year)) result.year = year;
   }
+
   return result;
 }
 
@@ -67,6 +75,7 @@ export const FilterPanel: React.FC = () => {
   } = useRnpFiltersStore();
   const cabinetFilter = filters.find((f) => f.type === 'cabinet');
   const titleToValueMap = new Map<string, string>();
+
   titleToValueMap.set(ALL_OPTION, ALL_OPTION);
   cabinetFilter?.values.forEach((e: FilterValues) => {
     titleToValueMap.set(e.title, e.value);
@@ -112,19 +121,24 @@ export const FilterPanel: React.FC = () => {
     if (value === ALL_OPTION) setSid('');
     else {
       const sidValue = titleToValueMap.get(value);
+
       if (sidValue) setSid(sidValue);
     }
   };
 
   const handleFilterValueChange = (value: string) => {
     const filterDef = filters.find((f) => f.label === filterFormState.filterCategory);
+
     if (filterDef?.type === 'cabinet') handleCabinetValue(value);
+
     setFilterForm({ filterValue: value });
   };
 
   const handleExtraValueChange = (value: string) => {
     const filterDef = filters.find((f) => f.label === filterFormState.extraCategory);
+
     if (filterDef?.type === 'cabinet') handleCabinetValue(value);
+
     setFilterForm({ extraValue: value });
   };
 

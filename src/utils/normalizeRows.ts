@@ -27,9 +27,11 @@ type NumericField = (typeof NUMERIC_FIELDS)[number];
 export function normalizeRows<TRow extends Row>(rows: TRow[]): TRow[] {
   return rows.map((row) => {
     const newRow = { ...row } as Record<NumericField, unknown>;
+
     NUMERIC_FIELDS.forEach((field) => {
       if (newRow[field] !== undefined && newRow[field] !== null && newRow[field] !== '') {
         const num = Number(String(newRow[field]).replace(',', '.'));
+
         if (!isNaN(num)) {
           newRow[field] = num;
         }
@@ -40,6 +42,7 @@ export function normalizeRows<TRow extends Row>(rows: TRow[]): TRow[] {
         newRow[field] = normalizeDateString(newRow[field] as string);
       }
     });
+
     return newRow as TRow;
   });
 }

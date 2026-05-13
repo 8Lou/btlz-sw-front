@@ -60,15 +60,13 @@ const options: { value: string; label: string }[] = [
   { value: 'Синий', label: 'Синий' },
 ];
 
-const SelectStory = () => {
-  return (
+const SelectStory = () => (
     <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
       <Select options={options} size="sm" />
       <Select options={options} size="md" />
       <Select options={options} size="lg" />
     </div>
   );
-};
 
 const meta = {
   component: SelectStory,

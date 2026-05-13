@@ -23,12 +23,14 @@ export function composeColumns<TRow>(blocks: PlanningTableBlock<TRow>[]): Column
 function addBlockIdToColumns<TRow>(columns: ColumnDef<TRow>[], blockId: string): ColumnDef<TRow>[] {
   return columns.map((col) => {
     const base = { ...col, meta: { ...col.meta, blockId } };
+
     if ('columns' in col && Array.isArray(col.columns)) {
       return {
         ...base,
         columns: addBlockIdToColumns(col.columns as ColumnDef<TRow>[], blockId),
       };
     }
+
     return base;
   });
 }
@@ -43,9 +45,11 @@ export function composeColumnsWithSectionBars<TRow>(
   sectionBarOptions?: CreateSectionBarColumnOptions,
 ): ColumnDef<TRow>[] {
   const result: ColumnDef<TRow>[] = [];
+
   for (const block of blocks) {
     if (block.section) {
       const section = block.section;
+
       result.push(
         createSectionBarColumnDef<TRow>(
           section,
@@ -63,8 +67,10 @@ export function composeColumnsWithSectionBars<TRow>(
         ),
       );
     }
+
     result.push(...addBlockIdToColumns(block.columns, block.id));
   }
+
   return result;
 }
 
@@ -88,6 +94,7 @@ export function composeRowsByBlocks<TRow>(
   allRows: TRow[],
 ): TRow[] {
   if (rowBlocks.length === 0) return allRows;
+
   return rowBlocks.flatMap((b) => b.getRows(allRows));
 }
 

@@ -36,8 +36,10 @@ function resolveSkuItems(
   meta: Map<number, { type: string; value: string }>,
 ): SkuItem[] {
   const nmIdValues = sources?.find((f) => f.type === 'nmId')?.values ?? [];
+
   return nmIdValues.flatMap((v) => {
     const item = searchItems.find((i) => i.nmId === v.value && meta.get(i.id)?.type === 'nmId');
+
     return item ? [item] : [];
   });
 }
@@ -75,14 +77,19 @@ export function useFilterController({
       const found = (filterSources ?? [])
         .flatMap((f) => f.values.map((v, _) => ({ type: f.type, value: v.value, label: v.title })))
         .find((v) => v.type === 'nmId' && v.value === nmId);
+
       if (!found) return undefined;
+
       let id = 0;
+
       for (const f of filterSources ?? []) {
         for (const v of f.values) {
           if (f.type === 'nmId' && v.value === nmId) return id;
+
           id++;
         }
       }
+
       return undefined;
     },
     [filterSources],
@@ -110,6 +117,7 @@ export function useFilterController({
   const valueOptions = useMemo<[string[], string[]]>(() => {
     const opts = (cat: string) =>
       cat ? (filterSources?.find((f) => f.label === cat)?.values.map((v) => v.title) ?? []) : [];
+
     return [opts(categories[0]), opts(categories[1])];
   }, [filterSources, categories]);
 
@@ -117,6 +125,7 @@ export function useFilterController({
     const items: SkuItem[] = [];
     const meta = new Map<number, { type: string; value: string }>();
     let id = 0;
+
     for (const f of filterSources ?? []) {
       for (const v of f.values) {
         items.push({
@@ -130,6 +139,7 @@ export function useFilterController({
         id++;
       }
     }
+
     return { allSearchItems: items, allSearchItemsMeta: meta };
   }, [filterSources]);
 
@@ -146,43 +156,56 @@ export function useFilterController({
   useEffect(() => {
     setSelectedSkuIds((prev) => {
       if (prev.length === 0) return prev;
+
       const valid = prev.filter((id) => skuItems.some((item) => item.id === id));
+
       return valid.length !== prev.length ? valid : prev;
     });
   }, [skuItems]);
 
   useEffect(() => {
     if (!filterSources) return;
+
     const restored = loadFromStorage();
+
     if (!restored) {
       onRestored?.(undefined);
+
       return;
     }
+
     if (!isSingleSelect) {
       setCategories([restored.filterCategory, restored.extraCategory]);
       setValues([restored.filterValue, restored.extraValue]);
     }
+
     if (restored.restoredSkuIds.length > 0) {
       setSelectedSkuIds(restored.restoredSkuIds);
       setCommittedSkuIds(restored.restoredSkuIds);
       setSelectedSearchIds(restored.restoredSkuIds);
     }
+
     const firstId = restored.restoredSkuIds[0];
     const restoredNmId =
       firstId !== undefined
         ? (() => {
             const entry = allSearchItemsMeta.get(firstId);
+
             return entry?.type === 'nmId' ? entry.value : undefined;
           })()
         : undefined;
+
     onRestored?.(restoredNmId);
+
     if (restored.restoredSkuIds.length > 0) {
       const restoredNmIds = restored.restoredSkuIds
         .map((id) => {
           const entry = allSearchItemsMeta.get(id);
+
           return entry?.type === 'nmId' ? entry.value : undefined;
         })
         .filter((nmId): nmId is string => nmId !== undefined);
+
       onRestoredNmIds?.(restoredNmIds);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -191,26 +214,34 @@ export function useFilterController({
   useEffect(() => {
     if (!applySeedWhileActive) {
       selectionSeedAppliedRef.current = false;
+
       return;
     }
+
     const seed = selectedNmIdsSeed;
+
     if (!seed?.length || !filterSources?.length) {
       return;
     }
+
     if (selectionSeedAppliedRef.current) {
       return;
     }
+
     const seedSet = new Set(seed);
     const ids: number[] = [];
     let id = 0;
+
     for (const filter of filterSources) {
       for (const value of filter.values) {
         if (filter.type === 'nmId' && seedSet.has(value.value)) {
           ids.push(id);
         }
+
         id++;
       }
     }
+
     setSelectedSkuIds(ids);
     setCommittedSkuIds(ids);
     setSelectedSearchIds(ids);
@@ -219,7 +250,9 @@ export function useFilterController({
 
   const filteredSearchItems = useMemo<SkuItem[]>(() => {
     if (!searchValue) return allSearchItems;
+
     const q = searchValue.toLowerCase();
+
     return allSearchItems.filter(
       (item) =>
         item.title.toLowerCase().includes(q) ||
@@ -244,6 +277,7 @@ export function useFilterController({
         console.warn('Не удалось очистить фильтры:', e);
       }
     }
+
     setCategories(['', '']);
     setValues(['', '']);
     setSelectedSkuIds([]);
@@ -264,9 +298,11 @@ export function useFilterController({
       const newSkuIds = allSearchItems
         .filter((i) => allSearchItemsMeta.get(i.id)?.type === 'nmId' && selectedNmIds.has(i.nmId))
         .map((i) => i.id);
+
       setSelectedSkuIds((prev) => {
         const shownIds = new Set(filteredSearchItems.map((i) => i.id));
         const notShown = prev.filter((id) => !shownIds.has(id));
+
         return [...new Set([...notShown, ...newSkuIds])];
       });
       setSearchValue('');
@@ -278,12 +314,14 @@ export function useFilterController({
     (ids: number[]) => {
       const notInView = selectedSkuIds.filter((id) => !skuItems.some((item) => item.id === id));
       const newIds = [...new Set([...notInView, ...ids])];
+
       pendingIdsRef.current = newIds;
       setSelectedSkuIds(newIds);
 
       const searchNotInView = selectedSearchIds.filter(
         (id) => !skuItems.some((item) => item.id === id),
       );
+
       setSelectedSearchIds([...new Set([...searchNotInView, ...ids])]);
     },
     [selectedSkuIds, selectedSearchIds, skuItems],
@@ -328,32 +366,43 @@ export function useFilterController({
 
   const selectedNmId = useMemo(() => {
     const firstSelectedId = selectedSkuIds[0];
+
     if (firstSelectedId === undefined) return undefined;
+
     const entry = allSearchItemsMeta.get(firstSelectedId);
+
     if (entry?.type !== 'nmId') return undefined;
+
     return entry.value;
   }, [selectedSkuIds, allSearchItemsMeta]);
 
   const getSelectedNmId = useCallback((): string | undefined => {
     const ids = pendingIdsRef.current ?? selectedSkuIds;
     const firstId = ids[0];
+
     if (firstId === undefined) return undefined;
+
     const entry = allSearchItemsMeta.get(firstId);
+
     return entry?.type === 'nmId' ? entry.value : undefined;
   }, [selectedSkuIds, allSearchItemsMeta]);
 
   const getSelectedNmIds = useCallback((): string[] => {
     const ids = pendingIdsRef.current ?? selectedSkuIds;
     const nmIds: string[] = [];
+
     for (const id of ids) {
       const entry = allSearchItemsMeta.get(id);
+
       if (entry?.type === 'nmId') nmIds.push(entry.value);
     }
+
     return nmIds;
   }, [selectedSkuIds, allSearchItemsMeta]);
 
   const persist = useCallback(() => {
     const idsToSave = pendingIdsRef.current ?? selectedSkuIds;
+
     setCommittedSkuIds(idsToSave);
     setSearchValue('');
     saveToStorage({

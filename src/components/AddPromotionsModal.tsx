@@ -30,6 +30,7 @@ export const AddPromotionsModal = ({ isOpen, onClose, onAdd }: AddPromotionsModa
     value: string | boolean,
   ) => {
     const newFormData = [...formData];
+
     newFormData[index] = { ...newFormData[index], [field]: value };
     setFormData(newFormData);
   };
@@ -38,26 +39,27 @@ export const AddPromotionsModal = ({ isOpen, onClose, onAdd }: AddPromotionsModa
     const validData = formData.filter((form) => {
       if (inputMode === 'srid') {
         return form.srid && form.srid.trim() !== '';
-      } else {
-        return form.sku && form.sku.trim() !== '' && form.date && form.date.trim() !== '';
       }
+ 
+        return form.sku && form.sku.trim() !== '' && form.date && form.date.trim() !== '';
+      
     });
 
     if (validData.length === 0) {
       showToast('Пожалуйста, заполните хотя бы одну запись, полностью', ToastType.Warning);
+
       return;
     }
 
     if (inputMode === 'sku') {
-      const invalidData = validData.filter((form) => {
-        return !form.sku || !form.date || !form.count || !form.priceWithSpp || !form.promosCosts;
-      });
+      const invalidData = validData.filter((form) => !form.sku || !form.date || !form.count || !form.priceWithSpp || !form.promosCosts);
 
       if (invalidData.length > 0) {
         showToast(
           'Для режима SKU и даты необходимо заполнить все обязательные поля: SKU, дата, количество, цена с СПП, затраты',
           ToastType.Warning,
         );
+
         return;
       }
 
@@ -81,11 +83,13 @@ export const AddPromotionsModal = ({ isOpen, onClose, onAdd }: AddPromotionsModa
           'Пожалуйста, проверьте корректность числовых значений: количество должно быть больше 0, цена и затраты должны быть неотрицательными',
           ToastType.Warning,
         );
+
         return;
       }
     }
 
     setIsSubmitting(true);
+
     try {
       const dataWithMode = validData.map((item) => ({
         ...item,
@@ -128,6 +132,7 @@ export const AddPromotionsModal = ({ isOpen, onClose, onAdd }: AddPromotionsModa
 
   const removeSelectedRows = () => {
     const newFormData = formData.filter((_, index) => !selectedRows.includes(index));
+
     setFormData(newFormData.length > 0 ? newFormData : [{}]);
     setSelectedRows([]);
     setIsDeleteMode(false);

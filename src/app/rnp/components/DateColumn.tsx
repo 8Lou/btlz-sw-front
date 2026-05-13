@@ -14,8 +14,7 @@ export const DateColumn: React.FC<DateColumnProps> = ({
   headerBg,
   values,
   isLast = false,
-}) => {
-  return (
+}) => (
     <div>
       <div
         className={`sticky top-0 z-30 w-[120px] px-4 py-[11.5px] flex gap-1 items-center font-medium text-xs border-b ${!isLast ? 'border-r' : ''} border-gray-600 text-gray-700 shadow-sm`}
@@ -45,4 +44,3 @@ export const DateColumn: React.FC<DateColumnProps> = ({
       </div>
     </div>
   );
-};

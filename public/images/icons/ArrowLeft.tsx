@@ -1,8 +1,7 @@
 import React from 'react';
 import { IconProps } from '@/shared/types/types';
 
-const ArrowLeft = ({ width = 16, height = 16, color = '#C4CADA' }: IconProps) => {
-  return (
+const ArrowLeft = ({ width = 16, height = 16, color = '#C4CADA' }: IconProps) => (
     <svg
       width={16}
       height={16}
@@ -16,6 +15,5 @@ const ArrowLeft = ({ width = 16, height = 16, color = '#C4CADA' }: IconProps) =>
       />
     </svg>
   );
-};
 
 export default ArrowLeft;

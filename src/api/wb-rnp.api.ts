@@ -13,6 +13,7 @@ import type {
 
 export async function getWbRnpOptions<T>(workspaceId: number): Promise<T> {
   const url = new URL(`${API_URL}/wb-filters/wb-rnp`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   return apiJson<T>(url.toString(), {
@@ -28,8 +29,10 @@ export async function getWbRnpCommon<T>(
   const { filters, month, year, buyoutType, drrType, checkType } = payload;
 
   const url = new URL(`${API_URL}/wb-rnp/common`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
   url.searchParams.append('sid', sid.toString());
+
   if (noCache !== undefined) {
     url.searchParams.append('noCache', noCache.toString());
   }
@@ -46,9 +49,13 @@ export async function getWbRnpCommon<T>(
   };
 
   if (year !== undefined) body.year = year;
+
   if (filters !== undefined) body.filters = filters;
+
   if (buyoutType !== undefined) body.buyoutType = buyoutType;
+
   if (drrType !== undefined) body.drrType = drrType;
+
   if (checkType !== undefined) body.checkType = checkType;
 
   return apiJson<T>(url.toString(), {
@@ -65,9 +72,13 @@ export async function getWbRnpCards<T>(
   const { filters, month, year, sort, buyoutType, drrType, checkType } = payload;
 
   const url = new URL(`${API_URL}/v2/wb-rnp/cards`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
+
   if (sid) url.searchParams.append('sid', sid.toString());
+
   if (page !== undefined) url.searchParams.append('page', page.toString());
+
   if (limit !== undefined) url.searchParams.append('limit', limit.toString());
 
   const body: {
@@ -81,9 +92,13 @@ export async function getWbRnpCards<T>(
   } = { month, sort };
 
   if (year !== undefined) body.year = year;
+
   if (filters !== undefined) body.filters = filters;
+
   if (buyoutType !== undefined) body.buyoutType = buyoutType;
+
   if (drrType !== undefined) body.drrType = drrType;
+
   if (checkType !== undefined) body.checkType = checkType;
 
   return apiJson<T>(url.toString(), {
@@ -154,6 +169,7 @@ export async function getProductSeveritySum(
 ): Promise<number> {
   const cacheKey = buildSeverityCacheKey(nmId, workspaceId, dateFrom);
   const cachedPromise = severityRequestCache.get(cacheKey);
+
   if (cachedPromise) return cachedPromise;
 
   const requestPromise = getWbChecklist<{ warnings?: { severity?: number }[] }>({
@@ -168,5 +184,6 @@ export async function getProductSeveritySum(
     });
 
   severityRequestCache.set(cacheKey, requestPromise);
+
   return requestPromise;
 }

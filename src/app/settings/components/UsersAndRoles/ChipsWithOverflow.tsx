@@ -13,6 +13,7 @@ export const ChipsWithOverflow = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const normalizedValues = useMemo(() => {
     if (values.includes('Все')) return ['Все'];
+
     return values;
   }, [values]);
 
@@ -24,17 +25,21 @@ export const ChipsWithOverflow = ({
 
   useEffect(() => {
     const el = containerRef.current;
+
     if (!el || typeof ResizeObserver === 'undefined') return;
 
     const ro = new ResizeObserver(() => {
       setVisibleCount(normalizedValues.length);
     });
+
     ro.observe(el);
+
     return () => ro.disconnect();
   }, [normalizedValues.length]);
 
   useLayoutEffect(() => {
     const el = containerRef.current;
+
     if (!el) return;
 
     const raf = requestAnimationFrame(() => {
@@ -43,6 +48,7 @@ export const ChipsWithOverflow = ({
 
       for (const child of children) {
         if (child.offsetParent === null) continue;
+
         tops.add(child.offsetTop);
       }
 

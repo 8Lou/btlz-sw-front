@@ -13,6 +13,7 @@ export function usePlanningDropdown(workspaceId?: string, isCollapsed?: boolean)
   // Check scheduling routes activity
   const isAnyPlanningRouteActive = () => {
     if (!workspaceId) return false;
+
     return PLANNING_SECTIONS.some((section) => pathname === routes.PLANNING(section, workspaceId));
   };
 
@@ -21,6 +22,7 @@ export function usePlanningDropdown(workspaceId?: string, isCollapsed?: boolean)
     const isActive =
       workspaceId &&
       PLANNING_SECTIONS.some((section) => pathname === routes.PLANNING(section, workspaceId));
+
     if (isActive && !isCollapsed) {
       setIsPlanningOpen(true);
     }

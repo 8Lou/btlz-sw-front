@@ -190,6 +190,7 @@ const renderSummaryHeader = (
   fractionDigits?: number,
 ) => {
   const value = summary?.[fieldName];
+
   return (
     <div className="w-full text-center">{formatSummaryValue(value, format, fractionDigits)}</div>
   );
@@ -240,7 +241,9 @@ const createCtrCombinedColumn = (
       showSortIcon: false,
       getExportValue: (cell) => {
         const raw = cell.getValue();
+
         if (typeof raw !== 'number') return '';
+
         return formatFractionPercentNullable(raw) ?? '';
       },
     },
@@ -325,14 +328,15 @@ const createStandardColumn = (
       showSortIcon: false,
       getExportValue: (cell) => {
         const raw = cell.getValue();
+
         if (typeof raw !== CELL_FORMAT.NUMBER) return '—';
+
         return config.format === CELL_FORMAT.RUB
           ? (formatCurrencyRubNullable(raw as number) ?? '—')
           : (formatNumber(raw as number) ?? '—');
       },
     },
-    cell: (ctx) => {
-      return (
+    cell: (ctx) => (
         <AdvertisingStandardCell
           value={ctx.getValue()}
           format={config.format}
@@ -345,8 +349,7 @@ const createStandardColumn = (
           }
           className={STYLES.cell}
         />
-      );
-    },
+      ),
   });
 };
 

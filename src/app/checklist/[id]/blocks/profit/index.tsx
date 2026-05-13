@@ -14,11 +14,16 @@ const avgPriceColorScale = createColorScale({
 
 const getGradientField = (row: ChecklistRow, fieldName: string): GradientValue | null => {
   const rawValue = row[fieldName as keyof ChecklistRow];
+
   if (typeof rawValue !== 'object' || rawValue === null) return null;
+
   const candidate = rawValue as Partial<GradientValue>;
+
   if (typeof candidate.value !== 'number' || !Number.isFinite(candidate.value)) return null;
+
   if (typeof candidate.gradientValue !== 'number' || !Number.isFinite(candidate.gradientValue))
     return null;
+
   return candidate as GradientValue;
 };
 
@@ -62,6 +67,7 @@ const profitColumns = [
     },
     cell: ({ row }) => {
       const unitExpenses = unwrapChecklistNumeric(row?.original?.unitExpenses) ?? null;
+
       return (
         <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden bg-white!">
           {formatValueOrDash(unitExpenses, (v) => formatCurrencyRubNullable(v))}

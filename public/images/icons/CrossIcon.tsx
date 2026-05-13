@@ -1,8 +1,7 @@
 import React from 'react';
 import { IconProps } from '@/shared/types/types';
 
-const CrossIcon = ({ width = 16, height = 16, color = '#F8285A', className }: IconProps) => {
-  return (
+const CrossIcon = ({ width = 16, height = 16, color = '#F8285A', className }: IconProps) => (
     <svg
       width={width}
       height={height}
@@ -17,6 +16,5 @@ const CrossIcon = ({ width = 16, height = 16, color = '#F8285A', className }: Ic
       />
     </svg>
   );
-};
 
 export default CrossIcon;

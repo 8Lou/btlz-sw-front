@@ -32,6 +32,7 @@ export function usePromotionsTable(workspaceId: number | null) {
       if (!workspaceId || Number.isNaN(workspaceId)) {
         setRows([]);
         setIsLoading(false);
+
         return;
       }
 
@@ -39,7 +40,9 @@ export function usePromotionsTable(workspaceId: number | null) {
         if (!background) {
           setIsLoading(true);
         }
+
         const response = await getPromotions(workspaceId);
+
         setRows(response.items ?? []);
       } catch (error) {
         handleRequestError(error, 'Не удалось загрузить раздачи');
@@ -104,6 +107,7 @@ export function usePromotionsTable(workspaceId: number | null) {
     if (!workspaceId || Number.isNaN(workspaceId) || !draftRow) return;
 
     const payload = buildPromotionCreatePayload(draftRow);
+
     if (!payload) return;
 
     try {
@@ -126,6 +130,7 @@ export function usePromotionsTable(workspaceId: number | null) {
       try {
         const payload: UpdateWbPromotionRequestDto = buildPromotionUpdatePayload(updates);
         const response = await updatePromotion(row.id, workspaceId, payload);
+
         updateRow(row.id, response.item);
       } catch (error) {
         handleRequestError(error, 'Не удалось сохранить изменения');
@@ -137,14 +142,18 @@ export function usePromotionsTable(workspaceId: number | null) {
   const deleteRow = useCallback(
     async (row: PromotionRow) => {
       if (!workspaceId || Number.isNaN(workspaceId)) return;
+
       if (row.id === DRAFT_ROW_ID) return;
 
       try {
         const response = await deletePromotion(workspaceId, row.id);
+
         if (!response.success) {
           handleRequestError(undefined, 'Не удалось удалить раздачу');
+
           return;
         }
+
         setRows((current) => current.filter((r) => r.id !== row.id));
       } catch (error) {
         handleRequestError(error, 'Не удалось удалить раздачу');

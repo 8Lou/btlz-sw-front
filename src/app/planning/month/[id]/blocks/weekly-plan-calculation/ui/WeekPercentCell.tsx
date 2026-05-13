@@ -43,6 +43,7 @@ export const WeekPercentCell = ({ cell, weekIdx, cellClassName }: Props) => {
 
       const currentPatch = useCellOptimisticStore.getState().patches.get(row.nmId);
       const currentPlanMonth = (currentPatch?.planMonth ?? row.planMonth) as number | null;
+
       if (!currentPlanMonth || currentPlanMonth <= 0) return;
 
       const currentSums = readRowWeekSums(currentPatch, row);

@@ -35,11 +35,13 @@ const compareFilledValues = (aValue: unknown, bValue: unknown): number => {
 
   if (typeof aValue === 'boolean' && typeof bValue === 'boolean') {
     if (aValue === bValue) return 0;
+
     return aValue ? 1 : -1;
   }
 
   if (typeof aValue === 'bigint' && typeof bValue === 'bigint') {
     if (aValue === bValue) return 0;
+
     return aValue > bValue ? 1 : -1;
   }
 
@@ -54,8 +56,10 @@ export function emptyLastSorting<T>(rowA: Row<T>, rowB: Row<T>, columnId: string
   const bEmpty = isEmptySortableValue(bValue);
 
   if (aEmpty && bEmpty) return 0;
+
   if (aEmpty || bEmpty) {
     const dir = getColumnSortDir(rowA, columnId);
+
     return aEmpty ? dir : -dir;
   }
 

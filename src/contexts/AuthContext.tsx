@@ -37,6 +37,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const initializeAuth = async () => {
       if (typeof window === 'undefined') {
         setIsLoading(false);
+
         return;
       }
 
@@ -50,6 +51,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       if (savedUser) {
         try {
           const user = JSON.parse(savedUser);
+
           setUser(user);
         } catch (error) {
           console.error('Auth initialization error:', error);
@@ -65,10 +67,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             res && typeof res === 'object' && 'data' in res
               ? (res as { data: User }).data
               : (res as User);
+
           if (nextUser) {
             setUser((prev) => {
               const merged = mergeUser(prev, nextUser);
+
               localStorage.setItem('user', JSON.stringify(merged));
+
               return merged;
             });
             setIsAuth(true);
@@ -88,6 +93,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setIsAuth(false);
         setUser(null);
       }
+
       setIsLoading(false);
     };
 
@@ -97,13 +103,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const setLogin = (token: string, user: User) => {
     if (!token || !user) {
       console.error('Invalid login data');
+
       return;
     }
+
     try {
       if (typeof window !== 'undefined') {
         localStorage.setItem('token', token);
         localStorage.setItem('user', JSON.stringify(user));
       }
+
       setIsAuth(true);
       setUser(user);
     } catch (error) {
@@ -117,6 +126,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       localStorage.removeItem('user');
       clearPersistedFilters();
     }
+
     setIsAuth(false);
     setUser(null);
   };
@@ -124,15 +134,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const updateUser = (patch: Partial<User>) => {
     setUser((prev) => {
       if (!prev) return prev;
+
       const nextUser = { ...prev, ...patch };
+
       localStorage.setItem('user', JSON.stringify(nextUser));
+
       return nextUser;
     });
   };
 
   const refreshUser = async (): Promise<User | null> => {
     if (typeof window === 'undefined') return null;
+
     const token = localStorage.getItem('token');
+
     if (!token) return null;
 
     try {
@@ -141,21 +156,29 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         res && typeof res === 'object' && 'data' in res
           ? (res as { data: User }).data
           : (res as User);
+
       if (!nextUser) return null;
+
       let mergedResult: User = nextUser;
+
       setUser((prev) => {
         mergedResult = mergeUser(prev, nextUser);
         localStorage.setItem('user', JSON.stringify(mergedResult));
+
         return mergedResult;
       });
       setIsAuth(true);
+
       return mergedResult;
     } catch (error) {
       if (error instanceof ApiError && error.statusCode === 401) {
         setLogout();
+
         return null;
       }
+
       console.error('Refresh user error:', error);
+
       return null;
     }
   };

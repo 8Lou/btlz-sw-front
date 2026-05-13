@@ -77,15 +77,13 @@ const cartPricePolkiColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     tdClassName: 'p-0!',
     tooltipText: 'Данные из листа "Точки Входа”',
   },
-  cell: ({ row }) => {
-    return (
+  cell: ({ row }) => (
       <div className="w-full h-full flex gap-2.5 justify-center items-center">
         {formatValueOrDash(row.original.entryPoints?.cartPricePolki?.value, (v) =>
           formatCurrencyRubNullable(v, 2, 2),
         )}
       </div>
-    );
-  },
+    ),
 });
 
 const cartPriceSearchColumn: ColumnDef<ChecklistRow> = columnHelper.display({
@@ -130,15 +128,13 @@ const cartPriceSearchColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     tdClassName: 'p-0! bg-white!',
     tooltipText: 'Данные из листа "Точки Входа”',
   },
-  cell: ({ row }) => {
-    return (
+  cell: ({ row }) => (
       <div className="w-full h-full flex gap-2.5 justify-center items-center">
         {formatValueOrDash(row.original.entryPoints?.cartPriceSearch?.value, (v) =>
           formatCurrencyRubNullable(v, 2, 2),
         )}
       </div>
-    );
-  },
+    ),
 });
 
 const cartPriceColumn = columnHelper.group({
@@ -193,15 +189,13 @@ const orderPricePolkiColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     tdClassName: 'p-0!',
     tooltipText: 'Данные из листа "Точки Входа”',
   },
-  cell: ({ row }) => {
-    return (
+  cell: ({ row }) => (
       <div className="w-full h-full flex gap-2.5 justify-center items-center">
         {formatValueOrDash(row.original.entryPoints?.orderPricePolki?.value, (v) =>
           formatCurrencyRubNullable(v, 2, 2),
         )}
       </div>
-    );
-  },
+    ),
 });
 
 const orderPriceSearchColumn: ColumnDef<ChecklistRow> = columnHelper.display({
@@ -246,15 +240,13 @@ const orderPriceSearchColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     tdClassName: 'p-0! bg-white!',
     tooltipText: 'Данные из листа "Точки Входа”',
   },
-  cell: ({ row }) => {
-    return (
+  cell: ({ row }) => (
       <div className="w-full h-full flex gap-2.5 justify-center items-center">
         {formatValueOrDash(row.original.entryPoints?.orderPriceSearch?.value, (v) =>
           formatCurrencyRubNullable(v, 2, 2),
         )}
       </div>
-    );
-  },
+    ),
 });
 
 const orderPriceColumn = columnHelper.group({

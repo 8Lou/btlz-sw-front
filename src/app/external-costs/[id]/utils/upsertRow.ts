@@ -7,10 +7,14 @@ export function buildExternalCostUpdatePayload(
   const payload: ExternalCostUpdatePayload = {};
 
   if (Object.prototype.hasOwnProperty.call(updates, 'source')) payload.source = updates.source;
+
   if (Object.prototype.hasOwnProperty.call(updates, 'dateIntegration'))
     payload.dateIntegration = updates.dateIntegration;
+
   if (Object.prototype.hasOwnProperty.call(updates, 'dateEnd')) payload.dateEnd = updates.dateEnd;
+
   if (Object.prototype.hasOwnProperty.call(updates, 'costs')) payload.costs = updates.costs;
+
   if (Object.prototype.hasOwnProperty.call(updates, 'comment')) payload.comment = updates.comment;
 
   return payload;

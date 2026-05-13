@@ -20,11 +20,13 @@ export const renderInt = (value: number): string => formatNumber(value, 0);
 
 export const renderRub = (value: number): ReactNode => {
   if (value === 0) return '0';
+
   return `${formatNumber(value, 0)} ₽`;
 };
 
 export const renderRub2 = (value: number): ReactNode => {
   if (value === 0) return '0';
+
   return `${formatNumber(value, 2)} ₽`;
 };
 
@@ -36,6 +38,7 @@ export const renderCpm = (value: number): ReactNode =>
 
 export const renderPotentialValue = (value: number | null): ReactNode => {
   if (value === null) return <span className={styles.dashCell}>{DASH}</span>;
+
   return renderInt(value);
 };
 
@@ -69,24 +72,31 @@ export const priceClassName = (state: PriceState): string | undefined => {
 
 export const shareGradientStyle = (cell: MetricCell): CSSProperties | undefined => {
   if (cell.gradientValue === undefined || cell.gradientValue <= 0) return undefined;
+
   return { background: shareScale(cell.gradientValue) };
 };
 
 export const drrGradientStyle = (cell: MetricCell): CSSProperties | undefined => {
   if (cell.value === null || cell.value <= 0) return undefined;
+
   if (cell.gradientValue === undefined) return undefined;
+
   return { background: drrScale(cell.gradientValue) };
 };
 
 export const marginGradientStyle = (cell: MetricCell): CSSProperties | undefined => {
   if (cell.value === null) return undefined;
+
   return { background: marginScale(cell.value) };
 };
 
 export const potentialGradientStyle = (cell: MetricCell): CSSProperties | undefined => {
   if (cell.value === null) return undefined;
+
   if (cell.value < 0) return { background: 'var(--color-cell-negative)' };
+
   if (cell.gradientValue === undefined || cell.gradientValue <= 0) return undefined;
+
   return { background: potentialScale(cell.gradientValue) };
 };
 

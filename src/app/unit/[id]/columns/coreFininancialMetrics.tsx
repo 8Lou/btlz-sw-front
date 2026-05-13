@@ -17,6 +17,7 @@ const coreFinancialMetrics = [
         if (Number(row?.buyoutPercent) > Number(row?.buyoutPercentSpecial)) {
           return getCalcBg('good');
         }
+
         return getCalcBg('bad');
       },
     },

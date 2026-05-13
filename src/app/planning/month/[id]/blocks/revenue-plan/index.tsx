@@ -164,6 +164,7 @@ function renderTotalsHeader(config: RevenueLeafConfig) {
 
 function formatCellValue(value: unknown, format: RevenueFormat): string {
   const num = typeof value === 'number' ? value : null;
+
   switch (format) {
     case 'rub':
       return formatCurrencyRubNullable(num) ?? '';

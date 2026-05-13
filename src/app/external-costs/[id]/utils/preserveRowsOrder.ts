@@ -15,6 +15,7 @@ export function preserveRowsOrder(
     const bKey = typeof bPos === 'number' ? bPos : Number.MAX_SAFE_INTEGER;
 
     if (aKey !== bKey) return aKey - bKey;
+
     return a.idx - b.idx;
   });
 

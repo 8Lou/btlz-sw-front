@@ -19,9 +19,11 @@ const GID_HASH_REGEX = /(?:^#|&)gid=([0-9]+)/;
 
 export function extractSheetId(url: string): string {
   const match = url.match(/\/d\/([a-zA-Z0-9-_]+)/);
+
   if (!match) {
     throw new FileImportError('Невалидная ссылка Google Таблицы');
   }
+
   return match[1];
 }
 
@@ -29,11 +31,13 @@ export function extractSheetGid(url: string): string | null {
   try {
     const parsedUrl = new URL(url);
     const gidFromSearch = parsedUrl.searchParams.get('gid');
+
     if (gidFromSearch) {
       return gidFromSearch;
     }
 
     const gidFromHash = parsedUrl.hash.match(GID_HASH_REGEX);
+
     if (gidFromHash) {
       return gidFromHash[1];
     }
@@ -53,6 +57,7 @@ export async function fetchGoogleSheetData(sheetId: string, gid?: string | null)
   ];
 
   const outcomes: FetchOutcome[] = [];
+
   for (const url of candidateUrls) {
     const controller = new AbortController();
     let timedOut = false;
@@ -60,6 +65,7 @@ export async function fetchGoogleSheetData(sheetId: string, gid?: string | null)
       timedOut = true;
       controller.abort();
     }, FETCH_TIMEOUT_MS);
+
     try {
       const response = await fetch(url, { signal: controller.signal });
 
@@ -77,14 +83,17 @@ export async function fetchGoogleSheetData(sheetId: string, gid?: string | null)
       }
 
       const csvText = await response.text();
+
       if (csvText && csvText.trim().length > 0) {
         return csvText;
       }
+
       outcomes.push(FETCH_OUTCOME.EMPTY);
     } catch (error) {
       if (error instanceof FileImportError) {
         throw error;
       }
+
       outcomes.push(timedOut ? FETCH_OUTCOME.TIMEOUT : FETCH_OUTCOME.NETWORK);
     } finally {
       clearTimeout(timeoutId);
@@ -112,6 +121,7 @@ export async function fetchGoogleSheetData(sheetId: string, gid?: string | null)
   if (outcomes.length > 0) {
     console.warn('[fetchGoogleSheetData] all endpoints failed', { outcomes });
   }
+
   throw new FileImportError(
     'Не удалось загрузить данные из Google Таблицы. Проверьте ссылку и доступ к файлу.',
   );
@@ -121,6 +131,7 @@ export function parseGoogleSheetData<T = Record<string, string | number | null>>
   csvText: string,
 ): ParsedData<T> {
   let wb;
+
   try {
     wb = XLSX.read(csvText, { type: 'string' });
   } catch {

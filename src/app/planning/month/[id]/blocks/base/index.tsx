@@ -46,6 +46,7 @@ export const baseBlockColumns = [
       showSortIcon: true,
       getExportValue: (cell) => {
         const row = cell.row.original as MonthlyPlanningRow;
+
         return `${row.productTitle || ''} ${row.vendorCode || ''}`.trim();
       },
     },
@@ -61,6 +62,7 @@ export const baseBlockColumns = [
       showSortIcon: true,
       getExportValue: (cell) => {
         const row = cell.row.original as MonthlyPlanningRow;
+
         return row.abcCategory ?? '';
       },
     },
@@ -78,6 +80,7 @@ export const baseBlockColumns = [
       disableMouseCellSelection: true,
       getExportValue: (cell) => {
         const row = cell.row.original as MonthlyPlanningRow;
+
         return row.strategy ?? '';
       },
     },
@@ -95,6 +98,7 @@ export const baseBlockColumns = [
       disableMouseCellSelection: true,
       getExportValue: (cell) => {
         const row = cell.row.original as MonthlyPlanningRow;
+
         return row.fromSeasonPlan ? '1' : '0';
       },
     },
@@ -122,6 +126,7 @@ export const baseBlockColumns = [
       headerLabel: 'Главный кластер',
       getExportValue: (cell) => {
         const row = cell.row.original as MonthlyPlanningRow;
+
         return row.mainCluster ?? '';
       },
     },
@@ -131,9 +136,13 @@ export const baseBlockColumns = [
     (row): number | null => {
       const { searchPositions, mainCluster } = row;
       const clusters = row.clusters;
+
       if (!searchPositions?.length || !clusters?.length || mainCluster == null) return null;
+
       const index = clusters.indexOf(mainCluster);
+
       if (index < 0 || index >= searchPositions.length) return null;
+
       return searchPositions[index];
     },
     {
@@ -160,6 +169,7 @@ export const baseBlockColumns = [
         headerLabel: 'Позиция по запросу',
         getExportValue: (cell) => {
           const raw = cell.getValue();
+
           return raw == null ? '' : String(raw);
         },
       },

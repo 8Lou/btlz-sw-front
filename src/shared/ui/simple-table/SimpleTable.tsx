@@ -38,7 +38,7 @@ export interface SimpleTableProps<T> {
   className?: string;
 }
 
-export function SimpleTable<T extends Record<string, unknown>>({
+export const SimpleTable = <T extends Record<string, unknown>>({
   columns,
   data,
   sortKey,
@@ -47,7 +47,7 @@ export function SimpleTable<T extends Record<string, unknown>>({
   rowKey,
   emptyText = 'Нет данных',
   className,
-}: SimpleTableProps<T>) {
+}: SimpleTableProps<T>) => {
   const renderSortIcon = (columnKey: string) => {
     const isSorted = sortKey === columnKey;
 
@@ -68,6 +68,7 @@ export function SimpleTable<T extends Record<string, unknown>>({
     }
 
     const fallback = columns[0]?.key;
+
     return fallback && row[fallback as keyof T] !== undefined
       ? (row[fallback as keyof T] as React.Key)
       : index;

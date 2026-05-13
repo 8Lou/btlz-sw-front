@@ -47,17 +47,19 @@ const VirtualTableBody = <TRowData extends RowData>({
   const trailingEmptyRowsHeight = Math.max(0, config.trailingEmptySpacePx ?? 0);
   const tbodyHeight = `${rowVirtualizer.getTotalSize() + trailingEmptyRowsHeight}px`;
   const visibleColumnsKey =
-    columnVirtualization.pinnedLeftColumns.length.toString() +
-    '-' +
-    columnVirtualization.unpinnedColumnsCount.toString() +
-    '-' +
-    columnVirtualization.pinnedRightColumns.length.toString();
+    `${columnVirtualization.pinnedLeftColumns.length.toString() 
+    }-${ 
+    columnVirtualization.unpinnedColumnsCount.toString() 
+    }-${ 
+    columnVirtualization.pinnedRightColumns.length.toString()}`;
 
   const visibleLeafColumns = table.getVisibleLeafColumns();
 
   const sectionBarGridStyle = useMemo(() => {
     if (hasPinnedRows) return undefined;
+
     if (config.enableVirtualization || !config.enableSectionBarRowSpan) return undefined;
+
     if (
       !visibleLeafColumns.some(
         (c) => c.columnDef.meta?.isSectionBar || c.columnDef.meta?.spanAllRowsInBody,
@@ -67,6 +69,7 @@ const VirtualTableBody = <TRowData extends RowData>({
 
     const gridTemplateColumns = visibleLeafColumns.reduce((acc, c, index) => {
       const columnValue = c.columnDef.meta?.isFluid ? 'minmax(0, 1fr)' : `${c.getSize()}px`;
+
       return index === 0 ? columnValue : `${acc} ${columnValue}`;
     }, '');
 
@@ -129,6 +132,7 @@ const VirtualTableBody = <TRowData extends RowData>({
 
   if (!config.enableVirtualization) {
     const trailingInSectionGrid = Boolean(sectionBarGridStyle && trailingEmptyRowsHeight > 0);
+
     return (
       <>
         {renderStaticRows(topRows, 'top')}
@@ -149,6 +153,7 @@ const VirtualTableBody = <TRowData extends RowData>({
       <tbody className="grid relative" style={{ height: tbodyHeight }} role="rowgroup">
         {virtualRows.map((virtualRow) => {
           const row = centerRows[virtualRow.index];
+
           // Guard against out-of-bounds (can happen during rapid data changes)
           if (!row) return null;
 

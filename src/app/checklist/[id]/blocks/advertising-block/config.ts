@@ -115,6 +115,7 @@ export const getFlatRateCpcShareColor = (
   _checklistMaxCpc?: number | null,
 ) => {
   if (share === null || min === null || max === null) return null;
+
   if (share <= min) return COLOR_SCALE_COLORS.token.white;
 
   if (max > min) {
@@ -122,20 +123,27 @@ export const getFlatRateCpcShareColor = (
     let effMax = max;
     const dataSpan = max - min;
     const spanFloor = Math.max(Math.abs(max) * 0.04, FLAT_RATE_CPC_MIN_SPAN_RUB);
+
     if (dataSpan < spanFloor) {
       const mid = (min + max) / 2;
+
       effMin = mid - spanFloor / 2;
       effMax = mid + spanFloor / 2;
     }
+
     if (share <= effMin) return COLOR_SCALE_COLORS.token.white;
+
     const t = (share - effMin) / (effMax - effMin);
+
     return flatRateCpcShareScale(t);
   }
+
   return COLOR_SCALE_COLORS.token.white;
 };
 
 const normalizeGradientRatio = (ratio: number | null | undefined): number | null => {
   if (typeof ratio !== 'number' || Number.isNaN(ratio)) return null;
+
   return Math.min(1, Math.max(0, ratio));
 };
 
@@ -144,7 +152,9 @@ const getFlatRateColorByGradientRatio = (
   interpolate: (normalizedRatio: number) => string,
 ) => {
   const normalizedRatio = normalizeGradientRatio(ratio);
+
   if (normalizedRatio === null) return null;
+
   return interpolate(normalizedRatio);
 };
 
@@ -159,10 +169,13 @@ export const getFlatRateClicksRsAutoColor = (
   max: number | null,
 ) => {
   if (value === null || min === null || max === null) return null;
+
   if (value <= min) return CLICKS_RS_AUTO_BASE_COLOR;
+
   if (max <= min) return CLICKS_RS_AUTO_BASE_COLOR;
 
   const ratio = (value - min) / (max - min);
+
   return flatRateClicksRsScale(ratio);
 };
 
@@ -213,10 +226,13 @@ export const getFlatRateCpmRsAutoColor = (
   max: number | null,
 ) => {
   if (value === null || min === null || max === null) return null;
+
   if (value <= min) return CPM_RS_AUTO_BASE_COLOR;
+
   if (max <= min) return CPM_RS_AUTO_BASE_COLOR;
 
   const ratio = (value - min) / (max - min);
+
   return flatRateCpmRsScale(ratio);
 };
 

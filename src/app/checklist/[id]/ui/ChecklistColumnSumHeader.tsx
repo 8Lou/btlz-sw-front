@@ -14,7 +14,7 @@ interface Props {
   className?: string;
 }
 
-export function ChecklistColumnSumHeader({ accessor, format, fractionDigits, className }: Props) {
+export const ChecklistColumnSumHeader = ({ accessor, format, fractionDigits, className }: Props) => {
   const allRows = useChecklistStore((s) => s.allRows);
 
   return (

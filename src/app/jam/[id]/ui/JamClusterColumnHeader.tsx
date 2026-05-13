@@ -8,7 +8,7 @@ import ImageXIcon from '@/icons/ImageXIcon';
 import clsx from 'clsx';
 import { useMemo } from 'react';
 
-function ProductThumb({ imageUrl }: { imageUrl: string | null | undefined }) {
+const ProductThumb = ({ imageUrl }: { imageUrl: string | null | undefined }) => {
   if (!imageUrl) {
     return (
       <div className="flex size-full h-full w-16.5 shrink-0 items-center justify-center bg-gray-100">
@@ -16,6 +16,7 @@ function ProductThumb({ imageUrl }: { imageUrl: string | null | undefined }) {
       </div>
     );
   }
+
   return (
     <div className="flex h-full w-16.5 shrink-0 items-stretch justify-center overflow-hidden bg-white">
       <ImageCell imageUrl={imageUrl} width={67} height={90} />
@@ -23,7 +24,7 @@ function ProductThumb({ imageUrl }: { imageUrl: string | null | undefined }) {
   );
 }
 
-export function JamClusterColumnHeader() {
+export const JamClusterColumnHeader = () => {
   const {
     filterProps,
     onFilterApply,
@@ -35,6 +36,7 @@ export function JamClusterColumnHeader() {
 
   const line = useMemo(() => {
     if (!productPreview) return '—';
+
     return [productPreview.value, productPreview.vendorCode].filter(Boolean).join(' / ');
   }, [productPreview]);
 

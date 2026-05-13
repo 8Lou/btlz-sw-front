@@ -11,6 +11,7 @@ function formatErrorDate(date?: string) {
   if (!date) return '—';
 
   const parsedDate = new Date(date);
+
   if (Number.isNaN(parsedDate.getTime())) return date;
 
   const day = String(parsedDate.getDate()).padStart(2, '0');
@@ -21,8 +22,7 @@ function formatErrorDate(date?: string) {
 }
 
 // TODO стоит переписать на Tanstack
-export function CalcErrorsModal({ isOpen, onClose, errors }: CalcErrorsModalProps) {
-  return (
+export const CalcErrorsModal = ({ isOpen, onClose, errors }: CalcErrorsModalProps) => (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
@@ -63,5 +63,4 @@ export function CalcErrorsModal({ isOpen, onClose, errors }: CalcErrorsModalProp
         </button>
       </div>
     </Modal>
-  );
-}
+  )

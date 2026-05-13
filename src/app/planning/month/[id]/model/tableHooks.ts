@@ -1,4 +1,5 @@
 'use client';
+
 import { useCallback, useMemo } from 'react';
 import { MonthlyPlanningFilters } from './types';
 import { useMonthlyPlanningQuery, usePlannedSkusQuery } from './useMonthlyPlanningQuery';
@@ -37,6 +38,7 @@ export const useMonthlyPlanningData = (
 
   const monthlyPlanningData = useMemo<MonthlyPlanningRow[]>(() => {
     if (!shouldLoadData || !data) return EMPTY_DATA;
+
     return data.pages.flatMap((page) => page.data ?? []);
   }, [data, shouldLoadData]);
 
@@ -51,6 +53,7 @@ export const useMonthlyPlanningData = (
 
   const loadMore = useCallback(() => {
     if (!hasMore || isFetchingNextPage) return;
+
     void fetchNextPage();
   }, [hasMore, isFetchingNextPage, fetchNextPage]);
 

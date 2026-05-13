@@ -10,7 +10,7 @@ type Props = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   occupiedDates: Date[];
 };
 
-function Button(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+const Button = (props: React.ButtonHTMLAttributes<HTMLButtonElement>) => {
   const { className, disabled, ...rest } = props;
 
   return (
@@ -34,19 +34,16 @@ export default function PlusButton(props: Props) {
   const toast = useToast();
   const { onDate, occupiedDates, disabled, ...rest } = props;
 
-  const isOccupiedDate = (date: Date): boolean => {
-    return occupiedDates.some((restrictDate) => isSameDay(restrictDate, date));
-  };
+  const isOccupiedDate = (date: Date): boolean => occupiedDates.some((restrictDate) => isSameDay(restrictDate, date));
 
-  const getDayClassName = (date: Date): string => {
-    return isOccupiedDate(date) ? 'react-datepicker__day--warn' : '';
-  };
+  const getDayClassName = (date: Date): string => isOccupiedDate(date) ? 'react-datepicker__day--warn' : '';
 
   function handleDate(date: Date | null) {
     if (date) {
       if (isOccupiedDate(date)) {
         // TODO: Бэк пока не поддерживает перезапись
         toast.showToast('Эта дата уже записана, редактирование невозможно.', ToastType.Warning);
+
         return;
       }
 

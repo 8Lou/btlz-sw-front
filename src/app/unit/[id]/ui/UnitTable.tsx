@@ -17,10 +17,12 @@ import { useUnitTableConfig } from '@/app/unit/[id]/ui/useUnitTableConfig';
 const LOAD_MORE_THRESHOLD_PX = 600;
 
 const defaultStore = createEditableCellStore<UnitRow, number | null>();
+
 export const UnitEditingContext = createEditableCellContext<UnitRow, number | null>(defaultStore);
 
-function RowWrapper({ row, children, rowProps, isSelected }: TableBodyRowWrapperProps<UnitRow>) {
+const RowWrapper = ({ row, children, rowProps, isSelected }: TableBodyRowWrapperProps<UnitRow>) => {
   const { className: rowClassName, ...restRowProps } = rowProps;
+
   return (
     <tr
       className={clsx(isSelected && rowSelectionOverlayClassName(row.index), rowClassName)}
@@ -85,6 +87,7 @@ export default function UnitTable({
       }
 
       const rows = table.getRowModel().rows;
+
       if (rows.length === 0) {
         return;
       }

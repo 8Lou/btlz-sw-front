@@ -58,10 +58,14 @@ export default function ProductCell({
   const handleRowSelect = (e: React.MouseEvent) => {
     if (e.shiftKey) {
       row.toggleSelected();
+
       return;
     }
+
     const isSelected = row.getIsSelected();
+
     table.resetRowSelection();
+
     if (!isSelected) {
       row.toggleSelected(true);
     }

@@ -20,6 +20,7 @@ const notesGroupColumn = columnHelper.display({
   cell: ({ row, table }) => {
     const [day, month, year] = row.original.date.split('.');
     const isoDate = `${year}-${month}-${day}`;
+
     return <NotesCell date={isoDate} row={row} table={table} />;
   },
 });

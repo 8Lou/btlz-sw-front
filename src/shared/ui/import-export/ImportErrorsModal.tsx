@@ -13,8 +13,7 @@ interface ImportErrorsModalProps {
 }
 
 // TODO стоит переписать на Tanstack
-export function ImportErrorsModal({ isOpen, onClose, errors }: ImportErrorsModalProps) {
-  return (
+export const ImportErrorsModal = ({ isOpen, onClose, errors }: ImportErrorsModalProps) => (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
@@ -53,5 +52,4 @@ export function ImportErrorsModal({ isOpen, onClose, errors }: ImportErrorsModal
         </button>
       </div>
     </Modal>
-  );
-}
+  )

@@ -20,9 +20,12 @@ export function decorateGridToHeaderGroups<TRowData extends RowData>(
 
   const getLeafStartAndSpan = (header: Header<TRowData, unknown>) => {
     const leafHeaders = header.getLeafHeaders();
+
     if (leafHeaders.length === 0) return { start: header.index, span: 1 };
+
     const firstLeafId = leafHeaders[0].id;
     const start = leafHeaderRow.headers.findIndex((h) => h.id === firstLeafId);
+
     return { start: start >= 0 ? start : header.index, span: leafHeaders.length };
   };
 
@@ -44,6 +47,7 @@ export function decorateGridToHeaderGroups<TRowData extends RowData>(
 
     for (const header of headerGroup.headers) {
       const headerGrid = getLeafStartAndSpan(header);
+
       headerGroupMap.set(header, headerGrid);
 
       headerGroupMapperMap.set(headerGrid.start, header);
@@ -51,10 +55,8 @@ export function decorateGridToHeaderGroups<TRowData extends RowData>(
   }
 
   return {
-    getHeaderByGridIndex: (headerGroup: HeaderGroup<TRowData>, gridIndex: number) => {
-      return headerGroupGridStartsMapper.get(headerGroup)?.get(gridIndex);
-    },
-    getHeaderGridItem: function (header: HeaderGroup<TRowData>['headers'][number]) {
+    getHeaderByGridIndex: (headerGroup: HeaderGroup<TRowData>, gridIndex: number) => headerGroupGridStartsMapper.get(headerGroup)?.get(gridIndex),
+    getHeaderGridItem (header: HeaderGroup<TRowData>['headers'][number]) {
       return headerGroupGrid.get(header.headerGroup as HeaderGroup<TRowData>)?.get(header);
     },
   };
@@ -62,5 +64,6 @@ export function decorateGridToHeaderGroups<TRowData extends RowData>(
 
 export function getTableHeaderGridRows<TRowData>(table: Table<TRowData>) {
   const headerGroups = table.getHeaderGroups();
+
   return `repeat(${headerGroups.length + 1}, auto)`;
 }

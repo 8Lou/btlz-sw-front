@@ -64,13 +64,16 @@ export function FileImportModal<T = Record<string, string | number | null>>({
 
     setIsImporting(true);
     setError('');
+
     try {
       await childRef.current.submitImport();
 
       showToast('Данные успешно импортированы', ToastType.Access);
+
       if (revalidateTable) {
         revalidateTable();
       }
+
       onClose();
     } catch (error) {
       console.error('Import error:', error);
@@ -80,6 +83,7 @@ export function FileImportModal<T = Record<string, string | number | null>>({
           : error instanceof Error
             ? error.message
             : 'Ошибка при импорте данных. Пожалуйста, проверьте формат файла или ссылку на Google Таблицу';
+
       setError(errorMessage);
     } finally {
       setIsImporting(false);

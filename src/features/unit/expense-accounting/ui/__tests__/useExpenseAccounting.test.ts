@@ -69,6 +69,7 @@ describe('useExpenseAccounting', () => {
     expect(result.current.hasDraftChanges).toBe(true);
 
     const draftRecord = result.current.data.records[0];
+
     expect(draftRecord.isSaved).toBe(false);
     expect(draftRecord.items).toHaveLength(2);
     expect(draftRecord.items[0].sebesRub).toBeNull();
@@ -91,11 +92,13 @@ describe('useExpenseAccounting', () => {
 
     const draftRecord = result.current.data.records[0];
     const updatedItem = draftRecord.items.find((item) => item.barcode === '1234567890');
+
     expect(updatedItem?.sebesRub).toBe(150);
   });
 
   it('validates record before saving and shows error if empty', async () => {
     const mockMutateAsync = jest.fn().mockResolvedValue(undefined);
+
     mockUseCreateExpenseAccounting.mockReturnValue({
       mutateAsync: mockMutateAsync,
     } as any);

@@ -6,9 +6,11 @@ function createGenericContext<T>() {
 
   const useGenericContext = () => {
     const ctx = useContext(context);
+
     if (ctx === undefined) {
       throw new Error('useGenericContext must be used within a Provider');
     }
+
     return ctx;
   };
 

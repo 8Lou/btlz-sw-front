@@ -15,6 +15,7 @@ function createHandler<P, R>(
 ) {
   return (row: Row<UnitRow>) => {
     const { mutate, mutateAsync, ...rest } = hook();
+
     return {
       mutate: (value: number) => mutate(getParams(value, row)),
       mutateAsync: (value: number) => mutateAsync(getParams(value, row)),
@@ -44,8 +45,10 @@ const WB_CALCULATOR_HANDLERS = {
 
 export const useWbCalculatorHandler = (fieldName: string) => {
   const handler = WB_CALCULATOR_HANDLERS[fieldName as keyof typeof WB_CALCULATOR_HANDLERS];
+
   if (!handler) {
     throw new Error(`No calculator handler found for field: ${fieldName}`);
   }
+
   return handler;
 };

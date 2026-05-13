@@ -46,22 +46,26 @@ export const PlanningGroup: React.FC<PlanningGroupProps> = ({
 
   useEffect(() => {
     if (!isPlanningOpen || disabled || isCollapsed) return;
+
     return scrollPlanningGroupIntoView({ planningGroup: planningGroupRef.current });
   }, [isPlanningOpen, disabled, isCollapsed]);
 
   const getPlanningRoute = (section: PlanningSection) => {
     if (!workspaceId) return '';
+
     return routes.PLANNING(section, workspaceId);
   };
 
   const isActiveRoute = (href: string) => {
     if (!href) return false;
+
     return pathname === href;
   };
 
   const handleSubItemClick = (section: PlanningSection) => {
     if (workspaceId) {
       const subHref = getPlanningRoute(section);
+
       navigateToWorkspaceRoute(subHref, true);
       setIsCollapsed(true);
     }
@@ -69,6 +73,7 @@ export const PlanningGroup: React.FC<PlanningGroupProps> = ({
 
   const handleCollapsedClick = () => {
     if (disabled) return;
+
     setIsCollapsed(false);
     setIsPlanningOpen(true);
   };

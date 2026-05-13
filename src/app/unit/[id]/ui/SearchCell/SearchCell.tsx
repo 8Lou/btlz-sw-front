@@ -47,13 +47,11 @@ const SearchCell = ({ row }: { row: UnitRow }) => {
 
   const items: SelectableSearchKey[] = useMemo(
     () =>
-      (localSearchKeys as unknown as SearchKeyType[]).map((value) => {
-        return {
+      (localSearchKeys as unknown as SearchKeyType[]).map((value) => ({
           ...value,
           id: value.searchKey,
           name: value.searchKey,
-        } as SelectableSearchKey;
-      }),
+        } as SelectableSearchKey)),
     [localSearchKeys],
   );
 
@@ -73,6 +71,7 @@ const SearchCell = ({ row }: { row: UnitRow }) => {
     if (!workspace || !name) {
       return;
     }
+
     await addSearchKey(
       workspace.id,
       [{ nmId: row.nmId as number, searchKey: name }],
@@ -97,10 +96,13 @@ const SearchCell = ({ row }: { row: UnitRow }) => {
     if (!workspace) {
       return;
     }
+
     const originalValue = row.searchKeys.find((val) => val.searchKey === item.id);
+
     if (!originalValue) {
       return;
     }
+
     await deleteSearchKey(
       workspace.id,
       [{ searchKey: originalValue.searchKey, nmId: row.nmId as number }],
@@ -114,6 +116,7 @@ const SearchCell = ({ row }: { row: UnitRow }) => {
     if (!workspace) {
       return;
     }
+
     if (isActive) {
       await disableSearchKey({ workspaceId: workspace.id, sid: row.sid as string }, items);
     } else {
@@ -125,15 +128,17 @@ const SearchCell = ({ row }: { row: UnitRow }) => {
     setSelectedItemIds((prev) => {
       if (prev.includes(item.id)) {
         return prev.filter((id) => id !== item.id);
-      } else {
-        return [...prev, item.id];
       }
+ 
+        return [...prev, item.id];
+      
     });
   };
 
   const handleSave = async () => {
     if (!workspace) {
       popoverRef.current?.hide();
+
       return;
     }
 
@@ -142,12 +147,14 @@ const SearchCell = ({ row }: { row: UnitRow }) => {
 
     if (itemsToEnable.length === 0 && itemsToDisable.length === 0) {
       popoverRef.current?.hide();
+
       return;
     }
 
     try {
       for (const itemId of itemsToDisable) {
         const item = items.find((i) => i.id === itemId);
+
         if (item) {
           await addItemToCart(
             [{ searchKey: item.searchKey, nmId: row.nmId }] as SearchKeyType[],
@@ -158,6 +165,7 @@ const SearchCell = ({ row }: { row: UnitRow }) => {
 
       for (const itemId of itemsToEnable) {
         const item = items.find((i) => i.id === itemId);
+
         if (item) {
           await addItemToCart(
             [{ searchKey: item.searchKey, nmId: row.nmId }] as SearchKeyType[],
@@ -171,9 +179,11 @@ const SearchCell = ({ row }: { row: UnitRow }) => {
           if (itemsToEnable.includes(sk.searchKey)) {
             return { ...sk, isActive: true };
           }
+
           if (itemsToDisable.includes(sk.searchKey)) {
             return { ...sk, isActive: false };
           }
+
           return sk;
         }),
       );
@@ -191,9 +201,7 @@ const SearchCell = ({ row }: { row: UnitRow }) => {
     popoverRef.current?.hide();
   };
 
-  const isItemSelected = (item: SelectableSearchKey) => {
-    return selectedItemIds.includes(item.id);
-  };
+  const isItemSelected = (item: SelectableSearchKey) => selectedItemIds.includes(item.id);
 
   function getSearchKeyKey(searchKey: SearchKeyDto) {
     return searchKey.searchKey;

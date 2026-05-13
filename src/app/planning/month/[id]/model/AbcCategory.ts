@@ -20,5 +20,6 @@ export const ABC_COLORS: AbcCategoryColors = {
 
 export const getAbcColor = (value: string): string => {
   const key = value as AbcCategory;
+
   return key && ABC_COLORS[key] ? ABC_COLORS[key] : '!bg-white !text-gray-800';
 };

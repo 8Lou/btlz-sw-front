@@ -9,13 +9,13 @@ interface ColumnHeaderBadgeProps {
   className?: string;
 }
 
-export function ColumnHeaderBadge({
+export const ColumnHeaderBadge = ({
   color,
   value,
   title,
   tooltipText,
   className,
-}: ColumnHeaderBadgeProps) {
+}: ColumnHeaderBadgeProps) => {
   const resolvedTooltip = tooltipText ?? title ?? '';
 
   return (

@@ -54,6 +54,7 @@ function sumValues<TRow>(rows: TRow[], accessor: keyof TRow): number {
   return rows.reduce((sum, row) => {
     const v = row[accessor];
     const n = typeof v === 'number' && Number.isFinite(v) ? v : 0;
+
     return sum + n;
   }, 0);
 }
@@ -61,13 +62,16 @@ function sumValues<TRow>(rows: TRow[], accessor: keyof TRow): number {
 function averageValues<TRow>(rows: TRow[], accessor: keyof TRow): number {
   let total = 0;
   let count = 0;
+
   for (const row of rows) {
     const v = row[accessor];
+
     if (typeof v === 'number' && Number.isFinite(v)) {
       total += v;
       count += 1;
     }
   }
+
   return count > 0 ? total / count : 0;
 }
 

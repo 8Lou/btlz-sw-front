@@ -27,6 +27,7 @@ interface MenuPopoverProps {
 
 const ItemMenuPopover = ({ editFn, deleteFn, setShowedMenu }: MenuPopoverProps) => {
   const wrapperRef = useRef<HTMLDivElement>(null);
+
   useClickOutside(wrapperRef, () => setShowedMenu(''));
 
   return (
@@ -77,7 +78,7 @@ interface SelectableItemsModalProps<T extends SelectableItem> {
   renderItemContent?: (item: T) => React.ReactNode;
 }
 
-function SelectableItemsModal<T extends SelectableItem>({
+const SelectableItemsModal = <T extends SelectableItem>({
   title,
   searchPlaceholder,
   addNewItemLabel,
@@ -96,7 +97,7 @@ function SelectableItemsModal<T extends SelectableItem>({
   addNewItemTitle,
   addNewItemMaxLength,
   renderItemContent,
-}: SelectableItemsModalProps<T>) {
+}: SelectableItemsModalProps<T>) => {
   const [isAddNewItem, setIsAddNewItem] = useState(false);
   const [newItemName, setNewItemName] = useState<string>('');
   const [updateItemName, setUpdateItemName] = useState<string>('');
@@ -105,40 +106,43 @@ function SelectableItemsModal<T extends SelectableItem>({
   const [showedMenu, setShowedMenu] = useState<string | number>('');
   const savedSelectionState = useRef<Map<string | number, boolean>>(new Map());
 
-  const filteredItems = useMemo(() => {
-    return items.filter((item) => {
+  const filteredItems = useMemo(() => items.filter((item) => {
       const name = getItemName(item).toLowerCase();
+
       return name.includes(searchValue.toLowerCase());
-    });
-  }, [searchValue, items, getItemName]);
+    }), [searchValue, items, getItemName]);
 
   const itemSelectionMap = useMemo(() => {
     const map = new Map<string | number, boolean>();
+
     filteredItems.forEach((item) => {
       const itemId = getItemId(item);
+
       if (savedSelectionState.current.has(itemId)) {
         map.set(itemId, savedSelectionState.current.get(itemId)!);
       } else {
         const isSelected = isItemSelected(item);
+
         map.set(itemId, isSelected);
       }
     });
+
     return map;
   }, [filteredItems, isItemSelected, getItemId]);
 
-  useEffect(() => {
-    return () => {
+  useEffect(() => () => {
       setShowedMenu('');
-    };
-  }, []);
+    }, []);
 
   const addNewItemHandler = async () => {
     if (!newItemName) {
       return;
     }
+
     if (onAddNewItem) {
       await onAddNewItem(newItemName);
     }
+
     setIsAddNewItem(false);
     setNewItemName('');
   };
@@ -185,6 +189,7 @@ function SelectableItemsModal<T extends SelectableItem>({
 
   const handleOpenEditItem = (item: T) => () => {
     const itemId = getItemId(item);
+
     setShowedMenu('');
     savedSelectionState.current.set(itemId, isItemSelected(item));
     setEditItem(itemId);
@@ -200,9 +205,11 @@ function SelectableItemsModal<T extends SelectableItem>({
     if (!updateItemName) {
       return;
     }
+
     if (onEditItem) {
       const itemId = getItemId(item);
       const currentSelection = isItemSelected(item);
+
       savedSelectionState.current.set(itemId, currentSelection);
 
       await onEditItem(item, updateItemName);
@@ -220,6 +227,7 @@ function SelectableItemsModal<T extends SelectableItem>({
     if (onDeleteItem) {
       await onDeleteItem(item);
     }
+
     setUpdateItemName('');
     setEditItem('');
   };

@@ -7,10 +7,13 @@ export async function createWorkspace<T>(data: {
   image?: File;
 }): Promise<T> {
   const formData = new FormData();
+
   formData.append('name', data.name);
+
   if (data.description) {
     formData.append('description', data.description);
   }
+
   if (data.image) {
     formData.append('image', data.image);
   }

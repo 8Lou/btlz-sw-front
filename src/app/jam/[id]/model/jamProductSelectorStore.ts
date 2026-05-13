@@ -13,6 +13,7 @@ function getSelectedNmIdStorageKey(workspaceId: number): string {
 
 function readPersistedSelectedNmId(workspaceId: number): string | null {
   const raw = readFromLocalStorage(getSelectedNmIdStorageKey(workspaceId));
+
   return typeof raw === 'string' && raw ? raw : null;
 }
 
@@ -20,6 +21,7 @@ function persistSelectedNmId(workspaceId: number, nmId: string | null): void {
   try {
     if (nmId) {
       saveToLocalStorage(getSelectedNmIdStorageKey(workspaceId), nmId);
+
       return;
     }
 
@@ -89,6 +91,7 @@ export const useJamProductSelectorStore = create<JamProductSelectorStore>((set, 
   setWorkspaceId: (workspaceId) =>
     set((state) => {
       if (state.workspaceId === workspaceId) return state;
+
       return {
         workspaceId,
         filtersResponse: null,
@@ -105,20 +108,25 @@ export const useJamProductSelectorStore = create<JamProductSelectorStore>((set, 
       if (state.workspaceId !== null) {
         persistSelectedNmId(state.workspaceId, next);
       }
+
       if (state.selectedNmId === next) {
         return state;
       }
+
       return { selectedNmId: next };
     }),
 
   loadInitialFilters: async (workspaceId) => {
     const response = await getWbJamFilters(workspaceId, { filters: EMPTY_FILTERS });
     const state = get();
+
     if (state.workspaceId !== workspaceId) return;
+
     const initialNmId = resolveSelectedNmId(response, [
       readPersistedSelectedNmId(workspaceId),
       state.selectedNmId,
     ]);
+
     persistSelectedNmId(workspaceId, initialNmId);
     set({
       filtersResponse: response,
@@ -137,7 +145,9 @@ export const useJamProductSelectorStore = create<JamProductSelectorStore>((set, 
 
     set({ lastRequestedFilters: nextFilters });
     const response = await getWbJamFilters(workspaceId, { filters: nextFilters });
+
     if (get().workspaceId !== workspaceId) return;
+
     set({ appliedFiltersResponse: response });
   },
 

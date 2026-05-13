@@ -90,6 +90,7 @@ describe('usePromotionsTable', () => {
     (createPromotion as jest.Mock).mockResolvedValueOnce({ item: createRow('server-row') });
 
     const { result } = renderHook(() => usePromotionsTable(123));
+
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     act(() => {
@@ -142,6 +143,7 @@ describe('usePromotionsTable', () => {
     (createPromotion as jest.Mock).mockResolvedValueOnce({ item: createRow('server-row') });
 
     const { result } = renderHook(() => usePromotionsTable(123));
+
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     act(() => {
@@ -188,12 +190,14 @@ describe('usePromotionsTable', () => {
 
   it('upsertRow merges server response into local table state', async () => {
     const initial = createRow('1', { comment: null });
+
     (getPromotions as jest.Mock).mockResolvedValueOnce({ items: [initial] });
     (updatePromotion as jest.Mock).mockResolvedValueOnce({
       item: createRow('1', { comment: 'from-server' }),
     });
 
     const { result } = renderHook(() => usePromotionsTable(123));
+
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     await act(async () => {
@@ -211,10 +215,12 @@ describe('usePromotionsTable', () => {
   it('deleteRow removes row from local state on success', async () => {
     const row1 = createRow('1', { comment: 'a' });
     const row2 = createRow('2', { comment: 'b' });
+
     (getPromotions as jest.Mock).mockResolvedValueOnce({ items: [row1, row2] });
     (deletePromotion as jest.Mock).mockResolvedValueOnce({ success: true });
 
     const { result } = renderHook(() => usePromotionsTable(123));
+
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     await act(async () => {
@@ -238,10 +244,12 @@ describe('usePromotionsTable', () => {
 
   it('shows backend message when row update fails', async () => {
     const initial = createRow('1', { comment: 'before' });
+
     (getPromotions as jest.Mock).mockResolvedValueOnce({ items: [initial] });
     (updatePromotion as jest.Mock).mockRejectedValueOnce(new Error('Нельзя изменить запись'));
 
     const { result } = renderHook(() => usePromotionsTable(123));
+
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     await act(async () => {

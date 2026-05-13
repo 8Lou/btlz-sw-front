@@ -34,6 +34,7 @@ const periodGroupThClassName =
 
 const Week5DaysSuffix = () => {
   const days = useWeek5Days();
+
   return <>{` (${days} дн.)`}</>;
 };
 
@@ -152,7 +153,9 @@ const buyoutsPlanLeafColumns = LEAF_CONFIGS.map((config, index) =>
       headerLabel: config.exportLabel,
       getExportValue: (cell) => {
         const raw = cell.getValue();
+
         if (typeof raw !== 'number') return '';
+
         return config.format === 'rub' ? (formatCurrencyRubNullable(raw) ?? '') : String(raw);
       },
     },

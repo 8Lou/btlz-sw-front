@@ -6,13 +6,11 @@ type Props = ComponentPropsWithoutRef<'div'> & {
 };
 
 const TableCell = forwardRef<HTMLDivElement, Props>(
-  ({ children, className = '', ...props }, ref) => {
-    return (
+  ({ children, className = '', ...props }, ref) => (
       <div ref={ref} className={`w-full h-full inline-block ${className}`} {...props}>
         {children}
       </div>
-    );
-  },
+    ),
 );
 
 TableCell.displayName = 'TableCell';

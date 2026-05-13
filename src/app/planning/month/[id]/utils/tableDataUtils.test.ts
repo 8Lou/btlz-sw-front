@@ -15,6 +15,7 @@ describe('tableDataUtils', () => {
         createMockRow({ abcCategory: 'A' }),
       ];
       const result = extractUniqueValues(rows, (r) => r.abcCategory);
+
       expect(result).toEqual(['A', 'B']);
     });
 
@@ -26,6 +27,7 @@ describe('tableDataUtils', () => {
         createMockRow({ abcCategory: '' }),
       ];
       const result = extractUniqueValues(rows, (r) => r.abcCategory);
+
       expect(result).toEqual(['A']);
     });
 
@@ -36,6 +38,7 @@ describe('tableDataUtils', () => {
         (r) => r.nmId,
         (n) => `id-${n}`,
       );
+
       expect(result).toEqual(['id-1', 'id-2']);
     });
 
@@ -46,11 +49,13 @@ describe('tableDataUtils', () => {
         createMockRow({ abcCategory: 'M' }),
       ];
       const result = extractUniqueValues(rows, (r) => r.abcCategory);
+
       expect(result).toEqual(['A', 'M', 'Z']);
     });
 
     it('returns empty array for empty rows', () => {
       const result = extractUniqueValues([], (r) => r.abcCategory);
+
       expect(result).toEqual([]);
     });
   });
@@ -62,6 +67,7 @@ describe('tableDataUtils', () => {
         createMockRow({ strategy: 'Strategy B' }),
       ];
       const result = extractSelectOptions(rows, (r) => r.strategy);
+
       expect(result).toEqual([
         { title: 'Strategy A', value: 'Strategy A' },
         { title: 'Strategy B', value: 'Strategy B' },
@@ -71,12 +77,14 @@ describe('tableDataUtils', () => {
     it('skips null values', () => {
       const rows = [createMockRow({ strategy: 'A' }), createMockRow({ strategy: null })];
       const result = extractSelectOptions(rows, (r) => r.strategy);
+
       expect(result).toEqual([{ title: 'A', value: 'A' }]);
     });
 
     it('returns empty array when no values', () => {
       const rows = [createMockRow({ strategy: null }), createMockRow({ strategy: '' })];
       const result = extractSelectOptions(rows, (r) => r.strategy);
+
       expect(result).toEqual([]);
     });
   });

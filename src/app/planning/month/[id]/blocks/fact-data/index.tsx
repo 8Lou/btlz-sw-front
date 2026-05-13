@@ -54,22 +54,29 @@ const getPlanCompletionFraction = (
   if (pct != null) {
     return pct / 100;
   }
+
   if (plan == null || plan <= 0) {
     return null;
   }
+
   return (profit ?? 0) / plan;
 };
 
 const fillBgClass = (percent: number): string => {
   if (percent < 20) return '';
+
   if (percent < 40) return '!bg-mint-50';
+
   if (percent < 60) return '!bg-mint-100';
+
   if (percent < 80) return '!bg-mint-200';
+
   return '!bg-mint-300';
 };
 
 const renderFactSortIcon = (column: Column<MonthlyPlanningRow, unknown>) => {
   if (!column.getCanSort()) return null;
+
   return (
     <SortIcon
       width={14}
@@ -88,6 +95,7 @@ const createFactHeader = (
   const canSort = column.getCanSort();
   const sortHandler = column.getToggleSortingHandler();
   const sortSlot = renderFactSortIcon(column);
+
   return (
     <div
       className={clsx('flex h-full min-h-0 min-w-0 w-full flex-col', canSort && 'cursor-pointer')}
@@ -144,6 +152,7 @@ const factDataBlockColumns = [
       headerLabel: 'Заказы',
       getExportValue: (cell) => {
         const raw = cell.getValue();
+
         return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
       },
     },
@@ -165,6 +174,7 @@ const factDataBlockColumns = [
       headerLabel: 'Потрачено',
       getExportValue: (cell) => {
         const raw = cell.getValue();
+
         return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
       },
     },
@@ -186,6 +196,7 @@ const factDataBlockColumns = [
       headerLabel: 'ДРР актуальный',
       getExportValue: (cell) => {
         const raw = cell.getValue();
+
         return typeof raw === 'number' ? (formatFractionPercentNullable(raw) ?? '') : '';
       },
     },
@@ -207,6 +218,7 @@ const factDataBlockColumns = [
       headerLabel: 'Раздачи, р.',
       getExportValue: (cell) => {
         const raw = cell.getValue();
+
         return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
       },
     },
@@ -228,6 +240,7 @@ const factDataBlockColumns = [
       headerLabel: '% заказов с внешки',
       getExportValue: (cell) => {
         const raw = cell.getValue();
+
         return typeof raw === 'number' ? (formatFractionPercentNullable(raw) ?? '') : '';
       },
     },
@@ -249,6 +262,7 @@ const factDataBlockColumns = [
       headerLabel: 'без раздач и без внешки',
       getExportValue: (cell) => {
         const raw = cell.getValue();
+
         return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
       },
     },
@@ -279,6 +293,7 @@ const factDataBlockColumns = [
       headerLabel: 'Прибыль расчетная',
       getExportValue: (cell) => {
         const raw = cell.getValue();
+
         return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
       },
     },
@@ -301,6 +316,7 @@ const factDataBlockColumns = [
       headerLabel: 'План прибыли',
       getExportValue: (cell) => {
         const raw = cell.getValue();
+
         return typeof raw === 'number' ? (formatCurrencyRubNullable(raw) ?? '') : '';
       },
     },
@@ -328,7 +344,9 @@ const factDataBlockColumns = [
             row.profitWithAdvFact,
             row.planProfit,
           );
+
           if (fraction == null) return factDataTdClassName;
+
           return clsx(factDataTdClassName, fillBgClass(fraction * 100));
         },
         getExportValue: (cell) => {
@@ -338,6 +356,7 @@ const factDataBlockColumns = [
             row.profitWithAdvFact,
             row.planProfit,
           );
+
           return formatFractionPercentNullable(value) ?? '';
         },
       },
@@ -347,6 +366,7 @@ const factDataBlockColumns = [
           row.original.profitWithAdvFact,
           row.original.planProfit,
         );
+
         return <span className={CENTER_CELL_CLASS}>{formatFractionPercentNullable(value)}</span>;
       },
     },
@@ -358,6 +378,7 @@ const factDataBlockColumns = [
         row.profitWithAdvFact,
         row.planProfit,
       );
+
       return fraction != null && fraction >= 1;
     },
     {
@@ -384,6 +405,7 @@ const factDataBlockColumns = [
           row.original.planProfit,
         );
         const isCompleted = fraction != null && fraction >= 1;
+
         return (
           <div className="flex flex-col items-center justify-center gap-2.5 py-1.5 px-2">
             <Checkbox

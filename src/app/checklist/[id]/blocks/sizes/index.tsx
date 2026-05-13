@@ -8,18 +8,17 @@ const stockSizeScale = COLOR_SCALES.threshold([
   { lte: 50, color: COLOR_SCALE_COLORS.cell.warning },
 ]);
 
-const getSizes = (stockDays: ChecklistDay[]) => {
-  return Array.from<string>(
+const getSizes = (stockDays: ChecklistDay[]) => Array.from<string>(
     stockDays.reduce((acc, row) => {
       if (!row.stocksSizes) return acc;
+
       Object.keys(row.stocksSizes).forEach((k) => acc.add(k));
+
       return acc;
     }, new Set<string>()),
   );
-};
 
-const buildSizeColumn = (size: string) => {
-  return columnHelper.display({
+const buildSizeColumn = (size: string) => columnHelper.display({
     id: `sizes${size}`,
     header: size,
     size: 80,
@@ -36,10 +35,10 @@ const buildSizeColumn = (size: string) => {
       }),
     },
   });
-};
 
 const buildColumns = (stockDays: ChecklistDay[]) => {
   const sizes = getSizes(stockDays);
+
   return sizes.map((size) => buildSizeColumn(size));
 };
 
@@ -47,6 +46,7 @@ export const buildSizesBlock: (stockDays?: ChecklistDay[]) => ChecklistTableBloc
   stockDays,
 ) => {
   const COLUMNS = buildColumns(stockDays ?? []);
+
   return {
     id: 'sizes',
     section: {

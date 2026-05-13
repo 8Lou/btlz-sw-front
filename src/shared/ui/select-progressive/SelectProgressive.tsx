@@ -63,12 +63,15 @@ export function Select<T>(props: SelectProps<T>) {
 
   const defaultRenderOption = (option: T): string => {
     if (isOptionObject(option)) return option.title;
+
     if (typeof option === 'string') return option;
+
     return '';
   };
 
   const handleSelect = (selected: T) => {
     const val = isOptionObject(selected) ? selected.value : (selected as unknown as string);
+
     onChange(val);
     setIsOpen(false);
   };
@@ -76,15 +79,19 @@ export function Select<T>(props: SelectProps<T>) {
   const displayValue = (): string => {
     if (isObject) {
       const selected = (options as unknown as OptionObject[]).find((opt) => opt.value === value);
+
       return selected ? selected.title : placeholder;
     }
+
     return value || placeholder;
   };
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (buttonRef.current?.contains(event.target as Node)) return;
+
       event.stopPropagation();
+
       if (ref.current && !ref.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
@@ -92,6 +99,7 @@ export function Select<T>(props: SelectProps<T>) {
     const updatePosition = () => {
       if (buttonRef.current && isOpen) {
         const rect = buttonRef.current.getBoundingClientRect();
+
         setPosition({
           top: rect.bottom + window.scrollY + 8,
           left: rect.left + window.scrollX,
@@ -99,10 +107,12 @@ export function Select<T>(props: SelectProps<T>) {
         });
       }
     };
+
     updatePosition();
     document.addEventListener('mousedown', handleClickOutside);
     window.addEventListener('resize', updatePosition);
     window.addEventListener('scroll', updatePosition, true);
+
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
       window.removeEventListener('resize', updatePosition);
@@ -136,6 +146,7 @@ export function Select<T>(props: SelectProps<T>) {
     if (variant === SelectVariant.AccentEmphasized) {
       return `${styles.dropdownList} ${styles.dropdownListAccentEmphasized}`;
     }
+
     return `${styles.dropdownList} ${getDropdownVariantClass()}`;
   };
 
@@ -143,6 +154,7 @@ export function Select<T>(props: SelectProps<T>) {
     if (isObject) {
       return isOptionObject(opt) && opt.value === value;
     }
+
     return opt === value;
   };
 
@@ -184,6 +196,7 @@ export function Select<T>(props: SelectProps<T>) {
 
   const getWidthClass = () => {
     if (width === undefined) return '';
+
     if (typeof width === 'number') {
       const widthMap: Record<number, string> = {
         80: styles.width80,
@@ -199,12 +212,15 @@ export function Select<T>(props: SelectProps<T>) {
         260: styles.width260,
         280: styles.width280,
       };
+
       return widthMap[width] || styles.width200;
     }
+
     return styles.width200;
   };
 
   const [isMounted, setIsMounted] = useState(false);
+
   useEffect(() => {
     setIsMounted(true);
   }, []);
@@ -231,6 +247,7 @@ export function Select<T>(props: SelectProps<T>) {
         <ul className={`${getDropdownListClass()} ${getDropdownTextSizeClass()}`}>
           {options.map((opt, index) => {
             const key = isOptionObject(opt) ? opt.value : (opt as unknown as string);
+
             return (
               <li key={`${key}-${index}`}>
                 <button
@@ -246,6 +263,7 @@ export function Select<T>(props: SelectProps<T>) {
                   )}
                   onClick={(e) => {
                     e.stopPropagation();
+
                     if (!disabled) handleSelect(opt);
                   }}
                 >
@@ -274,7 +292,7 @@ export function Select<T>(props: SelectProps<T>) {
             textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
             flex: 1,
-            textAlign: textAlign,
+            textAlign,
           }}
         >
           {renderOption

@@ -14,6 +14,7 @@ const items: { subtab: TariffPageSubtab; label: string }[] = [
 const buildHref = (workspaceId: string | undefined, subtab: TariffPageSubtab) => {
   const base = workspaceId ? `/settings/${workspaceId}` : '/settings';
   const q = new URLSearchParams({ tab: 'tariff', subtab });
+
   return `${base}?${q.toString()}`;
 };
 
@@ -26,6 +27,7 @@ export const TabsNav = ({ workspaceId, activeSubtab }: Props) => (
   <nav className="mb-6 flex gap-6 border-b border-gray-200" aria-label="Раздел тарифа">
     {items.map(({ subtab, label }) => {
       const isActive = activeSubtab === subtab;
+
       return (
         <Link
           key={subtab}

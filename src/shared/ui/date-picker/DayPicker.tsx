@@ -19,7 +19,7 @@ interface DayPickerProps {
   disabled?: boolean;
 }
 
-export function DayPicker({
+export const DayPicker = ({
   date,
   onDateChange,
   placeholder,
@@ -30,7 +30,7 @@ export function DayPicker({
   minDate,
   maxDate,
   disabled,
-}: DayPickerProps) {
+}: DayPickerProps) => {
   const formattedValue = date ? format(date, DateFormat.DefaultDateFormat) : '';
 
   const relativeMinDate =
@@ -43,6 +43,7 @@ export function DayPicker({
 
   const isSelectableDate = (day: Date) => {
     if (!effectiveMinDate) return true;
+
     return startOfDay(day) >= startOfDay(effectiveMinDate);
   };
 

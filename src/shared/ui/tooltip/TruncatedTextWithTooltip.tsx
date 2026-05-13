@@ -25,6 +25,7 @@ const TruncatedTextWithTooltip: React.FC<TruncatedTextWithTooltipProps> = ({
           Math.ceil(element.scrollHeight) > Math.ceil(element.clientHeight);
         const isHorizontallyTruncated =
           Math.ceil(element.scrollWidth) > Math.ceil(element.clientWidth);
+
         setIsTruncated(isVerticallyTruncated || isHorizontallyTruncated);
       }
     };
@@ -50,6 +51,7 @@ const TruncatedTextWithTooltip: React.FC<TruncatedTextWithTooltipProps> = ({
       clearTimeout(timeoutId);
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', checkTruncation);
+
       if (resizeObserver) {
         resizeObserver.disconnect();
       }

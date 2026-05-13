@@ -9,6 +9,7 @@ describe('ExpenseAccountingSkeleton', () => {
     render(<ExpenseAccountingSkeleton elements={elements} />);
 
     const container = screen.getByTestId('expense-accounting-skeleton');
+
     expect(container).toHaveStyle(`height: ${expectedHeight}px`);
   });
 
@@ -23,6 +24,7 @@ describe('ExpenseAccountingSkeleton', () => {
       const { unmount } = render(<ExpenseAccountingSkeleton elements={elements} />);
 
       const container = screen.getByTestId('expense-accounting-skeleton');
+
       expect(container).toHaveStyle(`height: ${expectedHeight}px`);
 
       unmount();

@@ -20,10 +20,13 @@ export function conversionQtyCountGradientStyle(
       backgroundColor: conversionQtyGradientByRatio(ctx.gradientRatio),
     };
   }
+
   const raw = ctx.raw;
   const value = typeof raw === 'number' && Number.isFinite(raw) ? raw : null;
   const bg = getFlatRateClicksSearchAutoColor(value, ctx.columnValueMin, ctx.columnValueMax);
+
   if (bg == null) return undefined;
+
   return { backgroundColor: bg };
 }
 
@@ -35,6 +38,7 @@ export const CONVERSION_RULES_QTY_COUNT: ConversionFormatRule[] = [
   {
     when: ({ raw, gradientRatio }) => {
       if (isConversionGradientSkippedValue(raw)) return false;
+
       return gradientRatio != null || (typeof raw === 'number' && Number.isFinite(raw));
     },
     getStyle: conversionQtyCountGradientStyle,
@@ -49,17 +53,23 @@ export function conversionNegativeQtyGradientStyle(
       backgroundColor: conversionNegativeQtyGradientByRatio(ctx.gradientRatio),
     };
   }
+
   const raw = ctx.raw;
   const value = typeof raw === 'number' && Number.isFinite(raw) ? raw : null;
+
   if (value == null) return undefined;
+
   const { columnValueMin, columnValueMax } = ctx;
+
   if (columnValueMin != null && columnValueMax != null && columnValueMax > columnValueMin) {
     const normalizedInColumnRange = Math.min(
       1,
       Math.max(0, (value - columnValueMin) / (columnValueMax - columnValueMin)),
     );
+
     return { backgroundColor: conversionNegativeQtyGradientByRatio(normalizedInColumnRange) };
   }
+
   return undefined;
 }
 
@@ -67,6 +77,7 @@ export const CONVERSION_RULES_QTY_COUNT_NEGATIVE: ConversionFormatRule[] = [
   {
     when: ({ raw, gradientRatio }) => {
       if (isConversionGradientSkippedValue(raw)) return false;
+
       return gradientRatio != null || (typeof raw === 'number' && Number.isFinite(raw));
     },
     getStyle: conversionNegativeQtyGradientStyle,
@@ -79,6 +90,7 @@ export function conversionSumPercentile70GradientStyle(
   if (ctx.gradientRatio != null) {
     return { backgroundColor: conversionSumGradientByRatio(ctx.gradientRatio) };
   }
+
   return getPercentileBracketBackgroundStyle({
     raw: ctx.raw,
     columnValueMin: ctx.columnValueMin,
@@ -91,6 +103,7 @@ export const CONVERSION_RULES_SUM_PERCENTILE_70: ConversionFormatRule[] = [
   {
     when: ({ raw, gradientRatio }) => {
       if (isConversionGradientSkippedValue(raw)) return false;
+
       return gradientRatio != null || (typeof raw === 'number' && Number.isFinite(raw));
     },
     getStyle: conversionSumPercentile70GradientStyle,
@@ -112,17 +125,23 @@ export function conversionCardCrGradientStyle(
       backgroundColor: conversionCardCrGradientByRatio(ctx.gradientRatio),
     };
   }
+
   const raw = ctx.raw;
   const value = typeof raw === 'number' && Number.isFinite(raw) ? raw : null;
+
   if (value == null) return undefined;
+
   const { columnValueMin, columnValueMax } = ctx;
+
   if (columnValueMin != null && columnValueMax != null && columnValueMax > columnValueMin) {
     const normalizedInColumnRange = Math.min(
       1,
       Math.max(0, (value - columnValueMin) / (columnValueMax - columnValueMin)),
     );
+
     return { backgroundColor: conversionCardCrGradientByRatio(normalizedInColumnRange) };
   }
+
   return undefined;
 }
 
@@ -130,6 +149,7 @@ export const CONVERSION_RULES_CARD_CR_GRADIENT: ConversionFormatRule[] = [
   {
     when: ({ raw, gradientRatio }) => {
       if (gradientRatio != null) return true;
+
       return typeof raw === 'number' && Number.isFinite(raw);
     },
     getStyle: conversionCardCrGradientStyle,

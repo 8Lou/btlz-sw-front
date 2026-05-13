@@ -1,4 +1,5 @@
 'use client';
+
 import React, { useCallback } from 'react';
 import { NumericFormat, type NumberFormatValues, type SourceInfo } from 'react-number-format';
 
@@ -11,6 +12,7 @@ export const RateInput = ({ value, onChange }: Props) => {
   const handleValueChange = useCallback(
     (values: NumberFormatValues, sourceInfo: SourceInfo) => {
       if (sourceInfo.source !== 'event') return;
+
       onChange(values.floatValue ?? null);
     },
     [onChange],

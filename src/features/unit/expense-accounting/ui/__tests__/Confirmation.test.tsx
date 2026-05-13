@@ -13,6 +13,7 @@ describe('Confirmation', () => {
 
   it('renders trigger and opens popover on click', async () => {
     const user = userEvent.setup();
+
     render(
       <Confirmation onConfirm={mockOnConfirm}>
         <button>Delete</button>
@@ -20,6 +21,7 @@ describe('Confirmation', () => {
     );
 
     const trigger = screen.getByTestId('confirmation-trigger');
+
     expect(trigger).toBeInTheDocument();
 
     await user.click(trigger);
@@ -31,6 +33,7 @@ describe('Confirmation', () => {
 
   it('calls onConfirm and closes popover   when confirm button clicked', async () => {
     const user = userEvent.setup();
+
     render(
       <Confirmation onConfirm={mockOnConfirm}>
         <button>Delete</button>
@@ -46,6 +49,7 @@ describe('Confirmation', () => {
 
   it('calls onCancel and closes popover when cancel button clicked', async () => {
     const user = userEvent.setup();
+
     render(
       <Confirmation onCancel={mockOnCancel} onConfirm={mockOnConfirm}>
         <button>Delete</button>
@@ -62,6 +66,7 @@ describe('Confirmation', () => {
 
   it('uses custom texts when provided', async () => {
     const user = userEvent.setup();
+
     render(
       <Confirmation
         title="Подтвердите удаление"
@@ -85,6 +90,7 @@ describe('Confirmation', () => {
 
   it('closes popover and calls onCancel when Escape is pressed', async () => {
     const user = userEvent.setup();
+
     render(
       <Confirmation onCancel={mockOnCancel} onConfirm={mockOnConfirm}>
         <button>Delete</button>

@@ -57,21 +57,25 @@ describe('calcCabinet — база Pro', () => {
   it('Pro 30: база 10000 ₽ за период', () => {
     const ctx = { pricing, activeSubscription: null, totalActiveProCabinets: 1 };
     const r = calcCabinet(baseCfg({ durationDays: 30 }), ctx);
+
     expect(r.baseDisc).toBe(10000);
   });
   it('Pro 60: скидка 10%', () => {
     const ctx = { pricing, activeSubscription: null, totalActiveProCabinets: 1 };
     const r = calcCabinet(baseCfg({ durationDays: 60 }), ctx);
+
     expect(r.baseDisc).toBe(18000);
   });
   it('Pro 180: скидка 20%', () => {
     const ctx = { pricing, activeSubscription: null, totalActiveProCabinets: 1 };
     const r = calcCabinet(baseCfg({ durationDays: 180 }), ctx);
+
     expect(r.baseDisc).toBe(48000);
   });
   it('Pro 360: скидка 25%', () => {
     const ctx = { pricing, activeSubscription: null, totalActiveProCabinets: 1 };
     const r = calcCabinet(baseCfg({ durationDays: 360 }), ctx);
+
     expect(r.baseDisc).toBe(90000);
   });
 });
@@ -87,6 +91,7 @@ describe('calcCabinet — модули', () => {
       ctx,
     );
     const expectedPer = Math.round(3000 * (1 - 0 - 0.2));
+
     expect(r.modulesDisc).toBe(expectedPer * 2);
   });
   it('Micro: модули без скидок', () => {
@@ -99,6 +104,7 @@ describe('calcCabinet — модули', () => {
       }),
       ctx,
     );
+
     expect(r.modulesDisc).toBe(3000);
     expect(r.modules[0].discounted).toBe(3000);
   });
@@ -113,6 +119,7 @@ describe('calcCabinet — SKU', () => {
       }),
       ctx,
     );
+
     expect(r.skuPacksTotal).toBe(2000);
   });
 });
@@ -128,6 +135,7 @@ describe('calcCabinet — extraUsers', () => {
       ctx,
     );
     const gross = 1500 * 2 * 6;
+
     expect(r.extraUsersTotal).toBe(Math.round(gross * (1 - 0.2)));
     expect(r.cabinetDiscount).toBeGreaterThan(0);
   });
@@ -141,6 +149,7 @@ describe('calcCabinet — extraUsers', () => {
       }),
       ctx,
     );
+
     expect(r.extraUsersTotal).toBe(3000);
   });
 });
@@ -154,6 +163,7 @@ describe('calcTotal multi-cabinet', () => {
     ];
     const cabinets: BillingCabinet[] = [cab('a', null), cab('b', null), cab('d', null)];
     const t = calcTotal(configs, cabinets, { pricing });
+
     expect(t.totalActiveCabinets).toBe(3);
     expect(t.perCabinet.every((c) => c.baseDisc === 8000)).toBe(true);
   });
@@ -174,6 +184,7 @@ describe('credit', () => {
     const modLine = Math.round(3000 * months * (1 - 0.2));
     const newFullPrice = baseDisc + modLine * 2;
     const expectedCredit = Math.round((newFullPrice * 2) / 180);
+
     expect(line.credit).toBe(expectedCredit);
     expect(calcCredit(activeSub, newCfg, pricing)).toBe(expectedCredit);
   });
@@ -181,6 +192,7 @@ describe('credit', () => {
     const activeSub: Subscription = { tariff: 'micro', durationDays: 30, daysRemaining: 15 };
     const newCfg = baseCfg({ durationDays: 30 });
     const credit = calcCredit(activeSub, newCfg, pricing);
+
     expect(credit).toBeGreaterThan(0);
   });
   it('credit не включает skuPacksTotal', () => {
@@ -191,6 +203,7 @@ describe('credit', () => {
     const noSku = baseCfg({
       skuPacks: { 10: 0, 50: 0, 100: 0, 500: 0 },
     });
+
     expect(calcCredit(activeSub, withSku, pricing)).toBe(calcCredit(activeSub, noSku, pricing));
   });
 });
@@ -198,18 +211,21 @@ describe('credit', () => {
 describe('applyPromocode', () => {
   it('WELCOME10 — 10%', () => {
     const r = applyPromocode(50_000, 10_000, { type: 'percent', percent: 10 });
+
     expect(r.promoBase).toBe(40_000);
     expect(r.promoDiscount).toBe(4000);
     expect(r.final).toBe(46_000);
   });
   it('BLACK50 — 50%', () => {
     const r = applyPromocode(100_000, 20_000, { type: 'percent', percent: 50 });
+
     expect(r.promoBase).toBe(80_000);
     expect(r.promoDiscount).toBe(40_000);
     expect(r.final).toBe(60_000);
   });
   it('fixed amount', () => {
     const r = applyPromocode(30_000, 5000, { type: 'fixed', amountRub: 7000 });
+
     expect(r.promoBase).toBe(25_000);
     expect(r.promoDiscount).toBe(7000);
     expect(r.final).toBe(23_000);
@@ -218,6 +234,7 @@ describe('applyPromocode', () => {
     const subtotal = 20_000;
     const extra = 5000;
     const r = applyPromocode(subtotal, extra, { type: 'percent', percent: 20 });
+
     expect(r.promoBase).toBe(15_000);
     expect(r.promoDiscount).toBe(3000);
   });
@@ -281,6 +298,7 @@ describe('calcTotal с промокодом', () => {
       pricing,
       promo: { type: 'percent', percent: 10 },
     });
+
     expect(withPromo.total).toBeLessThan(plain.total);
     expect(withPromo.promoDiscount).toBeGreaterThan(0);
   });

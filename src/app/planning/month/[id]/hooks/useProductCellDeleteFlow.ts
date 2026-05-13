@@ -46,7 +46,9 @@ export function useProductCellDeleteFlow(nmId: number | null | undefined) {
 
   const handleConfirmDelete = useCallback(async () => {
     if (!onRemoveSkuFromMonth || nmId == null) return;
+
     setIsDeleting(true);
+
     try {
       await onRemoveSkuFromMonth(nmId);
       setIsConfirmOpen(false);

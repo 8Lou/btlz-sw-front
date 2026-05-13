@@ -45,17 +45,11 @@ export const COLUMN_GROUPS: ColumnGroup[] = [
   },
 ];
 
-export const getColumnGroup = (columnKey: string): ColumnGroup | null => {
-  return COLUMN_GROUPS.find((group) => group.columns.includes(columnKey)) || null;
-};
+export const getColumnGroup = (columnKey: string): ColumnGroup | null => COLUMN_GROUPS.find((group) => group.columns.includes(columnKey)) || null;
 
-export const getGroupedColumns = (): string[] => {
-  return COLUMN_GROUPS.flatMap((group) => group.columns);
-};
+export const getGroupedColumns = (): string[] => COLUMN_GROUPS.flatMap((group) => group.columns);
 
-export const isGroupedColumn = (columnKey: string): boolean => {
-  return getGroupedColumns().includes(columnKey);
-};
+export const isGroupedColumn = (columnKey: string): boolean => getGroupedColumns().includes(columnKey);
 
 export const getGroupStructure = (
   visibleColumns: string[],
@@ -75,6 +69,7 @@ export const getGroupStructure = (
   }> = [];
 
   let i = 0;
+
   while (i < visibleColumns.length) {
     const column = visibleColumns[i];
     const group = getColumnGroup(column);

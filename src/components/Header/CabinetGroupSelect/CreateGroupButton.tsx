@@ -7,8 +7,7 @@ interface CreateGroupButtonProps {
   onClick: (e: React.MouseEvent) => void;
 }
 
-const CreateGroupButton = ({ onClick }: CreateGroupButtonProps) => {
-  return (
+const CreateGroupButton = ({ onClick }: CreateGroupButtonProps) => (
     <button
       type="button"
       className="cursor-pointer overflow-hidden rounded-md border border-gray-300 px-3 py-[11px] flex gap-[5px] justify-center items-center relative w-[193px] h-8 bg-white hover:bg-gray-50 transition-colors"
@@ -28,6 +27,5 @@ const CreateGroupButton = ({ onClick }: CreateGroupButtonProps) => {
       </small>
     </button>
   );
-};
 
 export default CreateGroupButton;

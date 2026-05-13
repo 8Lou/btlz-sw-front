@@ -8,8 +8,11 @@ import { COLOR_SCALES } from '@/shared/ui/table/cells/colorScale';
 const colorScale = COLOR_SCALES.checklist([0, 1]);
 const getOpenCardDynamicClassName = (value: number | null | undefined): string => {
   if (typeof value !== 'number' || Number.isNaN(value)) return 'text-gray-500';
+
   if (value > 0) return 'text-green-500';
+
   if (value < 0) return 'text-red-500';
+
   return 'text-gray-500';
 };
 
@@ -40,6 +43,7 @@ const openCardCountColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     const dynamic =
       dynamicRaw === '—' ? dynamicRaw : dynamicRaw.startsWith('-') ? dynamicRaw : `+${dynamicRaw}`;
     const dynamicClassName = getOpenCardDynamicClassName(dynamicValue);
+
     return (
       <div className="flex justify-center items-center h-full w-full tabular-nums">
         <div className="flex items-center gap-1">

@@ -14,6 +14,7 @@ export const useWorkspaceNavigation = () => {
   const navigateToWorkspaceRoute = (route: string, requiresWorkspace: boolean = true) => {
     if (!requiresWorkspace) {
       router.push(route);
+
       return;
     }
 
@@ -26,6 +27,7 @@ export const useWorkspaceNavigation = () => {
         'Для работы с этим разделом необходимо создать рабочее пространство',
         ToastType.Warning,
       );
+
       return;
     }
 

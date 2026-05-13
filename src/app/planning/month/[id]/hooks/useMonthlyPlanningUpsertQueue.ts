@@ -33,14 +33,19 @@ function mergeUpsertedRows(
   totals: MonthlyPlanningResponse['totals'] | undefined,
 ): MonthlyPlanningResponse | undefined {
   if (!prev?.data) return prev && totals ? { ...prev, totals } : prev;
+
   const byNmId = new Map(rows.map((row) => [row.nmId, row]));
+
   if (byNmId.size === 0) return totals ? { ...prev, totals } : prev;
 
   let changed = false;
   const merged = prev.data.map((row) => {
     const update = byNmId.get(row.nmId);
+
     if (!update) return row;
+
     changed = true;
+
     return {
       ...update,
       abcCategory: update.abcCategory ?? row.abcCategory,
@@ -52,6 +57,7 @@ function mergeUpsertedRows(
   });
 
   if (!changed && !totals) return prev;
+
   return { ...prev, data: changed ? merged : prev.data, ...(totals ? { totals } : {}) };
 }
 
@@ -61,6 +67,7 @@ function mergeUpsertedRowsIntoInfiniteData(
   totals: MonthlyPlanningResponse['totals'] | undefined,
 ): InfiniteData<MonthlyPlanningResponse> | undefined {
   if (!prev) return prev;
+
   return {
     ...prev,
     pages: prev.pages.map((page) => mergeUpsertedRows(page, rows, totals) ?? page),
@@ -73,10 +80,13 @@ function mergeUpsertedRowsIntoInfiniteData(
  */
 function coalesceItems(items: UpsertItem[]): UpsertItem[] {
   const byNmId = new Map<number, UpsertItem>();
+
   for (const item of items) {
     const existing = byNmId.get(item.nmId);
+
     byNmId.set(item.nmId, existing ? { ...existing, ...item } : { ...item });
   }
+
   return Array.from(byNmId.values());
 }
 
@@ -103,8 +113,10 @@ export function useMonthlyPlanningUpsertQueue({
   const sendFlush = useCallback(
     (flush: PendingFlush) => {
       const items = coalesceItems(flush.items);
+
       if (items.length === 0) {
         flush.resolvers.forEach((res) => res());
+
         return;
       }
 
@@ -143,6 +155,7 @@ export function useMonthlyPlanningUpsertQueue({
           flush.rejectors.forEach((rej) => rej(error));
         } finally {
           inflightCountRef.current -= 1;
+
           if (
             inflightCountRef.current === 0 &&
             !USE_MONTHLY_PLANNING_MOCK &&
@@ -165,19 +178,21 @@ export function useMonthlyPlanningUpsertQueue({
       clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = null;
     }
+
     const pending = pendingRef.current;
+
     if (!pending) return;
+
     pendingRef.current = null;
     sendFlush(pending);
   }, [sendFlush]);
 
-  useEffect(() => {
-    return () => {
+  useEffect(() => () => {
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+
       // Размонтирование с висящим буфером: дофлушим, чтобы данные не пропали
       flushNow();
-    };
-  }, [flushNow]);
+    }, [flushNow]);
 
   return useCallback(
     (items: UpsertItem[]) => {
@@ -187,16 +202,20 @@ export function useMonthlyPlanningUpsertQueue({
         if (!pendingRef.current) {
           pendingRef.current = { items: [], resolvers: [], rejectors: [] };
         }
+
         pendingRef.current.items.push(...items);
         pendingRef.current.resolvers.push(resolve);
         pendingRef.current.rejectors.push(reject);
       });
 
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+
       debounceTimerRef.current = setTimeout(() => {
         debounceTimerRef.current = null;
         const pending = pendingRef.current;
+
         if (!pending) return;
+
         pendingRef.current = null;
         sendFlush(pending);
       }, DEBOUNCE_MS);

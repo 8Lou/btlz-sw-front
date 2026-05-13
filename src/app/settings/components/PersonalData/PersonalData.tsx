@@ -52,6 +52,7 @@ export default function PersonalData({
 
   const handleSave = useCallback(async () => {
     if (!user) return;
+
     const nextName = name.trim();
     const nextEmail = email.trim();
     const hasNameChange = Boolean(nextName) && nextName !== user.name;
@@ -60,6 +61,7 @@ export default function PersonalData({
     if (!hasNameChange && !hasEmailChange) return;
 
     setIsSaving(true);
+
     try {
       let didShowToast = false;
       let shouldRefreshUser = false;
@@ -70,18 +72,21 @@ export default function PersonalData({
           res && typeof res === 'object' && 'data' in res
             ? (res as { data: typeof user }).data
             : null;
+
         if (resUser) {
           updateUser(resUser);
         } else {
           updateUser({ name: nextName });
           shouldRefreshUser = true;
         }
+
         showToast('Имя обновлено', ToastType.Access);
         didShowToast = true;
       }
 
       if (hasEmailChange) {
         const res = await requestEmailChange<ResponseMessage>({ email: nextEmail });
+
         if (res?.message) {
           showToast(res.message, ToastType.Warning);
           didShowToast = true;
@@ -91,11 +96,13 @@ export default function PersonalData({
       if (shouldRefreshUser) {
         await refreshUser();
       }
+
       if (!didShowToast) {
         showToast('Данные сохранены', ToastType.Access);
       }
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Не удалось сохранить данные';
+
       showToast(message, ToastType.Error);
     } finally {
       setIsSaving(false);
@@ -104,9 +111,12 @@ export default function PersonalData({
 
   const handleCancel = useCallback(async () => {
     if (isSaving) return;
+
     setIsSaving(true);
+
     try {
       const refreshed = await refreshUser();
+
       setName(refreshed?.name || user?.name || '');
       setEmail(refreshed?.email || user?.email || '');
     } finally {
@@ -173,12 +183,14 @@ export default function PersonalData({
         align: 'left',
         sortAccessor: (row: UserRow) => {
           const values = Array.isArray(row.cabinets) ? row.cabinets : [];
+
           return values.join(', ').toLowerCase();
         },
         render: (row: UserRow) => {
           const cabinets = Array.isArray(row.cabinets) ? row.cabinets : [];
           const cabinetNames = cabinets.map((c) => c.name);
           const label = formatDisplayValue(cabinetNames);
+
           return <div>{label}</div>;
         },
       },

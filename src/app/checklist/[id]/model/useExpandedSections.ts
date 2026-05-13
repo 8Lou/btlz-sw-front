@@ -8,9 +8,11 @@ export function useExpandedSections(sectionConfigs: SectionConfig[]) {
 
   const expandedSections = useMemo(() => {
     const result: Record<string, boolean> = {};
+
     sectionConfigs.forEach((s) => {
       result[s.id] = s.id in stored ? stored[s.id] : (s.defaultExpanded ?? true);
     });
+
     return result;
   }, [stored, sectionConfigs]);
 

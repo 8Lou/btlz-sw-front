@@ -34,6 +34,7 @@ export const HeaderTableControlPanel = <TRow extends Row>({
   useEffect(() => {
     try {
       const savedSid = localStorage.getItem('wb:lastSid');
+
       if (savedSid && !selectedCabinetSid) {
         setSelectedCabinetSid(savedSid);
       }
@@ -45,6 +46,7 @@ export const HeaderTableControlPanel = <TRow extends Row>({
   useEffect(() => {
     if (cabinets.length > 0 && !selectedCabinetSid) {
       const firstCabinetSid = cabinets[0].sid;
+
       setSelectedCabinetSid(firstCabinetSid);
 
       try {
@@ -104,6 +106,7 @@ export const HeaderTableControlPanel = <TRow extends Row>({
                 options={cabinets.map((cab) => String(cab.sid))}
                 renderOption={(sid: string) => {
                   const cab = cabinets.find((c) => String(c.sid) === sid);
+
                   return cab ? cab.name : sid;
                 }}
                 placeholder="Выберите кабинет"

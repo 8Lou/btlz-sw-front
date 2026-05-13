@@ -22,6 +22,7 @@ export function useSkuItems(fields: filterFields, unitData: UnitRow[]): SkuItem[
     return fields.nmId.map((option) => {
       const nmId = Number(option.value);
       const extra = imageCacheRef.current.get(nmId);
+
       return {
         id: nmId,
         title: extra?.title ?? option.title,

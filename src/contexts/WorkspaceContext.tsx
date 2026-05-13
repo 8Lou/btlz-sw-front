@@ -51,24 +51,30 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
 
   const fetchWorkspace = async () => {
     if (!id) return;
+
     setLoading(true);
     setError(null);
+
     try {
       const res = await getWorkspaceByID<WorkspaceResponse>(id);
       const loadedWorkspace = res.data;
+
       setWorkspace(loadedWorkspace);
 
       const workspaceId = loadedWorkspace.id;
       const currentUser = user || userRef.current;
+
       if (
         currentUser &&
         (!currentUser.workspaceIds || !currentUser.workspaceIds.includes(workspaceId))
       ) {
         try {
           const updatedUser = await refreshUser();
+
           if (updatedUser) {
             if (!updatedUser.workspaceIds.includes(workspaceId)) {
               const newWorkspaceIds = [...updatedUser.workspaceIds, workspaceId];
+
               updateUser({
                 workspaceIds: newWorkspaceIds,
               });
@@ -93,6 +99,7 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
       } else {
         setError('Ошибка загрузки пространства');
       }
+
       if (
         (e instanceof ApiError && e.statusCode === 401) ||
         (e instanceof Error && e.message?.includes('Unauthorized'))
@@ -121,6 +128,7 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
 
     if (!workspaceIds || workspaceIds.length === 0) {
       setAllWorkspaces([]);
+
       return;
     }
 
@@ -130,6 +138,7 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
       );
       const results = await Promise.all(workspacePromises);
       const workspaces = results.map((res) => res.data);
+
       setAllWorkspaces(workspaces);
     } catch (e) {
       console.error('[WorkspaceContext] Error loading all workspaces:', e);
@@ -176,7 +185,9 @@ export const WorkspaceProvider = ({ children }: { children: ReactNode }) => {
 
 export const useWorkspace = () => {
   const ctx = useContext(WorkspaceContext);
+
   if (!ctx) throw new Error('useWorkspace должен использоваться внутри WorkspaceProvider');
+
   return ctx;
 };
 
@@ -186,8 +197,10 @@ export const useWorkspaceId = () => {
   const idStr = Array.isArray(raw) ? raw[0] : raw;
 
   if (idStr == null || idStr === '') return null;
+
   const parsed = Number.parseInt(String(idStr), 10);
 
   if (!Number.isFinite(parsed) || parsed <= 0) return null;
+
   return parsed;
 };
