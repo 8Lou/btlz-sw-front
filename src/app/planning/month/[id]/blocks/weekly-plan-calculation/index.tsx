@@ -37,6 +37,7 @@ import type { MonthlyPlanningTotals } from '@/app/planning/month/[id]/model/Mont
 import { WeekPercentCell } from './ui/WeekPercentCell';
 import { WeekPercentHeader } from './ui/WeekPercentHeader';
 import { WEEK_PERCENT_FIELDS } from './weekPercentShared';
+import { PLAN_MONTH_INPUT_LIMITS, withMaxValue } from '../inputLimits';
 
 const weekSeparatorBorder = 'border-r border-r-gray-600';
 
@@ -232,6 +233,7 @@ const WeekCell = ({ ctx, week, isDynamics }: WeekCellProps) => {
                 : formatNumberNullable(val)
           }
           parseValue={isRubMode ? parseRubValue : parseNumberValue}
+          maxValue={PLAN_MONTH_INPUT_LIMITS.revenueRub}
         />
       );
     }
@@ -283,7 +285,9 @@ const getWeekMeta = (week: WeekColumnConfig, isDynamics: boolean) => ({
   tdClassName: getWeekTdClassName(week, isDynamics),
   ...(week.editable && { disableCellSelection: true }),
   // parseRubValue — paste из буфера («1 234 ₽» и «1 234» в режиме штук).
-  ...(week.editable && { parseValue: parseRubValue }),
+  ...(week.editable && {
+    parseValue: withMaxValue(parseRubValue, PLAN_MONTH_INPUT_LIMITS.revenueRub),
+  }),
   ...(isDynamics && {
     tdStyles: (row: MonthlyPlanningRow) => getDynamicsBgStyleForRow(row),
   }),

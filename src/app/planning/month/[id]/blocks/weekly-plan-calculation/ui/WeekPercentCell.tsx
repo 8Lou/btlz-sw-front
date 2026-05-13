@@ -16,6 +16,7 @@ import {
   type WeekTuple,
 } from '../weekPercents';
 import { buildWeekSumsPatch, readRowWeekSums } from '../weekPercentShared';
+import { PLAN_MONTH_INPUT_LIMITS, withMaxValue } from '../../inputLimits';
 
 interface Props {
   cell: Cell<MonthlyPlanningRow, number | null>;
@@ -80,7 +81,7 @@ export const WeekPercentCell = ({ cell, weekIdx, cellClassName }: Props) => {
       editableCellStore={editableCellStore}
       onSave={handleSave}
       formatValue={(v: number | null) => formatFractionPercentNullable(v, 2)}
-      parseValue={parsePercentInput}
+      parseValue={withMaxValue(parsePercentInput, PLAN_MONTH_INPUT_LIMITS.percent)}
       toEditStr={(v: number | null) => (v == null ? '' : String(roundTo(v * 100, 2)))}
       displayValueOverride={cellPct}
       editInputSelection="cursorEnd"

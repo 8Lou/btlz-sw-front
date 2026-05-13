@@ -17,6 +17,7 @@ import {
   formatForecastMarketPercentLabel,
   getForecastMarketPercentTdClassName,
 } from '@/app/planning/month/[id]/lib/forecast-market-display';
+import { PLAN_MONTH_INPUT_LIMITS, withMaxValue } from '../inputLimits';
 import { getEffectiveForecastValue } from '@/app/planning/month/[id]/lib/forecast-effective-value';
 import { ColumnSumHeader } from '@/app/planning/month/[id]/ui/ColumnSumHeader';
 import { useCellOptimisticStore } from '../../store/cellOptimisticStore';
@@ -107,7 +108,7 @@ const monthlyForecastColumns = [
           thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),
           tdClassName: periodSharedStyles,
           fieldName: 'marketPeriod1',
-          parseValue: parseNumberValue,
+          parseValue: withMaxValue(parseNumberValue, PLAN_MONTH_INPUT_LIMITS.count),
           getExportValue: (cell) => String(cell.getValue() ?? ''),
         },
         cell: (ctx) => (
@@ -116,6 +117,7 @@ const monthlyForecastColumns = [
             fieldName="marketPeriod1"
             formatValue={formatNumberNullable}
             parseValue={parseNumberValue}
+            maxValue={PLAN_MONTH_INPUT_LIMITS.count}
           />
         ),
       }),
@@ -128,7 +130,7 @@ const monthlyForecastColumns = [
           thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),
           tdClassName: clsx(periodSharedStyles),
           fieldName: 'marketPeriod2',
-          parseValue: parseNumberValue,
+          parseValue: withMaxValue(parseNumberValue, PLAN_MONTH_INPUT_LIMITS.count),
           getExportValue: (cell) => String(cell.getValue() ?? ''),
         },
         cell: (ctx) => (
@@ -137,6 +139,7 @@ const monthlyForecastColumns = [
             fieldName="marketPeriod2"
             formatValue={formatNumberNullable}
             parseValue={parseNumberValue}
+            maxValue={PLAN_MONTH_INPUT_LIMITS.count}
           />
         ),
       }),
@@ -162,7 +165,7 @@ const monthlyForecastColumns = [
           thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),
           tdClassName: periodSharedStyles,
           fieldName: 'forecastDaysInStock',
-          parseValue: parseNumberValue,
+          parseValue: withMaxValue(parseNumberValue, PLAN_MONTH_INPUT_LIMITS.daysInStock),
           getExportValue: (cell) => String(cell.getValue() ?? ''),
         },
         cell: (ctx) => (
@@ -171,6 +174,7 @@ const monthlyForecastColumns = [
             fieldName="forecastDaysInStock"
             formatValue={formatNumberNullable}
             parseValue={parseNumberValue}
+            maxValue={PLAN_MONTH_INPUT_LIMITS.daysInStock}
           />
         ),
       }),
@@ -183,7 +187,7 @@ const monthlyForecastColumns = [
           thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),
           tdClassName: periodSharedStyles,
           fieldName: 'forecastSalesTrend',
-          parseValue: parsePercentInput,
+          parseValue: withMaxValue(parsePercentInput, PLAN_MONTH_INPUT_LIMITS.percent),
           getExportValue: (cell) => formatFractionPercentNullable(cell.getValue(), 2) ?? '',
         },
         cell: (ctx) => (
@@ -192,6 +196,7 @@ const monthlyForecastColumns = [
             fieldName="forecastSalesTrend"
             formatValue={(v) => formatFractionPercentNullable(v, 2)}
             parseValue={parsePercentInput}
+            maxValue={PLAN_MONTH_INPUT_LIMITS.percent}
           />
         ),
       }),
@@ -204,7 +209,7 @@ const monthlyForecastColumns = [
           thClassName: clsx('border-b border-gray-600', monthlyForecastSharedStyles),
           tdClassName: periodSharedStyles,
           fieldName: 'forecastExternalSales',
-          parseValue: parsePercentInput,
+          parseValue: withMaxValue(parsePercentInput, PLAN_MONTH_INPUT_LIMITS.percent),
           getExportValue: (cell) => formatFractionPercentNullable(cell.getValue(), 2) ?? '',
         },
         cell: (ctx) => (
@@ -213,6 +218,7 @@ const monthlyForecastColumns = [
             fieldName="forecastExternalSales"
             formatValue={(v) => formatFractionPercentNullable(v, 2)}
             parseValue={parsePercentInput}
+            maxValue={PLAN_MONTH_INPUT_LIMITS.percent}
           />
         ),
       }),

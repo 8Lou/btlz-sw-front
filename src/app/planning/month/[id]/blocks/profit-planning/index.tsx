@@ -14,6 +14,7 @@ import { parsePercentInput } from '../lib/parsers';
 import EditableCell from '../../ui/cells/EditableCell';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import { getMarginBackgroundColor, getColumnMinMax, headerWithBreak } from './lib';
+import { PLAN_MONTH_INPUT_LIMITS, withMaxValue } from '../inputLimits';
 
 /** Значение для отображения/редактирования: API может отдать строку, пока нормализация строки не прошла. */
 function planningCellNumericValue(raw: unknown): number | null {
@@ -71,6 +72,7 @@ interface PlanProfitingColumnConfig {
   format: CellFormat;
   /** false — только расчётные ячейки (маржа); иначе клик и EditableCell */
   editable: boolean;
+  maxValue?: number;
 }
 
 const PROFIT_PLANNING_MAIN_COLUMNS: PlanProfitingColumnConfig[] = [
@@ -80,6 +82,7 @@ const PROFIT_PLANNING_MAIN_COLUMNS: PlanProfitingColumnConfig[] = [
     extendedFieldName: 'priceBeforeSpp',
     format: CELL_FORMAT.RUB,
     editable: true,
+    maxValue: PLAN_MONTH_INPUT_LIMITS.priceRub,
   },
   {
     id: 'spp',
@@ -87,6 +90,7 @@ const PROFIT_PLANNING_MAIN_COLUMNS: PlanProfitingColumnConfig[] = [
     fieldName: 'spp',
     format: CELL_FORMAT.PERCENT,
     editable: true,
+    maxValue: PLAN_MONTH_INPUT_LIMITS.percent,
   },
   {
     id: 'price_with_spp',
@@ -94,6 +98,7 @@ const PROFIT_PLANNING_MAIN_COLUMNS: PlanProfitingColumnConfig[] = [
     extendedFieldName: 'priceWithSpp',
     format: CELL_FORMAT.RUB,
     editable: true,
+    maxValue: PLAN_MONTH_INPUT_LIMITS.priceRub,
   },
   {
     id: 'buyout_percent',
@@ -101,6 +106,7 @@ const PROFIT_PLANNING_MAIN_COLUMNS: PlanProfitingColumnConfig[] = [
     fieldName: 'buyoutPercent',
     format: CELL_FORMAT.PERCENT,
     editable: true,
+    maxValue: PLAN_MONTH_INPUT_LIMITS.percent,
   },
 ];
 
@@ -111,6 +117,7 @@ const PROFIT_PLANNING_EXPENSE_COLUMNS: PlanProfitingColumnConfig[] = [
     fieldName: 'sebesRub',
     format: CELL_FORMAT.RUB,
     editable: true,
+    maxValue: PLAN_MONTH_INPUT_LIMITS.priceRub,
   },
   {
     id: 'markirovka_rub',
@@ -118,6 +125,7 @@ const PROFIT_PLANNING_EXPENSE_COLUMNS: PlanProfitingColumnConfig[] = [
     fieldName: 'markirovkaRub',
     format: CELL_FORMAT.RUB,
     editable: true,
+    maxValue: PLAN_MONTH_INPUT_LIMITS.smallExpenseRub,
   },
   {
     id: 'perc_mp',
@@ -125,6 +133,7 @@ const PROFIT_PLANNING_EXPENSE_COLUMNS: PlanProfitingColumnConfig[] = [
     fieldName: 'percMp',
     format: CELL_FORMAT.PERCENT,
     editable: true,
+    maxValue: PLAN_MONTH_INPUT_LIMITS.percent,
   },
   {
     id: 'delivery_mp',
@@ -132,6 +141,7 @@ const PROFIT_PLANNING_EXPENSE_COLUMNS: PlanProfitingColumnConfig[] = [
     fieldName: 'deliveryMpWithBuyoutRub',
     format: CELL_FORMAT.RUB,
     editable: true,
+    maxValue: PLAN_MONTH_INPUT_LIMITS.smallExpenseRub,
   },
   {
     id: 'hranenie_rub',
@@ -139,6 +149,7 @@ const PROFIT_PLANNING_EXPENSE_COLUMNS: PlanProfitingColumnConfig[] = [
     fieldName: 'hranenieRub',
     format: CELL_FORMAT.RUB,
     editable: true,
+    maxValue: PLAN_MONTH_INPUT_LIMITS.smallExpenseRub,
   },
   {
     id: 'acquiring_perc',
@@ -146,6 +157,7 @@ const PROFIT_PLANNING_EXPENSE_COLUMNS: PlanProfitingColumnConfig[] = [
     fieldName: 'acquiringPerc',
     format: CELL_FORMAT.PERCENT,
     editable: true,
+    maxValue: PLAN_MONTH_INPUT_LIMITS.percent,
   },
   {
     id: 'tax_total_perc',
@@ -153,6 +165,7 @@ const PROFIT_PLANNING_EXPENSE_COLUMNS: PlanProfitingColumnConfig[] = [
     fieldName: 'taxTotalPerc',
     format: CELL_FORMAT.PERCENT,
     editable: true,
+    maxValue: PLAN_MONTH_INPUT_LIMITS.percent,
   },
   {
     id: 'priemka_rub',
@@ -160,6 +173,7 @@ const PROFIT_PLANNING_EXPENSE_COLUMNS: PlanProfitingColumnConfig[] = [
     fieldName: 'priemkaRub',
     format: CELL_FORMAT.RUB,
     editable: true,
+    maxValue: PLAN_MONTH_INPUT_LIMITS.smallExpenseRub,
   },
   {
     id: 'additional_costs',
@@ -167,6 +181,7 @@ const PROFIT_PLANNING_EXPENSE_COLUMNS: PlanProfitingColumnConfig[] = [
     fieldName: 'additionalCosts',
     format: CELL_FORMAT.RUB,
     editable: true,
+    maxValue: PLAN_MONTH_INPUT_LIMITS.smallExpenseRub,
   },
 ];
 
@@ -178,7 +193,7 @@ const PROFIT_PLANNING_MARGIN_COLUMNS: PlanProfitingColumnConfig[] = [
         text="Рассчитывается на основе Средней цены до СПП"
         position="bottom"
         delay={300}
-        className="!flex !items-center !justify-center !w-full"
+        className="flex! items-center! justify-center! w-full!"
         textWrap
       >
         <span>{headerWithBreak('Маржа', 'до ДРР')()}</span>
@@ -195,7 +210,7 @@ const PROFIT_PLANNING_MARGIN_COLUMNS: PlanProfitingColumnConfig[] = [
         text="Рассчитывается на основе Средней цены до СПП"
         position="bottom"
         delay={300}
-        className="!flex !items-center !justify-center !w-full"
+        className="flex! items-center! justify-center! w-full!"
         textWrap
       >
         <span>{headerWithBreak('Маржа', 'с ДРР')()}</span>
@@ -222,6 +237,12 @@ function getRowValue(
   return null;
 }
 
+function getPlanProfitingParseValue(config: PlanProfitingColumnConfig) {
+  const parseValue = config.format === CELL_FORMAT.PERCENT ? parsePercentInput : parseRubValue;
+
+  return config.maxValue === undefined ? parseValue : withMaxValue(parseValue, config.maxValue);
+}
+
 const createPlanProfitingColumn = (
   config: PlanProfitingColumnConfig,
   options?: { thBgClass?: string; spanAllRows?: boolean },
@@ -243,7 +264,7 @@ const createPlanProfitingColumn = (
       ),
       ...(config.editable && {
         fieldName: (config.fieldName ?? config.extendedFieldName) as string,
-        parseValue: config.format === CELL_FORMAT.PERCENT ? parsePercentInput : parseRubValue,
+        parseValue: getPlanProfitingParseValue(config),
       }),
       getExportValue: (cell) => {
         const raw = cell.getValue();
@@ -301,6 +322,7 @@ const createPlanProfitingColumn = (
           fieldName={fieldName}
           formatValue={formatValue}
           parseValue={parseValue}
+          maxValue={config.maxValue}
         />
       );
     },

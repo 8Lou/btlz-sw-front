@@ -12,6 +12,7 @@ import { useTableData } from '../../context/TableDataContext';
 import type { DrrType } from '../../model/types';
 import { ColumnSumHeader } from '@/app/planning/month/[id]/ui/ColumnSumHeader';
 import SortIcon from '@/shared/ui/table/SortIcon';
+import { PLAN_MONTH_INPUT_LIMITS, withMaxValue } from '../inputLimits';
 
 const STYLES = {
   headerMain: clsx(
@@ -33,6 +34,7 @@ interface ProfitColumnConfig {
   format: CellFormat;
   header?: () => React.ReactNode;
   headerFormat: 'currency' | 'fractionPercent';
+  maxValue: number;
 }
 
 const DrrTypeHeader = () => {
@@ -73,6 +75,7 @@ const PROFIT_COLUMNS: ProfitColumnConfig[] = [
     fieldName: 'advSum',
     format: CELL_FORMAT.RUB,
     headerFormat: 'currency',
+    maxValue: PLAN_MONTH_INPUT_LIMITS.adExpenseRub,
   },
   {
     id: 'buyout_percent',
@@ -81,6 +84,7 @@ const PROFIT_COLUMNS: ProfitColumnConfig[] = [
     format: CELL_FORMAT.PERCENT,
     header: () => <DrrTypeHeader />,
     headerFormat: 'fractionPercent',
+    maxValue: PLAN_MONTH_INPUT_LIMITS.percent,
   },
 ];
 
@@ -103,7 +107,7 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
 
     if (!isEditable) {
       return (
-        <div className={clsx('!bg-gray-100', STYLES.cell)}>
+        <div className={clsx('bg-gray-100!', STYLES.cell)}>
           {config.format === CELL_FORMAT.RUB
             ? formatCurrencyRub(value)
             : formatFractionPercent(value, 2)}
@@ -112,7 +116,7 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
     }
 
     return (
-      <div className={clsx('!bg-white', STYLES.cell)}>
+      <div className={clsx('bg-white!', STYLES.cell)}>
         <EditableCell
           cell={ctx.cell}
           fieldName={fieldName}
@@ -122,6 +126,7 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
               : (v) => formatFractionPercent(v, 2)
           }
           parseValue={config.format === CELL_FORMAT.RUB ? parseRubValue : parsePercentInput}
+          maxValue={config.maxValue}
         />
       </div>
     );
@@ -175,7 +180,10 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
       thClassName,
       tdClassName: STYLES.tdBase,
       fieldName: config.fieldName,
-      parseValue: config.format === CELL_FORMAT.RUB ? parseRubValue : parsePercentInput,
+      parseValue: withMaxValue(
+        config.format === CELL_FORMAT.RUB ? parseRubValue : parsePercentInput,
+        config.maxValue,
+      ),
       getExportValue: (cell) => {
         const rawAny = cell.getValue();
         const value = typeof rawAny === 'number' ? rawAny : null;
