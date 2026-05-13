@@ -13,7 +13,7 @@ import {
 import clsx from 'clsx';
 import SortIcon from '@/shared/ui/table/SortIcon';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
-import Checkbox from '@/shared/ui/checkbox/Checkbox';
+import PlanningCheckboxCell from '@/app/planning/month/[id]/ui/cells/PlanningCheckboxCell';
 
 const STYLES = {
   headerMain: clsx(
@@ -371,54 +371,26 @@ const factDataBlockColumns = [
       },
     },
   ),
-  columnHelper.accessor(
-    (row) => {
-      const fraction = getPlanCompletionFraction(
-        row.planCompletionPercent,
-        row.profitWithAdvFact,
-        row.planProfit,
-      );
-
-      return fraction != null && fraction >= 1;
+  columnHelper.accessor((row) => row.isPlanCompleted, {
+    id: 'fact_plan_completed',
+    header: ({ column, table }) =>
+      createFactHeader(
+        column,
+        'Выполнен',
+        formatFractionPercent(table.options.meta?.totals?.isPlanCompleted ?? 0),
+      ),
+    size: WIDTHS.XXSM + SORT_ICON_COLUMN_WIDTH,
+    meta: {
+      showSortIcon: false,
+      thClassName: clsx(STYLES.thHeaderCell, STYLES.greenHeaderBg, STYLES.borderRight),
+      tdClassName: clsx(STYLES.borderRight, 'bg-white'),
+      disableCellSelection: true,
+      disableMouseCellSelection: true,
+      headerLabel: 'Выполнен',
+      getExportValue: (cell) => (cell.getValue() ? 'Да' : 'Нет'),
     },
-    {
-      id: 'fact_plan_completed',
-      header: ({ column, table }) =>
-        createFactHeader(
-          column,
-          'Выполнен',
-          formatFractionPercent(table.options.meta?.totals?.isPlanCompleted ?? 0),
-        ),
-      size: WIDTHS.XXSM + SORT_ICON_COLUMN_WIDTH,
-      meta: {
-        showSortIcon: false,
-        thClassName: clsx(STYLES.thHeaderCell, STYLES.greenHeaderBg, STYLES.borderRight),
-        tdClassName: clsx(STYLES.borderRight, 'bg-white'),
-        disableCellSelection: true,
-        disableMouseCellSelection: true,
-        headerLabel: 'Выполнен',
-      },
-      cell: ({ row }) => {
-        const fraction = getPlanCompletionFraction(
-          row.original.planCompletionPercent,
-          row.original.profitWithAdvFact,
-          row.original.planProfit,
-        );
-        const isCompleted = fraction != null && fraction >= 1;
-
-        return (
-          <div className="flex flex-col items-center justify-center gap-2.5 py-1.5 px-2">
-            <Checkbox
-              size="md"
-              checked={isCompleted}
-              disabled
-              className="shrink-0 border !border-primary-500"
-            />
-          </div>
-        );
-      },
-    },
-  ),
+    cell: (ctx) => <PlanningCheckboxCell row={ctx.row} field="isPlanCompleted" />,
+  }),
 ];
 
 const factDataColumnIds = [

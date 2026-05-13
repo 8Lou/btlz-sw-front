@@ -7,6 +7,7 @@ import Spinner from '@/shared/ui/spinner/Spinner';
 
 interface Props {
   title?: string;
+  applyButtonLabel?: string;
   onClose: () => void;
   onConfirm: () => Promise<void> | void;
   isLoading?: boolean;
@@ -14,6 +15,7 @@ interface Props {
 
 export const DeleteConfirmPopoverContent = ({
   title = 'Удалить эту запись?',
+  applyButtonLabel = 'Удалить',
   onClose,
   onConfirm,
   isLoading = false,
@@ -42,7 +44,7 @@ export const DeleteConfirmPopoverContent = ({
           disabled={isLoading}
           onClick={onConfirm}
         >
-          {isLoading ? <Spinner /> : 'Удалить'}
+          {isLoading ? <Spinner /> : applyButtonLabel}
         </Button>
         <Button
           variant="ghost"

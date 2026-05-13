@@ -3,6 +3,8 @@ import type { PlanningTableBlock } from '../types';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { columnHelper, getColumnSortIconState, SORT_ICON_COLUMN_WIDTH, WIDTHS } from '../utils';
 import { CELL_FORMAT, type CellFormat } from '../constants';
+import type { AggregateHeaderFormat } from '@/shared/ui/table/plugins/ColumnAggregateHeader';
+import { ColumnSumHeader } from '@/app/planning/month/[id]/ui/ColumnSumHeader';
 import clsx from 'clsx';
 import {
   formatCurrencyRubNullable,
@@ -27,25 +29,25 @@ type PlanProfitFieldName = 'avgPrice' | 'buyoutPercent';
 interface ProfitColumnConfig {
   id: string;
   name: string;
-  sum: string;
   fieldName: PlanProfitFieldName;
   format: CellFormat;
+  aggregateFormat: Extract<AggregateHeaderFormat, 'currency' | 'fractionPercent'>;
 }
 
 const PROFIT_COLUMNS: ProfitColumnConfig[] = [
   {
     id: 'middle_bill',
     name: 'Средний чек',
-    sum: '0 ₽',
     fieldName: 'avgPrice',
     format: CELL_FORMAT.RUB,
+    aggregateFormat: 'currency',
   },
   {
     id: 'percent_buyout',
     name: '% выкупа',
-    sum: '0,00%',
     fieldName: 'buyoutPercent',
     format: CELL_FORMAT.PERCENT,
+    aggregateFormat: 'fractionPercent',
   },
 ];
 
@@ -56,7 +58,7 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
 
   return columnHelper.accessor((row: MonthlyPlanningRow) => row[config.fieldName], {
     id: config.id,
-    header: ({ column }) => {
+    header: ({ column, table }) => {
       const sortState = getColumnSortIconState(column);
       const canSort = column.getCanSort();
       const sortHandler = column.getToggleSortingHandler();
@@ -71,9 +73,13 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
           <div className={clsx(headerClass, '!border-b !border-gray-300')}>{config.name}</div>
           <div className={clsx(headerClass, 'flex flex-row items-center')}>
             <div className="min-h-0 min-w-0 flex-1" aria-hidden />
-            <div className="flex min-h-0 min-w-0 shrink items-center justify-center px-1">
-              {config.sum}
-            </div>
+            <ColumnSumHeader
+              accessor={config.fieldName}
+              format={config.aggregateFormat}
+              totals={table.options.meta?.totals}
+              fractionDigits={config.aggregateFormat === 'fractionPercent' ? 2 : undefined}
+              className="flex min-h-0 min-w-0 shrink items-center justify-center px-1"
+            />
             <div className="flex min-h-0 min-w-0 flex-1 items-center justify-end pr-0.5">
               {canSort ? <SortIcon width={14} height={14} sortState={sortState} /> : null}
             </div>

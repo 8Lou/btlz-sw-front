@@ -103,7 +103,8 @@ const MonthlyPlanningHeader = ({
               zIndex={2100}
               content={
                 <DeleteConfirmPopoverContent
-                  title={addSkuRemoveConfirmPopover.headerText ?? 'Удалить эту запись?'}
+                  title="Изменить список выбранных товаров?"
+                  applyButtonLabel="Изменить"
                   onClose={addSkuRemoveConfirmPopover.onClose}
                   onConfirm={addSkuRemoveConfirmPopover.onConfirm}
                   isLoading={addSkuRemoveConfirmPopover.isLoading}
