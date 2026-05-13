@@ -24,6 +24,7 @@ import {
   type ColumnSumAccessor,
 } from '@/app/planning/month/[id]/ui/ColumnSumHeader';
 import SortIcon from '@/shared/ui/table/SortIcon';
+import { PLAN_MONTH_INPUT_LIMITS, withMaxValue } from '../inputLimits';
 
 const weekSeparatorBorder = 'border-r border-r-gray-600';
 
@@ -51,6 +52,7 @@ interface PlanByWeekLeafConfig {
   fieldName: keyof MonthlyPlanningRow;
   format: 'rub' | 'percent';
   withRightBorder?: boolean;
+  maxValue: number;
 }
 
 const LEAF_CONFIGS: PlanByWeekLeafConfig[] = [
@@ -59,24 +61,28 @@ const LEAF_CONFIGS: PlanByWeekLeafConfig[] = [
       id: `plan_by_week2_w${w}_sum`,
       fieldName: `drrRubW${w}` as keyof MonthlyPlanningRow,
       format: 'rub' as const,
+      maxValue: PLAN_MONTH_INPUT_LIMITS.adExpenseRub,
     },
     {
       id: `plan_by_week2_w${w}_count`,
       fieldName: `drrW${w}` as keyof MonthlyPlanningRow,
       format: 'percent' as const,
       withRightBorder: true,
+      maxValue: PLAN_MONTH_INPUT_LIMITS.percent,
     },
   ]),
   {
     id: 'plan_by_week2_w5_sum',
     fieldName: 'drrRubW5',
     format: 'rub',
+    maxValue: PLAN_MONTH_INPUT_LIMITS.adExpenseRub,
   },
   {
     id: 'plan_by_week2_w5_count',
     fieldName: 'drrW5',
     format: 'percent',
     withRightBorder: true,
+    maxValue: PLAN_MONTH_INPUT_LIMITS.percent,
   },
 ];
 
@@ -139,7 +145,10 @@ const planByWeekLeafColumns = LEAF_CONFIGS.map((config) =>
           row.isDetailedByWeeks ? 'bg-white' : 'bg-gray-100',
         ),
       fieldName: config.fieldName,
-      parseValue: config.format === 'rub' ? parseRubValue : parsePercentInput,
+      parseValue: withMaxValue(
+        config.format === 'rub' ? parseRubValue : parsePercentInput,
+        config.maxValue,
+      ),
       getExportValue: (cell) =>
         config.format === 'rub'
           ? (formatCurrencyRubNullable(cell.getValue()) ?? '')
@@ -160,6 +169,7 @@ const planByWeekLeafColumns = LEAF_CONFIGS.map((config) =>
                 : (v) => formatFractionPercentNullable(v, 2)
             }
             parseValue={config.format === 'rub' ? parseRubValue : parsePercentInput}
+            maxValue={config.maxValue}
           />
         );
       }

@@ -105,7 +105,7 @@ type TagPopoverProps = TagListProps & {
 };
 
 type TagItem = WbTag & SelectableItem;
-const TAG_MAX_LENGTH = 40;
+const TAG_MAX_LENGTH = 30;
 
 const TagContent = ({ list, nmId, sid, onTagsUpdate, onTagsChange, onClose }: TagPopoverProps) => {
   const { workspace } = useWorkspace();

@@ -19,6 +19,7 @@ interface EditableCellProps {
   fieldName: keyof MonthlyPlanningRow;
   formatValue?: (val: number | string | null | undefined) => string;
   parseValue?: (str: string) => number | null;
+  maxValue?: number;
   /** Округлять до этого числа знаков при редактировании. По умолчанию: 0 для всех полей,
    *  кроме процентных (там сохраняется точность исходного значения). */
   editFractionDigits?: number;
@@ -29,6 +30,7 @@ export default function EditableCell({
   fieldName,
   formatValue = (val) => (val === null || val === undefined ? '' : String(val)),
   parseValue = parseNumberValue,
+  maxValue,
   editFractionDigits,
 }: EditableCellProps) {
   const { onUpsertAndRefetch, editableCellStore, updateRowData } = useTableData();
@@ -147,6 +149,14 @@ export default function EditableCell({
   const percentToEditStr = isPercentField
     ? (v: number | null) => (v == null ? '' : String(roundTo(v * 100, 2)))
     : undefined;
+  const limitedParseValue = useCallback(
+    (value: string) => {
+      const parsed = parseValue(value);
+      if (parsed === null || maxValue === undefined) return parsed;
+      return parsed > maxValue ? maxValue : parsed;
+    },
+    [maxValue, parseValue],
+  );
 
   return (
     <SharedEditableCell
@@ -156,7 +166,7 @@ export default function EditableCell({
       editInputSelection="cursorEnd"
       displayValueOverride={optimisticValue}
       formatValue={formatValue}
-      parseValue={parseValue}
+      parseValue={limitedParseValue}
       editFractionDigits={resolvedEditFractionDigits}
       toEditStr={percentToEditStr}
       activationTitle=""
