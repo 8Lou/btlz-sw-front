@@ -34,11 +34,13 @@ import {
 
 function formatDate(dateStr: string): string {
   const [, month, day] = dateStr.split('-');
+
   return `${day}.${month}`;
 }
 
 function formatDateFull(dateStr: string): string {
   const [year, month, day] = dateStr.split('-');
+
   return `${day}.${month}.${year}`;
 }
 
@@ -69,13 +71,17 @@ const WEEK_PLAN_MULT: [number, number][] = [
 
 function parseWeekNum(str: string): number {
   if (!str || str === '—' || !str.trim() || str.startsWith('Нет')) return 0;
+
   return parseFloat(str.replace(/[₽%\s]/g, '').replace(',', '.')) || 0;
 }
 
 function formatWeekValue(value: number, sample: string): string {
   if (value === 0) return '';
+
   if (sample.includes('₽')) return formatCurrencyRub(value);
+
   if (sample.includes('%')) return formatPercent(value / 100);
+
   return formatNumber(value);
 }
 
@@ -104,14 +110,18 @@ export function computeWeekSummaries(datesData: DateData[]): WeekSummaryData[] {
         const [top, bot] = d.values[r] ?? ['', ''];
         const topN = parseWeekNum(top);
         const botN = parseWeekNum(bot);
+
         if (topN !== 0) {
           topSum += topN;
           topCount++;
+
           if (!topSample) topSample = top;
         }
+
         if (botN !== 0) {
           botSum += botN;
           botCount++;
+
           if (!botSample) botSample = bot;
         }
       }
@@ -151,20 +161,26 @@ export function fillDatesDataToEndOfMonth(
 
   if (!dailyData || dailyData.length === 0) {
     const now = new Date();
+
     year = now.getFullYear();
     month = now.getMonth() + 1;
   } else {
     const firstDate = dailyData[0].date;
+
     if (!/^\d{4}-\d{2}-\d{2}$/.test(firstDate)) {
       console.warn('Invalid date format:', firstDate);
+
       return [];
     }
 
-    const date = new Date(firstDate + 'T00:00:00');
+    const date = new Date(`${firstDate  }T00:00:00`);
+
     if (isNaN(date.getTime())) {
       console.warn('Invalid date:', firstDate);
+
       return [];
     }
+
     year = date.getFullYear();
     month = date.getMonth() + 1;
   }
@@ -201,12 +217,14 @@ export function fillDatesDataToEndOfMonth(
 function sortDatesDataAndRecalculateHeaderBg(datesData: DateData[]): DateData[] {
   const parseDate = (dateStr: string): Date => {
     const [day, month, year] = dateStr.split('.');
+
     return new Date(Number(year), Number(month) - 1, Number(day));
   };
 
   const sorted = [...datesData].sort((a, b) => {
     const dateA = parseDate(a.date);
     const dateB = parseDate(b.date);
+
     return dateA.getTime() - dateB.getTime();
   });
 
@@ -221,15 +239,21 @@ const getFacts = (arr?: { value: number }[], mapper?: (v: number) => number) =>
 
 function formatCurrencyRubOrEmpty(value: number | string | null | undefined): string {
   if (value === null || value === undefined) return '';
+
   const num = typeof value === 'string' ? Number(value) : value;
+
   if (!isFinite(num as number) || num === 0) return '';
+
   return formatCurrencyRub(num);
 }
 
 function formatNumberOrEmpty(value: number | string | null | undefined): string {
   if (value === null || value === undefined) return '';
+
   const num = typeof value === 'string' ? Number(value) : value;
+
   if (!isFinite(num as number) || num === 0) return '';
+
   return formatNumber(num);
 }
 
@@ -238,13 +262,17 @@ function formatPercentOrEmpty(
   fractionDigits: number = 1,
 ): string {
   if (value === null || value === undefined) return '';
+
   const num = typeof value === 'string' ? Number(value) : value;
+
   if (!isFinite(num as number) || num === 0) return '';
+
   return formatPercent(num, fractionDigits);
 }
 
 function toFiniteNumberOrNull(value: number | string): number | null {
   const num = typeof value === 'string' ? Number(value) : value;
+
   return Number.isFinite(num) ? num : null;
 }
 
@@ -253,8 +281,10 @@ function formatWithSign(
   format: (value: number) => string,
 ): string {
   if (value === null || value === undefined) return format(0);
+
   const num = toFiniteNumberOrNull(value) ?? 0;
   const formatted = format(num);
+
   return num > 0 ? `+${formatted}` : formatted;
 }
 
@@ -331,6 +361,7 @@ export function buildPeriodData(response: ChartApiResponse | undefined): {
       actualData?.stocksEnoughForWithBuyoutPercent ?? actualData?.stocksEnoughFor ?? 0;
     const stocksEnoughForTextColor = Number(stocksEnoughForValue) <= 7 ? 'var(--color-white)' : '';
     const buyoutValues = [formatNumber(actualData?.stocks), `${stocksEnoughForValue}`];
+
     chartsData.push(
       {
         title: 'Кликов всего',
@@ -599,6 +630,7 @@ export function buildPeriodData(response: ChartApiResponse | undefined): {
     );
 
     const mcd = monthData?.chartData as MonthChartData | undefined;
+
     if (mcd) {
       const baseSeries =
         mcd.ordersCount ||
@@ -607,6 +639,7 @@ export function buildPeriodData(response: ChartApiResponse | undefined): {
         mcd.advPercent ||
         mcd.profitWithAdv ||
         [];
+
       dates30 = baseSeries.map((p) => formatDate(p.date));
 
       charts30 = [
@@ -768,6 +801,7 @@ export function buildPeriodData(response: ChartApiResponse | undefined): {
 
     if (dailyData && Array.isArray(dailyData)) {
       const dayPlan = monthData?.dayPlan;
+
       dailyData.forEach((dayItem: DailyDataItem) => {
         const colors: [string, string][] | undefined = [
           [
@@ -836,7 +870,9 @@ export function buildPeriodData(response: ChartApiResponse | undefined): {
         });
       });
     }
+
     const missingDates = fillDatesDataToEndOfMonth(dailyData ?? [], true);
+
     datesData.push(...missingDates);
     datesData = sortDatesDataAndRecalculateHeaderBg(datesData);
   }
@@ -1204,6 +1240,7 @@ export function buildProductData(
     );
 
     const mcd = monthData?.chartData as MonthChartData | undefined;
+
     if (mcd) {
       const baseSeries =
         mcd.ordersCount ||
@@ -1212,6 +1249,7 @@ export function buildProductData(
         mcd.advPercent ||
         mcd.profitWithAdv ||
         [];
+
       dates30 = baseSeries.map((p) => formatDate(p.date));
 
       charts30 = [
@@ -1371,6 +1409,7 @@ export function buildProductData(
 
     if (dailyData && Array.isArray(dailyData)) {
       const dayPlan = monthData?.dayPlan;
+
       dailyData.forEach((dayItem: DailyDataItem) => {
         const colors: [string, string][] | undefined = [
           [
@@ -1437,7 +1476,9 @@ export function buildProductData(
         });
       });
     }
+
     const missingDates = fillDatesDataToEndOfMonth(dailyData ?? [], isInUnit);
+
     datesData.push(...missingDates);
     datesData = sortDatesDataAndRecalculateHeaderBg(datesData);
   }

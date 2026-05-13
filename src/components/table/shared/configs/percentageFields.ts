@@ -76,19 +76,13 @@ export const formatAsReadyPercentage = (value: string | number | null): string =
   })}%`;
 };
 
-export const isDecimalPercentageField = (columnKey: string): boolean => {
-  return DECIMAL_PERCENTAGE_FIELDS.includes(columnKey);
-};
+export const isDecimalPercentageField = (columnKey: string): boolean => DECIMAL_PERCENTAGE_FIELDS.includes(columnKey);
 
-export const isReadyPercentageField = (columnKey: string): boolean => {
-  return READY_PERCENTAGE_FIELDS.includes(columnKey);
-};
+export const isReadyPercentageField = (columnKey: string): boolean => READY_PERCENTAGE_FIELDS.includes(columnKey);
 
-export const isPercentageField = (columnKey: string): boolean => {
-  return (
+export const isPercentageField = (columnKey: string): boolean => (
     DECIMAL_PERCENTAGE_FIELDS.includes(columnKey) || READY_PERCENTAGE_FIELDS.includes(columnKey)
   );
-};
 
 export const PERCENTAGE_TWO_DECIMAL_FIELDS = [
   // Unit
@@ -203,14 +197,8 @@ export const formatPercentageZeroDecimals = (
   })}%`;
 };
 
-export const isPercentageTwoDecimalField = (columnKey: string): boolean => {
-  return PERCENTAGE_TWO_DECIMAL_FIELDS.includes(columnKey);
-};
+export const isPercentageTwoDecimalField = (columnKey: string): boolean => PERCENTAGE_TWO_DECIMAL_FIELDS.includes(columnKey);
 
-export const isPercentageOneDecimalField = (columnKey: string): boolean => {
-  return PERCENTAGE_ONE_DECIMAL_FIELDS.includes(columnKey);
-};
+export const isPercentageOneDecimalField = (columnKey: string): boolean => PERCENTAGE_ONE_DECIMAL_FIELDS.includes(columnKey);
 
-export const isPercentageZeroDecimalField = (columnKey: string): boolean => {
-  return PERCENTAGE_ZERO_DECIMAL_FIELDS.includes(columnKey);
-};
+export const isPercentageZeroDecimalField = (columnKey: string): boolean => PERCENTAGE_ZERO_DECIMAL_FIELDS.includes(columnKey);

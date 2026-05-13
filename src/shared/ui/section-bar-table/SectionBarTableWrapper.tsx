@@ -27,15 +27,19 @@ export function getColumnVisibilityFromExpandedSections(
   currentVisibility: Record<string, boolean> = {},
 ): Record<string, boolean> {
   const next = { ...currentVisibility };
+
   sections.forEach((sec) => {
     const isExpanded = expandedSections[sec.id] ?? true;
+
     next[getSectionBarColumnId(sec.id)] = true;
+
     if (sec.columnIds) {
       sec.columnIds.forEach((colId) => {
         next[colId] = currentVisibility[colId] === false ? false : isExpanded;
       });
     }
   });
+
   return next;
 }
 
@@ -49,9 +53,11 @@ export default function SectionBarTableWrapper({
 }: SectionBarTableWrapperProps) {
   const [internalExpanded, setInternalExpanded] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
+
     sections.forEach((s) => {
       initial[s.id] = s.defaultExpanded ?? true;
     });
+
     return initial;
   });
 
@@ -60,9 +66,11 @@ export default function SectionBarTableWrapper({
   const toggleSection = useCallback(
     (id: string) => {
       const next = { ...expandedSections, [id]: !expandedSections[id] };
+
       if (controlledExpandedSections === undefined) {
         setInternalExpanded(next);
       }
+
       onExpandedSectionsChange?.(next);
     },
     [expandedSections, controlledExpandedSections, onExpandedSectionsChange],

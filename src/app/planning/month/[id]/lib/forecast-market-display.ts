@@ -9,9 +9,13 @@ export function getMarketPeriodsVolumeDiff(
 
 export function formatForecastMarketPercentLabel(value: unknown): string {
   if (value == null || !Number.isFinite(Number(value))) return '';
+
   const num = Number(value) * 100;
+
   if (num === 0) return '0%';
+
   const sign = num > 0 ? '+' : '';
+
   return `${sign}${formatNumber(Math.abs(num), 2)}%`;
 }
 
@@ -20,12 +24,15 @@ export function formatForecastMarketPercentCellLabel(
 ): string {
   const diff = getMarketPeriodsVolumeDiff(row);
   let label = formatForecastMarketPercentLabel(row.forecastMarketPercent);
+
   if (diff < 0 && label && label !== '0%') {
     label = `-${label.replace(/^\+/, '')}`;
   }
+
   if (diff > 0 && label && label !== '0%' && !label.startsWith('+')) {
     label = `+${label}`;
   }
+
   return label;
 }
 
@@ -34,10 +41,14 @@ export function getForecastMarketPercentTdClassName(
   neutralClassName: string,
 ): string {
   const value = row.forecastMarketPercent;
+
   if (value == null || !Number.isFinite(Number(value))) return neutralClassName;
 
   const diff = getMarketPeriodsVolumeDiff(row);
+
   if (diff < 0) return 'bg-danger-clarity!';
+
   if (diff > 0) return 'bg-success-light!';
+
   return neutralClassName;
 }

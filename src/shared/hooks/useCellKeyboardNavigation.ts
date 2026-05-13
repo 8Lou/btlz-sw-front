@@ -25,8 +25,11 @@ export type UseCellKeyboardNavigationStore<
 
 function defaultIsEditableElement(el: Element | null): boolean {
   if (!(el instanceof HTMLElement)) return false;
+
   const tag = el.tagName;
+
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+
   return el.isContentEditable;
 }
 
@@ -75,6 +78,7 @@ export function useCellKeyboardNavigation<
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
+
       if (isEditableElement(document.activeElement)) return;
 
       const {
@@ -88,6 +92,7 @@ export function useCellKeyboardNavigation<
       if (e.key === 'Tab' && selection) {
         e.preventDefault();
         const next = getNextCell((e.shiftKey ? 'left' : 'right') as TDirection);
+
         if (next) {
           selectScrollAndActivateEditableCell({
             getCellElement,
@@ -96,12 +101,14 @@ export function useCellKeyboardNavigation<
             activateEditableCell,
           });
         }
+
         return;
       }
 
       if (e.key === 'Enter' && selection) {
         e.preventDefault();
         const next = getNextCell('down' as TDirection);
+
         if (next) {
           selectScrollAndActivateEditableCell({
             getCellElement,
@@ -110,53 +117,68 @@ export function useCellKeyboardNavigation<
             activateEditableCell,
           });
         }
+
         return;
       }
 
       if (e.key === 'Escape') {
         if (!selection) {
           clearSelection();
+
           return;
         }
 
         e.preventDefault();
         const singleCell = getSelectedSingleCell();
+
         if (singleCell) {
           selectAndScroll(singleCell);
+
           return;
         }
 
         const normalized = normalizeRangeForCopy(selection);
+
         selectAndScroll({ row: normalized.startRow, col: normalized.startCol });
+
         return;
       }
 
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'c' && selection && t) {
         const normalized = normalizeRangeForCopy(selection);
         const tsv = buildTSV(t, normalized);
+
         e.preventDefault();
+
         if (tsv) {
           onCopyText(tsv);
           onCopyRange?.(normalized);
         }
-        return;
+        
       }
     };
 
     /** Вставка через событие paste: текст из clipboardData доступен без Clipboard API (readText). */
     const onPaste = (e: ClipboardEvent) => {
       if (e.defaultPrevented) return;
+
       if (isEditableElement(document.activeElement)) return;
+
       const { selection } = store.getState();
+
       if (!selection || !onPasteText) return;
+
       const text = e.clipboardData?.getData('text/plain') ?? '';
+
       if (!text) return;
+
       e.preventDefault();
       onPasteText(text, normalizeRangeForCopy(selection));
     };
 
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('paste', onPaste);
+
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('paste', onPaste);

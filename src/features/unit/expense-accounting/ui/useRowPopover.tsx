@@ -29,12 +29,14 @@ export function useRowPopover({
 }: Props) {
   const tableWidthStr = useMemo(() => {
     if (tableWidth === null) return null;
+
     return typeof tableWidth === 'number' ? `${tableWidth}px` : tableWidth;
   }, [tableWidth]);
 
   const shouldBeOpen = useMemo(() => isOpen && tableWidthStr !== null, [isOpen, tableWidthStr]);
 
   const widthRef = useRef(tableWidthStr);
+
   useEffect(() => {
     widthRef.current = tableWidthStr;
   }, [tableWidthStr]);
@@ -59,6 +61,7 @@ export function useRowPopover({
       size({
         apply({ elements }) {
           const currentWidth = widthRef.current;
+
           if (currentWidth) {
             Object.assign(elements.floating.style, {
               width: currentWidth,
@@ -93,14 +96,17 @@ export function useRowPopover({
     outsidePress: (event) => {
       if (hasDraftChanges) {
         event.preventDefault();
+
         return confirm('Есть не сохраненные изменения. Вы уверены, что хотите закрыть?');
       }
+
       return true;
     },
   });
   const role = useRole(context);
 
   const { getReferenceProps, getFloatingProps } = useInteractions([click, dismiss, role]);
+
   return {
     getReferenceProps,
     getFloatingProps,

@@ -28,6 +28,7 @@ export default function MonthPicker({ month, year, onMonthChange }: MonthPickerP
 
   const dateFromLabel = useMemo(() => {
     const start = getThirtyDayDataWindowStartDate(currentMonth, year);
+
     return formatDateToRu(start);
   }, [currentMonth, year]);
 
@@ -52,6 +53,7 @@ export default function MonthPicker({ month, year, onMonthChange }: MonthPickerP
         popperClassName="month-picker-container !z-50"
         renderMonthContent={(monthIndex, _, longMonth) => {
           const isSelected = selectedDate && selectedDate.getMonth() === monthIndex;
+
           return (
             <div
               className={clsx(

@@ -17,6 +17,7 @@ export const ExpandedTableRow = <TRowData extends RowData>({
   const refCallback = useCallback(
     (div: HTMLDivElement | null) => {
       const container = tableContainerRef.current;
+
       if (!container || !div) return;
 
       const updateWidth = () => {
@@ -25,6 +26,7 @@ export const ExpandedTableRow = <TRowData extends RowData>({
 
       updateWidth();
       const resizeObserver = new ResizeObserver(updateWidth);
+
       resizeObserver.observe(container);
 
       return () => {

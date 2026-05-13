@@ -1,5 +1,6 @@
 import { ColumnName, Row } from '@/components/baseTable/types';
 import React from 'react';
+
 export type SortDirection = 'asc' | 'desc' | null;
 
 export interface LocalChange {

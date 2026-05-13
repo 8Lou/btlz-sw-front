@@ -29,8 +29,10 @@ export function middleware(request: NextRequest) {
     if (!isPageEnabled(ENABLED_PAGES[pageName as keyof typeof ENABLED_PAGES], workspaceId)) {
       for (const pattern of patterns) {
         const matcher = new RegExp(`^${pattern.replace(/\/:path\*$/, '/.*')}$`);
+
         if (matcher.test(pathname)) {
           if (!workspaceId) return NextResponse.redirect(new URL(routes.HOME, request.url));
+
           return NextResponse.redirect(
             new URL(routes.SETTINGS(workspaceId.toString()), request.url),
           );

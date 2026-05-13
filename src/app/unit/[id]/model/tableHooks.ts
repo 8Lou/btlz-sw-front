@@ -20,6 +20,7 @@ const getDataRq = async (
   if (!workspace) {
     throw new Error('Workspace is not available');
   }
+
   return await getUnitData(workspace.id, sid ? [sid] : [], from, to, curFilters, sort);
 };
 
@@ -45,6 +46,7 @@ export function useUnitTableData(
     }
 
     const requestId = ++requestIdRef.current;
+
     setIsLoadingUnit(true);
     setIsLoadingMore(false);
     currentPageRef.current = 1;
@@ -72,6 +74,7 @@ export function useUnitTableData(
         setTotalData(res.pagination.total);
       } catch (error) {
         console.error('[useUnitTableData] Error loading initial data:', error);
+
         if (requestId === requestIdRef.current) {
           setUnitData([]);
           setTotalData(0);
@@ -82,6 +85,7 @@ export function useUnitTableData(
         }
       }
     };
+
     getData();
   }, [
     workspace,
@@ -101,9 +105,11 @@ export function useUnitTableData(
     }
 
     const requestId = requestIdRef.current;
+
     setIsLoadingMore(true);
 
     const nextPage = currentPageRef.current + 1;
+
     try {
       // TODO: изменить структуру параметров функции на объект
       const res = await getDataRq(
@@ -125,6 +131,7 @@ export function useUnitTableData(
       setUnitData((prev) => {
         const existingIds = new Set(prev.map((row) => String(row.nmId)));
         const newRows = res.data.filter((row) => !existingIds.has(String(row.nmId)));
+
         return [...prev, ...newRows];
       });
       setTotalData(res.pagination.total);
@@ -151,11 +158,15 @@ export function useUnitTableData(
   const updateRow = (updatedRow: UnitRow) => {
     setUnitData((prev) => {
       const index = prev.findIndex((row) => row.nmId === updatedRow.nmId);
+
       if (index === -1) {
         return prev;
       }
+
       const newData = [...prev];
+
       newData[index] = updatedRow;
+
       return newData;
     });
   };
@@ -164,11 +175,14 @@ export function useUnitTableData(
     setUnitData((prev) => {
       const nmIdStr = String(nmId);
       const index = prev.findIndex((row) => String(row.nmId) === nmIdStr);
+
       if (index === -1) return prev;
 
       const updated = { ...prev[index], ...patch } as UnitRow;
       const newData = [...prev];
+
       newData[index] = updated;
+
       return newData;
     });
   }, []);

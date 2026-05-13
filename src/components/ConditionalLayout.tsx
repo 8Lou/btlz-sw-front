@@ -1,4 +1,5 @@
 'use client';
+
 import React, { ReactNode, useState, useRef, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import Header from './Header/Header';
@@ -20,11 +21,11 @@ interface ConditionalLayoutProps {
   showSidebar?: boolean;
 }
 
-function ConditionalLayoutContent({
+const ConditionalLayoutContent = ({
   children,
   showHeader = true,
   showSidebar = true,
-}: ConditionalLayoutProps) {
+}: ConditionalLayoutProps) => {
   const pathname = usePathname();
   const shouldHideHeader = authRoutes.some((route) => pathname?.startsWith(route));
   const finalShowHeader = showHeader && !shouldHideHeader;
@@ -38,6 +39,7 @@ function ConditionalLayoutContent({
 
   useEffect(() => {
     const container = scrollContainerRef.current;
+
     if (!container) return;
 
     const apply = () => {
@@ -56,12 +58,15 @@ function ConditionalLayoutContent({
 
     const handleScroll = () => {
       if (rafIdRef.current !== null) return;
+
       rafIdRef.current = window.requestAnimationFrame(apply);
     };
 
     container.addEventListener('scroll', handleScroll, { passive: true });
+
     return () => {
       container.removeEventListener('scroll', handleScroll);
+
       if (rafIdRef.current !== null) {
         window.cancelAnimationFrame(rafIdRef.current);
       }
@@ -71,11 +76,16 @@ function ConditionalLayoutContent({
   useEffect(() => {
     if (!finalShowHeader) {
       setHeaderHeight(0);
+
       return;
     }
+
     const container = scrollContainerRef.current;
+
     if (!container) return;
+
     const headerEl = container.querySelector('[data-app-header]') as HTMLElement | null;
+
     if (!headerEl) return;
 
     const update = () => {
@@ -85,7 +95,9 @@ function ConditionalLayoutContent({
     update();
 
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+
     if (ro) ro.observe(headerEl);
+
     window.addEventListener('resize', update);
 
     return () => {

@@ -65,6 +65,7 @@ export const WeekPercentHeader = ({
   const commit = useCallback(async () => {
     setEditing(false);
     const parsed = parsePercentInput(draft);
+
     if (parsed == null) return;
 
     const visibleRows = table.getRowModel().rows;
@@ -76,6 +77,7 @@ export const WeekPercentHeader = ({
       const orig = r.original;
       const rowPatch = store.patches.get(orig.nmId);
       const rowPlanMonth = (rowPatch?.planMonth ?? orig.planMonth) as number | null;
+
       if (!rowPlanMonth || rowPlanMonth <= 0) continue;
 
       const rowSums = readRowWeekSums(rowPatch, orig);
@@ -85,6 +87,7 @@ export const WeekPercentHeader = ({
 
       const newPatch = buildWeekSumsPatch(newSums);
       const rollback = buildWeekSumsPatch(rowSums as WeekTuple<number>);
+
       rollbackByNmId.set(orig.nmId, rollback);
       updateRowData(orig.nmId, newPatch);
       upsertItems.push({ nmId: orig.nmId, ...newPatch });
@@ -96,6 +99,7 @@ export const WeekPercentHeader = ({
       await onUpsertAndRefetch?.(upsertItems);
     } catch (e) {
       console.error('Не удалось применить % к видимым строкам:', e);
+
       for (const [nmId, rollback] of rollbackByNmId.entries()) {
         updateRowData(nmId, rollback);
       }
@@ -127,6 +131,7 @@ export const WeekPercentHeader = ({
             onBlur={() => void commit()}
             onKeyDown={(e) => {
               e.stopPropagation();
+
               if (e.key === 'Enter') {
                 e.preventDefault();
                 void commit();

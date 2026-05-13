@@ -15,13 +15,13 @@ interface InstructionButtonProps {
   disabled?: boolean;
 }
 
-export function InstructionButton({
+export const InstructionButton = ({
   buttonText,
   modalImageSrc,
   modalButtonText = 'Все понятно, спасибо!',
   className,
   disabled,
-}: InstructionButtonProps) {
+}: InstructionButtonProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (

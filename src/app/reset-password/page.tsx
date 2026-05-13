@@ -14,7 +14,7 @@ import { PasswordVisibilityToggle } from '@/features/toggle-password-visibility'
 import { ToastType } from '@/contexts/ToastContext/types';
 import styles from './ResetPassword.module.scss';
 
-function ResetPasswordContent() {
+const ResetPasswordContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { showToast } = useToast({ isShortVariant: true });
@@ -40,18 +40,21 @@ function ResetPasswordContent() {
     if (!token) {
       showToast('Токен сброса пароля не найден', ToastType.Error);
       setError(true);
+
       return;
     }
 
     if (password.length < 6) {
       showToast('Пароль должен содержать минимум 6 символов', ToastType.Error);
       setError(true);
+
       return;
     }
 
     if (password !== confirmPassword) {
       showToast('Пароли не совпадают', ToastType.Error);
       setError(true);
+
       return;
     }
 

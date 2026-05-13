@@ -29,6 +29,7 @@ export async function getTaxRates(
     method: 'GET',
     headers: getAuthHeaders(),
   });
+
   return handleResponse<GetTaxRateResponse>(res);
 }
 
@@ -47,5 +48,6 @@ export async function saveTaxRates(
     headers: getAuthHeaders(),
     body: JSON.stringify({ year, months }),
   });
+
   return handleResponse<SaveTaxRateResponse>(res);
 }

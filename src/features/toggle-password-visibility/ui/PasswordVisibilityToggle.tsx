@@ -14,8 +14,7 @@ export const PasswordVisibilityToggle: React.FC<PasswordVisibilityToggleProps> =
   isVisible = false,
   onToggle = () => {},
   disabled = false,
-}) => {
-  return (
+}) => (
     <button
       type="button"
       onClick={onToggle}
@@ -30,4 +29,3 @@ export const PasswordVisibilityToggle: React.FC<PasswordVisibilityToggleProps> =
       )}
     </button>
   );
-};

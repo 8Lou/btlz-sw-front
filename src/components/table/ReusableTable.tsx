@@ -23,7 +23,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ColumnName, Row } from '../baseTable/types';
 import { FooterTableControlPanel } from './FooterTableControlPanel';
 
-export function ReusableTable<TRow extends Row>({
+export const ReusableTable = <TRow extends Row>({
   data,
   columns,
   currentPage,
@@ -58,7 +58,7 @@ export function ReusableTable<TRow extends Row>({
   createRow,
   columnGroups,
   isBlockBoundary,
-}: ReusableTableProps<TRow>) {
+}: ReusableTableProps<TRow>) => {
   const { showToast } = useToast();
   const [tableData, setTableData] = useState<TRow[]>(data);
   const [hoveredCol, setHoveredCol] = useState<number | null>(null);
@@ -125,6 +125,7 @@ export function ReusableTable<TRow extends Row>({
     }
 
     const numValue = typeof value === 'number' ? value : parseFloat(String(value));
+
     if (isNaN(numValue)) {
       return {
         isValid: false,
@@ -170,16 +171,19 @@ export function ReusableTable<TRow extends Row>({
     value: string | number | boolean,
   ) => {
     const row = tableData[rowIdx] as { id?: string }; // TODO: Почему-то строго ожидается наличие id
+
     if (!row || !row.id) return;
 
     const rowId = row.id as string;
 
     const numericValidation = validateNumericField(column, value);
+
     if (!numericValidation.isValid) {
       return;
     }
 
     const booleanValidation = validateBooleanField(column, value);
+
     if (!booleanValidation.isValid) {
       return;
     }
@@ -195,15 +199,19 @@ export function ReusableTable<TRow extends Row>({
 
       if (existingChangeIndex >= 0) {
         const updatedChanges = [...prev];
+
         updatedChanges[existingChangeIndex] = {
           ...updatedChanges[existingChangeIndex],
           [column]: value,
         };
+
         return updatedChanges;
-      } else {
-        const newChange = { id: rowId, [column]: value };
-        return [...prev, newChange];
       }
+ 
+        const newChange = { id: rowId, [column]: value };
+
+        return [...prev, newChange];
+      
     });
   };
 
@@ -217,26 +225,28 @@ export function ReusableTable<TRow extends Row>({
 
     if (openSelect) {
       document.addEventListener('click', handleClickOutside);
+
       return () => document.removeEventListener('click', handleClickOutside);
     }
   }, [openSelect]);
 
-  const isSelectColumn = (column: ColumnName<TRow>): boolean => {
-    return selectFieldsSet.has(column);
-  };
+  const isSelectColumn = (column: ColumnName<TRow>): boolean => selectFieldsSet.has(column);
 
   const handleSelectCellClick = (rowIdx: number, colIdx: number, e: React.MouseEvent) => {
     if (isDragging) return;
+
     e.stopPropagation();
 
     const column = visibleColumns[colIdx] as ColumnName<TRow>;
+
     if (!isSelectColumn(column)) return;
 
     if (rowIdx >= 0) {
       setOpenSelect({ row: rowIdx, col: colIdx });
       const currentValue = currentData[rowIdx][column];
+
       setSelectValue(currentValue?.toString() || '');
-      return;
+      
     }
   };
 
@@ -284,6 +294,7 @@ export function ReusableTable<TRow extends Row>({
     } else {
       direction = 'asc';
     }
+
     setSortConfig({ key, direction });
   };
 
@@ -327,6 +338,7 @@ export function ReusableTable<TRow extends Row>({
 
   const handleCellClick = (rowIdx: number, colIdx: number, e: React.MouseEvent) => {
     if (isDragging) return;
+
     e.stopPropagation();
 
     setSelectedCell({ row: rowIdx, col: colIdx });
@@ -343,13 +355,17 @@ export function ReusableTable<TRow extends Row>({
     if (editMode && (canEditCell ? canEditCell(column, row) : true)) {
       if (isSelectColumn(column)) {
         handleSelectCellClick(rowIdx, colIdx, e);
+
         return;
       }
+
       if (rowIdx >= 0) {
         startEditing(rowIdx, colIdx);
+
         return;
       }
     }
+
     selectionHandleCellClick(rowIdx, colIdx, e);
   };
 
@@ -360,10 +376,12 @@ export function ReusableTable<TRow extends Row>({
 
     const handleClickOutside = (e: MouseEvent) => {
       const tableElement = document.querySelector('table');
+
       if (tableElement && !tableElement.contains(e.target as Node)) {
         setSelectionStart(null);
         setSelectionEnd(null);
         setInitialSelection(null);
+
         if (isEditing && editingCell) {
           saveEdit();
         } else {
@@ -380,12 +398,15 @@ export function ReusableTable<TRow extends Row>({
         } else if (e.key === 'Backspace') {
           e.preventDefault();
           const newValue = editValue.slice(0, -1);
+
           setEditValue(newValue);
         } else if (e.key.length === 1) {
           e.preventDefault();
           const newValue = editValue + e.key;
+
           setEditValue(newValue);
         }
+
         return;
       }
 
@@ -400,43 +421,53 @@ export function ReusableTable<TRow extends Row>({
 
         if (rowStart <= -2 && rowEnd >= -2) {
           const headerCells = [];
+
           for (let c = colStart; c <= colEnd; c++) {
             if (russianColumnsNames) {
               headerCells.push(russianColumnsNames[columns[c] as string] || columns[c]);
             }
           }
+
           rows.push(headerCells.join('\t'));
         }
 
         if (rowStart <= -1 && rowEnd >= -1) {
           const totalCells = [];
+
           for (let c = colStart; c <= colEnd; c++) {
             const col = columns[c];
             const value = summableColumns?.includes(col)
               ? totals[col]?.toLocaleString('ru-RU', { maximumFractionDigits: 2 })
               : '';
+
             totalCells.push(value);
           }
+
           rows.push(totalCells.join('\t'));
         }
 
         for (let r = Math.max(0, rowStart); r <= Math.min(currentData.length - 1, rowEnd); r++) {
           const row = currentData[r];
           const cells = [];
+
           for (let c = colStart; c <= colEnd; c++) {
             const val = row?.[columns[c]];
+
             cells.push(val ?? '');
           }
+
           rows.push(cells.join('\t'));
         }
 
         const finalString = rows.join('\n');
+
         navigator.clipboard.writeText(finalString);
       }
     };
 
     const handleSelectStart = (e: Event) => {
       const target = e.target as HTMLElement;
+
       if (target && typeof target.closest === 'function' && target.closest('table')) {
         e.preventDefault();
       }
@@ -446,6 +477,7 @@ export function ReusableTable<TRow extends Row>({
     window.addEventListener('keydown', handleKeyDown);
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('selectstart', handleSelectStart);
+
     return () => {
       window.removeEventListener('mouseup', handleMouseUp);
       window.removeEventListener('keydown', handleKeyDown);
@@ -473,6 +505,7 @@ export function ReusableTable<TRow extends Row>({
     };
 
     document.addEventListener('keydown', handleKeyDown);
+
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, []);
 
@@ -495,11 +528,13 @@ export function ReusableTable<TRow extends Row>({
   const handleColumnToggle = (column: ColumnName<TRow>) => {
     setHiddenColumns((prev) => {
       const newHidden = new Set(prev);
+
       if (newHidden.has(column)) {
         newHidden.delete(column);
       } else {
         newHidden.add(column);
       }
+
       return newHidden;
     });
   };
@@ -515,6 +550,7 @@ export function ReusableTable<TRow extends Row>({
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
       const newSelectedItems = [...selectedItems];
+
       currentData.forEach((row) => {
         if (!selectedItems.includes(row)) {
           newSelectedItems.push(row);
@@ -537,22 +573,25 @@ export function ReusableTable<TRow extends Row>({
     if (allowedFieldsForEdit.includes(column)) {
       return 'bg-white';
     }
+
     return 'bg-gray-100';
   };
 
-  const getColumnColor = (column: string): string => {
+  const getColumnColor = (column: string): string => 
     // if (editMode) {
     //     return '';
     // }
-    return columnColors?.[column] || '';
-  };
+     columnColors?.[column] || ''
+  ;
 
   const isRowEmpty = (row: TRow) =>
     visibleColumns.every((col) => {
       const value = row[col];
 
       if (value === null || value === undefined || value === '') return true;
+
       if (numericFieldsSet.has(col) && value === 0) return true;
+
       if (booleanFieldsSet.has(col) && value === false) return true;
 
       return false;
@@ -565,10 +604,13 @@ export function ReusableTable<TRow extends Row>({
 
     const sourceRow = tableData[0];
     const draftRow = {} as Partial<TRow>;
+
     visibleColumns.forEach((col) => {
       const sourceValue = sourceRow?.[col];
+
       draftRow[col] = getDefaultCellValue(sourceValue) as TRow[typeof col];
     });
+
     return draftRow as TRow;
   };
 
@@ -579,14 +621,18 @@ export function ReusableTable<TRow extends Row>({
       isRowEmpty(tableData[lastAddedRowIdx])
     ) {
       showToast('Сначала заполните или удалите текущую пустую строку.', ToastType.Warning);
+
       return;
     }
+
     setTableData((prev) => {
       const newRow = createDraftRow();
       const newData = [...prev, newRow];
+
       setSelectionStart({ row: newData.length - 1, col: 0 });
       setSelectionEnd({ row: newData.length - 1, col: visibleColumns.length - 1 });
       setLastAddedRowIdx(newData.length - 1);
+
       return newData;
     });
     showToast(
@@ -602,14 +648,18 @@ export function ReusableTable<TRow extends Row>({
       isRowEmpty(tableData[lastAddedRowIdx])
     ) {
       showToast('Сначала заполните или удалите текущую пустую строку.', ToastType.Warning);
+
       return;
     }
+
     setTableData((prev) => {
       const newRow = createDraftRow();
       const newData = [...prev.slice(0, rowIdx + 1), newRow, ...prev.slice(rowIdx + 1)];
+
       setSelectionStart({ row: rowIdx + 1, col: 0 });
       setSelectionEnd({ row: rowIdx + 1, col: visibleColumns.length - 1 });
       setLastAddedRowIdx(rowIdx + 1);
+
       return newData;
     });
     showToast(
@@ -635,6 +685,7 @@ export function ReusableTable<TRow extends Row>({
 
   useEffect(() => {
     setTableData(data);
+
     if (!editMode) {
       setLocalChanges([]);
     }
@@ -651,10 +702,12 @@ export function ReusableTable<TRow extends Row>({
   function getSelectedCellsSum() {
     let sum = 0;
     let count = 0;
+
     for (let rowIdx = 0; rowIdx < currentData.length; rowIdx++) {
       for (let colIdx = 0; colIdx < visibleColumns.length; colIdx++) {
         if (isSelected(rowIdx, colIdx)) {
           const value = currentData[rowIdx][visibleColumns[colIdx]];
+
           if (typeof value === 'number') {
             sum += value;
             count++;
@@ -665,6 +718,7 @@ export function ReusableTable<TRow extends Row>({
         }
       }
     }
+
     return { sum, count, average: count > 0 ? sum / count : 0 };
   }
 

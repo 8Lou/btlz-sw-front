@@ -38,8 +38,10 @@ export const useUnitSocketStore = create<UnitSocketState>((set, get) => ({
             currentSocket.emit('subscribe_workspace', { client_id: id });
           });
         }
+
         set({ subscribedClientIds: [...subscribedClientIds, ...newIdsToSubscribe] });
       }
+
       return;
     }
 
@@ -60,6 +62,7 @@ export const useUnitSocketStore = create<UnitSocketState>((set, get) => ({
       set({ isConnected: true });
 
       const { subscribedClientIds: currentIds } = get();
+
       currentIds.forEach((id) => {
         socket.emit('subscribe_workspace', { client_id: id });
       });
@@ -78,6 +81,7 @@ export const useUnitSocketStore = create<UnitSocketState>((set, get) => ({
         })) ?? [];
 
       const currentSubscribedIds = get().subscribedClientIds;
+
       if (!currentSubscribedIds.includes(data.clientId)) return;
 
       set((state) => {
@@ -117,9 +121,11 @@ export const useUnitSocketStore = create<UnitSocketState>((set, get) => ({
 
   disconnect: () => {
     const { socket } = get();
+
     if (socket) {
       socket.disconnect();
     }
+
     set({
       socket: null,
       token: null,

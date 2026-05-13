@@ -13,16 +13,20 @@ export class ApiError extends Error {
 export async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
     let message: string;
+
     try {
       const json = await res.json();
+
       message = Array.isArray(json.message)
         ? json.message.join(', ')
         : json.message || `Ошибка ${res.status}`;
     } catch {
       message = `Ошибка ${res.status}: ${res.statusText}`;
     }
+
     throw new ApiError(message, res.status, res.statusText);
   }
+
   return res.json();
 }
 
@@ -43,9 +47,11 @@ export function getAuthHeaders(includeContentType = true): HeadersInit {
 
 function mergeHeaders(base: HeadersInit, extra?: HeadersInit): Headers {
   const out = new Headers(base);
+
   if (extra) {
     new Headers(extra).forEach((v, k) => out.set(k, v));
   }
+
   return out;
 }
 
@@ -69,6 +75,7 @@ export async function apiFetch(url: string | URL, init: ApiFetchInit = {}): Prom
   const { auth = true, includeContentType = true, headers: extraHeaders, ...rest } = init;
 
   let base: HeadersInit;
+
   if (auth) {
     base = getAuthHeaders(includeContentType);
   } else if (includeContentType) {
@@ -85,6 +92,7 @@ export async function apiFetch(url: string | URL, init: ApiFetchInit = {}): Prom
 /** apiFetch + разбор JSON и ошибок по контракту приложения */
 export async function apiJson<T>(url: string | URL, init: ApiFetchInit = {}): Promise<T> {
   const res = await apiFetch(url, init);
+
   return handleResponse<T>(res);
 }
 

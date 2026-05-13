@@ -28,8 +28,10 @@ function ChipList<T>({
   const [filteredChips, hiddenCount] = useMemo(() => {
     if (chips.length > maxLength) {
       const visibleElements = maxLength - 1;
+
       return [chips.slice(0, visibleElements), chips.length - visibleElements];
     }
+
     return [chips.slice(), 0];
   }, [chips, maxLength]);
 
@@ -45,6 +47,7 @@ function ChipList<T>({
       >
         {filteredChips?.map((chip) => {
           const content = getContent(chip);
+
           return (
             <div
               onClick={() => setSelectedChip(chip)}

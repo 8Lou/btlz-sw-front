@@ -18,6 +18,7 @@ const isValidSorting = (value: unknown): value is SortingState => {
 const getInitialJamSorting = (): SortingState => {
   try {
     const storedSorting = readFromLocalStorage(JAM_SORTING_STORAGE_KEY);
+
     if (!isValidSorting(storedSorting)) {
       return DEFAULT_JAM_SORTING;
     }
@@ -25,6 +26,7 @@ const getInitialJamSorting = (): SortingState => {
     return storedSorting;
   } catch (error) {
     console.warn(error);
+
     return DEFAULT_JAM_SORTING;
   }
 };

@@ -14,6 +14,7 @@ const PROMOTION_TYPE_OPTIONS = [
 
 const getPromotionTypeOption = (value: number | null | undefined) => {
   const matched = PROMOTION_TYPE_OPTIONS.find((option) => option.value === value);
+
   return matched ?? DEFAULT_TYPE;
 };
 
@@ -24,7 +25,7 @@ interface Props {
   error?: boolean;
 }
 
-export function PromotionTypeCell({ value, onChange, className, error = false }: Props) {
+export const PromotionTypeCell = ({ value, onChange, className, error = false }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
   const { label, theme } = getPromotionTypeOption(value);
   const handleOptionClick = useCallback(

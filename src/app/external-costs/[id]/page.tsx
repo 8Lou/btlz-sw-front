@@ -45,6 +45,7 @@ export default function ExternalCostsPage() {
   const [draftRow, setDraftRow] = useState<ExternalCostRow | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const rowsRef = useRef(rows);
+
   rowsRef.current = rows;
 
   const [pagination, setPagination] = useState<PaginationState>({
@@ -56,6 +57,7 @@ export default function ExternalCostsPage() {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [rowPinning, setRowPinning] = useState<RowPinningState>({});
   const sortingRef = useRef(sorting);
+
   sortingRef.current = sorting;
   const lastKnownOrderRef = useRef<Record<string, number>>({});
 
@@ -65,6 +67,7 @@ export default function ExternalCostsPage() {
 
       if (!workspaceId || Number.isNaN(workspaceId)) {
         setIsLoading(false);
+
         return;
       }
 
@@ -74,6 +77,7 @@ export default function ExternalCostsPage() {
         }
 
         const keepOrder = sortingRef.current.length === 0;
+
         if (keepOrder) {
           lastKnownOrderRef.current = Object.fromEntries(
             rowsRef.current.map((r, idx) => [String(r.id), idx]),
@@ -88,6 +92,7 @@ export default function ExternalCostsPage() {
         } else {
           setRows(nextItems);
         }
+
         setTotal(typeof normalized.total === 'number' ? normalized.total : null);
 
         if (typeof normalized.page === 'number' && typeof normalized.limit === 'number') {
@@ -128,12 +133,14 @@ export default function ExternalCostsPage() {
   const handleUpsertRow = useCallback(
     async (row: ExternalCostRow, updates: Partial<ExternalCostRow>) => {
       if (!workspaceId || Number.isNaN(workspaceId)) return;
+
       const applyRowPatch = (patch: Partial<ExternalCostRow>) =>
         setRows((currentRows) => mergeExternalCostRowById(currentRows, row.id, patch));
 
       try {
         const payload = buildExternalCostUpdatePayload(updates);
         const updatedRow = await updateExternalCost(row.id, workspaceId, payload);
+
         applyRowPatch({ ...updatedRow, ...updates });
       } catch (error) {
         await fetchData({ background: true });
@@ -175,6 +182,7 @@ export default function ExternalCostsPage() {
 
   const handleDraftConfirm = useCallback(async () => {
     if (!workspaceId || Number.isNaN(workspaceId) || !draftRow) return;
+
     if (!isExternalCostDraftValid(draftRow)) return;
 
     try {

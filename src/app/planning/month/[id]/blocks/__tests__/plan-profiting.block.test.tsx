@@ -48,11 +48,13 @@ describe('planProfiting blocks', () => {
     const someColumn = group.columns[0];
 
     const value = someColumn.accessorFn(row);
+
     expect(value).not.toBeNull();
   });
 
   it('margins block exposes margin columns at top level', () => {
     const cols = planProfitingMarginsBlock.columns as { id: string }[];
+
     expect(cols.map((c) => c.id)).toEqual(['margin_before_drr', 'margin_with_drr']);
   });
 });

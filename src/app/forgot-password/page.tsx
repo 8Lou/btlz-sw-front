@@ -29,6 +29,7 @@ export default function ForgotPassword() {
     if (!email.trim()) {
       showToast('Пожалуйста, введите email', ToastType.Error);
       setError(true);
+
       return;
     }
 

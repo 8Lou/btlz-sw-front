@@ -14,6 +14,7 @@ const renderSortableHeader = (header: Header<EntryPointsRow, unknown>) => {
   if (!header.column.getCanSort()) {
     return flexRender(header.column.columnDef.header, header.getContext());
   }
+
   const sortDir = header.column.getIsSorted();
   const sortState = sortDir === 'asc' || sortDir === 'desc' ? sortDir : 'none';
   const handleClick = header.column.getToggleSortingHandler();
@@ -45,6 +46,7 @@ const EntryPointsTableHeader = ({ table, leftCell, isSortable = false }: Props) 
         {groupRow.headers.map((header) => {
           const meta = header.column.columnDef.meta;
           const spanAllRows = meta?.spanAllRows === true;
+
           return (
             <th
               key={header.id}
@@ -61,7 +63,9 @@ const EntryPointsTableHeader = ({ table, leftCell, isSortable = false }: Props) 
         <tr className={styles.subRow}>
           {subRow.headers.map((header) => {
             const meta = header.column.columnDef.meta;
+
             if (meta?.hideHeader === true || meta?.spanAllRows === true) return null;
+
             return (
               <th key={header.id} className={clsx(meta?.thClassName)}>
                 {isSortable

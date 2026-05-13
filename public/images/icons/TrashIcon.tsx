@@ -3,6 +3,7 @@ import { IconProps } from '@/shared/types/types';
 
 const TrashIcon = ({ width = 18, height = 18, className = '' }: IconProps) => {
   const fill = className.includes('hover') ? 'currentColor' : '#78829D';
+
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"

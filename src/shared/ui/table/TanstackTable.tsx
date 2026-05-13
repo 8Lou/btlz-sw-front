@@ -125,9 +125,11 @@ function findLastGroupRowIndex<TRowData extends RowData>(
   if (headerGroups.length <= 1) return -1;
 
   let lastGroupIdx = -1;
+
   for (let i = 0; i < headerGroups.length; i++) {
     const group = headerGroups[i];
     const hasGroupHeader = group.headers.some((h) => h.subHeaders.length > 0);
+
     if (hasGroupHeader) {
       lastGroupIdx = i;
     }
@@ -180,9 +182,13 @@ const TanstackTable = <TRowData extends RowData>({
 
   const shiftHeaderGridRow = (gridRowStyle: CSSProperties): CSSProperties => {
     if (!prependRowOffset) return gridRowStyle;
+
     const next = { ...gridRowStyle };
+
     if (typeof next.gridRowStart === 'number') next.gridRowStart += prependRowOffset;
+
     if (typeof next.gridRowEnd === 'number') next.gridRowEnd += prependRowOffset;
+
     return next;
   };
 
@@ -278,6 +284,7 @@ const TanstackTable = <TRowData extends RowData>({
                 headerDropShadowOpts?: { isLastPinnedLeft: boolean },
               ) => {
                 const header = headerGroup.headers.find((h) => h.column.id === col.id);
+
                 if (!header || header.isPlaceholder) return null;
 
                 const gridItem = getHeaderGridItem(header)!;
@@ -377,6 +384,7 @@ const TanstackTable = <TRowData extends RowData>({
                     const isUnpinned = header.column.getIsPinned() !== 'left';
                     const isFirstUnpinned =
                       config.enableLeftShadow && isUnpinned && !isFirstUnpinnedSeen;
+
                     if (isUnpinned) {
                       isFirstUnpinnedSeen = true;
                     }

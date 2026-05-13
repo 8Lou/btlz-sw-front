@@ -75,10 +75,12 @@ describe('datePresets', () => {
 
     it('clamps multi-day presets by min and max boundaries', () => {
       const weekRange = resolvePresetRange('week', new Date(2026, 3, 20), new Date(2026, 3, 24));
+
       expect(toIso(weekRange.from)).toBe('2026-04-20');
       expect(toIso(weekRange.to)).toBe('2026-04-24');
 
       const ninetyDayRange = resolvePresetRange('90d', new Date(2026, 0, 1), new Date(2026, 2, 1));
+
       expect(toIso(ninetyDayRange.from)).toBe('2026-01-01');
       expect(toIso(ninetyDayRange.to)).toBe('2026-03-01');
     });

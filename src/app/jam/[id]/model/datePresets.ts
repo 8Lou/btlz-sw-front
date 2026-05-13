@@ -24,6 +24,7 @@ export function resolvePresetRange(
   if (preset === 'yesterday') {
     const day = subDays(localToday, 1);
     const clamped = clampDateToRange(day, min, max);
+
     return { from: clamped, to: clamped };
   }
 
@@ -52,6 +53,7 @@ export function detectPresetByDates(
 
   for (const preset of JAM_PRESETS) {
     const range = resolvePresetRange(preset, min, max);
+
     if (formatLocalDate(range.from) === fromIso && formatLocalDate(range.to) === toIso) {
       return preset;
     }

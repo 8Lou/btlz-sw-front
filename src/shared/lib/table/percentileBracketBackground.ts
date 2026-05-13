@@ -29,6 +29,7 @@ export function getPercentileBracketBackgroundStyle(
   params: PercentileBracketBackgroundParams,
 ): CSSProperties | undefined {
   const { raw, columnValueMin, columnValueMax, columnGradientScaleUpper } = params;
+
   if (typeof raw !== 'number' || !Number.isFinite(raw)) return undefined;
 
   const min = columnValueMin;
@@ -48,6 +49,7 @@ export function getPercentileBracketBackgroundStyle(
 
   if (raw <= p) {
     const mixLowToMid = Math.min(1, Math.max(0, (raw - min) / (p - min)));
+
     return {
       backgroundColor: colorMixCss(
         resolvedGradientColors.low,
@@ -62,6 +64,7 @@ export function getPercentileBracketBackgroundStyle(
   }
 
   const mixMidToHigh = Math.min(1, Math.max(0, (raw - p) / (max - p)));
+
   return {
     backgroundColor: colorMixCss(
       resolvedGradientColors.mid,

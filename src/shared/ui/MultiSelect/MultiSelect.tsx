@@ -21,7 +21,7 @@ interface SelectProps {
   value: string[];
 }
 
-export function MultiSelect({
+export const MultiSelect = ({
   options,
   placeholder = 'Выбрать',
   renderOption = (val) => val,
@@ -34,7 +34,7 @@ export function MultiSelect({
   onSave,
   onCancel,
   value,
-}: SelectProps & { dropDownMenuHeight?: number }) {
+}: SelectProps & { dropDownMenuHeight?: number }) => {
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
@@ -55,6 +55,7 @@ export function MultiSelect({
     };
 
     document.addEventListener('mousedown', handleClickOutside);
+
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
@@ -84,9 +85,11 @@ export function MultiSelect({
 
   const getDropdownListClassName = () => {
     const base = `${multiSelectStyles.dropdownList} ${getDropdownTextSizeClass()}`;
+
     if (variant === SelectVariant.AccentEmphasized) {
       return `${base} ${multiSelectStyles.dropdownListAccentEmphasized}`;
     }
+
     return `${base} ${getDropdownVariantClass()}`;
   };
 
@@ -144,6 +147,7 @@ export function MultiSelect({
         260: selectStyles.width260,
         280: selectStyles.width280,
       };
+
       return widthMap[width] || selectStyles.width200;
     }
 
@@ -159,21 +163,26 @@ export function MultiSelect({
     if (onCancel) {
       onCancel();
     }
+
     setIsOpen(false);
   };
 
   const selectAll = () => {
     if (selectedItems.length === 0) {
       setSelectedItems(options);
+
       return;
     }
+
     if (selectedItems.length !== options.length) {
       setSelectedItems([]);
+
       return;
     }
+
     if (selectedItems.length === options.length) {
       setSelectedItems([]);
-      return;
+      
     }
   };
 

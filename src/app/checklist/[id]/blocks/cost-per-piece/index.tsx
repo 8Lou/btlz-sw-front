@@ -23,9 +23,13 @@ const negativeValueAlertColorScale = COLOR_SCALES.threshold([
 
 const getGradientField = (row: ChecklistRow, fieldName: string): GradientValue | null => {
   const rawValue = row[fieldName as keyof ChecklistRow];
+
   if (typeof rawValue !== 'object' || rawValue === null) return null;
+
   const candidate = rawValue as Partial<GradientValue>;
+
   if (typeof candidate.value !== 'number' || !Number.isFinite(candidate.value)) return null;
+
   const gradientValue =
     typeof candidate.gradientValue === 'number' && Number.isFinite(candidate.gradientValue)
       ? candidate.gradientValue
@@ -160,7 +164,9 @@ const formatPrimaryValue = (
   valueType: CostPerPieceColumnConfig['valueType'],
 ): string => {
   if (value === null) return '—';
+
   if (valueType === 'rub') return formatCurrencyRubNullable(value);
+
   if (valueType === 'percent') {
     return formatPercentWithOptions(value, {
       fractionDigits: 2,
@@ -169,26 +175,23 @@ const formatPrimaryValue = (
       roundingDigits: 2,
     });
   }
+
   return formatNumberNullable(value, 2);
 };
 
 const getSppCellBackground = (
   value: number | null,
   defaultGradientColor: string | undefined,
-): string | undefined => {
-  return value === null
+): string | undefined => value === null
     ? defaultGradientColor
     : sppLowValueColorScale(value) || defaultGradientColor;
-};
 
 const getNegativeValueAlertBackground = (
   value: number | null,
   defaultGradientColor: string | undefined,
-): string | undefined => {
-  return value === null
+): string | undefined => value === null
     ? defaultGradientColor
     : negativeValueAlertColorScale(value) || defaultGradientColor;
-};
 
 const getGradientCellBackground = (
   normalizedRatio: number | null,
@@ -251,6 +254,7 @@ const createCostPerPieceColumn = (config: CostPerPieceColumnConfig) =>
         value,
         gradientCellBackgroundColor,
       );
+
       return (
         <div
           className="w-full h-full flex gap-1 justify-center items-center overflow-hidden"

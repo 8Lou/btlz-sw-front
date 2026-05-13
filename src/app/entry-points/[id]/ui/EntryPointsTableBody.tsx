@@ -26,6 +26,7 @@ const SRC_BG: Record<EntrySource, string> = {
 
 const renderSourceLabel = (row: EntryPointsRow): string => {
   if (isTotalRow(row)) return 'Итог';
+
   return SOURCE_LABEL[row.source as EntrySource];
 };
 

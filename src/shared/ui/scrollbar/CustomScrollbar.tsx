@@ -26,6 +26,7 @@ const CustomScrollbar = forwardRef<CustomScrollbarHandle, CustomScrollbarProps>(
       updatePosition: (position: number, max: number) => {
         maxScrollRef.current = max;
         const thumbLeft = max > 0 ? (position / max) * (trackWidth - thumbWidth) : 0;
+
         if (thumbRef.current) {
           thumbRef.current.style.transform = `translateX(${thumbLeft}px)`;
         }
@@ -59,6 +60,7 @@ const CustomScrollbar = forwardRef<CustomScrollbarHandle, CustomScrollbarProps>(
         }
 
         const newScrollPosition = (x / (trackWidth - thumbWidth)) * maxScrollRef.current;
+
         onScroll(newScrollPosition);
       };
 
@@ -98,6 +100,7 @@ const CustomScrollbar = forwardRef<CustomScrollbarHandle, CustomScrollbarProps>(
         Math.min(e.clientX - rect.left - thumbWidth / 2, trackWidth - thumbWidth),
       );
       const newScrollPosition = (x / (trackWidth - thumbWidth)) * maxScrollRef.current;
+
       onScroll(newScrollPosition);
     };
 

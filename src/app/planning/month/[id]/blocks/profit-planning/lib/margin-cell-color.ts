@@ -10,8 +10,11 @@ export function getMarginBackgroundColor(
   max: number,
 ): string | null {
   if (value == null || !Number.isFinite(value)) return null;
+
   if (value <= MARGIN_MIN_POINT) return MARGIN_PLAN_DIVERGING_HEX.low;
+
   if (!Number.isFinite(max) || max <= MARGIN_MIN_POINT) return MARGIN_PLAN_DIVERGING_HEX.low;
+
   return getDivergingColor(value, MARGIN_MIN_POINT, max, {
     midColor: MARGIN_PLAN_DIVERGING_HEX.mid,
     lowColor: MARGIN_PLAN_DIVERGING_HEX.low,
@@ -31,6 +34,7 @@ export function getColumnMinMax(
   const column = ctx.column;
   const accessorFn = (column.columnDef as { accessorFn?: (row: MonthlyPlanningRow) => unknown })
     .accessorFn;
+
   if (!rows?.length || !accessorFn) return null;
 
   let min = Number.POSITIVE_INFINITY;
@@ -38,11 +42,15 @@ export function getColumnMinMax(
 
   for (const row of rows) {
     const raw = accessorFn(row.original) as number | null | undefined;
+
     if (raw == null || !Number.isFinite(raw)) continue;
+
     if (raw < min) min = raw;
+
     if (raw > max) max = raw;
   }
 
   if (!Number.isFinite(min) || !Number.isFinite(max)) return null;
+
   return { min, max };
 }

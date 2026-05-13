@@ -29,8 +29,11 @@ function sortSkuItemsByPriorityNmIds(items: SkuItem[], priorityNmIds: string[]):
     if (leftIsPinned && rightIsPinned) {
       return leftPriorityIndex - rightPriorityIndex;
     }
+
     if (leftIsPinned) return -1;
+
     if (rightIsPinned) return 1;
+
     return 0;
   });
 }
@@ -95,9 +98,11 @@ export const FilterPopoverContent = ({
     if (skuPriorityNmIds?.length) {
       return sortSkuItemsByPriorityNmIds(displayItems, skuPriorityNmIds);
     }
+
     return [...displayItems].sort((a, b) => {
       const aSelected = skuInitialIds.current.includes(a.id) ? 0 : 1;
       const bSelected = skuInitialIds.current.includes(b.id) ? 0 : 1;
+
       return aSelected - bSelected;
     });
   }, [displayItems, skuPriorityNmIds, selectedSkuIds]);
@@ -119,10 +124,13 @@ export const FilterPopoverContent = ({
 
   const toggleAllSku = () => {
     const itemIds = displayItems.map((i) => i.id);
+
     if (isAllSelected) {
       setSkuSelectedIds((prev) => prev.filter((id) => !itemIds.includes(id)));
+
       return;
     }
+
     setSkuSelectedIds((prev) => [...new Set([...prev, ...itemIds])]);
   };
 
@@ -133,18 +141,23 @@ export const FilterPopoverContent = ({
   useEffect(() => {
     if (!filterValue && !extraValue) {
       onCategoryFiltersChange?.(null);
+
       return;
     }
 
     const accumulated: Record<string, string[]> = {};
     const resolve = (label: string, valueTitle: string) => {
       const f = filterSources?.find((f) => f.label === label);
+
       if (!f) return;
+
       const v = f.values.find((v) => v.title === valueTitle);
+
       if (v) accumulated[f.type] = [...(accumulated[f.type] ?? []), v.value];
     };
 
     if (filterCategory && filterValue) resolve(filterCategory, filterValue);
+
     if (extraCategory && extraValue) resolve(extraCategory, extraValue);
 
     onCategoryFiltersChange?.(accumulated);
@@ -159,8 +172,11 @@ export const FilterPopoverContent = ({
 
   const handleApplyClick = async () => {
     onSkuApply(skuSelectedIds);
+
     if (!onApply) return;
+
     setIsApplyPending(true);
+
     try {
       await Promise.resolve(onApply());
     } finally {

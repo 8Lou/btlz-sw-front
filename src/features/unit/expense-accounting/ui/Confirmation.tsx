@@ -91,6 +91,7 @@ export default function Confirmation({
     };
 
     document.addEventListener('keydown', handleEscape);
+
     return () => document.removeEventListener('keydown', handleEscape);
   }, [isOpen, onCancel, handleCancel]);
 

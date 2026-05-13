@@ -17,9 +17,9 @@ beforeAll(() => {
 
 const columnHelper = createColumnHelper<MonthlyPlanningRow>();
 
-function TableWrapper({
+const TableWrapper = ({
   filtersOverride,
-}: { filtersOverride?: Partial<MonthlyPlanningFilters> } = {}) {
+}: { filtersOverride?: Partial<MonthlyPlanningFilters> } = {}) => {
   const columns = [
     columnHelper.accessor('nm_id', {
       id: 'nm_id',
@@ -38,6 +38,7 @@ function TableWrapper({
     ...filtersOverride,
   };
   const setFilters = jest.fn();
+
   return (
     <TableDataProvider
       updateRowData={jest.fn()}

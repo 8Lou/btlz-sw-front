@@ -67,8 +67,10 @@ export const colorRules: Record<string, (value: number) => string> = {
 
 export function getCellColor(col: string, value: unknown): string {
   const rule = colorRules[col];
+
   if (typeof value === 'number' && rule) {
     return rule(value);
   }
+
   return '';
 }

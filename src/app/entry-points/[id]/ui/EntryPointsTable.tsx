@@ -179,7 +179,9 @@ const EntryPointsTable = ({ workspaceId }: Props) => {
               })}
               renderLeftCell={(row) => {
                 const product = findProductForRow(row.original);
+
                 if (!product) return { showLeftCell: false };
+
                 return {
                   leftCell: (
                     <ProductSmallCard

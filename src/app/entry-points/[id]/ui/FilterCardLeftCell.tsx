@@ -20,11 +20,13 @@ const toKey = (label: string): FilterDimension | undefined => FILTER_LABEL_TO_KE
 const FilterCardLeftCell = ({ primary, secondary, onPrimaryChange, onSecondaryChange }: Props) => {
   const handlePrimaryChange = (label: string) => {
     const key = toKey(label);
+
     if (key) onPrimaryChange(key);
   };
 
   const handleSecondaryChange = (label: string) => {
     const key = toKey(label);
+
     if (key) onSecondaryChange(key);
   };
 

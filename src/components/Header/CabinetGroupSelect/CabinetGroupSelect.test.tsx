@@ -107,10 +107,12 @@ describe('CabinetGroupSelect - Role-based Access Control', () => {
       render(<CabinetGroupSelect groups={mockGroups} selectedGroupId="1" />);
 
       const triggerButton = screen.getByRole('button', { name: /выбор группы кабинетов/i });
+
       await user.click(triggerButton);
 
       await waitFor(() => {
         const leaveButton = screen.getByRole('button', { name: /покинуть группу/i });
+
         expect(leaveButton).toBeInTheDocument();
       });
     });
@@ -145,6 +147,7 @@ describe('CabinetGroupSelect - Role-based Access Control', () => {
       render(<CabinetGroupSelect onCreateGroup={mockOnCreateGroup} groups={[]} />);
 
       const createButton = screen.getByRole('button', { name: /создать группу/i });
+
       await user.click(createButton);
 
       expect(mockOnCreateGroup).toHaveBeenCalled();
@@ -181,10 +184,12 @@ describe('CabinetGroupSelect - Role-based Access Control', () => {
       render(<CabinetGroupSelect groups={mockGroups} selectedGroupId="1" />);
 
       const triggerButton = screen.getByRole('button', { name: /выбор группы кабинетов/i });
+
       await user.click(triggerButton);
 
       await waitFor(() => {
         const leaveButton = screen.getByRole('button', { name: /покинуть группу/i });
+
         expect(leaveButton).toBeInTheDocument();
       });
     });

@@ -26,6 +26,7 @@ export function useUnitFilterSources({ workspace, revalidationFlag }: Params): R
 
   useEffect(() => {
     if (!workspace) return;
+
     const controller = new AbortController();
 
     getUnitFilterOptions(workspace.id, {}, controller.signal)
@@ -34,15 +35,14 @@ export function useUnitFilterSources({ workspace, revalidationFlag }: Params): R
       )
       .catch((err) => {
         if (err.name === 'AbortError') return;
+
         setFiltersData(undefined);
       });
 
     return () => controller.abort();
   }, [workspace, revalidationFlag]);
 
-  useEffect(() => {
-    return () => categoryAbortRef.current?.abort();
-  }, []);
+  useEffect(() => () => categoryAbortRef.current?.abort(), []);
 
   const onCategoryFiltersChange = useCallback(
     (resolved: Record<string, string[]> | null) => {
@@ -52,10 +52,12 @@ export function useUnitFilterSources({ workspace, revalidationFlag }: Params): R
 
       if (!resolved) {
         setAppliedFiltersData(undefined);
+
         return;
       }
 
       const controller = new AbortController();
+
       categoryAbortRef.current = controller;
 
       getUnitFilterOptions(workspace.id, filterSourcesToApiFilters(resolved), controller.signal)
@@ -66,6 +68,7 @@ export function useUnitFilterSources({ workspace, revalidationFlag }: Params): R
         )
         .catch((err) => {
           if (err.name === 'AbortError') return;
+
           setAppliedFiltersData(undefined);
         });
     },

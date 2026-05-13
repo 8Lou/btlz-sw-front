@@ -10,8 +10,7 @@ export const MetricCell: React.FC<MetricCellProps> = ({
   value,
   isGray = false,
   className = '',
-}) => {
-  return (
+}) => (
     <div
       className={`w-[119px] h-[29.5px] p-1 flex items-center justify-center ${
         isGray ? 'bg-gray-200' : ''
@@ -20,4 +19,3 @@ export const MetricCell: React.FC<MetricCellProps> = ({
       <div className="text-sm text-gray-800">{value}</div>
     </div>
   );
-};

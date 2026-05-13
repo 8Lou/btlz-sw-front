@@ -11,7 +11,7 @@ interface Props {
   onSave?: (value: number | null) => Promise<void>;
 }
 
-function UnitEditableCell({ cell, onSave }: Props) {
+const UnitEditableCell = ({ cell, onSave }: Props) => {
   if (!cell.column.columnDef.id) {
     throw new Error('Column ID is required for EditableCell');
   }
@@ -24,12 +24,15 @@ function UnitEditableCell({ cell, onSave }: Props) {
     if (value === cell.getValue() || value === undefined || value === null) {
       return;
     }
+
     const res = await mutateAsync(value);
+
     updateRow({
       ...cell.row.original,
       ...res,
     });
   };
+
   return (
     <EditableCell<UnitRow>
       cell={cell}

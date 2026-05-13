@@ -9,7 +9,9 @@ import { formatDigitForCopyBuffer } from '@/utils/format';
 
 function escapeTSVField(value: string): string {
   const needsQuotes = /[\t\r\n"]/.test(value);
+
   if (!needsQuotes) return value;
+
   return `"${value.replace(/"/g, '""')}"`;
 }
 
@@ -20,11 +22,15 @@ export function buildTSV<TRow extends RowData>(
   const rows = table.getRowModel().rows;
   const { startRow, endRow, startCol, endCol } = range;
   const lines: string[] = [];
+
   for (let r = startRow; r <= endRow; r++) {
     const row = rows[r];
+
     if (!row) continue;
+
     const cells = row.getVisibleCells();
     const values: string[] = [];
+
     for (let c = startCol; c <= endCol; c++) {
       const cell = cells[c];
       const raw = cell != null ? cell.getValue() : null;
@@ -35,8 +41,10 @@ export function buildTSV<TRow extends RowData>(
 
       values.push(escapeTSVField(formattedText));
     }
+
     lines.push(values.join('\t'));
   }
+
   return lines.join('\r\n');
 }
 
@@ -71,9 +79,11 @@ function normalizeRange(range: CellSelectionRange): CellSelectionRange {
 
 function isSectionBarCell(table: Table<RowData>, rowIndex: number, colIndex: number): boolean {
   const row = table.getRowModel().rows[rowIndex];
+
   if (!row) return false;
 
   const cell = row.getVisibleCells()[colIndex];
+
   return cell?.column.columnDef.meta?.isSectionBar === true;
 }
 
@@ -84,14 +94,17 @@ export function getCellSelectionState(
 ): CellSelectionState {
   const n = state.selection ? normalizeRange(state.selection) : null;
   const isDown = state.isPointerDown;
+
   if (!n) {
     return { selected: false, edges: null, isPointerDown: isDown };
   }
+
   const inside =
     rowIndex >= n.startRow &&
     rowIndex <= n.endRow &&
     colIndex >= n.startCol &&
     colIndex <= n.endCol;
+
   return {
     selected: inside,
     edges: inside
@@ -121,6 +134,7 @@ export function getCellSelectionVisualFlat(
   colIndex: number,
 ): CellSelectionVisualFlat {
   const n = state.selection ? normalizeRange(state.selection) : null;
+
   if (!n) {
     return {
       selected: false,
@@ -130,11 +144,13 @@ export function getCellSelectionVisualFlat(
       edgeRight: false,
     };
   }
+
   const inside =
     rowIndex >= n.startRow &&
     rowIndex <= n.endRow &&
     colIndex >= n.startCol &&
     colIndex <= n.endCol;
+
   return {
     selected: inside,
     edgeTop: inside && rowIndex === n.startRow,
@@ -151,6 +167,7 @@ export function getCopyMarqueeVisualFlat(
   colIndex: number,
 ): CellSelectionVisualFlat {
   const m = state.copyMarquee ? normalizeRange(state.copyMarquee) : null;
+
   if (!m) {
     return {
       selected: false,
@@ -160,11 +177,13 @@ export function getCopyMarqueeVisualFlat(
       edgeRight: false,
     };
   }
+
   const inside =
     rowIndex >= m.startRow &&
     rowIndex <= m.endRow &&
     colIndex >= m.startCol &&
     colIndex <= m.endCol;
+
   return {
     selected: inside,
     edgeTop: inside && rowIndex === m.startRow,
@@ -179,6 +198,7 @@ const THROTTLE_MS = 32;
 let extendRafId: number | null = null;
 let extendPending: { rowIndex: number; colIndex: number } | null = null;
 let lastExtendTime = 0;
+
 function getCellKey(row: number, col: number): string {
   return `${row}:${col}`;
 }
@@ -191,10 +211,13 @@ export function registerCellElement(
   element: HTMLTableCellElement | null,
 ) {
   const key = getCellKey(row, col);
+
   if (element) {
     cellElementRegistry.set(key, element);
+
     return;
   }
+
   cellElementRegistry.delete(key);
 }
 
@@ -248,7 +271,9 @@ function isCurrentSingleSelected(
   col: number,
 ): boolean {
   if (!selection) return false;
+
   const n = normalizeRange(selection);
+
   return n.startRow === row && n.endRow === row && n.startCol === col && n.endCol === col;
 }
 
@@ -265,6 +290,7 @@ export const useCellSelectionStore = create<CellSelectionStore>((set, get) => ({
 
   beginPointerSelection: (rowIndex, colIndex) => {
     const wasAlreadySingleSelected = isCurrentSingleSelected(get().selection, rowIndex, colIndex);
+
     set({
       isPointerDown: true,
       mouseDownContext: {
@@ -284,6 +310,7 @@ export const useCellSelectionStore = create<CellSelectionStore>((set, get) => ({
 
   shiftExtendSelection: (rowIndex, colIndex) => {
     const prev = get().selection;
+
     if (!prev) {
       // Якоря нет — ведём себя как обычный клик.
       set({
@@ -300,8 +327,10 @@ export const useCellSelectionStore = create<CellSelectionStore>((set, get) => ({
           dragOccurred: true,
         },
       });
+
       return;
     }
+
     set({
       selection: { ...prev, endRow: rowIndex, endCol: colIndex },
       mouseDownContext: {
@@ -330,8 +359,11 @@ export const useCellSelectionStore = create<CellSelectionStore>((set, get) => ({
     const run = () => {
       extendRafId = null;
       const pending = extendPending;
+
       if (!pending) return;
+
       const now = Date.now();
+
       if (now - lastExtendTime >= THROTTLE_MS) {
         lastExtendTime = now;
         extendPending = null;
@@ -339,6 +371,7 @@ export const useCellSelectionStore = create<CellSelectionStore>((set, get) => ({
         const ctx = get().mouseDownContext;
         const isDifferentFromAnchor =
           ctx == null || ctx.row !== pending.rowIndex || ctx.col !== pending.colIndex;
+
         set({
           selection: prev
             ? { ...prev, endRow: pending.rowIndex, endCol: pending.colIndex }
@@ -357,6 +390,7 @@ export const useCellSelectionStore = create<CellSelectionStore>((set, get) => ({
         extendRafId = requestAnimationFrame(run);
       }
     };
+
     if (extendRafId === null) {
       extendRafId = requestAnimationFrame(run);
     }
@@ -364,10 +398,12 @@ export const useCellSelectionStore = create<CellSelectionStore>((set, get) => ({
 
   clearSelection: () => {
     extendPending = null;
+
     if (extendRafId !== null) {
       cancelAnimationFrame(extendRafId);
       extendRafId = null;
     }
+
     set({ selection: null, isPointerDown: false, mouseDownContext: null });
   },
 
@@ -376,6 +412,7 @@ export const useCellSelectionStore = create<CellSelectionStore>((set, get) => ({
     // браузер не диспатчит click), контекст должен быть сброшен здесь, иначе
     // следующий программный click (от Tab/Enter) ошибочно подхватит dragOccurred.
     const ctx = get().mouseDownContext;
+
     if (ctx?.dragOccurred) {
       set({ isPointerDown: false, mouseDownContext: null });
     } else {
@@ -402,22 +439,29 @@ export const useCellSelectionStore = create<CellSelectionStore>((set, get) => ({
 
   consumeMouseDownContext: () => {
     const ctx = get().mouseDownContext;
+
     if (ctx) set({ mouseDownContext: null });
+
     return ctx;
   },
 
   getSelectedSingleCell: () => {
     const { selection } = get();
+
     if (!selection) return null;
+
     const n = normalizeRange(selection);
+
     if (n.startRow === n.endRow && n.startCol === n.endCol) {
       return { row: n.startRow, col: n.startCol };
     }
+
     return null;
   },
 
   getNextCell: (direction) => {
     const { selection, table: t } = get();
+
     if (!selection || !t) return null;
 
     const n = normalizeRange(selection);
@@ -425,11 +469,15 @@ export const useCellSelectionStore = create<CellSelectionStore>((set, get) => ({
 
     const rows = t.getRowModel().rows;
     const totalRows = rows.length;
+
     if (totalRows === 0) return null;
 
     const currentRow = rows[anchor.row];
+
     if (!currentRow) return null;
+
     const currentCols = currentRow.getVisibleCells().length;
+
     if (currentCols === 0) return null;
 
     if (direction === 'right') {
@@ -438,6 +486,7 @@ export const useCellSelectionStore = create<CellSelectionStore>((set, get) => ({
           return { row: anchor.row, col: nextCol };
         }
       }
+
       return null;
     }
 
@@ -447,25 +496,34 @@ export const useCellSelectionStore = create<CellSelectionStore>((set, get) => ({
           return { row: anchor.row, col: prevCol };
         }
       }
+
       return null;
     }
 
     if (direction === 'down') {
       const nextRow = anchor.row + 1;
+
       if (nextRow < totalRows) {
         const nextCols = rows[nextRow]?.getVisibleCells().length ?? 0;
+
         if (anchor.col >= nextCols) return null;
+
         return { row: nextRow, col: anchor.col };
       }
+
       return null;
     }
 
     const prevRow = anchor.row - 1;
+
     if (prevRow >= 0) {
       const prevCols = rows[prevRow]?.getVisibleCells().length ?? 0;
+
       if (anchor.col >= prevCols) return null;
+
       return { row: prevRow, col: anchor.col };
     }
+
     return null;
   },
 }));
@@ -488,8 +546,10 @@ export function parseTSV(text: string): string[][] {
   let inQuotes = false;
 
   const len = text.length;
+
   for (let i = 0; i < len; i++) {
     const ch = text[i];
+
     if (inQuotes) {
       if (ch === '"') {
         if (text[i + 1] === '"') {
@@ -501,25 +561,31 @@ export function parseTSV(text: string): string[][] {
       } else {
         field += ch;
       }
+
       continue;
     }
+
     if (ch === '"' && field === '') {
       inQuotes = true;
       continue;
     }
+
     if (ch === '\t') {
       cur.push(field);
       field = '';
       continue;
     }
+
     if (ch === '\r') {
       if (text[i + 1] === '\n') i++;
+
       cur.push(field);
       rows.push(cur);
       cur = [];
       field = '';
       continue;
     }
+
     if (ch === '\n') {
       cur.push(field);
       rows.push(cur);
@@ -527,29 +593,35 @@ export function parseTSV(text: string): string[][] {
       field = '';
       continue;
     }
+
     field += ch;
   }
+
   if (field !== '' || cur.length > 0) {
     cur.push(field);
     rows.push(cur);
   }
+
   while (rows.length > 0) {
     const last = rows[rows.length - 1];
+
     if (last.length === 1 && last[0] === '') rows.pop();
     else break;
   }
+
   return rows;
 }
 
-export function CellSelectionStoreBridge<TRow extends RowData>({
+export const CellSelectionStoreBridge = <TRow extends RowData>({
   table,
   children,
 }: {
   table: Table<TRow>;
   children: React.ReactNode;
-}) {
+}) => {
   useEffect(() => {
     useCellSelectionStore.getState().setTable(table as Table<RowData>);
+
     return () => {
       useCellSelectionStore.getState().setTable(null);
       useCellSelectionStore.getState().clearCopyMarquee();
@@ -559,19 +631,27 @@ export function CellSelectionStoreBridge<TRow extends RowData>({
 
   useEffect(() => {
     const onPointerUp = () => useCellSelectionStore.getState().releasePointer();
+
     window.addEventListener('pointerup', onPointerUp);
+
     return () => window.removeEventListener('pointerup', onPointerUp);
   }, []);
 
   useEffect(() => {
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target;
+
       if (!(target instanceof HTMLElement)) return;
+
       if (target.closest('td')) return;
+
       const { selection, clearSelection } = useCellSelectionStore.getState();
+
       if (selection != null) clearSelection();
     };
+
     document.addEventListener('pointerdown', onPointerDown);
+
     return () => document.removeEventListener('pointerdown', onPointerDown);
   }, []);
 

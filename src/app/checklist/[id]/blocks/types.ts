@@ -36,6 +36,7 @@ export function composeColumnsWithSectionBars<TRow>(
     const isExpanded = expandedSections[section.id] ?? true;
     const onToggle = () =>
       onExpandedSectionsChange({ ...expandedSections, [section.id]: !isExpanded });
+
     return createSectionBarColumnDef<TRow>(
       section,
       { isExpanded, onToggle },
@@ -65,5 +66,6 @@ export function composeRowsByBlocks<TRow>(
   allRows: TRow[],
 ): TRow[] {
   if (rowBlocks.length === 0) return allRows;
+
   return rowBlocks.flatMap((b) => b.getRows(allRows));
 }

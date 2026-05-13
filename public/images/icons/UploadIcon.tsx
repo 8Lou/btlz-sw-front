@@ -1,8 +1,7 @@
 import React from 'react';
 import { IconProps } from '@/shared/types/types';
 
-const UploadIcon = ({ width = 46, height = 40, color = '#C4CADA', className = '' }: IconProps) => {
-  return (
+const UploadIcon = ({ width = 46, height = 40, color = '#C4CADA', className = '' }: IconProps) => (
     <svg
       width={width}
       height={height}
@@ -19,6 +18,5 @@ const UploadIcon = ({ width = 46, height = 40, color = '#C4CADA', className = ''
       />
     </svg>
   );
-};
 
 export default UploadIcon;

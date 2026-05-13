@@ -1,4 +1,5 @@
 'use client';
+
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useWorkspaceId } from '@/contexts/WorkspaceContext';
@@ -51,6 +52,7 @@ export default function JamPage() {
       setSummary(null);
       setRowSelection({});
       setRequestStatus('idle');
+
       return;
     }
 
@@ -62,6 +64,7 @@ export default function JamPage() {
 
     if (!currentWorkspaceId || !currentNmId || !currentDateFrom || !currentDateTo) {
       setRequestStatus('idle');
+
       return;
     }
 
@@ -71,12 +74,14 @@ export default function JamPage() {
     getWbJamData(currentWorkspaceId, currentNmId, currentDateFrom, currentDateTo)
       .then((response) => {
         if (cancelled) return;
+
         setRows(response.rows);
         setSummary(response.summary);
         setRequestStatus('success');
       })
       .catch((error) => {
         if (cancelled) return;
+
         handleRequestError(error, 'Не удалось загрузить данные джема');
         setRows([]);
         setSummary(null);

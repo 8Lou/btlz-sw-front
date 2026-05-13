@@ -73,16 +73,14 @@ const advPercentColumn: ColumnDef<ChecklistRow> = columnHelper.display({
       background: advPercentScale(row.advPercent?.gradientValue ?? 0),
     }),
   },
-  cell: ({ row }) => {
-    return (
+  cell: ({ row }) => (
       <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
         {formatValueOrDash(
           typeof row.original.advPercent?.value === 'number' ? row.original.advPercent.value : null,
           (v) => formatPercent(v, 2),
         )}
       </div>
-    );
-  },
+    ),
 });
 
 const advSumColumn: ColumnDef<ChecklistRow> = columnHelper.display({
@@ -118,13 +116,11 @@ const advSumColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     tdClassName: 'p-0! bg-white!',
     tooltipText: 'Сумма рекламных расходов за день, по всем рекламным кампаниям и внешнему трафику',
   },
-  cell: ({ row }) => {
-    return (
+  cell: ({ row }) => (
       <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
         {formatValueOrDash(row.original.advSum, (v) => formatCurrencyRubNullable(v, 0, 0))}
       </div>
-    );
-  },
+    ),
 });
 
 export const drrBlock: ChecklistTableBlock<ChecklistRow> = {

@@ -22,6 +22,7 @@ describe('externalCosts.api', () => {
 
       expect(fetch).toHaveBeenCalledTimes(1);
       const [url, options] = (fetch as jest.Mock).mock.calls[0];
+
       expect(url).toContain('/wb-external-costs');
       expect(url).toContain('workspaceId=77');
       expect(options?.method).toBe('GET');
@@ -32,6 +33,7 @@ describe('externalCosts.api', () => {
         { id: '1', source: 'A' },
         { id: '2', source: 'B' },
       ];
+
       handleResponse.mockResolvedValue(rows);
 
       const result = await getExternalCostsData(77);
@@ -41,6 +43,7 @@ describe('externalCosts.api', () => {
 
     it('returns object response as-is', async () => {
       const response = { items: [{ id: '1' }], total: 1, page: 1, limit: 20 };
+
       handleResponse.mockResolvedValue(response);
 
       const result = await getExternalCostsData(77);
@@ -63,6 +66,7 @@ describe('externalCosts.api', () => {
       });
 
       const [url, options] = (fetch as jest.Mock).mock.calls[0];
+
       expect(url).toContain('/wb-external-costs');
       expect(url).toContain('workspaceId=10');
       expect(options?.method).toBe('POST');
@@ -80,6 +84,7 @@ describe('externalCosts.api', () => {
         id: '11',
         source: 'Updated',
       };
+
       handleResponse.mockResolvedValue(mockRes);
 
       const result = await updateExternalCost('11', 15, {
@@ -89,6 +94,7 @@ describe('externalCosts.api', () => {
 
       expect(result).toEqual(mockRes);
       const [url, options] = (fetch as jest.Mock).mock.calls[0];
+
       expect(url).toContain('/wb-external-costs/11');
       expect(url).toContain('workspaceId=15');
       expect(options?.method).toBe('PATCH');

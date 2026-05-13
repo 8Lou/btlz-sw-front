@@ -7,16 +7,14 @@ const mockOn = jest.fn();
 const mockEmit = jest.fn();
 const mockDisconnect = jest.fn();
 
-jest.mock('socket.io-client', () => {
-  return {
+jest.mock('socket.io-client', () => ({
     io: () => ({
       on: mockOn,
       emit: mockEmit,
       disconnect: mockDisconnect,
       connected: true,
     }),
-  };
-});
+  }));
 
 describe('useUnitSocketStore status_changed handling', () => {
   afterEach(() => {

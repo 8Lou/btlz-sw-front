@@ -12,12 +12,12 @@ interface Props {
   isLoading?: boolean;
 }
 
-export function DeleteConfirmPopoverContent({
+export const DeleteConfirmPopoverContent = ({
   title = 'Удалить эту запись?',
   onClose,
   onConfirm,
   isLoading = false,
-}: Props) {
+}: Props) => {
   const btnClass = 'w-full cursor-pointer justify-center font-medium';
 
   return (

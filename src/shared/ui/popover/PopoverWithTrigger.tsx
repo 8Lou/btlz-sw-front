@@ -49,6 +49,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
       if (!isControlled) {
         setUncontrolledVisible(value);
       }
+
       onVisibleChange?.(value);
     };
 
@@ -89,6 +90,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
           !triggerRef.current.contains(event.target as Node)
         ) {
           setVisible(false);
+
           if (clickOutSideClb) {
             clickOutSideClb();
           }
@@ -96,6 +98,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
       };
 
       document.addEventListener('mousedown', handleClickOutside);
+
       return () => {
         document.removeEventListener('mousedown', handleClickOutside);
       };
@@ -117,6 +120,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
           if (triggerRect.top - popoverRect.height - offset < 0) {
             newPlacement = 'bottom';
           }
+
           break;
         case 'topLeft':
           if (triggerRect.top - popoverRect.height - offset < 0) {
@@ -124,6 +128,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
           } else if (triggerRect.left + popoverRect.width > viewportWidth) {
             newPlacement = 'topRight';
           }
+
           break;
         case 'topRight':
           if (triggerRect.top - popoverRect.height - offset < 0) {
@@ -131,11 +136,13 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
           } else if (triggerRect.right - popoverRect.width < 0) {
             newPlacement = 'topLeft';
           }
+
           break;
         case 'bottom':
           if (triggerRect.bottom + popoverRect.height + offset > viewportHeight) {
             newPlacement = 'top';
           }
+
           break;
         case 'bottomLeft':
           if (triggerRect.bottom + popoverRect.height + offset > viewportHeight) {
@@ -143,6 +150,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
           } else if (triggerRect.left + popoverRect.width > viewportWidth) {
             newPlacement = 'bottomRight';
           }
+
           break;
         case 'bottomRight':
           if (triggerRect.bottom + popoverRect.height + offset > viewportHeight) {
@@ -150,11 +158,13 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
           } else if (triggerRect.right - popoverRect.width < 0) {
             newPlacement = 'bottomLeft';
           }
+
           break;
         case 'left':
           if (triggerRect.left - popoverRect.width - offset < 0) {
             newPlacement = 'right';
           }
+
           break;
         case 'leftTop':
           if (triggerRect.left - popoverRect.width - offset < 0) {
@@ -162,6 +172,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
           } else if (triggerRect.top + popoverRect.height > viewportHeight) {
             newPlacement = 'leftBottom';
           }
+
           break;
         case 'leftBottom':
           if (triggerRect.left - popoverRect.width - offset < 0) {
@@ -169,11 +180,13 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
           } else if (triggerRect.bottom - popoverRect.height < 0) {
             newPlacement = 'leftTop';
           }
+
           break;
         case 'right':
           if (triggerRect.right + popoverRect.width + offset > viewportWidth) {
             newPlacement = 'left';
           }
+
           break;
         case 'rightTop':
           if (triggerRect.right + popoverRect.width + offset > viewportWidth) {
@@ -181,6 +194,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
           } else if (triggerRect.top + popoverRect.height > viewportHeight) {
             newPlacement = 'rightBottom';
           }
+
           break;
         case 'rightBottom':
           if (triggerRect.right + popoverRect.width + offset > viewportWidth) {
@@ -188,6 +202,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
           } else if (triggerRect.bottom - popoverRect.height < 0) {
             newPlacement = 'rightTop';
           }
+
           break;
       }
 
@@ -203,13 +218,9 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
         ...style,
       };
 
-      const calculateHorizontalCenter = (): number => {
-        return triggerRect.left + triggerRect.width / 2 - popoverWidth / 2;
-      };
+      const calculateHorizontalCenter = (): number => triggerRect.left + triggerRect.width / 2 - popoverWidth / 2;
 
-      const calculateVerticalCenter = (): number => {
-        return triggerRect.top + triggerRect.height / 2 - popoverHeight / 2;
-      };
+      const calculateVerticalCenter = (): number => triggerRect.top + triggerRect.height / 2 - popoverHeight / 2;
 
       let calculatedStyle: CSSProperties = {};
 
@@ -330,6 +341,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
       if (calculatedStyle.left !== undefined) {
         calculatedStyle.left = Number(calculatedStyle.left ?? 0) + shiftX;
       }
+
       if (calculatedStyle.top !== undefined) {
         calculatedStyle.top = Number(calculatedStyle.top ?? 0) + shiftY;
       }
@@ -340,6 +352,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
     useEffect(() => {
       if (!visible) {
         setIsPositionCalculated(false);
+
         return;
       }
 
@@ -368,6 +381,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
 
       window.addEventListener('resize', handleReposition);
       window.addEventListener('scroll', handleReposition, true);
+
       return () => {
         window.removeEventListener('resize', handleReposition);
         window.removeEventListener('scroll', handleReposition, true);
@@ -379,6 +393,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
       .join(' ');
 
     let popoverElement: React.ReactElement | null = null;
+
     if (visible) {
       popoverElement = (
         <div
@@ -402,9 +417,11 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
 
     const renderPopover = () => {
       if (!popoverElement) return null;
+
       if (trigger === 'click') {
         return createPortal(popoverElement, document.body);
       }
+
       return popoverElement;
     };
 

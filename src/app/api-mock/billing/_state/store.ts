@@ -61,15 +61,18 @@ function getGlobal(): GlobalWithBilling {
 
 export function getBillingState(): BillingMockState {
   const g = getGlobal();
+
   if (!g[GLOBAL_KEY]) {
     g[GLOBAL_KEY] = createInitialState();
   }
+
   return g[GLOBAL_KEY];
 }
 
 export function setBillingState(patch: Partial<BillingMockState>): void {
   const g = getGlobal();
   const current = getBillingState();
+
   g[GLOBAL_KEY] = {
     workspace: patch.workspace ?? current.workspace,
     cabinets: patch.cabinets ?? current.cabinets,
@@ -82,5 +85,6 @@ export function setBillingState(patch: Partial<BillingMockState>): void {
 
 export function resetBillingState(): void {
   const g = getGlobal();
+
   g[GLOBAL_KEY] = createInitialState();
 }

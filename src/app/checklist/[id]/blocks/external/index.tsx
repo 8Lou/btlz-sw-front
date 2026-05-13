@@ -86,6 +86,7 @@ const renderSummaryHeader = (
   fractionDigits?: number,
 ) => {
   const value = summary?.[fieldName];
+
   return (
     <div className="w-full text-center">{formatSummaryValue(value, format, fractionDigits)}</div>
   );
@@ -133,8 +134,7 @@ const openCardCountJamColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     }),
     tooltipText: 'Общее количество кликов',
   },
-  cell: ({ row }) => {
-    return (
+  cell: ({ row }) => (
       <div className="w-full h-full flex gap-2.5 justify-center items-center">
         {formatValueOrDash(
           typeof row.original.openCardCountJam?.value === 'number'
@@ -143,8 +143,7 @@ const openCardCountJamColumn: ColumnDef<ChecklistRow> = columnHelper.display({
           (v) => formatNumber(v),
         )}
       </div>
-    );
-  },
+    ),
 });
 
 const externalCostsColumn: ColumnDef<ChecklistRow> = columnHelper.display({
@@ -180,13 +179,11 @@ const externalCostsColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     tdClassName: 'p-0! bg-white!',
     tooltipText: 'Общий объем расходов',
   },
-  cell: ({ row }) => {
-    return (
+  cell: ({ row }) => (
       <div className="w-full h-full flex gap-2.5 justify-center items-center">
         {formatValueOrDash(row.original.externalCosts, (v) => formatCurrencyRubNullable(v, 0, 0))}
       </div>
-    );
-  },
+    ),
 });
 
 const externalSourcesColumn: ColumnDef<ChecklistRow> = columnHelper.display({

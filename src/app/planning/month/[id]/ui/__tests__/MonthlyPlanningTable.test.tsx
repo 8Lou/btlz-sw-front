@@ -12,7 +12,7 @@ jest.mock('@/contexts/ToastContext/ToastContext', () => ({
 
 const columnHelper = createColumnHelper<MonthlyPlanningRow>();
 
-function TableWrapper() {
+const TableWrapper = () => {
   const columns = [
     columnHelper.accessor('nm_id', {
       id: 'nm_id',
@@ -24,6 +24,7 @@ function TableWrapper() {
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
+
   return (
     <TableDataProvider
       updateRowData={() => {}}

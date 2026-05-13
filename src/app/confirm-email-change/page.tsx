@@ -10,7 +10,7 @@ import Logo10X from '@/icons/Logo10X';
 import { ToastType } from '@/contexts/ToastContext/types';
 import styles from './ConfirmEmailChange.module.scss';
 
-function ConfirmEmailChangeContent() {
+const ConfirmEmailChangeContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isConfirming, setIsConfirming] = useState(true);
@@ -28,6 +28,7 @@ function ConfirmEmailChangeContent() {
         showToast('Токен подтверждения не найден', ToastType.Error);
         setIsConfirming(false);
         setHasError(true);
+
         return;
       }
 

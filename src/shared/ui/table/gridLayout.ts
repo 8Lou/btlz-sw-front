@@ -11,6 +11,7 @@ export function getHeaderGridTemplateColumns<TRowData extends RowData>(
     const columnValue = h.column.columnDef.meta?.isFluid
       ? `minmax(${h.column.columnDef.minSize ?? 0}px, 1fr)`
       : `${h.getSize()}px`;
+
     return index === 0 ? columnValue : `${acc} ${columnValue}`;
   }, '');
 }

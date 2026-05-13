@@ -10,7 +10,7 @@ import Logo10X from '@/icons/Logo10X';
 import { ToastType } from '@/contexts/ToastContext/types';
 import styles from './VerifyEmail.module.scss';
 
-function VerifyEmailContent() {
+const VerifyEmailContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isVerifying, setIsVerifying] = useState(true);
@@ -28,6 +28,7 @@ function VerifyEmailContent() {
         showToast('Токен подтверждения не найден', ToastType.Error);
         setIsVerifying(false);
         setHasError(true);
+
         return;
       }
 

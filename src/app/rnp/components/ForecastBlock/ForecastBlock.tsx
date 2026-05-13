@@ -6,8 +6,7 @@ interface ForecastBlockProps {
   data: MonthlyForecastData[];
 }
 
-export const ForecastBlock: React.FC<ForecastBlockProps> = ({ data }) => {
-  return (
+export const ForecastBlock: React.FC<ForecastBlockProps> = ({ data }) => (
     <div className={styles.container}>
       {data.map((mock, index) => (
         <div
@@ -42,4 +41,3 @@ export const ForecastBlock: React.FC<ForecastBlockProps> = ({ data }) => {
       ))}
     </div>
   );
-};

@@ -22,6 +22,7 @@ export function toMonthIsoString(
   year: number = new Date().getFullYear(),
 ): string {
   const month = String(monthNum).padStart(2, '0');
+
   return `${year}-${month}-01`;
 }
 
@@ -31,22 +32,29 @@ export function toSortField(columnId: string): string {
 
 function buildFiltersArray(filters?: MonthlyPlanningFilters): { type: string; values: string[] }[] {
   if (!filters) return [];
+
   const filtersPayload: { type: string; values: string[] }[] = [];
+
   if (filters.nmId?.length) {
     filtersPayload.push({ type: 'nmId', values: filters.nmId });
   }
+
   if (filters.abcCategory != null) {
     filtersPayload.push({ type: 'abcCategory', values: [String(filters.abcCategory)] });
   }
+
   if (filters.strategy) {
     filtersPayload.push({ type: 'strategy', values: [filters.strategy] });
   }
+
   if (filters.fromSeasonPlan !== null && filters.fromSeasonPlan !== undefined) {
     filtersPayload.push({ type: 'fromSeasonPlan', values: [String(filters.fromSeasonPlan)] });
   }
+
   if (filters.mainCluster) {
     filtersPayload.push({ type: 'mainCluster', values: [filters.mainCluster] });
   }
+
   return filtersPayload;
 }
 
@@ -67,12 +75,15 @@ function postMonthlyPlanning<T>(
   extraQuery?: Record<string, string | number>,
 ): Promise<T> {
   const url = new URL(`${MONTHLY_PLANNING_API_URL}/wb-plan-month/${path}`);
+
   url.searchParams.append('workspaceId', String(workspaceId));
+
   if (extraQuery) {
     for (const [key, value] of Object.entries(extraQuery)) {
       url.searchParams.append(key, String(value));
     }
   }
+
   return apiJson<T>(url.toString(), {
     method: 'POST',
     body: JSON.stringify(body),
@@ -100,22 +111,30 @@ function coerceNumericStringsInRow(row: MonthlyPlanningRow): MonthlyPlanningRow 
 
   for (const key of PLANNING_ROW_NUMERIC_CAMEL) {
     const current = normalizedRow[key];
+
     if (typeof current !== 'string') continue;
+
     const coerced = coercePlanningNumber(current);
+
     Reflect.set(normalizedRow, key, coerced);
   }
+
   return normalizedRow;
 }
 
 function readOptionalString(source: object, key: string): string | undefined {
   const value = Reflect.get(source, key);
+
   return typeof value === 'string' && value.length > 0 ? value : undefined;
 }
 
 function normalizeRowImage(row: MonthlyPlanningRow): MonthlyPlanningRow {
   const productImageUrl = row.productImageUrl ?? readOptionalString(row, 'imageUrl');
+
   if (!productImageUrl) return row;
+
   if (row.productImageUrl === productImageUrl) return row;
+
   return { ...row, productImageUrl };
 }
 
@@ -131,7 +150,9 @@ function normalizeMonthlyPlanningResponse(
   if (Array.isArray(responseOrRows)) {
     return { data: normalizeData(responseOrRows) };
   }
+
   const clusterOptions = responseOrRows.clusters;
+
   if (clusterOptions?.length && responseOrRows.data) {
     return {
       ...responseOrRows,
@@ -141,6 +162,7 @@ function normalizeMonthlyPlanningResponse(
       })),
     };
   }
+
   return {
     ...responseOrRows,
     data: responseOrRows.data ? normalizeData(responseOrRows.data) : responseOrRows.data,
@@ -164,18 +186,23 @@ export async function getMonthlyPlanningData(
     filters: filtersArray,
     sort: sort ?? null,
   };
+
   if (filters?.isWeeklyCalculation !== undefined) {
     body.isDetailedByWeeks = filters.isWeeklyCalculation;
   }
+
   if (filters?.planType) {
     body.planType = filters.planType;
   }
+
   if (filters?.drrType) {
     body.drrType = filters.drrType;
   }
 
   const extraQuery: Record<string, string | number> = {};
+
   if (page && page > 0) extraQuery.page = page;
+
   if (limit && limit > 0) extraQuery.limit = limit;
 
   const planningPayload = await postMonthlyPlanning<MonthlyPlanningResponse | MonthlyPlanningRow[]>(
@@ -184,6 +211,7 @@ export async function getMonthlyPlanningData(
     body,
     Object.keys(extraQuery).length ? extraQuery : undefined,
   );
+
   return normalizeMonthlyPlanningResponse(planningPayload);
 }
 
@@ -205,6 +233,7 @@ export async function addSkusToMonth(
   nmIds: number[],
 ): Promise<void> {
   if (nmIds.length === 0) return;
+
   await postMonthlyPlanning(workspaceId, 'add-skus', {
     month: toMonthIsoString(monthNum, year),
     nmIds,
@@ -218,7 +247,9 @@ export async function removeSkusFromMonth(
   nmIds: number[],
 ): Promise<void> {
   if (nmIds.length === 0) return;
+
   const date = toMonthIsoString(monthNum, year);
+
   await postMonthlyPlanning(workspaceId, 'delete-many', {
     data: nmIds.map((nmId) => ({ nmId, date })),
   });
@@ -228,6 +259,7 @@ function firstNonEmptyString(values: unknown[]): string | undefined {
   for (const value of values) {
     if (typeof value === 'string' && value.length > 0) return value;
   }
+
   return undefined;
 }
 
@@ -237,8 +269,10 @@ function resolveSkuSelectorImageUrl(item: SkuSelectorItem): string | undefined {
 
 function normalizeSkuSelectorItems(items?: SkuSelectorItem[]): SkuSelectorItem[] {
   if (!items?.length) return [];
+
   return items.map((item) => {
     const imageUrl = resolveSkuSelectorImageUrl(item);
+
     return imageUrl ? { ...item, imageUrl } : item;
   });
 }
@@ -259,6 +293,7 @@ export async function getSkuSelectorData(
 ): Promise<SkuSelectorResponse> {
   const month = toMonthIsoString(monthNum, year);
   const url = new URL(`${MONTHLY_PLANNING_API_URL}/wb-plan-month/sku-selector`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
   url.searchParams.append('month', month);
   url.searchParams.append('mode', params.mode);
@@ -266,23 +301,29 @@ export async function getSkuSelectorData(
   if (params.search) {
     url.searchParams.append('search', params.search);
   }
+
   if (params.category) {
     url.searchParams.append('category', params.category);
   }
+
   if (params.tradeMark) {
     url.searchParams.append('tradeMark', params.tradeMark);
   }
+
   if (params.tag) {
     url.searchParams.append('tag', params.tag);
   }
+
   if (params.splice) {
     url.searchParams.append('splice', params.splice);
   }
+
   if (params.cabinet) {
     url.searchParams.append('cabinet', params.cabinet);
   }
 
   const skuSelectorResponse = await apiJson<SkuSelectorResponse>(url.toString(), { method: 'GET' });
+
   return {
     ...skuSelectorResponse,
     items: normalizeSkuSelectorItems(skuSelectorResponse.items),
@@ -348,15 +389,19 @@ function upsertItemToBackend(
     nmId: item.nmId,
     date: item.date,
   };
+
   for (const field of UPSERT_OPTIONAL_KEYS) {
     if (item[field] === undefined) continue;
+
     const value = item[field];
+
     if (upsertSendsNullInsteadOfZero(field) && value === 0) {
       payload = { ...payload, [field]: null };
     } else {
       payload = { ...payload, [field]: value };
     }
   }
+
   return payload;
 }
 
@@ -436,9 +481,13 @@ export async function upsertMonthlyPlanning(
   const data = items.map((item) => upsertItemToBackend({ ...item, date }));
 
   const body: UpsertManyRequestBody = { data };
+
   if (context?.returnRows) body.returnRows = true;
+
   if (context?.planType) body.planType = context.planType;
+
   if (context?.drrType) body.drrType = context.drrType;
+
   if (context?.isDetailedByWeeks !== undefined) {
     body.isDetailedByWeeks = context.isDetailedByWeeks;
   }

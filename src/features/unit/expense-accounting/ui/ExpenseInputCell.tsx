@@ -51,6 +51,7 @@ export const ExpenseInputCell = memo(function ExpenseInput({
         if (e.key === 'Enter') {
           e.currentTarget.blur();
         }
+
         onKeyDown?.(e);
       }}
     />

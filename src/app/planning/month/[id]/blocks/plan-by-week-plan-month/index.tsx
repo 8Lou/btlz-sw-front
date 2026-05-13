@@ -43,6 +43,7 @@ const DrrTypeHeader = () => {
 
   const handleChange = (value: DrrType) => {
     if (!setFilters) return;
+
     setFilters((prev) => ({
       ...prev,
       drrType: value,
@@ -132,6 +133,7 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
       const sortState = getColumnSortIconState(column);
       const canSort = column.getCanSort();
       const sortHandler = column.getToggleSortingHandler();
+
       return (
         <div className="flex flex-col h-full w-full">
           <div
@@ -177,9 +179,11 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
       getExportValue: (cell) => {
         const rawAny = cell.getValue();
         const value = typeof rawAny === 'number' ? rawAny : null;
+
         if (config.format === CELL_FORMAT.RUB) {
           return formatCurrencyRub(value);
         }
+
         return formatFractionPercent(value, 2);
       },
     },

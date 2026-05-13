@@ -34,15 +34,18 @@ import { useFilterController } from '@/features/filter-controller';
 import { useChecklistStore } from './model/checklistStore';
 import { useSearchPositionsSelectionSync } from './model/useSearchPositionsSelectionSync';
 import { useChecklistTableBlocks } from './model/useChecklistTableBlocks';
+
 const EMPTY_WARNINGS: WbWarning[] = [];
 
 function formatDate(isoDate: string): string {
   const [year, month, day] = isoDate.split('-');
+
   return `${day}.${month}.${year}`;
 }
 
 function getDefaultChecklistDate(): Date {
   const [year, month, day] = getDateFrom().split('-').map(Number);
+
   return new Date(year, month - 1, day);
 }
 
@@ -50,13 +53,17 @@ function formatDateToIso(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
+
   return `${year}-${month}-${day}`;
 }
 
 function parseIsoDate(value: string): Date | null {
   const [year, month, day] = value.split('-').map(Number);
+
   if (!year || !month || !day) return null;
+
   const parsed = new Date(year, month - 1, day);
+
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
@@ -66,8 +73,11 @@ function isBrowser(): boolean {
 
 function getRestoredChecklistDate(storageKey?: string): Date {
   if (!storageKey || !isBrowser()) return getDefaultChecklistDate();
+
   const restored = localStorage.getItem(storageKey);
+
   if (!restored) return getDefaultChecklistDate();
+
   return parseIsoDate(restored) ?? getDefaultChecklistDate();
 }
 
@@ -93,20 +103,26 @@ export default function ChecklistPage() {
 
   useEffect(() => {
     if (!datePersistKey) return;
+
     if (!date) {
       localStorage.removeItem(datePersistKey);
+
       return;
     }
+
     localStorage.setItem(datePersistKey, formatDateToIso(date));
   }, [date, datePersistKey]);
 
   const handleCategoryFiltersChange = useCallback(
     (resolved: Record<string, string[]> | null) => {
       if (!workspaceId) return;
+
       if (!resolved) {
         setAppliedFiltersData(undefined);
+
         return;
       }
+
       getWbChecklistFilters(workspaceId, { filters: resolved }).then(setAppliedFiltersData);
     },
     [workspaceId],
@@ -114,17 +130,21 @@ export default function ChecklistPage() {
 
   useEffect(() => {
     if (!nmId || !workspaceId || !date) return;
+
     if ((datePersistKey ?? null) !== restoredDateKey) return;
+
     let cancelled = false;
 
     setIsLoading(true);
     getWbChecklist(nmId, workspaceId, formatDateToIso(date))
       .then((response) => {
         if (cancelled) return;
+
         setData(response);
       })
       .finally(() => {
         if (cancelled) return;
+
         setIsLoading(false);
       });
 
@@ -135,15 +155,20 @@ export default function ChecklistPage() {
 
   useEffect(() => {
     if (!workspaceId) return;
+
     getWbChecklistFilters(workspaceId, { filters: {} }).then(setFiltersData);
   }, [workspaceId]);
 
   useEffect(() => {
     if (nmId || !filtersData?.filters?.length) return;
+
     const nmIdFilter = filtersData.filters.find((filter) => filter.type === 'nmId');
     const firstNmId = nmIdFilter?.values[0]?.value;
+
     if (!firstNmId) return;
+
     const parsedNmId = Number(firstNmId);
+
     if (Number.isNaN(parsedNmId)) return;
 
     setNmId(parsedNmId);
@@ -169,6 +194,7 @@ export default function ChecklistPage() {
   const handleApply = () => {
     persistFilters();
     const nmId = getSelectedNmId();
+
     if (nmId) {
       setNmId(Number(nmId));
     }
@@ -176,14 +202,17 @@ export default function ChecklistPage() {
 
   const checklistDisplay = useMemo<ChecklistResponse | undefined>(() => {
     if (data?.days?.length) return data;
+
     return data;
   }, [data]);
 
   const tableData = useMemo<ChecklistRow[]>(() => {
     const days = checklistDisplay?.days;
+
     if (days?.length) {
       return days.map((day) => ({ ...day, date: formatDate(day.date) }));
     }
+
     return [];
   }, [checklistDisplay]);
 
@@ -198,6 +227,7 @@ export default function ChecklistPage() {
   const general = checklistDisplay?.general;
   const responseNmId =
     general?.nmId != null && general.nmId !== '' ? Number(general.nmId) : undefined;
+
   useSearchPositionsSelectionSync(
     workspaceId ?? undefined,
     nmId,

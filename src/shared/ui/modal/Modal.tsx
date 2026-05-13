@@ -41,6 +41,7 @@ const Modal = ({
     } else {
       document.body.style.overflow = '';
     }
+
     return () => {
       document.body.style.overflow = '';
     };
@@ -86,7 +87,9 @@ const Modal = ({
       className={styles.overlay}
       onMouseDown={(e) => {
         if (!closeOnOverlayClick || !onClose) return;
+
         if (e.target !== e.currentTarget) return;
+
         onClose();
       }}
     >

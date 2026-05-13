@@ -50,7 +50,9 @@ const AddNewUserModal = ({
     cabinetOptions.length > 0 ? [allCabinetsValue, ...cabinetOptions] : [];
   const getCabinetName = (sid: string) => {
     if (sid === allCabinetsValue) return 'Все';
+
     const cabinet = cabinets.find((c) => c.sid === sid);
+
     return cabinet?.name || sid;
   };
 
@@ -69,24 +71,30 @@ const AddNewUserModal = ({
   const handleSave = async () => {
     if (!canInvite) {
       showToast('Недостаточно прав', ToastType.Error);
+
       return;
     }
+
     if (!email) {
       showToast('Введите email', ToastType.Error);
+
       return;
     }
 
     if (!selectedCabinetSid) {
       showToast('Выберите кабинет', ToastType.Error);
+
       return;
     }
 
     if (!workspaceId) {
       showToast('Ошибка: не найден workspaceId', ToastType.Error);
+
       return;
     }
 
     setIsLoading(true);
+
     try {
       const cabinetIds =
         selectedCabinetSid === allCabinetsValue ? cabinetOptions : [selectedCabinetSid];
@@ -94,8 +102,10 @@ const AddNewUserModal = ({
         email,
         cabinetIds,
       });
+
       showToast(response.message, ToastType.Access);
       closeModal();
+
       if (setOpenModalConfirmAddUser) {
         setOpenModalConfirmAddUser(true);
       }

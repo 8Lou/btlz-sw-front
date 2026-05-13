@@ -30,6 +30,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(response);
   } catch (error: unknown) {
     console.error('Error processing marg-without-drr request:', error);
+
     return new Response('Error processing request', { status: 500 });
   }
 }

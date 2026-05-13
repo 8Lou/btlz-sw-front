@@ -6,12 +6,15 @@ import { Suspense, useEffect, useRef } from 'react';
 
 function getCounterId(): number | null {
   const raw = process.env.NEXT_PUBLIC_YANDEX_METRIKA_ID;
+
   if (!raw) return null;
+
   const id = Number.parseInt(raw, 10);
+
   return Number.isFinite(id) && id > 0 ? id : null;
 }
 
-function MetrikaHits({ counterId }: { counterId: number }) {
+const MetrikaHits = ({ counterId }: { counterId: number }) => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const isFirstHit = useRef(true);
@@ -19,6 +22,7 @@ function MetrikaHits({ counterId }: { counterId: number }) {
   useEffect(() => {
     if (isFirstHit.current) {
       isFirstHit.current = false;
+
       return;
     }
 
@@ -33,6 +37,7 @@ function MetrikaHits({ counterId }: { counterId: number }) {
 
 export default function YandexMetrika() {
   const counterId = getCounterId();
+
   if (counterId === null) return null;
 
   return (

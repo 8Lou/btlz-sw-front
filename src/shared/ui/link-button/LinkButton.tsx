@@ -28,6 +28,7 @@ const LinkButton = ({
 }: LinkButtonProps) => {
   const getVariantClass = () => {
     if (disabled) return styles.disabled;
+
     switch (variant) {
       case 'active':
         return styles.active;
@@ -52,9 +53,7 @@ const LinkButton = ({
     }
   };
 
-  const getIconClass = () => {
-    return clsx(styles.icon, iconRotated && styles.rotated);
-  };
+  const getIconClass = () => clsx(styles.icon, iconRotated && styles.rotated);
 
   return (
     <button

@@ -48,6 +48,7 @@ const MonthlyForecastOrdersHeader = () => {
 
   const handleChange = (value: PlanType) => {
     if (!setFilters) return;
+
     setFilters((prev) => ({
       ...prev,
       planType: value,
@@ -68,6 +69,7 @@ const ForecastSumCell = ({ row }: { row: MonthlyPlanningRow }) => {
   const { filters } = useTableData();
   const patch = useCellOptimisticStore((s) => s.patches.get(row.nmId));
   const value = getEffectiveForecastValue(row, patch, filters?.planType);
+
   return <div>{formatCurrencyRubNullable(value)}</div>;
 };
 

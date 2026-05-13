@@ -39,6 +39,7 @@ const EditableInput: React.FC<EditableInputProps> = ({
 
   const handleEditClick = () => {
     if (disabled) return;
+
     setInputValue(value);
     setIsEditing(true);
   };

@@ -74,15 +74,15 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
 
   const cabinetMap = useMemo<Map<string, string>>(() => {
     const map = new Map<string, string>();
+
     allCabinetsData.forEach((cabinet) => {
       map.set(cabinet.name, cabinet.sid);
     });
+
     return map;
   }, [allCabinetsData]);
 
-  const allCabinets = useMemo<string[]>(() => {
-    return allCabinetsData.map((cabinet) => cabinet.name);
-  }, [allCabinetsData]);
+  const allCabinets = useMemo<string[]>(() => allCabinetsData.map((cabinet) => cabinet.name), [allCabinetsData]);
 
   const actorRole = useMemo(
     () => getActorRole({ workspaceOwnerId: workspace?.ownerId, currentUserId: currentUser?.id }),
@@ -121,10 +121,12 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
       if (!workspaceId) return;
 
       const user = users.find((u) => u.id === userId);
+
       if (!user) return;
 
       if (!canEditCabinetAssignments({ actorRole, targetRole: user.role })) {
         showToast('Недостаточно прав', ToastType.Error);
+
         return;
       }
 
@@ -148,6 +150,7 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
 
       if (isNaN(userIdNum) || isNaN(workspaceIdNum)) {
         showToast('Ошибка: неверный ID пользователя или рабочего пространства', ToastType.Error);
+
         return;
       }
 
@@ -164,6 +167,7 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
         })
         .catch((error: unknown) => {
           const message = error instanceof Error ? error.message : 'Не удалось обновить кабинеты';
+
           showToast(message, ToastType.Error);
           console.error(error);
         });
@@ -192,10 +196,12 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
   const handleDelete = useCallback(
     (userId: string) => {
       const user = users.find((u) => u.id === userId);
+
       if (!user) return;
 
       if (!canDeleteWorkspaceMember({ actorRole, targetRole: user.role })) {
         showToast('Недостаточно прав', ToastType.Error);
+
         return;
       }
 
@@ -213,12 +219,15 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
 
     if (Number.isNaN(workspaceIdNum) || Number.isNaN(memberIdNum)) {
       showToast('Ошибка: неверный ID пользователя или рабочего пространства', ToastType.Error);
+
       return;
     }
 
     setIsDeleting(true);
+
     try {
       const res = await deleteWorkspaceMember<ResponseMessage>(workspaceIdNum, memberIdNum);
+
       showToast(res.message, ToastType.Access);
       setUsers((prev) => prev.filter((u) => u.id !== userIdToDelete));
       setIsDeleteModalOpen(false);
@@ -249,15 +258,19 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
     if (value === '__ALL_ROLES__') {
       return 'Все роли';
     }
+
     const role = value === Role.Owner || value === Role.Admin ? value : Role.Admin;
+
     return getRoleLabel(role);
   };
 
   const handleOpenAddUserModal = () => {
     if (!canInvite) {
       showToast('Недостаточно прав', ToastType.Error);
+
       return;
     }
+
     setOpenModalAddUser((prev) => !prev);
   };
 
@@ -310,6 +323,7 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
 
       if (!isAllCabinets) {
         const userCabinets = Array.isArray(u.cabinets) ? u.cabinets.map((c) => c.name) : [];
+
         if (
           !hasCabinetAccess({
             role: u.role,
@@ -328,6 +342,7 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
 
       const name = String(u.name ?? '').toLowerCase();
       const email = String(u.email ?? '').toLowerCase();
+
       return name.includes(query) || email.includes(query);
     });
   }, [users, searchQuery, roleFilter, cabinetFilter]);
@@ -408,6 +423,7 @@ export default function UsersAndRoles({ users, setUsers, workspaceId }: UsersAnd
         isOpen={isDeleteModalOpen}
         onClose={() => {
           if (isDeleting) return;
+
           setIsDeleteModalOpen(false);
           setUserIdToDelete(null);
         }}

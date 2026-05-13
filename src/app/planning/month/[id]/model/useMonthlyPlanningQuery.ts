@@ -44,6 +44,7 @@ export function getMonthlyPlanningListQueryKey(
     mainCluster: _mainCluster,
     ...listFilters
   } = filters;
+
   return monthlyPlanningQueryKeys.list(workspaceId || 0, listFilters, plannedNmIds);
 }
 
@@ -52,6 +53,7 @@ export function removePlannedSkusFromCache(
   params: RemoveSkusFromCacheParams,
 ) {
   const { workspaceId, month, year, removedNmIds } = params;
+
   if (removedNmIds.length === 0) return;
 
   const key = monthlyPlanningQueryKeys.plannedSkus(workspaceId, month, year);
@@ -61,6 +63,7 @@ export function removePlannedSkusFromCache(
     if (!prev?.nmIds?.length) return prev;
 
     const next = prev.nmIds.filter((id) => !removeSet.has(id));
+
     if (next.length === prev.nmIds.length) return prev;
 
     return { ...prev, nmIds: next };
@@ -80,6 +83,7 @@ export const usePlannedSkusQuery = (
       if (!workspaceId) {
         throw new Error('Workspace ID is required');
       }
+
       return getPlannedSkus(workspaceId, month, year);
     },
     enabled: !!workspaceId,
@@ -108,6 +112,7 @@ export const useMonthlyPlanningQuery = (
       if (!workspaceId) {
         throw new Error('Workspace ID is required');
       }
+
       return getMonthlyPlanningData(
         workspaceId,
         filters,
@@ -119,7 +124,9 @@ export const useMonthlyPlanningQuery = (
     },
     getNextPageParam: (lastPage) => {
       const pagination = lastPage.pagination;
+
       if (!pagination) return undefined;
+
       return pagination.hasNext ? pagination.page + 1 : undefined;
     },
     enabled: !!workspaceId && enabled,

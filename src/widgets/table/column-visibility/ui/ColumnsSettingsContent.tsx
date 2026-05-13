@@ -20,7 +20,9 @@ const getSearchLabel = (col: {
   header?: unknown;
 }): string | undefined => {
   if (col.meta?.headerLabel) return col.meta.headerLabel;
+
   if (col.meta?.headerText) return col.meta.headerText;
+
   return typeof col.header === 'string' ? col.header : undefined;
 };
 
@@ -59,12 +61,14 @@ const ColumnsSettingsContent = <TRowData extends RowData>({ table, onClose }: Pr
 
   const getPendingIsVisible = (column: Column<TRowData, unknown>): boolean => {
     if (column.columns.length) return column.columns.some((c) => getPendingIsVisible(c));
+
     return pendingVisibility[column.id] ?? column.getIsVisible();
   };
 
   const handleTogglePending = (column: Column<TRowData, unknown>, value?: boolean): void => {
     if (column.columns.length) {
       const newValue = value !== undefined ? value : !getPendingIsVisible(column);
+
       column.columns.forEach((c) => handleTogglePending(c, newValue));
     } else {
       setPendingVisibility((prev) => ({

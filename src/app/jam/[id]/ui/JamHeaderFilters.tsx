@@ -22,7 +22,7 @@ const PRESET_BUTTONS: Array<{ key: JamPreset; label: string }> = [
   { key: '90d', label: '90 дней' },
 ];
 
-export function JamHeaderFilters({
+export const JamHeaderFilters = ({
   dateFrom,
   dateTo,
   minDate,
@@ -30,7 +30,7 @@ export function JamHeaderFilters({
   onDateFromChange,
   onDateToChange,
   onPresetChange,
-}: Props) {
+}: Props) => {
   const activePreset = useMemo(
     () => detectPresetByDates(dateFrom, dateTo, minDate, maxDate),
     [dateFrom, dateTo, minDate, maxDate],
@@ -38,6 +38,7 @@ export function JamHeaderFilters({
   const presets = useMemo(() => PRESET_BUTTONS, []);
   const rangeLabel = useMemo(() => {
     if (!minDate || !maxDate) return '—';
+
     return `с ${minDate.toLocaleDateString('ru-RU')} по ${maxDate.toLocaleDateString('ru-RU')}`;
   }, [minDate, maxDate]);
 

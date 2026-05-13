@@ -70,9 +70,11 @@ describe('WbWelcome - Token Initialization', () => {
     render(<WbWelcome />);
 
     const tokenInput = screen.getByPlaceholderText(/введите токен/i);
+
     await user.type(tokenInput, 'test-token-123');
 
     const submitButton = screen.getByRole('button', { name: /подключить/i });
+
     await user.click(submitButton);
 
     await waitFor(() => {
@@ -99,6 +101,7 @@ describe('WbWelcome - Token Initialization', () => {
     render(<WbWelcome />);
 
     const submitButton = screen.getByRole('button', { name: /подключить/i });
+
     await user.click(submitButton);
 
     await waitFor(() => {

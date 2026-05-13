@@ -17,8 +17,7 @@ export const DayPickerButton = ({
   placeholder = 'дд.мм.гггг',
   label = 'Дата с',
   showIcon = true,
-}: DayPickerButtonProps) => {
-  return (
+}: DayPickerButtonProps) => (
     <button
       type="button"
       onClick={onClick}
@@ -43,4 +42,3 @@ export const DayPickerButton = ({
       )}
     </button>
   );
-};

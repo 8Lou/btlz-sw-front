@@ -23,8 +23,7 @@ const localizationColumn: ColumnDef<ChecklistRow> = columnHelper.display({
       background: localizationScale(row.localization?.gradientValue ?? 0),
     }),
   },
-  cell: ({ row }) => {
-    return (
+  cell: ({ row }) => (
       <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
         {formatValueOrDash(
           typeof row.original.localization?.value === 'number'
@@ -33,8 +32,7 @@ const localizationColumn: ColumnDef<ChecklistRow> = columnHelper.display({
           (v) => formatPercent(v, 1),
         )}
       </div>
-    );
-  },
+    ),
 });
 
 const stocksColumn: ColumnDef<ChecklistRow> = columnHelper.display({
@@ -47,13 +45,11 @@ const stocksColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     tdClassName: 'p-0! border-l! border-l-gray-600! bg-white!',
     tooltipText: 'Фактические остатки, доступные к заказу, на каждый день в штуках',
   },
-  cell: ({ row }) => {
-    return (
+  cell: ({ row }) => (
       <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
         {formatNumber(row.original.stocks)}
       </div>
-    );
-  },
+    ),
 });
 
 const REGION_COLUMNS = REGIONS.map(buildRegionColumn);

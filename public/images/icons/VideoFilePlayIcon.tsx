@@ -1,8 +1,7 @@
 import React from 'react';
 import { IconProps } from '@/shared/types/types';
 
-const VideoFilePlayIcon = ({ width = 48, height = 48 }: IconProps) => {
-  return (
+const VideoFilePlayIcon = ({ width = 48, height = 48 }: IconProps) => (
     <svg
       width={width}
       height={height}
@@ -17,6 +16,5 @@ const VideoFilePlayIcon = ({ width = 48, height = 48 }: IconProps) => {
       />
     </svg>
   );
-};
 
 export default VideoFilePlayIcon;

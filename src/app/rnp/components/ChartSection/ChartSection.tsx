@@ -91,6 +91,7 @@ export const ChartSection: React.FC<ChartSectionProps> = ({
     if (/маржа/i.test(normalizedLabel)) {
       const [first, ...rest] = label.trim().split(/\s+/);
       const restText = rest.join(' ');
+
       content = (
         <>
           {first} <span className={styles.labelSubtext}>{restText}</span>
@@ -121,6 +122,7 @@ export const ChartSection: React.FC<ChartSectionProps> = ({
           index === 0 && styles.firstLabelCell,
           !isProduct && 'has-tooltip-indicator',
         );
+
         return (
           <div
             key={index}

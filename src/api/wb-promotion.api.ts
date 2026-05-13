@@ -4,6 +4,7 @@ import type { CreatePromotionByDateNmIdItem } from './model';
 
 export async function getPromotionData<T>(workspaceId: number): Promise<T> {
   const url = new URL(`${API_URL}/wb-promotion`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   return apiJson<T>(url.toString(), {
@@ -37,13 +38,18 @@ export async function createPromotionBySrid<T>(
 
   if (data) {
     if (data.promosCosts !== undefined) body.promosCosts = data.promosCosts;
+
     if (data.comment !== undefined) body.comment = data.comment;
+
     if (data.contractor !== undefined) body.contractor = data.contractor;
+
     if (data.review !== undefined) body.review = data.review;
+
     if (data.cashback !== undefined) body.cashback = data.cashback;
   }
 
   const url = new URL(`${API_URL}/wb-promotion/create-by-srid`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   return apiJson<T>(url.toString(), {

@@ -35,13 +35,11 @@ const inWayToClientColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     tdClassName: 'border-l! border-l-gray-600! p-0! bg-white!',
     tooltipText: 'Количество товара в пути к клиенту накопительным итогом по дням',
   },
-  cell: ({ row }) => {
-    return (
+  cell: ({ row }) => (
       <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
         {formatNumber(row.original.inWayToClient, 0)}
       </div>
-    );
-  },
+    ),
 });
 
 const inWayFromClientColumn: ColumnDef<ChecklistRow> = columnHelper.display({
@@ -54,13 +52,11 @@ const inWayFromClientColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     tdClassName: 'p-0! bg-white!',
     tooltipText: 'Количество товара в пути от клиента на склад накопительным итогом по дням',
   },
-  cell: ({ row }) => {
-    return (
+  cell: ({ row }) => (
       <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
         {formatNumber(row.original.inWayFromClient, 0)}
       </div>
-    );
-  },
+    ),
 });
 
 const returnsPlanColumn: ColumnDef<ChecklistRow> = columnHelper.display({
@@ -73,13 +69,11 @@ const returnsPlanColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     tdClassName: 'p-0! bg-white!',
     tooltipText: 'Сколько планово должно вернуться на склад накопительным итогом по дням',
   },
-  cell: ({ row }) => {
-    return (
+  cell: ({ row }) => (
       <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
         {formatNumber(row.original.returnsPlan, 0)}
       </div>
-    );
-  },
+    ),
 });
 
 const stocksTotalColumn: ColumnDef<ChecklistRow> = columnHelper.display({
@@ -95,8 +89,7 @@ const stocksTotalColumn: ColumnDef<ChecklistRow> = columnHelper.display({
       background: transfersScale(row.stocksTotal?.gradientValue ?? 0),
     }),
   },
-  cell: ({ row }) => {
-    return (
+  cell: ({ row }) => (
       <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
         {formatValueOrDash(
           typeof row.original.stocksTotal?.value === 'number'
@@ -105,8 +98,7 @@ const stocksTotalColumn: ColumnDef<ChecklistRow> = columnHelper.display({
           (v) => formatNumber(v, 0),
         )}
       </div>
-    );
-  },
+    ),
 });
 
 const stocksRubColumn: ColumnDef<ChecklistRow> = columnHelper.display({
@@ -119,13 +111,11 @@ const stocksRubColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     tdClassName: 'p-0! bg-white!',
     tooltipText: 'Фактические остатки, доступные к заказу, накопительным итогом по дням в рублях',
   },
-  cell: ({ row }) => {
-    return (
+  cell: ({ row }) => (
       <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
         {formatValueOrDash(row.original.stocksRub, (v) => formatCurrencyRubNullable(v, 0, 0))}
       </div>
-    );
-  },
+    ),
 });
 
 const returnsPlanRubColumn: ColumnDef<ChecklistRow> = columnHelper.display({
@@ -138,13 +128,11 @@ const returnsPlanRubColumn: ColumnDef<ChecklistRow> = columnHelper.display({
     tdClassName: 'p-0! bg-white!',
     tooltipText: 'Сколько планово должно вернуться на склад на каждый день в рублях',
   },
-  cell: ({ row }) => {
-    return (
+  cell: ({ row }) => (
       <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
         {formatValueOrDash(row.original.returnsPlanRub, (v) => formatCurrencyRubNullable(v, 0, 0))}
       </div>
-    );
-  },
+    ),
 });
 
 const allStocksRubColumn: ColumnDef<ChecklistRow> = columnHelper.display({
@@ -160,8 +148,7 @@ const allStocksRubColumn: ColumnDef<ChecklistRow> = columnHelper.display({
       background: transfersScale(row.allStocksRub.gradientValue),
     }),
   },
-  cell: ({ row }) => {
-    return (
+  cell: ({ row }) => (
       <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
         {formatValueOrDash(
           typeof row.original.allStocksRub?.value === 'number'
@@ -170,8 +157,7 @@ const allStocksRubColumn: ColumnDef<ChecklistRow> = columnHelper.display({
           (v) => formatCurrencyRub(v, 0),
         )}
       </div>
-    );
-  },
+    ),
 });
 
 const stocksTurnoverTooltip = `Чекбокс влияет на показатель оборачиваемости (хватит на)
@@ -189,6 +175,7 @@ const stocksTurnoverTooltip = `Чекбокс влияет на показате
 const StocksTurnoverHeader = () => {
   const withBuyoutPercent = useBuyoutStore((s) => s.withBuyoutPercent);
   const setWithBuyoutPercent = useBuyoutStore((s) => s.setWithBuyoutPercent);
+
   return (
     <div className="flex gap-1.5 items-center">
       <Checkbox size="sm" checked={withBuyoutPercent} onChange={setWithBuyoutPercent} />
@@ -238,8 +225,7 @@ const stocksTurnoverGroupColumn: ColumnDef<ChecklistRow> = columnHelper.group({
           background: greenScale(row.ordersDyn?.gradientValue ?? 0),
         }),
       },
-      cell: ({ row }) => {
-        return (
+      cell: ({ row }) => (
           <div className="w-full h-full flex gap-2.5 justify-center items-center overflow-hidden">
             {formatValueOrDash(
               typeof row.original.ordersDyn?.value === 'number'
@@ -248,8 +234,7 @@ const stocksTurnoverGroupColumn: ColumnDef<ChecklistRow> = columnHelper.group({
               (v) => formatNumber(v, 2),
             )}
           </div>
-        );
-      },
+        ),
     }),
     columnHelper.display({
       id: 'stocksEnoughForWithBuyoutPerc',

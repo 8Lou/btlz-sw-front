@@ -13,6 +13,7 @@ export const MONTHLY_PLANNING_WEEK5_COLUMN_IDS = [
 
 export function getMonthPlanningWeek5DayCount(year: number, month: number) {
   const daysInMonth = new Date(year, month, 0).getDate();
+
   return Math.max(0, daysInMonth - 28);
 }
 

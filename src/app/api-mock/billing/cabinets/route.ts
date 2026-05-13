@@ -28,6 +28,7 @@ export async function GET(): Promise<Response> {
   const state = getBillingState();
   const body: BillingCabinet[] = state.cabinets.map((row) => {
     const raw = findActiveForCabinet(state.subscriptions, row.id);
+
     return {
       sid: row.sid,
       name: row.name,
@@ -35,5 +36,6 @@ export async function GET(): Promise<Response> {
       activeSubscription: raw ? snapshotFrom(raw) : null,
     };
   });
+
   return jsonOk(body);
 }

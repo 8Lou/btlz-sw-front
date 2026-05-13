@@ -1,4 +1,5 @@
 'use client';
+
 import {
   createContext,
   Dispatch,
@@ -36,6 +37,7 @@ interface UseToastOptions {
 
 export const useToast = (options?: UseToastOptions) => {
   const context = useContext(ToastContext);
+
   if (!context) throw new Error('toastContext must be used within ToastProvider');
 
   const defaultIsShortVariant = options?.isShortVariant ?? false;
@@ -65,6 +67,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
     isShortVariant: boolean = false,
   ) => {
     const id = crypto.randomUUID();
+
     setToasts((prev) => [...prev, { id, message, type, isShortVariant }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -76,6 +79,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
       const updatePosition = () => {
         if (loginWpEl) {
           const coors = loginWpEl.getBoundingClientRect();
+
           setFixedPosition({
             top: coors.top,
             left: coors.left,
@@ -93,6 +97,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
       const updatePosition = () => {
         if (loginWpEl) {
           const coors = loginWpEl.getBoundingClientRect();
+
           setFixedPosition({
             top: coors.top,
             left: coors.left,
@@ -117,6 +122,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
     if (isLoginPage && loginWpEl) {
       return toasts;
     }
+
     return toasts.filter((t) => t.isShortVariant !== true);
   }, [toasts, loginWpEl, isLoginPage, pathname]);
 

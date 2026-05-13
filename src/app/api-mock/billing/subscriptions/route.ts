@@ -8,5 +8,6 @@ export async function GET(): Promise<Response> {
   const scoped: Subscription[] = state.subscriptions.filter(
     (sub) => sub.workspace_id === state.workspace.id,
   );
+
   return jsonOk(scoped);
 }

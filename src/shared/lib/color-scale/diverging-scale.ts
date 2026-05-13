@@ -13,6 +13,7 @@ export function getDivergingColor(
   options: DivergingScaleOptions,
 ): string | null {
   if (value == null || !Number.isFinite(value)) return null;
+
   if (!Number.isFinite(min) || !Number.isFinite(max) || min === max) {
     return options.midColor;
   }
@@ -23,9 +24,11 @@ export function getDivergingColor(
 
   if (value > mid) {
     const t = (value - mid) / (max - mid || 1);
+
     return interpolateHexColor(options.midColor, options.highColor, t);
   }
 
   const t = (mid - value) / (mid - min || 1);
+
   return interpolateHexColor(options.midColor, options.lowColor, t);
 }

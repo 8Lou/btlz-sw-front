@@ -24,8 +24,8 @@ const STYLES = {
 } as const;
 
 const groupThClassName =
-  '!bg-light-blue [&::before]:hidden !border-b !border-gray-300 !max-h-15 !min-h-7.5 !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0 ' +
-  borderRight;
+  `!bg-light-blue [&::before]:hidden !border-b !border-gray-300 !max-h-15 !min-h-7.5 !font-sans !font-medium !text-sm !leading-[120%] !text-center !p-0 ${ 
+  borderRight}`;
 
 const remainsTdClassName = clsx('bg-gray-100', 'text-center');
 
@@ -50,6 +50,7 @@ const getRemainsToDeliveryTdClassName = (row: MonthlyPlanningRow): string => {
   }
 
   const isHighlighted = value > 0;
+
   return clsx('text-center', borderRight, isHighlighted ? 'bg-rose-light' : 'bg-gray-100');
 };
 

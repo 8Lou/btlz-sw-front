@@ -28,14 +28,18 @@ export function loadPlanningPeriod(workspaceId: number) {
 
   try {
     const raw = localStorage.getItem(getStorageKey(workspaceId));
+
     if (!raw) return null;
+
     const parsed: unknown = JSON.parse(raw);
+
     return isPlanningPeriod(parsed) ? parsed : null;
   } catch (err) {
     console.warn(
       `Failed to read planning period from localStorage (${getStorageKey(workspaceId)})`,
       err,
     );
+
     return null;
   }
 }

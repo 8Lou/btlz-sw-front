@@ -25,8 +25,10 @@ const WARNING_GROUP_ORDER_MAP = new Map<string, number>(
 
 function groupWarnings(warnings: WbWarning[]): WarningGroup[] {
   const map = new Map<string, WarningGroup>();
+
   for (const w of warnings) {
     const existing = map.get(w.group);
+
     if (existing) {
       existing.items.push({
         indicator: w.indicator,
@@ -48,6 +50,7 @@ function groupWarnings(warnings: WbWarning[]): WarningGroup[] {
       });
     }
   }
+
   return Array.from(map.values()).sort((a, b) => {
     const aOrder = WARNING_GROUP_ORDER_MAP.get(a.name) ?? Number.MAX_SAFE_INTEGER;
     const bOrder = WARNING_GROUP_ORDER_MAP.get(b.name) ?? Number.MAX_SAFE_INTEGER;
@@ -64,6 +67,7 @@ export const WarningsColumnHeader = () => {
   const warnings = useChecklistStore((s) => s.warnings);
   const severitySum = warnings.reduce((acc, warning) => {
     const value = Number(warning.severity);
+
     return Number.isFinite(value) ? acc + value : acc;
   }, 0);
 

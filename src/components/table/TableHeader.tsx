@@ -6,7 +6,7 @@ import { isGroupedColumn } from '@/app/unit/table-configs/columnGroups';
 import './styles/grouped-columns.css';
 import { Row } from '../baseTable/types';
 
-export function TableHeader<TRow extends Row>({
+export const TableHeader = <TRow extends Row>({
   // columns,
   visibleColumns,
   editMode,
@@ -38,9 +38,10 @@ export function TableHeader<TRow extends Row>({
   total,
   columnGroups,
   isBlockBoundary,
-}: TableHeaderProps<TRow>) {
+}: TableHeaderProps<TRow>) => {
   const getSortIcon = (column: string) => {
     if (sortConfig.key !== column) return <LucideChevronsUpDown size={15} />;
+
     return sortConfig.direction === 'asc' ? (
       <LucideChevronUp size={15} />
     ) : sortConfig.direction === 'desc' ? (
@@ -54,6 +55,7 @@ export function TableHeader<TRow extends Row>({
     if (!text) return text;
 
     const lines = text.split('\n');
+
     if (lines.length <= maxLines) return text;
 
     return lines.slice(0, maxLines).join('\n');
@@ -152,7 +154,9 @@ export function TableHeader<TRow extends Row>({
                   className="text-sm cursor-pointer rounded-xl opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-0 right-0 shadow-sm p-1 z-10"
                   onClick={(e) => {
                     e.stopPropagation();
+
                     if (isDragging) return;
+
                     onSort(group.columns[0]);
                   }}
                 >
@@ -172,6 +176,7 @@ export function TableHeader<TRow extends Row>({
                 e.preventDefault();
                 setIsDragging(true);
                 const point = { row: -1, col: -1 };
+
                 setInitialSelection(point);
                 setSelectionStart({ row: -1, col: 0 });
                 setSelectionEnd({ row: -1, col: visibleColumns.length - 1 });
@@ -199,6 +204,7 @@ export function TableHeader<TRow extends Row>({
                   e.preventDefault();
                   setIsDragging(true);
                   const point = { row: -1, col: idx };
+
                   setInitialSelection(point);
                   setSelectionStart({ row: -1, col: idx });
                   setSelectionEnd({ row: -1, col: idx });
@@ -283,6 +289,7 @@ export function TableHeader<TRow extends Row>({
                 e.preventDefault();
                 setIsDragging(true);
                 const point = { row: -2, col: -1 };
+
                 setInitialSelection(point);
                 setSelectionStart({ row: -2, col: 0 });
                 setSelectionEnd({ row: -2, col: visibleColumns.length - 1 });
@@ -360,7 +367,9 @@ export function TableHeader<TRow extends Row>({
                       className="text-sm cursor-pointer rounded-xl opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-0 right-0 shadow-sm p-1 z-10"
                       onClick={(e) => {
                         e.stopPropagation();
+
                         if (isDragging) return;
+
                         onSort(col);
                       }}
                     >
@@ -408,7 +417,9 @@ export function TableHeader<TRow extends Row>({
                   className="text-sm cursor-pointer rounded-xl opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-0 right-0 shadow-sm p-1 z-10"
                   onClick={(e) => {
                     e.stopPropagation();
+
                     if (isDragging) return;
+
                     onSort(col);
                   }}
                 >

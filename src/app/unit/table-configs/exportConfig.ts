@@ -1,5 +1,6 @@
 import { WbBarcodesHistory } from '@/features/unit/expense-accounting-export';
 import type { ExportColumnConfig } from '@/shared/lib/file-export/exportToExcel';
+
 export const unitExportColumns: ExportColumnConfig<WbBarcodesHistory>[] = [
   {
     key: 'date',

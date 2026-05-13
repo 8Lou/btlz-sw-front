@@ -51,6 +51,7 @@ const CreateGroupModal = ({ isOpen, onClose, onSuccess }: CreateGroupModalProps)
     if (value.length > MAX_GROUP_NAME_LENGTH) {
       return;
     }
+
     setGroupName(value);
     setError(false);
     setErrorMessage('');
@@ -58,6 +59,7 @@ const CreateGroupModal = ({ isOpen, onClose, onSuccess }: CreateGroupModalProps)
 
   const handleTokenChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
     const pastedText = e.target.value.replace(/\s/g, '');
+
     setToken(pastedText);
     setTokenError(false);
     setTokenErrorMessage('');
@@ -66,6 +68,7 @@ const CreateGroupModal = ({ isOpen, onClose, onSuccess }: CreateGroupModalProps)
   const handleTokenPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
     e.preventDefault();
     const pastedText = e.clipboardData.getData('text/plain').replace(/\s/g, '');
+
     setToken(pastedText);
     setTokenError(false);
     setTokenErrorMessage('');
@@ -79,6 +82,7 @@ const CreateGroupModal = ({ isOpen, onClose, onSuccess }: CreateGroupModalProps)
       setTokenError(true);
       setTokenErrorMessage('Введите токен');
       showToast('Введите токен', ToastType.Error);
+
       return false;
     }
 
@@ -89,6 +93,7 @@ const CreateGroupModal = ({ isOpen, onClose, onSuccess }: CreateGroupModalProps)
         `Название группы должно содержать минимум ${MIN_GROUP_NAME_LENGTH} символ`,
         ToastType.Error,
       );
+
       return false;
     }
 
@@ -99,6 +104,7 @@ const CreateGroupModal = ({ isOpen, onClose, onSuccess }: CreateGroupModalProps)
         `Название группы не должно превышать ${MAX_GROUP_NAME_LENGTH} символов`,
         ToastType.Error,
       );
+
       return false;
     }
 
@@ -126,11 +132,13 @@ const CreateGroupModal = ({ isOpen, onClose, onSuccess }: CreateGroupModalProps)
 
       showToast('Группа успешно создана', ToastType.Access);
       onClose();
+
       if (onSuccess) {
         onSuccess(newWorkspaceId ?? null);
       }
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : 'Ошибка создания группы';
+
       setTokenError(true);
       setTokenErrorMessage(errorMsg);
       showToast(errorMsg, ToastType.Error);

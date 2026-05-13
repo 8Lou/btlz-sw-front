@@ -72,6 +72,7 @@ export default function Header() {
     };
 
     document.addEventListener('mousedown', handleClickOutside);
+
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
@@ -98,6 +99,7 @@ export default function Header() {
     }
 
     const updatedUser = await refreshUser();
+
     await loadAllWorkspaces(updatedUser || undefined);
     setIsCreateGroupModalOpen(false);
   };

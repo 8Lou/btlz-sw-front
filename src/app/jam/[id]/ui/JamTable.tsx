@@ -29,12 +29,12 @@ interface Props {
   isLoading?: boolean;
 }
 
-function RowWrapper({
+const RowWrapper = ({
   row,
   children,
   rowProps,
   isSelected,
-}: TableBodyRowWrapperProps<WbJamRowDto>) {
+}: TableBodyRowWrapperProps<WbJamRowDto>) => {
   const { className: rowClassName, ...restRowProps } = rowProps;
 
   return (
@@ -52,8 +52,7 @@ function RowWrapper({
   );
 }
 
-export function JamTable({ table, className, isLoading = false }: Props) {
-  return (
+export const JamTable = ({ table, className, isLoading = false }: Props) => (
     <TanstackTable
       config={config}
       table={table}
@@ -61,5 +60,4 @@ export function JamTable({ table, className, isLoading = false }: Props) {
       className={clsx('h-full select-none min-h-0', className)}
       slots={{ RowWrapper }}
     />
-  );
-}
+  )

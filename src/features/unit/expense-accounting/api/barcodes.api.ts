@@ -5,6 +5,7 @@ import { IWbBarcodesApi } from './barcodes.interface';
 export class WbBarcodesRealApi implements IWbBarcodesApi {
   async get(workspaceId: number, nmIds: number[]): Promise<WbBarcodeResponse[]> {
     const queryParams = new URLSearchParams();
+
     nmIds.forEach((nmId) => {
       queryParams.append('nmIds', nmId.toString());
     });
@@ -20,6 +21,7 @@ export class WbBarcodesRealApi implements IWbBarcodesApi {
 
   async create(workspaceId: number, data: WbBarcodeCreateDTO): Promise<WbBarcodeResponse> {
     const queryParams = new URLSearchParams();
+
     queryParams.append('workspaceId', workspaceId.toString());
     queryParams.append('nmId', data.nmId.toString());
     queryParams.append('entryDate', data.entryDate);
@@ -42,6 +44,7 @@ export class WbBarcodesRealApi implements IWbBarcodesApi {
     entryDate: string,
   ): Promise<{ success: boolean; message: string }> {
     const queryParams = new URLSearchParams();
+
     queryParams.append('workspaceId', workspaceId.toString());
     queryParams.append('nmId', nmId.toString());
     queryParams.append('entryDate', entryDate);

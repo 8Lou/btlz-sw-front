@@ -1,7 +1,6 @@
 import React from 'react';
 
-const AcceptIcon = ({ width = 14, height = 9, color = '#17C653' }) => {
-  return (
+const AcceptIcon = ({ width = 14, height = 9, color = '#17C653' }) => (
     <svg
       width={width}
       height={height}
@@ -17,6 +16,5 @@ const AcceptIcon = ({ width = 14, height = 9, color = '#17C653' }) => {
       />
     </svg>
   );
-};
 
 export default AcceptIcon;

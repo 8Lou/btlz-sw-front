@@ -13,6 +13,7 @@ const baseBlockColumns = [
     id: 'date',
     header: ({ table }) => {
       const img = table.options.meta?.headerThumbnail;
+
       return <ChecklistDateHeaderCell imageUrl={img?.imageUrl} alt={img?.alt ?? ''} />;
     },
     size: 120,

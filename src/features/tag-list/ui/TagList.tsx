@@ -116,36 +116,37 @@ const TagContent = ({ list, nmId, sid, onTagsUpdate, onTagsChange, onClose }: Ta
     fetchTags();
   }, [fetchTags]);
 
-  const initialSelectedTagIds = useMemo(() => {
-    return (list || [])
+  const initialSelectedTagIds = useMemo(() => (list || [])
       .map((tag) => (typeof tag.id === 'string' ? Number(tag.id) : tag.id))
-      .filter((id): id is number => !isNaN(id));
-  }, [list]);
+      .filter((id): id is number => !isNaN(id)), [list]);
 
   const [selectedTagIds, setSelectedTagIds] = useState<number[]>(initialSelectedTagIds);
 
-  const tagItems: TagItem[] = useMemo(() => {
-    return tags.map((tag) => ({
+  const tagItems: TagItem[] = useMemo(() => tags.map((tag) => ({
       ...tag,
       id: tag.id,
       name: tag.name,
-    }));
-  }, [tags]);
+    })), [tags]);
 
   const addNewTagHandler = async (name: string) => {
     if (!workspace || !name) {
       return;
     }
+
     if (name.length > TAG_MAX_LENGTH) {
       showToast(
         `Название тега не должно быть длиннее ${TAG_MAX_LENGTH} символов`,
         ToastType.Warning,
       );
+
       return;
     }
+
     const created = await createTag({ name });
+
     if (created) {
       setSelectedTagIds((prev) => [...prev, created.id]);
+
       try {
         await batchUpdateCardTags({
           sid,
@@ -167,13 +168,16 @@ const TagContent = ({ list, nmId, sid, onTagsUpdate, onTagsChange, onClose }: Ta
     if (!workspace || !newName) {
       return;
     }
+
     await updateTag({ name: newName, id: tag.id });
     const isOnCard = list.some((t) => Number(t.id) === Number(tag.id));
+
     if (isOnCard) {
       onTagsUpdate(
         list.map((t) => (Number(t.id) === Number(tag.id) ? { ...t, name: newName } : t)),
       );
     }
+
     onTagsChange?.();
   };
 
@@ -181,6 +185,7 @@ const TagContent = ({ list, nmId, sid, onTagsUpdate, onTagsChange, onClose }: Ta
     if (!workspace) {
       return;
     }
+
     await deleteTag({ id: tag.id });
     setSelectedTagIds((prev) => prev.filter((id) => id !== tag.id));
     onTagsUpdate(list.filter((t) => Number(t.id) !== Number(tag.id)));
@@ -191,9 +196,10 @@ const TagContent = ({ list, nmId, sid, onTagsUpdate, onTagsChange, onClose }: Ta
     setSelectedTagIds((prev) => {
       if (prev.includes(tag.id)) {
         return prev.filter((id) => id !== tag.id);
-      } else {
-        return [...prev, tag.id];
       }
+ 
+        return [...prev, tag.id];
+      
     });
   };
 
@@ -207,6 +213,7 @@ const TagContent = ({ list, nmId, sid, onTagsUpdate, onTagsChange, onClose }: Ta
 
     if (tagsToAdd.length === 0 && tagsToRemove.length === 0) {
       onClose();
+
       return;
     }
 
@@ -222,6 +229,7 @@ const TagContent = ({ list, nmId, sid, onTagsUpdate, onTagsChange, onClose }: Ta
         .map((id) => tags.find((t) => t.id === id))
         .filter((t): t is WbTag => Boolean(t))
         .map((t) => ({ id: String(t.id), name: t.name }));
+
       onTagsUpdate(updatedTags);
       onTagsChange?.();
       onClose();
@@ -237,9 +245,7 @@ const TagContent = ({ list, nmId, sid, onTagsUpdate, onTagsChange, onClose }: Ta
     onClose();
   };
 
-  const isTagSelected = (tag: TagItem) => {
-    return selectedTagIds.includes(tag.id);
-  };
+  const isTagSelected = (tag: TagItem) => selectedTagIds.includes(tag.id);
 
   return (
     <>

@@ -79,12 +79,14 @@ function FileDropZoneInner<T>(
     setIsDragging(false);
 
     const files = e.dataTransfer.files;
+
     if (files && files.length > 0) {
       const event = {
         target: {
           files,
         },
       } as ChangeEvent<HTMLInputElement>;
+
       handleFileChange(event);
     }
   };
@@ -96,10 +98,13 @@ function FileDropZoneInner<T>(
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       const selectedFile = e.target.files[0];
+
       if (!validateFileType(selectedFile.name)) {
         setError('Не верный формат файла. Допустимый формат: .xlsx, .xls');
+
         return;
       }
+
       setLoading(true);
       setError('');
       setFiles([selectedFile]);
@@ -132,6 +137,7 @@ function FileDropZoneInner<T>(
   useEffect(() => {
     if (onReadyChange) {
       const isReady = importType === 'excel' ? !!parsedData : !!sheetUrl.trim();
+
       onReadyChange(isReady);
     }
   }, [parsedData, sheetUrl, importType, onReadyChange]);
@@ -150,6 +156,7 @@ function FileDropZoneInner<T>(
     if (!parsedData) return;
 
     setLocalIsImporting(true);
+
     try {
       await onImport(parsedData.headers, parsedData.rows);
       removeFile();
@@ -165,11 +172,13 @@ function FileDropZoneInner<T>(
     if (!sheetUrl.trim()) return;
 
     setLocalIsImporting(true);
+
     try {
       const sheetId = extractSheetId(sheetUrl);
       const sheetGid = extractSheetGid(sheetUrl);
       const csvText = await fetchGoogleSheetData(sheetId, sheetGid);
       const parsed = parseGoogleSheetData<T>(csvText);
+
       await onImport(parsed.headers, parsed.rows);
     } catch (error) {
       throw error;
@@ -181,6 +190,7 @@ function FileDropZoneInner<T>(
   const submitImport = async () => {
     if (importType === 'excel') {
       await handleFileImport();
+
       return;
     }
 
@@ -192,6 +202,7 @@ function FileDropZoneInner<T>(
   const removeFile = () => {
     setFiles([]);
     setParsedData(null);
+
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -203,9 +214,11 @@ function FileDropZoneInner<T>(
       if (importType === 'excel') {
         return !!parsedData;
       }
+
       if (importType === 'google') {
         return !!sheetUrl.trim();
       }
+
       return false;
     },
   }));

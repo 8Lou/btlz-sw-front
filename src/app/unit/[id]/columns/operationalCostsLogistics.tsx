@@ -146,18 +146,23 @@ export const operationalCostsLogistics = [
       thStyles: defaultThStyles,
       tdStyles: (row) => {
         const value = Number(row.turnover);
+
         if (value === 0) {
           return {};
         }
+
         if (value < 7) {
           return getCalcBg('bad');
         }
+
         if (value >= 7 && value < 30) {
           return getCalcBg('good');
         }
+
         if (value >= 30 && value < 60) {
           return getCalcBg('warning');
         }
+
         return getCalcBg('bad');
       },
     },

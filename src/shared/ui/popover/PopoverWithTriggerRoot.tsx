@@ -69,6 +69,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
         if (!isControlled) {
           setUncontrolledVisible(value);
         }
+
         if (onVisibleChange) {
           onVisibleChange(value);
         }
@@ -104,6 +105,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
         if (oldInstance) {
           clickPopoverRegistry.delete(oldInstance);
         }
+
         clickPopoverRegistry.add(instanceRef.current);
 
         return () => {
@@ -145,6 +147,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
 
       const closePopover = () => {
         setVisible(false);
+
         if (clickOutSideClb) {
           clickOutSideClb();
         }
@@ -162,6 +165,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
         }
 
         const timeSinceOpen = Date.now() - openTimeRef.current;
+
         if (timeSinceOpen < 200) {
           return;
         }
@@ -173,11 +177,13 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
 
       const handleScroll = (event: Event) => {
         const currentVisible = visibleRef.current;
+
         if (!currentVisible) {
           return;
         }
 
         const timeSinceOpen = Date.now() - openTimeRef.current;
+
         if (timeSinceOpen < 200) {
           return;
         }
@@ -338,6 +344,7 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
       if (calculatedStyle.left !== undefined) {
         calculatedStyle.left = Number(calculatedStyle.left ?? 0) + shiftX;
       }
+
       if (calculatedStyle.top !== undefined) {
         calculatedStyle.top = Number(calculatedStyle.top ?? 0) + shiftY;
       }
@@ -354,12 +361,14 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
             setIsPositionCalculated(true);
           });
         });
+
         return () => {
           cancelAnimationFrame(rafTimer);
         };
-      } else {
-        setIsPositionCalculated(false);
       }
+ 
+        setIsPositionCalculated(false);
+      
     }, [visible, calculatePopoverPosition]);
 
     useEffect(() => {
@@ -367,7 +376,9 @@ const Popover = React.forwardRef<PopoverRef, PopoverProps>(
         const handleResize = () => {
           calculatePopoverPosition();
         };
+
         window.addEventListener('resize', handleResize);
+
         return () => window.removeEventListener('resize', handleResize);
       }
     }, [visible, calculatePopoverPosition]);

@@ -35,9 +35,11 @@ export function mapSheetRows<T = Record<string, string | number | null>>(
     .map((row) => {
       const typedRow = row as (string | number | null)[];
       const obj: Record<string, string | number | null> = {};
+
       headers.forEach((col, idx) => {
         obj[col] = typedRow[idx] ?? null;
       });
+
       return obj as T;
     })
     .filter((rowObj) =>

@@ -9,17 +9,20 @@ describe('filterHelpers', () => {
       const result = getInitialFilters();
       const expectedMonth = new Date().getMonth() + 1;
       const expectedYear = new Date().getFullYear();
+
       expect(result.month).toBe(expectedMonth);
       expect(result.year).toBe(expectedYear);
     });
 
     it('returns empty nmId array', () => {
       const result = getInitialFilters();
+
       expect(result.nmId).toEqual([]);
     });
 
     it('returns default filter values', () => {
       const result = getInitialFilters();
+
       expect(result.abcCategory).toBeNull();
       expect(result.strategy).toBe('');
       expect(result.fromSeasonPlan).toBeNull();
@@ -39,16 +42,19 @@ describe('filterHelpers', () => {
 
     it('returns true when no filters applied', () => {
       const filters: MonthlyPlanningFilters = {};
+
       expect(filterRow(baseRow, filters)).toBe(true);
     });
 
     it('filters by nmId - includes row when nmId in list', () => {
       const filters: MonthlyPlanningFilters = { nmId: ['12345', '99999'] };
+
       expect(filterRow(baseRow, filters)).toBe(true);
     });
 
     it('filters by nmId - excludes row when nmId not in list', () => {
       const filters: MonthlyPlanningFilters = { nmId: ['99999', '11111'] };
+
       expect(filterRow(baseRow, filters)).toBe(false);
     });
 
@@ -68,11 +74,13 @@ describe('filterHelpers', () => {
 
     it('filters by fromSeasonPlan true - includes row with fromSeasonPlan', () => {
       const rowWithSeason = { ...baseRow, fromSeasonPlan: true };
+
       expect(filterRow(rowWithSeason, { fromSeasonPlan: true })).toBe(true);
     });
 
     it('filters by fromSeasonPlan false - excludes row with fromSeasonPlan', () => {
       const rowWithSeason = { ...baseRow, fromSeasonPlan: true };
+
       expect(filterRow(rowWithSeason, { fromSeasonPlan: false })).toBe(false);
     });
 
@@ -83,12 +91,14 @@ describe('filterHelpers', () => {
 
     it('handles row with null mainCluster', () => {
       const rowNoCluster = { ...baseRow, mainCluster: null };
+
       expect(filterRow(rowNoCluster, { mainCluster: '' })).toBe(true);
       expect(filterRow(rowNoCluster, { mainCluster: 'Cluster A' })).toBe(false);
     });
 
     it('handles strategy null in row', () => {
       const rowNullStrategy = { ...baseRow, strategy: null };
+
       expect(filterRow(rowNullStrategy, { strategy: '' })).toBe(true);
     });
 
@@ -98,6 +108,7 @@ describe('filterHelpers', () => {
         abcCategory: 'ТОП Развивать',
         strategy: 'В ТОП',
       };
+
       expect(filterRow(baseRow, filters)).toBe(true);
     });
 
@@ -107,6 +118,7 @@ describe('filterHelpers', () => {
         abcCategory: 'ТОП Развивать',
         strategy: 'Other',
       };
+
       expect(filterRow(baseRow, filters)).toBe(false);
     });
   });

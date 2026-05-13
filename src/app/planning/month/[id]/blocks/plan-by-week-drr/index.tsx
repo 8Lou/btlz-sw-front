@@ -32,9 +32,11 @@ function getDrrDynamicsValue(
 ): number | null {
   const previous = drrType === 'from_orders' ? row.drrFromOrdersPrev : row.drrFromBuyoutsPrev;
   const current = row.drrMonth;
+
   if (typeof current !== 'number' || typeof previous !== 'number' || previous === 0) {
     return null;
   }
+
   return (current - previous) / previous;
 }
 
@@ -61,13 +63,16 @@ const DrrDynamicsTotal = () => {
 
   let total = 0;
   let count = 0;
+
   for (const row of allProducts) {
     const v = getDrrDynamicsValue(row, drrType);
+
     if (v != null && Number.isFinite(v)) {
       total += v;
       count += 1;
     }
   }
+
   const avg = count > 0 ? total / count : 0;
 
   return <>{formatSignedFractionPercentDelta(avg, 1)}</>;
@@ -85,6 +90,7 @@ export const planByWeekDrrBlock: PlanningTableBlock<MonthlyPlanningRow> = {
         const sortState = getColumnSortIconState(column);
         const canSort = column.getCanSort();
         const sortHandler = column.getToggleSortingHandler();
+
         return (
           <div
             className={clsx('flex flex-col h-full w-full', canSort && 'cursor-pointer')}
@@ -118,6 +124,7 @@ export const planByWeekDrrBlock: PlanningTableBlock<MonthlyPlanningRow> = {
         getExportValue: (cell) => {
           // Без доступа к filters в meta используем тип «От заказов» как дефолт.
           const value = getDrrDynamicsValue(cell.row.original, 'from_orders');
+
           return value == null ? '' : formatSignedFractionPercentDelta(value, 1);
         },
       },

@@ -16,6 +16,7 @@ export type CreateExternalCostResponse = {
 
 export async function getExternalCostsData(workspaceId: number): Promise<ExternalCostsResponse> {
   const url = new URL(`${API_URL}/wb-external-costs`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   const res = await fetch(url.toString(), {
@@ -27,12 +28,14 @@ export async function getExternalCostsData(workspaceId: number): Promise<Externa
     if (Array.isArray(raw)) {
       return { items: raw, total: raw.length, page: 1, limit: raw.length };
     }
+
     return raw;
   });
 }
 
 export async function deleteExternalCostById(id: string, workspaceId: number): Promise<void> {
   const url = new URL(`${API_URL}/wb-external-costs/${id}`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   const res = await fetch(url.toString(), {
@@ -48,6 +51,7 @@ export async function createExternalCost(
   payload: CreateExternalCostPayload,
 ): Promise<CreateExternalCostResponse> {
   const url = new URL(`${API_URL}/wb-external-costs`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   const res = await fetch(url.toString(), {
@@ -65,6 +69,7 @@ export async function updateExternalCost(
   payload: ExternalCostUpdatePayload,
 ): Promise<ExternalCostRow> {
   const url = new URL(`${API_URL}/wb-external-costs/${id}`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   const res = await fetch(url.toString(), {

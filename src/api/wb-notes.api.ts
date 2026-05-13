@@ -8,8 +8,10 @@ export async function getWbNotes(
   dateFrom?: string,
 ): Promise<WbNote[]> {
   const url = new URL(`${API_URL}/wb-notes`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
   url.searchParams.append('nmId', nmId.toString());
+
   if (dateFrom) {
     url.searchParams.append('dateFrom', dateFrom);
   }
@@ -22,6 +24,7 @@ export async function createWbNote(
   data: { date: string; nmId: number; text: string },
 ): Promise<WbNote> {
   const url = new URL(`${API_URL}/wb-notes`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   return apiJson<WbNote>(url.toString(), {
@@ -36,6 +39,7 @@ export async function updateWbNote(
   data: { text: string },
 ): Promise<WbNote> {
   const url = new URL(`${API_URL}/wb-notes/${id}`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   return apiJson<WbNote>(url.toString(), {
@@ -46,6 +50,7 @@ export async function updateWbNote(
 
 export async function deleteWbNote(workspaceId: number, id: string): Promise<void> {
   const url = new URL(`${API_URL}/wb-notes/${id}`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   await apiFetch(url.toString(), { method: 'DELETE' });

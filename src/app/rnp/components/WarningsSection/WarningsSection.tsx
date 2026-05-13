@@ -16,6 +16,7 @@ const defaultWarningItems: WarningItem[] = [{ problem: 'Нет данных', in
 
 export const WarningsSection: React.FC<WarningSectionProps> = ({ warnings }) => {
   const items = warnings && warnings.length > 0 ? warnings : defaultWarningItems;
+
   return (
     <div className={styles.container}>
       <div className={styles.header}>

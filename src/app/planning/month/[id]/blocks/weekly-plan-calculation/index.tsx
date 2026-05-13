@@ -95,6 +95,7 @@ const WEEK_HEADER_LABELS: Record<number, string> = {
 
 const Week5DaysSuffix = () => {
   const days = useWeek5Days();
+
   return <>{` (${days} дн.)`}</>;
 };
 
@@ -270,6 +271,7 @@ const getWeekTdClassName = (week: WeekColumnConfig, isDynamics: boolean) => {
 
   return (row: MonthlyPlanningRow) => {
     const isEditable = week.editMode === 'byWeeks' ? row.isDetailedByWeeks : !row.isDetailedByWeeks;
+
     return clsx(STYLES.tdBase, isEditable ? 'bg-white' : 'bg-gray-100');
   };
 };
@@ -314,7 +316,9 @@ const createWeekColumns = (week: WeekColumnConfig) => {
   return columnHelper.accessor(
     (row: MonthlyPlanningRow) => {
       if (isDynamics) return row.ordersDynamicsPrevMonth ?? null;
+
       const raw = row[week.fieldName];
+
       return typeof raw === 'number' ? raw : null;
     },
     {
@@ -333,8 +337,11 @@ const createWeekPercentColumn = (week: WeekColumnConfig, weekIdx: number) =>
   columnHelper.accessor(
     (row: MonthlyPlanningRow) => {
       const planMonth = row.planMonth;
+
       if (!planMonth || planMonth <= 0) return null;
+
       const sum = row[WEEK_PERCENT_FIELDS[weekIdx]];
+
       return typeof sum === 'number' ? sum / planMonth : null;
     },
     {
@@ -379,8 +386,11 @@ const weeklyPlanCalcLeafColumns = WEEKS.flatMap((week) => {
   // Парный % выводим только для понедельных колонок W1..W5.
   // «План месяц» (=100% по определению) и «Динамика» — без %.
   const isWeeklyShare = week.id >= 1 && week.id <= 5;
+
   if (!isWeeklyShare) return [sumCol];
+
   const weekIdx = week.id - 1;
+
   return [sumCol, createWeekPercentColumn(week, weekIdx)];
 });
 

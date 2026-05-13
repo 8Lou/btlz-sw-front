@@ -6,8 +6,7 @@ const SortIcon = ({
   colorBottom,
   width = 14,
   height = 14,
-}: IconProps & { colorBottom?: string }) => {
-  return (
+}: IconProps & { colorBottom?: string }) => (
     <svg
       width={width}
       height={height}
@@ -25,6 +24,5 @@ const SortIcon = ({
       />
     </svg>
   );
-};
 
 export default SortIcon;

@@ -37,6 +37,7 @@ const CITIES = ['New York', 'London', 'Berlin', 'Tokyo', 'Paris', 'Sydney'];
 
 function makeRow(i: number): Row {
   const s = i * 13;
+
   return {
     id: String(i),
     firstName: FIRST_NAMES[s % FIRST_NAMES.length],

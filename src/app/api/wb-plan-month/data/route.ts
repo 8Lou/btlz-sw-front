@@ -6,6 +6,7 @@ export async function POST(req: Request): Promise<Response> {
   if (USE_WB_PLAN_MONTH_MOCK) {
     const body = await req.json().catch(() => ({}));
     const mock = getMonthlyPlanningMockResponse(body.isDetailedByWeeks ?? false);
+
     return NextResponse.json(mock);
   }
 
@@ -16,12 +17,15 @@ export async function POST(req: Request): Promise<Response> {
   const body = await req.text();
 
   const backendUrl = new URL(`${API_URL}/wb-plan-month/data`);
+
   if (workspaceId) {
     backendUrl.searchParams.set('workspaceId', workspaceId);
   }
+
   if (page) {
     backendUrl.searchParams.set('page', page);
   }
+
   if (limit) {
     backendUrl.searchParams.set('limit', limit);
   }

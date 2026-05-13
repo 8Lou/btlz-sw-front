@@ -15,6 +15,7 @@ export const DYNAMICS_BG_CLASS = {
 export function getDynamicsBackgroundStyle(value: number): { backgroundColor: string } {
   const backgroundColor =
     value > 0 ? DYNAMICS_BG.positive : value < 0 ? DYNAMICS_BG.negative : DYNAMICS_BG.neutral;
+
   return { backgroundColor };
 }
 
@@ -22,9 +23,11 @@ export function getDynamicsBackgroundClassName(value: number): string {
   if (value > 0) {
     return DYNAMICS_BG_CLASS.positive;
   }
+
   if (value < 0) {
     return DYNAMICS_BG_CLASS.negative;
   }
+
   return DYNAMICS_BG_CLASS.neutral;
 }
 
@@ -32,5 +35,6 @@ type RowWithDynamics = Pick<MonthlyPlanningRow, 'ordersDynamicsPrevMonth'>;
 
 export function getDynamicsBgStyleForRow(row: RowWithDynamics): { backgroundColor: string } {
   const value = row.ordersDynamicsPrevMonth ?? 0;
+
   return getDynamicsBackgroundStyle(value);
 }

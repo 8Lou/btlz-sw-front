@@ -82,6 +82,7 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
                       onMouseLeave={() => setIsHovered(false)}
                       onClick={() => {
                         const currentChecked = checkboxStates.showActualDataCharts;
+
                         onCheckboxChange('showActualDataCharts')(!currentChecked);
                       }}
                     >
@@ -139,6 +140,7 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
               {datesData.map((dateItem, dateIndex) => {
                 const isLastDate = dateIndex === datesData.length - 1;
                 const isLastInWeek = (dateIndex + 1) % 7 === 0;
+
                 return (
                   <React.Fragment key={dateIndex}>
                     <div

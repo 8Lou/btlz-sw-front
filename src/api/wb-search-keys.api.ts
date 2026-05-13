@@ -8,7 +8,9 @@ export async function addSearchKey<T>(
   sid?: string,
 ): Promise<T> {
   const url = new URL(`${API_URL}/wb-search-keys`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
+
   if (sid) url.searchParams.append('sid', sid);
 
   return apiRequest<T>(url.toString(), 'POST', {
@@ -22,7 +24,9 @@ export async function deleteSearchKey<T>(
   sid?: string,
 ): Promise<T> {
   const url = new URL(`${API_URL}/wb-search-keys`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
+
   if (sid) url.searchParams.append('sid', sid);
 
   return apiRequest<T>(url.toString(), 'DELETE', {
@@ -35,10 +39,11 @@ export async function enableSearchKey<T>(
   items: SearchKeyType[],
 ): Promise<T> {
   const url = new URL(`${API_URL}/wb-search-keys/enable`);
+
   url.searchParams.append('workspaceId', params.workspaceId.toString());
   url.searchParams.append('sid', params.sid);
 
-  return apiRequest<T>(url.toString(), 'POST', { items: items });
+  return apiRequest<T>(url.toString(), 'POST', { items });
 }
 
 export async function disableSearchKey<T>(
@@ -46,8 +51,9 @@ export async function disableSearchKey<T>(
   items: SearchKeyType[],
 ): Promise<T> {
   const url = new URL(`${API_URL}/wb-search-keys/disable`);
+
   url.searchParams.append('workspaceId', params.workspaceId.toString());
   url.searchParams.append('sid', params.sid);
 
-  return apiRequest<T>(url.toString(), 'POST', { items: items });
+  return apiRequest<T>(url.toString(), 'POST', { items });
 }

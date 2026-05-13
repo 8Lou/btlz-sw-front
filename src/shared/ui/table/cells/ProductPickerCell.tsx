@@ -14,7 +14,7 @@ interface Props {
   onSelect: (nmId: number) => void;
 }
 
-export function ProductPickerCell({ workspaceId, selectedNmId, onSelect }: Props) {
+export const ProductPickerCell = ({ workspaceId, selectedNmId, onSelect }: Props) => {
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
   const productPopoverRef = useRef<PopoverRef>(null);
   const { items: productOptions } = useWbCards(workspaceId, isProductModalOpen);
@@ -33,8 +33,10 @@ export function ProductPickerCell({ workspaceId, selectedNmId, onSelect }: Props
   const handleProductApply = useCallback(
     (selectedIds: number[]) => {
       const nextNmId = selectedIds[0];
+
       if (typeof nextNmId !== 'number' || Number.isNaN(nextNmId)) {
         handleProductModalClose();
+
         return;
       }
 

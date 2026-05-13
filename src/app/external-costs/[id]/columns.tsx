@@ -22,7 +22,7 @@ interface UpsertCellProps {
   onUpsert: (row: ExternalCostRow, updates: Partial<ExternalCostRow>) => void | Promise<void>;
 }
 
-function DateIntegrationCell({ row, onUpsert }: UpsertCellProps) {
+const DateIntegrationCell = ({ row, onUpsert }: UpsertCellProps) => {
   const handleDateIntegrationChange = useCallback(
     async (value: string) => {
       await onUpsert(row, { dateIntegration: value });
@@ -41,7 +41,7 @@ function DateIntegrationCell({ row, onUpsert }: UpsertCellProps) {
   );
 }
 
-function DateEndCell({ row, onUpsert }: UpsertCellProps) {
+const DateEndCell = ({ row, onUpsert }: UpsertCellProps) => {
   const handleDateEndChange = useCallback(
     async (value: string) => {
       await onUpsert(row, { dateEnd: value });
@@ -100,6 +100,7 @@ export function getExternalCostsColumns({
         showSortIcon: true,
         getExportValue: (cell) => {
           const row = cell.row.original as ExternalCostRow;
+
           return `${row.title || ''} ${row.nmId || ''}`.trim();
         },
       },
@@ -161,6 +162,7 @@ export function getExternalCostsColumns({
             typeof parsedValue === 'number' && !Number.isNaN(parsedValue)
               ? parsedValue
               : row.original.costs;
+
           await onUpsert(row.original, { costs: next });
         };
 

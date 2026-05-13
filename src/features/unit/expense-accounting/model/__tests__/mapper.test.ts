@@ -51,6 +51,7 @@ describe('ExpenseMapperService', () => {
 
     it('returns empty array for empty input', () => {
       const result = ExpenseMapperService.apiToRecords([]);
+
       expect(result).toEqual([]);
     });
 

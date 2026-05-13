@@ -21,6 +21,7 @@ export default function ToastAnchor() {
     };
 
     window.addEventListener('resize', handleResize);
+
     return () => window.removeEventListener('resize', handleResize);
   }, [setLoginWpEl]);
 

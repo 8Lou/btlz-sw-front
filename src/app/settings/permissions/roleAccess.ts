@@ -7,6 +7,7 @@ export function getActorRole(params: {
   currentUserId?: number | null;
 }): Role {
   const { workspaceOwnerId, currentUserId } = params;
+
   return workspaceOwnerId && currentUserId && workspaceOwnerId === currentUserId
     ? Role.Owner
     : Role.Admin;
@@ -22,11 +23,13 @@ export function canManageCabinetTokens(actorRole: Role): boolean {
 
 export function canEditCabinetAssignments(params: { actorRole: Role; targetRole: Role }): boolean {
   const { actorRole, targetRole } = params;
+
   return actorRole === Role.Owner && targetRole !== Role.Owner;
 }
 
 export function canDeleteWorkspaceMember(params: { actorRole: Role; targetRole: Role }): boolean {
   const { actorRole, targetRole } = params;
+
   return actorRole === Role.Owner && targetRole !== Role.Owner;
 }
 
@@ -46,6 +49,7 @@ export function getAccessibleCabinetIds(params: {
   }
 
   const allSet = new Set(allCabinetIds);
+
   return assignedCabinetIds.filter((id) => allSet.has(id));
 }
 
@@ -56,5 +60,6 @@ export function hasCabinetAccess(params: {
   cabinetId: string;
 }): boolean {
   const { cabinetId } = params;
+
   return getAccessibleCabinetIds(params).includes(cabinetId);
 }

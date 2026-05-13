@@ -129,10 +129,12 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
         const handleClick = (e: MouseEvent) => {
           if (e.shiftKey) {
             row.toggleSelected();
+
             return;
           }
 
           const isSelected = row.getIsSelected();
+
           table.resetRowSelection();
 
           if (!isSelected) {

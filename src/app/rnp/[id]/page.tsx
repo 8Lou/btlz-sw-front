@@ -35,7 +35,9 @@ interface ProductsResponse {
 
 function getSeverityDateFrom(): string {
   const date = new Date();
+
   date.setDate(date.getDate() - 14);
+
   return date.toISOString().slice(0, 10);
 }
 
@@ -99,10 +101,12 @@ function useRnpSeverityLoader({
       visibleProductIndices,
       isSeverityPending,
     );
+
     if (nmIdsToFetch.length === 0) return;
 
     const epoch = severityEpochRef.current;
     const dateFrom = getSeverityDateFrom();
+
     nmIdsToFetch.forEach((nmId) => severityInFlightRef.current.add(nmId));
 
     // TODO: убрать fan-out запросов в checklist после того, как бэкенд вернет severity в ответах RNP cards/common.
@@ -111,9 +115,11 @@ function useRnpSeverityLoader({
     )
       .then((results) => {
         nmIdsToFetch.forEach((nmId) => severityInFlightRef.current.delete(nmId));
+
         if (severityEpochRef.current !== epoch) return;
 
         const newSeverityMap = new Map<number, number>(severityByNmIdRef.current);
+
         results.forEach((result, index) => {
           if (result.status === 'fulfilled') {
             newSeverityMap.set(nmIdsToFetch[index], result.value);
@@ -122,12 +128,15 @@ function useRnpSeverityLoader({
         severityByNmIdRef.current = newSeverityMap;
         setComputedMetrics((prev) => {
           if (prev.size === 0) return prev;
+
           const next = new Map(prev);
+
           productsApiData.forEach((product, index) => {
             if (next.has(index)) {
               next.set(index, buildProductData(product, newSeverityMap.get(product.nmId)));
             }
           });
+
           return next;
         });
       })
@@ -209,26 +218,35 @@ export default function RnpPage() {
   const runWithScrollAnchor = useCallback((fn: () => void) => {
     if (typeof window === 'undefined') {
       fn();
+
       return;
     }
+
     let anchorEl: HTMLElement | null = null;
     let anchorTop = 0;
+
     for (let i = 0; i < productRefs.current.length; i++) {
       const el = productRefs.current[i];
+
       if (!el) continue;
+
       const rect = el.getBoundingClientRect();
       const mid = window.innerHeight / 2;
+
       if (rect.top <= mid && rect.bottom >= mid) {
         anchorEl = el as HTMLElement;
         anchorTop = rect.top;
         break;
       }
     }
+
     fn();
+
     if (anchorEl) {
       requestAnimationFrame(() => {
         const newTop = anchorEl!.getBoundingClientRect().top;
         const delta = newTop - anchorTop;
+
         if (delta !== 0) window.scrollBy(0, delta);
       });
     }
@@ -236,39 +254,45 @@ export default function RnpPage() {
 
   const flushScrollbarSync = useCallback(() => {
     const left = pendingScrollLeftRef.current;
+
     pendingScrollLeftRef.current = null;
     rafSyncIdRef.current = null;
+
     if (left === null) return;
+
     const max = maxHorizontalScrollRef.current;
+
     scrollbarRef.current?.updatePosition(left, max);
   }, []);
 
   const scheduleScrollbarSync = useCallback(
     (left: number) => {
       pendingScrollLeftRef.current = left;
+
       if (rafSyncIdRef.current !== null) return;
+
       rafSyncIdRef.current = window.requestAnimationFrame(flushScrollbarSync);
     },
     [flushScrollbarSync],
   );
 
-  useEffect(() => {
-    return () => {
+  useEffect(() => () => {
       if (rafSyncIdRef.current !== null) {
         window.cancelAnimationFrame(rafSyncIdRef.current);
       }
+
       if (intersectionObserverRef.current) {
         intersectionObserverRef.current.disconnect();
         intersectionObserverRef.current = null;
       }
-    };
-  }, []);
+    }, []);
 
   useEffect(() => {
     if (!currentFiltersData) return;
 
     const resetScroll = () => {
       const horizontalElement = horizontalScrollRef.current;
+
       if (horizontalElement) {
         horizontalElement.scrollLeft = 0;
       }
@@ -304,7 +328,9 @@ export default function RnpPage() {
   useEffect(() => {
     const fetchProducts = async () => {
       const workspaceId = parseRouteParam(params?.id);
+
       if (!workspaceId || !currentFiltersData) return;
+
       const key = JSON.stringify({
         id: workspaceId,
         page: 1,
@@ -315,24 +341,29 @@ export default function RnpPage() {
         sort: currentFiltersData.sort,
         filters: currentFiltersData.filters,
       });
+
       if (lastFetchKeyRef.current === key) return;
+
       lastFetchKeyRef.current = key;
 
       const isAppend = currentLimit > prevLimitRef.current && initialLoadDoneRef.current;
+
       prevLimitRef.current = currentLimit;
 
       if (currentLimit > 10 && !isAppend) {
         setIsLoadingMore(true);
       }
+
       if (isAppend) {
         setIsPrefetching(true);
       }
+
       try {
         const requestId = ++productsRequestIdRef.current;
         const response = await getWbRnpCards<ProductsResponse>(
           {
-            workspaceId: workspaceId,
-            sid: sid,
+            workspaceId,
+            sid,
             page: 1,
             limit: currentLimit,
           },
@@ -341,13 +372,16 @@ export default function RnpPage() {
             ...currentFiltersData,
           },
         );
+
         if (productsRequestIdRef.current !== requestId) return;
+
         const productsData = response?.data || [];
         const prevCount = isAppend ? productsCountRef.current : 0;
 
         if (isAppend && productsData.length <= prevCount) {
           setIsPrefetching(false);
           setHasMore(false);
+
           return;
         }
 
@@ -364,13 +398,17 @@ export default function RnpPage() {
                 setComputedMetrics((prevMetrics) => {
                   const next = new Map(prevMetrics);
                   const startIdx = prev.length;
+
                   for (let i = 0; i < newItems.length; i++) {
                     const idx = startIdx + i;
+
                     if (newItems[i]) {
                       const metrics = buildProductData(newItems[i]);
+
                       next.set(idx, metrics);
                     }
                   }
+
                   return next;
                 });
               });
@@ -382,15 +420,19 @@ export default function RnpPage() {
 
             try {
               const initialCount = Math.min(6, productsData.length);
+
               startTransition(() =>
                 setComputedMetrics(() => {
                   const next = new Map();
+
                   for (let i = 0; i < initialCount; i++) {
                     if (productsData[i]) {
                       const metrics = buildProductData(productsData[i]);
+
                       next.set(i, metrics);
                     }
                   }
+
                   return next;
                 }),
               );
@@ -426,23 +468,28 @@ export default function RnpPage() {
                   .slice(prevCount)
                   .filter((p) => !existingIds.has(p.id));
                 const newProducts = [...prev, ...newItems];
+
                 productsCountRef.current = newProducts.length;
+
                 return newProducts;
               });
               setWarningsOpenState((prev) => {
                 const newState = { ...prev };
                 const existingIds = new Set(Object.keys(prev));
+
                 transformedProducts.slice(prevCount).forEach((product) => {
                   if (!existingIds.has(product.id)) {
                     newState[product.id] = false;
                   }
                 });
+
                 return newState;
               });
             } else {
               setProducts(transformedProducts);
               productsCountRef.current = transformedProducts.length;
               const newWarningsState: Record<string, boolean> = {};
+
               transformedProducts.forEach((product) => {
                 newWarningsState[product.id] = false;
               });
@@ -456,6 +503,7 @@ export default function RnpPage() {
         } else {
           setHasMore(true);
         }
+
         setInitialLoadDone(true);
         initialLoadDoneRef.current = true;
         prefetchTriggeredRef.current = false;
@@ -466,6 +514,7 @@ export default function RnpPage() {
         if (currentLimit > 10 && !isAppend) {
           setIsLoadingMore(false);
         }
+
         if (isAppend) {
           setIsPrefetching(false);
         }
@@ -483,6 +532,7 @@ export default function RnpPage() {
     (e: UIEvent<HTMLDivElement>) => {
       const element = e.currentTarget as HTMLDivElement;
       const left = element.scrollLeft;
+
       scheduleScrollbarSync(left);
     },
     [scheduleScrollbarSync],
@@ -491,11 +541,15 @@ export default function RnpPage() {
   useEffect(() => {
     const initializeScrollbar = () => {
       const element = horizontalScrollRef.current;
+
       if (element && scrollbarRef.current) {
         const max = element.scrollWidth - element.clientWidth;
+
         maxHorizontalScrollRef.current = max;
+
         if (max > 0) {
           const currentPosition = element.scrollLeft || 0;
+
           scheduleScrollbarSync(currentPosition);
         }
       }
@@ -523,10 +577,12 @@ export default function RnpPage() {
   useEffect(() => {
     if (products.length === 0 || productsApiData.length === 0) {
       setComputedMetrics(new Map());
+
       return;
     }
 
     const newQueue = products.map((_, index) => index).filter((idx) => !computedMetrics.has(idx));
+
     computationQueueRef.current = newQueue;
 
     const computeChunk = () => {
@@ -550,6 +606,7 @@ export default function RnpPage() {
 
       indicesToCompute.forEach((idx) => {
         const queueIndex = computationQueueRef.current.indexOf(idx);
+
         if (queueIndex !== -1) {
           computationQueueRef.current.splice(queueIndex, 1);
         }
@@ -557,8 +614,10 @@ export default function RnpPage() {
 
       setComputedMetrics((prev) => {
         const newMap = new Map(prev);
+
         indicesToCompute.forEach((index) => {
           const productApiData = productsApiData[index];
+
           if (productApiData && !newMap.has(index)) {
             newMap.set(
               index,
@@ -566,6 +625,7 @@ export default function RnpPage() {
             );
           }
         });
+
         return newMap;
       });
 
@@ -587,12 +647,13 @@ export default function RnpPage() {
     computeChunk();
   }, [products, productsApiData]);
 
-  const productsWithMetrics = useMemo(() => {
-    return products
+  const productsWithMetrics = useMemo(() => products
       .map((product, index) => {
         const productApiData = productsApiData[index];
         const productMetrics = computedMetrics.get(index);
+
         if (!productApiData || !productMetrics) return null;
+
         return {
           product,
           productMetrics,
@@ -605,20 +666,18 @@ export default function RnpPage() {
           product: ProductData;
           productMetrics: ReturnType<typeof buildProductData>;
         } => item !== null,
-      );
-  }, [products, productsApiData, computedMetrics]);
+      ), [products, productsApiData, computedMetrics]);
 
-  const productsActionLogs = useMemo(() => {
-    return productsApiData.map((productApiData) => {
+  const productsActionLogs = useMemo(() => productsApiData.map((productApiData) => {
       if (!productApiData?.daily) return undefined;
+
       return productApiData.daily
         .filter((day) => day.actionLog && day.actionLog.length > 0)
         .map((day) => ({
           date: day.date,
           actionLog: day.actionLog || [],
         }));
-    });
-  }, [productsApiData]);
+    }), [productsApiData]);
 
   const toggleWarning = useCallback((id: string) => {
     setWarningsOpenState((prev) => ({
@@ -629,16 +688,19 @@ export default function RnpPage() {
 
   const warningToggleCallbacks = useMemo(() => {
     const callbacks = new Map<string, () => void>();
+
     products.forEach((product) => {
       if (!callbacks.has(product.id)) {
         callbacks.set(product.id, () => toggleWarning(product.id));
       }
     });
+
     return callbacks;
   }, [products, toggleWarning]);
 
   const productRefCallbacks = useMemo(() => {
     const callbacks = new Map<number, (el: HTMLDivElement | null) => void>();
+
     products.forEach((_, index) => {
       if (!callbacks.has(index)) {
         callbacks.set(index, (el: HTMLDivElement | null) => {
@@ -646,12 +708,14 @@ export default function RnpPage() {
         });
       }
     });
+
     return callbacks;
   }, [products.length]);
 
   useEffect(() => {
     if (products.length > 0) {
       const initialVisible = new Set([0, 1, 2].filter((i) => i < products.length));
+
       setVisibleProductIndices(initialVisible);
       visibleProductIndicesRef.current = initialVisible;
     }
@@ -690,6 +754,7 @@ export default function RnpPage() {
 
         indicesToCompute.forEach((idx) => {
           const queueIndex = computationQueueRef.current.indexOf(idx);
+
           if (queueIndex !== -1) {
             computationQueueRef.current.splice(queueIndex, 1);
           }
@@ -697,8 +762,10 @@ export default function RnpPage() {
 
         setComputedMetrics((prev) => {
           const newMap = new Map(prev);
+
           indicesToCompute.forEach((index) => {
             const productApiData = productsApiData[index];
+
             if (productApiData && !newMap.has(index)) {
               newMap.set(
                 index,
@@ -706,6 +773,7 @@ export default function RnpPage() {
               );
             }
           });
+
           return newMap;
         });
 
@@ -736,6 +804,7 @@ export default function RnpPage() {
 
     if (!isBrowser || !supportsIntersectionObserver) {
       setVisibleProductIndices(new Set(products.map((_, index) => index)));
+
       return;
     }
 
@@ -744,11 +813,14 @@ export default function RnpPage() {
         (entries) => {
           setVisibleProductIndices((prev) => {
             const newSet = new Set(prev);
+
             entries.forEach((entry) => {
               const target = entry.target as HTMLElement;
               const indexStr = target.getAttribute('data-product-index');
+
               if (indexStr !== null) {
                 const index = parseInt(indexStr, 10);
+
                 if (!isNaN(index)) {
                   if (entry.isIntersecting) {
                     newSet.add(index);
@@ -756,6 +828,7 @@ export default function RnpPage() {
                 }
               }
             });
+
             return newSet;
           });
         },
@@ -786,10 +859,13 @@ export default function RnpPage() {
 
     const isBrowser = typeof window !== 'undefined';
     const supportsIntersectionObserver = isBrowser && 'IntersectionObserver' in window;
+
     if (!isBrowser || !supportsIntersectionObserver) return;
 
     if (!initialLoadDone) return;
+
     const scrollContainer = horizontalScrollRef.current;
+
     if (!scrollContainer) return;
 
     const obs = new IntersectionObserver(
@@ -797,11 +873,14 @@ export default function RnpPage() {
         entries.forEach((entry) => {
           if (!infiniteArmedRef.current) {
             infiniteArmedRef.current = true;
+
             return;
           }
+
           if (entry.isIntersecting && !prefetchTriggeredRef.current) {
             prefetchTriggeredRef.current = true;
             const nextLimit = currentLimit + 5;
+
             setCurrentLimit(nextLimit);
           }
         });
@@ -812,7 +891,9 @@ export default function RnpPage() {
         threshold: 0.01,
       },
     );
+
     if (sentinelRef.current) obs.observe(sentinelRef.current);
+
     return () => obs.disconnect();
   }, [hasMore, isLoadingMore, isPrefetching, initialLoadDone, currentLimit]);
 
@@ -838,8 +919,7 @@ export default function RnpPage() {
               onDatesDataChange={setDatesData}
             />
 
-            {products.map((product, index) => {
-              return (
+            {products.map((product, index) => (
                 <RnpProductItem
                   key={product.id}
                   product={product}
@@ -854,8 +934,7 @@ export default function RnpPage() {
                   onProductRef={productRefCallbacks.get(index) || (() => {})}
                   onTagsChange={handleTagsChange}
                 />
-              );
-            })}
+              ))}
 
             {(isLoadingMore || isPrefetching) && (
               <div className="flex items-center justify-center py-6 w-full">

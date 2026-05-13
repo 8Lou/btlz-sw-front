@@ -67,6 +67,7 @@ const Checkbox = ({
 }: CheckboxProps) => {
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
+
     if (!disabled && onChange) {
       onChange(!checked);
     }
@@ -99,8 +100,11 @@ const Checkbox = ({
 
   const getCheckmarkColor = () => {
     if (keepActiveCheckedStyle) return 'white';
+
     if (disabled) return 'var(--color-gray-500)';
+
     if (isLightVariant) return 'var(--color-primary-500)';
+
     return 'white';
   };
 

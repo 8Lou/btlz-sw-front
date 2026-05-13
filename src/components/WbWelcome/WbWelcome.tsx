@@ -1,4 +1,5 @@
 'use client';
+
 import React, { useState } from 'react';
 import Image from 'next/image';
 import Button from '@/shared/ui/button/Button';
@@ -41,13 +42,16 @@ export default function WbWelcome() {
 
   const startProcess = async () => {
     setShowInstruction(false);
+
     if (!token) {
       showToast('Введите токен', ToastType.Error);
       setError(true);
+
       return;
     }
 
     setLoading(true);
+
     try {
       const response = await initializeWbCabinetToken<{
         wbCabinet: {
@@ -79,6 +83,7 @@ export default function WbWelcome() {
       }
 
       const updatedUser = await refreshUser();
+
       await loadAllWorkspaces(updatedUser || undefined);
 
       showToast('Токен успешно добавлен!', ToastType.Access);
@@ -111,6 +116,7 @@ export default function WbWelcome() {
     }
 
     const targetRoute = getRoute(routes.RNP, targetWorkspaceId);
+
     router.push(targetRoute);
   };
 
@@ -183,6 +189,7 @@ export default function WbWelcome() {
               onPaste={(e) => {
                 e.preventDefault();
                 const pastedText = e.clipboardData.getData('text/plain').replace(/\s/g, '');
+
                 setToken(pastedText);
               }}
             />

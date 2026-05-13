@@ -123,7 +123,9 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
           config.format === CELL_FORMAT.RUB
             ? formatCurrencyRubNullable(absValue)
             : formatSignedPercentDelta(absValue, 1);
+
         if (formatted == null) return '';
+
         return value != null && value < 0 ? `-${formatted}` : formatted;
       },
     },

@@ -120,18 +120,25 @@ const LazyCharts: React.FC<{ charts: DualChartData[]; dates?: string[] }> = ({ c
   useEffect(() => {
     if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
       setVisible(new Set(charts.map((_, i) => i)));
+
       return;
     }
+
     const obs = new IntersectionObserver(
       (entries) => {
         setVisible((prev) => {
           const next = new Set(prev);
+
           entries.forEach((entry) => {
             const idxStr = (entry.target as HTMLElement).getAttribute('data-chart-index');
+
             if (!idxStr) return;
+
             const idx = parseInt(idxStr, 10);
+
             if (!isNaN(idx) && entry.isIntersecting) next.add(idx);
           });
+
           return next;
         });
       },
@@ -144,6 +151,7 @@ const LazyCharts: React.FC<{ charts: DualChartData[]; dates?: string[] }> = ({ c
         obs.observe(el);
       }
     });
+
     return () => obs.disconnect();
   }, [charts.length]);
 
@@ -184,14 +192,12 @@ const LazyCharts: React.FC<{ charts: DualChartData[]; dates?: string[] }> = ({ c
 const formatActionLog = (
   actionLog: { date: string | Date; actionLog: string[] }[] = [],
   datesData: DateData[],
-) => {
-  return actionLog.concat(
+) => actionLog.concat(
     Array(Math.max(0, datesData.length - (actionLog?.length || 0))).fill({
       date: '',
       actionLog: [],
     }),
   );
-};
 
 const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
   checkboxStates,
@@ -475,6 +481,7 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                           {dateItem.values.map((valuePair, index) => {
                             const isLastRow = index === dateItem.values.length - 1;
                             const colorPair = dateItem.colors?.[index];
+
                             return (
                               <div
                                 key={index}
@@ -507,6 +514,7 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                         {isLastInWeek &&
                           weekCols.map(([_key, colValues, colors], colIdx) => {
                             const isPercentCol = colIdx === 2;
+
                             return (
                               <div
                                 key={`ws-${dateIndex}-${colIdx}`}
@@ -521,6 +529,7 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                                   const [top, bot] = colValues[rowIdx] ?? ['', ''];
                                   const topColor = colors?.[rowIdx]?.[0];
                                   const botColor = colors?.[rowIdx]?.[1];
+
                                   return (
                                     <div
                                       key={rowIdx}
@@ -579,18 +588,27 @@ export const ProductMetricsTable = React.memo(
   ProductMetricsTableComponent,
   (prevProps, nextProps) => {
     if (prevProps.warningsOpen !== nextProps.warningsOpen) return false;
+
     if (prevProps.productData !== nextProps.productData) return false;
+
     if (prevProps.onWarningsToggle !== nextProps.onWarningsToggle) return false;
+
     if (
       prevProps.checkboxStates.showActualDataCharts !==
       nextProps.checkboxStates.showActualDataCharts
     )
       return false;
+
     if (prevProps.dayPlanData !== nextProps.dayPlanData) return false;
+
     if (prevProps.clicksData !== nextProps.clicksData) return false;
+
     if (prevProps.monthlyForecastData !== nextProps.monthlyForecastData) return false;
+
     if (prevProps.datesData !== nextProps.datesData) return false;
+
     if (prevProps.chartDates !== nextProps.chartDates) return false;
+
     if (prevProps.chartFor30days !== nextProps.chartFor30days) return false;
 
     return true;

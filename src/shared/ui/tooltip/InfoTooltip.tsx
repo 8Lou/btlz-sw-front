@@ -50,13 +50,11 @@ const InfoTooltip = ({
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    return () => {
+  useEffect(() => () => {
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
       }
-    };
-  }, []);
+    }, []);
 
   const handleTooltipMouseEnter = () => {
     if (clickable) {
@@ -68,6 +66,7 @@ const InfoTooltip = ({
     if (persistentlyVisible || !clickable) {
       return;
     }
+
     setShowTooltip(false);
   };
 
@@ -81,6 +80,7 @@ const InfoTooltip = ({
 
   const handleMouseEnter = (event: React.MouseEvent<HTMLDivElement>) => {
     const target = event.target;
+
     if (target instanceof Element) {
       const blocker = target.closest('[data-stop-parent-tooltip]');
       const currentTarget = event.currentTarget;
@@ -108,6 +108,7 @@ const InfoTooltip = ({
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
+
     if (!clickable) {
       setShowTooltip(false);
     }
@@ -123,9 +124,11 @@ const InfoTooltip = ({
     switch (position) {
       case 'top':
         top = rect.top - 8;
+
         if (top < 10) {
           top = rect.bottom + 8;
         }
+
         break;
       case 'bottom':
         top = rect.bottom + 8;
@@ -157,8 +160,10 @@ const InfoTooltip = ({
     window.addEventListener('resize', handleUpdate);
 
     const resizeObserver = new ResizeObserver(handleUpdate);
+
     if (triggerRef.current) {
       resizeObserver.observe(triggerRef.current);
+
       if (triggerRef.current.parentElement) {
         resizeObserver.observe(triggerRef.current.parentElement);
       }

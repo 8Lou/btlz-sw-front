@@ -9,6 +9,7 @@ export function saveToLocalStorage(key: string, value: unknown) {
 export function readFromLocalStorage(key: string) {
   if (typeof window !== 'undefined') {
     const item = window.localStorage.getItem(key);
+
     return item ? JSON.parse(item) : null;
   }
 }
@@ -21,7 +22,9 @@ export function removeFromLocalStorage(key: string) {
 
 export function parseRouteParam(param: string | string[] | undefined): number | undefined {
   if (!param) return undefined;
+
   const paramStr = Array.isArray(param) ? param[0] : param;
   const numId = Number(paramStr);
+
   return isNaN(numId) ? undefined : numId;
 }

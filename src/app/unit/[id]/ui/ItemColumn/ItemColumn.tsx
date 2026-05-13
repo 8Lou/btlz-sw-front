@@ -11,11 +11,14 @@ const ItemColumn = ({ row, table }: { row: Row<UnitRow>; table: Table<UnitRow> }
   function handleClick(e: React.MouseEvent): void {
     if (e.shiftKey) {
       row.toggleSelected();
+
       return;
     }
 
     const isSelected = row.getIsSelected();
+
     table.resetRowSelection();
+
     if (!isSelected) {
       row.toggleSelected(true);
     }

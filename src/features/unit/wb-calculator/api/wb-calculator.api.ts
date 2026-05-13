@@ -17,7 +17,7 @@ const BASE_URL = `${API_URL}/wb-unit/calculators`;
 export class WbCalculatorApi {
   async calcDrr(workspaceId: number, data: DrrCalculatorRequest): Promise<DrrCalculatorResponse> {
     const res = await fetch(
-      `${BASE_URL}/drr?` + new URLSearchParams({ workspaceId: workspaceId.toString() }),
+      `${BASE_URL}/drr?${  new URLSearchParams({ workspaceId: workspaceId.toString() })}`,
       {
         method: 'POST',
         headers: {
@@ -27,6 +27,7 @@ export class WbCalculatorApi {
         body: JSON.stringify(data),
       },
     );
+
     return handleResponse<DrrCalculatorResponse>(res);
   }
 
@@ -35,7 +36,7 @@ export class WbCalculatorApi {
     data: WithAdvCalculatorRequest,
   ): Promise<WithAdvCalculatorResponse> {
     const res = await fetch(
-      `${BASE_URL}/with-adv?` + new URLSearchParams({ workspaceId: workspaceId.toString() }),
+      `${BASE_URL}/with-adv?${  new URLSearchParams({ workspaceId: workspaceId.toString() })}`,
       {
         method: 'POST',
         headers: {
@@ -45,6 +46,7 @@ export class WbCalculatorApi {
         body: JSON.stringify(data),
       },
     );
+
     return handleResponse<WithAdvCalculatorResponse>(res);
   }
 
@@ -53,8 +55,8 @@ export class WbCalculatorApi {
     data: MargWithoutDrrCalculatorRequest,
   ): Promise<MargWithoutDrrCalculatorResponse> {
     const res = await fetch(
-      `${BASE_URL}/marg-without-drr?` +
-        new URLSearchParams({ workspaceId: workspaceId.toString() }),
+      `${BASE_URL}/marg-without-drr?${ 
+        new URLSearchParams({ workspaceId: workspaceId.toString() })}`,
       {
         method: 'POST',
         headers: {
@@ -64,6 +66,7 @@ export class WbCalculatorApi {
         body: JSON.stringify(data),
       },
     );
+
     return handleResponse<MargWithoutDrrCalculatorResponse>(res);
   }
 
@@ -72,7 +75,7 @@ export class WbCalculatorApi {
     data: MargWithDrrCalculatorRequest,
   ): Promise<MargWithDrrCalculatorResponse> {
     const res = await fetch(
-      `${BASE_URL}/marg-with-drr?` + new URLSearchParams({ workspaceId: workspaceId.toString() }),
+      `${BASE_URL}/marg-with-drr?${  new URLSearchParams({ workspaceId: workspaceId.toString() })}`,
       {
         method: 'POST',
         headers: {
@@ -82,6 +85,7 @@ export class WbCalculatorApi {
         body: JSON.stringify(data),
       },
     );
+
     return handleResponse<MargWithDrrCalculatorResponse>(res);
   }
 }

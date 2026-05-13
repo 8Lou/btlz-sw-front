@@ -6,6 +6,7 @@ export async function getWbCardsFilterOptions(
   workspaceId: number,
 ): Promise<WbCardsFiltersResponse> {
   const url = new URL(`${API_URL}/wb-filters/wb-cards`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   return apiJson<WbCardsFiltersResponse>(url.toString(), {
@@ -15,6 +16,7 @@ export async function getWbCardsFilterOptions(
 
 export async function getWbCards<T = WbCardsResponse>(workspaceId: number): Promise<T> {
   const url = new URL(`${API_URL}/wb-cards`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   return apiJson<T>(url.toString(), {
@@ -27,6 +29,7 @@ export async function searchWbCards(
   body: WbCardsSearchRequest,
 ): Promise<WbCardsResponse> {
   const url = new URL(`${API_URL}/wb-cards/search`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   return apiJson<WbCardsResponse>(url.toString(), {

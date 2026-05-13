@@ -17,7 +17,7 @@ import ToastAnchor from '@/hooks/ToastAnchor';
 import { ToastType } from '@/contexts/ToastContext/types';
 import styles from './RegistrationPage.module.scss';
 
-function RegistrationForm() {
+const RegistrationForm = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
@@ -33,6 +33,7 @@ function RegistrationForm() {
 
     if (password !== passwordConfirm) {
       showToast('Пароли не совпадают', ToastType.Warning);
+
       return;
     }
 

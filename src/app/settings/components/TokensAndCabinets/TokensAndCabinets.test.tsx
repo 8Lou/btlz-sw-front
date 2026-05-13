@@ -30,8 +30,7 @@ jest.mock('@/api/api', () => ({
   updateWorkspace: jest.fn(),
 }));
 
-jest.mock('@/shared/ui/editable-input', () => {
-  return function EditableInput({
+jest.mock('@/shared/ui/editable-input', () => function EditableInput({
     value,
     onSave,
     disabled,
@@ -98,8 +97,7 @@ jest.mock('@/shared/ui/editable-input', () => {
         )}
       </div>
     );
-  };
-});
+  });
 
 import { useAuth } from '@/contexts/AuthContext';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
@@ -136,6 +134,7 @@ describe('TokensAndCabinets - Role-based Access Control', () => {
       render(<TokensAndCabinets workspaceId="1" users={mockUsersData} />);
 
       const addButton = screen.getByRole('button', { name: /добавить токен/i });
+
       expect(addButton).toBeInTheDocument();
       expect(addButton).not.toBeDisabled();
     });
@@ -166,6 +165,7 @@ describe('TokensAndCabinets - Role-based Access Control', () => {
       render(<TokensAndCabinets workspaceId="1" users={mockUsersData} />);
 
       const deleteButtons = screen.queryAllByRole('button', { name: /удалить/i });
+
       if (deleteButtons.length > 0) {
         deleteButtons.forEach((btn) => {
           expect(btn).not.toBeDisabled();
@@ -201,6 +201,7 @@ describe('TokensAndCabinets - Role-based Access Control', () => {
       render(<TokensAndCabinets workspaceId="1" users={mockUsersData} />);
 
       const addButton = screen.getByRole('button', { name: /добавить токен/i });
+
       expect(addButton).toBeInTheDocument();
       expect(addButton).toBeDisabled();
     });
@@ -231,6 +232,7 @@ describe('TokensAndCabinets - Role-based Access Control', () => {
       render(<TokensAndCabinets workspaceId="1" users={mockUsersData} />);
 
       const deleteButtons = screen.queryAllByRole('button', { name: /удалить/i });
+
       deleteButtons.forEach((btn) => {
         expect(btn).toBeDisabled();
       });
@@ -246,6 +248,7 @@ describe('TokensAndCabinets - Role-based Access Control', () => {
     it('should render EditableInput with workspace name for Owner', () => {
       const mockUser = createMockUser({ id: 1 });
       const mockWorkspace = createMockWorkspace(1);
+
       mockWorkspace.name = 'My Workspace';
 
       mockUseAuth.mockReturnValue({
@@ -276,6 +279,7 @@ describe('TokensAndCabinets - Role-based Access Control', () => {
     it('should disable EditableInput for Admin', () => {
       const mockUser = createMockUser({ id: 2 });
       const mockWorkspace = createMockWorkspace(1);
+
       mockWorkspace.name = 'My Workspace';
 
       mockUseAuth.mockReturnValue({
@@ -300,6 +304,7 @@ describe('TokensAndCabinets - Role-based Access Control', () => {
       render(<TokensAndCabinets workspaceId="1" users={mockUsersData} />);
 
       const editButton = screen.queryByTestId('editable-input-edit');
+
       expect(editButton).not.toBeInTheDocument();
       expect(screen.getByTestId('editable-input-view')).toBeInTheDocument();
     });
@@ -308,6 +313,7 @@ describe('TokensAndCabinets - Role-based Access Control', () => {
       const user = userEvent.setup();
       const mockUser = createMockUser({ id: 1 });
       const mockWorkspace = createMockWorkspace(1);
+
       mockWorkspace.name = 'Old Name';
       const mockRefresh = jest.fn().mockResolvedValue(undefined);
       const mockLoadAllWorkspaces = jest.fn().mockResolvedValue(undefined);
@@ -336,13 +342,16 @@ describe('TokensAndCabinets - Role-based Access Control', () => {
       render(<TokensAndCabinets workspaceId="1" users={mockUsersData} />);
 
       const editButton = screen.getByTestId('editable-input-edit');
+
       await user.click(editButton);
 
       const input = screen.getByTestId('editable-input-field');
+
       await user.clear(input);
       await user.type(input, 'New Name');
 
       const saveButton = screen.getByTestId('editable-input-save');
+
       await user.click(saveButton);
 
       await waitFor(() => {
@@ -358,6 +367,7 @@ describe('TokensAndCabinets - Role-based Access Control', () => {
     it('should not update workspace name when Admin tries to edit', () => {
       const mockUser = createMockUser({ id: 2 });
       const mockWorkspace = createMockWorkspace(1);
+
       mockWorkspace.name = 'My Workspace';
 
       mockUseAuth.mockReturnValue({
@@ -382,6 +392,7 @@ describe('TokensAndCabinets - Role-based Access Control', () => {
       render(<TokensAndCabinets workspaceId="1" users={mockUsersData} />);
 
       const editButton = screen.queryByTestId('editable-input-edit');
+
       expect(editButton).not.toBeInTheDocument();
       expect(mockUpdateWorkspace).not.toHaveBeenCalled();
     });
@@ -390,6 +401,7 @@ describe('TokensAndCabinets - Role-based Access Control', () => {
       const user = userEvent.setup();
       const mockUser = createMockUser({ id: 1 });
       const mockWorkspace = createMockWorkspace(1);
+
       mockWorkspace.name = 'Old Name';
 
       mockUseAuth.mockReturnValue({
@@ -416,13 +428,16 @@ describe('TokensAndCabinets - Role-based Access Control', () => {
       render(<TokensAndCabinets workspaceId="1" users={mockUsersData} />);
 
       const editButton = screen.getByTestId('editable-input-edit');
+
       await user.click(editButton);
 
       const input = screen.getByTestId('editable-input-field');
+
       await user.clear(input);
       await user.type(input, 'New Name');
 
       const saveButton = screen.getByTestId('editable-input-save');
+
       await user.click(saveButton);
 
       await waitFor(() => {
@@ -434,6 +449,7 @@ describe('TokensAndCabinets - Role-based Access Control', () => {
     it('should show placeholder when workspace name is empty', () => {
       const mockUser = createMockUser({ id: 1 });
       const mockWorkspace = createMockWorkspace(1);
+
       mockWorkspace.name = '';
 
       mockUseAuth.mockReturnValue({

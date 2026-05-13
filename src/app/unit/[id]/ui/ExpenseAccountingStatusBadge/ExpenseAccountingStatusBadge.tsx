@@ -14,12 +14,12 @@ interface ExpenseAccountingStatusBadgeProps {
   onOpenErrors: () => void;
 }
 
-function ExpenseAccountingStatusBadge({
+const ExpenseAccountingStatusBadge = ({
   statuses,
   errors,
   isConnected,
   onOpenErrors,
-}: ExpenseAccountingStatusBadgeProps) {
+}: ExpenseAccountingStatusBadgeProps) => {
   const processingCount = Object.values(statuses).filter(
     (s) => s.status === UnitStatusType.PROCESSING,
   ).length;

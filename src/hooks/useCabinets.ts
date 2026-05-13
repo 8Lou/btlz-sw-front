@@ -13,6 +13,7 @@ export const useCabinets = (): { cabinets: Cabinet[]; loading: boolean } => {
   useEffect(() => {
     if (!workspaceId) {
       setCabinets([]);
+
       return;
     }
 
@@ -23,6 +24,7 @@ export const useCabinets = (): { cabinets: Cabinet[]; loading: boolean } => {
     getUsers<GetUsersResponse>(workspaceId)
       .then((res) => {
         const allCabinets = getAllCabinetsFromMembers(res.data || []);
+
         setCabinets(allCabinets);
       })
       .catch((error) => {

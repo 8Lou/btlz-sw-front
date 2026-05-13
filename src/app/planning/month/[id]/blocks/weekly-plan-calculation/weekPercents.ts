@@ -20,9 +20,12 @@ export function getCurrentPcts(
   if (!planMonth || planMonth <= 0) return [0, 0, 0, 0, 0];
 
   const allNull = weekSums.every((s) => s == null);
+
   if (allNull) {
     const totalDays = daysInWeek.reduce((sum, d) => sum + d, 0);
+
     if (totalDays === 0) return [0, 0, 0, 0, 0];
+
     return daysInWeek.map((d) => d / totalDays) as WeekTuple<number>;
   }
 
@@ -42,6 +45,7 @@ export function rescalePcts(
 ): WeekTuple<number> {
   const clampedNew = Math.max(0, Math.min(1, newPct));
   const out = [...prev] as WeekTuple<number>;
+
   out[targetIdx] = clampedNew;
 
   const remaining = 1 - clampedNew;
@@ -50,9 +54,11 @@ export function rescalePcts(
 
   if (oldOthersSum > 1e-9) {
     const scale = remaining / oldOthersSum;
+
     for (const i of otherIdxs) out[i] = Math.max(0, prev[i]) * scale;
   } else {
     const otherDaysSum = otherIdxs.reduce((s, i) => s + daysInWeek[i], 0);
+
     if (otherDaysSum > 0) {
       for (const i of otherIdxs) out[i] = remaining * (daysInWeek[i] / otherDaysSum);
     } else {

@@ -20,6 +20,7 @@ export default function RequestedPositionCell({ row }: { row: Row<MonthlyPlannin
     }
 
     const index = clusters.indexOf(mainCluster);
+
     if (index < 0 || index >= searchPositions.length) {
       return null;
     }

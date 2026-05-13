@@ -38,17 +38,20 @@ export const DropdownMenu = ({
 
   const filteredOptions = useMemo(() => {
     const q = searchValue.toLowerCase();
+
     return options.filter((option) => option.toLowerCase().includes(q));
   }, [options, searchValue]);
 
   const handleToggle = (value: string) => {
     if (hasAllOption && allOptionValue && value === allOptionValue) {
       setTempSelected((prev) => (prev.includes(allOptionValue) ? [] : [allOptionValue]));
+
       return;
     }
 
     setTempSelected((prev) => {
       const next = hasAllOption && allOptionValue ? prev.filter((v) => v !== allOptionValue) : prev;
+
       return next.includes(value) ? next.filter((v) => v !== value) : [...next, value];
     });
   };
@@ -56,6 +59,7 @@ export const DropdownMenu = ({
   const handleSelectAll = () => {
     if (hasAllOption && allOptionValue) {
       setTempSelected((prev) => (prev.includes(allOptionValue) ? [] : [allOptionValue]));
+
       return;
     }
 

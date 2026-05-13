@@ -10,8 +10,7 @@ export type Props = {
   className?: string;
 };
 
-export function PopoverDeleteMenuContent({ onDeleteClick, label = 'Удалить', className }: Props) {
-  return (
+export const PopoverDeleteMenuContent = ({ onDeleteClick, label = 'Удалить', className }: Props) => (
     <div
       className={clsx(
         'box-border flex w-29 min-w-29 flex-col',
@@ -37,5 +36,4 @@ export function PopoverDeleteMenuContent({ onDeleteClick, label = 'Удалит�
         {label}
       </button>
     </div>
-  );
-}
+  )

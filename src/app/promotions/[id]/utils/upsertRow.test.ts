@@ -74,6 +74,7 @@ describe('promotions upsertRow utils', () => {
 
     it('keeps explicit undefined values for fields present in updates', () => {
       const payload = buildPromotionUpdatePayload({ comment: undefined } as Partial<PromotionRow>);
+
       expect(payload).toEqual({ comment: undefined } satisfies UpdateWbPromotionRequestDto);
     });
   });
@@ -199,6 +200,7 @@ describe('promotions upsertRow utils', () => {
         promoProductCost: 450,
         promoBuyoutCost: 120,
       });
+
       expect(isPromotionDraftValid(draft)).toBe(true);
     });
   });

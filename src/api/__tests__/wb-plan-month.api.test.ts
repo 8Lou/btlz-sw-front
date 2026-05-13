@@ -21,6 +21,7 @@ describe('wb-plan-month.api', () => {
   describe('toMonthIsoString', () => {
     it('formats month number with leading zero', () => {
       const year = new Date().getFullYear();
+
       expect(toMonthIsoString(1)).toBe(`${year}-01-01`);
       expect(toMonthIsoString(9)).toBe(`${year}-09-01`);
       expect(toMonthIsoString(12)).toBe(`${year}-12-01`);
@@ -28,6 +29,7 @@ describe('wb-plan-month.api', () => {
 
     it('pads single digit month with zero', () => {
       const year = new Date().getFullYear();
+
       expect(toMonthIsoString(5)).toBe(`${year}-05-01`);
     });
   });
@@ -58,10 +60,12 @@ describe('wb-plan-month.api', () => {
 
       expect(apiJson).toHaveBeenCalledTimes(1);
       const [url, init] = apiJson.mock.calls[0];
+
       expect(url).toContain('/wb-plan-month/data');
       expect(url).toContain('workspaceId=100');
       expect(init?.method).toBe('POST');
       const body = JSON.parse(init?.body ?? '{}');
+
       expect(body).toHaveProperty('month');
       expect(body).toHaveProperty('nmIds');
       expect(body.nmIds).toEqual([]);
@@ -83,6 +87,7 @@ describe('wb-plan-month.api', () => {
 
       const init = apiJson.mock.calls[0][1];
       const body = JSON.parse(init.body ?? '{}');
+
       expect(body.month).toMatch(/-03-01$/);
       expect(body.filters).toEqual(
         expect.arrayContaining([
@@ -105,6 +110,7 @@ describe('wb-plan-month.api', () => {
 
       const init = apiJson.mock.calls[0][1];
       const body = JSON.parse(init.body ?? '{}');
+
       expect(body.sort).toEqual({ field: 'nmId', direction: 'DESC' });
     });
 
@@ -113,6 +119,7 @@ describe('wb-plan-month.api', () => {
         { nmId: 1, productTitle: 'A' },
         { nmId: 2, productTitle: 'B' },
       ];
+
       apiJson.mockResolvedValue(rows);
 
       const result = await getMonthlyPlanningData(workspaceId);
@@ -122,6 +129,7 @@ describe('wb-plan-month.api', () => {
 
     it('returns response as-is when API returns object with data', async () => {
       const response = { data: [{ nmId: 1 }], pagination: { total: 1 } };
+
       apiJson.mockResolvedValue(response);
 
       const result = await getMonthlyPlanningData(workspaceId);
@@ -156,6 +164,7 @@ describe('wb-plan-month.api', () => {
     it('merges clusters into each row when response has clusters', async () => {
       const rows = [{ nmId: 1, mainCluster: null }];
       const clusters = ['Cluster A', 'Cluster B'];
+
       apiJson.mockResolvedValue({ data: rows, clusters });
 
       const result = await getMonthlyPlanningData(workspaceId);
@@ -180,10 +189,12 @@ describe('wb-plan-month.api', () => {
 
       expect(apiJson).toHaveBeenCalledTimes(1);
       const [url, init] = apiJson.mock.calls[0];
+
       expect(url).toContain('/wb-plan-month/upsert-many');
       expect(url).toContain('workspaceId=100');
       expect(init?.method).toBe('POST');
       const body = JSON.parse(init?.body ?? '{}');
+
       expect(body.data).toHaveLength(2);
       expect(body.data[0]).toMatchObject({
         nmId: 1,
@@ -214,6 +225,7 @@ describe('wb-plan-month.api', () => {
 
       const init = apiJson.mock.calls[0][1];
       const body = JSON.parse(init.body ?? '{}');
+
       expect(body.data[0]).toMatchObject({
         nmId: 1,
         planMonthW1: 10,
@@ -244,6 +256,7 @@ describe('wb-plan-month.api', () => {
 
       const init = apiJson.mock.calls[0][1];
       const body = JSON.parse(init.body ?? '{}');
+
       expect(body.data[0]).toMatchObject({
         nmId: 7,
         sebesRub: null,
@@ -279,6 +292,7 @@ describe('wb-plan-month.api', () => {
         cabinets: [],
         items: [],
       };
+
       apiJson.mockResolvedValue(mockPayload);
 
       const result = await getSkuSelectorData(workspaceId, monthNum, year, {
@@ -290,6 +304,7 @@ describe('wb-plan-month.api', () => {
       expect(result).toEqual(mockPayload);
       const [url] = apiJson.mock.calls[0];
       const parsed = new URL(url as string);
+
       expect(parsed.pathname).toContain('/wb-plan-month/sku-selector');
       expect(parsed.searchParams.get('workspaceId')).toBe('5');
       expect(parsed.searchParams.get('month')).toBe(`${year}-04-01`);

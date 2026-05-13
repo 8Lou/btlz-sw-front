@@ -6,5 +6,6 @@ import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 
 export default function AbcAnalysisCell({ row }: { row: Row<MonthlyPlanningRow> }) {
   const value = row.original.abcCategory ?? '';
+
   return <div className="px-2 py-1 text-sm font-normal text-nowrap">{value}</div>;
 }

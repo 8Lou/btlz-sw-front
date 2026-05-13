@@ -31,6 +31,7 @@ export function exportToExcel<Row>(data: Row[], config: ExportConfig<Row>) {
       if (column.getValue) {
         return column.getValue(row);
       }
+
       return row[column.key];
     }),
   );
@@ -51,14 +52,18 @@ export function exportToExcel<Row>(data: Row[], config: ExportConfig<Row>) {
 
   columns.forEach((col, colIdx) => {
     if (!col.format) return;
+
     const isNumberFormat = /[%₽0#]/.test(col.format);
+
     for (let rowIdx = headerRows.length; rowIdx < worksheetData.length; ++rowIdx) {
       const cellAddress = XLSX.utils.encode_cell({ r: rowIdx, c: colIdx });
       let cell = worksheet[cellAddress];
+
       if (!cell) {
         cell = isNumberFormat ? { t: 'n', v: '' } : { t: 's', v: '' };
         worksheet[cellAddress] = cell;
       }
+
       cell.z = col.format;
     }
   });

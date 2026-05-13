@@ -137,13 +137,18 @@ export default function UnitMain() {
     const resolved: Record<string, string> = {};
     const resolveCategory = (label: string, valueTitle: string) => {
       const source = (filtersData ?? []).find((f) => f.label === label);
+
       if (!source) return;
+
       const v = source.values.find((val) => val.title === valueTitle);
+
       if (v) resolved[source.type] = String(v.value);
     };
+
     if (filterProps.filterCategory && filterProps.filterValue) {
       resolveCategory(filterProps.filterCategory, filterProps.filterValue);
     }
+
     if (filterProps.extraCategory && filterProps.extraValue) {
       resolveCategory(filterProps.extraCategory, filterProps.extraValue);
     }
@@ -200,22 +205,25 @@ export default function UnitMain() {
   const { statuses, errors: calcSignalErrors } = useUnitCalcSignal(id && !isNaN(id) ? [id] : []);
 
   const isMountedRef = useRef(true);
-  useEffect(() => {
-    return () => {
+
+  useEffect(() => () => {
       isMountedRef.current = false;
-    };
-  }, []);
+    }, []);
 
   const refetchRow = useCallback(
     async (nmId: number) => {
       if (!id) return;
+
       try {
         const res = await getUnitData(id, [], 1, 1, {
           ...initialFilters,
           nmId: [String(nmId)],
         });
+
         if (!isMountedRef.current) return;
+
         const updatedRow = res.data[0];
+
         if (updatedRow) {
           patchRow(nmId, updatedRow as unknown as Record<string, unknown>);
         }
@@ -275,10 +283,13 @@ export default function UnitMain() {
 
   const handleExport = async () => {
     const data = await barcodesHistory(id);
+
     if (!data || !data.length) {
       showToast(`Нет доступных данных для экспорта`, ToastType.Warning);
+
       return;
     }
+
     exportToExcel(data, {
       columns: unitExportColumns,
       fileName: 'unit-data.xlsx',
@@ -296,7 +307,7 @@ export default function UnitMain() {
     defaultColumn: { enableSorting: false },
     state: {
       columnVisibility: normalizedColumnVisibility,
-      sorting: sorting,
+      sorting,
     },
     onSortingChange: handleSortingChange,
     initialState: {

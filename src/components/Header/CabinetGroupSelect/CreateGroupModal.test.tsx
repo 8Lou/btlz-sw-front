@@ -73,6 +73,7 @@ describe('CreateGroupModal - Role-based Access Control', () => {
     await user.type(nameInput, 'Test Group');
 
     const submitButton = screen.getByRole('button', { name: /подключить/i });
+
     await user.click(submitButton);
 
     await waitFor(() => {
@@ -110,6 +111,7 @@ describe('CreateGroupModal - Role-based Access Control', () => {
     render(<CreateGroupModal isOpen={true} onClose={mockOnClose} onSuccess={mockOnSuccess} />);
 
     const submitButton = screen.getByRole('button', { name: /подключить/i });
+
     await user.click(submitButton);
 
     await waitFor(() => {

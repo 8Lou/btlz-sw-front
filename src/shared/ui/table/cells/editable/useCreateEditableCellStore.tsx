@@ -14,9 +14,11 @@ export interface EditableCellStore<TRowData, TValue> {
 
 export function useCreateEditableCellStore<TRowData, TValue>() {
   const storeRef = useRef<ReturnType<typeof createEditableCellStore<TRowData, TValue>>>(void 0);
+
   if (!storeRef.current) {
     storeRef.current = createEditableCellStore<TRowData, TValue>();
   }
+
   return storeRef.current;
 }
 
@@ -34,7 +36,9 @@ export function createEditableCellStore<TRowData, TValue>(): StoreApi<
     stopEditing: () => set({ editingCell: null, pendingInitialValue: null }),
     consumePendingInitialValue: () => {
       const v = get().pendingInitialValue;
+
       if (v != null) set({ pendingInitialValue: null });
+
       return v;
     },
   }));

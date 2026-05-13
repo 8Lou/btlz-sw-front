@@ -23,13 +23,12 @@ export const getPinningClassesAndStyles = <TRowData extends RowData>(
   return { className, style };
 };
 
-export const useLeftStickyOffset = <TRowData extends RowData>(table: Table<TRowData>) => {
-  return useMemo(() => {
+export const useLeftStickyOffset = <TRowData extends RowData>(table: Table<TRowData>) => useMemo(() => {
     const leftColumn = table
       .getLeftHeaderGroups()
       .flatMap((g) => g.headers)
       .filter((h) => h.column.getIsPinned() === 'left')
       .pop();
+
     return leftColumn ? leftColumn.getStart('left') + leftColumn.getSize() : undefined;
   }, [table]);
-};

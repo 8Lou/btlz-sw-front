@@ -35,8 +35,11 @@ const Avatar = ({ name, size = 40, variant = 'default', className }: AvatarProps
 
   const getFontSize = () => {
     if (sizeNum <= 30) return '14px';
+
     if (sizeNum <= 40) return '14px';
+
     if (sizeNum <= 56) return '24px';
+
     return `${Math.round(sizeNum * 0.4)}px`;
   };
 

@@ -1,4 +1,5 @@
 'use client';
+
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import React, { useState } from 'react';
 import { Button } from '@/shared/ui/button';

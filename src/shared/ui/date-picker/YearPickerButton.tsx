@@ -17,8 +17,7 @@ export const YearPickerButton = ({
   className,
   displayValue,
   ref,
-}: YearPickerButtonProps) => {
-  return (
+}: YearPickerButtonProps) => (
     <button
       ref={ref}
       type="button"
@@ -40,4 +39,3 @@ export const YearPickerButton = ({
       />
     </button>
   );
-};

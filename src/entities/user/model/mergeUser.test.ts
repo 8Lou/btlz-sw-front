@@ -15,9 +15,11 @@ describe('mergeUser', () => {
   it('keeps prev.workspaceIds when next.workspaceIds is missing', () => {
     const prev = baseUser({ workspaceIds: [3] });
     const next = baseUser({ name: 'B' });
+
     delete (next as unknown as { workspaceIds?: unknown }).workspaceIds;
 
     const merged = mergeUser(prev, next as unknown as User);
+
     expect(merged.workspaceIds).toEqual([3]);
     expect(merged.name).toBe('B');
   });
@@ -25,9 +27,11 @@ describe('mergeUser', () => {
   it('keeps prev.workspaceIds when next.workspaceIds is not an array', () => {
     const prev = baseUser({ workspaceIds: [3] });
     const next = baseUser({ name: 'B' }) as unknown as User;
+
     (next as unknown as { workspaceIds: unknown }).workspaceIds = undefined;
 
     const merged = mergeUser(prev, next);
+
     expect(merged.workspaceIds).toEqual([3]);
   });
 
@@ -36,6 +40,7 @@ describe('mergeUser', () => {
     const next = baseUser({ workspaceIds: [9], name: 'B' });
 
     const merged = mergeUser(prev, next);
+
     expect(merged.workspaceIds).toEqual([9]);
     expect(merged.name).toBe('B');
   });

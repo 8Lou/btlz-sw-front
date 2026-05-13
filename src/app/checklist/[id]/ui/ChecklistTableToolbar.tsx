@@ -6,6 +6,7 @@ import { FilterPopoverTrigger, FilterPopoverContent } from '@/shared/ui/filter-p
 import { FilterPopoverRenderContext } from '@/shared/ui/filter-popover/FilterPopoverTrigger';
 import type { ComponentProps } from 'react';
 import { useState } from 'react';
+
 type FilterContentProps = ComponentProps<typeof FilterPopoverContent>;
 
 interface Props {
@@ -20,7 +21,7 @@ interface Props {
   onFilterReset: () => void;
 }
 
-export function ChecklistTableToolbar({
+export const ChecklistTableToolbar = ({
   generalTitle,
   nmId,
   vendorCode,
@@ -30,7 +31,7 @@ export function ChecklistTableToolbar({
   filterProps,
   onFilterApply,
   onFilterReset,
-}: Props) {
+}: Props) => {
   const [filterOpen, setFilterOpen] = useState(false);
   const handleFilterApply = (ctx: FilterPopoverRenderContext) => {
     onFilterApply();

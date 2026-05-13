@@ -23,6 +23,7 @@ const defaultProductFilter = <TRow extends Row>(row: TRow, selectedProduct: stri
 
   const nmIdValue = 'nm_id' in row ? row.nm_id : undefined;
   const parsedNmId = typeof nmIdValue === 'number' ? nmIdValue : Number(nmIdValue);
+
   return Number.isFinite(parsedNmId) && parsedNmId === Number(selectedProduct);
 };
 
@@ -35,17 +36,20 @@ const defaultDateFilter = <TRow extends Row>(
   }
 
   const dateValue = 'date' in row ? row.date : undefined;
+
   if (!dateValue) {
     return false;
   }
 
   const rowDate = new Date(String(dateValue));
+
   if (Number.isNaN(rowDate.getTime())) {
     return false;
   }
 
   const fromDate = dateRange.from ? new Date(dateRange.from) : null;
   const toDate = dateRange.to ? new Date(dateRange.to) : null;
+
   return (!fromDate || rowDate >= fromDate) && (!toDate || rowDate <= toDate);
 };
 
@@ -94,14 +98,17 @@ export function useTableData<TRow extends Row>({
 
       if (sortConfig.direction === 'asc') {
         if (aIsNull) return 1;
+
         if (bIsNull) return -1;
       } else {
         if (aIsNull) return -1;
+
         if (bIsNull) return 1;
       }
 
       if (typeof aValue === 'number' && typeof bValue === 'number') {
         const result = sortConfig.direction === 'asc' ? aValue - bValue : bValue - aValue;
+
         return result;
       }
 
@@ -109,6 +116,7 @@ export function useTableData<TRow extends Row>({
         sortConfig.direction === 'asc'
           ? String(aValue).localeCompare(String(bValue))
           : String(bValue).localeCompare(String(aValue));
+
       return result;
     });
 
@@ -145,12 +153,15 @@ export function useTableData<TRow extends Row>({
 
   const totals = useMemo(() => {
     const totalsObj: Record<string, number> = {};
+
     summableColumns?.forEach((col) => {
       totalsObj[col as string] = filteredData.reduce((sum, row) => {
         const value = row[col];
+
         return sum + (typeof value === 'number' ? value : 0);
       }, 0);
     });
+
     return totalsObj;
   }, [filteredData, summableColumns]);
 

@@ -18,6 +18,7 @@ const PROMOTIONS_API_URL = USE_PROMOTIONS_MOCK
 
 export async function getPromotions(workspaceId: number): Promise<PromotionData> {
   const url = new URL(`${PROMOTIONS_API_URL}/wb-promotion`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   const res = await fetch(url.toString(), {
@@ -33,6 +34,7 @@ export async function createPromotion(
   payload: CreateWbPromotionRequestDto,
 ): Promise<CreateWbPromotionResponseDto> {
   const url = new URL(`${PROMOTIONS_API_URL}/wb-promotion`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   const res = await fetch(url.toString(), {
@@ -50,6 +52,7 @@ export async function updatePromotion(
   payload: UpdateWbPromotionRequestDto,
 ): Promise<UpdateWbPromotionResponseDto> {
   const url = new URL(`${PROMOTIONS_API_URL}/wb-promotion/${id}`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   const res = await fetch(url.toString(), {
@@ -66,6 +69,7 @@ export async function deletePromotion(
   id: string,
 ): Promise<DeleteWbPromotionResponseDto> {
   const url = new URL(`${PROMOTIONS_API_URL}/wb-promotion/${id}`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   const res = await fetch(url.toString(), {

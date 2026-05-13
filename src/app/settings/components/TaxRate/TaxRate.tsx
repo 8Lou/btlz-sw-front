@@ -1,4 +1,5 @@
 'use client';
+
 import React, { useCallback, useEffect, useState } from 'react';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
@@ -59,6 +60,7 @@ const TaxRate = ({ workspaceId }: Props) => {
   const stepFallbackBack = useCallback(
     (fromYear: number) => {
       const prevYear = fromYear - 1;
+
       if (prevYear >= MIN_YEAR) {
         setFallbackYear(prevYear);
       } else {
@@ -71,27 +73,34 @@ const TaxRate = ({ workspaceId }: Props) => {
 
   useEffect(() => {
     if (!data) return;
+
     if (data.months.some((month) => month.rate !== null || month.vatRate !== null)) {
       setServerData(data.months);
       setFallbackYear(null);
+
       return;
     }
+
     stepFallbackBack(year);
   }, [data, year, setServerData, stepFallbackBack]);
 
   useEffect(() => {
     if (fallbackYear === null || !fallbackData) return;
+
     if (fallbackData.months.some((month) => month.rate !== null || month.vatRate !== null)) {
       const sorted = [...fallbackData.months].sort((a, b) => b.month - a.month);
       const lastMonth = sorted[0];
+
       setInheritedData({
         taxType: lastMonth.taxType,
         rate: lastMonth.rate,
         vatRate: lastMonth.vatRate,
       });
       setFallbackYear(null);
+
       return;
     }
+
     stepFallbackBack(fallbackYear);
   }, [fallbackData, fallbackYear, setInheritedData, stepFallbackBack]);
 
@@ -101,6 +110,7 @@ const TaxRate = ({ workspaceId }: Props) => {
       showToast('Налоговые ставки сохранены', ToastType.Access);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Ошибка сохранения';
+
       showToast(message, ToastType.Error);
     }
   }, [saveMutation, year, getDraftMonths, showToast]);

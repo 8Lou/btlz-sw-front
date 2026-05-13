@@ -34,18 +34,22 @@ export function useSearchPositionsSelectionSync(
   useLayoutEffect(() => {
     const key = workspaceId != null && selectedNmId != null ? `${workspaceId}:${selectedNmId}` : '';
     const prev = prevWorkspaceNmRef.current;
+
     if (prev && key && prev !== key) {
       setAll(emptyTriple);
       lastAppliedRef.current = {};
     }
+
     prevWorkspaceNmRef.current = key;
   }, [workspaceId, selectedNmId, setAll]);
 
   useEffect(() => {
     if (!workspaceId || !selectedNmId) return;
+
     if (responseNmId !== undefined && responseNmId !== selectedNmId) return;
 
     const options = getOrderedSearchClusterOptions(days ?? []);
+
     if (!options.length) return;
 
     const daysSignature = (days ?? [])
@@ -55,12 +59,14 @@ export function useSearchPositionsSelectionSync(
     const { workspaceId: w, nmId: n, daysSignature: prevSig } = lastAppliedRef.current;
     const sameProduct = w === workspaceId && n === selectedNmId;
     const sameDaysData = sameProduct && prevSig === daysSignature;
+
     if (sameDaysData) return;
 
     const saved = loadSearchPositionsClusters(workspaceId, selectedNmId);
     const triple = resolveSearchPositionsTriple(options, saved);
 
     setAll(triple);
+
     if (JSON.stringify(saved) !== JSON.stringify(triple)) {
       saveSearchPositionsClusters(workspaceId, selectedNmId, triple);
     }

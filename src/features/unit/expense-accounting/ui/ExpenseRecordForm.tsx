@@ -34,10 +34,11 @@ function formatInheritedValue(value: number | null): string {
   const parts = value.toFixed(2).split('.');
   const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   const decPart = parts[1] === '00' ? '' : `,${parts[1]}`;
+
   return `${intPart}${decPart} р.`;
 }
 
-function ExpenseRecordFormComponent({
+const ExpenseRecordFormComponent = ({
   record,
   disabled,
   isLast,
@@ -47,17 +48,20 @@ function ExpenseRecordFormComponent({
   onRemove,
   errors = [],
   inheritedItems,
-}: Props) {
+}: Props) => {
   const date = format(record.entryDate, 'dd.MM.yyyy');
   const isSaved = record.isSaved || false;
   const isFutureDate = record.entryDate > new Date();
 
   const inheritedMap = useMemo(() => {
     if (!inheritedItems) return null;
+
     const map = new Map<string, ExpenseItem>();
+
     for (const item of inheritedItems) {
       map.set(item.barcode, item);
     }
+
     return map;
   }, [inheritedItems]);
 
@@ -70,6 +74,7 @@ function ExpenseRecordFormComponent({
 
   const handleSave = useCallback(() => {
     if (disabled) return;
+
     onSave?.(record.entryDate);
   }, [onSave, record.entryDate, disabled]);
 
@@ -79,6 +84,7 @@ function ExpenseRecordFormComponent({
 
   const handleRemove = useCallback(() => {
     if (disabled) return;
+
     onRemove?.(record.entryDate);
   }, [onRemove, record.entryDate, disabled]);
 
@@ -245,7 +251,7 @@ function ExpenseRecordFormComponent({
   );
 }
 
-function InheritedInputCell({
+const InheritedInputCell = ({
   inheritedValue,
   ...inputProps
 }: {
@@ -254,7 +260,7 @@ function InheritedInputCell({
   disabled?: boolean;
   inheritedValue: number | null;
   'aria-label'?: string;
-}) {
+}) => {
   const hasInherited = inheritedValue !== null && inheritedValue !== undefined;
   const isEmpty = inputProps.value === '' || inputProps.value === null;
   const showTooltip = hasInherited && isEmpty;
@@ -276,16 +282,22 @@ function InheritedInputCell({
 
 function areEqual(prev: Props, next: Props) {
   if (prev.record.entryDate.getTime() !== next.record.entryDate.getTime()) return false;
+
   if (prev.record.isSaved !== next.record.isSaved) return false;
+
   if (prev.disabled !== next.disabled) return false;
+
   if (prev.isLast !== next.isLast) return false;
 
   const prevItems = prev.record.items;
   const nextItems = next.record.items;
+
   if (prevItems.length !== nextItems.length) return false;
+
   for (let i = 0; i < prevItems.length; i++) {
     const a = prevItems[i];
     const b = nextItems[i];
+
     if (
       a.barcode !== b.barcode ||
       a.sebesRub !== b.sebesRub ||
@@ -298,19 +310,26 @@ function areEqual(prev: Props, next: Props) {
 
   const prevErrors = prev.errors || [];
   const nextErrors = next.errors || [];
+
   if (prevErrors.length !== nextErrors.length) return false;
+
   for (let i = 0; i < prevErrors.length; i++) {
     if (prevErrors[i] !== nextErrors[i]) return false;
   }
 
   const prevInherited = prev.inheritedItems;
   const nextInherited = next.inheritedItems;
+
   if (prevInherited === nextInherited) return true;
+
   if (!prevInherited || !nextInherited) return false;
+
   if (prevInherited.length !== nextInherited.length) return false;
+
   for (let i = 0; i < prevInherited.length; i++) {
     const a = prevInherited[i];
     const b = nextInherited[i];
+
     if (
       a.barcode !== b.barcode ||
       a.sebesRub !== b.sebesRub ||

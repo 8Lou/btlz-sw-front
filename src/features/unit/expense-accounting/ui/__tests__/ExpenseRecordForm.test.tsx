@@ -14,10 +14,12 @@ describe('ExpenseRecordForm', () => {
     render(<ExpenseRecordForm record={mockRecord} />);
 
     const formattedDate = format(mockRecord.entryDate, 'dd.MM.yyyy');
+
     expect(screen.getByText(formattedDate)).toBeInTheDocument();
 
     // Проверяем что инпуты рендерятся
     const inputs = screen.getAllByRole('textbox');
+
     expect(inputs).toHaveLength(3); // sebesRub, markirovkaRub, additionalCosts
   });
 
@@ -30,6 +32,7 @@ describe('ExpenseRecordForm', () => {
 
   it('shows delete button when saved', () => {
     const savedRecord = { ...mockRecord, isSaved: true };
+
     render(<ExpenseRecordForm record={savedRecord} />);
 
     expect(screen.getByTestId('expense-record-form-delete-btn')).toBeInTheDocument();

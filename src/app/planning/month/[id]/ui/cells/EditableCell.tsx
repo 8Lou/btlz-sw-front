@@ -47,11 +47,13 @@ export default function EditableCell({
   const moveSelection = useCallback(
     (direction: 'right' | 'left' | 'down') => {
       const store = useCellSelectionStore.getState();
+
       if (!store.selection) {
         store.selectCell(rowIndex, colIndex);
       }
 
       const next = useCellSelectionStore.getState().getNextCell(direction);
+
       if (next) {
         selectScrollAndActivateEditableCell({
           getCellElement,
@@ -102,10 +104,12 @@ export default function EditableCell({
         e.preventDefault();
         void (async () => {
           const saved = await controls.save();
+
           if (saved) {
             moveSelection('down');
           }
         })();
+
         return true;
       }
 
@@ -113,10 +117,12 @@ export default function EditableCell({
         e.preventDefault();
         void (async () => {
           const saved = await controls.save();
+
           if (saved) {
             moveSelection(e.shiftKey ? 'left' : 'right');
           }
         })();
+
         return true;
       }
 
@@ -124,6 +130,7 @@ export default function EditableCell({
         e.preventDefault();
         controls.cancel();
         useCellSelectionStore.getState().selectCell(rowIndex, colIndex);
+
         return true;
       }
 

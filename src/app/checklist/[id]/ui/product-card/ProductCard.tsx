@@ -21,6 +21,7 @@ const ProductCard = ({ title, nmId, vendorCode, isOpen = false }: Props) => {
   const handleCopy = async (e: React.MouseEvent) => {
     e.stopPropagation();
     const text = `${title}\n${nmId} / ${vendorCode}`;
+
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);

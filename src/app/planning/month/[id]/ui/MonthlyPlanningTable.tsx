@@ -49,13 +49,14 @@ function mergePastedUpsertField(
   Object.assign(row, { [field]: value } as Partial<MonthlyPlanningUpsertItem>);
 }
 
-function RowWrapper({
+const RowWrapper = ({
   children,
   rowProps,
   isSelected,
-}: TableBodyRowWrapperProps<MonthlyPlanningRow>) {
+}: TableBodyRowWrapperProps<MonthlyPlanningRow>) => {
   const displayRowIndex = rowProps['data-index'];
   const isFirstRow = displayRowIndex === 0;
+
   return (
     <tr {...rowProps}>
       {children}
@@ -106,11 +107,14 @@ export default function MonthlyPlanningTable({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
+
       if (useCellSelectionStore.getState().copyMarquee != null) {
         useCellSelectionStore.getState().clearCopyMarquee();
       }
     };
+
     window.addEventListener('keydown', onKeyDown);
+
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
@@ -122,44 +126,59 @@ export default function MonthlyPlanningTable({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+
       const target = e.target;
+
       if (target instanceof HTMLElement) {
         const tag = target.tagName;
+
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) {
           return;
         }
       }
+
       const isPrintable = e.key.length === 1;
       const isClear = e.key === 'Backspace' || e.key === 'Delete';
+
       if (!isPrintable && !isClear) return;
 
       const single = useCellSelectionStore.getState().getSelectedSingleCell();
+
       if (!single) return;
 
       const cellEl = getCellElement(single);
+
       if (!cellEl?.querySelector('[data-editable-cell-trigger="true"]')) return;
 
       const t = useCellSelectionStore.getState().table;
       const visibleCell = t?.getRowModel().rows[single.row]?.getVisibleCells()[single.col];
+
       if (!visibleCell) return;
 
       e.preventDefault();
       const initial = isClear ? '' : e.key;
+
       editableCellStore
         .getState()
         .startEditing(visibleCell as Cell<MonthlyPlanningRow, number | null>, initial);
     };
+
     window.addEventListener('keydown', onKeyDown);
+
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [editableCellStore]);
 
   const handlePasteText = useCallback(
     (text: string, range: CellSelectionRange) => {
       if (!onUpsertAndRefetch) return;
+
       const matrix = parseTSV(text);
+
       if (matrix.length === 0) return;
+
       const bufRows = matrix.length;
       const bufCols = matrix.reduce((m, r) => Math.max(m, r.length), 0);
+
       if (bufCols === 0) return;
 
       const startRow = range.startRow;
@@ -177,30 +196,37 @@ export default function MonthlyPlanningTable({
       for (let r = 0; r < fillRows; r++) {
         const targetRowIdx = startRow + r;
         const targetRow = tableRows[targetRowIdx];
+
         if (!targetRow) continue;
+
         const visibleCells = targetRow.getVisibleCells();
 
         for (let c = 0; c < fillCols; c++) {
           const targetColIdx = startCol + c;
           const cell = visibleCells[targetColIdx];
+
           if (!cell) continue;
 
           const meta = cell.column.columnDef.meta;
           const fieldName = meta?.fieldName as UpsertField | undefined;
           const parseValue = meta?.parseValue;
+
           if (!fieldName || !parseValue) continue;
 
           const cellEl = getCellElement({ row: targetRowIdx, col: targetColIdx });
+
           if (!cellEl?.querySelector('[data-editable-cell-trigger="true"]')) continue;
 
           const text = isSingleCellBuffer
             ? (matrix[0][0] ?? '')
             : (matrix[r % bufRows]?.[c % bufCols] ?? '');
           const parsed = parseValue(text);
+
           if (parsed === null && text.trim() !== '') continue;
 
           const nmId = targetRow.original.nmId;
           const existing = accumByNmId.get(nmId) ?? { nmId };
+
           mergePastedUpsertField(existing, fieldName, parsed);
           accumByNmId.set(nmId, existing);
         }
@@ -208,6 +234,7 @@ export default function MonthlyPlanningTable({
 
       if (accumByNmId.size > 0) {
         const payload = Array.from(accumByNmId.values());
+
         void enqueuePlanningMutation(async () => {
           await onUpsertAndRefetch(payload);
         }).catch((err: unknown) => {
@@ -278,6 +305,7 @@ export default function MonthlyPlanningTable({
       }
 
       const rows = table.getRowModel().rows;
+
       if (rows.length === 0) {
         return;
       }

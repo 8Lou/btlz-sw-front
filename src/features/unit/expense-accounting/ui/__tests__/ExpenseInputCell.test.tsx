@@ -15,12 +15,14 @@ describe('ExpenseInputCell', () => {
     render(<ExpenseInputCell value={1234.56} onChange={mockOnChange} />);
 
     const input = screen.getByTestId('expense-input-cell');
+
     expect(input).toBeInTheDocument();
     expect(input).toHaveValue('1 234,56 р.');
   });
 
   it('handles null and empty values correctly', () => {
     const { rerender } = render(<ExpenseInputCell value={null} onChange={mockOnChange} />);
+
     expect(screen.getByTestId('expense-input-cell')).toHaveValue('');
 
     rerender(<ExpenseInputCell value={''} onChange={mockOnChange} />);
@@ -29,9 +31,11 @@ describe('ExpenseInputCell', () => {
 
   it('calls onChange with raw value when user types', async () => {
     const user = userEvent.setup();
+
     render(<ExpenseInputCell value={''} onChange={mockOnChange} />);
 
     const input = screen.getByTestId('expense-input-cell');
+
     await user.type(input, '1234.56');
 
     expect(mockOnChange).toHaveBeenCalledWith('1234.56');
@@ -44,9 +48,11 @@ describe('ExpenseInputCell', () => {
 
   it('selects all text on focus', async () => {
     const user = userEvent.setup();
+
     render(<ExpenseInputCell value={1234.56} onChange={mockOnChange} onFocus={mockOnFocus} />);
 
     const input = screen.getByTestId('expense-input-cell');
+
     await user.click(input);
 
     expect(mockOnFocus).toHaveBeenCalled();
@@ -54,9 +60,11 @@ describe('ExpenseInputCell', () => {
 
   it('blurs on Enter key', async () => {
     const user = userEvent.setup();
+
     render(<ExpenseInputCell value={1234.56} onChange={mockOnChange} onKeyDown={mockOnKeyDown} />);
 
     const input = screen.getByTestId('expense-input-cell');
+
     await user.type(input, '{Enter}');
 
     expect(mockOnKeyDown).toHaveBeenCalled();
@@ -65,9 +73,11 @@ describe('ExpenseInputCell', () => {
 
   it('prevents values over 999 billion', async () => {
     const user = userEvent.setup();
+
     render(<ExpenseInputCell value={''} onChange={mockOnChange} />);
 
     const input = screen.getByTestId('expense-input-cell');
+
     await user.type(input, '1000000000000'); // 1 триллион
 
     // isAllowed должен заблокировать это значение
@@ -78,6 +88,7 @@ describe('ExpenseInputCell', () => {
     render(<ExpenseInputCell value={1234.56} onChange={mockOnChange} disabled />);
 
     const input = screen.getByTestId('expense-input-cell');
+
     expect(input).toBeDisabled();
     expect(input).toHaveClass('disabled:opacity-50');
     expect(input).toHaveClass('disabled:cursor-not-allowed');
@@ -87,6 +98,7 @@ describe('ExpenseInputCell', () => {
     render(<ExpenseInputCell value={1234.56} onChange={mockOnChange} />);
 
     const input = screen.getByTestId('expense-input-cell');
+
     expect(input).toHaveAttribute('inputMode', 'decimal');
     expect(input).toHaveClass('text-right');
     expect(input).toHaveClass('w-24');

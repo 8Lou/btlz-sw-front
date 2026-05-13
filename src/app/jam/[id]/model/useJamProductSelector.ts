@@ -11,6 +11,7 @@ function findNmIdPreview(
   nmId: string,
 ): WbJamFilterValueDto | null {
   const nmIdFilter = filtersResponse?.filters.find((filter) => filter.type === 'nmId');
+
   return nmIdFilter?.values.find((value) => value.value === nmId) ?? null;
 }
 
@@ -63,6 +64,7 @@ export function useJamProductSelector(): {
   const handleCategoryFiltersChange = useCallback(
     (resolved: Record<string, string[]> | null) => {
       if (!workspaceId) return;
+
       applyResolvedFilters(workspaceId, resolved).catch((error) => {
         handleRequestError(error, 'Не удалось применить фильтры джема');
       });
@@ -70,9 +72,7 @@ export function useJamProductSelector(): {
     [workspaceId, applyResolvedFilters, handleRequestError],
   );
 
-  const selectedNmIdsSeed = useMemo(() => {
-    return storeSelectedNmId ? [storeSelectedNmId] : [];
-  }, [storeSelectedNmId]);
+  const selectedNmIdsSeed = useMemo(() => storeSelectedNmId ? [storeSelectedNmId] : [], [storeSelectedNmId]);
 
   const {
     filterProps,
@@ -97,6 +97,7 @@ export function useJamProductSelector(): {
   const productPreview = useMemo(() => {
     if (!previewNmId) {
       cachedPreviewRef.current = null;
+
       return null;
     }
 

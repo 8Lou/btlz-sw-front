@@ -31,16 +31,20 @@ const CopyButton = ({
 
   const handleClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
+
     if (disabled || !textToCopy) return;
+
     if (timer) {
       clearTimeout(timer);
       setTimer(null);
     }
+
     try {
       await navigator.clipboard.writeText(textToCopy);
       setCopied(true);
       onCopy?.();
       const timer = setTimeout(() => setCopied(false), COPIED_RESET_MS);
+
       setTimer(timer);
     } catch {
       console.error('Failed to copy to clipboard');

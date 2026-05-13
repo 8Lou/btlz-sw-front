@@ -16,7 +16,7 @@ interface DateRangePickerProps {
   placeholder?: string;
 }
 
-export function DateRangePicker({
+export const DateRangePicker = ({
   startDate,
   endDate,
   onStartDateChange,
@@ -25,9 +25,10 @@ export function DateRangePicker({
   maxDate,
   className,
   placeholder = 'дд.мм.гггг - дд.мм.гггг',
-}: DateRangePickerProps) {
+}: DateRangePickerProps) => {
   const handleDateRangeChange = (dates: [Date | null, Date | null] | null) => {
     const [start, end] = dates ?? [null, null];
+
     onStartDateChange(start);
     onEndDateChange(end);
   };

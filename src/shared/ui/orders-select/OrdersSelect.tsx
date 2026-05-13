@@ -41,6 +41,7 @@ export const OrdersSelect = <T extends string>({
     if (!triggerRef.current) return;
 
     const rect = triggerRef.current.getBoundingClientRect();
+
     setDropdownPosition({
       top: rect.bottom + 4,
       left: rect.left + rect.width / 2,
@@ -103,6 +104,7 @@ export const OrdersSelect = <T extends string>({
             setIsOpen(true);
           }
         }
+
         return;
       }
 
@@ -125,9 +127,11 @@ export const OrdersSelect = <T extends string>({
           break;
         case 'Enter':
           e.preventDefault();
+
           if (highlightedIndex >= 0 && highlightedIndex < options.length) {
             handleSelect(options[highlightedIndex]);
           }
+
           break;
         case 'Escape':
           e.preventDefault();
@@ -138,6 +142,7 @@ export const OrdersSelect = <T extends string>({
     };
 
     document.addEventListener('keydown', handleKeyDown);
+
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, highlightedIndex, options, handleSelect]);
 

@@ -15,6 +15,7 @@ import Input from '@/shared/ui/input/Input';
 import React, { useState } from 'react';
 import { WbCardsProductPicker } from '@/shared/ui/wb-cards/WbCardsProductPicker';
 import styles from './ExternalCostsDraft.module.scss';
+
 const MAX_COST_INPUT_LENGTH = 15;
 const sanitizeCostsInput = (value: string): string =>
   value.replace(/\D/g, '').slice(0, MAX_COST_INPUT_LENGTH);
@@ -33,8 +34,7 @@ interface DraftCellProps {
   children: React.ReactNode;
 }
 
-function DraftCell({ descriptor, TableCellComponent, children }: DraftCellProps) {
-  return (
+const DraftCell = ({ descriptor, TableCellComponent, children }: DraftCellProps) => (
     <TableCellComponent
       width={descriptor.width}
       isSeparator={descriptor.isSeparator}
@@ -46,8 +46,7 @@ function DraftCell({ descriptor, TableCellComponent, children }: DraftCellProps)
     >
       {children}
     </TableCellComponent>
-  );
-}
+  )
 
 const datePickerClassName = `[&_button]:p-3 [&_button]:w-full bg-white 
   rounded-md border border-gray-300

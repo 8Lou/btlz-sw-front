@@ -11,10 +11,13 @@ function getStorageKey(tableKey: string) {
 
 function getStorageData(tableKey: ColumnSettingsTableKey): VisibilityState | null {
   if (typeof window === 'undefined') return null;
+
   const value = localStorage.getItem(getStorageKey(tableKey));
+
   if (!value) {
     return null;
   }
+
   return JSON.parse(value);
 }
 
@@ -28,12 +31,15 @@ function getAllColumnsVisibility<TRowData extends RowData>(
       if (columnDef.id) {
         res[columnDef.id] = true;
       }
+
       const nestedColumns = (columnDef as GroupColumnDef<unknown>).columns;
+
       if (nestedColumns) {
         processColumnDefs(nestedColumns);
       }
     });
   };
+
   processColumnDefs(columnDefs);
 
   return res;
@@ -47,6 +53,7 @@ export function useTableColumnsVisibility<TRowData extends RowData>(
 
   useEffect(() => {
     const updatedColumnVisibility = getStorageData(tableKey) ?? getAllColumnsVisibility(columnDefs);
+
     setColumnVisibility(updatedColumnVisibility);
   }, [tableKey, columnDefs]);
 
@@ -55,6 +62,7 @@ export function useTableColumnsVisibility<TRowData extends RowData>(
 
   const resetColumnVisibility = () => {
     const initialValue = getAllColumnsVisibility(columnDefs);
+
     setColumnVisibility(initialValue);
   };
 

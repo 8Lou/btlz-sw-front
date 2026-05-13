@@ -22,6 +22,7 @@ export function useUnitImport({ workspaceId, onSuccess }: UseUnitImportOptions) 
   const importUnitData = async (headers: string[], rows: UnitRow[]) => {
     setIsImporting(true);
     setImportErrors([]);
+
     try {
       const normalizedRows = normalizeRows(rows);
       const response = await apiImportUnitData({

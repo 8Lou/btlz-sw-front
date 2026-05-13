@@ -11,10 +11,10 @@ interface Props {
   confirmTitle?: string;
 }
 
-export function DeleteTableRowActionCell({
+export const DeleteTableRowActionCell = ({
   onDelete,
   confirmTitle = 'Удалить эту запись?',
-}: Props) {
+}: Props) => {
   const popoverRef = useRef<PopoverRef>(null);
   const [isDeletePopoverOpen, setIsDeletePopoverOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -30,6 +30,7 @@ export function DeleteTableRowActionCell({
 
   const handleDelete = useCallback(async () => {
     setIsDeleting(true);
+
     try {
       await onDelete();
       handleClose();

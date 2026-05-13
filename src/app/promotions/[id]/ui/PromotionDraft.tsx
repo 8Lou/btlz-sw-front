@@ -34,8 +34,7 @@ interface DraftCellProps {
   children: React.ReactNode;
 }
 
-function DraftCell({ descriptor, TableCellComponent, children }: DraftCellProps) {
-  return (
+const DraftCell = ({ descriptor, TableCellComponent, children }: DraftCellProps) => (
     <TableCellComponent
       width={descriptor.width}
       isSeparator={descriptor.isSeparator}
@@ -47,8 +46,7 @@ function DraftCell({ descriptor, TableCellComponent, children }: DraftCellProps)
     >
       {children}
     </TableCellComponent>
-  );
-}
+  )
 
 const INPUT_WRAPPER_CLASS_NAME = `[&_button]:p-3 bg-white 
   rounded-md border border-gray-300

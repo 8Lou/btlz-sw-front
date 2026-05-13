@@ -77,6 +77,7 @@ export const renderSummaryHeader = (
   fractionDigits?: number,
 ) => {
   const value = summary?.[fieldName];
+
   return (
     <div className="w-full text-center">{formatSummaryValue(value, format, fractionDigits)}</div>
   );

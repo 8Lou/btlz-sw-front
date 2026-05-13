@@ -29,8 +29,11 @@ export const DEFAULT_FD: Record<CellFormat, number> = {
 
 function clamp(n: number, min: number | undefined, max: number | undefined): number {
   let v = n;
+
   if (min !== undefined && v < min) v = min;
+
   if (max !== undefined && v > max) v = max;
+
   return v;
 }
 
@@ -49,7 +52,9 @@ export function buildFormatConfig(
         toEditStr: (v) => (v == null ? '' : String(roundTo(v * 100, fractionDigits))),
         parseSave: (s) => {
           const n = parseNumberValue(s);
+
           if (n === null) return null;
+
           return clamp(roundTo(n / 100, fractionDigits + 2), min, max);
         },
         suffix: '%',
@@ -61,7 +66,9 @@ export function buildFormatConfig(
         toEditStr: (v) => (v == null ? '' : String(v)),
         parseSave: (s) => {
           const n = parseRubInput(s);
+
           if (n === null) return null;
+
           return clamp(roundTo(n, fractionDigits), min, max);
         },
         suffix: '₽',
@@ -80,7 +87,9 @@ export function buildFormatConfig(
         toEditStr: (v) => (v == null ? '' : String(v)),
         parseSave: (s) => {
           const n = parseNumberValue(s);
+
           if (n === null) return null;
+
           return clamp(roundTo(n, fractionDigits), min, max);
         },
         suffix: '',
@@ -113,16 +122,20 @@ export function resolveFormatConfig({
   if (format) {
     return buildFormatConfig(format, fractionDigits, min, max);
   }
+
   const fd = customEditFractionDigits;
   const baseParse = customParseValue ?? parseNumberValue;
   const defaultToEditStr = (v: number | null) =>
     v == null ? '' : String(fd != null ? roundTo(v, fd) : v);
+
   return {
     displayFn: customFormatValue ?? formatNumber,
     toEditStr: customToEditStr ?? defaultToEditStr,
     parseSave: (s) => {
       const n = baseParse(s);
+
       if (n === null) return null;
+
       return fd != null ? roundTo(n, fd) : n;
     },
     suffix: '',

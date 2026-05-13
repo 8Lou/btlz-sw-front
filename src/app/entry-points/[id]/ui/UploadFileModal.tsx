@@ -22,7 +22,9 @@ const UploadFileModal = ({ isOpen, onClose, onUpload }: Props) => {
 
   const handleSubmit = () => {
     const trimmed = name.trim();
+
     if (!trimmed) return;
+
     onUpload(trimmed);
     setName('');
     onClose();
@@ -41,6 +43,7 @@ const UploadFileModal = ({ isOpen, onClose, onUpload }: Props) => {
     event.preventDefault();
     setIsDragOver(false);
     const file = event.dataTransfer.files?.[0];
+
     if (file?.name) setName(file.name);
   };
 
@@ -48,7 +51,9 @@ const UploadFileModal = ({ isOpen, onClose, onUpload }: Props) => {
 
   const handleFileInputChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+
     if (file?.name) setName(file.name);
+
     event.target.value = '';
   };
 

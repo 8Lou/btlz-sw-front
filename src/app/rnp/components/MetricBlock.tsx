@@ -11,8 +11,7 @@ interface MetricBlockProps {
   metrics: MetricData[];
 }
 
-export const MetricBlock: React.FC<MetricBlockProps> = ({ header, metrics }) => {
-  return (
+export const MetricBlock: React.FC<MetricBlockProps> = ({ header, metrics }) => (
     <div>
       <div className="sticky top-0 z-30 w-[120px] px-4 py-[11.5px] flex gap-1 items-center font-medium text-xs text-gray-900 bg-gray-200 border-b border-r border-gray-600 shadow-sm">
         {header}
@@ -36,4 +35,3 @@ export const MetricBlock: React.FC<MetricBlockProps> = ({ header, metrics }) => 
       </div>
     </div>
   );
-};

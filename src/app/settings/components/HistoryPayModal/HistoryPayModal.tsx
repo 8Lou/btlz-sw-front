@@ -57,6 +57,7 @@ const HistoryPayModal = ({ isOpen, onClose }: PropTypes) => {
 
   const handleSort = (key: string) => {
     const typedKey = key as keyof PaymentRow;
+
     if (sortKey === typedKey) {
       setSortDirection((prev) =>
         prev === SortDirection.Asc ? SortDirection.Desc : SortDirection.Asc,

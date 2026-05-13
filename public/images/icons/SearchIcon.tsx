@@ -1,8 +1,7 @@
 import React from 'react';
 import { IconProps } from '@/shared/types/types';
 
-const SearchIcon = ({ width = 20, height = 20, color = '#99A1B7', className = '' }: IconProps) => {
-  return (
+const SearchIcon = ({ width = 20, height = 20, color = '#99A1B7', className = '' }: IconProps) => (
     <svg
       width={width}
       height={height}
@@ -17,6 +16,5 @@ const SearchIcon = ({ width = 20, height = 20, color = '#99A1B7', className = ''
       />
     </svg>
   );
-};
 
 export default SearchIcon;

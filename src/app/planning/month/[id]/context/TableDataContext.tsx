@@ -35,7 +35,7 @@ interface TableDataProps {
   filters?: MonthlyPlanningFilters;
 }
 
-export function TableDataProvider({
+export const TableDataProvider = ({
   children,
   updateRowData,
   enqueuePlanningMutation,
@@ -44,7 +44,7 @@ export function TableDataProvider({
   allProducts,
   setFilters,
   filters,
-}: TableDataProps) {
+}: TableDataProps) => {
   const editableCellStore = useCreateEditableCellStore<MonthlyPlanningRow, number | null>();
 
   const value = useMemo(
@@ -75,8 +75,10 @@ export function TableDataProvider({
 
 export function useTableData() {
   const context = useContext(TableDataContext);
+
   if (!context) {
     throw new Error('useTableData must be used within TableDataProvider');
   }
+
   return context;
 }

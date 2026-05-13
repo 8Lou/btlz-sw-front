@@ -14,12 +14,12 @@ interface YearPickerProps {
   maxYear?: number;
 }
 
-export function YearPicker({
+export const YearPicker = ({
   year,
   onChange,
   minYear = MIN_YEAR,
   maxYear = MAX_YEAR,
-}: YearPickerProps) {
+}: YearPickerProps) => {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const selectedRef = useRef<HTMLButtonElement>(null);
@@ -34,12 +34,15 @@ export function YearPicker({
 
   useEffect(() => {
     if (!open) return;
+
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
     };
+
     document.addEventListener('mousedown', handleClickOutside);
+
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [open]);
 

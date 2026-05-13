@@ -51,8 +51,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   article,
   tags,
   onTagsChange,
-}) => {
-  return (
+}) => (
     <div className={styles.container}>
       <div className={styles.content}>
         <div className={styles.leftSection}>
@@ -124,4 +123,3 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       </div>
     </div>
   );
-};

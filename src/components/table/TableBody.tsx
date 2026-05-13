@@ -30,7 +30,7 @@ interface ImageCellProps {
   height?: number;
 }
 
-export function ImageCell({ imageUrl, width = 40, height = 40 }: ImageCellProps) {
+export const ImageCell = ({ imageUrl, width = 40, height = 40 }: ImageCellProps) => {
   const [imageError] = useState(false);
 
   if (!imageUrl || imageUrl === '') {
@@ -62,7 +62,7 @@ interface TagsCellProps {
   tags: string[];
 }
 
-function TagsCell({ tags }: TagsCellProps) {
+const TagsCell = ({ tags }: TagsCellProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
   if (!tags || tags.length === 0) {
@@ -106,7 +106,7 @@ function TagsCell({ tags }: TagsCellProps) {
   );
 }
 
-export function TableBody<TRow extends Row>({
+export const TableBody = <TRow extends Row>({
   currentData,
   startIndex,
   editMode,
@@ -137,7 +137,7 @@ export function TableBody<TRow extends Row>({
   editableColumns,
   isBlockBoundary,
   selectedCell,
-}: TableBodyProps<TRow>) {
+}: TableBodyProps<TRow>) => {
   const [datePickerCell, setDatePickerCell] = useState<{ row: number; col: number } | null>(null);
 
   return (
@@ -172,6 +172,7 @@ export function TableBody<TRow extends Row>({
             const isDateField = dateLittleEndianFormat?.includes(col);
             const isEditingDate =
               datePickerCell && datePickerCell.row === rowIdx && datePickerCell.col === colIdx;
+
             return (
               <td
                 key={colIdx}
@@ -247,6 +248,7 @@ export function TableBody<TRow extends Row>({
                     selected={row[col] ? new Date(row[col] as string) : null}
                     onChange={(date) => {
                       setDatePickerCell(null);
+
                       if (onCellDateChange && date) {
                         onCellDateChange(rowIdx, col, (date as Date).toISOString().slice(0, 10));
                       }
@@ -333,15 +335,19 @@ export function TableBody<TRow extends Row>({
                 ) : (
                   (() => {
                     const value = row[col];
+
                     if (value === null || value === undefined) return '-';
+
                     if (
                       typeof value === 'string' ||
                       typeof value === 'number' ||
                       typeof value === 'boolean'
                     )
                       return value;
+
                     if (Array.isArray(value) || typeof value === 'object')
                       return JSON.stringify(value);
+
                     return String(value);
                   })()
                 )}

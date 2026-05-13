@@ -20,6 +20,7 @@ export async function importUnitData<T>(
   rows: UnitRow[],
 ): Promise<T> {
   const url = new URL(`${API_URL}/wb-unit-input/bulk`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
   url.searchParams.append('sid', sid);
   url.searchParams.append('date', date);
@@ -42,6 +43,7 @@ export async function getUnitFilterOptions(
   signal?: AbortSignal,
 ): Promise<{ options: Record<string, WbUnitFacetedOption[]> }> {
   const url = new URL(`${API_URL}/wb-filters/wb-unit`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   return apiJson(url.toString(), {
@@ -60,6 +62,7 @@ export async function getUnitData(
   sort?: frontSort,
 ): Promise<WbUnitDataResponse> {
   const url = new URL(`${API_URL}/wb-unit`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
 
   if (sid) {
@@ -75,27 +78,35 @@ export async function getUnitData(
   }
 
   const filtersArray = [];
+
   if (filters?.nmId?.length) {
     filtersArray.push({ type: 'nmId', values: filters.nmId });
   }
+
   if (filters?.brand) {
     filtersArray.push({ type: 'tradeMark', values: [filters.brand] });
   }
+
   if (filters?.subjectName) {
     filtersArray.push({ type: 'category', values: [filters.subjectName] });
   }
+
   if (filters?.vendorCode) {
     filtersArray.push({ type: 'vendorCode', values: [filters.vendorCode] });
   }
+
   if (filters?.tags) {
     filtersArray.push({ type: 'tag', values: [filters.tags] });
   }
+
   if (filters?.gluing) {
     filtersArray.push({ type: 'splice', values: [filters.gluing] });
   }
+
   if (filters?.cabinet) {
     filtersArray.push({ type: 'cabinet', values: [filters.cabinet] });
   }
+
   if (filters?.abc) {
     filtersArray.push({ type: 'abc', values: [filters.abc] });
   }
@@ -129,6 +140,7 @@ export async function patchUnitInput<T>(payload: PatchUnitInputPayload): Promise
 export async function patchSearchPercent<T>(payload: PatchSearchPercentPayload): Promise<T> {
   const { workspaceId, sid, ...body } = payload;
   const url = new URL(`${API_URL}/wb-search-percents`);
+
   url.searchParams.append('workspaceId', workspaceId.toString());
   url.searchParams.append('sid', sid);
 

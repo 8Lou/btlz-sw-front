@@ -49,11 +49,13 @@ export default function Sidebar() {
     const event = new CustomEvent('sidebarToggle', {
       detail: { isCollapsed },
     });
+
     window.dispatchEvent(event);
   }, [isCollapsed]);
 
   const isActiveRoute = (href: string) => {
     if (!href) return false;
+
     return pathname === href;
   };
 
@@ -182,12 +184,14 @@ export default function Sidebar() {
 
             const handleClick = (e: React.MouseEvent) => {
               e.preventDefault();
+
               if (requiresWorkspace) {
                 if (href) {
                   navigateToWorkspaceRoute(href, true);
                 } else {
                   navigateToWorkspaceRoute('', true);
                 }
+
                 setIsCollapsed(true);
               } else if (href) {
                 navigateToWorkspaceRoute(href, false);

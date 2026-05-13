@@ -3,8 +3,9 @@
 import clsx from 'clsx';
 import { HeaderCell, type HeaderCellProps } from '@/shared/ui/table/StyledTable';
 
-export function PlanningTableHeaderCell(props: HeaderCellProps) {
+export const PlanningTableHeaderCell = (props: HeaderCellProps) => {
   const { className, ...rest } = props;
+
   return (
     <HeaderCell
       {...rest}

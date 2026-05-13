@@ -26,17 +26,22 @@ export default function ClusterCell({
   // Options from row.clusters (from API) or fallback: unique values from table rows
   const clusterOptions = useMemo(() => {
     const fromRow = row.original.clusters;
+
     if (fromRow?.length) return [...fromRow].sort();
+
     const set = new Set<string>();
+
     table.getCoreRowModel().rows.forEach((r) => {
       if (r.original.mainCluster) set.add(r.original.mainCluster);
     });
+
     return Array.from(set).sort();
   }, [table, row.original.clusters]);
 
   useEffect(() => {
     if (isOpen && clusterOptions.length) {
       const index = value ? clusterOptions.indexOf(value) : -1;
+
       setHighlightedIndex(index >= 0 ? index : -1);
     } else {
       setHighlightedIndex(-1);
@@ -47,6 +52,7 @@ export default function ClusterCell({
     if (!onUpsertAndRefetch) return;
 
     const prevValue = row.original.mainCluster;
+
     updateRowData(row.original.nmId, { mainCluster: newValue });
     setIsOpen(false);
 

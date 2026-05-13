@@ -32,6 +32,7 @@ function wbFiltersApiToFilterSources(filters: WbCardsFilterGroup[]): FilterSourc
 
 function wbCardPreviewBase(item: ProductSelectItem) {
   const trimmed = item.basket.trim();
+
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
@@ -52,26 +53,30 @@ function wbCardsToFilterSources(items: ProductSelectItem[]): FilterSource[] {
 
 function combineFilterSources(dimensions?: FilterSource[], items?: ProductSelectItem[]) {
   const nmIds = items?.length ? wbCardsToFilterSources(items) : wbCardsToFilterSources([]);
+
   return [...(dimensions ?? []), ...nmIds];
 }
 
 function resolvedFiltersToSearchBody(resolved: Record<string, string[]>): WbCardsSearchRequest {
   const filters: WbCardsSearchFilter[] = [];
+
   for (const [type, values] of Object.entries(resolved)) {
     if (type === 'nmId') continue;
+
     if (values?.length) {
       filters.push({ type, values: [...values] });
     }
   }
+
   return { sids: [], filters };
 }
 
-export function WbCardsProductPicker({
+export const WbCardsProductPicker = ({
   workspaceId,
   selectedNmId,
   onSelect,
   error = false,
-}: Props) {
+}: Props) => {
   const [isOpen, setIsOpen] = useState(false);
   const [dimensions, setDimensions] = useState<FilterSource[] | undefined>();
   const [wbItems, setWbItems] = useState<ProductSelectItem[]>([]);
@@ -88,6 +93,7 @@ export function WbCardsProductPicker({
     ])
       .then(([filtersRes, cardsRes]) => {
         if (cancelled) return;
+
         setDimensions(wbFiltersApiToFilterSources(filtersRes.filters ?? []));
         setWbItems(cardsRes.items ?? []);
         setAppliedWbItems(undefined);
@@ -107,10 +113,13 @@ export function WbCardsProductPicker({
   const handleCategoryFiltersChange = useCallback(
     (resolved: Record<string, string[]> | null) => {
       if (!workspaceId) return;
+
       if (!resolved) {
         setAppliedWbItems(undefined);
+
         return;
       }
+
       searchWbCards(workspaceId, resolvedFiltersToSearchBody(resolved))
         .then((r) => setAppliedWbItems(r.items ?? []))
         .catch(() => setAppliedWbItems([]));
@@ -125,6 +134,7 @@ export function WbCardsProductPicker({
 
   const skuFilterSources = useMemo(() => {
     const items = appliedWbItems ?? wbItems;
+
     return combineFilterSources(dimensions, items);
   }, [dimensions, wbItems, appliedWbItems]);
 
@@ -145,8 +155,10 @@ export function WbCardsProductPicker({
 
   const displayText = useMemo(() => {
     if (selectedNmId == null) return null;
+
     const nmIdStr = String(selectedNmId);
     const item = (filterProps?.skuItems ?? []).find((row) => row.nmId === nmIdStr);
+
     return item?.title ?? nmIdStr;
   }, [selectedNmId, filterProps.skuItems]);
 
@@ -154,9 +166,11 @@ export function WbCardsProductPicker({
     (ctx: FilterPopoverRenderContext) => {
       persist();
       const nmId = getSelectedNmId();
+
       if (nmId) {
         onSelect(Number(nmId));
       }
+
       ctx.close();
     },
     [persist, getSelectedNmId, onSelect],
@@ -166,11 +180,13 @@ export function WbCardsProductPicker({
     (ctx: FilterPopoverRenderContext) => {
       resetAll();
       setAppliedWbItems(undefined);
+
       if (workspaceId) {
         searchWbCards(workspaceId, { sids: [], filters: [] }).then((resp) =>
           setWbItems(resp.items ?? []),
         );
       }
+
       ctx.close();
     },
     [resetAll, workspaceId],

@@ -44,6 +44,7 @@ export const SkuSelectModal = ({
       [...items].sort((a, b) => {
         const aSelected = initialIds.current.includes(a.id) ? 0 : 1;
         const bSelected = initialIds.current.includes(b.id) ? 0 : 1;
+
         return aSelected - bSelected;
       }),
     [items],
@@ -62,10 +63,13 @@ export const SkuSelectModal = ({
 
   const toggleAll = () => {
     const itemIds = items.map((i) => i.id);
+
     if (isAllSelected) {
       setSelectedIds((prev) => prev.filter((id) => !itemIds.includes(id)));
+
       return;
     }
+
     setSelectedIds((prev) => [...new Set([...prev, ...itemIds])]);
   };
 
@@ -73,8 +77,10 @@ export const SkuSelectModal = ({
   const handleApply = () => {
     if (isSingleSelect) {
       const item = items.find((i) => i.id === selectedIds[0]);
+
       if (item) onSingleSelect?.(item);
     }
+
     onApply(selectedIds);
     onClose();
   };
