@@ -1,0 +1,112 @@
+'use client';
+
+import { useSearchParams } from 'next/navigation';
+import { useMemo } from 'react';
+import { useWorkspaceCabinets } from '@/entities/cabinet';
+import type { DurationDays } from '@/entities/tariff';
+import { useTariffPageState } from '../model/useTariffPageState';
+import { CabinetCard } from './CabinetCard';
+import { CabinetTabs } from './CabinetTabs';
+import { DurationTabs } from './DurationTabs';
+import { EditModeToggle } from './EditModeToggle';
+import { SubscriptionWarningBanner } from './SubscriptionWarningBanner';
+import { TariffSelector } from './TariffSelector';
+import { TabsNav, type TariffPageSubtab } from './TabsNav';
+
+const isTariffPageSubtab = (v: string | null): v is TariffPageSubtab =>
+  v === 'tariff' || v === 'history' || v === 'documents';
+
+const normalizeSubtab = (raw: string | null): TariffPageSubtab =>
+  isTariffPageSubtab(raw) ? raw : 'tariff';
+
+const placeholderCopy: Record<TariffPageSubtab, string> = {
+  tariff: 'Тариф',
+  history: 'История',
+  documents: 'Документы',
+};
+
+interface Props {
+  workspaceId?: string;
+}
+
+export const TariffPageWidget = ({ workspaceId }: Props) => {
+  const searchParams = useSearchParams();
+  const subtab = useMemo(() => normalizeSubtab(searchParams.get('subtab')), [searchParams]);
+  const title = placeholderCopy[subtab];
+  const { data: cabinets, isPending, isError, refetch } = useWorkspaceCabinets();
+  const { state, dispatch, activeCabinet, draft } = useTariffPageState(cabinets);
+
+  const handleCabinetChange = (sid: string) => {
+    dispatch({ type: 'SET_ACTIVE_CABINET', sid });
+  };
+
+  const handleRetry = () => {
+    void refetch();
+  };
+
+  const handleDurationChange = (durationDays: DurationDays) => {
+    dispatch({ type: 'SET_DURATION', durationDays });
+  };
+
+  return (
+    <div className="py-2">
+      <TabsNav workspaceId={workspaceId} activeSubtab={subtab} />
+      {subtab === 'tariff' ? (
+        <>
+          {isPending && (
+            <div className="rounded-lg border border-gray-200 bg-gray-50 px-6 py-10 text-center text-sm text-gray-600">
+              Загрузка…
+            </div>
+          )}
+          {isError && (
+            <div className="rounded-lg border border-danger-200 bg-danger-50 px-6 py-10 text-center text-sm text-danger-700">
+              Не удалось загрузить кабинеты.{' '}
+              <button
+                type="button"
+                onClick={handleRetry}
+                className="underline decoration-danger-600 hover:text-danger-800"
+              >
+                Повторить
+              </button>
+            </div>
+          )}
+          {!isPending && !isError && cabinets && cabinets.length > 0 && activeCabinet && (
+            <>
+              <SubscriptionWarningBanner cabinet={activeCabinet} />
+              <CabinetTabs
+                cabinets={cabinets}
+                activeSid={state.activeCabinetSid}
+                onChange={handleCabinetChange}
+              />
+              {state.mode === 'view' ? (
+                <CabinetCard mode={state.mode} cabinet={activeCabinet} />
+              ) : (
+                draft && (
+                  <div className="space-y-4">
+                    <TariffSelector cabinet={activeCabinet} draft={draft} dispatch={dispatch} />
+                    <DurationTabs
+                      tariff={draft.tariff}
+                      value={draft.durationDays}
+                      onChange={handleDurationChange}
+                    />
+                  </div>
+                )
+              )}
+              <EditModeToggle mode={state.mode} activeCabinet={activeCabinet} dispatch={dispatch} />
+            </>
+          )}
+          {!isPending && !isError && cabinets?.length === 0 && (
+            <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50/80 px-6 py-10 text-center text-sm text-gray-600">
+              Нет кабинетов для отображения
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50/80 px-6 py-10 text-center">
+          <p className="text-base font-semibold text-primary-600">{title}</p>
+          <p className="mt-2 text-sm text-gray-600">Скоро</p>
+        </div>
+      )}
+    </div>
+  );
+};
