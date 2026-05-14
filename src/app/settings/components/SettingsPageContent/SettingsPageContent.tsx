@@ -64,8 +64,10 @@ const getTabFromString = (
   if (tabString === 'tokens') return SettingsTab.Tokens;
 
   if (tabString === 'roles') return SettingsTab.Roles;
+
   if (tabString === 'tarrif' || tabString === 'tariff')
     return tariffsEnabled ? SettingsTab.Tariff : SettingsTab.Profile;
+
   if (tabString === 'tax-rate') return SettingsTab.TaxRate;
 
   return SettingsTab.Profile;
@@ -119,6 +121,7 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
 
     const wid =
       workspaceId ?? (user?.workspaceIds?.[0] != null ? String(user.workspaceIds[0]) : undefined);
+
     if (wid) {
       router.replace(routes.SETTINGS_TAB(wid, 'profile'));
     } else {

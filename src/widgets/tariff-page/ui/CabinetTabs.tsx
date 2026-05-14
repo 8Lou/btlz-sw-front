@@ -18,6 +18,7 @@ export const CabinetTabs = ({ cabinets, activeSid, onChange }: Props) => (
     {cabinets.map((cabinet) => {
       const isActive = cabinet.sid === activeSid;
       const badge = tabStatusBadge(cabinet);
+
       return (
         <button
           key={cabinet.sid}

@@ -30,6 +30,7 @@ interface Props {
 
 function isOfferSelected(draftTariff: CabinetConfig['tariff'], offer: OfferTariff): boolean {
   if (draftTariff === offer) return true;
+
   return draftTariff === 'trial' && offer === 'micro';
 }
 
@@ -46,6 +47,7 @@ export const TariffSelector = ({ cabinet, draft, dispatch }: Props) => {
 
         const handleClick = () => {
           if (isMicroDisabled) return;
+
           dispatch({ type: 'SET_TARIFF', tariff: key });
         };
 

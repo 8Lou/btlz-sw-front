@@ -25,6 +25,7 @@ export function useTariffPageState(cabinets: BillingCabinet[] | undefined): {
 
   const activeCabinet = useMemo(() => {
     if (!list.length) return undefined;
+
     return list.find((c) => c.sid === state.activeCabinetSid) ?? list[0];
   }, [list, state.activeCabinetSid]);
 

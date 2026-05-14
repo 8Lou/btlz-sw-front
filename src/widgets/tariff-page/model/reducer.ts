@@ -24,12 +24,15 @@ function allowedDurationsFor(tariff: TariffKey): readonly DurationDays[] {
 
 function alignDurationForTariff(tariff: TariffKey, durationDays: DurationDays): DurationDays {
   const list = allowedDurationsFor(tariff);
+
   if (list.includes(durationDays)) return durationDays;
+
   return list[0];
 }
 
 function draftFromCabinet(cabinet: BillingCabinet): CabinetConfig {
   const sub = cabinet.activeSubscription;
+
   if (!sub) {
     const cfg: CabinetConfig = {
       cabinetId: cabinet.sid,
@@ -39,9 +42,12 @@ function draftFromCabinet(cabinet: BillingCabinet): CabinetConfig {
       skuPacks: emptySkuPacks(),
       extraUsers: 0,
     };
+
     cfg.durationDays = alignDurationForTariff(cfg.tariff, cfg.durationDays);
+
     return cfg;
   }
+
   const cfg: CabinetConfig = {
     cabinetId: cabinet.sid,
     tariff: sub.tariff,
@@ -50,7 +56,9 @@ function draftFromCabinet(cabinet: BillingCabinet): CabinetConfig {
     skuPacks: { ...sub.sku_packs },
     extraUsers: sub.extra_users,
   };
+
   cfg.durationDays = alignDurationForTariff(cfg.tariff, cfg.durationDays);
+
   return cfg;
 }
 
@@ -61,6 +69,7 @@ export function tariffPageReducer(
   switch (action.type) {
     case 'INIT': {
       const first = action.cabinets[0];
+
       return toViewModeClearDraft(state, first?.sid ?? '');
     }
     case 'SET_ACTIVE_CABINET':
@@ -80,7 +89,9 @@ export function tariffPageReducer(
       };
     case 'SET_TARIFF': {
       if (!state.draft) return state;
+
       const durationDays = alignDurationForTariff(action.tariff, state.draft.durationDays);
+
       return {
         ...state,
         draft: {
@@ -92,8 +103,11 @@ export function tariffPageReducer(
     }
     case 'SET_DURATION': {
       if (!state.draft) return state;
+
       const { tariff } = state.draft;
+
       if (!allowedDurationsFor(tariff).includes(action.durationDays)) return state;
+
       return {
         ...state,
         draft: { ...state.draft, durationDays: action.durationDays },

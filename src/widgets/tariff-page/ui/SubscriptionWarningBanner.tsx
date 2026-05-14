@@ -14,6 +14,7 @@ interface Props {
 
 export const SubscriptionWarningBanner = ({ cabinet }: Props) => {
   const kind = subscriptionBannerKind(cabinet);
+
   if (kind === 'none') return null;
 
   const sub = cabinet.activeSubscription;
@@ -28,12 +29,14 @@ export const SubscriptionWarningBanner = ({ cabinet }: Props) => {
   const Icon = kind === 'soon' ? AlertTriangle : kind === 'expired' ? XCircle : Info;
 
   let message: string;
+
   if (kind === 'no_sub') {
     message = 'Активируйте тариф, чтобы начать работу';
   } else if (kind === 'expired' && sub) {
     message = `Подписка истекла ${formatRuDate(sub.expires_at)}`;
   } else if (kind === 'soon' && sub) {
     const days = fullDaysUntilExpiry(sub.expires_at);
+
     message = `Подписка истекает через ${days} дней`;
   } else {
     message = 'Подписка истекла';

@@ -26,12 +26,14 @@ export const CabinetCard = ({ cabinet, mode = 'view' }: Props) => {
     : 'Нет тарифа';
 
   let daysLine: string;
+
   if (!sub) {
     daysLine = '—';
   } else if (sub.status === 'expired') {
     daysLine = `Истекла ${formatRuDate(sub.expires_at)}`;
   } else {
     const d = fullDaysUntilExpiry(sub.expires_at);
+
     daysLine = d >= 0 ? `Осталось дней: ${d}` : `Истекла ${formatRuDate(sub.expires_at)}`;
   }
 

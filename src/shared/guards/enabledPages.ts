@@ -16,15 +16,19 @@ function resolvePageEnabled(enabled: PageEnabled, workspaceId?: number): boolean
   if (typeof enabled === 'function') {
     return workspaceId !== undefined ? enabled(workspaceId) : false;
   }
+
   if (typeof enabled === 'boolean') {
     return enabled;
   }
+
   if (!enabled.enabled) {
     return false;
   }
+
   if (enabled.devOnly && !isDevEnvironment) {
     return false;
   }
+
   return true;
 }
 
@@ -35,6 +39,7 @@ export function isPageEnabled(
   if (typeof enabledOrKey === 'string') {
     return resolvePageEnabled(ENABLED_PAGES[enabledOrKey], workspaceId);
   }
+
   return resolvePageEnabled(enabledOrKey, workspaceId);
 }
 

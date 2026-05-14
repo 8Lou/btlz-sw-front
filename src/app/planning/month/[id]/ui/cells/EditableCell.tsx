@@ -152,7 +152,9 @@ export default function EditableCell({
   const limitedParseValue = useCallback(
     (value: string) => {
       const parsed = parseValue(value);
+
       if (parsed === null || maxValue === undefined) return parsed;
+
       return parsed > maxValue ? maxValue : parsed;
     },
     [maxValue, parseValue],

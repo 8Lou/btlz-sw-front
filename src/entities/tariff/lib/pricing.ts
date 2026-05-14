@@ -18,7 +18,9 @@ const TARIFF_RANK: Record<TariffKey, number> = { trial: 0, micro: 1, pro: 2 };
 
 function bracketActiveProCount(count: number): 1 | 2 | 3 | 4 {
   if (count <= 1) return 1;
+
   if (count >= 4) return 4;
+
   return count as 1 | 2 | 3 | 4;
 }
 
@@ -28,6 +30,7 @@ export function durationDiscount(
   durationDays: DurationDays,
 ): number {
   if (tariff !== 'pro') return 0;
+
   return pricing.durationDiscounts[durationDays];
 }
 
@@ -47,20 +50,26 @@ export function classifyChange(
   if (!current) {
     return { isUpgrade: false, isDowngrade: false, isSameTariff: false };
   }
+
   const rankCur = TARIFF_RANK[current.tariff];
   const rankNext = TARIFF_RANK[next.tariff];
+
   if (rankNext > rankCur) {
     return { isUpgrade: true, isDowngrade: false, isSameTariff: false };
   }
+
   if (rankNext < rankCur) {
     return { isUpgrade: false, isDowngrade: true, isSameTariff: false };
   }
+
   if (next.durationDays > current.durationDays) {
     return { isUpgrade: true, isDowngrade: false, isSameTariff: false };
   }
+
   if (next.durationDays < current.durationDays) {
     return { isUpgrade: false, isDowngrade: true, isSameTariff: false };
   }
+
   return { isUpgrade: false, isDowngrade: false, isSameTariff: true };
 }
 
@@ -80,8 +89,10 @@ export function applyPromocode(
     promo.type === 'percent'
       ? Math.round((promoBase * promo.percent) / 100)
       : Math.min(Math.round(promo.amountRub), promoBase);
+
   promoDiscount = Math.min(promoDiscount, promoBase);
   const final = Math.max(0, subtotal - promoDiscount);
+
   return { promoBase, promoDiscount, final };
 }
 
@@ -112,6 +123,7 @@ export function calcCabinet(config: CabinetConfig, ctx: CalcCabinetCtx): Cabinet
     const discounted = isPro
       ? Math.round(pricing.modulePrices[key] * months * (1 - dDisc - cDisc))
       : gross;
+
     return { key, gross, discounted };
   });
   const modulesDisc = modules.reduce((s, m) => s + m.discounted, 0);
@@ -121,6 +133,7 @@ export function calcCabinet(config: CabinetConfig, ctx: CalcCabinetCtx): Cabinet
     .map((size) => {
       const qty = config.skuPacks[size] ?? 0;
       const total = Math.round(pricing.skuPackPrices[size] * qty * months);
+
       return { size, qty, total };
     });
   const skuPacksTotal = skuPacks.reduce((s, p) => s + p.total, 0);
@@ -138,9 +151,11 @@ export function calcCabinet(config: CabinetConfig, ctx: CalcCabinetCtx): Cabinet
   const isUpgrade = change.isUpgrade;
 
   let credit = 0;
+
   if (isUpgrade && ctx.activeSubscription) {
     const daysRem = Math.max(0, ctx.activeSubscription.daysRemaining);
     const newFullPrice = baseDisc + modulesDisc + extraUsersTotal;
+
     credit = Math.round((newFullPrice * daysRem) / config.durationDays);
   }
 
@@ -168,11 +183,15 @@ export function totalActiveProCabinets(
   cabinets: BillingCabinet[],
 ): number {
   const byId = new Map(configs.map((c) => [c.cabinetId, c]));
+
   return cabinets.filter((cab) => {
     const cfg = byId.get(cab.sid);
+
     if (!cfg) return false;
+
     const subPro = cab.activeSubscription?.tariff === 'pro';
     const cfgPro = cfg.tariff === 'pro';
+
     return subPro || cfgPro;
   }).length;
 }
@@ -192,7 +211,9 @@ export function calcTotal(
 
   for (const cfg of configs) {
     const cab = cabinets.find((c) => c.sid === cfg.cabinetId);
+
     if (!cab) continue;
+
     perCabinet.push(
       calcCabinet(cfg, {
         pricing: ctx.pricing,
@@ -216,6 +237,7 @@ export function calcTotal(
   }
 
   const { promoBase, promoDiscount, final } = applyPromocode(sumSubtotal, sumExtra, ctx.promo);
+
   return {
     perCabinet,
     totalActiveCabinets: totalActive,

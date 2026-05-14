@@ -26,6 +26,7 @@ function labelFor(d: DurationDays): string {
 
 export const DurationTabs = ({ tariff, value, onChange }: Props) => {
   const durations = ALLOWED_DURATIONS[tariff] as readonly DurationDays[];
+
   return (
     <div className="flex flex-wrap gap-2" role="tablist">
       {durations.map((d) => {
@@ -33,6 +34,7 @@ export const DurationTabs = ({ tariff, value, onChange }: Props) => {
         const handleClick = () => {
           onChange(d);
         };
+
         return (
           <button
             key={d}

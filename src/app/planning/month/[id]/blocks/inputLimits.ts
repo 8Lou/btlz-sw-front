@@ -14,6 +14,8 @@ export const withMaxValue =
   (parseValue: ParseValue, maxValue: number): ParseValue =>
   (value) => {
     const parsed = parseValue(value);
+
     if (parsed === null) return null;
+
     return parsed > maxValue ? maxValue : parsed;
   };

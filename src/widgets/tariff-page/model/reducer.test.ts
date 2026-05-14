@@ -30,6 +30,7 @@ const twoCabinets = [cab({ sid: 'a', name: 'A' }), cab({ sid: 'b', name: 'B', re
 describe('tariffPageReducer', () => {
   it('INIT: первый кабинет, view, draft=null', () => {
     const next = tariffPageReducer(tariffPageInitialState, { type: 'INIT', cabinets: twoCabinets });
+
     expect(next.activeCabinetSid).toBe('a');
     expect(next.mode).toBe('view');
     expect(next.draft).toBeNull();
@@ -37,12 +38,14 @@ describe('tariffPageReducer', () => {
 
   it('INIT: пустой список кабинетов', () => {
     const next = tariffPageReducer(tariffPageInitialState, { type: 'INIT', cabinets: [] });
+
     expect(next.activeCabinetSid).toBe('');
     expect(next.draft).toBeNull();
   });
 
   it('SET_ACTIVE_CABINET: sid, сброс draft и view', () => {
     let s = tariffPageReducer(tariffPageInitialState, { type: 'INIT', cabinets: twoCabinets });
+
     s = tariffPageReducer(s, { type: 'ENTER_EDIT_MODE', cabinet: twoCabinets[0]! });
     s = tariffPageReducer(s, { type: 'SET_ACTIVE_CABINET', sid: 'b' });
     expect(s.activeCabinetSid).toBe('b');
@@ -53,6 +56,7 @@ describe('tariffPageReducer', () => {
   it('ENTER_EDIT_MODE: без подписки — Pro по умолчанию', () => {
     const c = cab({ sid: 'x', activeSubscription: null });
     const s = tariffPageReducer(tariffPageInitialState, { type: 'ENTER_EDIT_MODE', cabinet: c });
+
     expect(s.mode).toBe('edit');
     expect(s.draft).toMatchObject({
       cabinetId: 'x',
@@ -76,6 +80,7 @@ describe('tariffPageReducer', () => {
       }),
     });
     const s = tariffPageReducer(tariffPageInitialState, { type: 'ENTER_EDIT_MODE', cabinet: c });
+
     expect(s.draft).toMatchObject({
       cabinetId: 'z',
       tariff: 'micro',
@@ -91,6 +96,7 @@ describe('tariffPageReducer', () => {
       type: 'ENTER_EDIT_MODE',
       cabinet: cab(),
     });
+
     s = tariffPageReducer(s, { type: 'EXIT_EDIT_MODE' });
     expect(s.mode).toBe('view');
     expect(s.draft).toBeNull();
@@ -98,6 +104,7 @@ describe('tariffPageReducer', () => {
 
   it('SET_TARIFF без draft не меняет состояние', () => {
     let s = tariffPageReducer(tariffPageInitialState, { type: 'INIT', cabinets: twoCabinets });
+
     s = tariffPageReducer(s, { type: 'SET_TARIFF', tariff: 'pro' });
     expect(s.draft).toBeNull();
   });
@@ -114,6 +121,7 @@ describe('tariffPageReducer', () => {
       type: 'ENTER_EDIT_MODE',
       cabinet: trialCab,
     });
+
     expect(s.draft?.durationDays).toBe(3);
     s = tariffPageReducer(s, { type: 'SET_TARIFF', tariff: 'pro' });
     expect(s.draft?.tariff).toBe('pro');
@@ -128,6 +136,7 @@ describe('tariffPageReducer', () => {
       }),
     });
     let s = tariffPageReducer(tariffPageInitialState, { type: 'ENTER_EDIT_MODE', cabinet: proCab });
+
     expect(s.draft?.durationDays).toBe(90);
     s = tariffPageReducer(s, { type: 'SET_TARIFF', tariff: 'micro' });
     expect(s.draft?.tariff).toBe('micro');
@@ -139,6 +148,7 @@ describe('tariffPageReducer', () => {
       type: 'ENTER_EDIT_MODE',
       cabinet: cab({ activeSubscription: activeSub({ id: 'p' }) }),
     });
+
     s = tariffPageReducer(s, { type: 'SET_DURATION', durationDays: 180 });
     expect(s.draft?.durationDays).toBe(180);
   });
@@ -150,6 +160,7 @@ describe('tariffPageReducer', () => {
         activeSubscription: activeSub({ id: 'm', tariff: 'micro' }),
       }),
     });
+
     s = tariffPageReducer(s, { type: 'SET_DURATION', durationDays: 90 });
     expect(s.draft?.durationDays).toBe(30);
   });
