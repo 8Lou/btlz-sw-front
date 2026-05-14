@@ -5,13 +5,13 @@
 Снова прочитай и проверь соблюдение правил из файлов:
 
 - sw-front/CLAUDE.md
-- sw-front/.rules/NEW_TASK.md
-- sw-front/.rules/BRANCH_PER_CHANGE.md
-- sw-front/.rules/CODE_STYLE.md
-- sw-front/.rules/CALCULATIONS_BACKEND.md
-- sw-front/.rules/MOCKS.md
-- sw-front/.rules/MR_DIALOG.md
-- sw-front/.rules/REVIEW.md
+- sw-front/.claude/rules/NEW_TASK.md
+- sw-front/.claude/rules/BRANCH_PER_CHANGE.md
+- sw-front/.claude/rules/CODE_STYLE.md
+- sw-front/.claude/rules/CALCULATIONS_BACKEND.md
+- sw-front/.claude/rules/MOCKS.md
+- sw-front/.claude/rules/MR_DIALOG.md
+- sw-front/.claude/rules/REVIEW.md
 
 # Главная задача
 
