@@ -1,0 +1,42 @@
+{
+  "applied": [
+    {
+      "sid": "d1c1c1a8-e88f-41f3-a540-143061ab6748",
+      "nmId": 222748227,
+      "isActive": true
+    },
+    {
+      "sid": "d1c1c1a8-e88f-41f3-a540-143061ab6748",
+      "nmId": 222748228,
+      "isActive": false
+    }
+  ],
+  "skipped": [
+    {
+      "sid": "d1c1c1a8-e88f-41f3-a540-143061ab6748",
+      "nmId": 999999999,
+      "reason": "SKU_NOT_FOUND",
+      "activeCount": 12
+    }
+  ],
+  "summary": {
+    "cabinets": [
+      {
+        "sid": "d1c1c1a8-e88f-41f3-a540-143061ab6748",
+        "name": "ИП Тест",
+        "totalSkuCount": 30,
+        "activeCount": 12
+      },
+      {
+        "sid": "a2b4fb3d-7a27-4421-a55f-c326153bca4d",
+        "name": "ООО Тест",
+        "totalSkuCount": 18,
+        "activeCount": 7
+      }
+    ],
+    "workspaceTotal": {
+      "totalSkuCount": 48,
+      "activeCount": 19
+    }
+  }
+}

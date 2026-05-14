@@ -1,6 +1,16 @@
 import { API_URL } from './config';
 import { apiJson } from './client';
-import type { WbCardsFiltersResponse, WbCardsResponse, WbCardsSearchRequest } from './model';
+import type {
+  WbCardsFilterTrackedRequest,
+  WbCardsFilterTrackedResponse,
+  WbCardsFiltersResponse,
+  WbCardsResponse,
+  WbCardsSearchRequest,
+} from './model';
+
+export const USE_WB_CARDS_MOCK = false;
+
+const WB_CARDS_API_URL = USE_WB_CARDS_MOCK ? '/api-mock' : API_URL;
 
 export async function getWbCardsFilterOptions(
   workspaceId: number,
@@ -34,6 +44,20 @@ export async function searchWbCards(
 
   return apiJson<WbCardsResponse>(url.toString(), {
     method: 'POST',
+    body: JSON.stringify(body),
+  });
+}
+
+export async function updateWbCardsFilterTracked(
+  workspaceId: number,
+  body: WbCardsFilterTrackedRequest,
+): Promise<WbCardsFilterTrackedResponse> {
+  const url = new URL(`${WB_CARDS_API_URL}/wb-filters/wb-cards/tracked`);
+
+  url.searchParams.append('workspaceId', workspaceId.toString());
+
+  return apiJson<WbCardsFilterTrackedResponse>(url.toString(), {
+    method: 'PATCH',
     body: JSON.stringify(body),
   });
 }
