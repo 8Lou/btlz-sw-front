@@ -21,9 +21,15 @@ const weekSeparatorBorder = 'border-r! border-r-gray-600!';
 
 // Стили заимствованы из plan-drr — единый формат шапки.
 const STYLES = {
-  headerSub: clsx('h-full flex items-center justify-center font-medium text-sm', 'leading-[100%]'),
+  headerSub: clsx(
+    'h-full min-h-7.5 flex items-center justify-center font-medium text-sm',
+    'leading-[100%]',
+  ),
   cell: clsx('w-full h-full flex items-center justify-center'),
-  thBase: clsx('!bg-lavender !font-sans !p-0 [&::before]:hidden', '!-mt-1.5 flex flex-col'),
+  thBase: clsx(
+    '!bg-lavender !font-sans !p-0 [&::before]:hidden !h-7.5 !min-h-7.5',
+    'flex flex-col',
+  ),
   tdBase: clsx('bg-gray-100', 'text-center'),
 } as const;
 

@@ -1,6 +1,37 @@
+import type { AccessorFn, ColumnDef } from '@tanstack/react-table';
 import { weeklyPlanCalcBlock } from '../weekly-plan-calculation';
 import type { MonthlyPlanningRow } from '../../model/MonthlyPlanningRow';
 import { createMonthlyPlanningRow } from './createMonthlyPlanningRow';
+
+type PlanningColumnDef = ColumnDef<MonthlyPlanningRow>;
+
+function isColumnGroup(
+  col: PlanningColumnDef,
+): col is PlanningColumnDef & { columns: PlanningColumnDef[] } {
+  return 'columns' in col && Array.isArray(col.columns) && col.columns.length > 0;
+}
+
+type AccessorFnColumn = PlanningColumnDef & {
+  accessorFn: AccessorFn<MonthlyPlanningRow, unknown>;
+};
+
+function hasAccessorFn(col: PlanningColumnDef): col is AccessorFnColumn {
+  return 'accessorFn' in col && typeof col.accessorFn === 'function';
+}
+
+function flattenAccessorColumns(cols: PlanningColumnDef[]): Array<Pick<AccessorFnColumn, 'accessorFn'>> {
+  return cols.flatMap((col) => {
+    if (isColumnGroup(col)) {
+      return flattenAccessorColumns(col.columns);
+    }
+
+    if (hasAccessorFn(col)) {
+      return [{ accessorFn: col.accessorFn }];
+    }
+
+    return [];
+  });
+}
 
 describe('weeklyPlanCalcBlock', () => {
   const createRow = (partial: Partial<MonthlyPlanningRow>): MonthlyPlanningRow =>
@@ -38,12 +69,14 @@ describe('weeklyPlanCalcBlock', () => {
     });
 
     // Колонки лежат под верхней группой «План продаж».
-    const groupCol = weeklyPlanCalcBlock.columns[0] as unknown as {
-      columns: { accessorFn: (r: MonthlyPlanningRow) => unknown }[];
-    };
-    const leafColumns = groupCol.columns;
+    const groupCol = weeklyPlanCalcBlock.columns[0];
+    expect(isColumnGroup(groupCol)).toBe(true);
+    if (!isColumnGroup(groupCol)) {
+      return;
+    }
+    const leafColumns = flattenAccessorColumns(groupCol.columns);
 
-    const accessorValues = leafColumns.map((col) => col.accessorFn(row));
+    const accessorValues = leafColumns.map((col) => col.accessorFn(row, 0));
 
     expect(accessorValues).toEqual([
       10,

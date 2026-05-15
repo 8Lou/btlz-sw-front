@@ -18,9 +18,15 @@ import { useWeek5Days } from '@/app/planning/month/[id]/lib/week-days';
 import SortIcon from '@/shared/ui/table/SortIcon';
 
 const STYLES = {
-  headerSub: clsx('h-full flex items-center justify-center font-medium text-sm', 'leading-[100%]'),
+  headerSub: clsx(
+    'h-full min-h-7.5 flex items-center justify-center font-medium text-sm',
+    'leading-[100%]',
+  ),
   cell: clsx('w-full h-full flex items-center justify-center'),
-  thBase: clsx('!bg-coral-light !font-sans !p-0 [&::before]:hidden', '!-mt-1.5 flex flex-col'),
+  thBase: clsx(
+    '!bg-coral-light !font-sans !p-0 [&::before]:hidden !h-7.5 !min-h-7.5',
+    'flex flex-col',
+  ),
   tdBase: clsx('bg-gray-100', 'text-center'),
 } as const;
 

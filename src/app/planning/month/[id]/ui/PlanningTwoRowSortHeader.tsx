@@ -13,6 +13,7 @@ interface PlanningTwoRowSortHeaderProps {
   canSort: boolean;
   sortState: PlanningColumnSortIconState;
   onSortClick?: (event: MouseEvent | KeyboardEvent) => void;
+  subRowOnly?: boolean;
 }
 
 /** Двухстрочный заголовок колонки с опциональной иконкой сортировки во второй строке */
@@ -24,6 +25,7 @@ export const PlanningTwoRowSortHeader = ({
   canSort,
   sortState,
   onSortClick,
+  subRowOnly = false,
 }: PlanningTwoRowSortHeaderProps) => {
   const handleClick = canSort ? onSortClick : undefined;
   const handleKeyDown = canSort
@@ -43,7 +45,7 @@ export const PlanningTwoRowSortHeader = ({
       role={canSort ? 'button' : undefined}
       tabIndex={canSort ? 0 : undefined}
     >
-      <div className={titleClassName}>{title}</div>
+      {!subRowOnly ? <div className={titleClassName}>{title}</div> : null}
       <div className={clsx(subRowClassName, 'relative', canSort && 'pr-5')}>
         {subContent}
         {canSort && (

@@ -31,7 +31,7 @@ const baseConfig: TableConfig = {
   enableLeftShadow: true,
   headerDropShadowPinnedColumnOnly: true,
   headerHeight: 90,
-  headerGridRows: 'auto',
+  headerGridRows: 'minmax(30px,auto) minmax(30px,auto) minmax(30px,auto)',
   enableVirtualization: false,
   enableColumnVirtualization: false,
   enableSectionBarRowSpan: true,
