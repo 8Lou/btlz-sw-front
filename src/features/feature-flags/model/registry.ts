@@ -219,6 +219,39 @@ export const FLAG_REGISTRY = {
       order: 130,
     },
   },
+  FEAT_RNP_ACTION_PLAN: {
+    key: 'feat.rnp.action-plan',
+    label: 'РНП: План действий',
+    description:
+      'Редактируемый план действий по карточке в РНП (создание/обновление/удаление задач)',
+    category: 'feature',
+    defaultValue: false,
+    ticket: '!386',
+  },
+  FEAT_RNP_ACTION_LOG: {
+    key: 'feat.rnp.action-log',
+    label: 'РНП: Лог действий',
+    description: 'Редактируемый лог действий по карточке в РНП',
+    category: 'feature',
+    defaultValue: false,
+    ticket: '!386',
+  },
+  FEAT_RNP_CHECKLIST_CRITICALITY: {
+    key: 'feat.rnp.checklist-criticality',
+    label: 'РНП: Критичность из чек-листа',
+    description: 'Показатель критичности (severity) по карточке из чек-листа в шапке карточки РНП',
+    category: 'feature',
+    defaultValue: false,
+    ticket: '!386',
+  },
+  FEAT_RNP_WEEKLY_SUMMARY: {
+    key: 'feat.rnp.weekly-summary',
+    label: 'РНП: Недельные саммари',
+    description: 'Колонки "План нед." и "Прогноз нед." с итогами по неделе в таблицах РНП',
+    category: 'feature',
+    defaultValue: false,
+    ticket: '!386',
+  },
 } as const satisfies Record<string, FeatureFlagDefinition>;
 
 export type FeatureFlagKey = keyof typeof FLAG_REGISTRY;

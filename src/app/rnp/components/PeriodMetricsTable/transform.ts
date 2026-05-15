@@ -173,7 +173,7 @@ export function fillDatesDataToEndOfMonth(
       return [];
     }
 
-    const date = new Date(`${firstDate  }T00:00:00`);
+    const date = new Date(`${firstDate}T00:00:00`);
 
     if (isNaN(date.getTime())) {
       console.warn('Invalid date:', firstDate);
@@ -897,6 +897,7 @@ export function buildPeriodData(response: ChartApiResponse | undefined): {
 export function buildProductData(
   product: ProductApiData | undefined,
   severitySum?: number,
+  criticalityEnabled: boolean = false,
 ): {
   chartsData: ChartData[];
   dayPlanData: MetricData[];
@@ -955,19 +956,20 @@ export function buildProductData(
     const stocksEnoughForValue =
       actualData?.stocksEnoughForWithBuyoutPercent ?? actualData?.stocksEnoughFor ?? 0;
     const stocksEnoughForTextColor = Number(stocksEnoughForValue) <= 7 ? 'var(--color-white)' : '';
+    const effectiveSeverity = criticalityEnabled ? severitySum : undefined;
 
     chartsData.push(
       {
         title: 'Кликов всего',
         metricName: 'Кликов',
         chartData: chartData.openCardCount?.map((item: ChartDataItem) => item.value || 0) || [],
-        labels: ['Критичность', 'ABC анализ'],
+        labels: [criticalityEnabled ? 'Критичность' : 'Опасностей', 'ABC анализ'],
         values: [
-          `${severitySum ?? actualData.warningsCount ?? 0}`,
+          `${effectiveSeverity ?? actualData.warningsCount ?? 0}`,
           actualData.abcAnalysisCategory || '',
         ],
         valueColors: [
-          calculateWarningsCountColor(severitySum ?? Number(actualData.warningsCount ?? 0)),
+          calculateWarningsCountColor(effectiveSeverity ?? Number(actualData.warningsCount ?? 0)),
           getAbcAnalysisColor(actualData.abcAnalysisCategory),
         ],
         color: '#3100f6',

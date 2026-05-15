@@ -4,6 +4,7 @@ import { CheckboxStates, DateData } from '../../types';
 import clsx from 'clsx';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import { SquarePlusIcon, SquareMinusIcon } from '@/icons';
+import { useFeatureFlag } from '@/features/feature-flags';
 
 interface PeriodTableHeaderProps {
   checkboxStates: CheckboxStates;
@@ -61,6 +62,7 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
   onCheckboxChange,
 }) => {
   const [isHovered, setIsHovered] = React.useState(false);
+  const isWeeklySummaryEnabled = useFeatureFlag('FEAT_RNP_WEEKLY_SUMMARY');
 
   return (
     <div className={styles.container}>
@@ -139,7 +141,7 @@ export const PeriodTableHeader: React.FC<PeriodTableHeaderProps> = ({
               <div className={styles.daysSpacer} />
               {datesData.map((dateItem, dateIndex) => {
                 const isLastDate = dateIndex === datesData.length - 1;
-                const isLastInWeek = (dateIndex + 1) % 7 === 0;
+                const isLastInWeek = isWeeklySummaryEnabled && (dateIndex + 1) % 7 === 0;
 
                 return (
                   <React.Fragment key={dateIndex}>

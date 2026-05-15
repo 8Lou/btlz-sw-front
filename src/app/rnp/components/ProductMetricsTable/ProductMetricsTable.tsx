@@ -5,7 +5,9 @@ import { MetricRow } from '@/app/rnp/components';
 import { ForecastBlock } from '@/app/rnp/components';
 import { WarningsSection } from '@/app/rnp/components';
 import { TasksSection } from '@/app/rnp/components';
+import { TasksSectionLegacy } from '@/app/rnp/components';
 import { ActionsSection } from '@/app/rnp/components';
+import { ActionsSectionLegacy } from '@/app/rnp/components';
 import { MiniChart } from '@/shared/ui/chart';
 import styles from './ProductMetricsTable.module.scss';
 import {
@@ -26,6 +28,7 @@ import { RnpFiltersData } from '@/app/rnp/components';
 import { BuyoutType, DrrType, CheckType } from '@/app/rnp/types';
 import { DEFAULT_FILTERS } from '@/app/rnp/consts/consts';
 import { ProductData } from '../../[id]/page';
+import { useFeatureFlag } from '@/features/feature-flags';
 
 export const TITLE_KEYWORDS = {
   PRICE: 'цена',
@@ -192,7 +195,8 @@ const LazyCharts: React.FC<{ charts: DualChartData[]; dates?: string[] }> = ({ c
 const formatActionLog = (
   actionLog: { date: string | Date; actionLog: string[] }[] = [],
   datesData: DateData[],
-) => actionLog.concat(
+) =>
+  actionLog.concat(
     Array(Math.max(0, datesData.length - (actionLog?.length || 0))).fill({
       date: '',
       actionLog: [],
@@ -228,6 +232,9 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
     cellSelector: 'div:has(> [data-cell-value])',
     selectedClass: styles.selectedCell,
   });
+  const isActionPlanEnabled = useFeatureFlag('FEAT_RNP_ACTION_PLAN');
+  const isActionLogEnabled = useFeatureFlag('FEAT_RNP_ACTION_LOG');
+  const isWeeklySummaryEnabled = useFeatureFlag('FEAT_RNP_WEEKLY_SUMMARY');
 
   return (
     <div ref={containerRef} className={styles.container}>
@@ -459,7 +466,7 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
                   <div className={styles.daysSpacer}></div>
                   {datesData.map((dateItem, dateIndex) => {
                     const isLastColumn = dateIndex === datesData.length - 1;
-                    const isLastInWeek = (dateIndex + 1) % 7 === 0;
+                    const isLastInWeek = isWeeklySummaryEnabled && (dateIndex + 1) % 7 === 0;
                     const numRows = dateItem.values.length;
                     const weekIdx = Math.floor(dateIndex / 7);
                     const weekSummary = weekSummaryData[weekIdx];
@@ -571,9 +578,19 @@ const ProductMetricsTableComponent: React.FC<ProductMetricsTableProps> = ({
               </div>
               {warningsOpen && (
                 <div className={styles.sectionsContainer}>
-                  <TasksSection tasks={tasks} nmId={nmId} />
+                  {/* TODO(feat.rnp.action-plan, MR !386): после раскатки флага оставить только <TasksSection />, удалить TasksSectionLegacy. */}
+                  {isActionPlanEnabled ? (
+                    <TasksSection tasks={tasks} nmId={nmId} />
+                  ) : (
+                    <TasksSectionLegacy tasks={tasks} />
+                  )}
                   <div className={styles.daysSpacer}></div>
-                  <ActionsSection actionLog={formatActionLog(actionLog, datesData)} nmId={nmId} />
+                  {/* TODO(feat.rnp.action-log, MR !386): после раскатки флага оставить только <ActionsSection />, удалить ActionsSectionLegacy. */}
+                  {isActionLogEnabled ? (
+                    <ActionsSection actionLog={formatActionLog(actionLog, datesData)} nmId={nmId} />
+                  ) : (
+                    <ActionsSectionLegacy actionLog={formatActionLog(actionLog, datesData)} />
+                  )}
                 </div>
               )}
             </div>
