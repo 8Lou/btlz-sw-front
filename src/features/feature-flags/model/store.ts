@@ -5,7 +5,7 @@ interface FeatureFlagState {
   flags: Record<string, boolean>;
   isLoaded: boolean;
   load: () => Promise<void>;
-  update: (key: string, value: boolean) => Promise<void>;
+  update: (key: string, value: boolean) => Promise<boolean>;
 }
 
 export const useFeatureFlagStore = create<FeatureFlagState>((set, get) => ({
@@ -30,29 +30,46 @@ export const useFeatureFlagStore = create<FeatureFlagState>((set, get) => ({
   },
 
   update: async (key: string, value: boolean) => {
-    if (!isValidFlagKey(key)) return;
+    if (!isValidFlagKey(key)) return false;
 
     const prev = get().flags;
+    const defaults = getDefaultFlags();
 
     set({ flags: { ...prev, [key]: value } });
 
     try {
       const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
 
+      if (!token) {
+        set({ flags: prev });
+
+        return false;
+      }
+
       const res = await fetch('/internal/feature-flags', {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ [key]: value }),
       });
 
       if (!res.ok) {
         set({ flags: prev });
+
+        return false;
       }
+
+      const data = (await res.json()) as Record<string, boolean>;
+
+      set({ flags: { ...defaults, ...data } });
+
+      return true;
     } catch {
       set({ flags: prev });
+
+      return false;
     }
   },
 }));

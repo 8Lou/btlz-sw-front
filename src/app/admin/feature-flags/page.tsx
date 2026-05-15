@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
+import { ToastType } from '@/contexts/ToastContext/types';
 import {
   FLAG_REGISTRY,
   useCanAccessFeatureFlagsAdmin,
@@ -48,6 +50,7 @@ const FeatureFlagsPage = () => {
   const router = useRouter();
   const { isAuth, isLoading: authLoading } = useAuth();
   const { flags, isLoaded, update } = useFeatureFlagStore();
+  const { showToast } = useToast();
   const hasAccess = useCanAccessFeatureFlagsAdmin();
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [updatingKeys, setUpdatingKeys] = useState<Set<string>>(new Set());
@@ -80,7 +83,15 @@ const FeatureFlagsPage = () => {
 
   const handleToggle = async (row: FlagRow) => {
     setUpdatingKeys((prev) => new Set(prev).add(row.flagKey));
-    await update(row.flagKey, !row.enabled);
+    const saved = await update(row.flagKey, !row.enabled);
+
+    if (!saved) {
+      showToast(
+        'Не удалось сохранить флаг. Проверьте авторизацию и права администратора.',
+        ToastType.Error,
+      );
+    }
+
     setUpdatingKeys((prev) => {
       const next = new Set(prev);
 

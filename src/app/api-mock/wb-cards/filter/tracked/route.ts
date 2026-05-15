@@ -5,22 +5,14 @@ import type {
   WbCardsFilterTrackedResponse,
   WbCardsFilterTrackedSkippedItem,
 } from '@/api';
-
-const trackedSummaryMock = require('./tracked.mock.json') as Pick<
-  WbCardsFilterTrackedResponse,
-  'summary'
->;
+import trackedSummaryMock from './tracked.mock.json';
 
 /**
  * nmId из этого набора в ответе PATCH попадают в `skipped` с `SKU_NOT_FOUND`
  * (имитация отсутствия карточки на стороне WB).
  * Для проверки на своих строках таблицы временно добавьте сюда реальные nmId.
  */
-const MOCK_SKU_NOT_FOUND_NM_IDS = new Set<number>([
-  9_999_990_01,
-  9_999_990_02,
-  9_999_999_99,
-]);
+const MOCK_SKU_NOT_FOUND_NM_IDS = new Set<number>([9_999_990_01, 9_999_990_02, 9_999_999_99]);
 
 export async function PATCH(req: Request): Promise<Response> {
   let body: WbCardsFilterTrackedRequest;

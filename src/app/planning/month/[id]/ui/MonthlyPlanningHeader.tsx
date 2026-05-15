@@ -5,7 +5,6 @@ import clsx from 'clsx';
 import type { Table } from '@tanstack/react-table';
 import PlusIcon from '@/icons/PlusIcon';
 import FilterIcon from '@/public/images/icons/FilterIcon';
-import BlockHeaderVisibilitySettings from './BlockHeaderVisibilitySettings';
 import { FilterPopoverTrigger, FilterPopoverContent } from '@/shared/ui/filter-popover';
 import type { FilterPopoverRenderContext } from '@/shared/ui/filter-popover/FilterPopoverTrigger';
 import type { ComponentProps } from 'react';
