@@ -144,7 +144,7 @@ export function useCellKeyboardNavigation<
         return;
       }
 
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'c' && selection && t) {
+      if ((e.metaKey || e.ctrlKey) && e.code === 'KeyC' && selection && t) {
         const normalized = normalizeRangeForCopy(selection);
         const tsv = buildTSV(t, normalized);
 

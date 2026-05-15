@@ -28,6 +28,8 @@ export type UseFilterControllerOptions = {
   /** Когда true — один раз за открытие попапа выставить выбранные SKU из selectedNmIdsSeed
    * (после того как появится filterSources).*/
   applySeedWhileActive?: boolean;
+  /** чтобы не ограничивать лист отображаемых SKU фильтрами, передавать false. */
+  restrictToSkuItems?: boolean;
 };
 
 function resolveSkuItems(
@@ -54,6 +56,7 @@ export function useFilterController({
   onRestoredNmIds,
   selectedNmIdsSeed,
   applySeedWhileActive,
+  restrictToSkuItems = true,
 }: UseFilterControllerOptions): {
   filterProps: Omit<FilterPopoverContentType, 'onApply' | 'onReset'>;
   reset: () => void;
@@ -154,6 +157,8 @@ export function useFilterController({
   );
 
   useEffect(() => {
+    if (!restrictToSkuItems) return;
+
     setSelectedSkuIds((prev) => {
       if (prev.length === 0) return prev;
 
@@ -161,7 +166,7 @@ export function useFilterController({
 
       return valid.length !== prev.length ? valid : prev;
     });
-  }, [skuItems]);
+  }, [restrictToSkuItems, skuItems]);
 
   useEffect(() => {
     if (!filterSources) return;

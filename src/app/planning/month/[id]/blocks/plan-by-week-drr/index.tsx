@@ -99,17 +99,18 @@ export const planByWeekDrrBlock: PlanningTableBlock<MonthlyPlanningRow> = {
             tabIndex={canSort ? 0 : undefined}
           >
             <div className={headerMainClass}>Динамика</div>
-            <div className={headerSubClass}>
-              <div className="flex w-full h-full">
-                <div className="flex w-full flex-row items-center">
-                  <div className="min-h-0 min-w-0 flex-1" aria-hidden />
-                  <div className="flex min-h-0 min-w-0 shrink items-center justify-center">
+            <div className={clsx(headerSubClass, 'min-w-0')}>
+              <div className="flex h-full w-full min-w-0 flex-row items-center gap-0.5 px-0.5">
+                <div className="min-h-0 min-w-0 flex-1 overflow-hidden text-center">
+                  <div className="min-w-0 w-full truncate">
                     <DrrDynamicsTotal />
                   </div>
-                  <div className="flex min-h-0 min-w-0 flex-1 items-center justify-end pr-0.5">
-                    {canSort ? <SortIcon width={14} height={14} sortState={sortState} /> : null}
-                  </div>
                 </div>
+                {canSort ? (
+                  <span className="shrink-0">
+                    <SortIcon width={14} height={14} sortState={sortState} />
+                  </span>
+                ) : null}
               </div>
             </div>
           </div>

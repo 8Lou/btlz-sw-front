@@ -410,7 +410,7 @@ export const ReusableTable = <TRow extends Row>({
         return;
       }
 
-      if ((e.ctrlKey || e.metaKey) && e.key === 'c' && selectionStart && selectionEnd) {
+      if ((e.ctrlKey || e.metaKey) && e.code === 'KeyC' && selectionStart && selectionEnd) {
         e.preventDefault();
         const rowStart = Math.min(selectionStart.row, selectionEnd.row);
         const rowEnd = Math.max(selectionStart.row, selectionEnd.row);

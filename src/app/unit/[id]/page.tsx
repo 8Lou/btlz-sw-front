@@ -20,10 +20,6 @@ import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import ConfirmDeleteModal from '@/shared/ui/modal/ConfirmDeleteModal';
 import Spinner from '@/shared/ui/spinner/Spinner';
 import { FileImportModal } from '@/widgets/file-import';
-import {
-  ColumnVisibilitySettings,
-  useTableColumnsVisibility,
-} from '@/widgets/table/column-visibility';
 import { useSingleSorting } from '@/widgets/table/sorting';
 import {
   ColumnDef,
@@ -272,13 +268,9 @@ export default function UnitMain() {
     handleDeleteConfirmed,
   } = useUnitDelete({ workspaceId: id, onSuccess: revalidateTable });
 
-  const [columnVisibility, setColumnVisibility] = useTableColumnsVisibility<UnitRow>(
-    'unit',
-    columnDefs as ColumnDef<UnitRow>[],
-  );
   const normalizedColumnVisibility = useMemo(
-    () => normalizeUnitColumnVisibility(columnDefs as ColumnDef<UnitRow>[], columnVisibility),
-    [columnVisibility],
+    () => normalizeUnitColumnVisibility(columnDefs as ColumnDef<UnitRow>[], {}),
+    [],
   );
 
   const handleExport = async () => {
@@ -315,7 +307,6 @@ export default function UnitMain() {
         left: ['title', 'nmId'],
       },
     },
-    onColumnVisibilityChange: setColumnVisibility,
     meta: {
       onTagsChange: handleTagsChange,
     },
@@ -380,7 +371,6 @@ export default function UnitMain() {
               <div ref={tableRef} className="flex flex-col h-full">
                 <div className="py-3 px-4 flex justify-between border-b border-b-gray-600">
                   <div className="flex gap-4">
-                    <ColumnVisibilitySettings table={table} />
                     <FilterPopoverTrigger
                       placement="bottomLeft"
                       buttonVariant="outline"

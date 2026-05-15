@@ -156,8 +156,6 @@ const MonthlyPlanningHeader = ({
           )}
         />
 
-        <BlockHeaderVisibilitySettings table={table} />
-
         <MonthPicker month={currentMonth} year={currentYear} onMonthChange={handleMonthChange} />
 
         <WeeklyCalculationToggle
