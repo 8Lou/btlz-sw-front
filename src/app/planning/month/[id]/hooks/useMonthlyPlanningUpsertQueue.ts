@@ -2,6 +2,7 @@ import type { InfiniteData, QueryClient, QueryKey } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef } from 'react';
 import {
   type MonthlyPlanningUpsertContext,
+  type WeekPercentPatch,
   upsertMonthlyPlanning,
   USE_MONTHLY_PLANNING_MOCK,
 } from '@/api';
@@ -49,8 +50,6 @@ function mergeUpsertedRows(
     return {
       ...update,
       abcCategory: update.abcCategory ?? row.abcCategory,
-      // Поля могут отсутствовать в ответе бэка (напр., новые поля прогноза) —
-      // сохраняем предыдущее значение, чтобы оптимистичный апдейт не сбрасывался.
       forecastSalesTrend: update.forecastSalesTrend ?? row.forecastSalesTrend,
       forecastExternalSales: update.forecastExternalSales ?? row.forecastExternalSales,
     };
@@ -74,20 +73,71 @@ function mergeUpsertedRowsIntoInfiniteData(
   };
 }
 
-/**
- * Схлопывает массив upsert-патчей по nmId: для одного nmId оставляем накопленный патч
- * (по полям — последний ввод побеждает).
- */
-function coalesceItems(items: UpsertItem[]): UpsertItem[] {
-  const byNmId = new Map<number, UpsertItem>();
+function omitWeekPercentPatch(item: UpsertItem): Omit<UpsertItem, 'weekPercentPatch'> {
+  const { weekPercentPatch: _, ...rest } = item;
 
-  for (const item of items) {
-    const existing = byNmId.get(item.nmId);
+  return rest;
+}
 
-    byNmId.set(item.nmId, existing ? { ...existing, ...item } : { ...item });
+function mergeWeekPercentPatches(
+  patches: WeekPercentPatch[],
+  incoming?: WeekPercentPatch,
+): WeekPercentPatch[] {
+  if (!incoming) return patches;
+
+  const next = [...patches];
+  const idx = next.findIndex((patch) => patch.week === incoming.week);
+
+  if (idx >= 0) {
+    next[idx] = incoming;
+  } else {
+    next.push(incoming);
   }
 
-  return Array.from(byNmId.values());
+  return next;
+}
+
+function weekPatchesToUpsertItems(
+  nmId: number,
+  scalarPatch: Omit<UpsertItem, 'weekPercentPatch' | 'nmId'>,
+  weekPatches: WeekPercentPatch[],
+): UpsertItem[] {
+  if (weekPatches.length === 0) {
+    return Object.keys(scalarPatch).length > 0 ? [{ nmId, ...scalarPatch }] : [];
+  }
+
+  return weekPatches.map((weekPercentPatch, index) =>
+    index === 0 ? { nmId, ...scalarPatch, weekPercentPatch } : { nmId, weekPercentPatch },
+  );
+}
+
+function coalesceNmIdGroup(group: UpsertItem[]): UpsertItem[] {
+  let scalarPatch: Omit<UpsertItem, 'weekPercentPatch' | 'nmId'> = {};
+  let weekPatches: WeekPercentPatch[] = [];
+
+  for (const item of group) {
+    scalarPatch = { ...scalarPatch, ...omitWeekPercentPatch(item) };
+    weekPatches = mergeWeekPercentPatches(weekPatches, item.weekPercentPatch);
+  }
+
+  return weekPatchesToUpsertItems(group[0].nmId, scalarPatch, weekPatches);
+}
+
+/**
+ * Схлопывает массив upsert-патчей по nmId: скалярные поля — последний ввод побеждает.
+ * Для `weekPercentPatch` с разными `week` в одном flush сохраняются отдельные items.
+ */
+export function coalesceUpsertItems(items: UpsertItem[]): UpsertItem[] {
+  const groups = new Map<number, UpsertItem[]>();
+
+  for (const item of items) {
+    const group = groups.get(item.nmId) ?? [];
+
+    group.push(item);
+    groups.set(item.nmId, group);
+  }
+
+  return Array.from(groups.values()).flatMap(coalesceNmIdGroup);
 }
 
 interface PendingFlush {
@@ -112,7 +162,7 @@ export function useMonthlyPlanningUpsertQueue({
 
   const sendFlush = useCallback(
     (flush: PendingFlush) => {
-      const items = coalesceItems(flush.items);
+      const items = coalesceUpsertItems(flush.items);
 
       if (items.length === 0) {
         flush.resolvers.forEach((res) => res());

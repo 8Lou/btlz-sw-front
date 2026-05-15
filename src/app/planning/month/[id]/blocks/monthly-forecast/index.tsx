@@ -18,9 +18,7 @@ import {
   getForecastMarketPercentTdClassName,
 } from '@/app/planning/month/[id]/lib/forecast-market-display';
 import { PLAN_MONTH_INPUT_LIMITS, withMaxValue } from '../inputLimits';
-import { getEffectiveForecastValue } from '@/app/planning/month/[id]/lib/forecast-effective-value';
 import { ColumnSumHeader } from '@/app/planning/month/[id]/ui/ColumnSumHeader';
-import { useCellOptimisticStore } from '../../store/cellOptimisticStore';
 import { useTableData } from '../../context/TableDataContext';
 import type { PlanType } from '../../model/types';
 
@@ -67,9 +65,7 @@ const MonthlyForecastOrdersHeader = () => {
 };
 
 const ForecastSumCell = ({ row }: { row: MonthlyPlanningRow }) => {
-  const { filters } = useTableData();
-  const patch = useCellOptimisticStore((s) => s.patches.get(row.nmId));
-  const value = getEffectiveForecastValue(row, patch, filters?.planType);
+  const value = row.forecastPlanMonthSum ?? null;
 
   return <div>{formatCurrencyRubNullable(value)}</div>;
 };

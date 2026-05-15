@@ -12,16 +12,6 @@ export const WEEK_PERCENT_FIELDS = [
   'planMonthW5',
 ] as const satisfies ReadonlyArray<keyof MonthlyPlanningRow>;
 
-export function buildWeekSumsPatch(sums: WeekTuple<number>): Partial<MonthlyPlanningRow> {
-  return {
-    planMonthW1: sums[0],
-    planMonthW2: sums[1],
-    planMonthW3: sums[2],
-    planMonthW4: sums[3],
-    planMonthW5: sums[4],
-  };
-}
-
 export function readRowWeekSums(
   patch: Partial<MonthlyPlanningRow> | undefined,
   row: MonthlyPlanningRow,

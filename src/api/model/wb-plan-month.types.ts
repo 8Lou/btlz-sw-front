@@ -49,6 +49,13 @@ export interface MonthlyPlanningResponse {
   clusters?: string[];
 }
 
+export type WeekNumber = 1 | 2 | 3 | 4 | 5;
+
+export interface WeekPercentPatch {
+  week: WeekNumber;
+  percent: number;
+}
+
 export interface MonthlyPlanningUpsertItem {
   nmId: number;
   date: string;
@@ -95,6 +102,7 @@ export interface MonthlyPlanningUpsertItem {
   drrRubMonth?: number | null;
   isAgreed?: boolean;
   isPlanCompleted?: boolean;
+  weekPercentPatch?: WeekPercentPatch;
 }
 
 /** Апсерт метод — для этих полей в теле запроса отправляем null вместо 0. */

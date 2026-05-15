@@ -56,8 +56,8 @@ function saveToStorage(key: string, values: PersistedRecord['values']): void {
 
 /**
  * Гидрирует optimistic-стор из localStorage и подписывается на изменения, чтобы
- * сохранять `forecastSalesTrend` / `forecastExternalSales` между перезагрузками.
- * Используется как временная мера, пока бэк не поддержит эти поля.
+ * сохранять локальные правки `forecastSalesTrend` / `forecastExternalSales`
+ * между перезагрузками, пока значения не попали в ответ бэка после upsert.
  */
 export function useForecastLocalPersistence(
   workspaceId: number | undefined,

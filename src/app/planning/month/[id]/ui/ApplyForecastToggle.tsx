@@ -4,8 +4,6 @@ import { useCallback, useState } from 'react';
 import type { Table } from '@tanstack/react-table';
 import Checkbox from '@/shared/ui/checkbox/Checkbox';
 import { useTableData } from '../context/TableDataContext';
-import { useCellOptimisticStore } from '../store/cellOptimisticStore';
-import { getEffectiveForecastValue } from '../lib/forecast-effective-value';
 import type { MonthlyPlanningRow } from '../model/MonthlyPlanningRow';
 
 interface Props {
@@ -13,24 +11,22 @@ interface Props {
 }
 
 /**
- * One-shot чекбокс «Взять план из прогноза»: при включении массово копирует
- * вычисленный прогноз (`forecastPlanMonthSum` с учётом локальных правок дней/тренда/внешки)
- * в `planMonth` всех видимых строк через один upsert. Снятие галочки ничего не откатывает.
+ * One-shot чекбокс «Взять план из прогноза»: при включении массово копирует серверный
+ * `forecastPlanMonthSum` в `planMonth` всех видимых строк через один upsert.
+ * Снятие галочки ничего не откатывает.
  */
 export default function ApplyForecastToggle({ table }: Props) {
-  const { onUpsertAndRefetch, updateRowData, filters } = useTableData();
+  const { onUpsertAndRefetch, updateRowData } = useTableData();
   const [checked, setChecked] = useState(false);
   const [isApplying, setIsApplying] = useState(false);
 
   const apply = useCallback(async () => {
     const visibleRows = table.getRowModel().rows;
-    const store = useCellOptimisticStore.getState();
     const upsertItems: Array<{ nmId: number; planMonth: number }> = [];
 
     for (const r of visibleRows) {
       const orig = r.original;
-      const patch = store.patches.get(orig.nmId);
-      const forecast = getEffectiveForecastValue(orig, patch, filters?.planType);
+      const forecast = orig.forecastPlanMonthSum ?? null;
 
       if (forecast == null) continue;
 
@@ -51,7 +47,7 @@ export default function ApplyForecastToggle({ table }: Props) {
     } finally {
       setIsApplying(false);
     }
-  }, [table, filters?.planType, onUpsertAndRefetch, updateRowData]);
+  }, [table, onUpsertAndRefetch, updateRowData]);
 
   const handleToggle = useCallback(
     (next: boolean) => {
