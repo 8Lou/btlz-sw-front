@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import type { Cell } from '@tanstack/react-table';
 import SharedEditableCell from '@/shared/ui/table/cells/editable/EditableCell';
 import { formatFractionPercentNullable, roundTo } from '@/utils/format';
@@ -8,15 +8,11 @@ import { parsePercentInput } from '@/app/planning/month/[id]/blocks/lib/parsers'
 import { useTableData } from '@/app/planning/month/[id]/context/TableDataContext';
 import { useCellOptimisticStore } from '@/app/planning/month/[id]/store/cellOptimisticStore';
 import type { MonthlyPlanningRow } from '@/app/planning/month/[id]/model/MonthlyPlanningRow';
-import {
-  getCurrentPcts,
-  getWeekDays,
-  pctsToSums,
-  rescalePcts,
-  type WeekTuple,
-} from '../weekPercents';
-import { buildWeekSumsPatch, readRowWeekSums } from '../weekPercentShared';
+import { getCurrentPcts, getWeekDays, weekIdxToNumber } from '../weekPercents';
+import { readRowWeekSums } from '../weekPercentShared';
 import { PLAN_MONTH_INPUT_LIMITS, withMaxValue } from '../../inputLimits';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
+import { ToastType } from '@/contexts/ToastContext/types';
 
 interface Props {
   cell: Cell<MonthlyPlanningRow, number | null>;
@@ -25,7 +21,8 @@ interface Props {
 }
 
 export const WeekPercentCell = ({ cell, weekIdx, cellClassName }: Props) => {
-  const { onUpsertAndRefetch, updateRowData, editableCellStore, filters } = useTableData();
+  const { onUpsertAndRefetch, editableCellStore, filters } = useTableData();
+  const { showToast } = useToast();
   const row = cell.row.original;
   const month = filters?.month ?? new Date().getMonth() + 1;
   const year = filters?.year ?? new Date().getFullYear();
@@ -37,40 +34,44 @@ export const WeekPercentCell = ({ cell, weekIdx, cellClassName }: Props) => {
   const pcts = getCurrentPcts(planMonth, weekSums, daysInWeek);
   const cellPct = pcts[weekIdx];
   const isEditable = !!planMonth && planMonth > 0 && row.isDetailedByWeeks;
+  const [pendingPct, setPendingPct] = useState<number | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const displayPct = pendingPct ?? cellPct;
 
   const handleSave = useCallback(
     async (parsed: number | null) => {
       if (parsed == null || !planMonth || planMonth <= 0) return;
 
-      const currentPatch = useCellOptimisticStore.getState().patches.get(row.nmId);
-      const currentPlanMonth = (currentPatch?.planMonth ?? row.planMonth) as number | null;
+      const week = weekIdxToNumber(weekIdx);
 
-      if (!currentPlanMonth || currentPlanMonth <= 0) return;
+      if (!week) return;
 
-      const currentSums = readRowWeekSums(currentPatch, row);
-      const currentPcts = getCurrentPcts(currentPlanMonth, currentSums, daysInWeek);
-      const newPcts = rescalePcts(currentPcts, weekIdx, parsed, daysInWeek);
-      const newSums = pctsToSums(currentPlanMonth, newPcts);
-
-      const newPatch = buildWeekSumsPatch(newSums);
-      const rollback = buildWeekSumsPatch(currentSums as WeekTuple<number>);
-
-      updateRowData(row.nmId, newPatch);
+      setPendingPct(parsed);
+      setIsSaving(true);
 
       try {
-        await onUpsertAndRefetch?.([{ nmId: row.nmId, ...newPatch }]);
+        await onUpsertAndRefetch?.([
+          {
+            nmId: row.nmId,
+            weekPercentPatch: { week, percent: parsed },
+          },
+        ]);
+        setPendingPct(null);
       } catch (e) {
-        console.error('Не удалось сохранить % недели, откатываю значения:', e);
-        updateRowData(row.nmId, rollback);
+        console.error('Не удалось сохранить % недели:', e);
+        setPendingPct(null);
+        showToast('Не удалось сохранить % недели', ToastType.Error);
+      } finally {
+        setIsSaving(false);
       }
     },
-    [planMonth, daysInWeek, weekIdx, row, updateRowData, onUpsertAndRefetch],
+    [planMonth, weekIdx, row.nmId, onUpsertAndRefetch, showToast],
   );
 
   if (!isEditable) {
     return (
       <div className={cellClassName}>
-        {planMonth && planMonth > 0 ? formatFractionPercentNullable(cellPct, 2) : '—'}
+        {planMonth && planMonth > 0 ? formatFractionPercentNullable(displayPct, 2) : '—'}
       </div>
     );
   }
@@ -83,10 +84,10 @@ export const WeekPercentCell = ({ cell, weekIdx, cellClassName }: Props) => {
       formatValue={(v: number | null) => formatFractionPercentNullable(v, 2)}
       parseValue={withMaxValue(parsePercentInput, PLAN_MONTH_INPUT_LIMITS.percent)}
       toEditStr={(v: number | null) => (v == null ? '' : String(roundTo(v * 100, 2)))}
-      displayValueOverride={cellPct}
+      displayValueOverride={displayPct}
       editInputSelection="cursorEnd"
       activationTitle=""
-      displayClassName="px-2"
+      displayClassName={isSaving ? 'px-2 opacity-50' : 'px-2'}
       editingClassName="bg-primary-clarity-light"
     />
   );

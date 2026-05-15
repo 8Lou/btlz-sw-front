@@ -7,21 +7,12 @@ import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import { formatFractionPercentNullable, roundTo } from '@/utils/format';
 import { parsePercentInput } from '@/app/planning/month/[id]/blocks/lib/parsers';
 import { useTableData } from '@/app/planning/month/[id]/context/TableDataContext';
-import { useCellOptimisticStore } from '@/app/planning/month/[id]/store/cellOptimisticStore';
 import type { MonthlyPlanningRow } from '@/app/planning/month/[id]/model/MonthlyPlanningRow';
-import {
-  getCurrentPcts,
-  getWeekDays,
-  pctsToSums,
-  rescalePcts,
-  type WeekTuple,
-} from '../weekPercents';
-import {
-  buildWeekSumsPatch,
-  readRowWeekSums,
-  WEEK_PERCENT_FIELDS,
-  WEEK_PERCENT_TOOLTIP,
-} from '../weekPercentShared';
+import type { MonthlyPlanningUpsertItem } from '@/api';
+import { getWeekDays, weekIdxToNumber } from '../weekPercents';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
+import { ToastType } from '@/contexts/ToastContext/types';
+import { WEEK_PERCENT_FIELDS, WEEK_PERCENT_TOOLTIP } from '../weekPercentShared';
 
 interface Props {
   weekIdx: number;
@@ -40,7 +31,8 @@ export const WeekPercentHeader = ({
   subReadonlyClassName,
   subRowOnly = false,
 }: Props) => {
-  const { onUpsertAndRefetch, updateRowData, filters } = useTableData();
+  const { onUpsertAndRefetch, filters } = useTableData();
+  const { showToast } = useToast();
   const month = filters?.month ?? new Date().getMonth() + 1;
   const year = filters?.year ?? new Date().getFullYear();
   const daysInWeek = getWeekDays(year, month);
@@ -75,29 +67,22 @@ export const WeekPercentHeader = ({
 
     if (parsed == null) return;
 
+    const week = weekIdxToNumber(weekIdx);
+
+    if (!week) return;
+
     const visibleRows = table.getRowModel().rows;
-    const upsertItems: Array<Partial<MonthlyPlanningRow> & { nmId: number }> = [];
-    const rollbackByNmId = new Map<number, Partial<MonthlyPlanningRow>>();
-    const store = useCellOptimisticStore.getState();
+    const upsertItems: Array<Omit<MonthlyPlanningUpsertItem, 'date'>> = [];
 
     for (const r of visibleRows) {
       const orig = r.original;
-      const rowPatch = store.patches.get(orig.nmId);
-      const rowPlanMonth = (rowPatch?.planMonth ?? orig.planMonth) as number | null;
 
-      if (!rowPlanMonth || rowPlanMonth <= 0) continue;
+      if (!orig.planMonth || orig.planMonth <= 0) continue;
 
-      const rowSums = readRowWeekSums(rowPatch, orig);
-      const currentPcts = getCurrentPcts(rowPlanMonth, rowSums, daysInWeek);
-      const newPcts = rescalePcts(currentPcts, weekIdx, parsed, daysInWeek);
-      const newSums = pctsToSums(rowPlanMonth, newPcts);
-
-      const newPatch = buildWeekSumsPatch(newSums);
-      const rollback = buildWeekSumsPatch(rowSums as WeekTuple<number>);
-
-      rollbackByNmId.set(orig.nmId, rollback);
-      updateRowData(orig.nmId, newPatch);
-      upsertItems.push({ nmId: orig.nmId, ...newPatch });
+      upsertItems.push({
+        nmId: orig.nmId,
+        weekPercentPatch: { week, percent: parsed },
+      });
     }
 
     if (upsertItems.length === 0) return;
@@ -106,12 +91,9 @@ export const WeekPercentHeader = ({
       await onUpsertAndRefetch?.(upsertItems);
     } catch (e) {
       console.error('Не удалось применить % к видимым строкам:', e);
-
-      for (const [nmId, rollback] of rollbackByNmId.entries()) {
-        updateRowData(nmId, rollback);
-      }
+      showToast('Не удалось применить % к видимым строкам', ToastType.Error);
     }
-  }, [draft, daysInWeek, weekIdx, table, updateRowData, onUpsertAndRefetch]);
+  }, [draft, weekIdx, table, onUpsertAndRefetch, showToast]);
 
   const handlePercentDraftKeyDown = useCallback(
     (e: KeyboardEvent<HTMLInputElement>) => {
