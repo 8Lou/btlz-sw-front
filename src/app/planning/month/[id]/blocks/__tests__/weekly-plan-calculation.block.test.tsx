@@ -19,7 +19,9 @@ function hasAccessorFn(col: PlanningColumnDef): col is AccessorFnColumn {
   return 'accessorFn' in col && typeof col.accessorFn === 'function';
 }
 
-function flattenAccessorColumns(cols: PlanningColumnDef[]): Array<Pick<AccessorFnColumn, 'accessorFn'>> {
+function flattenAccessorColumns(
+  cols: PlanningColumnDef[],
+): Array<Pick<AccessorFnColumn, 'accessorFn'>> {
   return cols.flatMap((col) => {
     if (isColumnGroup(col)) {
       return flattenAccessorColumns(col.columns);
@@ -70,10 +72,13 @@ describe('weeklyPlanCalcBlock', () => {
 
     // Колонки лежат под верхней группой «План продаж».
     const groupCol = weeklyPlanCalcBlock.columns[0];
+
     expect(isColumnGroup(groupCol)).toBe(true);
+
     if (!isColumnGroup(groupCol)) {
       return;
     }
+
     const leafColumns = flattenAccessorColumns(groupCol.columns);
 
     const accessorValues = leafColumns.map((col) => col.accessorFn(row, 0));
