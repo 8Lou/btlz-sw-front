@@ -11,6 +11,7 @@ import {
 import { DEFAULT_FILTERS } from '@/app/rnp/consts/consts';
 import { useRnpFiltersStore } from '@/app/rnp/model/rnpFiltersStore';
 import { DateData, ProductApiData, Tag } from '@/app/rnp/types';
+import { useFeatureFlag } from '@/features/feature-flags';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import { CustomScrollbarHandle } from '@/shared/ui/scrollbar/CustomScrollbar';
 import Spinner from '@/shared/ui/spinner/Spinner';
@@ -69,11 +70,13 @@ function collectSeverityNmIds(
 }
 
 function useRnpSeverityLoader({
+  enabled,
   workspaceId,
   productsApiData,
   visibleProductIndices,
   setComputedMetrics,
 }: {
+  enabled: boolean;
   workspaceId: number | null;
   productsApiData: ProductApiData[];
   visibleProductIndices: Set<number>;
@@ -92,7 +95,7 @@ function useRnpSeverityLoader({
   const getSeverityByNmId = useCallback((nmId: number) => severityByNmIdRef.current.get(nmId), []);
 
   useEffect(() => {
-    if (!workspaceId || productsApiData.length === 0) return;
+    if (!enabled || !workspaceId || productsApiData.length === 0) return;
 
     const isSeverityPending = (nmId: number) =>
       !severityByNmIdRef.current.has(nmId) && !severityInFlightRef.current.has(nmId);
@@ -133,7 +136,7 @@ function useRnpSeverityLoader({
 
           productsApiData.forEach((product, index) => {
             if (next.has(index)) {
-              next.set(index, buildProductData(product, newSeverityMap.get(product.nmId)));
+              next.set(index, buildProductData(product, newSeverityMap.get(product.nmId), true));
             }
           });
 
@@ -143,7 +146,7 @@ function useRnpSeverityLoader({
       .catch(() => {
         nmIdsToFetch.forEach((nmId) => severityInFlightRef.current.delete(nmId));
       });
-  }, [workspaceId, productsApiData, visibleProductIndices, setComputedMetrics]);
+  }, [enabled, workspaceId, productsApiData, visibleProductIndices, setComputedMetrics]);
 
   return { reset, getSeverityByNmId };
 }
@@ -204,7 +207,9 @@ export default function RnpPage() {
   const productsRequestIdRef = useRef(0);
   const [initialLoadDone, setInitialLoadDone] = useState(false);
   const infiniteArmedRef = useRef(false);
+  const isCriticalityEnabled = useFeatureFlag('FEAT_RNP_CHECKLIST_CRITICALITY');
   const { reset: resetSeverityLoader, getSeverityByNmId } = useRnpSeverityLoader({
+    enabled: isCriticalityEnabled,
     workspaceId,
     productsApiData,
     visibleProductIndices,
@@ -276,7 +281,8 @@ export default function RnpPage() {
     [flushScrollbarSync],
   );
 
-  useEffect(() => () => {
+  useEffect(
+    () => () => {
       if (rafSyncIdRef.current !== null) {
         window.cancelAnimationFrame(rafSyncIdRef.current);
       }
@@ -285,7 +291,9 @@ export default function RnpPage() {
         intersectionObserverRef.current.disconnect();
         intersectionObserverRef.current = null;
       }
-    }, []);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!currentFiltersData) return;
@@ -403,7 +411,11 @@ export default function RnpPage() {
                     const idx = startIdx + i;
 
                     if (newItems[i]) {
-                      const metrics = buildProductData(newItems[i]);
+                      const metrics = buildProductData(
+                        newItems[i],
+                        undefined,
+                        isCriticalityEnabled,
+                      );
 
                       next.set(idx, metrics);
                     }
@@ -427,7 +439,11 @@ export default function RnpPage() {
 
                   for (let i = 0; i < initialCount; i++) {
                     if (productsData[i]) {
-                      const metrics = buildProductData(productsData[i]);
+                      const metrics = buildProductData(
+                        productsData[i],
+                        undefined,
+                        isCriticalityEnabled,
+                      );
 
                       next.set(i, metrics);
                     }
@@ -522,7 +538,14 @@ export default function RnpPage() {
     };
 
     fetchProducts();
-  }, [params?.id, currentFiltersData, currentLimit, runWithScrollAnchor, sid]);
+  }, [
+    params?.id,
+    currentFiltersData,
+    currentLimit,
+    runWithScrollAnchor,
+    sid,
+    isCriticalityEnabled,
+  ]);
 
   const handleCheckboxChange = (key: keyof typeof checkboxStates) => (checked: boolean) => {
     setCheckboxState(key, checked);
@@ -621,7 +644,11 @@ export default function RnpPage() {
           if (productApiData && !newMap.has(index)) {
             newMap.set(
               index,
-              buildProductData(productApiData, getSeverityByNmId(productApiData.nmId)),
+              buildProductData(
+                productApiData,
+                getSeverityByNmId(productApiData.nmId),
+                isCriticalityEnabled,
+              ),
             );
           }
         });
@@ -645,39 +672,47 @@ export default function RnpPage() {
     };
 
     computeChunk();
-  }, [products, productsApiData]);
+  }, [products, productsApiData, isCriticalityEnabled, getSeverityByNmId]);
 
-  const productsWithMetrics = useMemo(() => products
-      .map((product, index) => {
-        const productApiData = productsApiData[index];
-        const productMetrics = computedMetrics.get(index);
+  const productsWithMetrics = useMemo(
+    () =>
+      products
+        .map((product, index) => {
+          const productApiData = productsApiData[index];
+          const productMetrics = computedMetrics.get(index);
 
-        if (!productApiData || !productMetrics) return null;
+          if (!productApiData || !productMetrics) return null;
 
-        return {
-          product,
-          productMetrics,
-        };
-      })
-      .filter(
-        (
-          item,
-        ): item is {
-          product: ProductData;
-          productMetrics: ReturnType<typeof buildProductData>;
-        } => item !== null,
-      ), [products, productsApiData, computedMetrics]);
+          return {
+            product,
+            productMetrics,
+          };
+        })
+        .filter(
+          (
+            item,
+          ): item is {
+            product: ProductData;
+            productMetrics: ReturnType<typeof buildProductData>;
+          } => item !== null,
+        ),
+    [products, productsApiData, computedMetrics],
+  );
 
-  const productsActionLogs = useMemo(() => productsApiData.map((productApiData) => {
-      if (!productApiData?.daily) return undefined;
+  const productsActionLogs = useMemo(
+    () =>
+      productsApiData.map((productApiData) => {
+        if (!productApiData?.daily) return undefined;
 
-      return productApiData.daily
-        .filter((day) => day.actionLog && day.actionLog.length > 0)
-        .map((day) => ({
-          date: day.date,
-          actionLog: day.actionLog || [],
-        }));
-    }), [productsApiData]);
+        return productApiData.daily
+          .filter((day) => day.actionLog && day.actionLog.length > 0)
+          .map((day) => ({
+            date: day.date,
+            actionLog: day.actionLog || [],
+          }));
+      }),
+    [productsApiData],
+  );
 
   const toggleWarning = useCallback((id: string) => {
     setWarningsOpenState((prev) => ({
@@ -769,7 +804,11 @@ export default function RnpPage() {
             if (productApiData && !newMap.has(index)) {
               newMap.set(
                 index,
-                buildProductData(productApiData, getSeverityByNmId(productApiData.nmId)),
+                buildProductData(
+                  productApiData,
+                  getSeverityByNmId(productApiData.nmId),
+                  isCriticalityEnabled,
+                ),
               );
             }
           });
@@ -794,7 +833,13 @@ export default function RnpPage() {
 
       computeChunk();
     }
-  }, [visibleProductIndices, computedMetrics, productsApiData]);
+  }, [
+    visibleProductIndices,
+    computedMetrics,
+    productsApiData,
+    isCriticalityEnabled,
+    getSeverityByNmId,
+  ]);
 
   const intersectionObserverRef = useRef<IntersectionObserver | null>(null);
 
@@ -920,21 +965,21 @@ export default function RnpPage() {
             />
 
             {products.map((product, index) => (
-                <RnpProductItem
-                  key={product.id}
-                  product={product}
-                  index={index}
-                  productWithMetrics={productsWithMetrics[index]}
-                  productApiData={productsApiData[index]}
-                  actionLog={productsActionLogs[index]}
-                  checkboxStates={checkboxStates}
-                  warningsOpen={warningsOpenState[product.id] ?? false}
-                  onWarningsToggle={warningToggleCallbacks.get(product.id) || (() => {})}
-                  currentFiltersData={currentFiltersData}
-                  onProductRef={productRefCallbacks.get(index) || (() => {})}
-                  onTagsChange={handleTagsChange}
-                />
-              ))}
+              <RnpProductItem
+                key={product.id}
+                product={product}
+                index={index}
+                productWithMetrics={productsWithMetrics[index]}
+                productApiData={productsApiData[index]}
+                actionLog={productsActionLogs[index]}
+                checkboxStates={checkboxStates}
+                warningsOpen={warningsOpenState[product.id] ?? false}
+                onWarningsToggle={warningToggleCallbacks.get(product.id) || (() => {})}
+                currentFiltersData={currentFiltersData}
+                onProductRef={productRefCallbacks.get(index) || (() => {})}
+                onTagsChange={handleTagsChange}
+              />
+            ))}
 
             {(isLoadingMore || isPrefetching) && (
               <div className="flex items-center justify-center py-6 w-full">

@@ -11,5 +11,9 @@
   "page.telegram-report": false,
   "page.external-costs": true,
   "page.entry-points": false,
-  "page.planning": true
+  "page.planning": true,
+  "feat.rnp.action-plan": false,
+  "feat.rnp.action-log": false,
+  "feat.rnp.checklist-criticality": false,
+  "feat.rnp.weekly-summary": false
 }

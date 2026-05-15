@@ -34,6 +34,7 @@ import { useTableCellSelection } from '@/hooks/useTableCellSelection';
 import useChartAdaptiveResize from '@/hooks/useChartAdaptiveResize';
 import clsx from 'clsx';
 import { DEFAULT_FILTERS } from '@/app/rnp/consts/consts';
+import { useFeatureFlag } from '@/features/feature-flags';
 
 export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
   workspaceId,
@@ -60,6 +61,7 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
   );
   const [datesData, setDatesData] = useState<DateData[]>(fillDatesDataToEndOfMonth());
   const [weekSummaryData, setWeekSummaryData] = useState<WeekSummaryData[]>([]);
+  const isWeeklySummaryEnabled = useFeatureFlag('FEAT_RNP_WEEKLY_SUMMARY');
   const chartDimensions = useChartAdaptiveResize();
 
   const { containerRef } = useTableCellSelection({
@@ -346,7 +348,7 @@ export const PeriodMetricsTable: React.FC<PeriodMetricsTableProps> = ({
                 <div className={styles.daysSpacer}></div>
                 {datesData.map((dateItem, dateIndex) => {
                   const isLastColumn = dateIndex === datesData.length - 1;
-                  const isLastInWeek = (dateIndex + 1) % 7 === 0;
+                  const isLastInWeek = isWeeklySummaryEnabled && (dateIndex + 1) % 7 === 0;
                   const numRows = dateItem.values.length;
                   const weekIdx = Math.floor(dateIndex / 7);
                   const weekSummary = weekSummaryData[weekIdx];
