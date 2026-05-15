@@ -150,23 +150,29 @@ const createProfitColumn = (config: ProfitColumnConfig) => {
             {config.header ? config.header() : config.name}
           </div>
           <div
-            className={clsx(headerClass, 'flex flex-row items-center', canSort && 'cursor-pointer')}
+            className={clsx(
+              headerClass,
+              'flex min-w-0 flex-row items-center gap-0.5 px-0.5',
+              canSort && 'cursor-pointer',
+            )}
             onClick={canSort ? sortHandler : undefined}
             role={canSort ? 'button' : undefined}
             tabIndex={canSort ? 0 : undefined}
           >
-            <div className="min-h-0 min-w-0 flex-1" aria-hidden />
-            <div className="flex min-h-0 min-w-0 shrink items-center justify-center px-1">
+            <div className="min-h-0 min-w-0 flex-1 overflow-hidden text-center">
               <ColumnSumHeader
                 accessor={config.fieldName}
                 format={config.headerFormat}
                 fractionDigits={2}
                 totals={table.options.meta?.totals}
+                className="min-w-0 w-full truncate"
               />
             </div>
-            <div className="flex min-h-0 min-w-0 flex-1 items-center justify-end pr-0.5">
-              {canSort ? <SortIcon width={14} height={14} sortState={sortState} /> : null}
-            </div>
+            {canSort ? (
+              <span className="shrink-0">
+                <SortIcon width={14} height={14} sortState={sortState} />
+              </span>
+            ) : null}
           </div>
         </div>
       );

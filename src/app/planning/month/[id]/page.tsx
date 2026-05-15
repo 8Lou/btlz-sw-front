@@ -357,6 +357,7 @@ export default function MonthlyPlanningPage() {
     persistKey: undefined,
     selectedNmIdsSeed: addSkuSelectedNmIdsSeed,
     applySeedWhileActive: isAddSkuModalOpen,
+    restrictToSkuItems: false,
   });
 
   const addSkuFilterProps = useMemo(
