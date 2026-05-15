@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import Header from './Header/Header';
 import Sidebar from './Sidebar';
 import EducationModal from '@/components/Education/EducationModal';
+import { FeatureFlagLoader, PageGuard } from '@/features/feature-flags';
 
 const authRoutes = [
   '/login',
@@ -120,6 +121,7 @@ const ConditionalLayoutContent = ({
           } as React.CSSProperties
         }
       >
+        <FeatureFlagLoader />
         <EducationModal />
         {finalShowHeader && (
           <div
@@ -129,11 +131,11 @@ const ConditionalLayoutContent = ({
             <Header />
           </div>
         )}
-        {children}
+        <PageGuard>{children}</PageGuard>
       </div>
     </div>
   );
-}
+};
 
 export default function ConditionalLayout(props: ConditionalLayoutProps) {
   return <ConditionalLayoutContent {...props} />;

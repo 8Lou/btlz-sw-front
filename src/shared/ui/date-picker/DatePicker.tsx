@@ -1,7 +1,11 @@
+'use client';
+
 import { ru } from 'date-fns/locale/ru';
 import ReactDatePicker, { DatePickerProps, registerLocale } from 'react-datepicker';
 
-registerLocale('ru', ru);
+if (typeof window !== 'undefined') {
+  registerLocale('ru', ru);
+}
 
 import 'react-datepicker/dist/react-datepicker.css';
 import './DatePicker.scss';

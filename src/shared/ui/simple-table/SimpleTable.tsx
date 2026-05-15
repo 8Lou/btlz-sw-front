@@ -38,7 +38,7 @@ export interface SimpleTableProps<T> {
   className?: string;
 }
 
-export const SimpleTable = <T extends Record<string, unknown>>({
+export const SimpleTable = <T extends object>({
   columns,
   data,
   sortKey,
@@ -171,6 +171,6 @@ export const SimpleTable = <T extends Record<string, unknown>>({
       </tbody>
     </table>
   );
-}
+};
 
 export default SimpleTable;
