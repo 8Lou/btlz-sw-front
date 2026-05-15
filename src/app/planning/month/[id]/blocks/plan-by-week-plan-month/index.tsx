@@ -19,9 +19,12 @@ const STYLES = {
     'h-15 flex items-center justify-center font-semibold text-sm whitespace-pre-line',
     'leading-[120%]',
   ),
-  headerSub: clsx('h-7.5 flex items-center justify-center font-medium text-sm', 'leading-[100%]'),
+  headerSub: clsx(
+    'h-7.5 min-h-7.5 flex items-center justify-center font-medium text-sm',
+    'leading-[100%]',
+  ),
   cell: clsx('w-full h-full flex items-center justify-center'),
-  thBase: clsx('!bg-lavender !font-sans !p-0 [&::before]:hidden', '!-mt-1.5 flex flex-col'),
+  thBase: clsx('!bg-lavender !font-sans !p-0 [&::before]:hidden flex flex-col'),
   tdBase: clsx('!p-0 !text-center !font-sans !text-sm'),
 } as const;
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import type { Table } from '@tanstack/react-table';
 import clsx from 'clsx';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
@@ -29,6 +29,7 @@ interface Props {
   headerClassName: string;
   subClassName: string;
   subReadonlyClassName: string;
+  subRowOnly?: boolean;
 }
 
 export const WeekPercentHeader = ({
@@ -37,6 +38,7 @@ export const WeekPercentHeader = ({
   headerClassName,
   subClassName,
   subReadonlyClassName,
+  subRowOnly = false,
 }: Props) => {
   const { onUpsertAndRefetch, updateRowData, filters } = useTableData();
   const month = filters?.month ?? new Date().getMonth() + 1;
@@ -61,6 +63,11 @@ export const WeekPercentHeader = ({
     setDraft(String(roundTo(defaultPct * 100, 2)));
     setEditing(true);
   }, [defaultPct]);
+
+  const handlePercentDisplayClick = useCallback((e: MouseEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    startEdit();
+  }, [startEdit]);
 
   const commit = useCallback(async () => {
     setEditing(false);
@@ -106,8 +113,64 @@ export const WeekPercentHeader = ({
     }
   }, [draft, daysInWeek, weekIdx, table, updateRowData, onUpsertAndRefetch]);
 
+  const handlePercentDraftKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLInputElement>) => {
+      e.stopPropagation();
+
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        void commit();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        setEditing(false);
+      }
+    },
+    [commit],
+  );
+
   const isWeeklyEditEnabled = !!filters?.isWeeklyCalculation;
   const subClass = clsx(subClassName, isWeeklyEditEnabled ? '!bg-white' : subReadonlyClassName);
+
+  const percentBody =
+    editing && isWeeklyEditEnabled ? (
+      <input
+        autoFocus
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={() => void commit()}
+        onKeyDown={handlePercentDraftKeyDown}
+        onClick={(e) => e.stopPropagation()}
+        className="h-full w-full bg-transparent px-1 text-center text-sm outline-none"
+      />
+    ) : (
+      <div
+        onClick={isWeeklyEditEnabled ? handlePercentDisplayClick : undefined}
+        className={clsx(
+          'flex h-full w-full items-center justify-center px-1',
+          isWeeklyEditEnabled && 'hover:bg-primary-clarity-light cursor-pointer',
+        )}
+      >
+        {formatFractionPercentNullable(defaultPct, 2)}
+      </div>
+    );
+
+  if (subRowOnly) {
+    return (
+      <div className="flex h-full min-h-0 w-full min-w-0 flex-col">
+        <InfoTooltip
+          text={WEEK_PERCENT_TOOLTIP}
+          position="bottom"
+          delay={300}
+          textWrap
+          indicator
+          parentClassName={clsx('flex h-full min-h-0 w-full flex-1 flex-col', headerClassName)}
+          contentClassName="max-w-xs text-left"
+        >
+          <div className={subClass}>{percentBody}</div>
+        </InfoTooltip>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full min-h-0 w-full min-w-0 flex-col">
@@ -122,46 +185,7 @@ export const WeekPercentHeader = ({
       >
         <span aria-hidden>&nbsp;</span>
       </InfoTooltip>
-      <div className={subClass}>
-        {editing && isWeeklyEditEnabled ? (
-          <input
-            autoFocus
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onBlur={() => void commit()}
-            onKeyDown={(e) => {
-              e.stopPropagation();
-
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                void commit();
-              } else if (e.key === 'Escape') {
-                e.preventDefault();
-                setEditing(false);
-              }
-            }}
-            onClick={(e) => e.stopPropagation()}
-            className="h-full w-full bg-transparent px-1 text-center text-sm outline-none"
-          />
-        ) : (
-          <div
-            onClick={
-              isWeeklyEditEnabled
-                ? (e) => {
-                    e.stopPropagation();
-                    startEdit();
-                  }
-                : undefined
-            }
-            className={clsx(
-              'flex h-full w-full items-center justify-center px-1',
-              isWeeklyEditEnabled && 'hover:bg-primary-clarity-light cursor-pointer',
-            )}
-          >
-            {formatFractionPercentNullable(defaultPct, 2)}
-          </div>
-        )}
-      </div>
+      <div className={subClass}>{percentBody}</div>
     </div>
   );
 };
