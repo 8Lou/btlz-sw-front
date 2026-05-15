@@ -7,5 +7,6 @@ export const UnitDataContext = createContext({
   filterFields: {} as filterFields,
   totalData: 0,
   updateRow: (_updatedRow: UnitRow) => {},
-  patchRow: (_nmId: string | number, _patch: Record<string, unknown>) => {},
+  patchRow: (_nmId: string | number, _patch: Record<string, unknown>, _sid?: string) => {},
+  toggleActiveSkuRow: (_row: UnitRow, _nextIsActive: boolean) => {},
 });

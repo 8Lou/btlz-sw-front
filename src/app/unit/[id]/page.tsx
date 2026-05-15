@@ -3,7 +3,15 @@
 import { getUnitData } from '@/api';
 import { unitExportColumns } from '@/app/unit/table-configs/exportConfig';
 import { BaseTableProvider } from '@/components/baseTable/BaseTableContext';
+import { useToast } from '@/contexts/ToastContext/ToastContext';
+import { ToastType } from '@/contexts/ToastContext/types';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
+import {
+  ActiveSkuSaveBar,
+  CabinetLimitsButton,
+  SkuTotalSummary,
+  useActiveSku,
+} from '@/features/active-sku';
 import { useFilterController } from '@/features/filter-controller';
 import { TableContext, useUnitCalcSignal } from '@/features/unit/expense-accounting';
 import { barcodesHistory } from '@/features/unit/expense-accounting-export/api/barcodes-history.api';
@@ -42,8 +50,6 @@ import { useUnitImport } from './model/useUnitImport';
 import { CalcErrorsModal } from './ui/CalcErrorsModal';
 import ExpenseAccountingStatusBadge from './ui/ExpenseAccountingStatusBadge/ExpenseAccountingStatusBadge';
 import UnitTable from './ui/UnitTable';
-import { useToast } from '@/contexts/ToastContext/ToastContext';
-import { ToastType } from '@/contexts/ToastContext/types';
 
 const initialFilters: frontFilters = {
   nmId: [],
@@ -197,6 +203,15 @@ export default function UnitMain() {
     selectedCabinetSid,
     scrollContainerRef,
   );
+  const {
+    cabinets: cabinetLimits,
+    summary: activeSkuSummary,
+    isLoadingSummary: isActiveSkuSummaryLoading,
+    dirtyCount: activeSkuDirtyCount,
+    toggleActiveSkuRow: handleToggleActiveSkuRow,
+    cancelActiveSkuChanges: handleCancelActiveSkuChanges,
+    saveActiveSkuChanges: handleSaveActiveSkuChanges,
+  } = useActiveSku({ workspaceId: workspace?.id, patchRow });
 
   const { statuses, errors: calcSignalErrors } = useUnitCalcSignal(id && !isNaN(id) ? [id] : []);
 
@@ -304,7 +319,7 @@ export default function UnitMain() {
     onSortingChange: handleSortingChange,
     initialState: {
       columnPinning: {
-        left: ['title', 'nmId'],
+        left: ['isActive', 'title', 'nmId'],
       },
     },
     meta: {
@@ -366,11 +381,21 @@ export default function UnitMain() {
             setSelectedCabinetSid,
           }}
         >
-          <UnitDataContext value={{ unitData, filterFields, totalData, updateRow, patchRow }}>
+          <UnitDataContext
+            value={{
+              unitData,
+              filterFields,
+              totalData,
+              updateRow,
+              patchRow,
+              toggleActiveSkuRow: handleToggleActiveSkuRow,
+            }}
+          >
             <TableContext value={{ tableRef }}>
               <div ref={tableRef} className="flex flex-col h-full">
-                <div className="py-3 px-4 flex justify-between border-b border-b-gray-600">
-                  <div className="flex gap-4">
+                <div className="py-3 px-4 flex items-center justify-between border-b border-b-gray-600">
+                  <div className="flex items-center gap-4">
+                    <CabinetLimitsButton cabinets={cabinetLimits} />
                     <FilterPopoverTrigger
                       placement="bottomLeft"
                       buttonVariant="outline"
@@ -395,6 +420,10 @@ export default function UnitMain() {
                         Ошибки импорта ({importErrors.length})
                       </Button>
                     )}
+                    <SkuTotalSummary
+                      totalSkuCount={activeSkuSummary?.workspaceTotal.totalSkuCount}
+                      isLoading={isActiveSkuSummaryLoading}
+                    />
                   </div>
                   <div className="flex gap-4">
                     <ImportButton
@@ -417,6 +446,11 @@ export default function UnitMain() {
                     scrollContainerRef={scrollContainerRef}
                   />
                 </div>
+                <ActiveSkuSaveBar
+                  dirtyCount={activeSkuDirtyCount}
+                  onSave={handleSaveActiveSkuChanges}
+                  onCancel={handleCancelActiveSkuChanges}
+                />
               </div>
             </TableContext>
           </UnitDataContext>

@@ -9,6 +9,7 @@ export interface UnitRow {
   title: string;
   nmId: number;
   vendorCode: string;
+  isActive?: boolean | null;
   tags: { id: number | string | null; name: string }[];
   searchPercent: number | null;
   searchKeys: SearchKeyDto[];
