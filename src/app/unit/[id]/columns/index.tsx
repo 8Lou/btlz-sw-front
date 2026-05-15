@@ -1,4 +1,5 @@
 import { TagList } from '@/features/tag-list';
+import ActiveSkuCell from '../ui/ActiveSkuCell';
 import ItemColumn from '../ui/ItemColumn/ItemColumn';
 import advertisingExpensesCalculation from './advertisingExpensesCalculation';
 import cardConversions14d from './cardConversions14d';
@@ -13,6 +14,14 @@ import operationalCostsLogistics from './operationalCostsLogistics';
 import { columnHelper, separator, WIDTHS } from './utils';
 
 const defaultColumns = [
+  columnHelper.accessor('isActive', {
+    header: 'Актив',
+    size: 60,
+    cell: ({ row }) => <ActiveSkuCell row={row.original} />,
+    meta: {
+      thStyles: defaultThStyles,
+    },
+  }),
   columnHelper.accessor((row) => `${row.subjectName} ${row.title}`, {
     id: 'title',
     header: 'Товар',

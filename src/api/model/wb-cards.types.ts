@@ -71,6 +71,13 @@ export interface WbCardsFilterTrackedCabinetSummary {
   activeCount: number;
 }
 
+/** Заглушка: расширение summary для UI «Лимиты»; Реальные поля добавятся позже. */
+export type WbCardsFilterTrackedCabinetLimits = WbCardsFilterTrackedCabinetSummary & {
+  limit?: number | null;
+  activationsUsedThisMonth?: number;
+  activationsLimitThisMonth?: number | null;
+};
+
 export interface WbCardsFilterTrackedWorkspaceTotal {
   totalSkuCount: number;
   activeCount: number;

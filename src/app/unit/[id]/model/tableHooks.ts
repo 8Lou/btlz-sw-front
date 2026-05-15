@@ -171,10 +171,12 @@ export function useUnitTableData(
     });
   };
 
-  const patchRow = useCallback((nmId: string | number, patch: Record<string, unknown>) => {
+  const patchRow = useCallback((nmId: string | number, patch: Record<string, unknown>, sid?: string) => {
     setUnitData((prev) => {
       const nmIdStr = String(nmId);
-      const index = prev.findIndex((row) => String(row.nmId) === nmIdStr);
+      const index = prev.findIndex(
+        (row) => String(row.nmId) === nmIdStr && (sid === undefined || row.sid === sid),
+      );
 
       if (index === -1) return prev;
 

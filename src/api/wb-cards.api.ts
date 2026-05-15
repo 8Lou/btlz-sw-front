@@ -3,6 +3,7 @@ import { apiJson } from './client';
 import type {
   WbCardsFilterTrackedRequest,
   WbCardsFilterTrackedResponse,
+  WbCardsFilterTrackedSummary,
   WbCardsFiltersResponse,
   WbCardsResponse,
   WbCardsSearchRequest,
@@ -10,7 +11,14 @@ import type {
 
 export const USE_WB_CARDS_MOCK = false;
 
-const WB_CARDS_API_URL = USE_WB_CARDS_MOCK ? '/api-mock' : API_URL;
+function wbCardsFilterTrackedBaseUrl(): string {
+  if (!USE_WB_CARDS_MOCK) return API_URL;
+
+  const origin =
+    typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000';
+
+  return `${origin}/api-mock`;
+}
 
 export async function getWbCardsFilterOptions(
   workspaceId: number,
@@ -52,7 +60,7 @@ export async function updateWbCardsFilterTracked(
   workspaceId: number,
   body: WbCardsFilterTrackedRequest,
 ): Promise<WbCardsFilterTrackedResponse> {
-  const url = new URL(`${WB_CARDS_API_URL}/wb-filters/wb-cards/tracked`);
+  const url = new URL(`${wbCardsFilterTrackedBaseUrl()}/wb-cards/filter/tracked`);
 
   url.searchParams.append('workspaceId', workspaceId.toString());
 
@@ -60,4 +68,13 @@ export async function updateWbCardsFilterTracked(
     method: 'PATCH',
     body: JSON.stringify(body),
   });
+}
+
+// TODO: Использовать GET вместо PATCH запроса. Возможно, перенесется в GET запрос для unit.
+export async function getWbCardsFilterTrackedSummary(
+  workspaceId: number,
+): Promise<WbCardsFilterTrackedSummary> {
+  const response = await updateWbCardsFilterTracked(workspaceId, { items: [] });
+
+  return response.summary;
 }
