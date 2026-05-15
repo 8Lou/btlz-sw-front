@@ -46,3 +46,6 @@ next-env.d.ts
 *.local.mock.json
 
 graphify-out/
+
+# feature flags runtime state
+data/feature-flags.json

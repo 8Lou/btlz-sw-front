@@ -1,0 +1,15 @@
+{
+  "page.rnp": true,
+  "page.checklist": true,
+  "page.consolidated-checklist": false,
+  "page.unit": true,
+  "page.promotions": true,
+  "page.opiu": false,
+  "page.fin-report-sku": false,
+  "page.jam": true,
+  "page.stock": false,
+  "page.telegram-report": false,
+  "page.external-costs": true,
+  "page.entry-points": false,
+  "page.planning": true
+}

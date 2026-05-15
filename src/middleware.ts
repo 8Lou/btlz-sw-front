@@ -1,49 +1,25 @@
+import { isPageRouteAllowed } from '@/features/feature-flags/lib/isPageRouteAllowed';
 import { routes } from '@/routes/routes';
-import { ENABLED_PAGES, isPageEnabled } from '@/shared/guards/enabledPages';
+import { parseWorkspaceIdFromPathname } from '@/shared/utils/parseWorkspaceId';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 
-const PROTECTED_ROUTES: Record<keyof typeof ENABLED_PAGES, string[]> = {
-  RNP: ['/rnp/:path*'],
-  Checklist: ['/checklist/:path*'],
-  ConsolidatedChecklist: ['/checklist-summary/:path*'],
-  Unit: ['/unit/:path*'],
-  Promotions: ['/promotions/:path*'],
-  OPIU: ['/oppiu/:path*'],
-  FinReportSKU: ['/fin-report-sku/:path*'],
-  Jam: ['/jam/:path*'],
-  Stock: ['/stock/:path*'],
-  TelegramReport: ['/telegram-report/:path*'],
-  ExternalCosts: ['/external-costs/:path*'],
-  EntryPoints: ['/entry-points/:path*'],
-  Planning: ['/planning/:path*'],
-  tariffs: [],
-} as const;
-
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const workspaceIdSegment = pathname.split('/').find((segment) => /^\d+$/.test(segment));
-  const workspaceId = workspaceIdSegment ? Number(workspaceIdSegment) : undefined;
+  const workspaceId = parseWorkspaceIdFromPathname(pathname);
 
-  for (const [pageName, patterns] of Object.entries(PROTECTED_ROUTES)) {
-    if (!isPageEnabled(ENABLED_PAGES[pageName as keyof typeof ENABLED_PAGES], workspaceId)) {
-      for (const pattern of patterns) {
-        const matcher = new RegExp(`^${pattern.replace(/\/:path\*$/, '/.*')}$`);
-
-        if (matcher.test(pathname)) {
-          if (!workspaceId) return NextResponse.redirect(new URL(routes.HOME, request.url));
-
-          return NextResponse.redirect(
-            new URL(routes.SETTINGS(workspaceId.toString()), request.url),
-          );
-        }
-      }
-    }
+  if (await isPageRouteAllowed(pathname, request.nextUrl.origin, workspaceId)) {
+    return NextResponse.next();
   }
 
-  return NextResponse.next();
+  if (!workspaceId) {
+    return NextResponse.redirect(new URL(routes.HOME, request.url));
+  }
+
+  return NextResponse.redirect(new URL(routes.SETTINGS(workspaceId.toString()), request.url));
 }
 
+/** Синхронизировать с registry.routePattern и lib/middleware-routes.ts */
 export const config = {
   matcher: [
     '/rnp/:path*',

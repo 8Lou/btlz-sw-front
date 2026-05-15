@@ -18,6 +18,7 @@ ENV NODE_ENV=production
 COPY --from=base /app/package.json ./package.json
 COPY --from=base /app/package-lock.json ./package-lock.json
 COPY --from=base /app/public ./public
+COPY --from=base /app/data ./data
 COPY --from=build /app/.next ./.next
 EXPOSE 3000
 CMD ["npm", "start"]
