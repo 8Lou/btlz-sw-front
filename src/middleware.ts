@@ -4,11 +4,11 @@ import { parseWorkspaceIdFromPathname } from '@/shared/utils/parseWorkspaceId';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 
-export async function middleware(request: NextRequest) {
+export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const workspaceId = parseWorkspaceIdFromPathname(pathname);
 
-  if (await isPageRouteAllowed(pathname, request.nextUrl.origin, workspaceId)) {
+  if (isPageRouteAllowed(pathname, workspaceId)) {
     return NextResponse.next();
   }
 
@@ -21,6 +21,7 @@ export async function middleware(request: NextRequest) {
 
 /** Синхронизировать с registry.routePattern и lib/middleware-routes.ts */
 export const config = {
+  runtime: 'nodejs',
   matcher: [
     '/rnp/:path*',
     '/checklist/:path*',
