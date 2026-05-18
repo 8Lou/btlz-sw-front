@@ -16,6 +16,8 @@ import type {
 
 const TARIFF_RANK: Record<TariffKey, number> = { trial: 0, micro: 1, pro: 2 };
 
+const PRO_UPGRADE_CREDIT_BLOCKS_BELOW_REMAINING_DAYS = 7;
+
 function bracketActiveProCount(count: number): 1 | 2 | 3 | 4 {
   if (count <= 1) return 1;
 
@@ -158,12 +160,20 @@ export function calcCabinet(config: CabinetConfig, ctx: CalcCabinetCtx): Cabinet
   const isUpgrade = change.isUpgrade;
 
   let credit = 0;
+  let creditDays = 0;
 
   if (isUpgrade && ctx.activeSubscription) {
     const daysRem = Math.max(0, ctx.activeSubscription.daysRemaining);
     const newFullPrice = baseDisc + modulesDisc + extraUsersTotal;
+    const skipCreditNearExpiryOnProUpgrade =
+      ctx.activeSubscription.tariff === 'pro' &&
+      tariff === 'pro' &&
+      daysRem <= PRO_UPGRADE_CREDIT_BLOCKS_BELOW_REMAINING_DAYS;
 
-    credit = Math.round((newFullPrice * daysRem) / config.durationDays);
+    if (!skipCreditNearExpiryOnProUpgrade) {
+      creditDays = daysRem;
+      credit = Math.round((newFullPrice * daysRem) / config.durationDays);
+    }
   }
 
   const subtotal = Math.max(0, baseDisc + modulesDisc + skuPacksTotal + extraUsersTotal - credit);
@@ -179,6 +189,7 @@ export function calcCabinet(config: CabinetConfig, ctx: CalcCabinetCtx): Cabinet
     extraUsersTotal,
     extraUserUnitRub,
     credit,
+    creditDays,
     subtotal,
     isUpgrade,
     durationDiscount: dDisc,
