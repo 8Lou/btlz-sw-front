@@ -219,6 +219,21 @@ export const FLAG_REGISTRY = {
       order: 130,
     },
   },
+  PAGE_PLANNING_ACTIONS: {
+    key: 'page.planning.actions',
+    label: 'Планирование: План действий',
+    description:
+      'Подраздел «Действия» в Планировании. Сайдбарный подпункт скрывается флагом, ' +
+      'middleware редиректит при заходе по прямой ссылке.',
+    category: 'page',
+    defaultValue: false,
+    routePattern: '/planning/actions',
+    envGuard: PAGE_ENV_GUARDS.PlanningActions,
+    ticket: '!436',
+    sidebar: {
+      variant: 'hidden',
+    },
+  },
   FEAT_RNP_ACTION_PLAN: {
     key: 'feat.rnp.action-plan',
     label: 'РНП: План действий',

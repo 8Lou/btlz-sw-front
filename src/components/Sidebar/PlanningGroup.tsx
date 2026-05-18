@@ -10,6 +10,7 @@ import MinusIcon from '@/icons/MinusIcon';
 import PlusIcon from '@/icons/PlusIcon';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import { isDevEnvironment } from '@/shared/consts/environment';
+import { useFeatureFlag } from '@/features/feature-flags';
 import { handleKeyboardActivation } from '@/shared/utils/keyboardUtils';
 import { scrollPlanningGroupIntoView } from './lib/scrollPlanningGroupIntoView';
 import styles from './Sidebar.module.scss';
@@ -43,6 +44,7 @@ export const PlanningGroup: React.FC<PlanningGroupProps> = ({
   const { navigateToWorkspaceRoute } = useWorkspaceNavigation();
   const { isPlanningOpen, setIsPlanningOpen, togglePlanning, isAnyPlanningRouteActive } =
     usePlanningDropdown(workspaceId, isCollapsed);
+  const isActionsEnabled = useFeatureFlag('PAGE_PLANNING_ACTIONS');
 
   useEffect(() => {
     if (!isPlanningOpen || disabled || isCollapsed) return;
@@ -155,11 +157,11 @@ export const PlanningGroup: React.FC<PlanningGroupProps> = ({
       {isPlanningOpen && !disabled && (
         <div className={styles.planningSubmenu}>
           <div className={styles.planningSubmenuLine} />
-          {PLANNING_SUB_ITEMS.filter(({ section }) =>
-            isDevEnvironment
-              ? true
-              : !['season', 'summary', 'actions', 'giveaways'].includes(section),
-          ).map(({ section, label }) => {
+          {PLANNING_SUB_ITEMS.filter(({ section }) => {
+            if (section === 'actions') return isActionsEnabled;
+
+            return isDevEnvironment ? true : !['season', 'summary', 'giveaways'].includes(section);
+          }).map(({ section, label }) => {
             const subHref = getPlanningRoute(section);
             const isSubActive = isActiveRoute(subHref);
 

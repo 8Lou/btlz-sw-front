@@ -24,4 +24,5 @@ export const PAGE_ENV_GUARDS = {
   ExternalCosts: isAllowedWorkspaceOnProd,
   EntryPoints: isDevEnvironment,
   Planning: isAllEnabled,
+  PlanningActions: isDevEnvironment,
 } as const satisfies Record<string, PageEnabled>;
