@@ -62,6 +62,7 @@ export interface CabinetCalc {
   skuPacks: SkuPackCalc[];
   skuPacksTotal: number;
   extraUsersTotal: number;
+  extraUserUnitRub: number;
   credit: number;
   subtotal: number;
   isUpgrade: boolean;

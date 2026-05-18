@@ -26,6 +26,8 @@ export {
   totalActiveProCabinets,
 } from './lib/pricing';
 
+export { mapCabinetsForPricing } from './lib/mapCabinetForPricing';
+
 export { microBlockReason } from './lib/microBlockReason';
 
 export { TARIFF_FEATURES } from './lib/tariffFeatures';

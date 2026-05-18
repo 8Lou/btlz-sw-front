@@ -9,7 +9,11 @@ import { CabinetCard } from './CabinetCard';
 import { CabinetTabs } from './CabinetTabs';
 import { DurationTabs } from './DurationTabs';
 import { EditModeToggle } from './EditModeToggle';
+import { ExtraUsersPicker } from './ExtraUsersPicker';
+import { ModulesPicker } from './ModulesPicker';
+import { SkuPacksPicker } from './SkuPacksPicker';
 import { SubscriptionWarningBanner } from './SubscriptionWarningBanner';
+import { SummaryPanel } from './SummaryPanel';
 import { TariffSelector } from './TariffSelector';
 import { TabsNav, type TariffPageSubtab } from './TabsNav';
 
@@ -82,12 +86,23 @@ export const TariffPageWidget = ({ workspaceId }: Props) => {
                 <CabinetCard mode={state.mode} cabinet={activeCabinet} />
               ) : (
                 draft && (
-                  <div className="space-y-4">
-                    <TariffSelector cabinet={activeCabinet} draft={draft} dispatch={dispatch} />
-                    <DurationTabs
-                      tariff={draft.tariff}
-                      value={draft.durationDays}
-                      onChange={handleDurationChange}
+                  <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+                    <div className="space-y-4">
+                      <TariffSelector cabinet={activeCabinet} draft={draft} dispatch={dispatch} />
+                      <DurationTabs
+                        tariff={draft.tariff}
+                        value={draft.durationDays}
+                        onChange={handleDurationChange}
+                      />
+                      <ModulesPicker draft={draft} dispatch={dispatch} />
+                      <SkuPacksPicker draft={draft} dispatch={dispatch} />
+                      <ExtraUsersPicker draft={draft} dispatch={dispatch} />
+                    </div>
+                    <SummaryPanel
+                      draft={draft}
+                      cabinet={activeCabinet}
+                      allCabinets={cabinets}
+                      workspaceId={workspaceId}
                     />
                   </div>
                 )
