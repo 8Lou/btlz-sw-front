@@ -137,7 +137,23 @@ describe('calcCabinet — extraUsers', () => {
     const gross = 1500 * 2 * 6;
 
     expect(r.extraUsersTotal).toBe(Math.round(gross * (1 - 0.2)));
+    expect(r.extraUserUnitRub).toBe(Math.round(r.extraUsersTotal / 2));
     expect(r.cabinetDiscount).toBeGreaterThan(0);
+  });
+  it('Pro: extraUserUnitRub при нуле доп. пользователей — цена одного места за период', () => {
+    const ctx = { pricing, activeSubscription: null, totalActiveProCabinets: 1 };
+    const r = calcCabinet(
+      baseCfg({
+        durationDays: 180,
+        extraUsers: 0,
+      }),
+      ctx,
+    );
+    const months = 6;
+    const unit = Math.round(pricing.extraUserPrice * months * (1 - 0.2));
+
+    expect(r.extraUsersTotal).toBe(0);
+    expect(r.extraUserUnitRub).toBe(unit);
   });
   it('Micro: extraUsers без скидок', () => {
     const ctx = { pricing, activeSubscription: null, totalActiveProCabinets: 1 };
@@ -151,6 +167,7 @@ describe('calcCabinet — extraUsers', () => {
     );
 
     expect(r.extraUsersTotal).toBe(3000);
+    expect(r.extraUserUnitRub).toBe(1500);
   });
 });
 

@@ -14,6 +14,7 @@ export interface ActiveSubscription {
 }
 
 export interface BillingCabinet {
+  id: string;
   sid: string;
   name: string;
   revenue90d: number;

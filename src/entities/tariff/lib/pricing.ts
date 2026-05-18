@@ -141,6 +141,13 @@ export function calcCabinet(config: CabinetConfig, ctx: CalcCabinetCtx): Cabinet
   const extraGross = pricing.extraUserPrice * config.extraUsers * months;
   const extraUsersTotal = isPro ? Math.round(extraGross * (1 - dDisc)) : Math.round(extraGross);
 
+  const extraUserUnitRub =
+    config.extraUsers > 0
+      ? Math.round(extraUsersTotal / config.extraUsers)
+      : Math.round(
+          pricing.extraUserPrice * months * (isPro ? 1 - dDisc : 1),
+        );
+
   const classifyTariff = ctx.activeSubscription
     ? { tariff: ctx.activeSubscription.tariff, durationDays: ctx.activeSubscription.durationDays }
     : null;
@@ -170,6 +177,7 @@ export function calcCabinet(config: CabinetConfig, ctx: CalcCabinetCtx): Cabinet
     skuPacks,
     skuPacksTotal,
     extraUsersTotal,
+    extraUserUnitRub,
     credit,
     subtotal,
     isUpgrade,

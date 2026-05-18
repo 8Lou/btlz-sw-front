@@ -4,6 +4,8 @@ import type { TariffKey } from '@/entities/tariff';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+export const RENEWAL_CHECKOUT_MAX_DAYS = 7;
+
 export function fullDaysUntilExpiry(iso: string, nowMs: number = Date.now()): number {
   const end = parseISO(iso).getTime();
 
@@ -51,7 +53,7 @@ export function subscriptionBannerKind(cabinet: BillingCabinet): SubscriptionBan
 
   if (days < 0) return 'expired';
 
-  if (sub.status === 'active' && days <= 7) return 'soon';
+  if (sub.status === 'active' && days <= RENEWAL_CHECKOUT_MAX_DAYS) return 'soon';
 
   return 'none';
 }
