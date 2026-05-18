@@ -52,12 +52,16 @@ export interface PageSidebarPlanningConfig {
   order: number;
 }
 
+export interface PageSidebarHiddenConfig {
+  variant: 'hidden';
+}
+
 export interface FeatureFlagDefinitionPage extends FeatureFlagDefinitionBase {
   category: 'page';
   routePattern: string;
   /** Статический guard: prod/dev, allowlist workspace — не меняется через админку. */
   envGuard: PageEnabled;
-  sidebar: PageSidebarLinkConfig | PageSidebarPlanningConfig;
+  sidebar: PageSidebarLinkConfig | PageSidebarPlanningConfig | PageSidebarHiddenConfig;
 }
 
 export type FeatureFlagDefinition = FeatureFlagDefinitionFeature | FeatureFlagDefinitionPage;
