@@ -3,13 +3,25 @@ import { assertMockEnabled, jsonError, jsonOk } from '@/app/api-mock/billing/_li
 import { mockPromoForOrderCode } from '@/app/api-mock/billing/_lib/mockPromoResolve';
 import { workspaceBillingCabinets } from '@/app/api-mock/billing/_lib/workspaceBillingCabinets';
 import { getBillingState, setBillingState } from '@/app/api-mock/billing/_state/store';
-import type { BillingOrder, CreateOrderPayload } from '@/entities/billing-order';
-import type { CabinetConfig, DurationDays, ModuleKey, SkuPackSize, TariffKey } from '@/entities/tariff';
+import type {
+  BillingOrder,
+  BillingOrderStatus,
+  CreateOrderPayload,
+} from '@/entities/billing-order';
+import type {
+  CabinetConfig,
+  DurationDays,
+  ModuleKey,
+  SkuPackSize,
+  TariffKey,
+} from '@/entities/tariff';
 import { calcCabinet, totalActiveProCabinets, mapCabinetsForPricing } from '@/entities/tariff';
-import { MS_PER_HOUR } from '@/shared/consts/timeConstants';
+import { MS_PER_DAY, MS_PER_HOUR } from '@/shared/consts/timeConstants';
 import { draftFromCabinet } from '@/widgets/tariff-page/lib/draftFromCabinet';
 
 const ORDER_PENDING_HOURS = 24;
+
+const STATUSES: BillingOrderStatus[] = ['pending', 'pending_invoice', 'paid', 'failed', 'expired'];
 
 const TARIFF_KEYS: TariffKey[] = ['trial', 'micro', 'pro'];
 const MODULE_KEYS: ModuleKey[] = ['gem', 'fin'];
@@ -31,6 +43,7 @@ function parseSkuPacks(raw: unknown): Record<SkuPackSize, number> | null {
 
   for (const k of SKU_KEYS) {
     const n = raw[String(k)];
+
     if (typeof n !== 'number' || !Number.isFinite(n) || n < 0 || !Number.isInteger(n)) return null;
 
     out[k] = n;
@@ -49,6 +62,7 @@ function parseModules(raw: unknown): Record<ModuleKey, boolean> | null {
 
   for (const k of MODULE_KEYS) {
     const v = raw[k];
+
     if (typeof v !== 'boolean') return null;
 
     out[k] = v;
@@ -77,7 +91,8 @@ function parseCreatePayload(body: unknown): CreateOrderPayload | null {
 
   if (!modules || !sku_packs) return null;
 
-  if (typeof extra_users !== 'number' || !Number.isInteger(extra_users) || extra_users < 0) return null;
+  if (typeof extra_users !== 'number' || !Number.isInteger(extra_users) || extra_users < 0)
+    return null;
 
   if (payment_method !== 'card' && payment_method !== 'invoice') return null;
 
@@ -98,9 +113,7 @@ function parseCreatePayload(body: unknown): CreateOrderPayload | null {
     extra_users,
     payment_method,
     promo_code,
-    ...(payment_method === 'invoice'
-      ? { legal_entity_id: legal_entity_id_raw as string }
-      : {}),
+    ...(payment_method === 'invoice' ? { legal_entity_id: legal_entity_id_raw as string } : {}),
   };
 }
 
@@ -121,12 +134,27 @@ export async function GET(req: Request): Promise<Response> {
   const yearRaw = url.searchParams.get('year');
   const yearParsed = yearRaw !== null && yearRaw !== '' ? Number(yearRaw) : undefined;
   const year = yearParsed !== undefined && !Number.isNaN(yearParsed) ? yearParsed : undefined;
+  const periodRaw = url.searchParams.get('period');
+  const statusRaw = url.searchParams.get('status');
 
   const state = getBillingState();
   let rows: BillingOrder[] = state.orders.filter((o) => o.workspace_id === state.workspace.id);
 
   if (year !== undefined) {
     rows = rows.filter((o) => new Date(o.created_at).getFullYear() === year);
+  }
+
+  if (periodRaw === '30' || periodRaw === '90') {
+    const days = periodRaw === '30' ? 30 : 90;
+    const cutoff = Date.now() - days * MS_PER_DAY;
+
+    rows = rows.filter((o) => new Date(o.created_at).getTime() >= cutoff);
+  }
+
+  if (statusRaw !== null && statusRaw !== '' && statusRaw !== 'all') {
+    if (STATUSES.includes(statusRaw as BillingOrderStatus)) {
+      rows = rows.filter((o) => o.status === statusRaw);
+    }
   }
 
   rows.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
@@ -183,9 +211,7 @@ export async function POST(req: Request): Promise<Response> {
   const cabinetEntity = billingCabinets.find((c) => c.id === parsed.cabinet_id);
   const pricingCabinetForTarget = pricingCabinets.find((c) => c.sid === row.sid);
   const orderPromo =
-    cabinetEntity !== undefined
-      ? mockPromoForOrderCode(parsed.promo_code, cabinetEntity)
-      : null;
+    cabinetEntity !== undefined ? mockPromoForOrderCode(parsed.promo_code, cabinetEntity) : null;
 
   const totalPro = totalActiveProCabinets(configs, pricingCabinets);
   const targetCfg = cabinetConfigFromPayload(parsed, row.sid);
