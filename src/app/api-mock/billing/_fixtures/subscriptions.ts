@@ -37,8 +37,10 @@ export const MOCK_SUBSCRIPTIONS: Subscription[] = [
     modules: { gem: true, fin: true },
     sku_packs: proSku,
     extra_users: 0,
-    recurrent_enabled: false,
+    recurrent_enabled: true,
     recurrent_card_id: null,
+    cancelled_at: null,
+    cancellation_reason: null,
     created_at: '2026-04-01T08:00:00.000Z',
   },
   {
@@ -55,6 +57,8 @@ export const MOCK_SUBSCRIPTIONS: Subscription[] = [
     extra_users: 0,
     recurrent_enabled: false,
     recurrent_card_id: null,
+    cancelled_at: null,
+    cancellation_reason: null,
     created_at: '2026-04-28T09:30:00.000Z',
   },
 ];

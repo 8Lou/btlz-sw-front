@@ -3,6 +3,7 @@
 import clsx from 'clsx';
 import type { BillingCabinet } from '@/entities/cabinet';
 import type { SkuPackSize } from '@/entities/tariff';
+import { CancelButton } from '@/features/subscription-cancel';
 import { fullDaysUntilExpiry, formatRuDate, tariffTitle } from '../lib/cabinetSubscriptionUi';
 
 const SKU_ORDER: SkuPackSize[] = [10, 50, 100, 500];
@@ -50,9 +51,16 @@ export const CabinetCard = ({ cabinet, mode = 'view' }: Props) => {
             <h2 className="text-lg font-semibold text-gray-900">{cabinet.name}</h2>
             <p className="mt-0.5 text-2xs text-gray-500">SID: {cabinet.sid}</p>
           </div>
-          <span className="rounded-full bg-primary-clarity-light px-3 py-1 text-xs font-medium text-primary-800">
-            {tariffBadge}
-          </span>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {sub?.cancelled_at && sub.status !== 'expired' && (
+              <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-800">
+                Отменена, действует до {formatRuDate(sub.expires_at)}
+              </span>
+            )}
+            <span className="rounded-full bg-primary-clarity-light px-3 py-1 text-xs font-medium text-primary-800">
+              {tariffBadge}
+            </span>
+          </div>
         </div>
       </header>
 
@@ -95,7 +103,9 @@ export const CabinetCard = ({ cabinet, mode = 'view' }: Props) => {
       </div>
 
       <footer className="border-t border-gray-100 px-5 py-4">
-        <div data-slot="card-actions" />
+        <div data-slot="card-actions" className="flex flex-wrap gap-2">
+          <CancelButton cabinet={cabinet} />
+        </div>
       </footer>
     </article>
   );

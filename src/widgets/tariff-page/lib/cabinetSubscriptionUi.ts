@@ -31,6 +31,8 @@ export function tabStatusBadge(cabinet: BillingCabinet): string {
 
   if (sub.status === 'expired') return 'Истекла';
 
+  if (sub.status === 'cancelled') return 'Отменена';
+
   if (sub.tariff === 'trial') return 'Триал';
 
   const days = fullDaysUntilExpiry(sub.expires_at);
@@ -49,6 +51,8 @@ export function subscriptionBannerKind(cabinet: BillingCabinet): SubscriptionBan
 
   if (sub.status === 'expired') return 'expired';
 
+  if (sub.status === 'cancelled') return 'none';
+
   const days = fullDaysUntilExpiry(sub.expires_at);
 
   if (days < 0) return 'expired';
@@ -61,7 +65,10 @@ export function subscriptionBannerKind(cabinet: BillingCabinet): SubscriptionBan
 export function pickDefaultCabinetSid(cabinets: BillingCabinet[]): string | undefined {
   if (!cabinets.length) return undefined;
 
-  const withActive = cabinets.find((c) => c.activeSubscription?.status === 'active');
+  const withActive = cabinets.find(
+    (c) =>
+      c.activeSubscription?.status === 'active' || c.activeSubscription?.status === 'cancelled',
+  );
 
   if (withActive) return withActive.sid;
 
