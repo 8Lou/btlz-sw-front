@@ -4,21 +4,21 @@ import type { PromoCode, PromoValidationResult } from '@/entities/billing-promo/
 const PROMO_CODE_WELCOME10 = 'WELCOME10';
 const PROMO_CODE_SAVE1000 = 'SAVE1000';
 
-const stubWelcome10 = (): PromoCode => ({
+const stubWelcome10: PromoCode = {
   code: PROMO_CODE_WELCOME10,
   discountType: 'percent',
   discountValue: 10,
   firstPaymentOnly: false,
   tariffKey: null,
-});
+} as const;
 
-const stubSave1000 = (): PromoCode => ({
+const stubSave1000: PromoCode = {
   code: PROMO_CODE_SAVE1000,
   discountType: 'fixed',
   discountValue: 1000,
   firstPaymentOnly: true,
   tariffKey: null,
-});
+} as const;
 
 function isFirstPaymentCabinet(cabinet: BillingCabinet): boolean {
   if (!cabinet.activeSubscription) return true;
@@ -34,7 +34,7 @@ export function mockResolvePromo(codeRaw: string, cabinet: BillingCabinet): Prom
   }
 
   if (code === PROMO_CODE_WELCOME10) {
-    return { valid: true, promo: stubWelcome10() };
+    return { valid: true, promo: stubWelcome10 };
   }
 
   if (code === PROMO_CODE_SAVE1000) {
@@ -42,7 +42,7 @@ export function mockResolvePromo(codeRaw: string, cabinet: BillingCabinet): Prom
       return { valid: false, promo: null, error: 'Промокод только для первого платежа' };
     }
 
-    return { valid: true, promo: stubSave1000() };
+    return { valid: true, promo: stubSave1000 };
   }
 
   return { valid: false, promo: null, error: 'Промокод не найден' };
@@ -53,6 +53,7 @@ export function mockPromoForOrderCode(
   cabinet: BillingCabinet,
 ): PromoCode | null {
   if (codeRaw === undefined || codeRaw === '') return null;
+
   const r = mockResolvePromo(codeRaw, cabinet);
 
   return r.valid && r.promo ? r.promo : null;
