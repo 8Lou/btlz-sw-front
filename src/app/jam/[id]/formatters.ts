@@ -13,7 +13,8 @@ const JAM_CELL_WARNING_BG = 'var(--color-cell-warning)';
 const JAM_CELL_NEGATIVE_BG = 'var(--color-cell-negative)';
 const JAM_AVERAGE_POSITION_WARNING_THRESHOLD = 50;
 const JAM_AVERAGE_POSITION_NEGATIVE_THRESHOLD = 100;
-const JAM_CARD_CONV_NEGATIVE_RATIO = 0.7;
+
+export const JAM_CARD_CONV_NEGATIVE_RATIO = 0.7;
 const JAM_CARD_CONV_COVERAGE_RATIO = 0.7;
 const JAM_ADV_PERCENT_WARNING_THRESHOLD = 0.6;
 const JAM_ADV_PERCENT_NEGATIVE_THRESHOLD = 0.8;
@@ -298,14 +299,9 @@ export function getJamCpmStyle(
 export function getJamCpcStyle(
   cpcGeneral: number | null | undefined,
   maxCpcAdjusted: number | null | undefined,
-  summaryMaxCpc: number | null | undefined,
 ): CSSProperties {
   if (!cpcGeneral) {
     return { backgroundColor: JAM_CLUSTER_COVERAGE_BG };
-  }
-
-  if (summaryMaxCpc) {
-    if (cpcGeneral >= summaryMaxCpc) return { backgroundColor: JAM_NEGATIVE_BG };
   }
 
   if (!maxCpcAdjusted) {

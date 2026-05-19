@@ -85,15 +85,6 @@ export const JamClusterColumnHeader = () => {
             />
           )}
         />
-        <div
-          className={clsx(
-            'flex h-7.5 w-full shrink-0 items-center justify-center',
-            'bg-gray-100 px-4 text-center text-sm font-normal leading-tight text-gray-900',
-            'shadow-[0px_3px_5px_0px_rgba(0,0,0,0.1)]',
-          )}
-        >
-          Кластер / Поисковый запрос
-        </div>
       </div>
     </div>
   );

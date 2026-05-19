@@ -1,7 +1,7 @@
 'use client';
 
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useWorkspaceId } from '@/contexts/WorkspaceContext';
 import { JamHeaderFilters } from '@/app/jam/[id]/ui/JamHeaderFilters';
 import { useJamFilters } from '@/app/jam/[id]/model/useJamFilters';
@@ -116,6 +116,21 @@ export default function JamPage() {
 
   const showEmptyState = requestStatus === 'success' && rows.length === 0;
 
+  // Выделение строки кластера из поповера «План действий». Поведение
+  // совпадает с обычным кликом по ячейке: сбрасываем прошлый выбор и
+  // выделяем найденную строку. По умолчанию react-table использует индекс
+  // строки в качестве id (getRowId не задан).
+  const handleSelectCluster = useCallback(
+    (textCluster: string) => {
+      const rowIndex = rows.findIndex((row) => row.textCluster === textCluster);
+
+      if (rowIndex < 0) return;
+
+      setRowSelection({ [String(rowIndex)]: true });
+    },
+    [rows],
+  );
+
   return (
     <LayoutTablePage>
       <LayoutTablePage.Header>Джем</LayoutTablePage.Header>
@@ -125,9 +140,12 @@ export default function JamPage() {
           dateTo={selectedToDate}
           minDate={minDate ?? undefined}
           maxDate={maxDate ?? undefined}
+          rows={rows}
+          summary={summary}
           onDateFromChange={handleDateFromChange}
           onDateToChange={handleDateToChange}
           onPresetChange={handlePresetChange}
+          onSelectCluster={handleSelectCluster}
         />
 
         <div className="relative overflow-hidden flex-1 flex flex-col min-h-0">

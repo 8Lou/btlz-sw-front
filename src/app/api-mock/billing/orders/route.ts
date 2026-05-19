@@ -3,7 +3,13 @@ import { assertMockEnabled, jsonError, jsonOk } from '@/app/api-mock/billing/_li
 import { workspaceBillingCabinets } from '@/app/api-mock/billing/_lib/workspaceBillingCabinets';
 import { getBillingState, setBillingState } from '@/app/api-mock/billing/_state/store';
 import type { BillingOrder, CreateOrderPayload } from '@/entities/billing-order';
-import type { CabinetConfig, DurationDays, ModuleKey, SkuPackSize, TariffKey } from '@/entities/tariff';
+import type {
+  CabinetConfig,
+  DurationDays,
+  ModuleKey,
+  SkuPackSize,
+  TariffKey,
+} from '@/entities/tariff';
 import { calcCabinet, totalActiveProCabinets, mapCabinetsForPricing } from '@/entities/tariff';
 import { MS_PER_HOUR } from '@/shared/consts/timeConstants';
 import { draftFromCabinet } from '@/widgets/tariff-page/lib/draftFromCabinet';
@@ -30,6 +36,7 @@ function parseSkuPacks(raw: unknown): Record<SkuPackSize, number> | null {
 
   for (const k of SKU_KEYS) {
     const n = raw[String(k)];
+
     if (typeof n !== 'number' || !Number.isFinite(n) || n < 0 || !Number.isInteger(n)) return null;
 
     out[k] = n;
@@ -48,6 +55,7 @@ function parseModules(raw: unknown): Record<ModuleKey, boolean> | null {
 
   for (const k of MODULE_KEYS) {
     const v = raw[k];
+
     if (typeof v !== 'boolean') return null;
 
     out[k] = v;
@@ -75,7 +83,8 @@ function parseCreatePayload(body: unknown): CreateOrderPayload | null {
 
   if (!modules || !sku_packs) return null;
 
-  if (typeof extra_users !== 'number' || !Number.isInteger(extra_users) || extra_users < 0) return null;
+  if (typeof extra_users !== 'number' || !Number.isInteger(extra_users) || extra_users < 0)
+    return null;
 
   if (payment_method !== 'card' && payment_method !== 'invoice') return null;
 
