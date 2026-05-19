@@ -17,4 +17,5 @@ export type DocumentsPeriodFilter = '30' | '90' | 'all';
 export interface DocumentsListFilters {
   period: DocumentsPeriodFilter;
   legal_entity_id: string | 'all';
+  limit?: number;
 }
