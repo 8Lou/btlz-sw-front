@@ -53,6 +53,7 @@ export function useCancelSubscriptionForm({
   const handleBack = useCallback(() => {
     if (step === MODAL_STEP_REASONS) {
       setStep(MODAL_STEP_WARNING);
+
       return;
     }
 

@@ -41,6 +41,7 @@ export function useInvoiceForm(isOpen: boolean) {
 
     if (!shouldSearch) {
       setSuggestions([]);
+
       return;
     }
 
@@ -48,6 +49,7 @@ export function useInvoiceForm(isOpen: boolean) {
       void (async () => {
         try {
           const rows = await searchByInn(digits);
+
           setSuggestions(rows);
         } catch {
           setSuggestions([]);
@@ -65,6 +67,7 @@ export function useInvoiceForm(isOpen: boolean) {
   const handlePostalChange = (value: string) => {
     clearReuseShortcut();
     setPostalAddress(value);
+
     if (sameAsPostal) setLegalAddress(value);
   };
 
@@ -76,6 +79,7 @@ export function useInvoiceForm(isOpen: boolean) {
   const handleToggleSameAsPostal = (checked: boolean) => {
     clearReuseShortcut();
     setSameAsPostal(checked);
+
     if (checked) setLegalAddress(postalAddress);
   };
 

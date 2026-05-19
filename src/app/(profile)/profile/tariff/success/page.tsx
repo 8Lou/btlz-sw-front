@@ -8,7 +8,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useOrderStatus } from '@/entities/billing-order';
 import { profileTariffReturnHref, routes } from '@/routes/routes';
 
-function TariffPaymentSuccessContent() {
+const TariffPaymentSuccessContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const orderId = searchParams.get('orderId');
@@ -96,7 +96,7 @@ function TariffPaymentSuccessContent() {
   }
 
   return null;
-}
+};
 
 export default function TariffPaymentSuccessPage() {
   return (

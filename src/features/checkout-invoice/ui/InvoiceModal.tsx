@@ -92,6 +92,7 @@ export const InvoiceModal = ({
         };
 
         const row = await createLegalEntityMutation.mutateAsync(payload);
+
         legalEntityId = row.id;
       }
 
@@ -110,8 +111,8 @@ export const InvoiceModal = ({
       onClose();
       router.push(routes.PROFILE_TARIFF_SUCCESS(order.id, workspaceId));
     } catch (err) {
-      const message =
-        err instanceof BillingApiError ? err.message : 'Не удалось оформить счёт';
+      const message = err instanceof BillingApiError ? err.message : 'Не удалось оформить счёт';
+
       setSubmitError(message);
     }
   };
@@ -215,17 +216,14 @@ export const InvoiceModal = ({
               onChange={handleLegalAddressFieldChange}
               disabled={sameAsPostal}
               rows={INVOICE_ADDRESS_FIELD_ROW_COUNT}
-              className={clsx(
-                'w-full rounded-md border border-gray-300 px-3 py-2 text-sm',
-                { 'cursor-not-allowed bg-gray-100 text-gray-500': sameAsPostal },
-              )}
+              className={clsx('w-full rounded-md border border-gray-300 px-3 py-2 text-sm', {
+                'cursor-not-allowed bg-gray-100 text-gray-500': sameAsPostal,
+              })}
             />
           </label>
         </div>
 
-        {submitError !== null ? (
-          <p className="text-sm text-danger-700">{submitError}</p>
-        ) : null}
+        {submitError !== null ? <p className="text-sm text-danger-700">{submitError}</p> : null}
 
         <ButtonList className="pt-2">
           <Button variant="outline" onClick={onClose}>

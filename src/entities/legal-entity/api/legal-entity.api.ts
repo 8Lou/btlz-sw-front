@@ -15,6 +15,7 @@ export async function createLegalEntity(payload: CreateLegalEntityPayload): Prom
 
 export async function searchByInn(inn: string): Promise<LegalEntity[]> {
   const qs = new URLSearchParams({ inn });
+
   return billingFetch<LegalEntity[]>(`/legal-entities/search?${qs.toString()}`, {
     method: 'POST',
   });

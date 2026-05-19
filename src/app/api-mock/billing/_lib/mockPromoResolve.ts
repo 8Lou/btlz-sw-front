@@ -53,6 +53,7 @@ export function mockPromoForOrderCode(
   cabinet: BillingCabinet,
 ): PromoCode | null {
   if (codeRaw === undefined || codeRaw === '') return null;
+
   const r = mockResolvePromo(codeRaw, cabinet);
 
   return r.valid && r.promo ? r.promo : null;

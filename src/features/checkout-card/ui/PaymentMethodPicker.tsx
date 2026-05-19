@@ -9,7 +9,7 @@ interface PaymentMethodPickerProps {
   onChange: (value: CheckoutPaymentMethod) => void;
 }
 
-export function PaymentMethodPicker({ value, onChange }: PaymentMethodPickerProps) {
+export const PaymentMethodPicker = ({ value, onChange }: PaymentMethodPickerProps) => {
   const handleCardSelect = () => {
     onChange('card');
   };
@@ -45,4 +45,4 @@ export function PaymentMethodPicker({ value, onChange }: PaymentMethodPickerProp
       </div>
     </fieldset>
   );
-}
+};
