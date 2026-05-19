@@ -10,6 +10,7 @@ export interface CreateOrderPayload {
   sku_packs: Record<SkuPackSize, number>;
   extra_users: number;
   payment_method: 'card' | 'invoice';
+  promo_code?: string;
 }
 
 export interface BillingOrder {

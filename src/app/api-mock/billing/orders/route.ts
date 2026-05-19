@@ -1,5 +1,6 @@
 import { buildPricingConfig } from '@/app/api-mock/billing/_config/pricingConfig';
 import { assertMockEnabled, jsonError, jsonOk } from '@/app/api-mock/billing/_lib/guard';
+import { mockPromoForOrderCode } from '@/app/api-mock/billing/_lib/mockPromoResolve';
 import { workspaceBillingCabinets } from '@/app/api-mock/billing/_lib/workspaceBillingCabinets';
 import { getBillingState, setBillingState } from '@/app/api-mock/billing/_state/store';
 import type { BillingOrder, CreateOrderPayload } from '@/entities/billing-order';
@@ -79,6 +80,8 @@ function parseCreatePayload(body: unknown): CreateOrderPayload | null {
 
   if (payment_method !== 'card' && payment_method !== 'invoice') return null;
 
+  const promo_code = typeof body.promo_code === 'string' ? body.promo_code : undefined;
+
   return {
     cabinet_id,
     tariff_key: tariff_key as TariffKey,
@@ -87,6 +90,7 @@ function parseCreatePayload(body: unknown): CreateOrderPayload | null {
     sku_packs,
     extra_users,
     payment_method,
+    promo_code,
   };
 }
 
@@ -158,13 +162,24 @@ export async function POST(req: Request): Promise<Response> {
     bc.sid === row.sid ? cabinetConfigFromPayload(parsed, row.sid) : draftFromCabinet(bc),
   );
 
+  const cabinetEntity = billingCabinets.find((c) => c.id === parsed.cabinet_id);
+  const pricingCabinetForTarget = pricingCabinets.find((c) => c.sid === row.sid);
+  const orderPromo =
+    cabinetEntity !== undefined
+      ? mockPromoForOrderCode(parsed.promo_code, cabinetEntity)
+      : null;
+
   const totalPro = totalActiveProCabinets(configs, pricingCabinets);
   const targetCfg = cabinetConfigFromPayload(parsed, row.sid);
-  const breakdown = calcCabinet(targetCfg, {
-    pricing,
-    activeSubscription: null,
-    totalActiveProCabinets: totalPro,
-  });
+  const breakdown = calcCabinet(
+    targetCfg,
+    {
+      pricing,
+      activeSubscription: pricingCabinetForTarget?.activeSubscription ?? null,
+      totalActiveProCabinets: totalPro,
+    },
+    orderPromo,
+  );
 
   const id = crypto.randomUUID();
   const created_at = new Date().toISOString();

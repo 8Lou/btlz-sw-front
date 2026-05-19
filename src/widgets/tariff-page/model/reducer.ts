@@ -13,13 +13,14 @@ function nonNegativeQty(qty: number): number {
 }
 
 function toViewModeClearDraft(state: TariffPageState, activeCabinetSid: string): TariffPageState {
-  return { ...state, mode: 'view', draft: null, activeCabinetSid };
+  return { ...state, mode: 'view', draft: null, activeCabinetSid, appliedPromo: null };
 }
 
 export const tariffPageInitialState: TariffPageState = {
   mode: 'view',
   activeCabinetSid: '',
   draft: null,
+  appliedPromo: null,
 };
 
 export function tariffPageReducer(
@@ -40,12 +41,14 @@ export function tariffPageReducer(
         mode: 'edit',
         activeCabinetSid: action.cabinet.sid,
         draft: draftFromCabinet(action.cabinet),
+        appliedPromo: null,
       };
     case 'EXIT_EDIT_MODE':
       return {
         ...state,
         mode: 'view',
         draft: null,
+        appliedPromo: null,
       };
     case 'SET_TARIFF': {
       if (!state.draft) return state;
@@ -110,6 +113,10 @@ export function tariffPageReducer(
         draft: { ...state.draft, extraUsers: nonNegativeQty(action.qty) },
       };
     }
+    case 'SET_APPLIED_PROMO':
+      return { ...state, appliedPromo: action.promo };
+    case 'CLEAR_PROMO':
+      return { ...state, appliedPromo: null };
     default:
       return state;
   }

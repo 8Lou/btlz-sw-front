@@ -1,7 +1,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useWorkspaceCabinets } from '@/entities/cabinet';
 import type { DurationDays } from '@/entities/tariff';
 import { useTariffPageState } from '../model/useTariffPageState';
@@ -39,6 +39,16 @@ export const TariffPageWidget = ({ workspaceId }: Props) => {
   const title = placeholderCopy[subtab];
   const { data: cabinets, isPending, isError, refetch } = useWorkspaceCabinets();
   const { state, dispatch, activeCabinet, draft } = useTariffPageState(cabinets);
+  const [promoInput, setPromoInput] = useState('');
+  const prevModeRef = useRef(state.mode);
+
+  useEffect(() => {
+    if (prevModeRef.current === 'view' && state.mode === 'edit') {
+      setPromoInput('');
+    }
+
+    prevModeRef.current = state.mode;
+  }, [state.mode]);
 
   const handleCabinetChange = (sid: string) => {
     dispatch({ type: 'SET_ACTIVE_CABINET', sid });
@@ -103,6 +113,17 @@ export const TariffPageWidget = ({ workspaceId }: Props) => {
                       cabinet={activeCabinet}
                       allCabinets={cabinets}
                       workspaceId={workspaceId}
+                      appliedPromo={state.appliedPromo}
+                      promoInput={promoInput}
+                      onPromoInputChange={setPromoInput}
+                      onPromoApply={(promo) => {
+                        dispatch({ type: 'SET_APPLIED_PROMO', promo });
+                        setPromoInput(promo.code);
+                      }}
+                      onPromoClear={() => {
+                        dispatch({ type: 'CLEAR_PROMO' });
+                        setPromoInput('');
+                      }}
                     />
                   </div>
                 )

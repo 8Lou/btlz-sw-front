@@ -65,6 +65,7 @@ export interface CabinetCalc {
   extraUserUnitRub: number;
   credit: number;
   creditDays: number;
+  promoDiscount: number;
   subtotal: number;
   isUpgrade: boolean;
   durationDiscount: number;
