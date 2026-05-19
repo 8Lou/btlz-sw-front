@@ -35,7 +35,9 @@ async function workspaceHasActiveSubscriptionFromApi(
 
     const json = (await res.json()) as WorkspaceStatusPayload;
 
-    return json.hasAnyActiveSubscription === true;
+    if (typeof json.hasAnyActiveSubscription !== 'boolean') return null;
+
+    return json.hasAnyActiveSubscription;
   } catch {
     return null;
   }
