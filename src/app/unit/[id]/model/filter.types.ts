@@ -1,6 +1,13 @@
-type FilterField = { title: string; value: string; vendorCode?: string; imageUrl?: string };
+import type { WbUnitNmIdFacetedOption } from '@/api';
+
+type FilterField = { title: string; value: string };
+
+export type NmIdFilterField = Omit<WbUnitNmIdFacetedOption, 'count'> & {
+  value: string;
+};
+
 export type filterFields = {
-  nmId: FilterField[];
+  nmId: NmIdFilterField[];
   vendorCode: FilterField[];
   brand: FilterField[];
   subjectName: FilterField[];

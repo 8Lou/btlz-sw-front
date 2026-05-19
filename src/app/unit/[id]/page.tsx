@@ -48,6 +48,7 @@ import { useUnitDelete } from './model/useUnitDelete';
 import { useUnitFilterSources } from './model/useUnitFilterSources';
 import { useUnitImport } from './model/useUnitImport';
 import { CalcErrorsModal } from './ui/CalcErrorsModal';
+import { ActiveSkuPickerButton } from './ui/ActiveSkuPickerButton';
 import ExpenseAccountingStatusBadge from './ui/ExpenseAccountingStatusBadge/ExpenseAccountingStatusBadge';
 import UnitTable from './ui/UnitTable';
 
@@ -211,6 +212,7 @@ export default function UnitMain() {
     toggleActiveSkuRow: handleToggleActiveSkuRow,
     cancelActiveSkuChanges: handleCancelActiveSkuChanges,
     saveActiveSkuChanges: handleSaveActiveSkuChanges,
+    saveActiveSkuItems: handleSaveActiveSkuItems,
   } = useActiveSku({ workspaceId: workspace?.id, patchRow });
 
   const { statuses, errors: calcSignalErrors } = useUnitCalcSignal(id && !isNaN(id) ? [id] : []);
@@ -395,6 +397,11 @@ export default function UnitMain() {
               <div ref={tableRef} className="flex flex-col h-full">
                 <div className="py-3 px-4 flex items-center justify-between border-b border-b-gray-600">
                   <div className="flex items-center gap-4">
+                    <ActiveSkuPickerButton
+                      workspace={workspace}
+                      disabled={activeSkuDirtyCount > 0}
+                      onSave={handleSaveActiveSkuItems}
+                    />
                     <CabinetLimitsButton cabinets={cabinetLimits} />
                     <FilterPopoverTrigger
                       placement="bottomLeft"

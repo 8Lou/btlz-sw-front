@@ -7,11 +7,22 @@ export interface WbUnitFilterField {
   values: { title: string; value: string }[];
 }
 
-export interface WbUnitFacetedOption {
+export interface WbUnitFacetedOptionBase {
   value: string | number;
   title: string;
   count: number;
 }
+
+export interface WbUnitNmIdFacetedOption extends WbUnitFacetedOptionBase {
+  vendorCode?: string;
+  imageUrl?: string;
+  sid?: string;
+  isActive?: boolean | null;
+}
+
+export type WbUnitFilterOptions = Record<string, WbUnitFacetedOptionBase[] | undefined> & {
+  nmId?: WbUnitNmIdFacetedOption[];
+};
 
 export interface WbUnitDataResponse {
   data: UnitRow[];

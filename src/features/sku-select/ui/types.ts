@@ -4,4 +4,6 @@ export interface SkuItem {
   nmId: string;
   vendorCode: string;
   imageUrl?: string;
+  sid?: string;
+  isActive?: boolean | null;
 }

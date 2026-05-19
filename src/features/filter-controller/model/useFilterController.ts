@@ -11,6 +11,8 @@ export type FilterSource = {
     value: string;
     vendorCode?: string;
     imageUrl?: string;
+    sid?: string;
+    isActive?: boolean | null;
   }>;
 };
 
@@ -25,6 +27,8 @@ export type UseFilterControllerOptions = {
   onRestoredNmIds?: (nmIds: string[]) => void;
   /**Поднять выбор SKU из внешнего списка nmId (например запланированные SKU). */
   selectedNmIdsSeed?: string[];
+  /**Поднять выбор SKU из внешнего списка внутренних id. */
+  selectedSkuIdsSeed?: number[];
   /** Когда true — один раз за открытие попапа выставить выбранные SKU из selectedNmIdsSeed
    * (после того как появится filterSources).*/
   applySeedWhileActive?: boolean;
@@ -46,6 +50,29 @@ function resolveSkuItems(
   });
 }
 
+function resolveSkuIdsByNmIds(
+  filterSources: FilterSource[] | undefined,
+  nmIds: string[] | undefined,
+): number[] | null {
+  if (!nmIds?.length) return null;
+
+  const nmIdSet = new Set(nmIds);
+  const ids: number[] = [];
+  let id = 0;
+
+  for (const filter of filterSources ?? []) {
+    for (const value of filter.values) {
+      if (filter.type === 'nmId' && nmIdSet.has(value.value)) {
+        ids.push(id);
+      }
+
+      id++;
+    }
+  }
+
+  return ids;
+}
+
 export function useFilterController({
   filterSources,
   skuFilterSources,
@@ -55,6 +82,7 @@ export function useFilterController({
   onRestored,
   onRestoredNmIds,
   selectedNmIdsSeed,
+  selectedSkuIdsSeed,
   applySeedWhileActive,
   restrictToSkuItems = true,
 }: UseFilterControllerOptions): {
@@ -65,6 +93,8 @@ export function useFilterController({
   selectedNmId: string | undefined;
   getSelectedNmId: () => string | undefined;
   getSelectedNmIds: () => string[];
+  getSelectedSkuItems: () => SkuItem[];
+  getAllSkuItems: () => SkuItem[];
 } {
   const [categories, setCategories] = useState<[string, string]>(['', '']);
   const [values, setValues] = useState<[string, string]>(['', '']);
@@ -137,6 +167,8 @@ export function useFilterController({
           nmId: v.value,
           vendorCode: v.vendorCode ?? '',
           imageUrl: v.imageUrl,
+          sid: v.sid,
+          isActive: v.isActive,
         });
         meta.set(id, { type: f.type, value: v.value });
         id++;
@@ -223,9 +255,7 @@ export function useFilterController({
       return;
     }
 
-    const seed = selectedNmIdsSeed;
-
-    if (!seed?.length || !filterSources?.length) {
+    if (!filterSources?.length) {
       return;
     }
 
@@ -233,25 +263,30 @@ export function useFilterController({
       return;
     }
 
-    const seedSet = new Set(seed);
-    const ids: number[] = [];
-    let id = 0;
+    const ids =
+      selectedSkuIdsSeed !== undefined
+        ? [...selectedSkuIdsSeed]
+        : resolveSkuIdsByNmIds(filterSources, selectedNmIdsSeed);
 
-    for (const filter of filterSources) {
-      for (const value of filter.values) {
-        if (filter.type === 'nmId' && seedSet.has(value.value)) {
-          ids.push(id);
-        }
-
-        id++;
-      }
+    if (ids === null) {
+      return;
     }
 
     setSelectedSkuIds(ids);
     setCommittedSkuIds(ids);
     setSelectedSearchIds(ids);
+    pendingIdsRef.current = null;
     selectionSeedAppliedRef.current = true;
-  }, [applySeedWhileActive, filterSources, selectedNmIdsSeed]);
+  }, [applySeedWhileActive, filterSources, selectedNmIdsSeed, selectedSkuIdsSeed]);
+
+  const getSkuItemsByIds = useCallback(
+    (ids: number[]): SkuItem[] => {
+      const selectedIds = new Set(ids);
+
+      return _baseSkuItems.filter((item) => selectedIds.has(item.id));
+    },
+    [_baseSkuItems],
+  );
 
   const filteredSearchItems = useMemo<SkuItem[]>(() => {
     if (!searchValue) return allSearchItems;
@@ -405,6 +440,14 @@ export function useFilterController({
     return nmIds;
   }, [selectedSkuIds, allSearchItemsMeta]);
 
+  const getSelectedSkuItems = useCallback((): SkuItem[] => {
+    const ids = pendingIdsRef.current ?? selectedSkuIds;
+
+    return getSkuItemsByIds(ids);
+  }, [getSkuItemsByIds, selectedSkuIds]);
+
+  const getAllSkuItems = useCallback((): SkuItem[] => _baseSkuItems, [_baseSkuItems]);
+
   const persist = useCallback(() => {
     const idsToSave = pendingIdsRef.current ?? selectedSkuIds;
 
@@ -420,5 +463,15 @@ export function useFilterController({
     });
   }, [saveToStorage, isSingleSelect, categories, values, selectedSkuIds, allSearchItemsMeta]);
 
-  return { filterProps, reset, resetAll, persist, selectedNmId, getSelectedNmId, getSelectedNmIds };
+  return {
+    filterProps,
+    reset,
+    resetAll,
+    persist,
+    selectedNmId,
+    getSelectedNmId,
+    getSelectedNmIds,
+    getSelectedSkuItems,
+    getAllSkuItems,
+  };
 }

@@ -8,8 +8,8 @@ import type {
   PatchSearchPercentPayload,
   PatchUnitInputPayload,
   WbUnitDataResponse,
-  WbUnitFacetedOption,
   WbUnitFilterField,
+  WbUnitFilterOptions,
 } from './model';
 
 export async function importUnitData<T>(
@@ -41,7 +41,7 @@ export async function getUnitFilterOptions(
   workspaceId: number,
   filters: Record<string, Array<string | number>>,
   signal?: AbortSignal,
-): Promise<{ options: Record<string, WbUnitFacetedOption[]> }> {
+): Promise<{ options: WbUnitFilterOptions }> {
   const url = new URL(`${API_URL}/wb-filters/wb-unit`);
 
   url.searchParams.append('workspaceId', workspaceId.toString());
