@@ -1,4 +1,3 @@
-/** Статический matcher для middleware (Next.js требует литерал, без .map). Синхронизировать с registry.routePattern. */
 export const PAGE_MIDDLEWARE_MATCHER = [
   '/rnp/:path*',
   '/checklist/:path*',
@@ -13,4 +12,5 @@ export const PAGE_MIDDLEWARE_MATCHER = [
   '/external-costs/:path*',
   '/entry-points/:path*',
   '/planning/:path*',
+  '/abc/:path*',
 ] as const;

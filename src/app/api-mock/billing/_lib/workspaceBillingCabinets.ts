@@ -83,3 +83,7 @@ export function workspaceBillingCabinets(state: BillingMockState): BillingCabine
     };
   });
 }
+
+export function workspaceHasAnyActiveSubscription(state: BillingMockState): boolean {
+  return workspaceBillingCabinets(state).some((c) => c.activeSubscription?.status === 'active');
+}
