@@ -40,6 +40,7 @@ export const InvoiceCheckoutButton = ({
   };
 
   const button = (
+    // TODO: Использовать shared/Button
     <button
       type="button"
       disabled={disabled}
