@@ -24,7 +24,7 @@ interface CheckoutCardButtonProps {
   appliedPromo: PromoCode | null;
 }
 
-export function CheckoutCardButton({
+export const CheckoutCardButton = ({
   draft,
   cabinet,
   eligible,
@@ -32,11 +32,10 @@ export function CheckoutCardButton({
   paymentMethod,
   workspaceId,
   appliedPromo,
-}: CheckoutCardButtonProps) {
+}: CheckoutCardButtonProps) => {
   const createOrderMutation = useCreateOrder();
 
-  const disabled =
-    !eligible || paymentMethod !== 'card' || createOrderMutation.isPending;
+  const disabled = !eligible || paymentMethod !== 'card' || createOrderMutation.isPending;
 
   const handlePay = async () => {
     const order = await createOrderMutation.mutateAsync({
@@ -84,4 +83,4 @@ export function CheckoutCardButton({
   }
 
   return button;
-}
+};

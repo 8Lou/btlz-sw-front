@@ -6,7 +6,7 @@ import { Suspense } from 'react';
 
 import { profileTariffReturnHref } from '@/routes/routes';
 
-function TariffPaymentCancelContent() {
+const TariffPaymentCancelContent = () => {
   const searchParams = useSearchParams();
   const wid = searchParams.get('wid');
 
@@ -25,7 +25,7 @@ function TariffPaymentCancelContent() {
       </Link>
     </div>
   );
-}
+};
 
 export default function TariffPaymentCancelPage() {
   return (
