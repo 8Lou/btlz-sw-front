@@ -23,6 +23,7 @@ import { SelectableTableCell } from './SelectableTableCell';
 import { useTableData } from '../context/TableDataContext';
 import type { MonthlyPlanningUpsertItem } from '../model/types';
 import type { Cell } from '@tanstack/react-table';
+import { rowSelectionSectionGridOverlayClassName } from '@/shared/ui/table/rowSelectionOverlay';
 import type { TableBodyRowWrapperProps } from '@/shared/ui/table/TableBodyRow.types';
 
 const LOAD_MORE_THRESHOLD_PX = 600;
@@ -36,7 +37,7 @@ const baseConfig: TableConfig = {
   enableColumnVirtualization: false,
   enableSectionBarRowSpan: true,
   lastDataRowBorder: true,
-  trailingEmptySpacePx: 995,
+  trailingEmptySpacePx: 1005,
 };
 
 type UpsertField = keyof Omit<MonthlyPlanningUpsertItem, 'nmId' | 'date'>;
@@ -50,12 +51,12 @@ function mergePastedUpsertField(
 }
 
 const RowWrapper = ({
+  row,
   children,
   rowProps,
   isSelected,
 }: TableBodyRowWrapperProps<MonthlyPlanningRow>) => {
-  const displayRowIndex = rowProps['data-index'];
-  const isFirstRow = displayRowIndex === 0;
+  const gridRowIndex = rowProps['data-index'];
 
   return (
     <tr {...rowProps}>
@@ -63,21 +64,16 @@ const RowWrapper = ({
       {isSelected && (
         <td
           aria-hidden
-          className={clsx(
-            'pointer-events-none border-primary bg-primary-500/10',
-            isFirstRow ? 'border-b' : 'border-y',
-          )}
+          className={rowSelectionSectionGridOverlayClassName(row.index)}
           style={{
             gridColumn: '1 / -1',
-            gridRow: displayRowIndex + 1,
-            zIndex: 9999,
-            ...(isFirstRow ? { marginTop: 3 } : null),
+            gridRow: gridRowIndex + 1,
           }}
         />
       )}
     </tr>
   );
-}
+};
 
 export default function MonthlyPlanningTable({
   table,

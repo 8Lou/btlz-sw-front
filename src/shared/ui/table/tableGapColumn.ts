@@ -25,7 +25,7 @@ export function createTableGapColumn<TData extends RowData>(
       isBlockGap: true,
       isSeparator: true,
       thClassName: clsx(
-        '!p-0 !border-0 !bg-transparent !shadow-none !min-w-0 pointer-events-none bg-white!',
+        '!p-0 !border-0 !bg-white !shadow-none !min-w-0 pointer-events-none',
         borderClassName,
       ),
       tdClassName: clsx(
