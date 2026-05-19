@@ -214,7 +214,7 @@ const TanstackTable = <TRowData extends RowData>({
           role="presentation"
         >
           <thead
-            className="grid sticky top-0 z-20"
+            className="grid sticky top-0 z-20 bg-white"
             style={{
               ...(config.prependHeader ? {} : { height: config.headerHeight ?? 80 }),
               gridTemplateColumns: headerGridTemplateColumns,

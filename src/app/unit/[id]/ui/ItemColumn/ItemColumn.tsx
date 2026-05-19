@@ -8,9 +8,16 @@ const ItemColumn = ({ row, table }: { row: Row<UnitRow>; table: Table<UnitRow> }
   const data = row.original;
   const imageUrl = typeof data.imageUrl === 'string' ? data.imageUrl : '';
 
+  function handleMouseDown(e: React.MouseEvent): void {
+    if (e.button !== 0 || !e.shiftKey) return;
+
+    e.preventDefault();
+  }
+
   function handleClick(e: React.MouseEvent): void {
-    if (e.shiftKey) {
+    if (e.button === 0 && e.shiftKey) {
       row.toggleSelected();
+      window.getSelection()?.removeAllRanges();
 
       return;
     }
@@ -25,7 +32,7 @@ const ItemColumn = ({ row, table }: { row: Row<UnitRow>; table: Table<UnitRow> }
   }
 
   return (
-    <div className={`${styles.item}`} onClick={handleClick}>
+    <div className={`${styles.item}`} onMouseDown={handleMouseDown} onClick={handleClick}>
       <div className={styles.left}>
         {imageUrl ? (
           <ImageCell imageUrl={imageUrl} />

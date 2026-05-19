@@ -1,4 +1,7 @@
-export { rowSelectionOverlayClassName } from './rowSelectionOverlay';
+export {
+  rowSelectionOverlayClassName,
+  rowSelectionSectionGridOverlayClassName,
+} from './rowSelectionOverlay';
 export { default as TanstackTable } from './TanstackTable';
 export { default as TableLoadingOverlay } from './TableLoadingOverlay';
 export { createTableGapColumn, TABLE_BLOCK_GAP_PX } from './tableGapColumn';

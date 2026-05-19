@@ -100,7 +100,7 @@ export function createSectionBarColumnDef<TRow extends RowData>(
         verticalAlign: 'top',
         borderLeft: `1px solid ${BAR_BORDER_COLOR}`,
         borderBottom: 'none',
-        backgroundColor: 'transparent',
+        backgroundColor: 'white',
         height: '100%',
         minHeight: headerBarHeight,
         overflow: 'hidden',
