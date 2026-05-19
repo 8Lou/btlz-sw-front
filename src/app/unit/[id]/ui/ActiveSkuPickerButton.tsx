@@ -4,12 +4,12 @@ import type { WbCardsFilterTrackedItem } from '@/api';
 import type { Workspace } from '@/contexts/WorkspaceContext';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
-import { useFilterController, type FilterSource } from '@/features/filter-controller';
-import type { SkuItem } from '@/features/sku-select';
+import { useFilterController } from '@/features/filter-controller';
 import FilterIcon from '@/icons/FilterIcon';
 import { FilterPopoverContent, FilterPopoverTrigger } from '@/shared/ui/filter-popover';
 import type { FilterPopoverRenderContext } from '@/shared/ui/filter-popover/FilterPopoverTrigger';
 import { useCallback, useMemo, useState } from 'react';
+import { buildActiveSkuDiff, getActiveSkuIdsSeed } from '../model/activeSkuPicker';
 import { useUnitFilterSources } from '../model/useUnitFilterSources';
 import type { ActiveSkuSaveResult } from '@/features/active-sku';
 
@@ -18,46 +18,6 @@ interface Props {
   disabled?: boolean;
   onSave: (items: WbCardsFilterTrackedItem[]) => Promise<ActiveSkuSaveResult | null>;
 }
-
-const getSkuKey = (item: Pick<SkuItem, 'sid' | 'nmId'>) => `${item.sid ?? ''}|${item.nmId}`;
-
-const getActiveSkuIdsSeed = (filterSources: FilterSource[] | undefined): number[] => {
-  const ids: number[] = [];
-  let id = 0;
-
-  for (const source of filterSources ?? []) {
-    for (const value of source.values) {
-      if (source.type === 'nmId' && value.sid && Boolean(value.isActive)) {
-        ids.push(id);
-      }
-
-      id++;
-    }
-  }
-
-  return ids;
-};
-
-const buildActiveSkuDiff = (
-  allItems: SkuItem[],
-  selectedItems: SkuItem[],
-): WbCardsFilterTrackedItem[] => {
-  const selectedKeys = new Set(selectedItems.map(getSkuKey));
-
-  return allItems.flatMap((item) => {
-    if (!item.sid) return [];
-
-    const nmId = Number(item.nmId);
-
-    if (!Number.isFinite(nmId)) return [];
-
-    const nextIsActive = selectedKeys.has(getSkuKey(item));
-
-    if (nextIsActive === Boolean(item.isActive)) return [];
-
-    return [{ sid: item.sid, nmId, isActive: nextIsActive }];
-  });
-};
 
 export const ActiveSkuPickerButton = ({ workspace, disabled = false, onSave }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -124,7 +84,7 @@ export const ActiveSkuPickerButton = ({ workspace, disabled = false, onSave }: P
       buttonVariant="outline"
       buttonSize="sm"
       label="Выбрать Активные SKU"
-      buttonClassName="bg-success-light! border-success! text-success-active!"
+      buttonClassName="bg-success-light! border-success! text-success-active! disabled:pointer-events-auto! disabled:cursor-not-allowed! aria-disabled:pointer-events-auto! aria-disabled:cursor-not-allowed!"
       disabled={disabled || !workspace}
       open={isOpen}
       onOpenChange={setIsOpen}
