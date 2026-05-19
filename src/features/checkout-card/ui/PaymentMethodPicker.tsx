@@ -24,8 +24,14 @@ export function PaymentMethodPicker({ value, onChange }: PaymentMethodPickerProp
           />
           Карта
         </label>
-        <label className="flex cursor-not-allowed items-center gap-2 text-sm text-gray-400">
-          <input type="radio" name="payment-method-invoice" disabled className="border-gray-200" />
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-800">
+          <input
+            type="radio"
+            name="payment-method"
+            checked={value === 'invoice'}
+            onChange={() => onChange('invoice')}
+            className="border-gray-300 text-primary-600 focus:ring-primary-500"
+          />
           Счёт
         </label>
       </div>

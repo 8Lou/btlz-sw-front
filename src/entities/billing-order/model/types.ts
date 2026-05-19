@@ -1,6 +1,11 @@
 import type { DurationDays, ModuleKey, SkuPackSize, TariffKey } from '@/entities/tariff';
 
-export type BillingOrderStatus = 'pending' | 'paid' | 'failed' | 'expired';
+export type BillingOrderStatus =
+  | 'pending'
+  | 'pending_invoice'
+  | 'paid'
+  | 'failed'
+  | 'expired';
 
 export interface CreateOrderPayload {
   cabinet_id: string;
@@ -11,6 +16,7 @@ export interface CreateOrderPayload {
   extra_users: number;
   payment_method: 'card' | 'invoice';
   promo_code?: string;
+  legal_entity_id?: string;
 }
 
 export interface BillingOrder {
@@ -28,4 +34,5 @@ export interface BillingOrder {
   created_at: string;
   expires_at: string;
   payment_url?: string;
+  legal_entity_id?: string;
 }

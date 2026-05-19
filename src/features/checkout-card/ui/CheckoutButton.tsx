@@ -6,6 +6,7 @@ import { useCreateOrder } from '@/entities/billing-order';
 import type { BillingCabinet } from '@/entities/cabinet';
 import type { PromoCode } from '@/entities/billing-promo';
 import type { CabinetConfig } from '@/entities/tariff';
+import { InvoiceCheckoutButton } from '@/features/checkout-invoice/ui/InvoiceCheckoutButton';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import {
   CHECKOUT_BLOCKED_TOOLTIP,
@@ -14,7 +15,7 @@ import {
 
 import type { CheckoutPaymentMethod } from './PaymentMethodPicker';
 
-interface CheckoutCardButtonProps {
+interface CheckoutButtonProps {
   draft: CabinetConfig;
   cabinet: BillingCabinet;
   eligible: boolean;
@@ -24,7 +25,7 @@ interface CheckoutCardButtonProps {
   appliedPromo: PromoCode | null;
 }
 
-export function CheckoutCardButton({
+export const CheckoutButton = ({
   draft,
   cabinet,
   eligible,
@@ -32,11 +33,23 @@ export function CheckoutCardButton({
   paymentMethod,
   workspaceId,
   appliedPromo,
-}: CheckoutCardButtonProps) {
+}: CheckoutButtonProps) => {
   const createOrderMutation = useCreateOrder();
 
-  const disabled =
-    !eligible || paymentMethod !== 'card' || createOrderMutation.isPending;
+  if (paymentMethod === 'invoice') {
+    return (
+      <InvoiceCheckoutButton
+        draft={draft}
+        cabinet={cabinet}
+        eligible={eligible}
+        blockReason={blockReason}
+        workspaceId={workspaceId}
+        appliedPromo={appliedPromo}
+      />
+    );
+  }
+
+  const disabled = !eligible || createOrderMutation.isPending;
 
   const handlePay = async () => {
     const order = await createOrderMutation.mutateAsync({
@@ -84,4 +97,4 @@ export function CheckoutCardButton({
   }
 
   return button;
-}
+};

@@ -12,7 +12,7 @@ import {
   type CabinetConfig,
   type ModuleKey,
 } from '@/entities/tariff';
-import { CheckoutCardButton } from '@/features/checkout-card/ui/CheckoutCardButton';
+import { CheckoutButton } from '@/features/checkout-card/ui/CheckoutButton';
 import { PromoCodeInput } from '@/features/checkout-card/ui/PromoCodeInput';
 import {
   PaymentMethodPicker,
@@ -276,7 +276,7 @@ export const SummaryPanel = ({
           </div>
 
           <PaymentMethodPicker value={paymentMethod} onChange={setPaymentMethod} />
-          <CheckoutCardButton
+          <CheckoutButton
             draft={draft}
             cabinet={cabinet}
             eligible={eligible}

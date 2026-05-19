@@ -11,6 +11,14 @@ export function useOrderStatus(orderId: string | undefined) {
     queryKey: ['billing', 'orders', orderId, 'status'],
     queryFn: () => getOrderStatus(orderId as string),
     enabled: Boolean(orderId),
-    refetchInterval: ORDER_STATUS_POLL_MS,
+    refetchInterval: (query) => {
+      const status = query.state.data?.status;
+
+      if (status === undefined) return ORDER_STATUS_POLL_MS;
+
+      if (status === 'pending') return ORDER_STATUS_POLL_MS;
+
+      return false;
+    },
   });
 }
