@@ -1,15 +1,16 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import clsx from 'clsx';
 import type { BillingCabinet } from '@/entities/cabinet';
-import { useCancelSubscription, type CancelReason } from '@/entities/billing-subscription';
+import type { CancelReason } from '@/entities/billing-subscription';
+import Button from '@/shared/ui/button/Button';
 import Modal from '@/shared/ui/modal/Modal';
 
-const MODAL_STEP_WARNING = 1;
-const MODAL_STEP_REASONS = 2;
+import {
+  MODAL_STEP_WARNING,
+  OTHER_REASON_MAX_LENGTH,
+  useCancelSubscriptionForm,
+} from '../model/useCancelSubscriptionForm';
 
-const OTHER_REASON_MAX_LENGTH = 2000;
 const TEXTAREA_ROWS = 4;
 
 interface CancelReasonOption {
@@ -34,59 +35,20 @@ interface Props {
   cabinet: BillingCabinet;
 }
 
-const footerButtonClass =
-  'rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60';
-
 export const CancelSubscriptionModal = ({ isOpen, onClose, cabinet }: Props) => {
-  const [step, setStep] = useState(MODAL_STEP_WARNING);
-  const [reason, setReason] = useState<CancelReason>('too_expensive');
-  const [comment, setComment] = useState('');
-  const [errorText, setErrorText] = useState<string | null>(null);
-
-  const cancelSubscription = useCancelSubscription();
-
-  useEffect(() => {
-    if (!isOpen) {
-      setStep(MODAL_STEP_WARNING);
-      setReason('too_expensive');
-      setComment('');
-      setErrorText(null);
-    }
-  }, [isOpen]);
-
-  const handleBack = () => {
-    if (step === MODAL_STEP_REASONS) {
-      setStep(MODAL_STEP_WARNING);
-      return;
-    }
-
-    onClose();
-  };
-
-  const handleNext = () => {
-    setStep(MODAL_STEP_REASONS);
-  };
-
-  const handleSubmit = async () => {
-    setErrorText(null);
-
-    try {
-      await cancelSubscription.mutateAsync({
-        cabinet_id: cabinet.id,
-        reason,
-        ...(reason === 'other' ? { comment: comment.trim() } : {}),
-      });
-
-      onClose();
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Не удалось отменить подписку';
-
-      setErrorText(message);
-    }
-  };
-
-  const submitDisabled =
-    cancelSubscription.isPending || (reason === 'other' && comment.trim() === '');
+  const {
+    step,
+    reason,
+    comment,
+    errorText,
+    isPending,
+    submitDisabled,
+    handleBack,
+    handleNext,
+    handleReasonChange,
+    handleCommentChange,
+    handleConfirmCancelClick,
+  } = useCancelSubscriptionForm({ isOpen, cabinetId: cabinet.id, onClose });
 
   return (
     <Modal
@@ -102,20 +64,12 @@ export const CancelSubscriptionModal = ({ isOpen, onClose, cabinet }: Props) => 
         <div className="space-y-5">
           <p className="text-sm leading-relaxed text-gray-800">{WARNING_COPY}</p>
           <div className="flex flex-wrap justify-end gap-2">
-            <button
-              type="button"
-              onClick={handleBack}
-              className={clsx(footerButtonClass, 'border border-gray-300 bg-white text-gray-800 hover:bg-gray-50')}
-            >
+            <Button type="button" variant="outline" size="sm" onClick={handleBack}>
               Вернуться
-            </button>
-            <button
-              type="button"
-              onClick={handleNext}
-              className={clsx(footerButtonClass, 'bg-primary-500 text-white hover:bg-primary-600')}
-            >
+            </Button>
+            <Button type="button" variant="primary" size="sm" onClick={handleNext}>
               Да, отменить
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
@@ -130,8 +84,9 @@ export const CancelSubscriptionModal = ({ isOpen, onClose, cabinet }: Props) => 
                       type="radio"
                       name="cancel-reason"
                       className="mt-1"
+                      value={opt.reason}
                       checked={reason === opt.reason}
-                      onChange={() => setReason(opt.reason)}
+                      onChange={handleReasonChange}
                     />
                     <span>{opt.label}</span>
                   </label>
@@ -145,9 +100,10 @@ export const CancelSubscriptionModal = ({ isOpen, onClose, cabinet }: Props) => 
               <span className="mb-1 block font-medium text-gray-900">Комментарий</span>
               <textarea
                 value={comment}
-                onChange={(e) => setComment(e.target.value.slice(0, OTHER_REASON_MAX_LENGTH))}
+                onChange={handleCommentChange}
                 className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
                 rows={TEXTAREA_ROWS}
+                maxLength={OTHER_REASON_MAX_LENGTH}
               />
             </label>
           )}
@@ -155,25 +111,26 @@ export const CancelSubscriptionModal = ({ isOpen, onClose, cabinet }: Props) => 
           {errorText && <p className="text-sm text-danger-700">{errorText}</p>}
 
           <div className="flex flex-wrap justify-end gap-2 pt-1">
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={handleBack}
-              disabled={cancelSubscription.isPending}
-              className={clsx(footerButtonClass, 'border border-gray-300 bg-white text-gray-800 hover:bg-gray-50')}
+              disabled={isPending}
             >
               Вернуться
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
-              onClick={() => void handleSubmit()}
+              variant="primary"
+              size="sm"
+              loading={isPending}
               disabled={submitDisabled}
-              className={clsx(
-                footerButtonClass,
-                'bg-danger-600 text-white hover:bg-danger-700 disabled:hover:bg-danger-600',
-              )}
+              onClick={handleConfirmCancelClick}
+              className="bg-danger-600! hover:bg-danger-700! active:bg-danger-700! focus-visible:outline-danger-600!"
             >
-              {cancelSubscription.isPending ? 'Отправка…' : 'Отменить подписку'}
-            </button>
+              Отменить подписку
+            </Button>
           </div>
         </div>
       )}

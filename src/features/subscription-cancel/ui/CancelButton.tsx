@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { BillingCabinet } from '@/entities/cabinet';
 
 import { CancelSubscriptionModal } from './CancelSubscriptionModal';
@@ -16,6 +16,14 @@ export const CancelButton = ({ cabinet }: Props) => {
   const [open, setOpen] = useState(false);
   const sub = cabinet.activeSubscription;
 
+  const handleOpen = useCallback(() => {
+    setOpen(true);
+  }, []);
+
+  const handleClose = useCallback(() => {
+    setOpen(false);
+  }, []);
+
   const isCancellable =
     sub !== null &&
     sub.status === 'active' &&
@@ -26,10 +34,10 @@ export const CancelButton = ({ cabinet }: Props) => {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={dangerButtonClass}>
+      <button type="button" onClick={handleOpen} className={dangerButtonClass}>
         Отменить подписку
       </button>
-      <CancelSubscriptionModal isOpen={open} onClose={() => setOpen(false)} cabinet={cabinet} />
+      <CancelSubscriptionModal isOpen={open} onClose={handleClose} cabinet={cabinet} />
     </>
   );
 };

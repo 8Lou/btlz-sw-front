@@ -9,15 +9,17 @@ function findSubscriptionForCabinet(
   cabinetId: string,
   workspaceId: string,
 ): Subscription | undefined {
-  const scoped = subscriptions.filter(
+  const subscriptionsForCabinet = subscriptions.filter(
     (sub) => sub.cabinet_id === cabinetId && sub.workspace_id === workspaceId,
   );
 
-  if (!scoped.length) return undefined;
+  if (!subscriptionsForCabinet.length) return undefined;
 
   const nowMs = Date.now();
 
-  const notExpired = scoped.filter((sub) => parseISO(sub.expires_at).getTime() > nowMs);
+  const notExpired = subscriptionsForCabinet.filter(
+    (sub) => parseISO(sub.expires_at).getTime() > nowMs,
+  );
   const activeAlive = notExpired.find((sub) => sub.status === 'active');
 
   if (activeAlive) return activeAlive;
@@ -26,9 +28,11 @@ function findSubscriptionForCabinet(
 
   if (cancelledAlive) return cancelledAlive;
 
-  const expiredOrPast = scoped.filter((sub) => parseISO(sub.expires_at).getTime() <= nowMs);
+  const expiredOrPast = subscriptionsForCabinet.filter(
+    (sub) => parseISO(sub.expires_at).getTime() <= nowMs,
+  );
 
-  if (!expiredOrPast.length) return scoped[scoped.length - 1];
+  if (!expiredOrPast.length) return subscriptionsForCabinet[subscriptionsForCabinet.length - 1];
 
   return expiredOrPast.reduce((latest, sub) =>
     parseISO(sub.expires_at).getTime() > parseISO(latest.expires_at).getTime() ? sub : latest,
