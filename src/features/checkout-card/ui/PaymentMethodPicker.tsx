@@ -10,6 +10,14 @@ interface PaymentMethodPickerProps {
 }
 
 export function PaymentMethodPicker({ value, onChange }: PaymentMethodPickerProps) {
+  const handleCardSelect = () => {
+    onChange('card');
+  };
+
+  const handleInvoiceSelect = () => {
+    onChange('invoice');
+  };
+
   return (
     <fieldset className="space-y-2">
       <legend className={SECTION_HEADING_CLASS}>Способ оплаты</legend>
@@ -19,7 +27,7 @@ export function PaymentMethodPicker({ value, onChange }: PaymentMethodPickerProp
             type="radio"
             name="payment-method"
             checked={value === 'card'}
-            onChange={() => onChange('card')}
+            onChange={handleCardSelect}
             className="border-gray-300 text-primary-600 focus:ring-primary-500"
           />
           Карта
@@ -29,7 +37,7 @@ export function PaymentMethodPicker({ value, onChange }: PaymentMethodPickerProp
             type="radio"
             name="payment-method"
             checked={value === 'invoice'}
-            onChange={() => onChange('invoice')}
+            onChange={handleInvoiceSelect}
             className="border-gray-300 text-primary-600 focus:ring-primary-500"
           />
           Счёт

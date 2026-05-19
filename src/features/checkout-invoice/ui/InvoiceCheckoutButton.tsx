@@ -1,11 +1,11 @@
 'use client';
 
-import clsx from 'clsx';
 import { useState } from 'react';
 
 import type { BillingCabinet } from '@/entities/cabinet';
 import type { PromoCode } from '@/entities/billing-promo';
 import type { CabinetConfig } from '@/entities/tariff';
+import { Button } from '@/shared/ui/button';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import {
   CHECKOUT_BLOCKED_TOOLTIP,
@@ -39,20 +39,20 @@ export const InvoiceCheckoutButton = ({
     setOpen(true);
   };
 
+  const handleClose = () => {
+    setOpen(false);
+  };
+
   const button = (
-    // TODO: Использовать shared/Button
-    <button
-      type="button"
+    <Button
+      fullWidth
+      variant="primary"
+      className="font-semibold"
       disabled={disabled}
       onClick={handleOpen}
-      className={clsx(
-        'w-full rounded-lg bg-primary-500 px-4 py-2.5 text-sm font-semibold text-white',
-        { 'cursor-not-allowed opacity-60': disabled },
-        { 'hover:bg-primary-600': !disabled },
-      )}
     >
       Продолжить
-    </button>
+    </Button>
   );
 
   return (
@@ -66,7 +66,7 @@ export const InvoiceCheckoutButton = ({
       )}
       <InvoiceModal
         isOpen={open}
-        onClose={() => setOpen(false)}
+        onClose={handleClose}
         draft={draft}
         cabinet={cabinet}
         appliedPromo={appliedPromo}

@@ -1,12 +1,11 @@
 'use client';
 
-import clsx from 'clsx';
-
 import { useCreateOrder } from '@/entities/billing-order';
 import type { BillingCabinet } from '@/entities/cabinet';
 import type { PromoCode } from '@/entities/billing-promo';
 import type { CabinetConfig } from '@/entities/tariff';
 import { InvoiceCheckoutButton } from '@/features/checkout-invoice/ui/InvoiceCheckoutButton';
+import { Button } from '@/shared/ui/button';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import {
   CHECKOUT_BLOCKED_TOOLTIP,
@@ -15,7 +14,7 @@ import {
 
 import type { CheckoutPaymentMethod } from './PaymentMethodPicker';
 
-interface CheckoutButtonProps {
+interface Props {
   draft: CabinetConfig;
   cabinet: BillingCabinet;
   eligible: boolean;
@@ -33,7 +32,7 @@ export const CheckoutButton = ({
   paymentMethod,
   workspaceId,
   appliedPromo,
-}: CheckoutButtonProps) => {
+}: Props) => {
   const createOrderMutation = useCreateOrder();
 
   if (paymentMethod === 'invoice') {
@@ -48,8 +47,6 @@ export const CheckoutButton = ({
       />
     );
   }
-
-  const disabled = !eligible || createOrderMutation.isPending;
 
   const handlePay = async () => {
     const order = await createOrderMutation.mutateAsync({
@@ -73,20 +70,21 @@ export const CheckoutButton = ({
     window.location.href = target;
   };
 
+  const handlePayClick = () => {
+    void handlePay();
+  };
+
   const button = (
-    // TODO: Использовать shared/Button
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={() => void handlePay()}
-      className={clsx(
-        'w-full rounded-lg bg-primary-500 px-4 py-2.5 text-sm font-semibold text-white',
-        { 'cursor-not-allowed opacity-60': disabled },
-        { 'hover:bg-primary-600': !disabled },
-      )}
+    <Button
+      fullWidth
+      variant="primary"
+      className="font-semibold"
+      disabled={!eligible}
+      loading={eligible && createOrderMutation.isPending}
+      onClick={handlePayClick}
     >
-      {createOrderMutation.isPending ? 'Создаём заказ…' : 'Оплатить картой'}
-    </button>
+      Оплатить картой
+    </Button>
   );
 
   if (!eligible && blockReason) {
