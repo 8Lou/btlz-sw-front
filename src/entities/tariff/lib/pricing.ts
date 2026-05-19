@@ -1,4 +1,4 @@
-import type { PromoCode } from '@/entities/billing-promo/model/types';
+import type { PromoCode } from '@/entities/billing-promo';
 
 import type {
   BillingCabinet,
@@ -152,9 +152,7 @@ export function calcCabinet(
   const extraUserUnitRub =
     config.extraUsers > 0
       ? Math.round(extraUsersTotal / config.extraUsers)
-      : Math.round(
-          pricing.extraUserPrice * months * (isPro ? 1 - dDisc : 1),
-        );
+      : Math.round(pricing.extraUserPrice * months * (isPro ? 1 - dDisc : 1));
 
   const classifyTariff = ctx.activeSubscription
     ? { tariff: ctx.activeSubscription.tariff, durationDays: ctx.activeSubscription.durationDays }

@@ -1,5 +1,5 @@
 import type { BillingCabinet } from '@/entities/cabinet';
-import type { PromoCode, PromoValidationResult } from '@/entities/billing-promo/model/types';
+import type { PromoCode, PromoValidationResult } from '@/entities/billing-promo';
 
 const PROMO_CODE_WELCOME10 = 'WELCOME10';
 const PROMO_CODE_SAVE1000 = 'SAVE1000';
