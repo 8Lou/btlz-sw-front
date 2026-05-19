@@ -20,14 +20,18 @@ export const routes = {
     `/planning/${section}/${id}`,
   PROFILE_TARIFF_SUCCESS: (orderId: string, workspaceId?: string) => {
     const q = new URLSearchParams({ orderId });
+
     if (workspaceId) q.set('wid', workspaceId);
 
     return `/profile/tariff/success?${q.toString()}`;
   },
   PROFILE_TARIFF_CANCEL: (orderId?: string, workspaceId?: string) => {
     const q = new URLSearchParams();
+
     if (orderId) q.set('orderId', orderId);
+
     if (workspaceId) q.set('wid', workspaceId);
+
     const qs = q.toString();
 
     return qs ? `/profile/tariff/cancel?${qs}` : '/profile/tariff/cancel';

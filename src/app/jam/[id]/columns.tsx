@@ -45,6 +45,9 @@ const campaignSummaryThClassName =
 const campaignThClassName = clsx(generalThClassName, '!bg-cream-100');
 const commonTdClassName = 'bg-gray-100';
 const textActive = '!text-secondary-active';
+// Тёмная разделяющая линия между блоками (MAX CPM ↔ CPC, MAX CPC ↔ Цена корзины,
+// MAX корзины ↔ Цена заказа) — клиентский запрос на визуальное группирование.
+const sectionDividerClassName = 'border-l! border-l-gray-600!';
 const potentialThClassName = clsx(generalThClassName, '!bg-peach-200');
 const potentialSummaryThClassName =
   '!h-7.5 !bg-peach-100 !p-0 !text-sm !font-medium !text-black border-b border-b-gray-500';
@@ -728,7 +731,7 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
       id: 'cpcGeneral_group',
       header: ({ table }) => renderSortableGroupHeader('CPC\n общий', 'cpcGeneral', table),
       meta: {
-        thClassName: campaignThClassName,
+        thClassName: clsx(campaignThClassName, sectionDividerClassName),
         tooltipText: `Цена клика, учитывающая весь трафик: и с рекламной кампании, и с органики.\n
           Расходы по кластеру / Общие клики`,
       },
@@ -742,14 +745,9 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
             ),
           size: 100,
           meta: {
-            thClassName: campaignSummaryThClassName,
-            tdClassName: commonTdClassName,
-            tdStyles: (row, table) =>
-              getJamCpcStyle(
-                row.cpcGeneral,
-                row.maxCpcAdjusted,
-                table.options.meta?.summary?.maxCpcAdjusted,
-              ),
+            thClassName: clsx(campaignSummaryThClassName, sectionDividerClassName),
+            tdClassName: clsx(commonTdClassName, sectionDividerClassName),
+            tdStyles: (row) => getJamCpcStyle(row.cpcGeneral, row.maxCpcAdjusted),
           },
           cell: ({ row }) =>
             formatNullableCellValue(row.original.cpcGeneral, (value) =>
@@ -791,7 +789,7 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
       id: 'cartPrice_group',
       header: ({ table }) => renderSortableGroupHeader('Цена\n корзины', 'cartPrice', table),
       meta: {
-        thClassName: campaignThClassName,
+        thClassName: clsx(campaignThClassName, sectionDividerClassName),
         tooltipText: 'Цена корзины по каждому кластеру',
       },
       columns: [
@@ -804,14 +802,9 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
             ),
           size: 100,
           meta: {
-            thClassName: campaignSummaryThClassName,
-            tdClassName: commonTdClassName,
-            tdStyles: (row, table) =>
-              getJamCpcStyle(
-                row.cartPrice,
-                row.maxCartAdjusted,
-                table.options.meta?.summary?.maxCartAdjusted,
-              ),
+            thClassName: clsx(campaignSummaryThClassName, sectionDividerClassName),
+            tdClassName: clsx(commonTdClassName, sectionDividerClassName),
+            tdStyles: (row) => getJamCpcStyle(row.cartPrice, row.maxCartAdjusted),
           },
           cell: ({ row }) =>
             formatNullableCellValue(row.original.cartPrice, (value) =>
@@ -853,7 +846,7 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
       id: 'orderPrice_group',
       header: ({ table }) => renderSortableGroupHeader('Цена\n заказа', 'orderPrice', table),
       meta: {
-        thClassName: campaignThClassName,
+        thClassName: clsx(campaignThClassName, sectionDividerClassName),
         tooltipText: 'Цена заказа по каждому кластеру',
       },
       columns: [
@@ -866,14 +859,9 @@ export function getJamColumns(rows: WbJamRowDto[]): ColumnDef<WbJamRowDto>[] {
             ),
           size: 100,
           meta: {
-            thClassName: campaignSummaryThClassName,
-            tdClassName: commonTdClassName,
-            tdStyles: (row, table) =>
-              getJamCpcStyle(
-                row.orderPrice,
-                row.maxOrderAdjusted,
-                table.options.meta?.summary?.maxOrderAdjusted,
-              ),
+            thClassName: clsx(campaignSummaryThClassName, sectionDividerClassName),
+            tdClassName: clsx(commonTdClassName, sectionDividerClassName),
+            tdStyles: (row) => getJamCpcStyle(row.orderPrice, row.maxOrderAdjusted),
           },
           cell: ({ row }) =>
             formatNullableCellValue(row.original.orderPrice, (value) =>

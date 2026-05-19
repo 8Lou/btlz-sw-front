@@ -209,19 +209,15 @@ describe('jam formatters', () => {
 
   describe('getJamCpcStyle', () => {
     it('returns default background for empty values and missing adjusted limit', () => {
-      expect(getJamCpcStyle(null, 100, 90)).toEqual({ backgroundColor: GRAY });
-      expect(getJamCpcStyle(0, 100, 90)).toEqual({ backgroundColor: GRAY });
-      expect(getJamCpcStyle(60, null, null)).toEqual({ backgroundColor: GRAY });
+      expect(getJamCpcStyle(null, 100)).toEqual({ backgroundColor: GRAY });
+      expect(getJamCpcStyle(0, 100)).toEqual({ backgroundColor: GRAY });
+      expect(getJamCpcStyle(60, null)).toEqual({ backgroundColor: GRAY });
     });
 
-    it('prefers summary maximum cpc when it is exceeded', () => {
-      expect(getJamCpcStyle(95, 100, 90)).toEqual({ backgroundColor: RED_100 });
-    });
-
-    it('returns warning and negative backgrounds using adjusted maximum cpc', () => {
-      expect(getJamCpcStyle(70, 100, null)).toEqual({ backgroundColor: YELLOW_275 });
-      expect(getJamCpcStyle(100, 100, null)).toEqual({ backgroundColor: RED_100 });
-      expect(getJamCpcStyle(50, 100, null)).toEqual({ backgroundColor: GRAY });
+    it('returns warning and negative backgrounds using row maximum cpc', () => {
+      expect(getJamCpcStyle(70, 100)).toEqual({ backgroundColor: YELLOW_275 });
+      expect(getJamCpcStyle(100, 100)).toEqual({ backgroundColor: RED_100 });
+      expect(getJamCpcStyle(50, 100)).toEqual({ backgroundColor: GRAY });
     });
   });
 });

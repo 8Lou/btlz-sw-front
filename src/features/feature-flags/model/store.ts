@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import defaultFlagsJson from '../../../../data/feature-flags.default.json';
 import { getDefaultFlags, isValidFlagKey } from './registry';
 
 interface FeatureFlagState {
@@ -8,8 +9,25 @@ interface FeatureFlagState {
   update: (key: string, value: boolean) => Promise<boolean>;
 }
 
+const getInitialFlags = (): Record<string, boolean> => ({
+  ...getDefaultFlags(),
+  ...(defaultFlagsJson as Record<string, boolean>),
+});
+
+const areFlagsEqual = (a: Record<string, boolean>, b: Record<string, boolean>): boolean => {
+  const keysA = Object.keys(a);
+
+  if (keysA.length !== Object.keys(b).length) return false;
+
+  for (const key of keysA) {
+    if (a[key] !== b[key]) return false;
+  }
+
+  return true;
+};
+
 export const useFeatureFlagStore = create<FeatureFlagState>((set, get) => ({
-  flags: getDefaultFlags(),
+  flags: getInitialFlags(),
   isLoaded: false,
 
   load: async () => {
@@ -19,12 +37,15 @@ export const useFeatureFlagStore = create<FeatureFlagState>((set, get) => ({
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
       const data: Record<string, boolean> = await res.json();
-      const defaults = getDefaultFlags();
+      const next = { ...getDefaultFlags(), ...data };
+      const { flags: current, isLoaded } = get();
 
-      set({ flags: { ...defaults, ...data }, isLoaded: true });
+      if (isLoaded && areFlagsEqual(current, next)) return;
+
+      set({ flags: next, isLoaded: true });
     } catch {
       if (!get().isLoaded) {
-        set({ flags: getDefaultFlags(), isLoaded: true });
+        set({ isLoaded: true });
       }
     }
   },

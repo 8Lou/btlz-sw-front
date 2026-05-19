@@ -10,10 +10,12 @@
   "page.stock": false,
   "page.telegram-report": false,
   "page.external-costs": true,
-  "page.entry-points": false,
+  "page.entry-points": true,
   "page.planning": true,
+  "page.planning.actions": true,
   "feat.rnp.action-plan": false,
   "feat.rnp.action-log": false,
   "feat.rnp.checklist-criticality": false,
-  "feat.rnp.weekly-summary": false
+  "feat.rnp.weekly-summary": false,
+  "feat.jam.action-plan": true
 }
