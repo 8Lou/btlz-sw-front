@@ -41,6 +41,15 @@ function TariffPaymentSuccessContent() {
     );
   }
 
+  if (isPending || !order) {
+    return (
+      <div className="mx-auto max-w-md space-y-4 px-4 py-16 text-center">
+        <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-primary-500 border-t-transparent" />
+        <p className="text-sm text-gray-700">Подтверждаем оплату…</p>
+      </div>
+    );
+  }
+
   if (order.status === 'pending_invoice') {
     return (
       <div className="mx-auto max-w-md space-y-6 px-4 py-16 text-center">
@@ -60,7 +69,7 @@ function TariffPaymentSuccessContent() {
     );
   }
 
-  if (isPending || !order || order.status === 'pending') {
+  if (order.status === 'pending') {
     return (
       <div className="mx-auto max-w-md space-y-4 px-4 py-16 text-center">
         <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-primary-500 border-t-transparent" />
