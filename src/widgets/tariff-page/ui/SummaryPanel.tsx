@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import type { BillingCabinet } from '@/entities/cabinet';
+import type { PromoCode } from '@/entities/billing-promo';
 import {
   calcCabinet,
   classifyChange,
@@ -12,6 +13,7 @@ import {
   type ModuleKey,
 } from '@/entities/tariff';
 import { CheckoutCardButton } from '@/features/checkout-card/ui/CheckoutCardButton';
+import { PromoCodeInput } from '@/features/checkout-card/ui/PromoCodeInput';
 import {
   PaymentMethodPicker,
   type CheckoutPaymentMethod,
@@ -35,9 +37,24 @@ interface Props {
   cabinet: BillingCabinet;
   allCabinets: BillingCabinet[];
   workspaceId?: string;
+  appliedPromo: PromoCode | null;
+  promoInput: string;
+  onPromoInputChange: (value: string) => void;
+  onPromoApply: (promo: PromoCode) => void;
+  onPromoClear: () => void;
 }
 
-export const SummaryPanel = ({ draft, cabinet, allCabinets, workspaceId }: Props) => {
+export const SummaryPanel = ({
+  draft,
+  cabinet,
+  allCabinets,
+  workspaceId,
+  appliedPromo,
+  promoInput,
+  onPromoInputChange,
+  onPromoApply,
+  onPromoClear,
+}: Props) => {
   const { data: pricing, isPending, isError } = usePricingConfig();
   const [paymentMethod, setPaymentMethod] = useState<CheckoutPaymentMethod>('card');
   const configs = useMemo(
@@ -66,12 +83,16 @@ export const SummaryPanel = ({ draft, cabinet, allCabinets, workspaceId }: Props
   const breakdown = useMemo(() => {
     if (!pricing) return null;
 
-    return calcCabinet(draft, {
-      pricing,
-      activeSubscription: activeSubscriptionForCredit,
-      totalActiveProCabinets: totalPro,
-    });
-  }, [draft, pricing, totalPro, activeSubscriptionForCredit]);
+    return calcCabinet(
+      draft,
+      {
+        pricing,
+        activeSubscription: activeSubscriptionForCredit,
+        totalActiveProCabinets: totalPro,
+      },
+      appliedPromo,
+    );
+  }, [draft, pricing, totalPro, activeSubscriptionForCredit, appliedPromo]);
 
   const { eligible, reason } = useCheckoutEligibility(draft, cabinet);
 
@@ -163,6 +184,14 @@ export const SummaryPanel = ({ draft, cabinet, allCabinets, workspaceId }: Props
           subscriptionEndIso={changeBannerProps.subscriptionEndIso}
         />
 
+        <PromoCodeInput
+          value={promoInput}
+          onChange={onPromoInputChange}
+          onApply={onPromoApply}
+          onClear={onPromoClear}
+          cabinetId={cabinet.id}
+        />
+
         <SummaryLineItem
           label={`Базовый тариф ${tariffTitle(draft.tariff)}`}
           amount={formatCurrencyRub(breakdown.baseDisc)}
@@ -230,6 +259,17 @@ export const SummaryPanel = ({ draft, cabinet, allCabinets, workspaceId }: Props
             />
           ) : null}
 
+          {appliedPromo && breakdown.promoDiscount > 0 ? (
+            <SummaryLineItem
+              label={`Промокод ${appliedPromo.code}`}
+              amount={
+                appliedPromo.discountType === 'percent'
+                  ? `−${appliedPromo.discountValue}%`
+                  : formatCurrencyRub(-breakdown.promoDiscount)
+              }
+            />
+          ) : null}
+
           <div className="flex items-start justify-between gap-4 text-base font-semibold text-gray-900">
             <span>Итого за период</span>
             <span className="shrink-0 tabular-nums">{formatCurrencyRub(breakdown.subtotal)}</span>
@@ -243,6 +283,7 @@ export const SummaryPanel = ({ draft, cabinet, allCabinets, workspaceId }: Props
             blockReason={reason}
             paymentMethod={paymentMethod}
             workspaceId={workspaceId}
+            appliedPromo={appliedPromo}
           />
         </div>
       </div>

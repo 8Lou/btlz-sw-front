@@ -14,7 +14,7 @@ interface MockPaymentPageClientProps {
   orderId: string;
 }
 
-export function MockPaymentPageClient({ orderId }: MockPaymentPageClientProps) {
+export const MockPaymentPageClient = ({ orderId }: MockPaymentPageClientProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const wid = searchParams.get('wid') ?? undefined;
@@ -71,7 +71,9 @@ export function MockPaymentPageClient({ orderId }: MockPaymentPageClientProps) {
       <dl className="space-y-2 rounded-xl border border-gray-200 bg-white p-4 text-sm">
         <div className="flex justify-between gap-4">
           <dt className="text-gray-500">Кабинет</dt>
-          <dd className="text-right font-medium text-gray-900">{cabinetName ?? order.cabinet_id}</dd>
+          <dd className="text-right font-medium text-gray-900">
+            {cabinetName ?? order.cabinet_id}
+          </dd>
         </div>
         <div className="flex justify-between gap-4">
           <dt className="text-gray-500">Тариф</dt>
@@ -105,4 +107,4 @@ export function MockPaymentPageClient({ orderId }: MockPaymentPageClientProps) {
       </div>
     </div>
   );
-}
+};

@@ -1,3 +1,5 @@
+import type { PromoCode } from '@/entities/billing-promo';
+
 import type {
   BillingCabinet,
   CabinetCalc,
@@ -108,7 +110,11 @@ interface CalcCabinetCtx {
   totalActiveProCabinets: number;
 }
 
-export function calcCabinet(config: CabinetConfig, ctx: CalcCabinetCtx): CabinetCalc {
+export function calcCabinet(
+  config: CabinetConfig,
+  ctx: CalcCabinetCtx,
+  appliedPromo: PromoCode | null = null,
+): CabinetCalc {
   const { pricing } = ctx;
   const months = config.durationDays / 30;
   const tariff = config.tariff;
@@ -146,9 +152,7 @@ export function calcCabinet(config: CabinetConfig, ctx: CalcCabinetCtx): Cabinet
   const extraUserUnitRub =
     config.extraUsers > 0
       ? Math.round(extraUsersTotal / config.extraUsers)
-      : Math.round(
-          pricing.extraUserPrice * months * (isPro ? 1 - dDisc : 1),
-        );
+      : Math.round(pricing.extraUserPrice * months * (isPro ? 1 - dDisc : 1));
 
   const classifyTariff = ctx.activeSubscription
     ? { tariff: ctx.activeSubscription.tariff, durationDays: ctx.activeSubscription.durationDays }
@@ -176,7 +180,25 @@ export function calcCabinet(config: CabinetConfig, ctx: CalcCabinetCtx): Cabinet
     }
   }
 
-  const subtotal = Math.max(0, baseDisc + modulesDisc + skuPacksTotal + extraUsersTotal - credit);
+  const prePromoTotal = baseDisc + modulesDisc + skuPacksTotal + extraUsersTotal;
+  let promoDiscount = 0;
+  let afterPromo = prePromoTotal;
+
+  const promoMatchesTariff =
+    appliedPromo !== null &&
+    (appliedPromo.tariffKey === null || appliedPromo.tariffKey === config.tariff);
+
+  if (appliedPromo && promoMatchesTariff) {
+    if (appliedPromo.discountType === 'percent') {
+      afterPromo = Math.round(prePromoTotal * (1 - appliedPromo.discountValue / 100));
+      promoDiscount = prePromoTotal - afterPromo;
+    } else {
+      promoDiscount = Math.min(appliedPromo.discountValue, prePromoTotal);
+      afterPromo = Math.max(0, prePromoTotal - appliedPromo.discountValue);
+    }
+  }
+
+  const subtotal = Math.max(0, afterPromo - credit);
 
   return {
     cabinetId: config.cabinetId,
@@ -190,6 +212,7 @@ export function calcCabinet(config: CabinetConfig, ctx: CalcCabinetCtx): Cabinet
     extraUserUnitRub,
     credit,
     creditDays,
+    promoDiscount,
     subtotal,
     isUpgrade,
     durationDiscount: dDisc,

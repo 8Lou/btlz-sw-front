@@ -4,6 +4,7 @@ import clsx from 'clsx';
 
 import { useCreateOrder } from '@/entities/billing-order';
 import type { BillingCabinet } from '@/entities/cabinet';
+import type { PromoCode } from '@/entities/billing-promo';
 import type { CabinetConfig } from '@/entities/tariff';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import {
@@ -20,20 +21,21 @@ interface CheckoutCardButtonProps {
   blockReason: CheckoutBlockReason;
   paymentMethod: CheckoutPaymentMethod;
   workspaceId?: string;
+  appliedPromo: PromoCode | null;
 }
 
-export function CheckoutCardButton({
+export const CheckoutCardButton = ({
   draft,
   cabinet,
   eligible,
   blockReason,
   paymentMethod,
   workspaceId,
-}: CheckoutCardButtonProps) {
+  appliedPromo,
+}: CheckoutCardButtonProps) => {
   const createOrderMutation = useCreateOrder();
 
-  const disabled =
-    !eligible || paymentMethod !== 'card' || createOrderMutation.isPending;
+  const disabled = !eligible || paymentMethod !== 'card' || createOrderMutation.isPending;
 
   const handlePay = async () => {
     const order = await createOrderMutation.mutateAsync({
@@ -44,6 +46,7 @@ export function CheckoutCardButton({
       sku_packs: draft.skuPacks,
       extra_users: draft.extraUsers,
       payment_method: 'card',
+      ...(appliedPromo !== null ? { promo_code: appliedPromo.code } : {}),
     });
 
     if (!order.payment_url) return;
@@ -80,4 +83,4 @@ export function CheckoutCardButton({
   }
 
   return button;
-}
+};

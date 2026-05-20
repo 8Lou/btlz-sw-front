@@ -25,6 +25,7 @@ export const Stepper = ({ value, min, onChange }: Props) => {
 
     if (raw === '') {
       onChange(min);
+
       return;
     }
 
@@ -48,7 +49,8 @@ export const Stepper = ({ value, min, onChange }: Props) => {
           'flex size-9 shrink-0 items-center justify-center rounded-lg border text-lg font-medium tabular-nums transition-colors',
           {
             'cursor-not-allowed border-gray-100 bg-gray-50 text-gray-300': isDecDisabled,
-            'border-gray-200 bg-white text-gray-800 hover:border-gray-300 hover:bg-gray-50': !isDecDisabled,
+            'border-gray-200 bg-white text-gray-800 hover:border-gray-300 hover:bg-gray-50':
+              !isDecDisabled,
           },
         )}
       >

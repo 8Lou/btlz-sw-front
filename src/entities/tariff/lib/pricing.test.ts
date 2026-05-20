@@ -1,4 +1,5 @@
 import { buildPricingConfig } from '@/app/api-mock/billing/_config/pricingConfig';
+import type { PromoCode } from '@/entities/billing-promo';
 import type { BillingCabinet, CabinetConfig, Subscription } from '@/entities/tariff';
 import {
   applyPromocode,
@@ -220,7 +221,9 @@ describe('credit', () => {
 
     expect(line.creditDays).toBe(15);
     expect(line.credit).toBe(expectedCredit);
-    expect(line.subtotal).toBe(pro30Full + line.skuPacksTotal + line.extraUsersTotal - expectedCredit);
+    expect(line.subtotal).toBe(
+      pro30Full + line.skuPacksTotal + line.extraUsersTotal - expectedCredit,
+    );
   });
   it('Pro → Pro (дольше период): при ≤7 дн. до конца — без зачёта', () => {
     const activeSub: Subscription = { tariff: 'pro', durationDays: 30, daysRemaining: 5 };
@@ -242,6 +245,55 @@ describe('credit', () => {
     });
 
     expect(calcCredit(activeSub, withSku, pricing)).toBe(calcCredit(activeSub, noSku, pricing));
+  });
+});
+
+describe('calcCabinet — промокод', () => {
+  const promoPercent10 = (): PromoCode => ({
+    code: 'WELCOME10',
+    discountType: 'percent',
+    discountValue: 10,
+    firstPaymentOnly: false,
+    tariffKey: null,
+  });
+
+  const promoFixed = (): PromoCode => ({
+    code: 'SAVE1000',
+    discountType: 'fixed',
+    discountValue: 1000,
+    firstPaymentOnly: true,
+    tariffKey: null,
+  });
+
+  it('percent: уменьшает subtotal после строки до зачёта', () => {
+    const ctx = { pricing, activeSubscription: null, totalActiveProCabinets: 1 };
+    const plain = calcCabinet(baseCfg({ durationDays: 30 }), ctx);
+    const withPromo = calcCabinet(baseCfg({ durationDays: 30 }), ctx, promoPercent10());
+
+    expect(plain.promoDiscount).toBe(0);
+    expect(withPromo.promoDiscount).toBe(1000);
+    expect(withPromo.subtotal).toBe(9000);
+  });
+
+  it('fixed: не уходит ниже нуля', () => {
+    const ctx = { pricing, activeSubscription: null, totalActiveProCabinets: 1 };
+    const withPromo = calcCabinet(baseCfg({ durationDays: 30, tariff: 'micro' }), ctx, {
+      ...promoFixed(),
+      discountValue: 500_000,
+    });
+
+    expect(withPromo.promoDiscount).toBe(3000);
+    expect(withPromo.subtotal).toBe(0);
+  });
+
+  it('не применяется при несовпадении tariffKey', () => {
+    const ctx = { pricing, activeSubscription: null, totalActiveProCabinets: 1 };
+    const withPromo = calcCabinet(baseCfg({ durationDays: 30, tariff: 'micro' }), ctx, {
+      ...promoPercent10(),
+      tariffKey: 'pro',
+    });
+
+    expect(withPromo.promoDiscount).toBe(0);
   });
 });
 

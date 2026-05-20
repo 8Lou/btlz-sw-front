@@ -1,3 +1,4 @@
+import type { PromoCode } from '@/entities/billing-promo';
 import type { BillingCabinet } from '@/entities/cabinet';
 import type { CabinetConfig, DurationDays, ModuleKey, SkuPackSize, TariffKey } from '@/entities/tariff';
 
@@ -5,6 +6,7 @@ export interface TariffPageState {
   mode: 'view' | 'edit';
   activeCabinetSid: string;
   draft: CabinetConfig | null;
+  appliedPromo: PromoCode | null;
 }
 
 export type TariffPageAction =
@@ -16,4 +18,6 @@ export type TariffPageAction =
   | { type: 'SET_DURATION'; durationDays: DurationDays }
   | { type: 'TOGGLE_MODULE'; module: ModuleKey }
   | { type: 'SET_SKU_PACK_QTY'; size: SkuPackSize; qty: number }
-  | { type: 'SET_EXTRA_USERS'; qty: number };
+  | { type: 'SET_EXTRA_USERS'; qty: number }
+  | { type: 'SET_APPLIED_PROMO'; promo: PromoCode }
+  | { type: 'CLEAR_PROMO' };
