@@ -32,7 +32,7 @@ export const DurationTabs = ({ tariff, value, onChange, readOnly = false }: Prop
 
   return (
     <div
-      className="mb-5 inline-flex flex-wrap rounded-xl bg-white p-1 shadow-sm"
+      className="flex w-full max-w-full flex-wrap rounded-xl bg-white p-1 shadow-sm"
       role="tablist"
       aria-label="Длительность подписки"
     >

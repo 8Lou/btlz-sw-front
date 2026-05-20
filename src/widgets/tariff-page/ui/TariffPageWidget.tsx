@@ -96,7 +96,7 @@ export const TariffPageWidget = ({ workspaceId }: Props) => {
   const isViewMode = state.mode === 'view';
 
   return (
-    <div className="py-2">
+    <div>
       <TabsNav
         workspaceId={workspaceId}
         activeSubtab={subtab}
@@ -104,7 +104,7 @@ export const TariffPageWidget = ({ workspaceId }: Props) => {
       />
       {showNoSubscriptionBanner && <NoSubscriptionBanner />}
       {subtab === 'tariff' ? (
-        <>
+        <div id="tariffs-cabinets" className="px-6 py-5">
           {isPending && (
             <div className="rounded-lg border border-gray-200 bg-gray-50 px-6 py-10 text-center text-sm text-gray-600">
               Загрузка…
@@ -124,20 +124,24 @@ export const TariffPageWidget = ({ workspaceId }: Props) => {
           )}
           {!isPending && !isError && cabinets && cabinets.length > 0 && activeCabinet && (
             <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-              <div>
+              <div className="min-w-0 space-y-0">
                 <SubscriptionWarningBanner cabinet={activeCabinet} />
-                <CabinetTabs
-                  cabinets={cabinets}
-                  activeSid={state.activeCabinetSid}
-                  onChange={handleCabinetChange}
-                />
+                <div className="mb-4 w-full">
+                  <CabinetTabs
+                    cabinets={cabinets}
+                    activeSid={state.activeCabinetSid}
+                    onChange={handleCabinetChange}
+                  />
+                </div>
                 {showTrialCard ? <TrialCard /> : null}
-                <DurationTabs
-                  tariff={durationTariff}
-                  value={durationValue}
-                  onChange={handleDurationChange}
-                  readOnly={isViewMode}
-                />
+                <div className="mb-5 w-full">
+                  <DurationTabs
+                    tariff={durationTariff}
+                    value={durationValue}
+                    onChange={handleDurationChange}
+                    readOnly={isViewMode}
+                  />
+                </div>
                 {isViewMode ? (
                   <CabinetCard mode={state.mode} cabinet={activeCabinet} />
                 ) : (
@@ -183,11 +187,15 @@ export const TariffPageWidget = ({ workspaceId }: Props) => {
               Нет кабинетов для отображения
             </div>
           )}
-        </>
+        </div>
       ) : subtab === 'history' ? (
-        <TransactionHistoryWidget />
+        <div className="px-6 py-5">
+          <TransactionHistoryWidget />
+        </div>
       ) : (
-        <BillingDocumentsWidget />
+        <div className="px-6 py-5">
+          <BillingDocumentsWidget />
+        </div>
       )}
     </div>
   );

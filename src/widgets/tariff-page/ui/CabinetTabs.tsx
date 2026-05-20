@@ -19,7 +19,7 @@ export const CabinetTabs = ({ cabinets, activeSid, onChange }: Props) => {
 
   return (
     <div
-      className="mb-4 inline-flex max-w-full flex-wrap rounded-xl bg-white p-1 shadow-sm"
+      className="flex w-full max-w-full flex-wrap rounded-xl bg-white p-1 shadow-sm"
       role="tablist"
       aria-label="Кабинеты"
     >
