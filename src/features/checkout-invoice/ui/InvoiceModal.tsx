@@ -2,6 +2,7 @@
 
 import clsx from 'clsx';
 import { useRouter } from 'next/navigation';
+import { createPortal } from 'react-dom';
 
 import { useCreateOrder } from '@/entities/billing-order';
 import type { BillingCabinet } from '@/entities/cabinet';
@@ -129,7 +130,7 @@ export const InvoiceModal = ({
 
   const savedRows = savedQuery.data ?? [];
 
-  return (
+  return createPortal(
     <Modal
       isOpen={isOpen}
       onClose={attemptClose}
@@ -246,6 +247,7 @@ export const InvoiceModal = ({
           </Button>
         </ButtonList>
       </div>
-    </Modal>
+    </Modal>,
+    document.body,
   );
 };
