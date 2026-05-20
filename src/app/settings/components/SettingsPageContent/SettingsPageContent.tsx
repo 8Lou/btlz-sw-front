@@ -65,7 +65,7 @@ const getTabFromString = (
 
   if (tabString === 'roles') return SettingsTab.Roles;
 
-  if (tabString === 'tarrif' || tabString === 'tariff')
+  if (tabString === 'tariff' || tabString === 'tarrif')
     return tariffsEnabled ? SettingsTab.Tariff : SettingsTab.Profile;
 
   if (tabString === 'tax-rate') return SettingsTab.TaxRate;
@@ -78,7 +78,7 @@ const getTabString = (tab: SettingsTab): SettingsTabParam => {
 
   if (tab === SettingsTab.Roles) return 'roles';
 
-  if (tab === SettingsTab.Tariff) return 'tarrif';
+  if (tab === SettingsTab.Tariff) return 'tariff';
 
   if (tab === SettingsTab.TaxRate) return 'tax-rate';
 
@@ -117,7 +117,7 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
   }, [tabParam, tariffsEnabled]);
 
   useEffect(() => {
-    if ((tabParam !== 'tarrif' && tabParam !== 'tariff') || tariffsEnabled) return;
+    if ((tabParam !== 'tariff' && tabParam !== 'tarrif') || tariffsEnabled) return;
 
     const wid =
       workspaceId ?? (user?.workspaceIds?.[0] != null ? String(user.workspaceIds[0]) : undefined);
