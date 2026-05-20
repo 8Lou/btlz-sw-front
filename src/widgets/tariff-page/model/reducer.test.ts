@@ -29,6 +29,8 @@ function activeSub(overrides: Partial<ActiveSubscription>): ActiveSubscription {
       500: MIN_OPTION_LINE_QTY,
     },
     extra_users: MIN_OPTION_LINE_QTY,
+    recurrent_enabled: false,
+    cancelled_at: null,
     ...overrides,
   };
 }

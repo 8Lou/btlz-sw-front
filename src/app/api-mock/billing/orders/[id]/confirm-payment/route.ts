@@ -45,6 +45,8 @@ function upsertPaidSubscription(
     extra_users: order.extra_users,
     recurrent_enabled: false,
     recurrent_card_id: null,
+    cancelled_at: null,
+    cancellation_reason: null,
     created_at: nowIso,
   };
 

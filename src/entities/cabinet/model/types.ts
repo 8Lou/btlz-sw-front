@@ -11,6 +11,8 @@ export interface ActiveSubscription {
   modules: { gem: boolean; fin: boolean };
   sku_packs: Record<SkuPackSize, number>;
   extra_users: number;
+  recurrent_enabled: boolean;
+  cancelled_at: string | null;
 }
 
 export interface BillingCabinet {
