@@ -4,7 +4,6 @@ import { useParams, useRouter } from 'next/navigation';
 import { useEffect, type ComponentType, type FC, type ReactNode } from 'react';
 import { useHasActiveSubscription } from '@/entities/billing-cabinet';
 import { profileTariffEntryUrl } from '@/routes/routes';
-import { USE_BILLING_API_MOCK } from '@/shared/config/billing';
 import Spinner from '@/shared/ui/spinner/Spinner';
 
 export function withSubscriptionGuard<P extends { children?: ReactNode }>(
@@ -16,23 +15,18 @@ export function withSubscriptionGuard<P extends { children?: ReactNode }>(
     const router = useRouter();
     const { data, isPending, isError } = useHasActiveSubscription(workspaceId);
 
-    useEffect(() => {
-      if (!USE_BILLING_API_MOCK || !workspaceId || isPending) return;
+    const isAccessDenied = isError || !data?.hasAny;
+    const shouldBlock = !workspaceId || isPending || isAccessDenied;
 
-      if (isError || !data?.hasAny) {
+    useEffect(() => {
+      if (!workspaceId || isPending) return;
+
+      if (isAccessDenied) {
         router.replace(profileTariffEntryUrl(workspaceId));
       }
-    }, [workspaceId, isPending, isError, data, router]);
+    }, [workspaceId, isPending, isAccessDenied, router]);
 
-    if (!USE_BILLING_API_MOCK) {
-      return <Component {...props} />;
-    }
-
-    if (!workspaceId || isPending) {
-      return <Spinner />;
-    }
-
-    if (isError || !data?.hasAny) {
+    if (shouldBlock) {
       return <Spinner />;
     }
 

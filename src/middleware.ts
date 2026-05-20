@@ -1,13 +1,13 @@
+import { SUBSCRIPTION_GUARD_ROUTE_PREFIXES } from '@/features/billing-access';
 import { isPageRouteAllowed } from '@/features/feature-flags/lib/isPageRouteAllowed';
+import { PAGE_MIDDLEWARE_MATCHER } from '@/features/feature-flags/lib/middleware-routes';
 import { profileTariffEntryUrl, routes } from '@/routes/routes';
 import { parseWorkspaceIdFromPathname } from '@/shared/utils/parseWorkspaceId';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 
-const SUBSCRIPTION_GUARD_PREFIXES = ['/planning/', '/unit/', '/abc/'] as const;
-
 function pathnameHasSubscriptionGuard(pathname: string): boolean {
-  return SUBSCRIPTION_GUARD_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  return SUBSCRIPTION_GUARD_ROUTE_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 }
 
 interface WorkspaceStatusPayload {
@@ -48,14 +48,10 @@ export async function middleware(request: NextRequest) {
   const workspaceId = parseWorkspaceIdFromPathname(pathname);
 
   if (isPageRouteAllowed(pathname, workspaceId)) {
-    if (
-      workspaceId &&
-      pathnameHasSubscriptionGuard(pathname) &&
-      process.env.NEXT_PUBLIC_USE_BILLING_API_MOCK !== 'true'
-    ) {
+    if (workspaceId && pathnameHasSubscriptionGuard(pathname)) {
       const active = await workspaceHasActiveSubscriptionFromApi(request, workspaceId);
 
-      if (active === false) {
+      if (active !== true) {
         return NextResponse.redirect(new URL(profileTariffEntryUrl(workspaceId), request.url));
       }
     }
@@ -72,20 +68,5 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   runtime: 'nodejs',
-  matcher: [
-    '/rnp/:path*',
-    '/checklist/:path*',
-    '/checklist-summary/:path*',
-    '/unit/:path*',
-    '/promotions/:path*',
-    '/oppiu/:path*',
-    '/fin-report-sku/:path*',
-    '/jam/:path*',
-    '/stock/:path*',
-    '/telegram-report/:path*',
-    '/external-costs/:path*',
-    '/entry-points/:path*',
-    '/planning/:path*',
-    '/abc/:path*',
-  ],
+  matcher: [...PAGE_MIDDLEWARE_MATCHER],
 };

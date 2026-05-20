@@ -12,5 +12,4 @@ export const PAGE_MIDDLEWARE_MATCHER = [
   '/external-costs/:path*',
   '/entry-points/:path*',
   '/planning/:path*',
-  '/abc/:path*',
 ] as const;

@@ -1,6 +1,6 @@
 'use client';
 
-import { withSubscriptionGuard } from '@/shared/guards/subscription-guard';
+import { withSubscriptionGuard } from '@/features/billing-access';
 
 const PlanningLayout = ({ children }: { children: React.ReactNode }) => <>{children}</>;
 
