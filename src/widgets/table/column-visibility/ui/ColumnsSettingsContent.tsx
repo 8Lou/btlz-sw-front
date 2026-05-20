@@ -13,7 +13,17 @@ type VisibilityMap = Record<string, boolean>;
 
 const snapshotVisibility = <TRowData extends RowData>(
   cols: Column<TRowData, unknown>[],
-): VisibilityMap => Object.fromEntries(cols.map((col) => [col.id, col.getIsVisible()]));
+): VisibilityMap => {
+  const snapshot = Object.fromEntries(cols.map((col) => [col.id, col.getIsVisible()]));
+
+  cols.forEach((col) => {
+    if (!col.getCanHide()) {
+      snapshot[col.id] = true;
+    }
+  });
+
+  return snapshot;
+};
 
 const getSearchLabel = (col: {
   meta?: { headerLabel?: string; headerText?: string };
@@ -65,12 +75,19 @@ const ColumnsSettingsContent = <TRowData extends RowData>({ table, onClose }: Pr
     return pendingVisibility[column.id] ?? column.getIsVisible();
   };
 
+  const isColumnLocked = (column: Column<TRowData, unknown>) => !column.getCanHide();
+
+  const hideableLeafColumns = useMemo(
+    () => leafColumns.filter((col) => col.getCanHide()),
+    [leafColumns],
+  );
+
   const handleTogglePending = (column: Column<TRowData, unknown>, value?: boolean): void => {
     if (column.columns.length) {
       const newValue = value !== undefined ? value : !getPendingIsVisible(column);
 
       column.columns.forEach((c) => handleTogglePending(c, newValue));
-    } else {
+    } else if (column.getCanHide()) {
       setPendingVisibility((prev) => ({
         ...prev,
         [column.id]: value !== undefined ? value : !prev[column.id],
@@ -78,17 +95,37 @@ const ColumnsSettingsContent = <TRowData extends RowData>({ table, onClose }: Pr
     }
   };
 
-  const allSelected = leafColumns.every((col) => pendingVisibility[col.id]);
-  const someSelected = leafColumns.some((col) => pendingVisibility[col.id]);
+  const allSelected = hideableLeafColumns.every((col) => pendingVisibility[col.id]);
+  const someSelected = hideableLeafColumns.some((col) => pendingVisibility[col.id]);
 
   const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => setSearchCols(e.target.value);
 
   const handleSelectAllToggle = () => {
-    setPendingVisibility(Object.fromEntries(leafColumns.map((col) => [col.id, !allSelected])));
+    setPendingVisibility((prev) => {
+      const next = { ...prev };
+
+      hideableLeafColumns.forEach((col) => {
+        next[col.id] = !allSelected;
+      });
+
+      leafColumns.forEach((col) => {
+        if (!col.getCanHide()) {
+          next[col.id] = true;
+        }
+      });
+
+      return next;
+    });
   };
 
   const handleApply = () => {
-    leafColumns.forEach((col) => col.toggleVisibility(pendingVisibility[col.id]));
+    leafColumns.forEach((col) => {
+      const isVisible = col.getCanHide() ? pendingVisibility[col.id] : true;
+
+      if (col.getIsVisible() !== isVisible) {
+        col.toggleVisibility(isVisible);
+      }
+    });
     onClose?.();
   };
 
@@ -111,20 +148,30 @@ const ColumnsSettingsContent = <TRowData extends RowData>({ table, onClose }: Pr
       <div className="py-2 h-80 overflow-y-auto">
         {filteredCols.map((column) => (
           <div
-            className={clsx('cursor-pointer h-10 flex items-center border-gray-400', {
+            className={clsx('h-10 flex items-center border-gray-400', {
               'border-l': column.depth === 1,
+              'cursor-pointer': !isColumnLocked(column),
+              'cursor-default': isColumnLocked(column),
             })}
             style={{ paddingLeft: column.depth * 12, marginLeft: column.depth * 12 }}
             key={column.id}
-            onClick={() => handleTogglePending(column)}
+            onClick={() => {
+              if (!isColumnLocked(column)) {
+                handleTogglePending(column);
+              }
+            }}
           >
             <Checkbox
               size="sm"
               checked={getPendingIsVisible(column)}
+              disabled={isColumnLocked(column)}
+              variant={isColumnLocked(column) ? 'locked' : 'default'}
               onChange={() => handleTogglePending(column)}
               className="mx-2.5"
             />
-            {getSearchLabel(column.columnDef) ?? column.id}
+            <span className={clsx(isColumnLocked(column) && 'text-gray-500')}>
+              {getSearchLabel(column.columnDef) ?? column.id}
+            </span>
           </div>
         ))}
       </div>
