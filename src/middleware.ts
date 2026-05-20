@@ -1,6 +1,5 @@
 import { SUBSCRIPTION_GUARD_ROUTE_PREFIXES } from '@/features/billing-access';
-import { isPageRouteAllowed } from '@/features/feature-flags/lib/isPageRouteAllowed';
-import { PAGE_MIDDLEWARE_MATCHER } from '@/features/feature-flags/lib/middleware-routes';
+import { isPageRouteAllowedForMiddleware } from '@/features/feature-flags/lib/readFeatureFlagsForMiddleware';
 import { profileTariffEntryUrl, routes } from '@/routes/routes';
 import { parseWorkspaceIdFromPathname } from '@/shared/utils/parseWorkspaceId';
 import type { NextRequest } from 'next/server';
@@ -47,7 +46,7 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const workspaceId = parseWorkspaceIdFromPathname(pathname);
 
-  if (isPageRouteAllowed(pathname, workspaceId)) {
+  if (await isPageRouteAllowedForMiddleware(request, pathname, workspaceId)) {
     if (workspaceId && pathnameHasSubscriptionGuard(pathname)) {
       const active = await workspaceHasActiveSubscriptionFromApi(request, workspaceId);
 
@@ -66,7 +65,21 @@ export async function middleware(request: NextRequest) {
   return NextResponse.redirect(new URL(routes.SETTINGS(workspaceId.toString()), request.url));
 }
 
+// Keep in sync with PAGE_MIDDLEWARE_MATCHER in middleware-routes.ts (Next.js requires a static literal here).
 export const config = {
-  runtime: 'nodejs',
-  matcher: [...PAGE_MIDDLEWARE_MATCHER],
+  matcher: [
+    '/rnp/:path*',
+    '/checklist/:path*',
+    '/checklist-summary/:path*',
+    '/unit/:path*',
+    '/promotions/:path*',
+    '/oppiu/:path*',
+    '/fin-report-sku/:path*',
+    '/jam/:path*',
+    '/stock/:path*',
+    '/telegram-report/:path*',
+    '/external-costs/:path*',
+    '/entry-points/:path*',
+    '/planning/:path*',
+  ],
 };
