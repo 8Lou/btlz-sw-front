@@ -1,5 +1,5 @@
 import { buildPricingConfig } from '@/app/api-mock/billing/_config/pricingConfig';
-import type { PromoCode } from '@/entities/billing-promo/model/types';
+import type { PromoCode } from '@/entities/billing-promo';
 import type { BillingCabinet, CabinetConfig, Subscription } from '@/entities/tariff';
 import {
   applyPromocode,
@@ -221,7 +221,9 @@ describe('credit', () => {
 
     expect(line.creditDays).toBe(15);
     expect(line.credit).toBe(expectedCredit);
-    expect(line.subtotal).toBe(pro30Full + line.skuPacksTotal + line.extraUsersTotal - expectedCredit);
+    expect(line.subtotal).toBe(
+      pro30Full + line.skuPacksTotal + line.extraUsersTotal - expectedCredit,
+    );
   });
   it('Pro → Pro (дольше период): при ≤7 дн. до конца — без зачёта', () => {
     const activeSub: Subscription = { tariff: 'pro', durationDays: 30, daysRemaining: 5 };
