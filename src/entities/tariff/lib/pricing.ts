@@ -1,15 +1,19 @@
 import type { PromoCode } from '@/entities/billing-promo';
 
 import type {
+  ActivateTodayModuleLine,
+  ActivateTodaySkuLine,
   BillingCabinet,
   CabinetCalc,
   CabinetConfig,
   ChangeClassification,
   DurationDays,
+  InlineDokupkaCalc,
   ModuleCalc,
   ModuleKey,
   PricingConfig,
   SkuPackCalc,
+  SkuPackSize,
   Subscription,
   TariffKey,
   TotalCalc,
@@ -19,6 +23,12 @@ import type {
 const TARIFF_RANK: Record<TariffKey, number> = { trial: 0, micro: 1, pro: 2 };
 
 const PRO_UPGRADE_CREDIT_BLOCKS_BELOW_REMAINING_DAYS = 7;
+
+export const INLINE_DOKUPKA_BUNDLE_THRESHOLD_DAYS = 30;
+
+export const INLINE_DOKUPKA_BUNDLE_DAYS = 30;
+
+const DAYS_PER_MONTH = 30;
 
 function bracketActiveProCount(count: number): 1 | 2 | 3 | 4 {
   if (count <= 1) return 1;
@@ -38,6 +48,15 @@ export function durationDiscount(
   return pricing.durationDiscounts[durationDays];
 }
 
+export function getDurationDiscountByDays(pricing: PricingConfig, days: number): number {
+  if (days >= 360) return pricing.durationDiscounts[360];
+  if (days >= 180) return pricing.durationDiscounts[180];
+  if (days >= 90) return pricing.durationDiscounts[90];
+  if (days >= 60) return pricing.durationDiscounts[60];
+
+  return 0;
+}
+
 export function cabinetCountDiscount(pricing: PricingConfig, activeProCount: number): number {
   return pricing.cabinetCountDiscounts[bracketActiveProCount(activeProCount)];
 }
@@ -52,29 +71,29 @@ export function classifyChange(
   next: TariffChange,
 ): ChangeClassification {
   if (!current) {
-    return { isUpgrade: false, isDowngrade: false, isSameTariff: false };
+    return { isUpgrade: false, isDowngrade: false, isSameTariff: false, isRenewal: false };
   }
 
   const rankCur = TARIFF_RANK[current.tariff];
   const rankNext = TARIFF_RANK[next.tariff];
 
   if (rankNext > rankCur) {
-    return { isUpgrade: true, isDowngrade: false, isSameTariff: false };
+    return { isUpgrade: true, isDowngrade: false, isSameTariff: false, isRenewal: false };
   }
 
   if (rankNext < rankCur) {
-    return { isUpgrade: false, isDowngrade: true, isSameTariff: false };
+    return { isUpgrade: false, isDowngrade: true, isSameTariff: false, isRenewal: false };
   }
 
   if (next.durationDays > current.durationDays) {
-    return { isUpgrade: true, isDowngrade: false, isSameTariff: false };
+    return { isUpgrade: true, isDowngrade: false, isSameTariff: false, isRenewal: false };
   }
 
   if (next.durationDays < current.durationDays) {
-    return { isUpgrade: false, isDowngrade: true, isSameTariff: false };
+    return { isUpgrade: false, isDowngrade: true, isSameTariff: false, isRenewal: false };
   }
 
-  return { isUpgrade: false, isDowngrade: false, isSameTariff: true };
+  return { isUpgrade: false, isDowngrade: false, isSameTariff: true, isRenewal: true };
 }
 
 interface ApplyPromocodeRes {
@@ -104,6 +123,80 @@ function moduleEntries(modules: Record<ModuleKey, boolean>): ModuleKey[] {
   return (Object.keys(modules) as ModuleKey[]).filter((k) => modules[k]);
 }
 
+function calcActivateToday(
+  config: CabinetConfig,
+  sub: Subscription,
+  pricing: PricingConfig,
+): {
+  activateTodayModules: ActivateTodayModuleLine[];
+  activateTodaySkuPacks: ActivateTodaySkuLine[];
+  activateTodayExtraUsersDelta: number;
+  activateTodayExtraUsersTotal: number;
+  activateTodayTotal: number;
+} {
+  const activateTodayDays = Math.max(0, sub.daysRemaining);
+  const activateTodayModules: ActivateTodayModuleLine[] = [];
+  const activateTodaySkuPacks: ActivateTodaySkuLine[] = [];
+  let activateTodayExtraUsersDelta = 0;
+  let activateTodayExtraUsersTotal = 0;
+
+  if (sub.tariff === 'trial' || activateTodayDays <= 0) {
+    return {
+      activateTodayModules,
+      activateTodaySkuPacks,
+      activateTodayExtraUsersDelta,
+      activateTodayExtraUsersTotal,
+      activateTodayTotal: 0,
+    };
+  }
+
+  for (const key of moduleEntries(config.modules)) {
+    if (sub.modules[key]) continue;
+
+    if (!config.activateModuleToday[key]) continue;
+
+    const total = Math.round((pricing.modulePrices[key] * activateTodayDays) / DAYS_PER_MONTH);
+
+    activateTodayModules.push({ key, days: activateTodayDays, total });
+  }
+
+  for (const size of pricing.skuPackSizes) {
+    const deltaQty = Math.max(0, (config.skuPacks[size] ?? 0) - (sub.skuPacks[size] ?? 0));
+
+    if (deltaQty <= 0) continue;
+
+    if (!config.activateSkuPackToday[size]) continue;
+
+    const total = Math.round(
+      (pricing.skuPackPrices[size] * deltaQty * activateTodayDays) / DAYS_PER_MONTH,
+    );
+
+    activateTodaySkuPacks.push({ size, qty: deltaQty, days: activateTodayDays, total });
+  }
+
+  const extraDelta = Math.max(0, config.extraUsers - sub.extraUsers);
+
+  if (extraDelta > 0 && config.activateExtraUsersToday) {
+    activateTodayExtraUsersDelta = extraDelta;
+    activateTodayExtraUsersTotal = Math.round(
+      (pricing.extraUserPrice * extraDelta * activateTodayDays) / DAYS_PER_MONTH,
+    );
+  }
+
+  const activateTodayTotal =
+    activateTodayModules.reduce((s, m) => s + m.total, 0) +
+    activateTodaySkuPacks.reduce((s, p) => s + p.total, 0) +
+    activateTodayExtraUsersTotal;
+
+  return {
+    activateTodayModules,
+    activateTodaySkuPacks,
+    activateTodayExtraUsersDelta,
+    activateTodayExtraUsersTotal,
+    activateTodayTotal,
+  };
+}
+
 interface CalcCabinetCtx {
   pricing: PricingConfig;
   activeSubscription: Subscription | null;
@@ -116,7 +209,7 @@ export function calcCabinet(
   appliedPromo: PromoCode | null = null,
 ): CabinetCalc {
   const { pricing } = ctx;
-  const months = config.durationDays / 30;
+  const months = config.durationDays / DAYS_PER_MONTH;
   const tariff = config.tariff;
   const isPro = tariff === 'pro';
   const dDisc = durationDiscount(pricing, tariff, config.durationDays);
@@ -162,11 +255,22 @@ export function calcCabinet(
     durationDays: config.durationDays,
   });
   const isUpgrade = change.isUpgrade;
+  const isRenewal = config.explicitRenewal || change.isRenewal;
+
+  const activateToday = ctx.activeSubscription
+    ? calcActivateToday(config, ctx.activeSubscription, pricing)
+    : {
+        activateTodayModules: [] as ActivateTodayModuleLine[],
+        activateTodaySkuPacks: [] as ActivateTodaySkuLine[],
+        activateTodayExtraUsersDelta: 0,
+        activateTodayExtraUsersTotal: 0,
+        activateTodayTotal: 0,
+      };
 
   let credit = 0;
   let creditDays = 0;
 
-  if (isUpgrade && ctx.activeSubscription) {
+  if (isUpgrade && !isRenewal && ctx.activeSubscription) {
     const daysRem = Math.max(0, ctx.activeSubscription.daysRemaining);
     const newFullPrice = baseDisc + modulesDisc + extraUsersTotal;
     const skipCreditNearExpiryOnProUpgrade =
@@ -180,7 +284,12 @@ export function calcCabinet(
     }
   }
 
-  const prePromoTotal = baseDisc + modulesDisc + skuPacksTotal + extraUsersTotal;
+  const prePromoTotal =
+    baseDisc +
+    modulesDisc +
+    skuPacksTotal +
+    extraUsersTotal +
+    activateToday.activateTodayTotal;
   let promoDiscount = 0;
   let afterPromo = prePromoTotal;
 
@@ -210,13 +319,118 @@ export function calcCabinet(
     skuPacksTotal,
     extraUsersTotal,
     extraUserUnitRub,
+    activateTodayModules: activateToday.activateTodayModules,
+    activateTodaySkuPacks: activateToday.activateTodaySkuPacks,
+    activateTodayExtraUsersDelta: activateToday.activateTodayExtraUsersDelta,
+    activateTodayExtraUsersTotal: activateToday.activateTodayExtraUsersTotal,
+    activateTodayTotal: activateToday.activateTodayTotal,
     credit,
     creditDays,
     promoDiscount,
     subtotal,
     isUpgrade,
+    isRenewal,
     durationDiscount: dDisc,
     cabinetDiscount: cDisc,
+  };
+}
+
+export function calcInlineDokupka(
+  config: CabinetConfig,
+  cabinet: BillingCabinet,
+  durationDays: DurationDays,
+  pricing: PricingConfig,
+): InlineDokupkaCalc | null {
+  const sub = cabinet.activeSubscription;
+
+  if (!sub || sub.tariff === 'trial') return null;
+
+  const newModuleKeys = (['gem', 'fin'] as ModuleKey[]).filter(
+    (k) => config.modules[k] && !sub.modules[k],
+  );
+  const skuPackDeltas = pricing.skuPackSizes
+    .map((size) => ({
+      size,
+      qty: Math.max(0, (config.skuPacks[size] ?? 0) - (sub.skuPacks[size] ?? 0)),
+    }))
+    .filter((p) => p.qty > 0);
+  const extraUsersDelta = Math.max(0, config.extraUsers - sub.extraUsers);
+
+  const hasModules = newModuleKeys.length > 0;
+  const hasSkuPacks = skuPackDeltas.length > 0;
+  const hasExtraUsers = extraUsersDelta > 0;
+
+  if (!hasModules && !hasSkuPacks && !hasExtraUsers) return null;
+
+  const daysRemaining = Math.max(0, sub.daysRemaining);
+  const needsBundledRenewal =
+    (hasModules || hasSkuPacks || hasExtraUsers) &&
+    daysRemaining < INLINE_DOKUPKA_BUNDLE_THRESHOLD_DAYS;
+  const bundledRenewalDays = needsBundledRenewal ? INLINE_DOKUPKA_BUNDLE_DAYS : 0;
+  const effectiveDays = daysRemaining + bundledRenewalDays;
+  const isMicro = sub.tariff === 'micro';
+  const moduleSelectedDuration: DurationDays = isMicro ? 30 : durationDays;
+
+  const modules = newModuleKeys.map((key) => {
+    let actualDays: number;
+    let dDisc: number;
+
+    if (needsBundledRenewal) {
+      actualDays = daysRemaining + bundledRenewalDays;
+      dDisc = 0;
+    } else {
+      actualDays = Math.min(moduleSelectedDuration, daysRemaining);
+      dDisc = getDurationDiscountByDays(pricing, actualDays);
+    }
+
+    const gross = Math.round((pricing.modulePrices[key] * actualDays) / DAYS_PER_MONTH);
+    const total = Math.round(gross * (1 - dDisc));
+
+    return {
+      key,
+      days: actualDays,
+      dDisc,
+      gross,
+      discountRub: gross - total,
+      total,
+    };
+  });
+  const modulesGross = modules.reduce((s, m) => s + m.gross, 0);
+  const modulesDiscountRub = modules.reduce((s, m) => s + m.discountRub, 0);
+  const modulesTotal = modules.reduce((s, m) => s + m.total, 0);
+
+  const skuPacks: SkuPackCalc[] = skuPackDeltas.map(({ size, qty }) => ({
+    size,
+    qty,
+    total: Math.round((pricing.skuPackPrices[size] * qty * effectiveDays) / DAYS_PER_MONTH),
+  }));
+  const skuPacksTotal = skuPacks.reduce((s, p) => s + p.total, 0);
+
+  const subDDisc = sub.tariff === 'pro' ? durationDiscount(pricing, 'pro', sub.durationDays) : 0;
+  const extraUsersTotal = Math.round(
+    (pricing.extraUserPrice * extraUsersDelta * effectiveDays * (1 - subDDisc)) / DAYS_PER_MONTH,
+  );
+
+  const bundledTariffPrice = needsBundledRenewal ? Math.round(pricing.basePrices[sub.tariff]) : 0;
+  const subtotal = modulesTotal + skuPacksTotal + extraUsersTotal + bundledTariffPrice;
+
+  return {
+    cabinetId: cabinet.sid,
+    tariff: sub.tariff,
+    daysRemaining,
+    needsBundledRenewal,
+    bundledRenewalDays,
+    effectiveDays,
+    modules,
+    modulesGross,
+    modulesDiscountRub,
+    modulesTotal,
+    skuPacks,
+    skuPacksTotal,
+    extraUsersDelta,
+    extraUsersTotal,
+    bundledTariffPrice,
+    subtotal,
   };
 }
 

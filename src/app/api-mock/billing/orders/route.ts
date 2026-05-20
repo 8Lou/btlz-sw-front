@@ -15,7 +15,12 @@ import type {
   SkuPackSize,
   TariffKey,
 } from '@/entities/tariff';
-import { calcCabinet, totalActiveProCabinets, mapCabinetsForPricing } from '@/entities/tariff';
+import {
+  calcCabinet,
+  mapCabinetsForPricing,
+  totalActiveProCabinets,
+  withDefaultActivateFlags,
+} from '@/entities/tariff';
 import { MS_PER_DAY, MS_PER_HOUR } from '@/shared/consts/timeConstants';
 import { draftFromCabinet } from '@/widgets/tariff-page/lib/draftFromCabinet';
 
@@ -118,14 +123,14 @@ function parseCreatePayload(body: unknown): CreateOrderPayload | null {
 }
 
 function cabinetConfigFromPayload(payload: CreateOrderPayload, sid: string): CabinetConfig {
-  return {
+  return withDefaultActivateFlags({
     cabinetId: sid,
     tariff: payload.tariff_key,
     durationDays: payload.duration_days,
     modules: payload.modules,
     skuPacks: payload.sku_packs,
     extraUsers: payload.extra_users,
-  };
+  });
 }
 
 export async function GET(req: Request): Promise<Response> {
