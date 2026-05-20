@@ -2,8 +2,11 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDocuments } from '@/entities/billing-document';
 import { useWorkspaceCabinets } from '@/entities/cabinet';
 import type { DurationDays } from '@/entities/tariff';
+import { BillingDocumentsWidget } from '@/widgets/billing-documents';
+import { TransactionHistoryWidget } from '@/widgets/transaction-history';
 import { useTariffPageState } from '../model/useTariffPageState';
 import { CabinetCard } from './CabinetCard';
 import { CabinetTabs } from './CabinetTabs';
@@ -16,19 +19,12 @@ import { SubscriptionWarningBanner } from './SubscriptionWarningBanner';
 import { SummaryPanel } from './SummaryPanel';
 import { TariffSelector } from './TariffSelector';
 import { TabsNav, type TariffPageSubtab } from './TabsNav';
-import { TariffOrdersHistory } from './TariffOrdersHistory';
 
 const isTariffPageSubtab = (v: string | null): v is TariffPageSubtab =>
   v === 'tariff' || v === 'history' || v === 'documents';
 
 const normalizeSubtab = (raw: string | null): TariffPageSubtab =>
   isTariffPageSubtab(raw) ? raw : 'tariff';
-
-const placeholderCopy: Record<TariffPageSubtab, string> = {
-  tariff: 'Тариф',
-  history: 'История',
-  documents: 'Документы',
-};
 
 interface Props {
   workspaceId?: string;
@@ -37,7 +33,6 @@ interface Props {
 export const TariffPageWidget = ({ workspaceId }: Props) => {
   const searchParams = useSearchParams();
   const subtab = useMemo(() => normalizeSubtab(searchParams.get('subtab')), [searchParams]);
-  const title = placeholderCopy[subtab];
   const { data: cabinets, isPending, isError, refetch } = useWorkspaceCabinets();
   const { state, dispatch, activeCabinet, draft } = useTariffPageState(cabinets);
   const [promoInput, setPromoInput] = useState('');
@@ -63,9 +58,20 @@ export const TariffPageWidget = ({ workspaceId }: Props) => {
     dispatch({ type: 'SET_DURATION', durationDays });
   };
 
+  const billingDocumentsPresenceQuery = useDocuments({
+    period: 'all',
+    legal_entity_id: 'all',
+    limit: 1,
+  });
+  const showDocumentsTab = (billingDocumentsPresenceQuery.data?.length ?? 0) > 0;
+
   return (
     <div className="py-2">
-      <TabsNav workspaceId={workspaceId} activeSubtab={subtab} />
+      <TabsNav
+        workspaceId={workspaceId}
+        activeSubtab={subtab}
+        showDocumentsTab={showDocumentsTab}
+      />
       {subtab === 'tariff' ? (
         <>
           {isPending && (
@@ -139,17 +145,9 @@ export const TariffPageWidget = ({ workspaceId }: Props) => {
           )}
         </>
       ) : subtab === 'history' ? (
-        <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-          <h2 className="text-base font-semibold text-gray-900">История заказов</h2>
-          <div className="mt-4">
-            <TariffOrdersHistory />
-          </div>
-        </div>
+        <TransactionHistoryWidget />
       ) : (
-        <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50/80 px-6 py-10 text-center">
-          <p className="text-base font-semibold text-primary-600">{title}</p>
-          <p className="mt-2 text-sm text-gray-600">Скоро</p>
-        </div>
+        <BillingDocumentsWidget />
       )}
     </div>
   );

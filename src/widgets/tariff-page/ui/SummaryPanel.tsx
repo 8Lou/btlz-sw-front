@@ -22,7 +22,7 @@ import { formatCurrencyRub } from '@/utils/format';
 import { fullDaysUntilExpiry, tariffTitle } from '../lib/cabinetSubscriptionUi';
 import { draftFromCabinet } from '../lib/draftFromCabinet';
 import { ChangeBanner } from './ChangeBanner';
-import { CHECKOUT_BLOCKED_TOOLTIP, useCheckoutEligibility } from './CheckoutGuard';
+import { useCheckoutEligibility } from './CheckoutGuard';
 import { SummaryLineItem } from './SummaryLineItem';
 
 const SECTION_HEADING_CLASS = 'text-xs font-semibold uppercase tracking-wide text-gray-500';
@@ -196,7 +196,9 @@ export const SummaryPanel = ({
           label={`Базовый тариф ${tariffTitle(draft.tariff)}`}
           amount={formatCurrencyRub(breakdown.baseDisc)}
           struckAmount={
-            breakdown.baseRaw !== breakdown.baseDisc ? formatCurrencyRub(breakdown.baseRaw) : undefined
+            breakdown.baseRaw !== breakdown.baseDisc
+              ? formatCurrencyRub(breakdown.baseRaw)
+              : undefined
           }
         />
 
