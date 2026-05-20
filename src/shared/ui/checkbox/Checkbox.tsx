@@ -4,6 +4,7 @@ import React from 'react';
 
 const CHECKBOX_STYLES = {
   disabled: 'border-gray-300 bg-gray-200 cursor-not-allowed',
+  locked: 'border-none bg-primary-clarity-light cursor-not-allowed',
   light:
     'border-[var(--color-primary-500)] bg-white cursor-pointer hover:border-[var(--color-primary-500)]',
   checked: 'border-[var(--color-primary-500)] bg-[var(--color-primary-500)] cursor-pointer',
@@ -18,13 +19,14 @@ interface CheckboxProps {
   onChange?: (checked: boolean) => void;
   size?: 'sm' | 'md' | 'lg';
   className?: string;
-  variant?: 'default' | 'light';
+  variant?: 'default' | 'light' | 'locked';
 }
 
 interface CheckboxStylesParams {
   keepActiveCheckedStyle: boolean;
   disabled: boolean;
   isLightVariant: boolean;
+  isLockedVariant: boolean;
   checked: boolean;
   indeterminate: boolean;
 }
@@ -33,9 +35,14 @@ const getCheckboxStyles = ({
   keepActiveCheckedStyle,
   disabled,
   isLightVariant,
+  isLockedVariant,
   checked,
   indeterminate,
 }: CheckboxStylesParams): string => {
+  if (isLockedVariant) {
+    return CHECKBOX_STYLES.locked;
+  }
+
   if (keepActiveCheckedStyle) {
     return `${CHECKBOX_STYLES.checked} cursor-not-allowed`;
   }
@@ -87,6 +94,7 @@ const Checkbox = ({
 
   const currentIconSize = iconSizes[size];
   const isLightVariant = variant === 'light';
+  const isLockedVariant = variant === 'locked';
   const keepActiveCheckedStyle =
     disabled && preserveCheckedStyleWhenDisabled && (checked || indeterminate);
 
@@ -94,11 +102,14 @@ const Checkbox = ({
     keepActiveCheckedStyle,
     disabled,
     isLightVariant,
+    isLockedVariant,
     checked,
     indeterminate,
   });
 
   const getCheckmarkColor = () => {
+    if (isLockedVariant) return 'white';
+
     if (keepActiveCheckedStyle) return 'white';
 
     if (disabled) return 'var(--color-gray-500)';

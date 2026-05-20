@@ -1,4 +1,6 @@
 import { TagList } from '@/features/tag-list';
+import type { ColumnDef } from '@tanstack/react-table';
+import type { UnitRow } from '../model';
 import ActiveSkuCell from '../ui/ActiveSkuCell';
 import ItemColumn from '../ui/ItemColumn/ItemColumn';
 import advertisingExpensesCalculation from './advertisingExpensesCalculation';
@@ -27,6 +29,7 @@ const defaultColumns = [
     header: 'Товар',
     size: 236,
     enableSorting: true,
+    enableHiding: false,
     cell: ({ row, table }) => <ItemColumn table={table} row={row} />,
     meta: {
       thStyles: defaultThStyles,
@@ -120,6 +123,6 @@ const defaultColumns = [
   separator('maxClickPrice'),
 
   CRRCalculation,
-];
+] as ColumnDef<UnitRow>[];
 
 export default defaultColumns;
