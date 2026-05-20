@@ -31,7 +31,7 @@ function wbFiltersApiToFilterSources(filters: WbCardsFilterGroup[]): FilterSourc
 }
 
 function wbCardPreviewBase(item: ProductSelectItem) {
-  const trimmed = item.basket.trim();
+  const trimmed = item.basket?.trim() ?? '';
 
   return trimmed.length > 0 ? trimmed : undefined;
 }
@@ -241,4 +241,4 @@ export const WbCardsProductPicker = ({
       )}
     />
   );
-}
+};

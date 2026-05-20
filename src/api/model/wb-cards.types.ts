@@ -3,7 +3,7 @@ export interface WbCardItem {
   title: string;
   vendorCode: string;
   brand: string;
-  basket: string;
+  basket: string | null;
 }
 
 export interface WbCardsResponse {
@@ -44,8 +44,7 @@ export interface WbCardsSearchRequest {
 
 export const WB_CARDS_FILTER_BULK_SKIPPED_REASONS = ['SKU_NOT_FOUND'] as const;
 
-export type WbCardsFilterBulkSkippedReason =
-  (typeof WB_CARDS_FILTER_BULK_SKIPPED_REASONS)[number];
+export type WbCardsFilterBulkSkippedReason = (typeof WB_CARDS_FILTER_BULK_SKIPPED_REASONS)[number];
 
 export interface WbCardsFilterTrackedItem {
   sid: string;
