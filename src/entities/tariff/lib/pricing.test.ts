@@ -203,14 +203,34 @@ describe('credit', () => {
     const expectedCredit = Math.round((newFullPrice * 2) / 180);
 
     expect(line.credit).toBe(expectedCredit);
+    expect(line.creditDays).toBe(2);
     expect(calcCredit(activeSub, newCfg, pricing)).toBe(expectedCredit);
   });
-  it('micro → pro даёт credit при апгрейде', () => {
+  it('micro → pro: credit ≈ цена Pro за 30 дн × доля оставшихся дней', () => {
     const activeSub: Subscription = { tariff: 'micro', durationDays: 30, daysRemaining: 15 };
     const newCfg = baseCfg({ durationDays: 30 });
-    const credit = calcCredit(activeSub, newCfg, pricing);
+    const ctx = { pricing, activeSubscription: activeSub, totalActiveProCabinets: 1 };
+    const line = calcCabinet(newCfg, ctx);
+    const pro30Full = calcCabinet(baseCfg({ durationDays: 30 }), {
+      pricing,
+      activeSubscription: null,
+      totalActiveProCabinets: 1,
+    }).baseDisc;
+    const expectedCredit = Math.round((pro30Full * 15) / 30);
 
-    expect(credit).toBeGreaterThan(0);
+    expect(line.creditDays).toBe(15);
+    expect(line.credit).toBe(expectedCredit);
+    expect(line.subtotal).toBe(pro30Full + line.skuPacksTotal + line.extraUsersTotal - expectedCredit);
+  });
+  it('Pro → Pro (дольше период): при ≤7 дн. до конца — без зачёта', () => {
+    const activeSub: Subscription = { tariff: 'pro', durationDays: 30, daysRemaining: 5 };
+    const newCfg = baseCfg({ durationDays: 60 });
+    const ctx = { pricing, activeSubscription: activeSub, totalActiveProCabinets: 1 };
+    const line = calcCabinet(newCfg, ctx);
+
+    expect(line.isUpgrade).toBe(true);
+    expect(line.credit).toBe(0);
+    expect(line.creditDays).toBe(0);
   });
   it('credit не включает skuPacksTotal', () => {
     const activeSub: Subscription = { tariff: 'micro', durationDays: 30, daysRemaining: 10 };
