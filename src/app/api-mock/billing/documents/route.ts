@@ -7,11 +7,14 @@ export async function GET(req: Request): Promise<Response> {
   const url = new URL(req.url);
   const periodRaw = url.searchParams.get('period');
   const legalEntityId = url.searchParams.get('legal_entity_id');
+  const limitRaw = url.searchParams.get('limit');
 
   const state = getBillingState();
   let rows = [...state.documents];
 
-  if (legalEntityId !== null && legalEntityId !== '') {
+  const hasLegalFilter = legalEntityId !== null && legalEntityId !== '' && legalEntityId !== 'all';
+
+  if (hasLegalFilter) {
     rows = rows.filter((d) => d.legal_entity_id === legalEntityId);
   }
 
@@ -23,6 +26,20 @@ export async function GET(req: Request): Promise<Response> {
   }
 
   rows.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+  let take: number | undefined;
+
+  if (limitRaw !== null && limitRaw !== '') {
+    const n = Number.parseInt(limitRaw, 10);
+
+    if (Number.isFinite(n) && n > 0) {
+      take = Math.min(n, 500);
+    }
+  }
+
+  if (take !== undefined) {
+    rows = rows.slice(0, take);
+  }
 
   return jsonOk(rows);
 }

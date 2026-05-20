@@ -4,12 +4,12 @@ const SECTION_HEADING_CLASS = 'text-xs font-semibold uppercase tracking-wide tex
 
 export type CheckoutPaymentMethod = 'card' | 'invoice';
 
-interface PaymentMethodPickerProps {
+interface Props {
   value: CheckoutPaymentMethod;
   onChange: (value: CheckoutPaymentMethod) => void;
 }
 
-export const PaymentMethodPicker = ({ value, onChange }: PaymentMethodPickerProps) => {
+export const PaymentMethodPicker = ({ value, onChange }: Props) => {
   const handleCardSelect = () => {
     onChange('card');
   };

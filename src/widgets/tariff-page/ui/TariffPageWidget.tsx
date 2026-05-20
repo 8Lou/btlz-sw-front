@@ -61,11 +61,12 @@ export const TariffPageWidget = ({ workspaceId }: Props) => {
     dispatch({ type: 'SET_DURATION', durationDays });
   };
 
-  const billingDocumentsQuery = useDocuments({
+  const billingDocumentsPresenceQuery = useDocuments({
     period: 'all',
     legal_entity_id: 'all',
+    limit: 1,
   });
-  const showDocumentsTab = (billingDocumentsQuery.data?.length ?? 0) > 0;
+  const showDocumentsTab = (billingDocumentsPresenceQuery.data?.length ?? 0) > 0;
 
   return (
     <div className="py-2">
