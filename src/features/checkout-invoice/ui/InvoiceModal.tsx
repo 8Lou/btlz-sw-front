@@ -74,6 +74,12 @@ export const InvoiceModal = ({
 
   const busy = createLegalEntityMutation.isPending || createOrderMutation.isPending;
 
+  const attemptClose = () => {
+    if (busy) return;
+
+    onClose();
+  };
+
   const handleSubmit = async () => {
     if (!formReady || busy) return;
 
@@ -126,12 +132,12 @@ export const InvoiceModal = ({
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={attemptClose}
       title="Оплата по счёту"
       size="lg"
       customWidth={INVOICE_MODAL_WIDTH_PX}
       xVisible
-      closeOnOverlayClick
+      closeOnOverlayClick={!busy}
     >
       <div className="space-y-4 px-1 pb-2 pt-1">
         <section className="space-y-2">
@@ -226,7 +232,7 @@ export const InvoiceModal = ({
         {submitError !== null ? <p className="text-sm text-danger-700">{submitError}</p> : null}
 
         <ButtonList className="pt-2">
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" disabled={busy} onClick={attemptClose}>
             Отмена
           </Button>
           <Button

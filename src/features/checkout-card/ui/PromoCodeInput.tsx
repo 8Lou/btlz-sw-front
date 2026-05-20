@@ -1,7 +1,7 @@
 'use client';
 
 import clsx from 'clsx';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import type { PromoCode } from '@/entities/billing-promo';
 import { useValidatePromo } from '@/entities/billing-promo';
@@ -21,9 +21,10 @@ export const PromoCodeInput = ({ value, onChange, onApply, onClear, cabinetId }:
   const validateMutation = useValidatePromo();
   const [feedback, setFeedback] = useState<Feedback>(null);
 
-  useEffect(() => {
+  const handleInputChange = (next: string) => {
     setFeedback(null);
-  }, [value]);
+    onChange(next);
+  };
 
   const handleApply = () => {
     const code = value.trim();
@@ -53,7 +54,7 @@ export const PromoCodeInput = ({ value, onChange, onApply, onClear, cabinetId }:
   const handleClear = () => {
     setFeedback(null);
     onClear();
-    onChange('');
+    handleInputChange('');
   };
 
   const applyDisabled = value.trim() === '' || validateMutation.isPending;
@@ -64,7 +65,7 @@ export const PromoCodeInput = ({ value, onChange, onApply, onClear, cabinetId }:
         <input
           type="text"
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => handleInputChange(e.target.value)}
           placeholder="Промокод"
           autoComplete="off"
           className="min-w-0 flex-1 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
