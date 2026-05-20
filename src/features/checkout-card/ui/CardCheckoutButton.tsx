@@ -1,41 +1,34 @@
 'use client';
 
-import clsx from 'clsx';
-
 import { useCreateOrder } from '@/entities/billing-order';
 import type { BillingCabinet } from '@/entities/cabinet';
 import type { PromoCode } from '@/entities/billing-promo';
 import type { CabinetConfig } from '@/entities/tariff';
+import { Button } from '@/shared/ui/button';
 import InfoTooltip from '@/shared/ui/tooltip/InfoTooltip';
 import {
   CHECKOUT_BLOCKED_TOOLTIP,
   type CheckoutBlockReason,
 } from '@/widgets/tariff-page/ui/CheckoutGuard';
 
-import type { CheckoutPaymentMethod } from './PaymentMethodPicker';
-
-interface CheckoutCardButtonProps {
+interface Props {
   draft: CabinetConfig;
   cabinet: BillingCabinet;
   eligible: boolean;
   blockReason: CheckoutBlockReason;
-  paymentMethod: CheckoutPaymentMethod;
   workspaceId?: string;
   appliedPromo: PromoCode | null;
 }
 
-export const CheckoutCardButton = ({
+export const CardCheckoutButton = ({
   draft,
   cabinet,
   eligible,
   blockReason,
-  paymentMethod,
   workspaceId,
   appliedPromo,
-}: CheckoutCardButtonProps) => {
+}: Props) => {
   const createOrderMutation = useCreateOrder();
-
-  const disabled = !eligible || paymentMethod !== 'card' || createOrderMutation.isPending;
 
   const handlePay = async () => {
     const order = await createOrderMutation.mutateAsync({
@@ -59,19 +52,21 @@ export const CheckoutCardButton = ({
     window.location.href = target;
   };
 
+  const handlePayClick = () => {
+    void handlePay();
+  };
+
   const button = (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={() => void handlePay()}
-      className={clsx(
-        'w-full rounded-lg bg-primary-500 px-4 py-2.5 text-sm font-semibold text-white',
-        { 'cursor-not-allowed opacity-60': disabled },
-        { 'hover:bg-primary-600': !disabled },
-      )}
+    <Button
+      fullWidth
+      variant="primary"
+      className="font-semibold"
+      disabled={!eligible}
+      loading={eligible && createOrderMutation.isPending}
+      onClick={handlePayClick}
     >
-      {createOrderMutation.isPending ? 'Создаём заказ…' : 'Оплатить картой'}
-    </button>
+      Оплатить картой
+    </Button>
   );
 
   if (!eligible && blockReason) {

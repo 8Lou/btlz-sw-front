@@ -75,6 +75,7 @@ function parseCreatePayload(body: unknown): CreateOrderPayload | null {
   const sku_packs = parseSkuPacks(body.sku_packs);
   const extra_users = body.extra_users;
   const payment_method = body.payment_method;
+  const legal_entity_id_raw = body.legal_entity_id;
 
   if (typeof cabinet_id !== 'string' || cabinet_id === '') return null;
 
@@ -89,6 +90,12 @@ function parseCreatePayload(body: unknown): CreateOrderPayload | null {
 
   if (payment_method !== 'card' && payment_method !== 'invoice') return null;
 
+  if (payment_method === 'invoice') {
+    if (typeof legal_entity_id_raw !== 'string' || legal_entity_id_raw === '') return null;
+  } else if (legal_entity_id_raw !== undefined) {
+    return null;
+  }
+
   const promo_code = typeof body.promo_code === 'string' ? body.promo_code : undefined;
 
   return {
@@ -100,6 +107,7 @@ function parseCreatePayload(body: unknown): CreateOrderPayload | null {
     extra_users,
     payment_method,
     promo_code,
+    ...(payment_method === 'invoice' ? { legal_entity_id: legal_entity_id_raw as string } : {}),
   };
 }
 
@@ -157,6 +165,14 @@ export async function POST(req: Request): Promise<Response> {
     return jsonError(404, 'Кабинет не найден');
   }
 
+  if (parsed.payment_method === 'invoice') {
+    const legalEntity = state.legalEntities.find((e) => e.id === parsed.legal_entity_id);
+
+    if (!legalEntity) {
+      return jsonError(404, 'Юрлицо не найдено');
+    }
+  }
+
   const pricing = buildPricingConfig();
   const allowedDays = pricing.allowedDurations[parsed.tariff_key];
 
@@ -192,6 +208,8 @@ export async function POST(req: Request): Promise<Response> {
   const created_at = new Date().toISOString();
   const expires_at = new Date(Date.now() + ORDER_PENDING_HOURS * MS_PER_HOUR).toISOString();
 
+  const isInvoice = parsed.payment_method === 'invoice';
+
   const order: BillingOrder = {
     id,
     workspace_id: state.workspace.id,
@@ -202,11 +220,13 @@ export async function POST(req: Request): Promise<Response> {
     sku_packs: parsed.sku_packs,
     extra_users: parsed.extra_users,
     payment_method: parsed.payment_method,
-    status: 'pending',
+    status: isInvoice ? 'pending_invoice' : 'pending',
     amount_rub: breakdown.subtotal,
     created_at,
     expires_at,
-    payment_url: `/billing/mock-payment/${id}`,
+    ...(isInvoice
+      ? { legal_entity_id: parsed.legal_entity_id }
+      : { payment_url: `/billing/mock-payment/${id}` }),
   };
 
   setBillingState({ orders: [...state.orders, order] });

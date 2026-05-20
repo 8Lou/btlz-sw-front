@@ -4,6 +4,7 @@ import { ORDERS_INITIAL } from '@/app/api-mock/billing/_fixtures/orders';
 import { MOCK_SUBSCRIPTIONS } from '@/app/api-mock/billing/_fixtures/subscriptions';
 import { MOCK_WORKSPACE } from '@/app/api-mock/billing/_fixtures/workspace';
 import type { BillingOrder } from '@/entities/billing-order';
+import type { LegalEntity } from '@/entities/legal-entity';
 import type { Subscription } from '@/entities/subscription';
 
 const GLOBAL_KEY = '__10X_BILLING_MOCK_STATE__' as const;
@@ -24,8 +25,6 @@ export interface MockWorkspace extends EntityGeneral {
 
 /* eslint-disable @typescript-eslint/no-empty-object-type -- отдельные имена сущностей мок-сторa при общем id */
 export interface BillingCabinet extends EntityGeneral {}
-
-export interface LegalEntity extends EntityGeneral {}
 
 export interface BillingDocument extends EntityGeneral {}
 /* eslint-enable @typescript-eslint/no-empty-object-type */

@@ -16,6 +16,7 @@ import { SubscriptionWarningBanner } from './SubscriptionWarningBanner';
 import { SummaryPanel } from './SummaryPanel';
 import { TariffSelector } from './TariffSelector';
 import { TabsNav, type TariffPageSubtab } from './TabsNav';
+import { TariffOrdersHistory } from './TariffOrdersHistory';
 
 const isTariffPageSubtab = (v: string | null): v is TariffPageSubtab =>
   v === 'tariff' || v === 'history' || v === 'documents';
@@ -137,6 +138,13 @@ export const TariffPageWidget = ({ workspaceId }: Props) => {
             </div>
           )}
         </>
+      ) : subtab === 'history' ? (
+        <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+          <h2 className="text-base font-semibold text-gray-900">История заказов</h2>
+          <div className="mt-4">
+            <TariffOrdersHistory />
+          </div>
+        </div>
       ) : (
         <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50/80 px-6 py-10 text-center">
           <p className="text-base font-semibold text-primary-600">{title}</p>

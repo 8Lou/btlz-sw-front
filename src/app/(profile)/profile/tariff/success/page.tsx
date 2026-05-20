@@ -41,7 +41,35 @@ const TariffPaymentSuccessContent = () => {
     );
   }
 
-  if (isPending || !order || order.status === 'pending') {
+  if (isPending || !order) {
+    return (
+      <div className="mx-auto max-w-md space-y-4 px-4 py-16 text-center">
+        <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-primary-500 border-t-transparent" />
+        <p className="text-sm text-gray-700">Подтверждаем оплату…</p>
+      </div>
+    );
+  }
+
+  if (order.status === 'pending_invoice') {
+    return (
+      <div className="mx-auto max-w-md space-y-6 px-4 py-16 text-center">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary-100 text-2xl text-primary-700">
+          ✓
+        </div>
+        <p className="text-base text-gray-800">
+          Счёт сформирован. Документы будут отправлены на email.
+        </p>
+        <Link
+          href={tariffHref}
+          className="inline-flex rounded-lg bg-primary-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-600"
+        >
+          К тарифу
+        </Link>
+      </div>
+    );
+  }
+
+  if (order.status === 'pending') {
     return (
       <div className="mx-auto max-w-md space-y-4 px-4 py-16 text-center">
         <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-primary-500 border-t-transparent" />
