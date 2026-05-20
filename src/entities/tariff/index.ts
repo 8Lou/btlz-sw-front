@@ -41,4 +41,11 @@ export { microBlockReason } from './lib/microBlockReason';
 
 export { TARIFF_FEATURES } from './lib/tariffFeatures';
 
+export {
+  DURATION_LABELS,
+  MODULE_NAMES,
+  PURCHASE_DURATION_OPTIONS,
+  TARIFF_NAMES,
+} from './lib/tariffLabels';
+
 export { usePricingConfig } from './api/usePricingConfig';

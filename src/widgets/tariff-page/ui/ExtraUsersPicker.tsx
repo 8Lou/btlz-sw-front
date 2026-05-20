@@ -14,6 +14,7 @@ import {
 import type { TariffEditIntent } from '../lib/editModeSubscription';
 import { MIN_OPTION_LINE_QTY } from '../lib/editModeQtyConstants';
 import type { TariffPageAction } from '../model/types';
+import { SectionLabel } from './SectionLabel';
 import { Stepper } from './Stepper';
 
 interface Props {
@@ -27,7 +28,6 @@ const IN_SUBSCRIPTION_BADGE_CLASS =
   'rounded-full bg-gray-100 px-2 py-0.5 text-2xs font-medium text-gray-600';
 
 export const ExtraUsersPicker = ({ draft, cabinet, editIntent, dispatch }: Props) => {
-  const showPurchaseFlow = isConfigurePurchaseFlow(draft, cabinet, editIntent);
   const sectionTitle =
     editIntent === 'dokupka' ? 'Докупить доп. доступы' : 'Пользовательские доступы';
   const sub = cabinet.activeSubscription;
@@ -35,7 +35,10 @@ export const ExtraUsersPicker = ({ draft, cabinet, editIntent, dispatch }: Props
   const extraDelta = draft.extraUsers - subExtra;
   const minQty = minExtraUsers(draft, cabinet, editIntent);
   const showActivate =
-    showPurchaseFlow && sub !== null && sub.status === 'active' && extraDelta > 0;
+    isConfigurePurchaseFlow(draft, cabinet, editIntent) &&
+    sub !== null &&
+    sub.status === 'active' &&
+    extraDelta > 0;
   const activatePrice = showActivate
     ? activateTodayExtraUsersPrice(cabinet, extraDelta)
     : undefined;
@@ -49,8 +52,9 @@ export const ExtraUsersPicker = ({ draft, cabinet, editIntent, dispatch }: Props
   };
 
   return (
-    <div className="space-y-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <SectionLabel>{sectionTitle}</SectionLabel>
+      <div className="flex flex-col gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm font-medium text-gray-900">{sectionTitle}</p>

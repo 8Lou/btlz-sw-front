@@ -1,7 +1,8 @@
 'use client';
 
+import clsx from 'clsx';
 import type { BillingCabinet } from '@/entities/cabinet';
-import { tabStatusBadge } from '../lib/cabinetSubscriptionUi';
+import { tabStatusMeta } from '../lib/cabinetSubscriptionUi';
 
 interface Props {
   cabinets: BillingCabinet[];
@@ -9,39 +10,48 @@ interface Props {
   onChange: (sid: string) => void;
 }
 
-export const CabinetTabs = ({ cabinets, activeSid, onChange }: Props) => (
-  <div
-    className="mb-6 flex flex-wrap gap-2 border-b border-gray-200 pb-3"
-    role="tablist"
-    aria-label="Кабинеты"
-  >
-    {cabinets.map((cabinet) => {
-      const isActive = cabinet.sid === activeSid;
-      const badge = tabStatusBadge(cabinet);
+export const CabinetTabs = ({ cabinets, activeSid, onChange }: Props) => {
+  if (cabinets.length === 0) return null;
 
-      return (
-        <button
-          key={cabinet.sid}
-          type="button"
-          role="tab"
-          aria-selected={isActive}
-          onClick={() => onChange(cabinet.sid)}
-          className={`inline-flex min-h-10 items-center gap-2 rounded-t-md border border-b-0 px-3 py-2 text-left text-sm font-medium transition-colors ${
-            isActive
-              ? 'border-gray-200 bg-white text-primary-600'
-              : 'border-transparent bg-gray-50 text-gray-700 hover:bg-gray-100'
-          }`}
-        >
-          <span className="max-w-40 truncate">{cabinet.name}</span>
-          <span
-            className={`rounded-full px-2 py-0.5 text-2xs font-normal ${
-              isActive ? 'bg-primary-clarity-light text-primary-700' : 'bg-gray-200 text-gray-700'
-            }`}
+  const handleCabinetSelect = (sid: string) => {
+    onChange(sid);
+  };
+
+  return (
+    <div
+      className="mb-4 inline-flex max-w-full flex-wrap rounded-xl bg-white p-1 shadow-sm"
+      role="tablist"
+      aria-label="Кабинеты"
+    >
+      {cabinets.map((cabinet) => {
+        const isActive = cabinet.sid === activeSid;
+        const meta = tabStatusMeta(cabinet, isActive);
+
+        const handleClick = () => {
+          handleCabinetSelect(cabinet.sid);
+        };
+
+        return (
+          <button
+            key={cabinet.sid}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
+            onClick={handleClick}
+            className={clsx(
+              'inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg px-4 text-sm transition-all duration-150',
+              isActive
+                ? 'bg-primary-500 text-white'
+                : 'bg-transparent text-gray-700 hover:bg-primary-light hover:text-primary-500',
+            )}
           >
-            {badge}
-          </span>
-        </button>
-      );
-    })}
-  </div>
-);
+            <span className="max-w-48 truncate">{cabinet.name}</span>
+            <span className={clsx('rounded px-1.5 py-0.5 text-xs font-semibold', meta.badgeClass)}>
+              {meta.label}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+};

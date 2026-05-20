@@ -14,6 +14,7 @@ import {
 import type { TariffEditIntent } from '../lib/editModeSubscription';
 import { SKU_PACK_CHOOSER_ORDER } from '../lib/editModeQtyConstants';
 import type { TariffPageAction } from '../model/types';
+import { SectionLabel } from './SectionLabel';
 import { Stepper } from './Stepper';
 
 interface Props {
@@ -36,19 +37,19 @@ const ROWS = SKU_PACK_CHOOSER_ORDER.map((size) => ({
 }));
 
 export const SkuPacksPicker = ({ draft, cabinet, editIntent, dispatch }: Props) => {
-  const showPurchaseFlow = isConfigurePurchaseFlow(draft, cabinet, editIntent);
-  const sectionTitle = editIntent === 'dokupka' ? 'Докупить SKU-пакеты' : 'Дополнительные SKU';
+  const sectionTitle = editIntent === 'dokupka' ? 'Докупить SKU-пакеты' : 'Доп. SKU-пакеты';
   const sub = cabinet.activeSubscription;
+  const showNewPurchaseWarning = !sub && isConfigurePurchaseFlow(draft, cabinet, editIntent);
 
   return (
-    <div className="space-y-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-      <p className="text-sm font-semibold text-gray-900">{sectionTitle}</p>
-      {!sub && (
-        <p className="rounded-md border-l-[3px] border-warning bg-warning-light px-3 py-2 text-xs text-gray-700">
+    <div>
+      <SectionLabel>{sectionTitle}</SectionLabel>
+      {showNewPurchaseWarning ? (
+        <div className="mb-2.5 rounded-md border-l-[3px] border-warning bg-warning-light px-3 py-2 text-xs text-gray-700">
           SKU-пакеты идут по базовой цене — скидки на них не распространяются.
-        </p>
-      )}
-      <ul className="divide-y divide-gray-100">
+        </div>
+      ) : null}
+      <ul className="flex flex-col gap-2">
         {ROWS.map(({ size, label }) => {
           const qty = draft.skuPacks[size];
           const price = SKU_PACK_PRICES[size];
@@ -56,7 +57,10 @@ export const SkuPacksPicker = ({ draft, cabinet, editIntent, dispatch }: Props) 
           const subQty = sub?.sku_packs[size] ?? 0;
           const deltaQty = qty - subQty;
           const showActivate =
-            showPurchaseFlow && sub !== null && sub.status === 'active' && deltaQty > 0;
+            isConfigurePurchaseFlow(draft, cabinet, editIntent) &&
+            sub !== null &&
+            sub.status === 'active' &&
+            deltaQty > 0;
           const activatePrice = showActivate
             ? activateTodaySkuPrice(cabinet, size, deltaQty)
             : undefined;
@@ -72,7 +76,7 @@ export const SkuPacksPicker = ({ draft, cabinet, editIntent, dispatch }: Props) 
           return (
             <li
               key={size}
-              className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
             >
               <div>
                 <div className="flex flex-wrap items-center gap-2">

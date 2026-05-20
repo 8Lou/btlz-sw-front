@@ -1,6 +1,7 @@
 import { format, parseISO } from 'date-fns';
 import type { BillingCabinet } from '@/entities/cabinet';
 import type { TariffKey } from '@/entities/tariff';
+import { TARIFF_NAMES } from '@/entities/tariff';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -17,29 +18,48 @@ export function formatRuDate(iso: string): string {
 }
 
 export function tariffTitle(tariff: TariffKey): string {
-  if (tariff === 'trial') return 'Триал';
-
-  if (tariff === 'micro') return 'Micro';
-
-  return 'Pro';
+  return TARIFF_NAMES[tariff];
 }
 
-export function tabStatusBadge(cabinet: BillingCabinet): string {
+export interface TabStatusMeta {
+  label: string;
+  badgeClass: string;
+}
+
+function inactiveSubBadgeClass(daysRemaining: number): string {
+  if (daysRemaining <= 0) return 'bg-danger-light text-danger';
+
+  if (daysRemaining <= 5) return 'bg-warning-light text-gray-900';
+
+  return 'bg-success-light text-success';
+}
+
+export function tabStatusMeta(cabinet: BillingCabinet, isActive: boolean): TabStatusMeta {
   const sub = cabinet.activeSubscription;
 
-  if (!sub) return 'Нет тарифа';
+  if (!sub || sub.status === 'expired' || sub.status === 'cancelled') {
+    return {
+      label: 'Не оплачен',
+      badgeClass: isActive ? 'bg-white/25 text-white' : 'bg-danger-light text-danger',
+    };
+  }
 
-  if (sub.status === 'expired') return 'Истекла';
+  if (sub.tariff === 'trial') {
+    const days = Math.max(0, fullDaysUntilExpiry(sub.expires_at));
 
-  if (sub.status === 'cancelled') return 'Отменена';
-
-  if (sub.tariff === 'trial') return 'Триал';
+    return {
+      label: `Пробный · ${days}д`,
+      badgeClass: isActive ? 'bg-white/25 text-white' : 'bg-warning-light text-gray-900',
+    };
+  }
 
   const days = fullDaysUntilExpiry(sub.expires_at);
+  const inactiveClass = inactiveSubBadgeClass(days);
 
-  if (days < 0) return 'Истекла';
-
-  return `${days} дней`;
+  return {
+    label: `${TARIFF_NAMES[sub.tariff]} · ${Math.max(0, days)}д`,
+    badgeClass: isActive ? 'bg-white/25 text-white' : inactiveClass,
+  };
 }
 
 export type SubscriptionBannerKind = 'none' | 'no_sub' | 'expired' | 'soon';

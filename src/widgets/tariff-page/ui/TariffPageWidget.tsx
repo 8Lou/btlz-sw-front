@@ -7,20 +7,19 @@ import { useWorkspaceCabinets } from '@/entities/cabinet';
 import type { DurationDays } from '@/entities/tariff';
 import { BillingDocumentsWidget } from '@/widgets/billing-documents';
 import { TransactionHistoryWidget } from '@/widgets/transaction-history';
+import { SUBSCRIPTION_PAYWALL_REASON } from '@/shared/config/subscriptionPaywall';
 import { useTariffPageState } from '../model/useTariffPageState';
+import { alignDurationForTariff } from '../lib/draftFromCabinet';
 import { CabinetCard } from './CabinetCard';
 import { CabinetTabs } from './CabinetTabs';
 import { DurationTabs } from './DurationTabs';
 import { EditModeToggle } from './EditModeToggle';
-import { ExtraUsersPicker } from './ExtraUsersPicker';
-import { ModulesPicker } from './ModulesPicker';
-import { SkuPacksPicker } from './SkuPacksPicker';
 import { NoSubscriptionBanner } from './NoSubscriptionBanner';
 import { SubscriptionWarningBanner } from './SubscriptionWarningBanner';
 import { SummaryPanel } from './SummaryPanel';
-import { TariffSelector } from './TariffSelector';
 import { TabsNav, type TariffPageSubtab } from './TabsNav';
-import { SUBSCRIPTION_PAYWALL_REASON } from '@/shared/config/subscriptionPaywall';
+import { TariffEditCard } from './TariffEditCard';
+import { TrialCard } from './TrialCard';
 
 const isTariffPageSubtab = (v: string | null): v is TariffPageSubtab =>
   v === 'tariff' || v === 'history' || v === 'documents';
@@ -68,6 +67,34 @@ export const TariffPageWidget = ({ workspaceId }: Props) => {
   });
   const showDocumentsTab = (billingDocumentsPresenceQuery.data?.length ?? 0) > 0;
 
+  const durationTariff = useMemo(() => {
+    if (!activeCabinet) return 'pro' as const;
+
+    if (state.mode === 'edit' && draft) return draft.tariff;
+
+    const sub = activeCabinet.activeSubscription;
+
+    if (sub?.status === 'active') return sub.tariff;
+
+    return 'pro' as const;
+  }, [activeCabinet, draft, state.mode]);
+
+  const durationValue = useMemo((): DurationDays => {
+    if (!activeCabinet) return 30;
+
+    if (state.mode === 'edit' && draft) return draft.durationDays;
+
+    const sub = activeCabinet.activeSubscription;
+
+    if (sub?.status === 'active') return alignDurationForTariff(sub.tariff, sub.durationDays);
+
+    return 30;
+  }, [activeCabinet, draft, state.mode]);
+
+  const showTrialCard = !activeCabinet?.activeSubscription;
+
+  const isViewMode = state.mode === 'view';
+
   return (
     <div className="py-2">
       <TabsNav
@@ -96,72 +123,60 @@ export const TariffPageWidget = ({ workspaceId }: Props) => {
             </div>
           )}
           {!isPending && !isError && cabinets && cabinets.length > 0 && activeCabinet && (
-            <>
-              <SubscriptionWarningBanner cabinet={activeCabinet} />
-              <CabinetTabs
-                cabinets={cabinets}
-                activeSid={state.activeCabinetSid}
-                onChange={handleCabinetChange}
-              />
-              {state.mode === 'view' ? (
-                <CabinetCard mode={state.mode} cabinet={activeCabinet} />
-              ) : (
-                draft && (
-                  <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
-                    <div className="space-y-4">
-                      <TariffSelector
-                        cabinet={activeCabinet}
-                        draft={draft}
-                        editIntent={editIntent}
-                        dispatch={dispatch}
-                      />
-                      <DurationTabs
-                        tariff={draft.tariff}
-                        value={draft.durationDays}
-                        onChange={handleDurationChange}
-                      />
-                      <ModulesPicker
-                        draft={draft}
-                        cabinet={activeCabinet}
-                        editIntent={editIntent}
-                        dispatch={dispatch}
-                      />
-                      <SkuPacksPicker
-                        draft={draft}
-                        cabinet={activeCabinet}
-                        editIntent={editIntent}
-                        dispatch={dispatch}
-                      />
-                      <ExtraUsersPicker
-                        draft={draft}
-                        cabinet={activeCabinet}
-                        editIntent={editIntent}
-                        dispatch={dispatch}
-                      />
-                    </div>
-                    <SummaryPanel
-                      draft={draft}
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+              <div>
+                <SubscriptionWarningBanner cabinet={activeCabinet} />
+                <CabinetTabs
+                  cabinets={cabinets}
+                  activeSid={state.activeCabinetSid}
+                  onChange={handleCabinetChange}
+                />
+                {showTrialCard ? <TrialCard /> : null}
+                <DurationTabs
+                  tariff={durationTariff}
+                  value={durationValue}
+                  onChange={handleDurationChange}
+                  readOnly={isViewMode}
+                />
+                {isViewMode ? (
+                  <CabinetCard mode={state.mode} cabinet={activeCabinet} />
+                ) : (
+                  draft && (
+                    <TariffEditCard
                       cabinet={activeCabinet}
                       allCabinets={cabinets}
+                      draft={draft}
                       editIntent={editIntent}
-                      workspaceId={workspaceId}
-                      appliedPromo={state.appliedPromo}
-                      promoInput={promoInput}
-                      onPromoInputChange={setPromoInput}
-                      onPromoApply={(promo) => {
-                        dispatch({ type: 'SET_APPLIED_PROMO', promo });
-                        setPromoInput(promo.code);
-                      }}
-                      onPromoClear={() => {
-                        dispatch({ type: 'CLEAR_PROMO' });
-                        setPromoInput('');
-                      }}
+                      dispatch={dispatch}
                     />
-                  </div>
-                )
-              )}
-              <EditModeToggle mode={state.mode} activeCabinet={activeCabinet} dispatch={dispatch} />
-            </>
+                  )
+                )}
+                <EditModeToggle
+                  mode={state.mode}
+                  activeCabinet={activeCabinet}
+                  dispatch={dispatch}
+                />
+              </div>
+              <SummaryPanel
+                draft={draft ?? undefined}
+                cabinet={activeCabinet}
+                allCabinets={cabinets}
+                editIntent={editIntent}
+                isViewMode={isViewMode}
+                workspaceId={workspaceId}
+                appliedPromo={state.appliedPromo}
+                promoInput={promoInput}
+                onPromoInputChange={setPromoInput}
+                onPromoApply={(promo) => {
+                  dispatch({ type: 'SET_APPLIED_PROMO', promo });
+                  setPromoInput(promo.code);
+                }}
+                onPromoClear={() => {
+                  dispatch({ type: 'CLEAR_PROMO' });
+                  setPromoInput('');
+                }}
+              />
+            </div>
           )}
           {!isPending && !isError && cabinets?.length === 0 && (
             <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50/80 px-6 py-10 text-center text-sm text-gray-600">

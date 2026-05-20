@@ -8,11 +8,12 @@ import {
   calcInlineDokupka,
   classifyChange,
   mapCabinetsForPricing,
+  MODULE_NAMES,
   totalActiveProCabinets,
   usePricingConfig,
   type CabinetConfig,
-  type ModuleKey,
 } from '@/entities/tariff';
+import { TG_BOT_LINK } from '@/shared/consts/tg-bot';
 import { CheckoutButton } from '@/features/checkout-card/ui/CheckoutButton';
 import { PromoCodeInput } from '@/features/checkout-card/ui/PromoCodeInput';
 import {
@@ -29,42 +30,53 @@ import { useCheckoutEligibility } from './CheckoutGuard';
 import { SummaryActivateTodayLines } from './SummaryActivateTodayLines';
 import { SummaryDokupkaLines } from './SummaryDokupkaLines';
 import { SummaryLineItem } from './SummaryLineItem';
+import { SummaryPanelEmpty } from './SummaryPanelEmpty';
 
 const SECTION_HEADING_CLASS = 'text-xs font-semibold uppercase tracking-wide text-gray-500';
 
-const MODULE_LABEL: Record<ModuleKey, string> = {
-  gem: 'Gem',
-  fin: 'Fin',
-};
+const ASIDE_CLASS = 'sticky top-6 self-start rounded-2xl bg-white p-6 shadow-md';
 
 const DOKUPKA_BANNER_CLASS =
   'rounded-lg border-l-[3px] border-primary-500 bg-primary-light px-3 py-2.5 text-sm text-gray-800';
 
 interface Props {
-  draft: CabinetConfig;
+  draft?: CabinetConfig;
   cabinet: BillingCabinet;
   allCabinets: BillingCabinet[];
-  editIntent: TariffEditIntent;
+  editIntent?: TariffEditIntent;
+  isViewMode?: boolean;
   workspaceId?: string;
-  appliedPromo: PromoCode | null;
-  promoInput: string;
-  onPromoInputChange: (value: string) => void;
-  onPromoApply: (promo: PromoCode) => void;
-  onPromoClear: () => void;
+  appliedPromo?: PromoCode | null;
+  promoInput?: string;
+  onPromoInputChange?: (value: string) => void;
+  onPromoApply?: (promo: PromoCode) => void;
+  onPromoClear?: () => void;
 }
 
-export const SummaryPanel = ({
+interface CheckoutProps extends Omit<Props, 'draft' | 'isViewMode'> {
+  draft: CabinetConfig;
+}
+
+export const SummaryPanel = (props: Props) => {
+  if (props.isViewMode || !props.draft) {
+    return <SummaryPanelEmpty />;
+  }
+
+  return <SummaryPanelCheckout {...props} draft={props.draft} />;
+};
+
+const SummaryPanelCheckout = ({
   draft,
   cabinet,
   allCabinets,
-  editIntent,
+  editIntent = 'configure',
   workspaceId,
-  appliedPromo,
-  promoInput,
+  appliedPromo = null,
+  promoInput = '',
   onPromoInputChange,
   onPromoApply,
   onPromoClear,
-}: Props) => {
+}: CheckoutProps) => {
   const { data: pricing, isPending, isError } = usePricingConfig();
   const [paymentMethod, setPaymentMethod] = useState<CheckoutPaymentMethod>('card');
   const isDokupka = editIntent === 'dokupka';
@@ -166,7 +178,7 @@ export const SummaryPanel = ({
 
   if (isError) {
     return (
-      <aside className="sticky top-4 self-start rounded-xl border border-danger-200 bg-danger-50 p-4 shadow-sm">
+      <aside className={`${ASIDE_CLASS} border border-danger-200 bg-danger-50!`}>
         <p className="text-sm text-danger-700">Не удалось загрузить тарифы.</p>
       </aside>
     );
@@ -174,7 +186,7 @@ export const SummaryPanel = ({
 
   if (isPending || !pricing) {
     return (
-      <aside className="sticky top-4 self-start rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+      <aside className={ASIDE_CLASS}>
         <p className="text-sm text-gray-500">Загрузка тарифов…</p>
       </aside>
     );
@@ -182,15 +194,26 @@ export const SummaryPanel = ({
 
   if (isDokupka && !inlineDokupka) {
     return (
-      <aside className="sticky top-4 self-start rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+      <aside className={ASIDE_CLASS}>
+        <h3 className="mb-2 text-lg font-semibold text-gray-900">Итого</h3>
         <p className="text-sm text-gray-500">Добавьте модули, SKU или доступы для расчёта.</p>
+        <div className="mt-4 border-t border-gray-200 pt-4">
+          <a
+            href={TG_BOT_LINK}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block w-full rounded-lg border border-gray-300 py-2 text-center text-sm font-medium text-gray-700 transition-colors hover:border-gray-400 hover:bg-gray-50"
+          >
+            Связаться с менеджером
+          </a>
+        </div>
       </aside>
     );
   }
 
   if (!isDokupka && !breakdown) {
     return (
-      <aside className="sticky top-4 self-start rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+      <aside className={ASIDE_CLASS}>
         <p className="text-sm text-gray-500">Загрузка тарифов…</p>
       </aside>
     );
@@ -214,7 +237,7 @@ export const SummaryPanel = ({
         {breakdown?.modules.map(({ key, gross, discounted }) => (
           <SummaryLineItem
             key={key}
-            label={MODULE_LABEL[key]}
+            label={MODULE_NAMES[key]}
             amount={formatCurrencyRub(discounted)}
             struckAmount={gross !== discounted ? formatCurrencyRub(gross) : undefined}
           />
@@ -222,11 +245,22 @@ export const SummaryPanel = ({
       </div>
     );
 
+  const handlePromoInputChange = (value: string) => {
+    onPromoInputChange?.(value);
+  };
+
+  const handlePromoApply = (promo: PromoCode) => {
+    onPromoApply?.(promo);
+  };
+
+  const handlePromoClear = () => {
+    onPromoClear?.();
+  };
+
   return (
-    <aside className="sticky top-4 self-start rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+    <aside className={ASIDE_CLASS}>
       <header>
-        <h2 className="text-base font-semibold text-gray-900">Расчёт</h2>
-        <p className="mt-0.5 text-xs text-gray-500">{cabinet.name}</p>
+        <h2 className="text-lg font-semibold text-gray-900">Итого</h2>
       </header>
 
       <div className="mt-4 space-y-4">
@@ -247,9 +281,9 @@ export const SummaryPanel = ({
         {!isDokupka ? (
           <PromoCodeInput
             value={promoInput}
-            onChange={onPromoInputChange}
-            onApply={onPromoApply}
-            onClear={onPromoClear}
+            onChange={handlePromoInputChange}
+            onApply={handlePromoApply}
+            onClear={handlePromoClear}
             cabinetId={cabinet.id}
           />
         ) : null}
@@ -361,6 +395,14 @@ export const SummaryPanel = ({
             workspaceId={workspaceId}
             appliedPromo={isDokupka ? null : appliedPromo}
           />
+          <a
+            href={TG_BOT_LINK}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block text-center text-xs text-gray-500 transition-colors hover:text-primary-500"
+          >
+            Связаться с менеджером
+          </a>
         </div>
       </div>
     </aside>

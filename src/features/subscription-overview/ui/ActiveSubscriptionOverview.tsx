@@ -3,26 +3,17 @@
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { CheckCircle2, Sparkles } from 'lucide-react';
-import { usePricingConfig } from '@/entities/tariff';
+import { MODULE_NAMES, TARIFF_NAMES, usePricingConfig } from '@/entities/tariff';
 import type { BillingCabinet } from '@/entities/cabinet';
 import type { ModuleKey } from '@/entities/tariff';
 import { CancelButton } from '@/features/subscription-cancel';
-import {
-  fullDaysUntilExpiry,
-  formatRuDate,
-  tariffTitle,
-} from '@/widgets/tariff-page/lib/cabinetSubscriptionUi';
+import { fullDaysUntilExpiry, formatRuDate } from '@/widgets/tariff-page/lib/cabinetSubscriptionUi';
 import {
   dayWord,
   hourWord,
   subscriptionProgressPercent,
   trialHoursUntilExpiry,
 } from '@/widgets/tariff-page/lib/subscriptionProgress';
-
-const MODULE_LABEL: Record<ModuleKey, string> = {
-  gem: 'Gem',
-  fin: 'Fin',
-};
 
 const SKU_PACK_SIZES = [10, 50, 100, 500] as const;
 
@@ -65,7 +56,7 @@ export const ActiveSubscriptionOverview = ({ cabinet }: Props) => {
   const totalSku = baseSku + packSku;
   const totalUsers = baseUsers + sub.extra_users;
 
-  const borderClass = clsx('mb-6 rounded-2xl border-2 p-5 shadow-sm', {
+  const borderClass = clsx('rounded-2xl border-2 p-5 shadow-sm', {
     'border-primary-200 bg-primary-light': isTrial,
     'border-gray-300 bg-gray-50': !isTrial && isCancelled,
     'border-success/40 bg-success-light/40': !isTrial && !isCancelled,
@@ -95,7 +86,7 @@ export const ActiveSubscriptionOverview = ({ cabinet }: Props) => {
           <h3 className="text-base font-semibold text-gray-900">
             {isTrial
               ? `Пробный тариф активен — осталось ${trialHoursLeft} ${hourWord(trialHoursLeft)}`
-              : `Подписка ${tariffTitle(sub.tariff)} активна — до ${formatRuDate(sub.expires_at)}`}
+              : `Подписка ${TARIFF_NAMES[sub.tariff]} активна — до ${formatRuDate(sub.expires_at)}`}
           </h3>
         </div>
         <CancelButton cabinet={cabinet} variant="link" />
@@ -126,7 +117,7 @@ export const ActiveSubscriptionOverview = ({ cabinet }: Props) => {
           {moduleRows.map((key) => (
             <div key={key}>
               <span className="text-gray-500">Модуль:</span>{' '}
-              <b className="text-gray-900">{MODULE_LABEL[key]}</b>{' '}
+              <b className="text-gray-900">{MODULE_NAMES[key]}</b>{' '}
               <span className="text-gray-500">— до {formatRuDate(sub.expires_at)}</span>
             </div>
           ))}
