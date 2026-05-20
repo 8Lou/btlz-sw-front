@@ -2,6 +2,7 @@ import type { ColumnDef, TableMeta } from '@tanstack/react-table';
 import clsx from 'clsx';
 import type { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
 import type { ChecklistSummary } from '@/app/checklist/[id]/model/checklist.types';
+import { unwrapChecklistNumeric } from '@/app/checklist/[id]/model/unwrapChecklistNumeric';
 import { createColorScale } from '@/shared/ui/table/cells/colorScale';
 import type { ChecklistTableBlock } from '../types';
 import { columnHelper } from '@/app/checklist/[id]/columns/utils';
@@ -33,9 +34,9 @@ const WHITE_TO_YELLOW_SCALE = createColorScale({
 });
 
 const getNumericValue = (value: unknown): number | null => {
-  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  const numericValue = unwrapChecklistNumeric(value);
 
-  return null;
+  return numericValue ?? null;
 };
 
 const getMetricMinMax = (
