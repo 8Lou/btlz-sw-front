@@ -15,10 +15,12 @@ import { EditModeToggle } from './EditModeToggle';
 import { ExtraUsersPicker } from './ExtraUsersPicker';
 import { ModulesPicker } from './ModulesPicker';
 import { SkuPacksPicker } from './SkuPacksPicker';
+import { NoSubscriptionBanner } from './NoSubscriptionBanner';
 import { SubscriptionWarningBanner } from './SubscriptionWarningBanner';
 import { SummaryPanel } from './SummaryPanel';
 import { TariffSelector } from './TariffSelector';
 import { TabsNav, type TariffPageSubtab } from './TabsNav';
+import { SUBSCRIPTION_PAYWALL_REASON } from '@/shared/config/subscriptionPaywall';
 
 const isTariffPageSubtab = (v: string | null): v is TariffPageSubtab =>
   v === 'tariff' || v === 'history' || v === 'documents';
@@ -33,6 +35,7 @@ interface Props {
 export const TariffPageWidget = ({ workspaceId }: Props) => {
   const searchParams = useSearchParams();
   const subtab = useMemo(() => normalizeSubtab(searchParams.get('subtab')), [searchParams]);
+  const showNoSubscriptionBanner = searchParams.get('reason') === SUBSCRIPTION_PAYWALL_REASON;
   const { data: cabinets, isPending, isError, refetch } = useWorkspaceCabinets();
   const { state, dispatch, activeCabinet, draft } = useTariffPageState(cabinets);
   const [promoInput, setPromoInput] = useState('');
@@ -72,6 +75,7 @@ export const TariffPageWidget = ({ workspaceId }: Props) => {
         activeSubtab={subtab}
         showDocumentsTab={showDocumentsTab}
       />
+      {showNoSubscriptionBanner && <NoSubscriptionBanner />}
       {subtab === 'tariff' ? (
         <>
           {isPending && (

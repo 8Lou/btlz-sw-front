@@ -1,14 +1,61 @@
+import { SUBSCRIPTION_GUARD_ROUTE_PREFIXES } from '@/features/billing-access';
 import { isPageRouteAllowed } from '@/features/feature-flags/lib/isPageRouteAllowed';
-import { routes } from '@/routes/routes';
+import { PAGE_MIDDLEWARE_MATCHER } from '@/features/feature-flags/lib/middleware-routes';
+import { profileTariffEntryUrl, routes } from '@/routes/routes';
 import { parseWorkspaceIdFromPathname } from '@/shared/utils/parseWorkspaceId';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 
-export function middleware(request: NextRequest) {
+function pathnameHasSubscriptionGuard(pathname: string): boolean {
+  return SUBSCRIPTION_GUARD_ROUTE_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+}
+
+interface WorkspaceStatusPayload {
+  hasAnyActiveSubscription?: boolean;
+}
+
+async function workspaceHasActiveSubscriptionFromApi(
+  request: NextRequest,
+  workspaceId: number,
+): Promise<boolean | null> {
+  const base = process.env.NEXT_PUBLIC_API_URL;
+
+  if (!base) return null;
+
+  const url = `${base.replace(/\/$/, '')}/billing/workspace-status?workspace_id=${workspaceId}`;
+
+  try {
+    const cookie = request.headers.get('cookie');
+    const res = await fetch(url, {
+      cache: 'no-store',
+      headers: cookie ? { cookie } : undefined,
+    });
+
+    if (!res.ok) return null;
+
+    const json = (await res.json()) as WorkspaceStatusPayload;
+
+    if (typeof json.hasAnyActiveSubscription !== 'boolean') return null;
+
+    return json.hasAnyActiveSubscription;
+  } catch {
+    return null;
+  }
+}
+
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const workspaceId = parseWorkspaceIdFromPathname(pathname);
 
   if (isPageRouteAllowed(pathname, workspaceId)) {
+    if (workspaceId && pathnameHasSubscriptionGuard(pathname)) {
+      const active = await workspaceHasActiveSubscriptionFromApi(request, workspaceId);
+
+      if (active !== true) {
+        return NextResponse.redirect(new URL(profileTariffEntryUrl(workspaceId), request.url));
+      }
+    }
+
     return NextResponse.next();
   }
 
@@ -19,22 +66,7 @@ export function middleware(request: NextRequest) {
   return NextResponse.redirect(new URL(routes.SETTINGS(workspaceId.toString()), request.url));
 }
 
-/** Синхронизировать с registry.routePattern и lib/middleware-routes.ts */
 export const config = {
   runtime: 'nodejs',
-  matcher: [
-    '/rnp/:path*',
-    '/checklist/:path*',
-    '/checklist-summary/:path*',
-    '/unit/:path*',
-    '/promotions/:path*',
-    '/oppiu/:path*',
-    '/fin-report-sku/:path*',
-    '/jam/:path*',
-    '/stock/:path*',
-    '/telegram-report/:path*',
-    '/external-costs/:path*',
-    '/entry-points/:path*',
-    '/planning/:path*',
-  ],
+  matcher: [...PAGE_MIDDLEWARE_MATCHER],
 };
