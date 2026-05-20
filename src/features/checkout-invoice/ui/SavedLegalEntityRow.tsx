@@ -9,7 +9,7 @@ interface Props {
 }
 
 const LIST_ITEM_BUTTON_CLASS =
-  'w-full rounded px-2 py-1.5 text-left text-sm text-gray-800 hover:bg-white';
+  'w-full rounded-lg px-4 py-2.5 text-left text-sm hover:bg-gray-50';
 
 export const SavedLegalEntityRow = ({ row, onPick }: Props) => {
   const handleSelect = () => {

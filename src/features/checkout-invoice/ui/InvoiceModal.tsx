@@ -21,11 +21,19 @@ import { routes } from '@/routes/routes';
 
 import {
   INVOICE_ADDRESS_FIELD_ROW_COUNT,
+  INVOICE_FIELD_INPUT_CLASS,
+  INVOICE_FOOTER_CLASS,
+  INVOICE_FORM_STACK_CLASS,
   INVOICE_INN_SUGGESTIONS_LIST_CLASS,
+  INVOICE_MODAL_BODY_CLASS,
   INVOICE_MODAL_WIDTH_PX,
+  INVOICE_SAME_ADDRESS_LABEL_CLASS,
+  INVOICE_SAVED_ORGANIZATIONS_HEADING_CLASS,
   INVOICE_SAVED_ORGANIZATIONS_LIST_CLASS,
+  INVOICE_SAVED_ORGANIZATIONS_SECTION_CLASS,
 } from '../model/invoiceModalUi';
 import { useInvoiceForm } from '../model/useInvoiceForm';
+import { InvoiceFormField } from './InvoiceFormField';
 import { LegalEntitySuggestionRow } from './LegalEntitySuggestionRow';
 import { SavedLegalEntityRow } from './SavedLegalEntityRow';
 
@@ -130,6 +138,10 @@ export const InvoiceModal = ({
 
   const savedRows = savedQuery.data ?? [];
 
+  const disabledFieldClass = clsx(INVOICE_FIELD_INPUT_CLASS, {
+    'cursor-not-allowed bg-gray-100 text-gray-500': sameAsPostal,
+  });
+
   return createPortal(
     <Modal
       isOpen={isOpen}
@@ -140,11 +152,9 @@ export const InvoiceModal = ({
       xVisible
       closeOnOverlayClick={!busy}
     >
-      <div className="space-y-4 px-1 pb-2 pt-1">
-        <section className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Сохранённые организации
-          </p>
+      <div className={INVOICE_MODAL_BODY_CLASS}>
+        <section className={INVOICE_SAVED_ORGANIZATIONS_SECTION_CLASS}>
+          <p className={INVOICE_SAVED_ORGANIZATIONS_HEADING_CLASS}>Сохранённые организации</p>
           {savedQuery.isPending ? (
             <p className="text-sm text-gray-500">Загрузка…</p>
           ) : savedRows.length === 0 ? (
@@ -158,17 +168,17 @@ export const InvoiceModal = ({
           )}
         </section>
 
-        <div className="space-y-3">
-          <label className="block space-y-1">
-            <span className="text-xs font-medium text-gray-700">ИНН</span>
+        <div className={INVOICE_FORM_STACK_CLASS}>
+          <InvoiceFormField label="ИНН">
             <input
               value={inn}
               onChange={handleInnChange}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className={INVOICE_FIELD_INPUT_CLASS}
               inputMode="numeric"
               autoComplete="off"
+              placeholder="000000000000"
             />
-          </label>
+          </InvoiceFormField>
 
           {suggestions.length > 0 ? (
             <ul className={INVOICE_INN_SUGGESTIONS_LIST_CLASS}>
@@ -178,74 +188,75 @@ export const InvoiceModal = ({
             </ul>
           ) : null}
 
-          <label className="block space-y-1">
-            <span className="text-xs font-medium text-gray-700">Название организации</span>
+          <InvoiceFormField label="Название организации">
             <input
               value={companyName}
               onChange={handleCompanyNameChange}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className={INVOICE_FIELD_INPUT_CLASS}
+              placeholder="ООО «Название» или ИП Фамилия Имя Отчество"
             />
-          </label>
+          </InvoiceFormField>
 
-          <label className="block space-y-1">
-            <span className="text-xs font-medium text-gray-700">КПП</span>
+          <InvoiceFormField label="КПП">
             <input
               value={kpp}
               onChange={handleKppChange}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className={INVOICE_FIELD_INPUT_CLASS}
+              inputMode="numeric"
+              placeholder="000000000"
             />
-          </label>
+          </InvoiceFormField>
 
-          <label className="block space-y-1">
-            <span className="text-xs font-medium text-gray-700">Почтовый адрес</span>
+          <InvoiceFormField label="Почтовый адрес">
             <textarea
               value={postalAddress}
               onChange={handlePostalAddressChange}
               rows={INVOICE_ADDRESS_FIELD_ROW_COUNT}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className={INVOICE_FIELD_INPUT_CLASS}
+              placeholder="Индекс, город, улица, дом"
             />
-          </label>
+          </InvoiceFormField>
 
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-800">
+          <label className={INVOICE_SAME_ADDRESS_LABEL_CLASS}>
             <input
               type="checkbox"
               checked={sameAsPostal}
               onChange={handleSameAsPostalChange}
-              className="border-gray-300 text-primary-600 focus:ring-primary-500"
+              className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
             />
             Юр. адрес совпадает с почтовым
           </label>
 
-          <label className="block space-y-1">
-            <span className="text-xs font-medium text-gray-700">Юридический адрес</span>
+          <InvoiceFormField label="Юридический адрес">
             <textarea
               value={legalAddress}
               onChange={handleLegalAddressFieldChange}
               disabled={sameAsPostal}
               rows={INVOICE_ADDRESS_FIELD_ROW_COUNT}
-              className={clsx('w-full rounded-md border border-gray-300 px-3 py-2 text-sm', {
-                'cursor-not-allowed bg-gray-100 text-gray-500': sameAsPostal,
-              })}
+              className={disabledFieldClass}
+              placeholder="Индекс, город, улица, дом"
             />
-          </label>
+          </InvoiceFormField>
         </div>
 
-        {submitError !== null ? <p className="text-sm text-danger-700">{submitError}</p> : null}
+        <div className={INVOICE_FOOTER_CLASS}>
+          {submitError !== null ? <p className="text-sm text-danger-700">{submitError}</p> : null}
 
-        <ButtonList className="pt-2">
-          <Button variant="outline" disabled={busy} onClick={attemptClose}>
-            Отмена
-          </Button>
-          <Button
-            variant="primary"
-            className="font-semibold"
-            disabled={!formReady || busy}
-            loading={busy}
-            onClick={handleSubmitClick}
-          >
-            Сохранить и продолжить
-          </Button>
-        </ButtonList>
+          <ButtonList>
+            <Button variant="outline" disabled={busy} onClick={attemptClose}>
+              Отмена
+            </Button>
+            <Button
+              variant="primary"
+              className="font-semibold"
+              disabled={!formReady || busy}
+              loading={busy}
+              onClick={handleSubmitClick}
+            >
+              Сохранить и продолжить
+            </Button>
+          </ButtonList>
+        </div>
       </div>
     </Modal>,
     document.body,
