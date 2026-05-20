@@ -13,7 +13,6 @@ import type {
   ModuleKey,
   PricingConfig,
   SkuPackCalc,
-  SkuPackSize,
   Subscription,
   TariffKey,
   TotalCalc,
@@ -50,8 +49,11 @@ export function durationDiscount(
 
 export function getDurationDiscountByDays(pricing: PricingConfig, days: number): number {
   if (days >= 360) return pricing.durationDiscounts[360];
+
   if (days >= 180) return pricing.durationDiscounts[180];
+
   if (days >= 90) return pricing.durationDiscounts[90];
+
   if (days >= 60) return pricing.durationDiscounts[60];
 
   return 0;
@@ -285,11 +287,7 @@ export function calcCabinet(
   }
 
   const prePromoTotal =
-    baseDisc +
-    modulesDisc +
-    skuPacksTotal +
-    extraUsersTotal +
-    activateToday.activateTodayTotal;
+    baseDisc + modulesDisc + skuPacksTotal + extraUsersTotal + activateToday.activateTodayTotal;
   let promoDiscount = 0;
   let afterPromo = prePromoTotal;
 
