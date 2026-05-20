@@ -282,7 +282,7 @@ export const FLAG_REGISTRY = {
     description: 'Вкладка «Тариф» в профиле, оплата и блокировка разделов без активной подписки',
     category: 'feature',
     defaultValue: true,
-    ticket: '65025784',
+    ticket: '!466',
   },
 } as const satisfies Record<string, FeatureFlagDefinition>;
 
