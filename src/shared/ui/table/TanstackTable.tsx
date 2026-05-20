@@ -8,11 +8,12 @@ import {
   Table,
 } from '@tanstack/react-table';
 import clsx from 'clsx';
-import React, { type CSSProperties } from 'react';
+import React from 'react';
 import { InfoTooltip } from '../tooltip';
 import { TableConfig } from './config';
 import TableLoadingOverlay from './TableLoadingOverlay';
 import {
+  getConfiguredHeaderRowCount,
   getHeaderCellGridStyle,
   getHeaderGridTemplateColumns,
   getHeaderGridTemplateRows,
@@ -180,19 +181,12 @@ const TanstackTable = <TRowData extends RowData>({
 
   const prependRowOffset = config.prependHeader ? 1 : 0;
 
-  const shiftHeaderGridRow = (gridRowStyle: CSSProperties): CSSProperties => {
-    if (!prependRowOffset) return gridRowStyle;
-
-    const next = { ...gridRowStyle };
-
-    if (typeof next.gridRowStart === 'number') next.gridRowStart += prependRowOffset;
-
-    if (typeof next.gridRowEnd === 'number') next.gridRowEnd += prependRowOffset;
-
-    return next;
-  };
-
   const lastRowIndex = headerGroups.length - 1;
+  const configuredHeaderRowCount = getConfiguredHeaderRowCount(
+    headerGroups,
+    config.headerGridRows,
+  );
+  const lastHeaderGridLine = configuredHeaderRowCount + 1;
 
   const lastGroupRowIndex = config.enableHeaderGroupSeparator
     ? findLastGroupRowIndex(headerGroups)
@@ -214,7 +208,7 @@ const TanstackTable = <TRowData extends RowData>({
           role="presentation"
         >
           <thead
-            className="grid sticky top-0 z-20"
+            className="grid sticky top-0 z-20 bg-white"
             style={{
               ...(config.prependHeader ? {} : { height: config.headerHeight ?? 80 }),
               gridTemplateColumns: headerGridTemplateColumns,
@@ -308,11 +302,21 @@ const TanstackTable = <TRowData extends RowData>({
                   typeof headerGridStyle.gridRowStart === 'number'
                     ? headerGridStyle.gridRowStart
                     : 1;
-                const cellGridRowEnd = isSpanAllRows
-                  ? lastRowIndex + 2 // CSS grid lines 1-based: lastRowIndex=1 → line 3 = span all rows
+                let cellGridRowEnd = isSpanAllRows
+                  ? lastHeaderGridLine
                   : typeof headerGridStyle.gridRowEnd === 'number'
                     ? headerGridStyle.gridRowEnd
                     : lastRowIndex + 1;
+
+                if (isLastRow && typeof cellGridRowStart === 'number') {
+                  cellGridRowEnd = Math.max(cellGridRowEnd, lastHeaderGridLine);
+                }
+
+                const spansMultipleHeaderRows = cellGridRowEnd - cellGridRowStart > 1;
+                const stretchHeaderCellHeight =
+                  spansMultipleHeaderRows ||
+                  isSpanAllRows ||
+                  !!columnMeta?.headerCellStretch;
                 const cellReachesTop = groupIndex === 0 || cellGridRowStart === 1;
                 const cellReachesBottom = isLastRow || cellGridRowEnd > lastRowIndex + 1;
                 const topBorderOnly = config.firstHeaderRowBorder && cellReachesTop;
@@ -336,6 +340,7 @@ const TanstackTable = <TRowData extends RowData>({
                       pinningClass,
                       headerClassName,
                       extraClassName,
+                      stretchHeaderCellHeight && '!h-full !min-h-0 !max-h-none !items-stretch',
                       !keepHeaderDropShadow && '!shadow-none',
                       header.column.columnDef.meta?.tooltipText && 'has-tooltip-indicator',
                       topBorderOnly &&
@@ -354,8 +359,9 @@ const TanstackTable = <TRowData extends RowData>({
                         'border-b border-b-gray-300',
                     )}
                     style={{
-                      ...shiftHeaderGridRow(headerGridStyle),
-                      ...(isSpanAllRows ? { gridRowEnd: lastRowIndex + 2 + prependRowOffset } : {}),
+                      gridColumn: headerGridStyle.gridColumn,
+                      gridRowStart: cellGridRowStart + prependRowOffset,
+                      gridRowEnd: cellGridRowEnd + prependRowOffset,
                       ...(isFluid ? { ...pinningStyle, width: undefined } : pinningStyle),
                       ...(isFluid ? { justifySelf: 'stretch', minWidth: 0 } : undefined),
                       ...headerInlineStyles,

@@ -4,15 +4,21 @@ import { DateRangePicker } from '@/shared/ui/date-picker';
 import { useMemo } from 'react';
 import clsx from 'clsx';
 import { detectPresetByDates, type JamPreset } from '@/app/jam/[id]/model/datePresets';
+import { JamActionPlanPopover } from '@/app/jam/[id]/ui/JamActionPlanPopover';
+import { type WbJamRowDto } from '@/api/model/wb-jam.types';
+import { useFeatureFlag } from '@/features/feature-flags';
 
 interface Props {
   dateFrom: Date | null;
   dateTo: Date | null;
   minDate?: Date;
   maxDate?: Date;
+  rows: WbJamRowDto[];
+  summary: WbJamRowDto | null;
   onDateFromChange: (date: Date | null) => void;
   onDateToChange: (date: Date | null) => void;
   onPresetChange: (preset: JamPreset) => void;
+  onSelectCluster: (textCluster: string) => void;
 }
 
 const PRESET_BUTTONS: Array<{ key: JamPreset; label: string }> = [
@@ -27,10 +33,14 @@ export const JamHeaderFilters = ({
   dateTo,
   minDate,
   maxDate,
+  rows,
+  summary,
   onDateFromChange,
   onDateToChange,
   onPresetChange,
+  onSelectCluster,
 }: Props) => {
+  const isActionPlanEnabled = useFeatureFlag('FEAT_JAM_ACTION_PLAN');
   const activePreset = useMemo(
     () => detectPresetByDates(dateFrom, dateTo, minDate, maxDate),
     [dateFrom, dateTo, minDate, maxDate],
@@ -75,6 +85,11 @@ export const JamHeaderFilters = ({
         <div>Имеются данные по Джем:</div>
         <div>{rangeLabel}</div>
       </div>
+      {isActionPlanEnabled && (
+        <div className="self-center">
+          <JamActionPlanPopover rows={rows} summary={summary} onSelectCluster={onSelectCluster} />
+        </div>
+      )}
     </div>
   );
-}
+};

@@ -267,6 +267,15 @@ export const FLAG_REGISTRY = {
     defaultValue: false,
     ticket: '!386',
   },
+  FEAT_JAM_ACTION_PLAN: {
+    key: 'feat.jam.action-plan',
+    label: 'Джем: План действий',
+    description:
+      'Кнопка «План действий» в шапке Джема с поповером по кластерам: что развивать и что исключать.',
+    category: 'feature',
+    defaultValue: false,
+    ticket: '!420',
+  },
 } as const satisfies Record<string, FeatureFlagDefinition>;
 
 export type FeatureFlagKey = keyof typeof FLAG_REGISTRY;

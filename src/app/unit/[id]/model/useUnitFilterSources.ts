@@ -11,6 +11,7 @@ import {
 interface Params {
   workspace: Workspace | null;
   revalidationFlag: boolean;
+  enabled?: boolean;
 }
 
 interface Result {
@@ -19,13 +20,23 @@ interface Result {
   onCategoryFiltersChange: (resolved: Record<string, string[]> | null) => void;
 }
 
-export function useUnitFilterSources({ workspace, revalidationFlag }: Params): Result {
+export function useUnitFilterSources({
+  workspace,
+  revalidationFlag,
+  enabled = true,
+}: Params): Result {
   const [filtersData, setFiltersData] = useState<FilterSource[] | undefined>();
   const [appliedFiltersData, setAppliedFiltersData] = useState<FilterSource[] | undefined>();
   const categoryAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    if (!workspace) return;
+    if (!workspace || !enabled) {
+      categoryAbortRef.current?.abort();
+      setFiltersData(undefined);
+      setAppliedFiltersData(undefined);
+
+      return;
+    }
 
     const controller = new AbortController();
 
@@ -40,13 +51,13 @@ export function useUnitFilterSources({ workspace, revalidationFlag }: Params): R
       });
 
     return () => controller.abort();
-  }, [workspace, revalidationFlag]);
+  }, [workspace, revalidationFlag, enabled]);
 
   useEffect(() => () => categoryAbortRef.current?.abort(), []);
 
   const onCategoryFiltersChange = useCallback(
     (resolved: Record<string, string[]> | null) => {
-      if (!workspace) return;
+      if (!workspace || !enabled) return;
 
       categoryAbortRef.current?.abort();
 
@@ -72,7 +83,7 @@ export function useUnitFilterSources({ workspace, revalidationFlag }: Params): R
           setAppliedFiltersData(undefined);
         });
     },
-    [workspace],
+    [workspace, enabled],
   );
 
   return { filtersData, appliedFiltersData, onCategoryFiltersChange };

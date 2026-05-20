@@ -28,6 +28,14 @@ const mapSummaryToCabinets = (
   summary: WbCardsFilterTrackedSummary,
 ): WbCardsFilterTrackedCabinetLimits[] => summary.cabinets ?? [];
 
+const mapResponseToSaveResult = (
+  response: WbCardsFilterTrackedResponse,
+): ActiveSkuSaveResult => ({
+  applied: response.applied.length,
+  skipped: response.skipped,
+  cabinets: response.summary.cabinets,
+});
+
 export function useActiveSku({
   workspaceId,
   patchRow,
@@ -106,15 +114,22 @@ export function useActiveSku({
     setDrafts(new Map());
   }, [drafts, patchRow]);
 
-  const saveActiveSkuChanges = useCallback(async (): Promise<ActiveSkuSaveResult | null> => {
-    if (!workspaceId || drafts.size === 0) return null;
+  const persistActiveSkuItems = useCallback(
+    async (items: WbCardsFilterTrackedItem[]): Promise<WbCardsFilterTrackedResponse | null> => {
+      if (!workspaceId || items.length === 0) return null;
 
-    const draftItems = Array.from(drafts.values());
+      try {
+        return await updateWbCardsFilterTracked(workspaceId, { items });
+      } catch (error) {
+        handleRequestError(error, 'Не удалось сохранить активные SKU');
+        throw error;
+      }
+    },
+    [handleRequestError, workspaceId],
+  );
 
-    try {
-      const response = await updateWbCardsFilterTracked(workspaceId, {
-        items: draftItems.map(({ sid, nmId, isActive }) => ({ sid, nmId, isActive })),
-      });
+  const applyActiveSkuResponse = useCallback(
+    (response: WbCardsFilterTrackedResponse): Set<string> => {
       const resolvedKeys = new Set<string>();
 
       response.applied.forEach((item) => {
@@ -122,34 +137,66 @@ export function useActiveSku({
         patchRow(item.nmId, { isActive: item.isActive }, item.sid);
       });
       response.skipped.forEach((item) => {
-        const key = getActiveSkuDraftKey(item.sid, item.nmId);
-        const draft = drafts.get(key);
-
-        resolvedKeys.add(key);
-
-        if (draft) {
-          patchRow(item.nmId, { isActive: draft.originalIsActive }, item.sid);
-        }
-      });
-      draftItems.forEach((draft) => {
-        if (!resolvedKeys.has(getActiveSkuDraftKey(draft.sid, draft.nmId))) {
-          patchRow(draft.nmId, { isActive: draft.originalIsActive }, draft.sid);
-        }
+        resolvedKeys.add(getActiveSkuDraftKey(item.sid, item.nmId));
       });
 
-      setDrafts(new Map());
       applySummary(response.summary);
 
-      return {
-        applied: response.applied.length,
-        skipped: response.skipped,
-        cabinets: response.summary.cabinets,
-      };
-    } catch (error) {
-      handleRequestError(error, 'Не удалось сохранить активные SKU');
-      throw error;
-    }
-  }, [applySummary, drafts, handleRequestError, patchRow, workspaceId]);
+      return resolvedKeys;
+    },
+    [applySummary, patchRow],
+  );
+
+  const saveActiveSkuItems = useCallback(
+    async (items: WbCardsFilterTrackedItem[]): Promise<ActiveSkuSaveResult | null> => {
+      const response = await persistActiveSkuItems(items);
+
+      if (!response) return null;
+
+      const resolvedKeys = applyActiveSkuResponse(response);
+
+      if (resolvedKeys.size > 0) {
+        setDrafts((prev) => {
+          const next = new Map(prev);
+
+          resolvedKeys.forEach((key) => next.delete(key));
+
+          return next;
+        });
+      }
+
+      return mapResponseToSaveResult(response);
+    },
+    [applyActiveSkuResponse, persistActiveSkuItems],
+  );
+
+  const saveActiveSkuChanges = useCallback(async (): Promise<ActiveSkuSaveResult | null> => {
+    const draftItems = Array.from(drafts.values());
+    const response = await persistActiveSkuItems(
+      draftItems.map(({ sid, nmId, isActive }) => ({ sid, nmId, isActive })),
+    );
+
+    if (!response) return null;
+
+    const resolvedKeys = applyActiveSkuResponse(response);
+
+    response.skipped.forEach((item) => {
+      const draft = drafts.get(getActiveSkuDraftKey(item.sid, item.nmId));
+
+      if (draft) {
+        patchRow(item.nmId, { isActive: draft.originalIsActive }, item.sid);
+      }
+    });
+    draftItems.forEach((draft) => {
+      if (!resolvedKeys.has(getActiveSkuDraftKey(draft.sid, draft.nmId))) {
+        patchRow(draft.nmId, { isActive: draft.originalIsActive }, draft.sid);
+      }
+    });
+
+    setDrafts(new Map());
+
+    return mapResponseToSaveResult(response);
+  }, [applyActiveSkuResponse, drafts, patchRow, persistActiveSkuItems]);
 
   return {
     cabinets,
@@ -159,5 +206,6 @@ export function useActiveSku({
     toggleActiveSkuRow,
     cancelActiveSkuChanges,
     saveActiveSkuChanges,
+    saveActiveSkuItems,
   };
 }

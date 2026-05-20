@@ -1,3 +1,8 @@
+import type {
+  WbUnitFacetedOptionBase,
+  WbUnitFilterOptions,
+  WbUnitNmIdFacetedOption,
+} from '@/api';
 import type { FilterSource } from '@/features/filter-controller';
 import type { filterFields, frontFilters } from './filter.types';
 
@@ -30,13 +35,6 @@ export function buildSlFiltersForOptions(
 
   return sl;
 }
-
-export type UnitFacetOption = {
-  title: string;
-  value: string | number;
-  vendorCode?: string;
-  imageUrl?: string;
-};
 
 const filterTypeToApiKey: Record<string, string> = {
   vendorCode: 'vendorCode',
@@ -74,16 +72,18 @@ export function filterFieldsToSources(ff: filterFields): FilterSource[] {
 }
 
 export function mapUnitOptionsToFilterFields(
-  options: Record<string, UnitFacetOption[] | undefined>,
+  options: WbUnitFilterOptions,
 ): filterFields {
-  const mapList = (rows?: UnitFacetOption[]) =>
+  const mapList = (rows?: WbUnitFacetedOptionBase[]) =>
     (rows ?? []).map((o) => ({ title: o.title, value: String(o.value) }));
-  const mapNmIdList = (rows?: UnitFacetOption[]) =>
+  const mapNmIdList = (rows?: WbUnitNmIdFacetedOption[]) =>
     (rows ?? []).map((o) => ({
       title: o.vendorCode ?? o.title,
       value: String(o.value),
       vendorCode: o.vendorCode,
       imageUrl: o.imageUrl,
+      sid: o.sid,
+      isActive: o.isActive,
     }));
 
   return {

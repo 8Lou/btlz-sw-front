@@ -23,6 +23,19 @@ export function getHeaderGridTemplateRows<TRowData extends RowData>(
   return override ?? `repeat(${headerGroups.length}, auto)`;
 }
 
+/** Число строк шапки для gridRowEnd / lastHeaderGridLine
+ * Без headerGridRows - headerGroups.length(при collapse групп колонок нужен явный override, иначе сетка сожмётся) */
+export function getConfiguredHeaderRowCount<TRowData extends RowData>(
+  headerGroups: HeaderGroup<TRowData>[],
+  headerGridRows?: string,
+): number {
+  if (headerGridRows) {
+    return headerGridRows.trim().split(/\s+/).filter(Boolean).length;
+  }
+
+  return headerGroups.length;
+}
+
 // ─── Per-cell grid placement ─────────────────────────────────────────────────
 
 export function getHeaderCellGridStyle<TRowData extends RowData>(
