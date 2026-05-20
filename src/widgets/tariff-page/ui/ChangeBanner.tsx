@@ -8,12 +8,19 @@ interface Props {
   classification: ChangeClassification;
   daysRemaining: number | null;
   subscriptionEndIso: string | null;
+  explicitRenewal?: boolean;
 }
 
-export const ChangeBanner = ({ classification, daysRemaining, subscriptionEndIso }: Props) => {
-  const { isUpgrade, isDowngrade, isSameTariff } = classification;
+export const ChangeBanner = ({
+  classification,
+  daysRemaining,
+  subscriptionEndIso,
+  explicitRenewal = false,
+}: Props) => {
+  const { isUpgrade, isDowngrade, isSameTariff, isRenewal } = classification;
+  const showRenewal = explicitRenewal || isRenewal || isSameTariff;
 
-  if (!isUpgrade && !isDowngrade && !isSameTariff) return null;
+  if (!isUpgrade && !isDowngrade && !showRenewal) return null;
 
   if (isUpgrade) {
     return (
@@ -54,7 +61,7 @@ export const ChangeBanner = ({ classification, daysRemaining, subscriptionEndIso
         )}
         role="status"
       >
-        Продление подписки до {formatRuDate(subscriptionEndIso)}
+        Продление подписки. Новый период начнётся после {formatRuDate(subscriptionEndIso)}.
       </div>
     );
   }
@@ -67,7 +74,8 @@ export const ChangeBanner = ({ classification, daysRemaining, subscriptionEndIso
       )}
       role="status"
     >
-      Продление будет доступно за {RENEWAL_CHECKOUT_MAX_DAYS} дней до окончания ({formatRuDate(subscriptionEndIso)})
+      Продление будет доступно за {RENEWAL_CHECKOUT_MAX_DAYS} дней до окончания (
+      {formatRuDate(subscriptionEndIso)})
     </div>
   );
 };

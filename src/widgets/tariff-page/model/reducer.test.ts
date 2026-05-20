@@ -66,6 +66,18 @@ describe('tariffPageReducer', () => {
     expect(s.draft).toBeNull();
   });
 
+  it('ENTER_DOKUPKA_MODE: dokupka intent', () => {
+    const c = cab({
+      sid: 'x',
+      activeSubscription: activeSub({ tariff: 'pro' }),
+    });
+    const s = tariffPageReducer(tariffPageInitialState, { type: 'ENTER_DOKUPKA_MODE', cabinet: c });
+
+    expect(s.mode).toBe('edit');
+    expect(s.editIntent).toBe('dokupka');
+    expect(s.draft?.explicitRenewal).toBe(false);
+  });
+
   it('ENTER_EDIT_MODE: без подписки — Pro по умолчанию', () => {
     const c = cab({ sid: 'x', activeSubscription: null });
     const s = tariffPageReducer(tariffPageInitialState, { type: 'ENTER_EDIT_MODE', cabinet: c });

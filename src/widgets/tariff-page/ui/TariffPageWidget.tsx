@@ -37,7 +37,7 @@ export const TariffPageWidget = ({ workspaceId }: Props) => {
   const subtab = useMemo(() => normalizeSubtab(searchParams.get('subtab')), [searchParams]);
   const showNoSubscriptionBanner = searchParams.get('reason') === SUBSCRIPTION_PAYWALL_REASON;
   const { data: cabinets, isPending, isError, refetch } = useWorkspaceCabinets();
-  const { state, dispatch, activeCabinet, draft } = useTariffPageState(cabinets);
+  const { state, dispatch, activeCabinet, draft, editIntent } = useTariffPageState(cabinets);
   const [promoInput, setPromoInput] = useState('');
   const prevModeRef = useRef(state.mode);
 
@@ -109,20 +109,41 @@ export const TariffPageWidget = ({ workspaceId }: Props) => {
                 draft && (
                   <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
                     <div className="space-y-4">
-                      <TariffSelector cabinet={activeCabinet} draft={draft} dispatch={dispatch} />
+                      <TariffSelector
+                        cabinet={activeCabinet}
+                        draft={draft}
+                        editIntent={editIntent}
+                        dispatch={dispatch}
+                      />
                       <DurationTabs
                         tariff={draft.tariff}
                         value={draft.durationDays}
                         onChange={handleDurationChange}
                       />
-                      <ModulesPicker draft={draft} dispatch={dispatch} />
-                      <SkuPacksPicker draft={draft} dispatch={dispatch} />
-                      <ExtraUsersPicker draft={draft} dispatch={dispatch} />
+                      <ModulesPicker
+                        draft={draft}
+                        cabinet={activeCabinet}
+                        editIntent={editIntent}
+                        dispatch={dispatch}
+                      />
+                      <SkuPacksPicker
+                        draft={draft}
+                        cabinet={activeCabinet}
+                        editIntent={editIntent}
+                        dispatch={dispatch}
+                      />
+                      <ExtraUsersPicker
+                        draft={draft}
+                        cabinet={activeCabinet}
+                        editIntent={editIntent}
+                        dispatch={dispatch}
+                      />
                     </div>
                     <SummaryPanel
                       draft={draft}
                       cabinet={activeCabinet}
                       allCabinets={cabinets}
+                      editIntent={editIntent}
                       workspaceId={workspaceId}
                       appliedPromo={state.appliedPromo}
                       promoInput={promoInput}
