@@ -20,6 +20,8 @@ export interface TableConfig {
   enableLeftShadow?: boolean;
   headerDropShadowPinnedColumnOnly?: boolean;
   enableStickyColumns?: boolean;
+  /** Значение `grid-template-rows` для thead. Если задано число строк для placement 
+   * берётся из подсчёта токенов (getConfiguredHeaderRowCount) */
   headerGridRows?: string;
   tableClassName?: string;
   enableSectionBarRowSpan?: boolean;
