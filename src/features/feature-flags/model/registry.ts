@@ -276,6 +276,14 @@ export const FLAG_REGISTRY = {
     defaultValue: false,
     ticket: '!420',
   },
+  FEAT_TARIFFS: {
+    key: 'feat.tariffs',
+    label: 'Тарифы',
+    description: 'Вкладка «Тариф» в профиле, оплата и блокировка разделов без активной подписки',
+    category: 'feature',
+    defaultValue: true,
+    ticket: '65025784',
+  },
 } as const satisfies Record<string, FeatureFlagDefinition>;
 
 export type FeatureFlagKey = keyof typeof FLAG_REGISTRY;

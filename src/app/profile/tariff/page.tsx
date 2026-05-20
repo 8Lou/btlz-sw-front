@@ -2,16 +2,16 @@
 
 import { Suspense, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { TariffsFeatureGuard } from '@/features/feature-flags';
 import { workspaceTariffPaywallUrl } from '@/routes/routes';
 import Spinner from '@/shared/ui/spinner/Spinner';
 
 const ProfileTariffRedirectInner = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const wid = searchParams.get('wid');
 
   useEffect(() => {
-    const wid = searchParams.get('wid');
-
     if (!wid) {
       router.replace('/');
 
@@ -19,15 +19,26 @@ const ProfileTariffRedirectInner = () => {
     }
 
     router.replace(workspaceTariffPaywallUrl(wid));
-  }, [router, searchParams]);
+  }, [router, wid]);
 
   return <Spinner />;
+};
+
+const ProfileTariffPageInner = () => {
+  const searchParams = useSearchParams();
+  const wid = searchParams.get('wid') ?? undefined;
+
+  return (
+    <TariffsFeatureGuard workspaceId={wid}>
+      <ProfileTariffRedirectInner />
+    </TariffsFeatureGuard>
+  );
 };
 
 export default function ProfileTariffPage() {
   return (
     <Suspense fallback={<Spinner />}>
-      <ProfileTariffRedirectInner />
+      <ProfileTariffPageInner />
     </Suspense>
   );
 }

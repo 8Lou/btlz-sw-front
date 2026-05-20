@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import { MockPaymentPageClient } from './MockPaymentPageClient';
+import { TariffsFeatureGuard } from '@/features/feature-flags';
 import { USE_BILLING_API_MOCK } from '@/shared/config/billing';
 
 interface PageProps {
@@ -12,5 +13,9 @@ export default async function MockPaymentPage(props: PageProps) {
 
   const { id } = await props.params;
 
-  return <MockPaymentPageClient orderId={id} />;
+  return (
+    <TariffsFeatureGuard>
+      <MockPaymentPageClient orderId={id} />
+    </TariffsFeatureGuard>
+  );
 }

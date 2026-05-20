@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 
+import { TariffsFeatureGuard } from '@/features/feature-flags';
 import { profileTariffReturnHref } from '@/routes/routes';
 
 const TariffPaymentCancelContent = () => {
@@ -27,6 +28,17 @@ const TariffPaymentCancelContent = () => {
   );
 };
 
+const TariffPaymentCancelPageInner = () => {
+  const searchParams = useSearchParams();
+  const wid = searchParams.get('wid') ?? undefined;
+
+  return (
+    <TariffsFeatureGuard workspaceId={wid}>
+      <TariffPaymentCancelContent />
+    </TariffsFeatureGuard>
+  );
+};
+
 export default function TariffPaymentCancelPage() {
   return (
     <Suspense
@@ -36,7 +48,7 @@ export default function TariffPaymentCancelPage() {
         </div>
       }
     >
-      <TariffPaymentCancelContent />
+      <TariffPaymentCancelPageInner />
     </Suspense>
   );
 }

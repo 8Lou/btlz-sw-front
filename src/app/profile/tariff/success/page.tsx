@@ -6,6 +6,7 @@ import { Suspense, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { useOrderStatus } from '@/entities/billing-order';
+import { TariffsFeatureGuard } from '@/features/feature-flags';
 import { profileTariffReturnHref, routes } from '@/routes/routes';
 
 const TariffPaymentSuccessContent = () => {
@@ -98,6 +99,17 @@ const TariffPaymentSuccessContent = () => {
   return null;
 };
 
+const TariffPaymentSuccessPageInner = () => {
+  const searchParams = useSearchParams();
+  const wid = searchParams.get('wid') ?? undefined;
+
+  return (
+    <TariffsFeatureGuard workspaceId={wid}>
+      <TariffPaymentSuccessContent />
+    </TariffsFeatureGuard>
+  );
+};
+
 export default function TariffPaymentSuccessPage() {
   return (
     <Suspense
@@ -108,7 +120,7 @@ export default function TariffPaymentSuccessPage() {
         </div>
       }
     >
-      <TariffPaymentSuccessContent />
+      <TariffPaymentSuccessPageInner />
     </Suspense>
   );
 }

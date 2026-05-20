@@ -1,5 +1,9 @@
 import { SUBSCRIPTION_GUARD_ROUTE_PREFIXES } from '@/features/billing-access';
-import { isPageRouteAllowedForMiddleware } from '@/features/feature-flags/lib/readFeatureFlagsForMiddleware';
+import {
+  isPageRouteAllowedForMiddleware,
+  readFeatureFlagsForMiddleware,
+} from '@/features/feature-flags/lib/readFeatureFlagsForMiddleware';
+import { resolveTariffsEnabled } from '@/features/feature-flags/lib/resolveTariffsEnabled';
 import { profileTariffEntryUrl, routes } from '@/routes/routes';
 import { parseWorkspaceIdFromPathname } from '@/shared/utils/parseWorkspaceId';
 import type { NextRequest } from 'next/server';
@@ -47,7 +51,10 @@ export async function middleware(request: NextRequest) {
   const workspaceId = parseWorkspaceIdFromPathname(pathname);
 
   if (await isPageRouteAllowedForMiddleware(request, pathname, workspaceId)) {
-    if (workspaceId && pathnameHasSubscriptionGuard(pathname)) {
+    const flags = await readFeatureFlagsForMiddleware(request);
+    const tariffsEnabled = resolveTariffsEnabled(flags, workspaceId);
+
+    if (tariffsEnabled && workspaceId && pathnameHasSubscriptionGuard(pathname)) {
       const active = await workspaceHasActiveSubscriptionFromApi(request, workspaceId);
 
       if (active !== true) {

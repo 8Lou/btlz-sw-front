@@ -15,7 +15,7 @@ import PersonalData from '@/app/settings/components/PersonalData/PersonalData';
 import TokensAndCabinets from '@/app/settings/components/TokensAndCabinets/TokensAndCabinets';
 import UsersAndRoles from '@/app/settings/components/UsersAndRoles/UsersAndRoles';
 import TaxRate from '@/app/settings/components/TaxRate/TaxRate';
-import { isPageEnabled } from '@/shared/guards/enabledPages';
+import { useTariffsEnabled } from '@/features/feature-flags';
 import { SettingsTab, UserRow, Cabinet, Role } from '@/app/settings/types/types';
 import { getUsers } from '@/api/api';
 import { TariffPageWidget } from '@/widgets/tariff-page';
@@ -96,9 +96,7 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
   const { loading: workspaceLoading, error: workspaceError } = useWorkspace();
   const [justUpdated, setJustUpdated] = useState(false);
   const [notFound, setNotFound] = useState(false);
-  const [activeTab, setActiveTab] = useState<SettingsTab>(() =>
-    getTabFromString(tabParam, isPageEnabled('tariffs', undefined)),
-  );
+  const [activeTab, setActiveTab] = useState<SettingsTab>(() => getTabFromString(tabParam, true));
   const hasHandledError = useRef(false);
   const [users, setUsers] = useState<UserRow[]>([]);
   const hasFetchedUsers = useRef(false);
@@ -107,8 +105,7 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
 
   const workspaceIdNum =
     workspaceId !== undefined && workspaceId !== '' ? Number(workspaceId) : undefined;
-  const tariffsEnabled = isPageEnabled(
-    'tariffs',
+  const tariffsEnabled = useTariffsEnabled(
     workspaceIdNum !== undefined && Number.isFinite(workspaceIdNum) ? workspaceIdNum : undefined,
   );
 
