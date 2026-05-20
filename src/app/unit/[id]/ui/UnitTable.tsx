@@ -110,6 +110,7 @@ export default function UnitTable({
           config={tableConfig}
           table={table}
           isLoading={isLoading}
+          isSubLoading={isLoadingMore}
           className="h-full"
           slots={{ RowWrapper }}
           renderExpandedRow={renderExpandedRow}

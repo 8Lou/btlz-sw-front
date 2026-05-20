@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-table';
 import clsx from 'clsx';
 import React from 'react';
+import Spinner from '@/shared/ui/spinner/Spinner';
 import { InfoTooltip } from '../tooltip';
 import { TableConfig } from './config';
 import TableLoadingOverlay from './TableLoadingOverlay';
@@ -44,6 +45,7 @@ interface Props<TRowData extends RowData> extends ExpandedRowPluginProps<TRowDat
   className?: string;
   config?: TableConfig;
   isLoading?: boolean;
+  isSubLoading?: boolean;
   slots?: TableSlots<TRowData>;
   getIsHighlighted?: (row: Row<TRowData>) => boolean;
   renderPinnedRow?: (props: PinnedRowRenderProps<TRowData>) => React.ReactNode;
@@ -151,6 +153,7 @@ const TanstackTable = <TRowData extends RowData>({
     enableVirtualization: true,
   },
   isLoading = false,
+  isSubLoading = false,
   slots,
   getIsHighlighted,
   renderExpandedRow,
@@ -434,6 +437,13 @@ const TanstackTable = <TRowData extends RowData>({
           />
         </table>
       </div>
+      {isSubLoading && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center py-6 ">
+          <div className="flex items-center justify-center rounded-full bg-white p-2">
+            <Spinner size={60} />
+          </div>
+        </div>
+      )}
       {isLoading && <TableLoadingOverlay />}
     </div>
   );
