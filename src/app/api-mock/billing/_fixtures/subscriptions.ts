@@ -17,7 +17,7 @@ const proStarts = '2026-05-01T00:00:00.000Z';
 const microStarts = '2026-05-02T12:00:00.000Z';
 
 const proExpires = new Date(new Date(proStarts).getTime() + 360 * DAY_MS).toISOString();
-const microExpires = new Date(new Date(microStarts).getTime() + 30 * DAY_MS).toISOString();
+const microExpires = new Date(Date.now() + 1 * DAY_MS).toISOString();
 
 const proSku: Record<SkuPackSize, number> = {
   ...skuZeros(),

@@ -27,12 +27,19 @@ export interface CabinetConfig {
   modules: Record<ModuleKey, boolean>;
   skuPacks: Record<SkuPackSize, number>;
   extraUsers: number;
+  activateModuleToday: Record<ModuleKey, boolean>;
+  activateSkuPackToday: Record<SkuPackSize, boolean>;
+  activateExtraUsersToday: boolean;
+  explicitRenewal: boolean;
 }
 
 export interface Subscription {
   tariff: TariffKey;
   durationDays: DurationDays;
   daysRemaining: number;
+  modules: Record<ModuleKey, boolean>;
+  skuPacks: Record<SkuPackSize, number>;
+  extraUsers: number;
 }
 
 export interface BillingCabinet {
@@ -53,6 +60,19 @@ export interface SkuPackCalc {
   total: number;
 }
 
+export interface ActivateTodayModuleLine {
+  key: ModuleKey;
+  days: number;
+  total: number;
+}
+
+export interface ActivateTodaySkuLine {
+  size: SkuPackSize;
+  qty: number;
+  days: number;
+  total: number;
+}
+
 export interface CabinetCalc {
   cabinetId: string;
   baseRaw: number;
@@ -63,13 +83,47 @@ export interface CabinetCalc {
   skuPacksTotal: number;
   extraUsersTotal: number;
   extraUserUnitRub: number;
+  activateTodayModules: ActivateTodayModuleLine[];
+  activateTodaySkuPacks: ActivateTodaySkuLine[];
+  activateTodayExtraUsersDelta: number;
+  activateTodayExtraUsersTotal: number;
+  activateTodayTotal: number;
   credit: number;
   creditDays: number;
   promoDiscount: number;
   subtotal: number;
   isUpgrade: boolean;
+  isRenewal: boolean;
   durationDiscount: number;
   cabinetDiscount: number;
+}
+
+export interface InlineDokupkaModuleLine {
+  key: ModuleKey;
+  days: number;
+  dDisc: number;
+  gross: number;
+  discountRub: number;
+  total: number;
+}
+
+export interface InlineDokupkaCalc {
+  cabinetId: string;
+  tariff: TariffKey;
+  daysRemaining: number;
+  needsBundledRenewal: boolean;
+  bundledRenewalDays: number;
+  effectiveDays: number;
+  modules: InlineDokupkaModuleLine[];
+  modulesGross: number;
+  modulesDiscountRub: number;
+  modulesTotal: number;
+  skuPacks: SkuPackCalc[];
+  skuPacksTotal: number;
+  extraUsersDelta: number;
+  extraUsersTotal: number;
+  bundledTariffPrice: number;
+  subtotal: number;
 }
 
 export type ValidatedPromocode =
@@ -88,4 +142,5 @@ export interface ChangeClassification {
   isUpgrade: boolean;
   isDowngrade: boolean;
   isSameTariff: boolean;
+  isRenewal: boolean;
 }

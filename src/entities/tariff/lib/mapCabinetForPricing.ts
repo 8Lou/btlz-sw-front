@@ -15,6 +15,9 @@ function toPricingSubscription(sub: NonNullable<CabinetEntity['activeSubscriptio
     tariff: sub.tariff,
     durationDays: sub.durationDays,
     daysRemaining,
+    modules: { ...sub.modules },
+    skuPacks: { ...sub.sku_packs },
+    extraUsers: sub.extra_users,
   };
 }
 

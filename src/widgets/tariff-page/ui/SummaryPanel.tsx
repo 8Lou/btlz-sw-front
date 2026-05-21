@@ -5,6 +5,7 @@ import type { BillingCabinet } from '@/entities/cabinet';
 import type { PromoCode } from '@/entities/billing-promo';
 import {
   calcCabinet,
+  calcInlineDokupka,
   classifyChange,
   mapCabinetsForPricing,
   totalActiveProCabinets,
@@ -93,6 +94,17 @@ export const SummaryPanel = ({
       appliedPromo,
     );
   }, [draft, pricing, totalPro, activeSubscriptionForCredit, appliedPromo]);
+
+  const inlineDokupka = useMemo(() => {
+    if (!pricing || !pricingCabinetForDraft) return null;
+
+    return calcInlineDokupka({
+      config: draft,
+      cabinet: pricingCabinetForDraft,
+      durationDays: draft.durationDays,
+      pricing,
+    });
+  }, [draft, pricing, pricingCabinetForDraft]);
 
   const { eligible, reason } = useCheckoutEligibility(draft, cabinet);
 
@@ -235,6 +247,68 @@ export const SummaryPanel = ({
           }
           amount={formatCurrencyRub(breakdown.extraUsersTotal)}
         />
+
+        {breakdown.activateTodayTotal > 0 ? (
+          <section className="space-y-2">
+            <h3 className={SECTION_HEADING_CLASS}>Активация с сегодня</h3>
+            <div className="space-y-2">
+              {breakdown.activateTodayModules.map(({ key, days, total }) => (
+                <SummaryLineItem
+                  key={key}
+                  label={`${MODULE_LABEL[key]} (${days} дн.)`}
+                  amount={formatCurrencyRub(total)}
+                />
+              ))}
+              {breakdown.activateTodaySkuPacks.map(({ size, qty, days, total }) => (
+                <SummaryLineItem
+                  key={size}
+                  label={`SKU +${size} × ${qty} (${days} дн.)`}
+                  amount={formatCurrencyRub(total)}
+                />
+              ))}
+              {breakdown.activateTodayExtraUsersTotal > 0 ? (
+                <SummaryLineItem
+                  label={`Доп. пользователи +${breakdown.activateTodayExtraUsersDelta}`}
+                  amount={formatCurrencyRub(breakdown.activateTodayExtraUsersTotal)}
+                />
+              ) : null}
+            </div>
+          </section>
+        ) : null}
+
+        {inlineDokupka ? (
+          <section className="space-y-2">
+            <h3 className={SECTION_HEADING_CLASS}>Докупка к подписке</h3>
+            <div className="space-y-2">
+              {inlineDokupka.modules.map(({ key, days, total }) => (
+                <SummaryLineItem
+                  key={key}
+                  label={`${MODULE_LABEL[key]} (${days} дн.)`}
+                  amount={formatCurrencyRub(total)}
+                />
+              ))}
+              {inlineDokupka.skuPacks.map(({ size, qty, total }) => (
+                <SummaryLineItem
+                  key={size}
+                  label={`SKU +${size} × ${qty}`}
+                  amount={formatCurrencyRub(total)}
+                />
+              ))}
+              {inlineDokupka.extraUsersTotal > 0 ? (
+                <SummaryLineItem
+                  label={`Доп. пользователи +${inlineDokupka.extraUsersDelta}`}
+                  amount={formatCurrencyRub(inlineDokupka.extraUsersTotal)}
+                />
+              ) : null}
+              {inlineDokupka.bundledTariffPrice > 0 ? (
+                <SummaryLineItem
+                  label="Продление тарифа (бандл)"
+                  amount={formatCurrencyRub(inlineDokupka.bundledTariffPrice)}
+                />
+              ) : null}
+            </div>
+          </section>
+        ) : null}
 
         <div className="space-y-4 border-t border-gray-200 pt-4">
           <section className="space-y-2">

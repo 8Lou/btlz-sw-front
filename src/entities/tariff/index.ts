@@ -1,9 +1,12 @@
 export type {
+  ActivateTodayModuleLine,
+  ActivateTodaySkuLine,
   BillingCabinet,
   CabinetCalc,
   CabinetConfig,
   ChangeClassification,
   DurationDays,
+  InlineDokupkaCalc,
   ModuleCalc,
   ModuleKey,
   PricingConfig,
@@ -20,11 +23,17 @@ export {
   cabinetCountDiscount,
   calcCabinet,
   calcCredit,
+  calcInlineDokupka,
   calcTotal,
   classifyChange,
   durationDiscount,
+  getDurationDiscountByDays,
+  INLINE_DOKUPKA_BUNDLE_DAYS,
+  INLINE_DOKUPKA_BUNDLE_THRESHOLD_DAYS,
   totalActiveProCabinets,
 } from './lib/pricing';
+
+export { withDefaultActivateFlags } from './lib/defaultActivateFlags';
 
 export { mapCabinetsForPricing } from './lib/mapCabinetForPricing';
 
