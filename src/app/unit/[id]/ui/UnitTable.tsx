@@ -14,7 +14,7 @@ import useExpenseAccountingStore from '@/app/unit/[id]/model/useExpenseAccountin
 import ExpenseAccountingRow from '@/app/unit/[id]/ui/ExpenseAccountingRow';
 import { useUnitTableConfig } from '@/app/unit/[id]/ui/useUnitTableConfig';
 
-const LOAD_MORE_THRESHOLD_PX = 600;
+const LOAD_MORE_TRIGGER_OFFSET_PX = 10;
 
 const defaultStore = createEditableCellStore<UnitRow, number | null>();
 
@@ -57,6 +57,8 @@ export default function UnitTable({
   const editableCellStore = useCreateEditableCellStore<UnitRow, number | null>();
   const { activeNmId } = useExpenseAccountingStore();
   const tableConfig = useUnitTableConfig(hasMore);
+  const loadMoreThresholdPx =
+    LOAD_MORE_TRIGGER_OFFSET_PX + (tableConfig.trailingEmptySpacePx ?? 0);
 
   const wrapperCallbackRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -82,7 +84,7 @@ export default function UnitTable({
       const distanceToBottom =
         scrollContainer.scrollHeight - scrollContainer.scrollTop - scrollContainer.clientHeight;
 
-      if (distanceToBottom > LOAD_MORE_THRESHOLD_PX) {
+      if (distanceToBottom > loadMoreThresholdPx) {
         return;
       }
 
@@ -101,7 +103,7 @@ export default function UnitTable({
     return () => {
       scrollContainer.removeEventListener('scroll', handleScroll);
     };
-  }, [table, hasMore, isLoadingMore, onLoadMore, scrollContainerRef]);
+  }, [table, hasMore, isLoadingMore, loadMoreThresholdPx, onLoadMore, scrollContainerRef]);
 
   return (
     <UnitEditingContext value={editableCellStore}>
