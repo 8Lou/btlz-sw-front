@@ -203,11 +203,10 @@ export interface ChecklistDay {
   ctrSearchManual: number;
   ctrSearchManualSubjectDiff?: number | null;
   cpmSearchManual: GradientValue;
-  // TODO: `profit_plan` / `profit_plan_complete_perc` пока без бэка, заложены в модель.
   // TODO: условное форматирование «Позиции в поиске» в UI невозможно до появления в API полей,
   //   от которых зависит расчёт (сравнение FC с FB, условие по колонке F в спецификации Google Sheets).
-  profit_plan?: number;
-  profit_plan_complete_perc?: number;
+  profitPlan?: GradientValue;
+  profitFulfilled?: GradientValue;
   advSumRsAuto: number;
   cpcRsAuto: GradientValue;
   ctrRsAuto: number;
