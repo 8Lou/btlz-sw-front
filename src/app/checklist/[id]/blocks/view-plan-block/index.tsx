@@ -9,6 +9,7 @@ import {
 import { columnHelper } from '@/app/checklist/[id]/columns/utils';
 import type { ChecklistRow } from '@/app/checklist/[id]/model/ChecklistRow';
 import type { ChecklistTableBlock } from '@/app/checklist/[id]/blocks/types';
+import { unwrapChecklistNumeric } from '@/app/checklist/[id]/model/unwrapChecklistNumeric';
 
 export const VIEW_PLAN_SECTION_BACKGROUND = 'var(--color-yellow-150)';
 const VIEW_PLAN_HEADER_BG_CLASS = '!bg-yellow-150';
@@ -25,11 +26,10 @@ const STYLES = {
 } as const;
 
 /**
- * TODO: `profit_plan` / `profit_plan_complete_perc` пока без бэка (см. модель).
  * TODO: условное форматирование ячеек блока не реализовано: нет всех полей ответа API, от которых зависит расчёт.
  */
-const COL_PLAN = 'profit_plan' as const;
-const COL_COMPLETE_PERC = 'profit_plan_complete_perc' as const;
+const COL_PLAN = 'profitPlan' as const;
+const COL_COMPLETE_PERC = 'profitFulfilled' as const;
 
 const renderHeaderTitle = (title: string) => (
   <div className={STYLES.cell}>
@@ -37,7 +37,7 @@ const renderHeaderTitle = (title: string) => (
   </div>
 );
 
-const profitPlanColumn = columnHelper.accessor((row: ChecklistRow) => row.profit_plan, {
+const profitPlanColumn = columnHelper.accessor((row: ChecklistRow) => row.profitPlan, {
   id: COL_PLAN,
   header: () => (
     <div className="relative flex min-h-0 h-full w-full flex-col" data-column-id={COL_PLAN}>
@@ -58,15 +58,15 @@ const profitPlanColumn = columnHelper.accessor((row: ChecklistRow) => row.profit
       'Зелёный - план выполнен\n',
     showSortIcon: false,
     getExportValue: (cell) => {
-      const raw = cell.getValue();
+      const raw = unwrapChecklistNumeric(cell.getValue());
 
-      return typeof raw === 'number' ? (formatNumber(raw) ?? '') : '';
+      return raw === null ? '' : (formatNumber(raw) ?? '');
     },
   },
   cell: (ctx) => {
-    const raw = ctx.getValue();
+    const raw = unwrapChecklistNumeric(ctx.getValue());
     const text = formatValueOrDash(
-      typeof raw === 'number' && Number.isFinite(raw) ? raw : null,
+      raw ?? null,
       (v) => formatCurrencyRubNullable(v) ?? '',
     );
 
@@ -75,7 +75,7 @@ const profitPlanColumn = columnHelper.accessor((row: ChecklistRow) => row.profit
 });
 
 const profitPlanCompletePercColumn = columnHelper.accessor(
-  (row: ChecklistRow) => row.profit_plan_complete_perc,
+  (row: ChecklistRow) => row.profitFulfilled,
   {
     id: COL_COMPLETE_PERC,
     header: () => (
@@ -100,15 +100,15 @@ const profitPlanCompletePercColumn = columnHelper.accessor(
         'Зелёный - план выполнен\n',
       showSortIcon: false,
       getExportValue: (cell) => {
-        const raw = cell.getValue();
+        const raw = unwrapChecklistNumeric(cell.getValue());
 
-        return typeof raw === 'number' ? formatPercent(raw) : '';
+        return raw === null ? '' : formatPercent(raw);
       },
     },
     cell: (ctx) => {
-      const raw = ctx.getValue();
+      const raw = unwrapChecklistNumeric(ctx.getValue());
       const text = formatValueOrDash(
-        typeof raw === 'number' && Number.isFinite(raw) ? raw : null,
+        raw ?? null,
         (v) => formatPercent(v),
       );
 
