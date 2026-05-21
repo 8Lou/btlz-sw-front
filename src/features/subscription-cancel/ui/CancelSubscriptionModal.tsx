@@ -27,7 +27,7 @@ const CANCEL_REASON_OPTIONS: CancelReasonOption[] = [
 ];
 
 const WARNING_COPY =
-  'После отмены данные перестанут загружаться, аналитика приостановится. Подписка сохранит доступ до конца оплаченного периода, автопродление будет отключено.';
+  'Текущая подписка останется активной до даты окончания — доступ и данные сохранятся. После этой даты автоматическое списание не произойдёт; для продолжения работы нужно оформить новую подписку.';
 
 interface Props {
   isOpen: boolean;
@@ -54,7 +54,7 @@ export const CancelSubscriptionModal = ({ isOpen, onClose, cabinet }: Props) => 
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Отмена подписки"
+      title="Отключение автопродления"
       xVisible
       closeOnOverlayClick
       size="md"
@@ -68,14 +68,14 @@ export const CancelSubscriptionModal = ({ isOpen, onClose, cabinet }: Props) => 
               Вернуться
             </Button>
             <Button type="button" variant="primary" size="sm" onClick={handleNext}>
-              Да, отменить
+              Да, отключить
             </Button>
           </div>
         </div>
       ) : (
         <div className="space-y-4">
           <fieldset>
-            <legend className="mb-3 text-sm font-medium text-gray-900">Почему отменяете?</legend>
+            <legend className="mb-3 text-sm font-medium text-gray-900">Почему отключаете?</legend>
             <ul className="space-y-2">
               {CANCEL_REASON_OPTIONS.map((opt) => (
                 <li key={opt.reason}>
@@ -129,7 +129,7 @@ export const CancelSubscriptionModal = ({ isOpen, onClose, cabinet }: Props) => 
               onClick={handleConfirmCancelClick}
               className="bg-danger-600! hover:bg-danger-700! active:bg-danger-700! focus-visible:outline-danger-600!"
             >
-              Отменить подписку
+              Отключить автопродление
             </Button>
           </div>
         </div>
