@@ -5,7 +5,6 @@ import type { Workspace } from '@/contexts/WorkspaceContext';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
 import { useFilterController } from '@/features/filter-controller';
-import FilterIcon from '@/icons/FilterIcon';
 import { FilterPopoverContent, FilterPopoverTrigger } from '@/shared/ui/filter-popover';
 import type { FilterPopoverRenderContext } from '@/shared/ui/filter-popover/FilterPopoverTrigger';
 import { useCallback, useMemo, useState } from 'react';
@@ -30,13 +29,7 @@ export const ActiveSkuPickerButton = ({ workspace, disabled = false, onSave }: P
 
   const activeSkuIdsSeed = useMemo(() => getActiveSkuIdsSeed(filtersData), [filtersData]);
 
-  const {
-    filterProps,
-    reset,
-    persist,
-    getSelectedSkuItems,
-    getAllSkuItems,
-  } = useFilterController({
+  const { filterProps, reset, persist, getSelectedSkuItems, getAllSkuItems } = useFilterController({
     filterSources: filtersData,
     skuFilterSources: appliedFiltersData ?? filtersData,
     onCategoryFiltersChange: handleCategoryFiltersChange,
@@ -89,11 +82,7 @@ export const ActiveSkuPickerButton = ({ workspace, disabled = false, onSave }: P
       open={isOpen}
       onOpenChange={setIsOpen}
       content={(ctx) => (
-        <FilterPopoverContent
-          {...filterProps}
-          onApply={() => handleApply(ctx)}
-          onReset={reset}
-        />
+        <FilterPopoverContent {...filterProps} onApply={() => handleApply(ctx)} onReset={reset} />
       )}
     />
   );
