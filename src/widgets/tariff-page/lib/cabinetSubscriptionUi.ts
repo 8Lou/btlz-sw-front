@@ -2,15 +2,15 @@ import { format, parseISO } from 'date-fns';
 import type { BillingCabinet } from '@/entities/cabinet';
 import type { TariffKey } from '@/entities/tariff';
 import { TARIFF_NAMES } from '@/entities/tariff';
+import { RENEWAL_CHECKOUT_MAX_DAYS } from '@/shared/config/billing';
+import { MS_PER_DAY } from '@/shared/consts/timeConstants';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-export const RENEWAL_CHECKOUT_MAX_DAYS = 7;
+export { RENEWAL_CHECKOUT_MAX_DAYS };
 
 export function fullDaysUntilExpiry(iso: string, nowMs: number = Date.now()): number {
   const end = parseISO(iso).getTime();
 
-  return Math.ceil((end - nowMs) / DAY_MS);
+  return Math.ceil((end - nowMs) / MS_PER_DAY);
 }
 
 export function formatRuDate(iso: string): string {

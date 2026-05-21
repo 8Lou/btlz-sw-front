@@ -3,9 +3,14 @@
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { CheckCircle2, Sparkles } from 'lucide-react';
-import { MODULE_NAMES, TARIFF_NAMES, usePricingConfig } from '@/entities/tariff';
+import {
+  getCabinetTotalSku,
+  MODULE_KEYS,
+  MODULE_NAMES,
+  TARIFF_NAMES,
+  usePricingConfig,
+} from '@/entities/tariff';
 import type { BillingCabinet } from '@/entities/cabinet';
-import type { ModuleKey } from '@/entities/tariff';
 import { CancelButton } from '@/features/subscription-cancel';
 import { fullDaysUntilExpiry, formatRuDate } from '@/widgets/tariff-page/lib/cabinetSubscriptionUi';
 import {
@@ -14,8 +19,6 @@ import {
   subscriptionProgressPercent,
   trialHoursUntilExpiry,
 } from '@/widgets/tariff-page/lib/subscriptionProgress';
-
-const SKU_PACK_SIZES = [10, 50, 100, 500] as const;
 
 const TRIAL_TICK_MS = 60_000;
 
@@ -50,10 +53,8 @@ export const ActiveSubscriptionOverview = ({ cabinet }: Props) => {
     trialHoursLeft,
   );
 
-  const baseSku = pricing?.baseSku[sub.tariff] ?? 0;
   const baseUsers = pricing?.baseUsers[sub.tariff] ?? 0;
-  const packSku = SKU_PACK_SIZES.reduce((s, size) => s + size * (sub.sku_packs[size] ?? 0), 0);
-  const totalSku = baseSku + packSku;
+  const totalSku = pricing ? getCabinetTotalSku(cabinet, pricing) : 0;
   const totalUsers = baseUsers + sub.extra_users;
 
   const borderClass = clsx('rounded-2xl border-2 p-5 shadow-sm', {
@@ -68,7 +69,7 @@ export const ActiveSubscriptionOverview = ({ cabinet }: Props) => {
     'bg-success': !isTrial && !expiringSoon,
   });
 
-  const moduleRows = (['gem', 'fin'] as ModuleKey[]).filter((k) => sub.modules[k]);
+  const moduleRows = MODULE_KEYS.filter((k) => sub.modules[k]);
 
   return (
     <div className={borderClass}>

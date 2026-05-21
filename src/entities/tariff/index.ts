@@ -39,6 +39,10 @@ export { mapCabinetsForPricing } from './lib/mapCabinetForPricing';
 
 export { microBlockReason } from './lib/microBlockReason';
 
+export { getCabinetTotalSku } from './lib/cabinetSku';
+
+export { MODULE_KEYS } from './lib/moduleKeys';
+
 export { TARIFF_FEATURES } from './lib/tariffFeatures';
 
 export {

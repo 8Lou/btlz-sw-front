@@ -10,4 +10,6 @@ export const RECURRENT_DEFAULT_ON = true as const;
 
 export const MICRO_REVENUE_LIMIT_90D = 9_000_000 as const;
 
+export const RENEWAL_CHECKOUT_MAX_DAYS = 7 as const;
+
 export const TRIAL_HOURS = 72 as const;

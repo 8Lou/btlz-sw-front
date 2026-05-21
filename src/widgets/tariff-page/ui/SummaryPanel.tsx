@@ -53,16 +53,18 @@ interface Props {
   onPromoClear?: () => void;
 }
 
-interface CheckoutProps extends Omit<Props, 'draft' | 'isViewMode'> {
+interface CheckoutProps extends Props {
   draft: CabinetConfig;
 }
 
 export const SummaryPanel = (props: Props) => {
-  if (props.isViewMode || !props.draft) {
+  const { isViewMode, draft } = props;
+
+  if (isViewMode || !draft) {
     return <SummaryPanelEmpty />;
   }
 
-  return <SummaryPanelCheckout {...props} draft={props.draft} />;
+  return <SummaryPanelCheckout {...props} draft={draft} />;
 };
 
 const SummaryPanelCheckout = ({
