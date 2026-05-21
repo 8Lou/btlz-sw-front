@@ -142,6 +142,8 @@ export const InvoiceModal = ({
     'cursor-not-allowed bg-gray-100 text-gray-500': sameAsPostal,
   });
 
+  if (typeof window === 'undefined') return null;
+
   return createPortal(
     <Modal
       isOpen={isOpen}

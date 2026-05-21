@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDocuments } from '@/entities/billing-document';
 import { useWorkspaceCabinets } from '@/entities/cabinet';
+import type { PromoCode } from '@/entities/billing-promo';
 import type { DurationDays } from '@/entities/tariff';
 import { BillingDocumentsWidget } from '@/widgets/billing-documents';
 import { TransactionHistoryWidget } from '@/widgets/transaction-history';
@@ -58,6 +59,16 @@ export const TariffPageWidget = ({ workspaceId }: Props) => {
 
   const handleDurationChange = (durationDays: DurationDays) => {
     dispatch({ type: 'SET_DURATION', durationDays });
+  };
+
+  const handlePromoApply = (promo: PromoCode) => {
+    dispatch({ type: 'SET_APPLIED_PROMO', promo });
+    setPromoInput(promo.code);
+  };
+
+  const handlePromoClear = () => {
+    dispatch({ type: 'CLEAR_PROMO' });
+    setPromoInput('');
   };
 
   const billingDocumentsPresenceQuery = useDocuments({
@@ -171,14 +182,8 @@ export const TariffPageWidget = ({ workspaceId }: Props) => {
                 appliedPromo={state.appliedPromo}
                 promoInput={promoInput}
                 onPromoInputChange={setPromoInput}
-                onPromoApply={(promo) => {
-                  dispatch({ type: 'SET_APPLIED_PROMO', promo });
-                  setPromoInput(promo.code);
-                }}
-                onPromoClear={() => {
-                  dispatch({ type: 'CLEAR_PROMO' });
-                  setPromoInput('');
-                }}
+                onPromoApply={handlePromoApply}
+                onPromoClear={handlePromoClear}
               />
             </div>
           )}

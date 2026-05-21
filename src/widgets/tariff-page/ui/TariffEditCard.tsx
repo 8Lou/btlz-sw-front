@@ -2,7 +2,7 @@
 
 import type { Dispatch } from 'react';
 import type { BillingCabinet } from '@/entities/cabinet';
-import { usePricingConfig, type CabinetConfig } from '@/entities/tariff';
+import { getCabinetTotalSku, usePricingConfig, type CabinetConfig } from '@/entities/tariff';
 import { formatRuDate } from '../lib/cabinetSubscriptionUi';
 import { isConfigurePurchaseFlow, type TariffEditIntent } from '../lib/editModeSubscription';
 import type { TariffPageAction } from '../model/types';
@@ -12,8 +12,6 @@ import { RevenueBar } from './RevenueBar';
 import { SkuPacksPicker } from './SkuPacksPicker';
 import { TariffConfigurePlaceholder } from './TariffConfigurePlaceholder';
 import { TariffSelector } from './TariffSelector';
-
-const SKU_PACK_SIZES = [10, 50, 100, 500] as const;
 
 const DOKUPKA_HINT_CLASS =
   'mt-5 rounded-md border-l-[3px] border-primary-500 bg-primary-light px-3 py-2.5 text-[13px] text-gray-700';
@@ -26,16 +24,6 @@ interface Props {
   dispatch: Dispatch<TariffPageAction>;
 }
 
-function cabinetTotalSku(cabinet: BillingCabinet, baseSku: number): number {
-  const sub = cabinet.activeSubscription;
-
-  if (!sub) return 0;
-
-  const packSku = SKU_PACK_SIZES.reduce((sum, size) => sum + size * (sub.sku_packs[size] ?? 0), 0);
-
-  return baseSku + packSku;
-}
-
 export const TariffEditCard = ({ cabinet, allCabinets, draft, editIntent, dispatch }: Props) => {
   const { data: pricing } = usePricingConfig();
   const sub = cabinet.activeSubscription;
@@ -46,8 +34,8 @@ export const TariffEditCard = ({ cabinet, allCabinets, draft, editIntent, dispat
     sub?.status === 'active' &&
     !isConfigurePurchaseFlow(draft, cabinet, editIntent);
   const hideRevenue = sub?.tariff === 'pro' && editIntent !== 'dokupka';
-  const baseSku = pricing?.baseSku[sub?.tariff ?? draft.tariff] ?? 0;
-  const totalSku = cabinetTotalSku(cabinet, baseSku);
+  const skuTariff = sub?.tariff ?? draft.tariff;
+  const totalSku = pricing ? getCabinetTotalSku(cabinet, pricing, skuTariff) : 0;
 
   return (
     <div className="rounded-2xl bg-white p-6 shadow-sm">

@@ -30,6 +30,9 @@ export {
   getDurationDiscountByDays,
   INLINE_DOKUPKA_BUNDLE_DAYS,
   INLINE_DOKUPKA_BUNDLE_THRESHOLD_DAYS,
+  previewActivateTodayExtraUsersRub,
+  previewActivateTodayModuleRub,
+  previewActivateTodaySkuRub,
   totalActiveProCabinets,
 } from './lib/pricing';
 
@@ -38,6 +41,10 @@ export { withDefaultActivateFlags } from './lib/defaultActivateFlags';
 export { mapCabinetsForPricing } from './lib/mapCabinetForPricing';
 
 export { microBlockReason } from './lib/microBlockReason';
+
+export { getCabinetTotalSku } from './lib/cabinetSku';
+
+export { MODULE_KEYS } from './lib/moduleKeys';
 
 export { TARIFF_FEATURES } from './lib/tariffFeatures';
 

@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect } from 'react';
 import clsx from 'clsx';
 import { ALLOWED_DURATIONS } from '@/app/api-mock/billing/_config/prices';
 import {
@@ -10,6 +9,7 @@ import {
   type DurationDays,
   type TariffKey,
 } from '@/entities/tariff';
+import { durationTabClassName } from '../lib/durationTabClassName';
 
 interface Props {
   tariff: TariffKey;
@@ -21,14 +21,6 @@ interface Props {
 export const DurationTabs = ({ tariff, value, onChange, readOnly = false }: Props) => {
   const { data: pricing } = usePricingConfig();
   const allowed = ALLOWED_DURATIONS[tariff] as readonly DurationDays[];
-
-  useEffect(() => {
-    if (readOnly) return;
-
-    if (!allowed.includes(value)) {
-      onChange(allowed[0]);
-    }
-  }, [allowed, value, onChange, readOnly]);
 
   return (
     <div
@@ -57,24 +49,15 @@ export const DurationTabs = ({ tariff, value, onChange, readOnly = false }: Prop
             disabled={!enabled || readOnly}
             title={!enabled ? 'Доступно только на тарифе Про' : undefined}
             onClick={handleClick}
-            className={clsx(
-              'inline-flex h-9 items-center gap-2 rounded-lg px-4 text-sm transition-all duration-150',
-              selected && enabled && 'bg-primary-500 text-white',
-              !selected &&
-                enabled &&
-                !readOnly &&
-                'cursor-pointer bg-transparent text-gray-700 hover:bg-primary-light hover:text-primary-500',
-              readOnly && !selected && enabled && 'cursor-default bg-transparent text-gray-700',
-              !enabled && 'cursor-not-allowed bg-transparent text-gray-400 opacity-60',
-            )}
+            className={durationTabClassName({ selected, enabled, readOnly })}
           >
             <span>{DURATION_LABELS[days]}</span>
             {discountPct > 0 && enabled ? (
               <span
-                className={clsx(
-                  'rounded px-1.5 py-0.5 text-xs font-semibold',
-                  selected ? 'bg-white/25 text-white' : 'bg-success-light text-success',
-                )}
+                className={clsx('rounded px-1.5 py-0.5 text-xs font-semibold', {
+                  'bg-white/25 text-white': selected,
+                  'bg-success-light text-success': !selected,
+                })}
               >
                 −{discountPct}%
               </span>

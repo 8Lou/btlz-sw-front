@@ -1,26 +1,15 @@
 'use client';
 
 import type { BillingCabinet } from '@/entities/cabinet';
-import { usePricingConfig } from '@/entities/tariff';
+import { getCabinetTotalSku, usePricingConfig } from '@/entities/tariff';
 import { ActiveSubscriptionOverview } from '@/features/subscription-overview';
+import { CancelButton } from '@/features/subscription-cancel';
 import { fullDaysUntilExpiry, formatRuDate, tariffTitle } from '../lib/cabinetSubscriptionUi';
 import { RevenueBar } from './RevenueBar';
-
-const SKU_PACK_SIZES = [10, 50, 100, 500] as const;
 
 interface Props {
   cabinet: BillingCabinet;
   mode?: 'view' | 'edit';
-}
-
-function cabinetTotalSku(cabinet: BillingCabinet, baseSku: number): number {
-  const sub = cabinet.activeSubscription;
-
-  if (!sub) return 0;
-
-  const packSku = SKU_PACK_SIZES.reduce((sum, size) => sum + size * (sub.sku_packs[size] ?? 0), 0);
-
-  return baseSku + packSku;
 }
 
 export const CabinetCard = ({ cabinet, mode = 'view' }: Props) => {
@@ -32,8 +21,7 @@ export const CabinetCard = ({ cabinet, mode = 'view' }: Props) => {
 
   const sub = cabinet.activeSubscription;
   const hasActiveSub = sub !== null && sub.status === 'active';
-  const baseSku = pricing?.baseSku[sub?.tariff ?? 'pro'] ?? 0;
-  const totalSku = cabinetTotalSku(cabinet, baseSku);
+  const totalSku = pricing ? getCabinetTotalSku(cabinet, pricing) : 0;
   const hideRevenue = sub?.tariff === 'pro';
 
   if (hasActiveSub) {
@@ -48,7 +36,10 @@ export const CabinetCard = ({ cabinet, mode = 'view' }: Props) => {
         {!hideRevenue ? (
           <RevenueBar revenue90d={cabinet.revenue90d} isMicro={sub.tariff === 'micro'} />
         ) : null}
-        <ActiveSubscriptionOverview cabinet={cabinet} />
+        <ActiveSubscriptionOverview
+          cabinet={cabinet}
+          cancelAction={<CancelButton cabinet={cabinet} variant="link" />}
+        />
       </article>
     );
   }
