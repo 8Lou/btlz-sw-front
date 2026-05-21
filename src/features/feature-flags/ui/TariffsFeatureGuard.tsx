@@ -14,11 +14,7 @@ interface Props {
 export const TariffsFeatureGuard = ({ workspaceId, children }: Props) => {
   const router = useRouter();
   const isLoaded = useFeatureFlagStore((s) => s.isLoaded);
-  const workspaceIdNum =
-    workspaceId !== undefined && workspaceId !== '' ? Number(workspaceId) : undefined;
-  const tariffsEnabled = useTariffsEnabled(
-    workspaceIdNum !== undefined && Number.isFinite(workspaceIdNum) ? workspaceIdNum : undefined,
-  );
+  const tariffsEnabled = useTariffsEnabled(workspaceId);
 
   useEffect(() => {
     if (!isLoaded || tariffsEnabled) return;

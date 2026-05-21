@@ -103,11 +103,7 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
 
   const hasWorkspace = Boolean(workspaceId);
 
-  const workspaceIdNum =
-    workspaceId !== undefined && workspaceId !== '' ? Number(workspaceId) : undefined;
-  const tariffsEnabled = useTariffsEnabled(
-    workspaceIdNum !== undefined && Number.isFinite(workspaceIdNum) ? workspaceIdNum : undefined,
-  );
+  const tariffsEnabled = useTariffsEnabled(workspaceId);
 
   useEffect(() => {
     setActiveTab(getTabFromString(tabParam, tariffsEnabled));

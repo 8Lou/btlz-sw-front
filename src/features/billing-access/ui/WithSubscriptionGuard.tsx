@@ -14,11 +14,7 @@ export function withSubscriptionGuard<P extends { children?: ReactNode }>(
     const params = useParams();
     const workspaceId = params?.id as string | undefined;
     const router = useRouter();
-    const workspaceIdNum =
-      workspaceId !== undefined && workspaceId !== '' ? Number(workspaceId) : undefined;
-    const tariffsEnabled = useTariffsEnabled(
-      workspaceIdNum !== undefined && Number.isFinite(workspaceIdNum) ? workspaceIdNum : undefined,
-    );
+    const tariffsEnabled = useTariffsEnabled(workspaceId);
     const { data, isPending, isError } = useHasActiveSubscription(
       tariffsEnabled ? workspaceId : undefined,
     );
