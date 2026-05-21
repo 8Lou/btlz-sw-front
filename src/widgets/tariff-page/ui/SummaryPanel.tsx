@@ -5,6 +5,7 @@ import type { BillingCabinet } from '@/entities/cabinet';
 import type { PromoCode } from '@/entities/billing-promo';
 import { classifyChange, type CabinetConfig } from '@/entities/tariff';
 import { fullDaysUntilExpiry } from '../lib/cabinetSubscriptionUi';
+import { draftFromCabinet } from '../lib/draftFromCabinet';
 import type { TariffEditIntent } from '../lib/editModeSubscription';
 import { useTariffEditPricing } from '../lib/useTariffEditPricing';
 import { useCheckoutEligibility } from './CheckoutGuard';
@@ -14,7 +15,8 @@ import { SummaryPanelDokupka } from './SummaryPanelDokupka';
 import { SummaryPanelEmpty } from './SummaryPanelEmpty';
 
 const ASIDE_CLASS = 'sticky top-6 self-start rounded-2xl bg-white p-6 shadow-md';
-const ASIDE_ERROR_CLASS = 'sticky top-6 self-start rounded-2xl border border-danger-200 bg-danger-50! p-6 shadow-md';
+const ASIDE_ERROR_CLASS =
+  'sticky top-6 self-start rounded-2xl border border-danger-200 bg-danger-50! p-6 shadow-md';
 
 interface Props {
   draft?: CabinetConfig;
@@ -43,18 +45,19 @@ export const SummaryPanel = ({
   onPromoApply,
   onPromoClear,
 }: Props) => {
-  if (isViewMode || !draft) {
-    return <SummaryPanelEmpty />;
-  }
-  const { pricing, isPending, isError, isDokupka, breakdown, inlineDokupka } = useTariffEditPricing({
-    draft,
-    cabinet,
-    allCabinets,
-    editIntent,
-    appliedPromo,
-  });
+  const effectiveDraft = useMemo(() => draft ?? draftFromCabinet(cabinet), [draft, cabinet]);
 
-  const configureEligibility = useCheckoutEligibility(draft, cabinet);
+  const { pricing, isPending, isError, isDokupka, breakdown, inlineDokupka } = useTariffEditPricing(
+    {
+      draft: effectiveDraft,
+      cabinet,
+      allCabinets,
+      editIntent,
+      appliedPromo,
+    },
+  );
+
+  const configureEligibility = useCheckoutEligibility(effectiveDraft, cabinet);
   const eligible = isDokupka ? (inlineDokupka?.subtotal ?? 0) > 0 : configureEligibility.eligible;
   const reason = isDokupka ? null : configureEligibility.reason;
   const displaySubtotal = isDokupka ? (inlineDokupka?.subtotal ?? 0) : (breakdown?.subtotal ?? 0);
@@ -66,8 +69,8 @@ export const SummaryPanel = ({
     if (!sub || sub.status !== 'active') {
       return {
         classification: classifyChange(null, {
-          tariff: draft.tariff,
-          durationDays: draft.durationDays,
+          tariff: effectiveDraft.tariff,
+          durationDays: effectiveDraft.durationDays,
         }),
         daysRemaining: null as number | null,
         subscriptionEndIso: null as string | null,
@@ -77,19 +80,16 @@ export const SummaryPanel = ({
     return {
       classification: classifyChange(
         { tariff: sub.tariff, durationDays: sub.durationDays },
-        { tariff: draft.tariff, durationDays: draft.durationDays },
+        { tariff: effectiveDraft.tariff, durationDays: effectiveDraft.durationDays },
       ),
       daysRemaining: fullDaysUntilExpiry(sub.expires_at),
       subscriptionEndIso: sub.expires_at,
     };
-  }, [
-    cabinet.activeSubscription?.durationDays,
-    cabinet.activeSubscription?.expires_at,
-    cabinet.activeSubscription?.status,
-    cabinet.activeSubscription?.tariff,
-    draft.durationDays,
-    draft.tariff,
-  ]);
+  }, [cabinet.activeSubscription, effectiveDraft.durationDays, effectiveDraft.tariff]);
+
+  if (isViewMode || !draft) {
+    return <SummaryPanelEmpty />;
+  }
 
   if (isError) {
     return (
