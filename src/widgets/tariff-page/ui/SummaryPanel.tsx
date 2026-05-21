@@ -58,13 +58,11 @@ interface CheckoutProps extends Props {
 }
 
 export const SummaryPanel = (props: Props) => {
-  const { isViewMode, draft } = props;
-
-  if (isViewMode || !draft) {
+  if (props.isViewMode || !props.draft) {
     return <SummaryPanelEmpty />;
   }
 
-  return <SummaryPanelCheckout {...props} draft={draft} />;
+  return <SummaryPanelCheckout {...props} draft={props.draft} />;
 };
 
 const SummaryPanelCheckout = ({
