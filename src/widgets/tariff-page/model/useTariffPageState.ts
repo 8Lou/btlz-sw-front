@@ -6,6 +6,7 @@ import type { BillingCabinet } from '@/entities/cabinet';
 import type { CabinetConfig } from '@/entities/tariff';
 
 import { tariffPageInitialState, tariffPageReducer } from './reducer';
+import type { TariffEditIntent } from '../lib/editModeSubscription';
 import type { TariffPageAction, TariffPageState } from './types';
 
 const noCabinets: BillingCabinet[] = [];
@@ -15,6 +16,7 @@ export function useTariffPageState(cabinets: BillingCabinet[] | undefined): {
   dispatch: Dispatch<TariffPageAction>;
   activeCabinet: BillingCabinet | undefined;
   draft: CabinetConfig | null;
+  editIntent: TariffEditIntent;
 } {
   const [state, dispatch] = useReducer(tariffPageReducer, tariffPageInitialState);
   const list = cabinets ?? noCabinets;
@@ -29,5 +31,11 @@ export function useTariffPageState(cabinets: BillingCabinet[] | undefined): {
     return list.find((c) => c.sid === state.activeCabinetSid) ?? list[0];
   }, [list, state.activeCabinetSid]);
 
-  return { state, dispatch, activeCabinet, draft: state.draft };
+  return {
+    state,
+    dispatch,
+    activeCabinet,
+    draft: state.draft,
+    editIntent: state.editIntent,
+  };
 }

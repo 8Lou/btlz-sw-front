@@ -13,6 +13,7 @@ import {
 } from '@/entities/tariff';
 import { MICRO_REVENUE_LIMIT_90D } from '@/shared/config/billing';
 import { formatCurrencyRub } from '@/utils/format';
+import type { TariffEditIntent } from '../lib/editModeSubscription';
 import type { TariffPageAction } from '../model/types';
 
 type OfferTariff = 'micro' | 'pro';
@@ -25,6 +26,7 @@ const TARIFF_OFFERS: { key: OfferTariff; title: string }[] = [
 interface Props {
   cabinet: BillingCabinet;
   draft: CabinetConfig;
+  editIntent: TariffEditIntent;
   dispatch: Dispatch<TariffPageAction>;
 }
 
@@ -34,21 +36,29 @@ function isOfferSelected(draftTariff: CabinetConfig['tariff'], offer: OfferTarif
   return draftTariff === 'trial' && offer === 'micro';
 }
 
-export const TariffSelector = ({ cabinet, draft, dispatch }: Props) => {
+export const TariffSelector = ({ cabinet, draft, editIntent, dispatch }: Props) => {
   const { data: pricing } = usePricingConfig();
   const microLimit = pricing?.microRevenueLimit90d ?? MICRO_REVENUE_LIMIT_90D;
   const microBlockedReason = microBlockReason(cabinet, { microRevenueLimit90d: microLimit });
+
+  if (editIntent === 'dokupka') return null;
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {TARIFF_OFFERS.map(({ key, title }) => {
         const selected = isOfferSelected(draft.tariff, key);
         const isMicroDisabled = key === 'micro' && microBlockedReason !== null;
+        const sub = cabinet.activeSubscription;
+        const isExplicitRenewal = sub?.status === 'active' && sub.tariff === key;
 
         const handleClick = () => {
           if (isMicroDisabled) return;
 
-          dispatch({ type: 'SET_TARIFF', tariff: key });
+          dispatch({
+            type: 'SET_TARIFF',
+            tariff: key,
+            explicitRenewal: isExplicitRenewal,
+          });
         };
 
         return (

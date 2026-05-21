@@ -2,14 +2,26 @@
 
 import type { Dispatch } from 'react';
 import { SKU_PACK_PRICES } from '@/app/api-mock/billing/_config/prices';
+import type { BillingCabinet } from '@/entities/cabinet';
 import type { CabinetConfig, SkuPackSize } from '@/entities/tariff';
+import { previewActivateTodaySkuRub, usePricingConfig } from '@/entities/tariff';
+import { ActivateTodayCheckbox } from '@/features/tariff-config';
 import { formatCurrencyRub } from '@/utils/format';
+import { IN_SUBSCRIPTION_BADGE_CLASS } from '../lib/labels';
+import {
+  isConfigurePurchaseFlow,
+  minSkuQtyForSize,
+  subscriptionDaysRemaining,
+} from '../lib/editModeSubscription';
+import type { TariffEditIntent } from '../lib/editModeSubscription';
 import { MIN_OPTION_LINE_QTY, SKU_PACK_CHOOSER_ORDER } from '../lib/editModeQtyConstants';
 import type { TariffPageAction } from '../model/types';
 import { Stepper } from './Stepper';
 
 interface Props {
   draft: CabinetConfig;
+  cabinet: BillingCabinet;
+  editIntent: TariffEditIntent;
   dispatch: Dispatch<TariffPageAction>;
 }
 
@@ -22,21 +34,50 @@ const ROWS = SKU_PACK_CHOOSER_ORDER.map((size) => ({
   label: skuPackRowLabel(size),
 }));
 
-export const SkuPacksPicker = ({ draft, dispatch }: Props) => {
-  const handleQty = (size: SkuPackSize, qty: number) => {
-    dispatch({ type: 'SET_SKU_PACK_QTY', size, qty });
+export const SkuPacksPicker = ({ draft, cabinet, editIntent, dispatch }: Props) => {
+  const { data: pricing } = usePricingConfig();
+  const showPurchaseFlow = isConfigurePurchaseFlow(draft, cabinet, editIntent);
+  const sectionTitle = editIntent === 'dokupka' ? 'Докупить SKU-пакеты' : 'Дополнительные SKU';
+  const sub = cabinet.activeSubscription;
+  const activateTodayDays = subscriptionDaysRemaining(cabinet);
+
+  const handleChange = (size: SkuPackSize, next: number) => {
+    dispatch({ type: 'SET_SKU_PACK_QTY', size, qty: next });
+  };
+
+  const handleActivateToggle = (size: SkuPackSize) => {
+    dispatch({ type: 'TOGGLE_ACTIVATE_SKU_TODAY', size });
   };
 
   return (
     <div className="space-y-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-      <p className="text-sm font-semibold text-gray-900">Дополнительные SKU</p>
+      <p className="text-sm font-semibold text-gray-900">{sectionTitle}</p>
+      {!sub && (
+        <p className="rounded-md border-l-[3px] border-warning bg-warning-light px-3 py-2 text-xs text-gray-700">
+          SKU-пакеты идут по базовой цене — скидки на них не распространяются.
+        </p>
+      )}
       <ul className="divide-y divide-gray-100">
         {ROWS.map(({ size, label }) => {
           const qty = draft.skuPacks[size];
           const price = SKU_PACK_PRICES[size];
+          const minQty = minSkuQtyForSize(draft, cabinet, size, editIntent);
+          const subQty = sub?.sku_packs[size] ?? 0;
+          const deltaQty = qty - subQty;
+          const showActivate =
+            showPurchaseFlow && sub !== null && sub.status === 'active' && deltaQty > 0;
+          const previewRub =
+            showActivate && pricing && activateTodayDays !== null && activateTodayDays > 0
+              ? previewActivateTodaySkuRub(pricing, activateTodayDays, size, deltaQty)
+              : 0;
+          const activatePrice = previewRub > 0 ? previewRub : undefined;
 
-          const handleChange = (next: number) => {
-            handleQty(size, next);
+          const handleQtyChange = (next: number) => {
+            handleChange(size, next);
+          };
+
+          const handleSkuActivateToggle = () => {
+            handleActivateToggle(size);
           };
 
           return (
@@ -45,10 +86,28 @@ export const SkuPacksPicker = ({ draft, dispatch }: Props) => {
               className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
             >
               <div>
-                <p className="text-sm font-medium text-gray-900">{label}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-sm font-medium text-gray-900">{label}</p>
+                  {subQty > 0 ? (
+                    <span className={IN_SUBSCRIPTION_BADGE_CLASS}>В подписке: {subQty}</span>
+                  ) : null}
+                </div>
                 <p className="text-sm tabular-nums text-gray-600">{formatCurrencyRub(price)}</p>
               </div>
-              <Stepper min={MIN_OPTION_LINE_QTY} value={qty} onChange={handleChange} />
+              <div className="flex flex-col items-end gap-1">
+                <Stepper
+                  min={Math.max(MIN_OPTION_LINE_QTY, minQty)}
+                  value={qty}
+                  onChange={handleQtyChange}
+                />
+                {showActivate ? (
+                  <ActivateTodayCheckbox
+                    checked={draft.activateSkuPackToday[size]}
+                    priceRub={activatePrice}
+                    onToggle={handleSkuActivateToggle}
+                  />
+                ) : null}
+              </div>
             </li>
           );
         })}
