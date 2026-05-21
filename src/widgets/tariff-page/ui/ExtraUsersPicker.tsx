@@ -4,12 +4,14 @@ import type { Dispatch } from 'react';
 import { EXTRA_USER_PRICE } from '@/app/api-mock/billing/_config/prices';
 import type { BillingCabinet } from '@/entities/cabinet';
 import type { CabinetConfig } from '@/entities/tariff';
+import { previewActivateTodayExtraUsersRub, usePricingConfig } from '@/entities/tariff';
 import { ActivateTodayCheckbox } from '@/features/tariff-config';
 import { formatCurrencyRub } from '@/utils/format';
+import { IN_SUBSCRIPTION_BADGE_CLASS } from '../lib/labels';
 import {
-  activateTodayExtraUsersPrice,
   isConfigurePurchaseFlow,
   minExtraUsers,
+  subscriptionDaysRemaining,
 } from '../lib/editModeSubscription';
 import type { TariffEditIntent } from '../lib/editModeSubscription';
 import { MIN_OPTION_LINE_QTY } from '../lib/editModeQtyConstants';
@@ -23,10 +25,8 @@ interface Props {
   dispatch: Dispatch<TariffPageAction>;
 }
 
-const IN_SUBSCRIPTION_BADGE_CLASS =
-  'rounded-full bg-gray-100 px-2 py-0.5 text-2xs font-medium text-gray-600';
-
 export const ExtraUsersPicker = ({ draft, cabinet, editIntent, dispatch }: Props) => {
+  const { data: pricing } = usePricingConfig();
   const showPurchaseFlow = isConfigurePurchaseFlow(draft, cabinet, editIntent);
   const sectionTitle =
     editIntent === 'dokupka' ? 'Докупить доп. доступы' : 'Пользовательские доступы';
@@ -34,11 +34,14 @@ export const ExtraUsersPicker = ({ draft, cabinet, editIntent, dispatch }: Props
   const subExtra = sub?.extra_users ?? 0;
   const extraDelta = draft.extraUsers - subExtra;
   const minQty = minExtraUsers(draft, cabinet, editIntent);
+  const activateTodayDays = subscriptionDaysRemaining(cabinet);
   const showActivate =
     showPurchaseFlow && sub !== null && sub.status === 'active' && extraDelta > 0;
-  const activatePrice = showActivate
-    ? activateTodayExtraUsersPrice(cabinet, extraDelta)
-    : undefined;
+  const previewRub =
+    showActivate && pricing && activateTodayDays !== null && activateTodayDays > 0
+      ? previewActivateTodayExtraUsersRub(pricing, activateTodayDays, extraDelta)
+      : 0;
+  const activatePrice = previewRub > 0 ? previewRub : undefined;
 
   const handleChange = (qty: number) => {
     dispatch({ type: 'SET_EXTRA_USERS', qty });

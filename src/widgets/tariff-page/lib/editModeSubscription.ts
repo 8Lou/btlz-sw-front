@@ -1,15 +1,9 @@
 import type { BillingCabinet } from '@/entities/cabinet';
 import type { CabinetConfig, ModuleKey, SkuPackSize } from '@/entities/tariff';
-import {
-  EXTRA_USER_PRICE,
-  MODULE_PRICES,
-  SKU_PACK_PRICES,
-} from '@/app/api-mock/billing/_config/prices';
 import { mapCabinetsForPricing } from '@/entities/tariff';
 
 import { fullDaysUntilExpiry } from './cabinetSubscriptionUi';
-
-const DAYS_PER_MONTH = 30;
+import { MIN_OPTION_LINE_QTY } from './editModeQtyConstants';
 
 export type TariffEditIntent = 'configure' | 'dokupka';
 
@@ -37,59 +31,29 @@ export function isConfigurePurchaseFlow(
 
 export function minSkuQtyForSize(
   _draft: CabinetConfig,
-  _cabinet: BillingCabinet,
-  _size: SkuPackSize,
-  _editIntent: TariffEditIntent,
+  cabinet: BillingCabinet,
+  size: SkuPackSize,
+  editIntent: TariffEditIntent,
 ): number {
-  return 0;
+  if (editIntent !== 'dokupka') return MIN_OPTION_LINE_QTY;
+
+  return cabinet.activeSubscription?.sku_packs[size] ?? MIN_OPTION_LINE_QTY;
 }
 
 export function minExtraUsers(
   _draft: CabinetConfig,
-  _cabinet: BillingCabinet,
-  _editIntent: TariffEditIntent,
+  cabinet: BillingCabinet,
+  editIntent: TariffEditIntent,
 ): number {
-  return 0;
+  if (editIntent !== 'dokupka') return MIN_OPTION_LINE_QTY;
+
+  return cabinet.activeSubscription?.extra_users ?? MIN_OPTION_LINE_QTY;
 }
 
 export function isModuleInSubscription(cabinet: BillingCabinet, key: ModuleKey): boolean {
   const sub = cabinet.activeSubscription;
 
   return sub !== null && sub.tariff !== 'trial' && sub.modules[key];
-}
-
-export function activateTodayModulePrice(
-  cabinet: BillingCabinet,
-  key: ModuleKey,
-): number | undefined {
-  const days = subscriptionDaysRemaining(cabinet);
-
-  if (days === null || days <= 0) return undefined;
-
-  return Math.round((MODULE_PRICES[key] * days) / DAYS_PER_MONTH);
-}
-
-export function activateTodaySkuPrice(
-  cabinet: BillingCabinet,
-  size: SkuPackSize,
-  deltaQty: number,
-): number | undefined {
-  const days = subscriptionDaysRemaining(cabinet);
-
-  if (days === null || days <= 0 || deltaQty <= 0) return undefined;
-
-  return Math.round((SKU_PACK_PRICES[size] * deltaQty * days) / DAYS_PER_MONTH);
-}
-
-export function activateTodayExtraUsersPrice(
-  cabinet: BillingCabinet,
-  delta: number,
-): number | undefined {
-  const days = subscriptionDaysRemaining(cabinet);
-
-  if (days === null || days <= 0 || delta <= 0) return undefined;
-
-  return Math.round((EXTRA_USER_PRICE * delta * days) / DAYS_PER_MONTH);
 }
 
 export function pricingCabinetForEdit(cabinet: BillingCabinet) {

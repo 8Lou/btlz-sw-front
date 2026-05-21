@@ -13,6 +13,7 @@ import type {
   ModuleKey,
   PricingConfig,
   SkuPackCalc,
+  SkuPackSize,
   Subscription,
   TariffKey,
   TotalCalc,
@@ -197,6 +198,37 @@ function calcActivateToday(
     activateTodayExtraUsersTotal,
     activateTodayTotal,
   };
+}
+
+export function previewActivateTodayModuleRub(
+  pricing: PricingConfig,
+  daysRemaining: number,
+  key: ModuleKey,
+): number {
+  if (daysRemaining <= 0) return 0;
+
+  return Math.round((pricing.modulePrices[key] * daysRemaining) / DAYS_PER_MONTH);
+}
+
+export function previewActivateTodaySkuRub(
+  pricing: PricingConfig,
+  daysRemaining: number,
+  size: SkuPackSize,
+  deltaQty: number,
+): number {
+  if (daysRemaining <= 0 || deltaQty <= 0) return 0;
+
+  return Math.round((pricing.skuPackPrices[size] * deltaQty * daysRemaining) / DAYS_PER_MONTH);
+}
+
+export function previewActivateTodayExtraUsersRub(
+  pricing: PricingConfig,
+  daysRemaining: number,
+  delta: number,
+): number {
+  if (daysRemaining <= 0 || delta <= 0) return 0;
+
+  return Math.round((pricing.extraUserPrice * delta * daysRemaining) / DAYS_PER_MONTH);
 }
 
 interface CalcCabinetCtx {
