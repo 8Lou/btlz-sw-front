@@ -1,6 +1,6 @@
 import { SUBSCRIPTION_PAYWALL_REASON } from '@/shared/config/subscriptionPaywall';
 
-export type SettingsTabParam = 'profile' | 'tokens' | 'roles' | 'tarrif' | 'tariff' | 'tax-rate';
+export type SettingsTabParam = 'profile' | 'tokens' | 'roles' | 'tariff' | 'tax-rate';
 
 export function profileTariffEntryUrl(workspaceId: string | number): string {
   const q = new URLSearchParams({

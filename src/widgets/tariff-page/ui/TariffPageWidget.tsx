@@ -107,7 +107,7 @@ export const TariffPageWidget = ({ workspaceId }: Props) => {
   const isViewMode = state.mode === 'view';
 
   return (
-    <div>
+    <div className="px-6 py-5">
       <TabsNav
         workspaceId={workspaceId}
         activeSubtab={subtab}
@@ -115,7 +115,7 @@ export const TariffPageWidget = ({ workspaceId }: Props) => {
       />
       {showNoSubscriptionBanner && <NoSubscriptionBanner />}
       {subtab === 'tariff' ? (
-        <div id="tariffs-cabinets" className="px-6 py-5">
+        <div id="tariffs-cabinets">
           {isPending && (
             <div className="rounded-lg border border-gray-200 bg-gray-50 px-6 py-10 text-center text-sm text-gray-600">
               Загрузка…
@@ -194,13 +194,9 @@ export const TariffPageWidget = ({ workspaceId }: Props) => {
           )}
         </div>
       ) : subtab === 'history' ? (
-        <div className="px-6 py-5">
-          <TransactionHistoryWidget />
-        </div>
+        <TransactionHistoryWidget />
       ) : (
-        <div className="px-6 py-5">
-          <BillingDocumentsWidget />
-        </div>
+        <BillingDocumentsWidget />
       )}
     </div>
   );
