@@ -1,32 +1,31 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import clsx from 'clsx';
 import { CheckCircle2, Sparkles } from 'lucide-react';
 import {
-  getCabinetTotalSku,
-  MODULE_KEYS,
-  MODULE_NAMES,
-  TARIFF_NAMES,
-  usePricingConfig,
-} from '@/entities/tariff';
-import type { BillingCabinet } from '@/entities/cabinet';
-import { CancelButton } from '@/features/subscription-cancel';
-import { fullDaysUntilExpiry, formatRuDate } from '@/widgets/tariff-page/lib/cabinetSubscriptionUi';
-import {
   dayWord,
+  formatRuDate,
+  fullDaysUntilExpiry,
   hourWord,
+  RENEWAL_CHECKOUT_MAX_DAYS,
   subscriptionProgressPercent,
+  tariffTitle,
   trialHoursUntilExpiry,
-} from '@/widgets/tariff-page/lib/subscriptionProgress';
+} from '@/entities/cabinet';
+import type { BillingCabinet } from '@/entities/cabinet';
+import { MODULE_NAMES, usePricingConfig, type ModuleKey } from '@/entities/tariff';
+
+const MODULE_KEYS: ModuleKey[] = ['gem', 'fin'];
 
 const TRIAL_TICK_MS = 60_000;
 
 interface Props {
   cabinet: BillingCabinet;
+  cancelAction?: ReactNode;
 }
 
-export const ActiveSubscriptionOverview = ({ cabinet }: Props) => {
+export const ActiveSubscriptionOverview = ({ cabinet, cancelAction }: Props) => {
   const sub = cabinet.activeSubscription;
   const { data: pricing } = usePricingConfig();
   const [now, setNow] = useState(() => Date.now());
@@ -44,7 +43,7 @@ export const ActiveSubscriptionOverview = ({ cabinet }: Props) => {
   const isTrial = sub.tariff === 'trial';
   const isCancelled = sub.cancelled_at !== null;
   const remaining = fullDaysUntilExpiry(sub.expires_at, now);
-  const expiringSoon = remaining <= 7;
+  const expiringSoon = remaining <= RENEWAL_CHECKOUT_MAX_DAYS;
   const trialHoursLeft = isTrial ? trialHoursUntilExpiry(sub.expires_at, now) : 0;
   const progressPct = subscriptionProgressPercent(
     sub.durationDays,
@@ -53,8 +52,11 @@ export const ActiveSubscriptionOverview = ({ cabinet }: Props) => {
     trialHoursLeft,
   );
 
+  const skuPackSizes = pricing?.skuPackSizes ?? [];
+  const baseSku = pricing?.baseSku[sub.tariff] ?? 0;
   const baseUsers = pricing?.baseUsers[sub.tariff] ?? 0;
-  const totalSku = pricing ? getCabinetTotalSku(cabinet, pricing) : 0;
+  const packSku = skuPackSizes.reduce((s, size) => s + size * (sub.sku_packs[size] ?? 0), 0);
+  const totalSku = baseSku + packSku;
   const totalUsers = baseUsers + sub.extra_users;
 
   const borderClass = clsx('rounded-2xl border-2 p-5 shadow-sm', {
@@ -71,26 +73,28 @@ export const ActiveSubscriptionOverview = ({ cabinet }: Props) => {
 
   const moduleRows = MODULE_KEYS.filter((k) => sub.modules[k]);
 
+  const headerIcon = isTrial ? (
+    <Sparkles size={18} className="text-primary-500" strokeWidth={2.5} />
+  ) : (
+    <CheckCircle2
+      size={18}
+      className={clsx({ 'text-gray-500': isCancelled, 'text-success': !isCancelled })}
+      strokeWidth={2.5}
+    />
+  );
+
+  const headerTitle = isTrial
+    ? `Пробный тариф активен — осталось ${trialHoursLeft} ${hourWord(trialHoursLeft)}`
+    : `Подписка ${tariffTitle(sub.tariff)} активна — до ${formatRuDate(sub.expires_at)}`;
+
   return (
     <div className={borderClass}>
       <div className="mb-3 flex items-start justify-between gap-3">
         <div className="flex items-center gap-2">
-          {isTrial ? (
-            <Sparkles size={18} className="text-primary-500" strokeWidth={2.5} />
-          ) : (
-            <CheckCircle2
-              size={18}
-              className={clsx({ 'text-gray-500': isCancelled, 'text-success': !isCancelled })}
-              strokeWidth={2.5}
-            />
-          )}
-          <h3 className="text-base font-semibold text-gray-900">
-            {isTrial
-              ? `Пробный тариф активен — осталось ${trialHoursLeft} ${hourWord(trialHoursLeft)}`
-              : `Подписка ${TARIFF_NAMES[sub.tariff]} активна — до ${formatRuDate(sub.expires_at)}`}
-          </h3>
+          {headerIcon}
+          <h3 className="text-base font-semibold text-gray-900">{headerTitle}</h3>
         </div>
-        <CancelButton cabinet={cabinet} variant="link" />
+        {cancelAction}
       </div>
 
       <div className="mb-3">

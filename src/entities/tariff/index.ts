@@ -30,6 +30,9 @@ export {
   getDurationDiscountByDays,
   INLINE_DOKUPKA_BUNDLE_DAYS,
   INLINE_DOKUPKA_BUNDLE_THRESHOLD_DAYS,
+  previewActivateTodayExtraUsersRub,
+  previewActivateTodayModuleRub,
+  previewActivateTodaySkuRub,
   totalActiveProCabinets,
 } from './lib/pricing';
 

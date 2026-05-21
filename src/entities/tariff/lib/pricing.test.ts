@@ -269,7 +269,7 @@ describe('calcInlineDokupka', () => {
       tariff: 'pro',
       modules: { gem: true, fin: false },
     });
-    const result = calcInlineDokupka(cfg, cabinet, 60, pricing);
+    const result = calcInlineDokupka({ config: cfg, cabinet, durationDays: 60, pricing });
 
     expect(result).not.toBeNull();
     expect(result?.needsBundledRenewal).toBe(false);
@@ -288,7 +288,7 @@ describe('calcInlineDokupka', () => {
       tariff: 'micro',
       modules: { gem: true, fin: false },
     });
-    const result = calcInlineDokupka(cfg, cabinet, 30, pricing);
+    const result = calcInlineDokupka({ config: cfg, cabinet, durationDays: 30, pricing });
 
     expect(result?.needsBundledRenewal).toBe(true);
     expect(result?.bundledTariffPrice).toBe(pricing.basePrices.micro);
@@ -300,7 +300,7 @@ describe('calcInlineDokupka', () => {
     const cabinet = cab('c1', activeSub);
     const cfg = baseCfg({ tariff: 'micro', modules: { gem: false, fin: false } });
 
-    expect(calcInlineDokupka(cfg, cabinet, 30, pricing)).toBeNull();
+    expect(calcInlineDokupka({ config: cfg, cabinet, durationDays: 30, pricing })).toBeNull();
   });
 });
 

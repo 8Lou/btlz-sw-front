@@ -8,17 +8,26 @@ export function defaultActivateSkuPackToday(): Record<SkuPackSize, boolean> {
   return { 10: false, 50: false, 100: false, 500: false };
 }
 
-export function withDefaultActivateFlags(
-  partial: Omit<
+type CabinetConfigCore = Omit<
+  CabinetConfig,
+  'activateModuleToday' | 'activateSkuPackToday' | 'activateExtraUsersToday' | 'explicitRenewal'
+>;
+
+type ActivateFlagsPartial = Partial<
+  Pick<
     CabinetConfig,
     'activateModuleToday' | 'activateSkuPackToday' | 'activateExtraUsersToday' | 'explicitRenewal'
-  >,
+  >
+>;
+
+export function withDefaultActivateFlags(
+  partial: CabinetConfigCore & ActivateFlagsPartial,
 ): CabinetConfig {
   return {
-    ...partial,
     activateModuleToday: defaultActivateModuleToday(),
     activateSkuPackToday: defaultActivateSkuPackToday(),
     activateExtraUsersToday: false,
     explicitRenewal: false,
+    ...partial,
   };
 }

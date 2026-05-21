@@ -3,6 +3,7 @@
 import type { BillingCabinet } from '@/entities/cabinet';
 import { getCabinetTotalSku, usePricingConfig } from '@/entities/tariff';
 import { ActiveSubscriptionOverview } from '@/features/subscription-overview';
+import { CancelButton } from '@/features/subscription-cancel';
 import { fullDaysUntilExpiry, formatRuDate, tariffTitle } from '../lib/cabinetSubscriptionUi';
 import { RevenueBar } from './RevenueBar';
 
@@ -35,7 +36,10 @@ export const CabinetCard = ({ cabinet, mode = 'view' }: Props) => {
         {!hideRevenue ? (
           <RevenueBar revenue90d={cabinet.revenue90d} isMicro={sub.tariff === 'micro'} />
         ) : null}
-        <ActiveSubscriptionOverview cabinet={cabinet} />
+        <ActiveSubscriptionOverview
+          cabinet={cabinet}
+          cancelAction={<CancelButton cabinet={cabinet} variant="link" />}
+        />
       </article>
     );
   }

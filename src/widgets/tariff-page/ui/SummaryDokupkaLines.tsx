@@ -3,9 +3,8 @@
 import type { InlineDokupkaCalc } from '@/entities/tariff';
 import { formatCurrencyRub } from '@/utils/format';
 import { tariffTitle } from '../lib/cabinetSubscriptionUi';
+import { MODULE_LABEL } from '../lib/labels';
 import { SummaryLineItem } from './SummaryLineItem';
-
-const MODULE_LABEL = { gem: 'Gem', fin: 'Fin' } as const;
 
 interface Props {
   inline: InlineDokupkaCalc;
