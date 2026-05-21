@@ -2,6 +2,7 @@
 
 import type { BillingCabinet } from '@/entities/cabinet';
 import { ActiveSubscriptionOverview } from '@/features/subscription-overview';
+import { CancelButton } from '@/features/subscription-cancel';
 import { fullDaysUntilExpiry, formatRuDate, tariffTitle } from '../lib/cabinetSubscriptionUi';
 
 interface Props {
@@ -20,7 +21,10 @@ export const CabinetCard = ({ cabinet, mode = 'view' }: Props) => {
   if (hasActiveSub) {
     return (
       <article>
-        <ActiveSubscriptionOverview cabinet={cabinet} />
+        <ActiveSubscriptionOverview
+          cabinet={cabinet}
+          cancelAction={<CancelButton cabinet={cabinet} variant="link" />}
+        />
       </article>
     );
   }
