@@ -1,15 +1,18 @@
 'use client';
 
 import type { Dispatch } from 'react';
+import { useMemo } from 'react';
 import { MODULE_PRICES } from '@/app/api-mock/billing/_config/prices';
 import type { BillingCabinet } from '@/entities/cabinet';
 import type { CabinetConfig, ModuleKey } from '@/entities/tariff';
+import { previewActivateTodayModuleRub, usePricingConfig } from '@/entities/tariff';
 import { ActivateTodayCheckbox } from '@/features/tariff-config';
 import { formatCurrencyRub } from '@/utils/format';
+import { IN_SUBSCRIPTION_BADGE_CLASS } from '../lib/labels';
 import {
-  activateTodayModulePrice,
   isConfigurePurchaseFlow,
   isModuleInSubscription,
+  subscriptionDaysRemaining,
 } from '../lib/editModeSubscription';
 import type { TariffEditIntent } from '../lib/editModeSubscription';
 import type { TariffPageAction } from '../model/types';
@@ -27,29 +30,36 @@ const MODULE_ROWS: { key: ModuleKey; title: string }[] = [
   { key: 'fin', title: 'Fin' },
 ];
 
-const IN_SUBSCRIPTION_BADGE_CLASS =
-  'rounded-full bg-gray-100 px-2 py-0.5 text-2xs font-medium text-gray-600';
-
 export const ModulesPicker = ({ draft, cabinet, editIntent, dispatch }: Props) => {
+  const { data: pricing } = usePricingConfig();
   const isTrial = draft.tariff === 'trial';
   const showPurchaseFlow = isConfigurePurchaseFlow(draft, cabinet, editIntent);
   const sectionTitle = editIntent === 'dokupka' ? 'Подключить модули' : 'Дополнительные модули';
+  const activateTodayDays = subscriptionDaysRemaining(cabinet);
 
-  const handleToggleGem = () => {
-    dispatch({ type: 'TOGGLE_MODULE', module: 'gem' });
-  };
+  const moduleToggleHandlers = useMemo(
+    (): Record<ModuleKey, () => void> => ({
+      gem: () => {
+        dispatch({ type: 'TOGGLE_MODULE', module: 'gem' });
+      },
+      fin: () => {
+        dispatch({ type: 'TOGGLE_MODULE', module: 'fin' });
+      },
+    }),
+    [dispatch],
+  );
 
-  const handleToggleFin = () => {
-    dispatch({ type: 'TOGGLE_MODULE', module: 'fin' });
-  };
-
-  const handleToggleActivateGem = () => {
-    dispatch({ type: 'TOGGLE_ACTIVATE_MODULE_TODAY', module: 'gem' });
-  };
-
-  const handleToggleActivateFin = () => {
-    dispatch({ type: 'TOGGLE_ACTIVATE_MODULE_TODAY', module: 'fin' });
-  };
+  const activateModuleHandlers = useMemo(
+    (): Record<ModuleKey, () => void> => ({
+      gem: () => {
+        dispatch({ type: 'TOGGLE_ACTIVATE_MODULE_TODAY', module: 'gem' });
+      },
+      fin: () => {
+        dispatch({ type: 'TOGGLE_ACTIVATE_MODULE_TODAY', module: 'fin' });
+      },
+    }),
+    [dispatch],
+  );
 
   return (
     <div className="space-y-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
@@ -64,11 +74,11 @@ export const ModulesPicker = ({ draft, cabinet, editIntent, dispatch }: Props) =
             on &&
             !isTrial &&
             cabinet.activeSubscription?.status === 'active';
-          const activatePrice = showActivate ? activateTodayModulePrice(cabinet, key) : undefined;
-
-          const handleRowToggle = key === 'gem' ? handleToggleGem : handleToggleFin;
-          const handleActivateToggle =
-            key === 'gem' ? handleToggleActivateGem : handleToggleActivateFin;
+          const previewRub =
+            showActivate && pricing && activateTodayDays !== null && activateTodayDays > 0
+              ? previewActivateTodayModuleRub(pricing, activateTodayDays, key)
+              : 0;
+          const activatePrice = previewRub > 0 ? previewRub : undefined;
 
           return (
             <li key={key} className="py-3 first:pt-0 last:pb-0">
@@ -84,13 +94,17 @@ export const ModulesPicker = ({ draft, cabinet, editIntent, dispatch }: Props) =
                     {formatCurrencyRub(MODULE_PRICES[key])} / мес
                   </p>
                 </div>
-                <ModuleSwitch isOn={on} isDisabled={isTrial} onToggle={handleRowToggle} />
+                <ModuleSwitch
+                  isOn={on}
+                  isDisabled={isTrial}
+                  onToggle={moduleToggleHandlers[key]}
+                />
               </div>
               {showActivate ? (
                 <ActivateTodayCheckbox
                   checked={draft.activateModuleToday[key]}
                   priceRub={activatePrice}
-                  onToggle={handleActivateToggle}
+                  onToggle={activateModuleHandlers[key]}
                 />
               ) : null}
             </li>

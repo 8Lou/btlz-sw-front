@@ -2,9 +2,8 @@
 
 import type { CabinetCalc } from '@/entities/tariff';
 import { formatCurrencyRub } from '@/utils/format';
+import { MODULE_LABEL } from '../lib/labels';
 import { SummaryLineItem } from './SummaryLineItem';
-
-const MODULE_LABEL = { gem: 'Gem', fin: 'Fin' } as const;
 
 interface Props {
   breakdown: CabinetCalc;
