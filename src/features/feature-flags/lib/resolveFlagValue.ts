@@ -1,6 +1,5 @@
 import { FLAG_REGISTRY, type FeatureFlagKey } from '../model/registry';
-import { isPageFlagDefinition } from '../model/types';
-import { resolvePageEnabled } from './resolvePageEnabled';
+import { isFlagAllowedByEnv } from './isFlagAllowedByEnv';
 
 export const resolveFlagValue = (
   flag: FeatureFlagKey,
@@ -10,9 +9,7 @@ export const resolveFlagValue = (
   const def = FLAG_REGISTRY[flag];
   const flagValue = flags[def.key] ?? def.defaultValue;
 
-  if (isPageFlagDefinition(def)) {
-    return resolvePageEnabled(def, flagValue, workspaceId);
-  }
+  if (!flagValue) return false;
 
-  return flagValue;
+  return isFlagAllowedByEnv(def, workspaceId);
 };

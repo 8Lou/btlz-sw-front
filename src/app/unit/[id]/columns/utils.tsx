@@ -10,7 +10,8 @@ import {
 
 export const columnHelper = createColumnHelper<UnitRow>();
 
-export const separator = (name: string) => columnHelper.display({
+export const separator = (name: string) =>
+  columnHelper.display({
     id: name,
     header: () => <></>,
     cell: () => <></>,
@@ -28,6 +29,7 @@ export const separator = (name: string) => columnHelper.display({
 type FlatColumnDescriptor = {
   id: string;
   isSeparator: boolean;
+  enableHiding: boolean;
 };
 
 function getColumnId<TData extends RowData>(columnDef: ColumnDef<TData>): string | null {
@@ -62,6 +64,7 @@ function flattenColumnDefs<TData extends RowData>(
       {
         id,
         isSeparator: Boolean(columnDef.meta?.isSeparator),
+        enableHiding: columnDef.enableHiding ?? true,
       },
     ];
   });
@@ -73,6 +76,12 @@ export function normalizeUnitColumnVisibility<TData extends RowData>(
 ): VisibilityState {
   const flatColumns = flattenColumnDefs(columnDefs);
   const normalizedVisibility: VisibilityState = { ...columnVisibility };
+
+  flatColumns.forEach((col) => {
+    if (!col.isSeparator && col.enableHiding === false) {
+      normalizedVisibility[col.id] = true;
+    }
+  });
   const isColumnVisible = (id: string) => columnVisibility[id] ?? true;
 
   let hasSeenVisibleData = false;

@@ -17,6 +17,7 @@ export { useFeatureFlagStore } from './model/store';
 export { useFeatureFlag } from './hooks/useFeatureFlag';
 export { useTariffsEnabled } from './hooks/useTariffsEnabled';
 export { resolveTariffsEnabled } from './lib/resolveTariffsEnabled';
+export { isFlagAllowedByEnv } from './lib/isFlagAllowedByEnv';
 export { useSidebarNavigation } from './hooks/useSidebarNavigation';
 export type {
   SidebarLinkItem,
