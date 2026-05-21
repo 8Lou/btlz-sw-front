@@ -48,6 +48,7 @@ export function durationDiscount(
   return pricing.durationDiscounts[durationDays];
 }
 
+// TEMP: перенести на sw-back (скидка по фактическим дням inline-докупки)
 export function getDurationDiscountByDays(pricing: PricingConfig, days: number): number {
   if (days >= 360) return pricing.durationDiscounts[360];
 
@@ -126,17 +127,34 @@ function moduleEntries(modules: Record<ModuleKey, boolean>): ModuleKey[] {
   return (Object.keys(modules) as ModuleKey[]).filter((k) => modules[k]);
 }
 
-function calcActivateToday(
-  config: CabinetConfig,
-  sub: Subscription,
-  pricing: PricingConfig,
-): {
+interface CalcActivateTodayArgs {
+  config: CabinetConfig;
+  sub: Subscription;
+  pricing: PricingConfig;
+}
+
+interface CalcActivateTodayResult {
   activateTodayModules: ActivateTodayModuleLine[];
   activateTodaySkuPacks: ActivateTodaySkuLine[];
   activateTodayExtraUsersDelta: number;
   activateTodayExtraUsersTotal: number;
   activateTodayTotal: number;
-} {
+}
+
+const EMPTY_ACTIVATE_TODAY: CalcActivateTodayResult = {
+  activateTodayModules: [],
+  activateTodaySkuPacks: [],
+  activateTodayExtraUsersDelta: 0,
+  activateTodayExtraUsersTotal: 0,
+  activateTodayTotal: 0,
+};
+
+// TEMP: перенести на sw-back (activate_today_total и breakdown)
+function calcActivateToday({
+  config,
+  sub,
+  pricing,
+}: CalcActivateTodayArgs): CalcActivateTodayResult {
   const activateTodayDays = Math.max(0, sub.daysRemaining);
   const activateTodayModules: ActivateTodayModuleLine[] = [];
   const activateTodaySkuPacks: ActivateTodaySkuLine[] = [];
@@ -144,13 +162,7 @@ function calcActivateToday(
   let activateTodayExtraUsersTotal = 0;
 
   if (sub.tariff === 'trial' || activateTodayDays <= 0) {
-    return {
-      activateTodayModules,
-      activateTodaySkuPacks,
-      activateTodayExtraUsersDelta,
-      activateTodayExtraUsersTotal,
-      activateTodayTotal: 0,
-    };
+    return EMPTY_ACTIVATE_TODAY;
   }
 
   for (const key of moduleEntries(config.modules)) {
@@ -292,14 +304,8 @@ export function calcCabinet(
   const isRenewal = config.explicitRenewal || change.isRenewal;
 
   const activateToday = ctx.activeSubscription
-    ? calcActivateToday(config, ctx.activeSubscription, pricing)
-    : {
-        activateTodayModules: [] as ActivateTodayModuleLine[],
-        activateTodaySkuPacks: [] as ActivateTodaySkuLine[],
-        activateTodayExtraUsersDelta: 0,
-        activateTodayExtraUsersTotal: 0,
-        activateTodayTotal: 0,
-      };
+    ? calcActivateToday({ config, sub: ctx.activeSubscription, pricing })
+    : EMPTY_ACTIVATE_TODAY;
 
   let credit = 0;
   let creditDays = 0;
@@ -365,19 +371,26 @@ export function calcCabinet(
   };
 }
 
-export function calcInlineDokupka(
-  config: CabinetConfig,
-  cabinet: BillingCabinet,
-  durationDays: DurationDays,
-  pricing: PricingConfig,
-): InlineDokupkaCalc | null {
+interface CalcInlineDokupkaArgs {
+  config: CabinetConfig;
+  cabinet: BillingCabinet;
+  durationDays: DurationDays;
+  pricing: PricingConfig;
+}
+
+// TEMP: перенести на sw-back (inline dokupka breakdown)
+export function calcInlineDokupka({
+  config,
+  cabinet,
+  durationDays,
+  pricing,
+}: CalcInlineDokupkaArgs): InlineDokupkaCalc | null {
   const sub = cabinet.activeSubscription;
 
   if (!sub || sub.tariff === 'trial') return null;
 
-  const newModuleKeys = (['gem', 'fin'] as ModuleKey[]).filter(
-    (k) => config.modules[k] && !sub.modules[k],
-  );
+  const moduleKeys: ModuleKey[] = ['gem', 'fin'];
+  const newModuleKeys: ModuleKey[] = moduleKeys.filter((k) => config.modules[k] && !sub.modules[k]);
   const skuPackDeltas = pricing.skuPackSizes
     .map((size) => ({
       size,

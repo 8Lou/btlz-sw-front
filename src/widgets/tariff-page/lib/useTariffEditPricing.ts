@@ -57,8 +57,17 @@ export const useTariffEditPricing = ({
   const inlineDokupka = useMemo(() => {
     if (!pricing || !isDokupka) return null;
 
-    return calcInlineDokupka(draft, pricingCabinetForEdit(cabinet), draft.durationDays, pricing);
-  }, [draft, pricing, cabinet, isDokupka]);
+    const pricingCabinet = pricingCabinetForDraft ?? pricingCabinetForEdit(cabinet);
+
+    if (!pricingCabinet) return null;
+
+    return calcInlineDokupka({
+      config: draft,
+      cabinet: pricingCabinet,
+      durationDays: draft.durationDays,
+      pricing,
+    });
+  }, [draft, pricing, cabinet, isDokupka, pricingCabinetForDraft]);
 
   const breakdown = useMemo(() => {
     if (!pricing || isDokupka) return null;
