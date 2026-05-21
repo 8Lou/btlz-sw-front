@@ -7,6 +7,7 @@ import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
 import {
   FLAG_REGISTRY,
+  isFlagAllowedByEnv,
   useCanAccessFeatureFlagsAdmin,
   useFeatureFlagStore,
   type FeatureFlagCategory,
@@ -35,16 +36,16 @@ const CATEGORY_LABELS: Record<CategoryFilter, string> = {
 };
 
 const buildRows = (flags: Record<string, boolean>): FlagRow[] =>
-  (Object.entries(FLAG_REGISTRY) as [FeatureFlagKey, (typeof FLAG_REGISTRY)[FeatureFlagKey]][]).map(
-    ([registryKey, def]) => ({
+  (Object.entries(FLAG_REGISTRY) as [FeatureFlagKey, (typeof FLAG_REGISTRY)[FeatureFlagKey]][])
+    .filter(([, def]) => def.category !== 'feature' || isFlagAllowedByEnv(def))
+    .map(([registryKey, def]) => ({
       registryKey,
       flagKey: def.key,
       label: def.label,
       description: def.description,
       category: def.category,
       enabled: flags[def.key] ?? def.defaultValue,
-    }),
-  );
+    }));
 
 const FeatureFlagsPage = () => {
   const router = useRouter();

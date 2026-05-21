@@ -15,6 +15,7 @@ export type {
 } from './model/types';
 export { useFeatureFlagStore } from './model/store';
 export { useFeatureFlag } from './hooks/useFeatureFlag';
+export { isFlagAllowedByEnv } from './lib/isFlagAllowedByEnv';
 export { useSidebarNavigation } from './hooks/useSidebarNavigation';
 export type {
   SidebarLinkItem,

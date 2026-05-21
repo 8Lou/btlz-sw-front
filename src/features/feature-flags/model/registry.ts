@@ -1,3 +1,4 @@
+import { isDevEnvironment } from '@/shared/consts/environment';
 import { PAGE_ENV_GUARDS } from '../config/page-env-guards';
 import type { FeatureFlagDefinition, FeatureFlagDefinitionPage } from './types';
 
@@ -241,6 +242,7 @@ export const FLAG_REGISTRY = {
       'Редактируемый план действий по карточке в РНП (создание/обновление/удаление задач)',
     category: 'feature',
     defaultValue: false,
+    envGuard: isDevEnvironment,
     ticket: '!386',
   },
   FEAT_RNP_ACTION_LOG: {
@@ -249,6 +251,7 @@ export const FLAG_REGISTRY = {
     description: 'Редактируемый лог действий по карточке в РНП',
     category: 'feature',
     defaultValue: false,
+    envGuard: isDevEnvironment,
     ticket: '!386',
   },
   FEAT_RNP_CHECKLIST_CRITICALITY: {
@@ -257,6 +260,7 @@ export const FLAG_REGISTRY = {
     description: 'Показатель критичности (severity) по карточке из чек-листа в шапке карточки РНП',
     category: 'feature',
     defaultValue: false,
+    envGuard: isDevEnvironment,
     ticket: '!386',
   },
   FEAT_RNP_WEEKLY_SUMMARY: {
@@ -265,6 +269,7 @@ export const FLAG_REGISTRY = {
     description: 'Колонки "План нед." и "Прогноз нед." с итогами по неделе в таблицах РНП',
     category: 'feature',
     defaultValue: false,
+    envGuard: isDevEnvironment,
     ticket: '!386',
   },
   FEAT_JAM_ACTION_PLAN: {
@@ -274,6 +279,7 @@ export const FLAG_REGISTRY = {
       'Кнопка «План действий» в шапке Джема с поповером по кластерам: что развивать и что исключать.',
     category: 'feature',
     defaultValue: false,
+    envGuard: isDevEnvironment,
     ticket: '!420',
   },
 } as const satisfies Record<string, FeatureFlagDefinition>;

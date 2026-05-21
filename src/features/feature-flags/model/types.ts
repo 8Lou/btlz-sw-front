@@ -36,6 +36,8 @@ interface FeatureFlagDefinitionBase {
 
 export interface FeatureFlagDefinitionFeature extends FeatureFlagDefinitionBase {
   category: 'feature';
+  /** Опциональный статический guard: prod/dev — не меняется через админку. */
+  envGuard?: PageEnabled;
 }
 
 export interface PageSidebarLinkConfig {
@@ -65,7 +67,3 @@ export interface FeatureFlagDefinitionPage extends FeatureFlagDefinitionBase {
 }
 
 export type FeatureFlagDefinition = FeatureFlagDefinitionFeature | FeatureFlagDefinitionPage;
-
-export const isPageFlagDefinition = (
-  def: FeatureFlagDefinition,
-): def is FeatureFlagDefinitionPage => def.category === 'page';
