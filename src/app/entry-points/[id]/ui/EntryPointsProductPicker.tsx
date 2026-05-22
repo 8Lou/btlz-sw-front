@@ -1,5 +1,6 @@
 'use client';
 
+import clsx from 'clsx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getWbCardsFilterOptions, searchWbCards } from '@/api/api';
 import type {
@@ -213,7 +214,7 @@ export default function EntryPointsProductPicker({
       className="w-full"
       triggerBlock
       trigger={
-        <div className={styles.productPicker}>
+        <div className={clsx(styles.productPicker, isOpen && styles.productPickerOpen)}>
           <div className={styles.productMeta}>
             <span className={styles.productTitle} title={triggerTitle}>
               {triggerTitle}
@@ -227,10 +228,9 @@ export default function EntryPointsProductPicker({
             height="14"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#762ada"
+            stroke="currentColor"
             strokeWidth="2.5"
-            className={styles.productPickerChevron}
-            style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0)' }}
+            className={clsx(styles.productPickerChevron, isOpen && styles.productPickerChevronOpen)}
           >
             <polyline points="6 9 12 15 18 9" />
           </svg>
