@@ -3,7 +3,7 @@
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, type ComponentType, type FC, type ReactNode } from 'react';
 import { useHasActiveSubscription } from '@/entities/billing-cabinet';
-import { useTariffsEnabled } from '@/features/feature-flags';
+import { useFeatureFlagStore, useTariffsEnabled } from '@/features/feature-flags';
 import { profileTariffEntryUrl } from '@/routes/routes';
 import Spinner from '@/shared/ui/spinner/Spinner';
 
@@ -14,21 +14,23 @@ export function withSubscriptionGuard<P extends { children?: ReactNode }>(
     const params = useParams();
     const workspaceId = params?.id as string | undefined;
     const router = useRouter();
+    const isFlagsLoaded = useFeatureFlagStore((s) => s.isLoaded);
     const tariffsEnabled = useTariffsEnabled(workspaceId);
     const { data, isPending, isError } = useHasActiveSubscription(
-      tariffsEnabled ? workspaceId : undefined,
+      isFlagsLoaded && tariffsEnabled ? workspaceId : undefined,
     );
 
     const isAccessDenied = tariffsEnabled && (isError || !data?.hasAny);
-    const shouldBlock = tariffsEnabled && (!workspaceId || isPending || isAccessDenied);
+    const shouldBlock =
+      !isFlagsLoaded || (tariffsEnabled && (!workspaceId || isPending || isAccessDenied));
 
     useEffect(() => {
-      if (!tariffsEnabled || !workspaceId || isPending) return;
+      if (!isFlagsLoaded || !tariffsEnabled || !workspaceId || isPending) return;
 
       if (isAccessDenied) {
         router.replace(profileTariffEntryUrl(workspaceId));
       }
-    }, [tariffsEnabled, workspaceId, isPending, isAccessDenied, router]);
+    }, [isFlagsLoaded, tariffsEnabled, workspaceId, isPending, isAccessDenied, router]);
 
     if (shouldBlock) {
       return <Spinner />;
