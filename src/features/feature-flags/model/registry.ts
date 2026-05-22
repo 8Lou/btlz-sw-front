@@ -294,9 +294,10 @@ export const FLAG_REGISTRY = {
     key: 'feat.billing-api-mock',
     label: 'Billing API (моки)',
     description:
-      'Запросы billing и проверка подписки в middleware через /api-mock/billing вместо NEXT_PUBLIC_API_URL',
+      'Запросы billing и проверка подписки через /api-mock/billing вместо NEXT_PUBLIC_API_URL. ' +
+      'Дефолт берётся из env NEXT_PUBLIC_USE_BILLING_API_MOCK, флаг в админке переопределяет.',
     category: 'feature',
-    defaultValue: false,
+    defaultValue: process.env.NEXT_PUBLIC_USE_BILLING_API_MOCK === 'true',
     ticket: '64400948',
   },
   FEAT_UNIT_ACTIVE_SKU: {
