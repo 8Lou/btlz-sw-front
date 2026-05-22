@@ -5,7 +5,6 @@ import type { PromoCode } from '@/entities/billing-promo';
 import { classifyChange, type CabinetCalc, type CabinetConfig } from '@/entities/tariff';
 import { PromoCodeInput } from '@/features/checkout-card/ui/PromoCodeInput';
 import { formatCurrencyRub } from '@/utils/format';
-import { fullDaysUntilExpiry, tariffTitle } from '../lib/cabinetSubscriptionUi';
 import { MODULE_LABEL } from '../lib/labels';
 import { ChangeBanner } from './ChangeBanner';
 import { SummaryActivateTodayLines } from './SummaryActivateTodayLines';
