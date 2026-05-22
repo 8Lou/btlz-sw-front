@@ -1,5 +1,4 @@
-import { billingFetch } from '@/shared/api/billing';
-import { BILLING_API_BASE } from '@/shared/config/billing';
+import { billingFetch, getBillingApiBase } from '@/shared/api/billing';
 
 import type { BillingDocument, DocumentsListFilters } from '../model/types';
 
@@ -17,5 +16,5 @@ export async function listDocuments(filters: DocumentsListFilters): Promise<Bill
 }
 
 export function getDocumentPdfUrl(documentId: string): string {
-  return `${BILLING_API_BASE}/documents/${encodeURIComponent(documentId)}/pdf`;
+  return `${getBillingApiBase()}/documents/${encodeURIComponent(documentId)}/pdf`;
 }

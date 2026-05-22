@@ -16,7 +16,12 @@ export type {
 export { useFeatureFlagStore } from './model/store';
 export { useFeatureFlag } from './hooks/useFeatureFlag';
 export { useTariffsEnabled } from './hooks/useTariffsEnabled';
+export { useBillingApiMockEnabled } from './hooks/useBillingApiMockEnabled';
 export { resolveTariffsEnabled } from './lib/resolveTariffsEnabled';
+export {
+  resolveBillingApiMockEnabled,
+  resolveBillingApiBase,
+} from './lib/resolveBillingApiMockEnabled';
 export { isFlagAllowedByEnv } from './lib/isFlagAllowedByEnv';
 export { useSidebarNavigation } from './hooks/useSidebarNavigation';
 export type {

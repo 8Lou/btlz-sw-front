@@ -18,5 +18,6 @@
   "feat.rnp.checklist-criticality": false,
   "feat.rnp.weekly-summary": false,
   "feat.jam.action-plan": false,
-  "feat.unit.active-sku": false
+  "feat.unit.active-sku": false,
+  "feat.billing-api-mock": true
 }

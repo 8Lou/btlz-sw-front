@@ -1,1 +1,1 @@
-export { BillingApiError, billingFetch } from './client';
+export { BillingApiError, billingFetch, getBillingApiBase } from './client';

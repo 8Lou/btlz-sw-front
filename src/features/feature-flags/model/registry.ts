@@ -290,6 +290,15 @@ export const FLAG_REGISTRY = {
     defaultValue: true,
     ticket: '!466',
   },
+  FEAT_BILLING_API_MOCK: {
+    key: 'feat.billing-api-mock',
+    label: 'Billing API (моки)',
+    description:
+      'Запросы billing и проверка подписки в middleware через /api-mock/billing вместо NEXT_PUBLIC_API_URL',
+    category: 'feature',
+    defaultValue: false,
+    ticket: '64400948',
+  },
   FEAT_UNIT_ACTIVE_SKU: {
     key: 'feat.unit.active-sku',
     label: 'Unit: Активные SKU',

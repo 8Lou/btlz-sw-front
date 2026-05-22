@@ -1,5 +1,4 @@
-import { billingFetch } from '@/shared/api/billing';
-import { BILLING_API_BASE } from '@/shared/config/billing';
+import { billingFetch, getBillingApiBase } from '@/shared/api/billing';
 
 import type { BillingOrder, CreateOrderPayload, OrdersListFilters } from '../model/types';
 
@@ -31,7 +30,7 @@ export async function listOrders(filters: OrdersListFilters): Promise<BillingOrd
 }
 
 export function getOrderPdfUrl(orderId: string): string {
-  return `${BILLING_API_BASE}/orders/${encodeURIComponent(orderId)}/pdf`;
+  return `${getBillingApiBase()}/orders/${encodeURIComponent(orderId)}/pdf`;
 }
 
 export async function confirmPaymentMock(
