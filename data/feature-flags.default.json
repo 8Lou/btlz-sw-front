@@ -17,5 +17,6 @@
   "feat.rnp.action-log": false,
   "feat.rnp.checklist-criticality": false,
   "feat.rnp.weekly-summary": false,
-  "feat.jam.action-plan": false
+  "feat.jam.action-plan": false,
+  "feat.unit.active-sku": false
 }

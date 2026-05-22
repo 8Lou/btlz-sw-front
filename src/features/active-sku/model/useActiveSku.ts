@@ -28,9 +28,7 @@ const mapSummaryToCabinets = (
   summary: WbCardsFilterTrackedSummary,
 ): WbCardsFilterTrackedCabinetLimits[] => summary.cabinets ?? [];
 
-const mapResponseToSaveResult = (
-  response: WbCardsFilterTrackedResponse,
-): ActiveSkuSaveResult => ({
+const mapResponseToSaveResult = (response: WbCardsFilterTrackedResponse): ActiveSkuSaveResult => ({
   applied: response.applied.length,
   skipped: response.skipped,
   cabinets: response.summary.cabinets,
@@ -39,9 +37,11 @@ const mapResponseToSaveResult = (
 export function useActiveSku({
   workspaceId,
   patchRow,
+  enabled = true,
 }: {
   workspaceId?: number;
   patchRow: (nmId: string | number, patch: Record<string, unknown>, sid?: string) => void;
+  enabled?: boolean;
 }) {
   const [summary, setSummary] = useState<WbCardsFilterTrackedSummary | null>(null);
   const [cabinets, setCabinets] = useState<WbCardsFilterTrackedCabinetLimits[]>([]);
@@ -55,7 +55,7 @@ export function useActiveSku({
   }, []);
 
   const loadSummary = useCallback(async () => {
-    if (!workspaceId) {
+    if (!enabled || !workspaceId) {
       setSummary(null);
       setCabinets([]);
 
@@ -74,7 +74,7 @@ export function useActiveSku({
     } finally {
       setIsLoadingSummary(false);
     }
-  }, [applySummary, workspaceId]);
+  }, [applySummary, enabled, workspaceId]);
 
   useEffect(() => {
     void loadSummary();
