@@ -12,6 +12,7 @@ import {
   SkuTotalSummary,
   useActiveSku,
 } from '@/features/active-sku';
+import { useFeatureFlag } from '@/features/feature-flags';
 import { useFilterController } from '@/features/filter-controller';
 import { TableContext, useUnitCalcSignal } from '@/features/unit/expense-accounting';
 import { barcodesHistory } from '@/features/unit/expense-accounting-export/api/barcodes-history.api';
@@ -84,6 +85,7 @@ export default function UnitMain() {
 
   const { isAuth, isLoading } = useAuthRedirect();
   const { workspace } = useWorkspace();
+  const isActiveSkuEnabled = useFeatureFlag('FEAT_UNIT_ACTIVE_SKU');
   const [selectedCabinetSid, setSelectedCabinetSid] = useState<string>('');
 
   const { showToast } = useToast();
@@ -217,15 +219,18 @@ export default function UnitMain() {
     cancelActiveSkuChanges: handleCancelActiveSkuChanges,
     saveActiveSkuChanges: handleSaveActiveSkuChanges,
     saveActiveSkuItems: handleSaveActiveSkuItems,
-  } = useActiveSku({ workspaceId: workspace?.id, patchRow });
+  } = useActiveSku({ workspaceId: workspace?.id, patchRow, enabled: isActiveSkuEnabled });
 
   const { statuses, errors: calcSignalErrors } = useUnitCalcSignal(id && !isNaN(id) ? [id] : []);
 
   const isMountedRef = useRef(true);
 
-  useEffect(() => () => {
+  useEffect(
+    () => () => {
       isMountedRef.current = false;
-    }, []);
+    },
+    [],
+  );
 
   const refetchRow = useCallback(
     async (nmId: number) => {
@@ -289,14 +294,24 @@ export default function UnitMain() {
     handleDeleteConfirmed,
   } = useUnitDelete({ workspaceId: id, onSuccess: revalidateTable });
 
+  const tableColumns = useMemo(
+    () =>
+      isActiveSkuEnabled
+        ? columnDefs
+        : columnDefs.filter(
+            (column) => !('accessorKey' in column) || column.accessorKey !== 'isActive',
+          ),
+    [isActiveSkuEnabled],
+  );
+
   const normalizeColumnVisibility = useCallback(
-    (state: VisibilityState) => normalizeUnitColumnVisibility(columnDefs, state),
-    [columnDefs],
+    (state: VisibilityState) => normalizeUnitColumnVisibility(tableColumns, state),
+    [tableColumns],
   );
 
   const [columnVisibility, setColumnVisibility] = useTableColumnsVisibility<UnitRow>(
     'unit',
-    columnDefs,
+    tableColumns,
     normalizeColumnVisibility,
   );
 
@@ -318,7 +333,7 @@ export default function UnitMain() {
 
   const table = useReactTable({
     data: unitData,
-    columns: columnDefs,
+    columns: tableColumns,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     debugTable: true,
@@ -332,7 +347,7 @@ export default function UnitMain() {
     onColumnVisibilityChange: setColumnVisibility,
     initialState: {
       columnPinning: {
-        left: ['isActive', 'title', 'nmId'],
+        left: isActiveSkuEnabled ? ['isActive', 'title', 'nmId'] : ['title', 'nmId'],
       },
     },
     meta: {
@@ -409,12 +424,16 @@ export default function UnitMain() {
                 <div className="py-3 px-4 flex items-center justify-between border-b border-b-gray-600">
                   <div className="flex items-center gap-4">
                     <ColumnVisibilitySettings table={table} />
-                    <ActiveSkuPickerButton
-                      workspace={workspace}
-                      disabled={activeSkuDirtyCount > 0}
-                      onSave={handleSaveActiveSkuItems}
-                    />
-                    <CabinetLimitsButton cabinets={cabinetLimits} />
+                    {isActiveSkuEnabled && (
+                      <>
+                        <ActiveSkuPickerButton
+                          workspace={workspace}
+                          disabled={activeSkuDirtyCount > 0}
+                          onSave={handleSaveActiveSkuItems}
+                        />
+                        <CabinetLimitsButton cabinets={cabinetLimits} />
+                      </>
+                    )}
                     <FilterPopoverTrigger
                       placement="bottomLeft"
                       buttonVariant="outline"
@@ -439,10 +458,12 @@ export default function UnitMain() {
                         Ошибки импорта ({importErrors.length})
                       </Button>
                     )}
-                    <SkuTotalSummary
-                      totalSkuCount={activeSkuSummary?.workspaceTotal.totalSkuCount}
-                      isLoading={isActiveSkuSummaryLoading}
-                    />
+                    {isActiveSkuEnabled && (
+                      <SkuTotalSummary
+                        totalSkuCount={activeSkuSummary?.workspaceTotal.totalSkuCount}
+                        isLoading={isActiveSkuSummaryLoading}
+                      />
+                    )}
                   </div>
                   <div className="flex gap-4">
                     <ImportButton
@@ -465,11 +486,13 @@ export default function UnitMain() {
                     scrollContainerRef={scrollContainerRef}
                   />
                 </div>
-                <ActiveSkuSaveBar
-                  dirtyCount={activeSkuDirtyCount}
-                  onSave={handleSaveActiveSkuChanges}
-                  onCancel={handleCancelActiveSkuChanges}
-                />
+                {isActiveSkuEnabled && (
+                  <ActiveSkuSaveBar
+                    dirtyCount={activeSkuDirtyCount}
+                    onSave={handleSaveActiveSkuChanges}
+                    onCancel={handleCancelActiveSkuChanges}
+                  />
+                )}
               </div>
             </TableContext>
           </UnitDataContext>
