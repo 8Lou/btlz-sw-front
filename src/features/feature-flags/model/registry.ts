@@ -290,6 +290,16 @@ export const FLAG_REGISTRY = {
     defaultValue: true,
     ticket: '!466',
   },
+  FEAT_UNIT_ACTIVE_SKU: {
+    key: 'feat.unit.active-sku',
+    label: 'Unit: Активные SKU',
+    description:
+      'Колонка «Актив», кнопки «Выбрать Активные SKU» и «Лимиты», счётчик «Всего SKU» и сейв-бар активных SKU на странице Unit.',
+    category: 'feature',
+    defaultValue: false,
+    envGuard: isDevEnvironment,
+    ticket: '!428, !437, !451, !453',
+  },
 } as const satisfies Record<string, FeatureFlagDefinition>;
 
 export type FeatureFlagKey = keyof typeof FLAG_REGISTRY;

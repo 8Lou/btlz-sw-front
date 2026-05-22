@@ -35,12 +35,17 @@ $price-warn: #fce5cd;
 $col-left: var(--entry-points-col-left, 200px);
 // Set on `.rail` from `COL_SOURCE_WIDTH` in `blocks/columnHelper.ts`
 $col-source: var(--entry-points-col-source, 120px);
-$col-metric: 86px;
+$col-metric: 100px;
 $col-potential: 86px;
 $col-metric-count: 28;
 $row-h: 36px;
-$head-group-h: 32px;
-$head-sub-h: 28px;
+$metric-row-h: 40px;
+$products-row-h: 50px;
+$head-group-h: 35px;
+$head-sub-h: 35px;
+$head-group-font-size: 14px;
+$head-group-font-weight: 500;
+$head-group-line-height: 1.17;
 
 $radius: 8px;
 $gap: 24px;
@@ -49,16 +54,52 @@ $gap: 24px;
 .scroll {
   flex: 1;
   min-height: 0;
-  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
   padding: 0;
 }
 
 .rail {
   display: flex;
   flex-direction: column;
-  width: max-content;
-  min-width: 100%;
+  width: 100%;
+  min-width: 0;
   padding: 0 0 16px;
+}
+
+.cardScroll {
+  overflow-x: auto;
+  overflow-y: visible;
+  width: 100%;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+    height: 0;
+  }
+}
+
+.horizontalScrollbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 15;
+  flex-shrink: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  width: 100%;
+  margin-top: 8px;
+  background: white;
+  border-top: 1px solid $gray-300;
+}
+
+.horizontalScrollbarInner {
+  height: 1px;
+  width: calc(
+    #{$col-left} + #{$col-source} + (#{$col-metric} * #{$col-metric-count}) + #{$col-potential}
+  );
 }
 
 .card {
@@ -68,26 +109,28 @@ $gap: 24px;
 // ============= Cards =============
 .card,
 .stickyHeader {
+  width: 100%;
+  min-width: 0;
   background: white;
   border: 1px solid $gray-600;
   border-radius: $radius;
-  // overflow: hidden makes element a scroll container which captures
-  // sticky positioning of inner cells. overflow: clip clips visually
-  // without establishing a scroll container — sticky still anchors to
-  // the outer .scroll element.
+  // Clip table content to rounded corners - horizontal scroll in .cardScroll
   overflow: hidden;
   overflow: clip;
 }
 
-.stickyHeader {
+.stickyHeaderWrap {
   position: sticky;
   top: 0;
   z-index: 10;
-  align-self: flex-start;
+  box-shadow: 0 1px 10px 0 rgba(0, 0, 0, 0.25);
+}
+
+.stickyHeader {
   border-radius: $radius $radius 0 0;
 }
 
-.stickyHeader + .card {
+.stickyHeaderWrap + .card {
   margin-top: -1px;
   border-radius: 0 0 $radius $radius;
 }
@@ -108,8 +151,9 @@ $gap: 24px;
 // ============= Header =============
 .groupRow th {
   height: $head-group-h;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: $head-group-font-size;
+  font-weight: $head-group-font-weight;
+  line-height: $head-group-line-height;
   color: $gray-900;
   text-align: center;
   padding: 0 6px;
@@ -200,7 +244,7 @@ $gap: 24px;
 // ============= Body =============
 .table tbody td {
   height: $row-h;
-  font-size: 13px;
+  font-size: $head-group-font-size;
   font-weight: 400;
   color: $gray-900;
   text-align: center;
@@ -210,6 +254,22 @@ $gap: 24px;
   border-right: 1px solid $gray-300;
   border-bottom: 1px solid $gray-300;
   background: white;
+}
+
+// Blocks 1–2: source + filter metric rows
+.metricBlock .table tbody td {
+  height: $metric-row-h;
+}
+
+// Block 3: products rows
+.productsBlock .table tbody td {
+  height: $products-row-h;
+}
+
+.productsBlock .leftBodyCell {
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+  vertical-align: middle;
 }
 
 // Last row of a card body has no bottom border (card has rounded corners)
@@ -276,6 +336,13 @@ $gap: 24px;
   border-bottom: 1px solid $gray-600 !important;
 }
 
+// Block 1 total row
+.sourceBlock .totalRow td {
+  font-size: $head-group-font-size;
+  font-weight: $head-group-font-weight !important;
+  line-height: $head-group-line-height;
+}
+
 .totalRow td.leftBodyCell {
   background: white !important;
 }
@@ -285,12 +352,67 @@ $gap: 24px;
   cursor: pointer;
 }
 
+.sortableMetricCell {
+  padding: 0 4px 0 8px !important;
+  text-align: left !important;
+}
+
 .sortableCell {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 4px;
   width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sortableCellValue {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+.sortableCellIcon {
+  flex: 0 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  line-height: 0;
+}
+
+// Block 3 sortable row
+.productsBlock .sortableMetricCell {
+  padding: 0 4px !important;
+  text-align: center !important;
+}
+
+.productsBlock .sortableCell {
+  justify-content: flex-start;
+  gap: 0;
+}
+
+.productsBlock .sortableCellValue {
+  flex: 1 1 auto;
+  text-align: center;
+}
+
+.productsBlock .sortableCellIcon {
+  flex: 0 0 12px;
+  margin-left: 2.45px;
+}
+
+// Block 3 total row
+.productsBlock .totalRow td {
+  font-size: $head-group-font-size;
+  font-weight: $head-group-font-weight !important;
+  line-height: $head-group-line-height;
 }
 
 // Heatmap
@@ -319,6 +441,152 @@ $gap: 24px;
   color: $gray-900;
 }
 
+//  Block 1 header
+.blockTopBar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-sizing: border-box;
+  width: calc(
+    #{$col-left} + #{$col-source} + (#{$col-metric} * #{$col-metric-count}) + #{$col-potential}
+  );
+  padding: 12px;
+  border-bottom: 1px solid $gray-300;
+  background: white;
+}
+
+.blockTopBarControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dataDropdownWrapper {
+  position: relative;
+  width: 250px;
+  flex-shrink: 0;
+}
+
+.dataTrigger {
+  position: relative;
+  width: 100%;
+  height: 40px;
+  padding: 0 28px 0 12px;
+  border: 1px solid $gray-300;
+  border-radius: 8px;
+  background: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  font-size: 13px;
+  font-weight: 500;
+  color: $gray-700;
+  cursor: pointer;
+}
+
+.dataTriggerChevron {
+  position: absolute;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  color: $gray-600;
+  transition: transform 150ms ease;
+}
+
+.dataTriggerChevronOpen {
+  transform: rotate(180deg);
+}
+
+.dataMenu {
+  width: 380px;
+  background: white;
+  border: 1px solid $gray-300;
+  border-radius: 8px;
+  padding: 8px;
+  z-index: 10001;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.dataMenuHeader {
+  display: grid;
+  grid-template-columns: 1fr 36px;
+  gap: 6px;
+  padding: 4px 4px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: $gray-600;
+  border-bottom: 1px solid $gray-200;
+  margin-bottom: 6px;
+}
+
+.dataMenuHeaderActionPlaceholder {
+  text-align: center;
+}
+
+.dataMenuEmpty {
+  font-size: 13px;
+  color: $gray-500;
+  padding: 8px 4px;
+}
+
+.dataMenuList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dataReportRow {
+  display: grid;
+  grid-template-columns: 1fr 36px;
+  gap: 6px;
+  align-items: center;
+}
+
+.dataReportLabel {
+  border: 1px solid $gray-300;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+  color: $gray-800;
+  background: $gray-100;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dataReportRemove {
+  height: 32px;
+  width: 36px;
+  border: 1px solid $gray-300;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $gray-600;
+  flex-shrink: 0;
+}
+
+.uploadButton {
+  flex-shrink: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid $gray-300;
+  border-radius: 8px;
+  background: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: $gray-700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
 // ============= Left body content =============
 .product {
   display: flex;
@@ -338,7 +606,7 @@ $gap: 24px;
 .productPicker {
   position: relative;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
   cursor: pointer;
@@ -346,12 +614,30 @@ $gap: 24px;
   width: 100%;
   min-width: 0;
   overflow: hidden;
+
+  &:hover .productPickerChevron,
+  &:active .productPickerChevron {
+    color: var(--color-primary-500);
+  }
+}
+
+.productPickerOpen {
+  .productPickerChevron {
+    color: var(--color-primary-500);
+  }
 }
 
 .productPickerChevron {
   flex-shrink: 0;
-  margin-top: 3px;
-  transition: transform 150ms ease;
+  display: block;
+  color: $gray-500;
+  transition:
+    transform 150ms ease,
+    color 150ms ease;
+}
+
+.productPickerChevronOpen {
+  transform: rotate(180deg);
 }
 
 .productMeta {

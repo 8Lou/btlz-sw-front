@@ -2,15 +2,12 @@
 
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
-import { LucideUpload } from '@/icons';
 import LayoutTablePage from '@/shared/ui/layouts/LayoutTablePage';
 import { parseRouteParam } from '@/utils/webUtils';
 import EntryPointsTable from './ui/EntryPointsTable';
-import ReportsDropdown from './ui/ReportsDropdown';
 import UploadFileModal from './ui/UploadFileModal';
 import { UPLOADED_REPORTS_MOCK } from './mocks';
 import type { UploadedReport } from './model/entryPointsTypes';
-import styles from './page.module.scss';
 
 const EntryPointsPage = () => {
   const params = useParams();
@@ -34,16 +31,12 @@ const EntryPointsPage = () => {
     <LayoutTablePage>
       <LayoutTablePage.Header>Точки входа</LayoutTablePage.Header>
 
-      <div className={styles.toolbar}>
-        <ReportsDropdown reports={reports} onRemove={handleRemoveReport} />
-
-        <button type="button" onClick={handleOpenUpload} className={styles.uploadButton}>
-          <LucideUpload size={18} />
-          <span>Загрузить файл</span>
-        </button>
-      </div>
-
-      <EntryPointsTable workspaceId={workspaceId} />
+      <EntryPointsTable
+        workspaceId={workspaceId}
+        reports={reports}
+        onRemoveReport={handleRemoveReport}
+        onOpenUpload={handleOpenUpload}
+      />
 
       <UploadFileModal isOpen={isUploadOpen} onClose={handleCloseUpload} onUpload={handleUpload} />
     </LayoutTablePage>
