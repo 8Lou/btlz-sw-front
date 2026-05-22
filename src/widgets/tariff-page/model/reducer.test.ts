@@ -1,4 +1,5 @@
 import type { ActiveSubscription, BillingCabinet } from '@/entities/cabinet';
+import type { PromoCode } from '@/entities/billing-promo';
 import { MIN_OPTION_LINE_QTY } from '../lib/editModeQtyConstants';
 import { tariffPageInitialState, tariffPageReducer } from './reducer';
 
@@ -28,6 +29,8 @@ function activeSub(overrides: Partial<ActiveSubscription>): ActiveSubscription {
       500: MIN_OPTION_LINE_QTY,
     },
     extra_users: MIN_OPTION_LINE_QTY,
+    recurrent_enabled: false,
+    cancelled_at: null,
     ...overrides,
   };
 }
@@ -61,6 +64,18 @@ describe('tariffPageReducer', () => {
     expect(s.activeCabinetSid).toBe('b');
     expect(s.mode).toBe('view');
     expect(s.draft).toBeNull();
+  });
+
+  it('ENTER_DOKUPKA_MODE: dokupka intent', () => {
+    const c = cab({
+      sid: 'x',
+      activeSubscription: activeSub({ tariff: 'pro' }),
+    });
+    const s = tariffPageReducer(tariffPageInitialState, { type: 'ENTER_DOKUPKA_MODE', cabinet: c });
+
+    expect(s.mode).toBe('edit');
+    expect(s.editIntent).toBe('dokupka');
+    expect(s.draft?.explicitRenewal).toBe(false);
   });
 
   it('ENTER_EDIT_MODE: без подписки — Pro по умолчанию', () => {
@@ -234,5 +249,38 @@ describe('tariffPageReducer', () => {
     expect(s.draft?.extraUsers).toBe(4);
     s = tariffPageReducer(s, { type: 'SET_EXTRA_USERS', qty: -1 });
     expect(s.draft?.extraUsers).toBe(MIN_OPTION_LINE_QTY);
+  });
+
+  it('SET_APPLIED_PROMO и CLEAR_PROMO', () => {
+    let s = tariffPageReducer(tariffPageInitialState, { type: 'ENTER_EDIT_MODE', cabinet: cab() });
+    const promo: PromoCode = {
+      code: 'WELCOME10',
+      discountType: 'percent',
+      discountValue: 10,
+      firstPaymentOnly: false,
+      tariffKey: null,
+    };
+
+    s = tariffPageReducer(s, { type: 'SET_APPLIED_PROMO', promo });
+    expect(s.appliedPromo).toEqual(promo);
+    s = tariffPageReducer(s, { type: 'CLEAR_PROMO' });
+    expect(s.appliedPromo).toBeNull();
+  });
+
+  it('ENTER_EDIT_MODE сбрасывает appliedPromo', () => {
+    let s = tariffPageReducer(tariffPageInitialState, { type: 'ENTER_EDIT_MODE', cabinet: cab() });
+
+    s = tariffPageReducer(s, {
+      type: 'SET_APPLIED_PROMO',
+      promo: {
+        code: 'X',
+        discountType: 'percent',
+        discountValue: 5,
+        firstPaymentOnly: false,
+        tariffKey: null,
+      },
+    });
+    s = tariffPageReducer(s, { type: 'ENTER_EDIT_MODE', cabinet: cab({ sid: 'y', id: 'id-y' }) });
+    expect(s.appliedPromo).toBeNull();
   });
 });

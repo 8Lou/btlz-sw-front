@@ -1,69 +1,55 @@
-import { format, parseISO } from 'date-fns';
-import type { BillingCabinet } from '@/entities/cabinet';
+import { fullDaysUntilExpiry, type BillingCabinet } from '@/entities/cabinet';
 import type { TariffKey } from '@/entities/tariff';
+import { TARIFF_NAMES } from '@/entities/tariff';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+export {
+  formatRuDate,
+  fullDaysUntilExpiry,
+  pickDefaultCabinetSid,
+  RENEWAL_CHECKOUT_MAX_DAYS,
+  subscriptionBannerKind,
+  tariffTitle,
+} from '@/entities/cabinet/lib/cabinetSubscriptionUi';
 
-export const RENEWAL_CHECKOUT_MAX_DAYS = 7;
+export type { SubscriptionBannerKind } from '@/entities/cabinet/lib/cabinetSubscriptionUi';
 
-export function fullDaysUntilExpiry(iso: string, nowMs: number = Date.now()): number {
-  const end = parseISO(iso).getTime();
-
-  return Math.ceil((end - nowMs) / DAY_MS);
+export interface TabStatusMeta {
+  label: string;
+  badgeClass: string;
 }
 
-export function formatRuDate(iso: string): string {
-  return format(parseISO(iso), 'dd.MM.yyyy');
+function inactiveSubBadgeClass(daysRemaining: number): string {
+  if (daysRemaining <= 0) return 'bg-danger-light text-danger';
+
+  if (daysRemaining <= 5) return 'bg-warning-light text-gray-900';
+
+  return 'bg-success-light text-success';
 }
 
-export function tariffTitle(tariff: TariffKey): string {
-  if (tariff === 'trial') return 'Триал';
-
-  if (tariff === 'micro') return 'Micro';
-
-  return 'Pro';
-}
-
-export function tabStatusBadge(cabinet: BillingCabinet): string {
+export function tabStatusMeta(cabinet: BillingCabinet, isActive: boolean): TabStatusMeta {
   const sub = cabinet.activeSubscription;
 
-  if (!sub) return 'Нет тарифа';
+  if (!sub || sub.status === 'expired' || sub.status === 'cancelled') {
+    return {
+      label: 'Не оплачен',
+      badgeClass: isActive ? 'bg-white/25 text-white' : 'bg-danger-light text-danger',
+    };
+  }
 
-  if (sub.status === 'expired') return 'Истекла';
+  if (sub.tariff === 'trial') {
+    const days = Math.max(0, fullDaysUntilExpiry(sub.expires_at));
 
-  if (sub.tariff === 'trial') return 'Триал';
-
-  const days = fullDaysUntilExpiry(sub.expires_at);
-
-  if (days < 0) return 'Истекла';
-
-  return `${days} дней`;
-}
-
-export type SubscriptionBannerKind = 'none' | 'no_sub' | 'expired' | 'soon';
-
-export function subscriptionBannerKind(cabinet: BillingCabinet): SubscriptionBannerKind {
-  const sub = cabinet.activeSubscription;
-
-  if (!sub) return 'no_sub';
-
-  if (sub.status === 'expired') return 'expired';
+    return {
+      label: `Пробный · ${days}д`,
+      badgeClass: isActive ? 'bg-white/25 text-white' : 'bg-warning-light text-gray-900',
+    };
+  }
 
   const days = fullDaysUntilExpiry(sub.expires_at);
+  const inactiveClass = inactiveSubBadgeClass(days);
 
-  if (days < 0) return 'expired';
-
-  if (sub.status === 'active' && days <= RENEWAL_CHECKOUT_MAX_DAYS) return 'soon';
-
-  return 'none';
-}
-
-export function pickDefaultCabinetSid(cabinets: BillingCabinet[]): string | undefined {
-  if (!cabinets.length) return undefined;
-
-  const withActive = cabinets.find((c) => c.activeSubscription?.status === 'active');
-
-  if (withActive) return withActive.sid;
-
-  return cabinets[0]?.sid;
+  return {
+    label: `${TARIFF_NAMES[sub.tariff as TariffKey]} · ${Math.max(0, days)}д`,
+    badgeClass: isActive ? 'bg-white/25 text-white' : inactiveClass,
+  };
 }

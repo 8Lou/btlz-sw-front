@@ -1,9 +1,15 @@
 import type { StoredBillingCabinetRow } from '@/app/api-mock/billing/_fixtures/cabinets';
 import { MOCK_CABINETS } from '@/app/api-mock/billing/_fixtures/cabinets';
+import {
+  DOCUMENTS_INITIAL,
+  LEGAL_ENTITIES_INITIAL,
+} from '@/app/api-mock/billing/_fixtures/billingDocumentsSeed';
 import { ORDERS_INITIAL } from '@/app/api-mock/billing/_fixtures/orders';
 import { MOCK_SUBSCRIPTIONS } from '@/app/api-mock/billing/_fixtures/subscriptions';
 import { MOCK_WORKSPACE } from '@/app/api-mock/billing/_fixtures/workspace';
+import type { BillingDocument } from '@/entities/billing-document';
 import type { BillingOrder } from '@/entities/billing-order';
+import type { LegalEntity } from '@/entities/legal-entity';
 import type { Subscription } from '@/entities/subscription';
 
 const GLOBAL_KEY = '__10X_BILLING_MOCK_STATE__' as const;
@@ -24,10 +30,6 @@ export interface MockWorkspace extends EntityGeneral {
 
 /* eslint-disable @typescript-eslint/no-empty-object-type -- отдельные имена сущностей мок-сторa при общем id */
 export interface BillingCabinet extends EntityGeneral {}
-
-export interface LegalEntity extends EntityGeneral {}
-
-export interface BillingDocument extends EntityGeneral {}
 /* eslint-enable @typescript-eslint/no-empty-object-type */
 
 export interface BillingMockState {
@@ -53,8 +55,8 @@ function createInitialState(): BillingMockState {
     cabinets: cloneCabinets(),
     subscriptions: cloneSubscriptions(),
     orders: structuredClone(ORDERS_INITIAL),
-    legalEntities: [],
-    documents: [],
+    legalEntities: structuredClone(LEGAL_ENTITIES_INITIAL),
+    documents: structuredClone(DOCUMENTS_INITIAL),
   };
 }
 

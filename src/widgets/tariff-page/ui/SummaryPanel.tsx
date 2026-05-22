@@ -1,68 +1,67 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { BillingCabinet } from '@/entities/cabinet';
-import {
-  calcCabinet,
-  classifyChange,
-  mapCabinetsForPricing,
-  totalActiveProCabinets,
-  usePricingConfig,
-  type CabinetConfig,
-  type ModuleKey,
-} from '@/entities/tariff';
-import { CheckoutCardButton } from '@/features/checkout-card/ui/CheckoutCardButton';
-import {
-  PaymentMethodPicker,
-  type CheckoutPaymentMethod,
-} from '@/features/checkout-card/ui/PaymentMethodPicker';
-import { formatCurrencyRub } from '@/utils/format';
-import { fullDaysUntilExpiry, tariffTitle } from '../lib/cabinetSubscriptionUi';
+import type { PromoCode } from '@/entities/billing-promo';
+import { classifyChange, type CabinetConfig } from '@/entities/tariff';
+import { fullDaysUntilExpiry } from '../lib/cabinetSubscriptionUi';
 import { draftFromCabinet } from '../lib/draftFromCabinet';
-import { ChangeBanner } from './ChangeBanner';
+import type { TariffEditIntent } from '../lib/editModeSubscription';
+import { useTariffEditPricing } from '../lib/useTariffEditPricing';
 import { useCheckoutEligibility } from './CheckoutGuard';
-import { SummaryLineItem } from './SummaryLineItem';
+import { SummaryPanelCheckout } from './SummaryPanelCheckout';
+import { SummaryPanelConfigure } from './SummaryPanelConfigure';
+import { SummaryPanelDokupka } from './SummaryPanelDokupka';
+import { SummaryPanelEmpty } from './SummaryPanelEmpty';
 
-const SECTION_HEADING_CLASS = 'text-xs font-semibold uppercase tracking-wide text-gray-500';
-
-const MODULE_LABEL: Record<ModuleKey, string> = {
-  gem: 'Gem',
-  fin: 'Fin',
-};
+const ASIDE_CLASS = 'sticky top-6 self-start rounded-2xl bg-white p-6 shadow-md';
+const ASIDE_ERROR_CLASS =
+  'sticky top-6 self-start rounded-2xl border border-danger-200 bg-danger-50! p-6 shadow-md';
 
 interface Props {
-  draft: CabinetConfig;
+  draft?: CabinetConfig;
   cabinet: BillingCabinet;
   allCabinets: BillingCabinet[];
+  editIntent: TariffEditIntent;
+  isViewMode?: boolean;
   workspaceId?: string;
+  appliedPromo?: PromoCode | null;
+  promoInput?: string;
+  onPromoInputChange?: (value: string) => void;
+  onPromoApply?: (promo: PromoCode) => void;
+  onPromoClear?: () => void;
 }
 
-export const SummaryPanel = ({ draft, cabinet, allCabinets, workspaceId }: Props) => {
-  const { data: pricing, isPending, isError } = usePricingConfig();
-  const [paymentMethod, setPaymentMethod] = useState<CheckoutPaymentMethod>('card');
-  const configs = useMemo(
-    () => allCabinets.map((c) => (c.sid === draft.cabinetId ? draft : draftFromCabinet(c))),
-    [allCabinets, draft],
+export const SummaryPanel = ({
+  draft,
+  cabinet,
+  allCabinets,
+  editIntent,
+  isViewMode = false,
+  workspaceId,
+  appliedPromo = null,
+  promoInput = '',
+  onPromoInputChange,
+  onPromoApply,
+  onPromoClear,
+}: Props) => {
+  const effectiveDraft = useMemo(() => draft ?? draftFromCabinet(cabinet), [draft, cabinet]);
+
+  const { pricing, isPending, isError, isDokupka, breakdown, inlineDokupka } = useTariffEditPricing(
+    {
+      draft: effectiveDraft,
+      cabinet,
+      allCabinets,
+      editIntent,
+      appliedPromo,
+    },
   );
 
-  const pricingCabinets = useMemo(() => mapCabinetsForPricing(allCabinets), [allCabinets]);
-
-  const totalPro = useMemo(
-    () => totalActiveProCabinets(configs, pricingCabinets),
-    [configs, pricingCabinets],
-  );
-
-  const breakdown = useMemo(() => {
-    if (!pricing) return null;
-
-    return calcCabinet(draft, {
-      pricing,
-      activeSubscription: null,
-      totalActiveProCabinets: totalPro,
-    });
-  }, [draft, pricing, totalPro]);
-
-  const { eligible, reason } = useCheckoutEligibility(draft, cabinet);
+  const configureEligibility = useCheckoutEligibility(effectiveDraft, cabinet);
+  const eligible = isDokupka ? (inlineDokupka?.subtotal ?? 0) > 0 : configureEligibility.eligible;
+  const reason = isDokupka ? null : configureEligibility.reason;
+  const displaySubtotal = isDokupka ? (inlineDokupka?.subtotal ?? 0) : (breakdown?.subtotal ?? 0);
+  const totalLabel = isDokupka ? 'Итого к оплате' : 'Итого за период';
 
   const changeBannerProps = useMemo(() => {
     const sub = cabinet.activeSubscription;
@@ -70,8 +69,8 @@ export const SummaryPanel = ({ draft, cabinet, allCabinets, workspaceId }: Props
     if (!sub || sub.status !== 'active') {
       return {
         classification: classifyChange(null, {
-          tariff: draft.tariff,
-          durationDays: draft.durationDays,
+          tariff: effectiveDraft.tariff,
+          durationDays: effectiveDraft.durationDays,
         }),
         daysRemaining: null as number | null,
         subscriptionEndIso: null as string | null,
@@ -81,153 +80,85 @@ export const SummaryPanel = ({ draft, cabinet, allCabinets, workspaceId }: Props
     return {
       classification: classifyChange(
         { tariff: sub.tariff, durationDays: sub.durationDays },
-        { tariff: draft.tariff, durationDays: draft.durationDays },
+        { tariff: effectiveDraft.tariff, durationDays: effectiveDraft.durationDays },
       ),
       daysRemaining: fullDaysUntilExpiry(sub.expires_at),
       subscriptionEndIso: sub.expires_at,
     };
-  }, [
-    cabinet.activeSubscription?.id,
-    cabinet.activeSubscription?.durationDays,
-    cabinet.activeSubscription?.expires_at,
-    cabinet.activeSubscription?.status,
-    cabinet.activeSubscription?.tariff,
-    draft.durationDays,
-    draft.tariff,
-  ]);
+  }, [cabinet.activeSubscription, effectiveDraft.durationDays, effectiveDraft.tariff]);
+
+  if (isViewMode || !draft) {
+    return <SummaryPanelEmpty />;
+  }
 
   if (isError) {
     return (
-      <aside className="sticky top-4 self-start rounded-xl border border-danger-200 bg-danger-50 p-4 shadow-sm">
+      <aside className={ASIDE_ERROR_CLASS}>
         <p className="text-sm text-danger-700">Не удалось загрузить тарифы.</p>
       </aside>
     );
   }
 
-  if (isPending || !pricing || !breakdown) {
+  if (isPending || !pricing) {
     return (
-      <aside className="sticky top-4 self-start rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+      <aside className={ASIDE_CLASS}>
         <p className="text-sm text-gray-500">Загрузка тарифов…</p>
       </aside>
     );
   }
 
-  const durationPct =
-    draft.tariff === 'pro' && breakdown.durationDiscount > 0
-      ? Math.round(breakdown.durationDiscount * 100)
-      : null;
-
-  const cabinetPct =
-    draft.tariff === 'pro' && breakdown.cabinetDiscount > 0
-      ? Math.round(breakdown.cabinetDiscount * 100)
-      : null;
-
-  const modulesSection =
-    breakdown.modules.length === 0 ? (
-      <p className="text-sm text-gray-500">Нет включённых</p>
-    ) : (
-      <div className="space-y-2">
-        {breakdown.modules.map(({ key, gross, discounted }) => (
-          <SummaryLineItem
-            key={key}
-            label={MODULE_LABEL[key]}
-            amount={formatCurrencyRub(discounted)}
-            struckAmount={gross !== discounted ? formatCurrencyRub(gross) : undefined}
-          />
-        ))}
-      </div>
+  if (isDokupka && !inlineDokupka) {
+    return (
+      <aside className={ASIDE_CLASS}>
+        <h3 className="mb-2 text-lg font-semibold text-gray-900">Итого</h3>
+        <p className="text-sm text-gray-500">Добавьте модули, SKU или доступы для расчёта.</p>
+      </aside>
     );
+  }
+
+  if (!isDokupka && !breakdown) {
+    return (
+      <aside className={ASIDE_CLASS}>
+        <p className="text-sm text-gray-500">Загрузка тарифов…</p>
+      </aside>
+    );
+  }
 
   return (
-    <aside className="sticky top-4 self-start rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+    <aside className={ASIDE_CLASS}>
       <header>
-        <h2 className="text-base font-semibold text-gray-900">Расчёт</h2>
-        <p className="mt-0.5 text-xs text-gray-500">{cabinet.name}</p>
+        <h2 className="text-lg font-semibold text-gray-900">Итого</h2>
       </header>
 
       <div className="mt-4 space-y-4">
-        <ChangeBanner
-          classification={changeBannerProps.classification}
-          daysRemaining={changeBannerProps.daysRemaining}
-          subscriptionEndIso={changeBannerProps.subscriptionEndIso}
+        {isDokupka && inlineDokupka ? (
+          <SummaryPanelDokupka inline={inlineDokupka} />
+        ) : (
+          breakdown && (
+            <SummaryPanelConfigure
+              draft={draft}
+              cabinet={cabinet}
+              breakdown={breakdown}
+              changeBannerProps={changeBannerProps}
+              appliedPromo={appliedPromo}
+              promoInput={promoInput}
+              onPromoInputChange={onPromoInputChange ?? (() => {})}
+              onPromoApply={onPromoApply ?? (() => {})}
+              onPromoClear={onPromoClear ?? (() => {})}
+            />
+          )
+        )}
+
+        <SummaryPanelCheckout
+          draft={draft}
+          cabinet={cabinet}
+          totalLabel={totalLabel}
+          displaySubtotal={displaySubtotal}
+          eligible={eligible}
+          blockReason={reason}
+          workspaceId={workspaceId}
+          appliedPromo={isDokupka ? null : appliedPromo}
         />
-
-        <SummaryLineItem
-          label={`Базовый тариф ${tariffTitle(draft.tariff)}`}
-          amount={formatCurrencyRub(breakdown.baseDisc)}
-          struckAmount={
-            breakdown.baseRaw !== breakdown.baseDisc
-              ? formatCurrencyRub(breakdown.baseRaw)
-              : undefined
-          }
-        />
-
-        <section className="space-y-2">
-          <h3 className={SECTION_HEADING_CLASS}>Модули</h3>
-          {modulesSection}
-        </section>
-
-        <section className="space-y-2">
-          <h3 className={SECTION_HEADING_CLASS}>SKU-пакеты</h3>
-          {breakdown.skuPacks.length === 0 ? (
-            <p className="text-sm text-gray-500">Нет выбранных</p>
-          ) : (
-            <div className="space-y-2">
-              {breakdown.skuPacks.map(({ size, qty, total }) => (
-                <SummaryLineItem
-                  key={size}
-                  label={`+${size} × ${qty}`}
-                  amount={formatCurrencyRub(total)}
-                />
-              ))}
-            </div>
-          )}
-        </section>
-
-        <SummaryLineItem
-          label={
-            <span className="block">
-              Доп. пользователи
-              <span className="mt-0.5 block text-xs font-normal text-gray-500">
-                {draft.extraUsers} × {formatCurrencyRub(breakdown.extraUserUnitRub)}
-              </span>
-            </span>
-          }
-          amount={formatCurrencyRub(breakdown.extraUsersTotal)}
-        />
-
-        <div className="space-y-4 border-t border-gray-200 pt-4">
-          <section className="space-y-2">
-            <h3 className={SECTION_HEADING_CLASS}>Скидки</h3>
-            {durationPct === null && cabinetPct === null ? (
-              <p className="text-sm text-gray-500">Нет</p>
-            ) : (
-              <div className="space-y-1.5 text-sm text-gray-800">
-                {durationPct !== null ? (
-                  <p className="tabular-nums">−{durationPct}% за длительность</p>
-                ) : null}
-                {cabinetPct !== null ? (
-                  <p className="tabular-nums">−{cabinetPct}% за число кабинетов</p>
-                ) : null}
-              </div>
-            )}
-          </section>
-
-          <div className="flex items-start justify-between gap-4 text-base font-semibold text-gray-900">
-            <span>Итого за период</span>
-            <span className="shrink-0 tabular-nums">{formatCurrencyRub(breakdown.subtotal)}</span>
-          </div>
-
-          <PaymentMethodPicker value={paymentMethod} onChange={setPaymentMethod} />
-          <CheckoutCardButton
-            draft={draft}
-            cabinet={cabinet}
-            eligible={eligible}
-            blockReason={reason}
-            paymentMethod={paymentMethod}
-            workspaceId={workspaceId}
-          />
-        </div>
       </div>
     </aside>
   );

@@ -1,8 +1,13 @@
 import { buildPricingConfig } from '@/app/api-mock/billing/_config/pricingConfig';
 import { assertMockEnabled, jsonError, jsonOk } from '@/app/api-mock/billing/_lib/guard';
+import { mockPromoForOrderCode } from '@/app/api-mock/billing/_lib/mockPromoResolve';
 import { workspaceBillingCabinets } from '@/app/api-mock/billing/_lib/workspaceBillingCabinets';
 import { getBillingState, setBillingState } from '@/app/api-mock/billing/_state/store';
-import type { BillingOrder, CreateOrderPayload } from '@/entities/billing-order';
+import type {
+  BillingOrder,
+  BillingOrderStatus,
+  CreateOrderPayload,
+} from '@/entities/billing-order';
 import type {
   CabinetConfig,
   DurationDays,
@@ -10,11 +15,18 @@ import type {
   SkuPackSize,
   TariffKey,
 } from '@/entities/tariff';
-import { calcCabinet, totalActiveProCabinets, mapCabinetsForPricing } from '@/entities/tariff';
-import { MS_PER_HOUR } from '@/shared/consts/timeConstants';
+import {
+  calcCabinet,
+  mapCabinetsForPricing,
+  totalActiveProCabinets,
+  withDefaultActivateFlags,
+} from '@/entities/tariff';
+import { MS_PER_DAY, MS_PER_HOUR } from '@/shared/consts/timeConstants';
 import { draftFromCabinet } from '@/widgets/tariff-page/lib/draftFromCabinet';
 
 const ORDER_PENDING_HOURS = 24;
+
+const STATUSES: BillingOrderStatus[] = ['pending', 'pending_invoice', 'paid', 'failed', 'expired'];
 
 const TARIFF_KEYS: TariffKey[] = ['trial', 'micro', 'pro'];
 const MODULE_KEYS: ModuleKey[] = ['gem', 'fin'];
@@ -74,6 +86,7 @@ function parseCreatePayload(body: unknown): CreateOrderPayload | null {
   const sku_packs = parseSkuPacks(body.sku_packs);
   const extra_users = body.extra_users;
   const payment_method = body.payment_method;
+  const legal_entity_id_raw = body.legal_entity_id;
 
   if (typeof cabinet_id !== 'string' || cabinet_id === '') return null;
 
@@ -88,6 +101,14 @@ function parseCreatePayload(body: unknown): CreateOrderPayload | null {
 
   if (payment_method !== 'card' && payment_method !== 'invoice') return null;
 
+  if (payment_method === 'invoice') {
+    if (typeof legal_entity_id_raw !== 'string' || legal_entity_id_raw === '') return null;
+  } else if (legal_entity_id_raw !== undefined) {
+    return null;
+  }
+
+  const promo_code = typeof body.promo_code === 'string' ? body.promo_code : undefined;
+
   return {
     cabinet_id,
     tariff_key: tariff_key as TariffKey,
@@ -96,18 +117,20 @@ function parseCreatePayload(body: unknown): CreateOrderPayload | null {
     sku_packs,
     extra_users,
     payment_method,
+    promo_code,
+    ...(payment_method === 'invoice' ? { legal_entity_id: legal_entity_id_raw as string } : {}),
   };
 }
 
 function cabinetConfigFromPayload(payload: CreateOrderPayload, sid: string): CabinetConfig {
-  return {
+  return withDefaultActivateFlags({
     cabinetId: sid,
     tariff: payload.tariff_key,
     durationDays: payload.duration_days,
     modules: payload.modules,
     skuPacks: payload.sku_packs,
     extraUsers: payload.extra_users,
-  };
+  });
 }
 
 export async function GET(req: Request): Promise<Response> {
@@ -116,12 +139,27 @@ export async function GET(req: Request): Promise<Response> {
   const yearRaw = url.searchParams.get('year');
   const yearParsed = yearRaw !== null && yearRaw !== '' ? Number(yearRaw) : undefined;
   const year = yearParsed !== undefined && !Number.isNaN(yearParsed) ? yearParsed : undefined;
+  const periodRaw = url.searchParams.get('period');
+  const statusRaw = url.searchParams.get('status');
 
   const state = getBillingState();
   let rows: BillingOrder[] = state.orders.filter((o) => o.workspace_id === state.workspace.id);
 
   if (year !== undefined) {
     rows = rows.filter((o) => new Date(o.created_at).getFullYear() === year);
+  }
+
+  if (periodRaw === '30' || periodRaw === '90') {
+    const days = periodRaw === '30' ? 30 : 90;
+    const cutoff = Date.now() - days * MS_PER_DAY;
+
+    rows = rows.filter((o) => new Date(o.created_at).getTime() >= cutoff);
+  }
+
+  if (statusRaw !== null && statusRaw !== '' && statusRaw !== 'all') {
+    if (STATUSES.includes(statusRaw as BillingOrderStatus)) {
+      rows = rows.filter((o) => o.status === statusRaw);
+    }
   }
 
   rows.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
@@ -153,6 +191,14 @@ export async function POST(req: Request): Promise<Response> {
     return jsonError(404, 'Кабинет не найден');
   }
 
+  if (parsed.payment_method === 'invoice') {
+    const legalEntity = state.legalEntities.find((e) => e.id === parsed.legal_entity_id);
+
+    if (!legalEntity) {
+      return jsonError(404, 'Юрлицо не найдено');
+    }
+  }
+
   const pricing = buildPricingConfig();
   const allowedDays = pricing.allowedDurations[parsed.tariff_key];
 
@@ -167,17 +213,28 @@ export async function POST(req: Request): Promise<Response> {
     bc.sid === row.sid ? cabinetConfigFromPayload(parsed, row.sid) : draftFromCabinet(bc),
   );
 
+  const cabinetEntity = billingCabinets.find((c) => c.id === parsed.cabinet_id);
+  const pricingCabinetForTarget = pricingCabinets.find((c) => c.sid === row.sid);
+  const orderPromo =
+    cabinetEntity !== undefined ? mockPromoForOrderCode(parsed.promo_code, cabinetEntity) : null;
+
   const totalPro = totalActiveProCabinets(configs, pricingCabinets);
   const targetCfg = cabinetConfigFromPayload(parsed, row.sid);
-  const breakdown = calcCabinet(targetCfg, {
-    pricing,
-    activeSubscription: null,
-    totalActiveProCabinets: totalPro,
-  });
+  const breakdown = calcCabinet(
+    targetCfg,
+    {
+      pricing,
+      activeSubscription: pricingCabinetForTarget?.activeSubscription ?? null,
+      totalActiveProCabinets: totalPro,
+    },
+    orderPromo,
+  );
 
   const id = crypto.randomUUID();
   const created_at = new Date().toISOString();
   const expires_at = new Date(Date.now() + ORDER_PENDING_HOURS * MS_PER_HOUR).toISOString();
+
+  const isInvoice = parsed.payment_method === 'invoice';
 
   const order: BillingOrder = {
     id,
@@ -189,11 +246,13 @@ export async function POST(req: Request): Promise<Response> {
     sku_packs: parsed.sku_packs,
     extra_users: parsed.extra_users,
     payment_method: parsed.payment_method,
-    status: 'pending',
+    status: isInvoice ? 'pending_invoice' : 'pending',
     amount_rub: breakdown.subtotal,
     created_at,
     expires_at,
-    payment_url: `/billing/mock-payment/${id}`,
+    ...(isInvoice
+      ? { legal_entity_id: parsed.legal_entity_id }
+      : { payment_url: `/billing/mock-payment/${id}` }),
   };
 
   setBillingState({ orders: [...state.orders, order] });

@@ -5,9 +5,9 @@ import type { Subscription } from '@/entities/subscription';
 export async function GET(): Promise<Response> {
   assertMockEnabled();
   const state = getBillingState();
-  const scoped: Subscription[] = state.subscriptions.filter(
+  const workspaceSubscriptions: Subscription[] = state.subscriptions.filter(
     (sub) => sub.workspace_id === state.workspace.id,
   );
 
-  return jsonOk(scoped);
+  return jsonOk(workspaceSubscriptions);
 }

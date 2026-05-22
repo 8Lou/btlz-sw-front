@@ -31,7 +31,7 @@ const RowWrapper = ({ row, children, rowProps, isSelected }: TableBodyRowWrapper
       {children}
     </tr>
   );
-}
+};
 
 function renderExpandedRow(row: Row<UnitRow>) {
   return <ExpenseAccountingRow row={row} />;
@@ -57,8 +57,7 @@ export default function UnitTable({
   const editableCellStore = useCreateEditableCellStore<UnitRow, number | null>();
   const { activeNmId } = useExpenseAccountingStore();
   const tableConfig = useUnitTableConfig(hasMore);
-  const loadMoreThresholdPx =
-    LOAD_MORE_TRIGGER_OFFSET_PX + (tableConfig.trailingEmptySpacePx ?? 0);
+  const loadMoreThresholdPx = LOAD_MORE_TRIGGER_OFFSET_PX + (tableConfig.trailingEmptySpacePx ?? 0);
 
   const wrapperCallbackRef = useCallback(
     (node: HTMLDivElement | null) => {

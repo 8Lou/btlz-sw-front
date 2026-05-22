@@ -1,10 +1,13 @@
 import { assertMockEnabled, jsonError, jsonOk } from '@/app/api-mock/billing/_lib/guard';
 import { getBillingState, setBillingState } from '@/app/api-mock/billing/_state/store';
+import type { BillingDocument } from '@/entities/billing-document';
 import type { BillingOrder } from '@/entities/billing-order';
 import type { SkuPackSize } from '@/entities/tariff';
 import type { Subscription } from '@/entities/subscription';
+import { MS_PER_DAY } from '@/shared/consts/timeConstants';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const VAT_NUMERATOR = 20;
+const VAT_DENOMINATOR = 120;
 
 const SKU_ZERO: Record<SkuPackSize, number> = {
   10: 0,
@@ -23,7 +26,7 @@ function upsertPaidSubscription(
   order: BillingOrder,
 ): Subscription[] {
   const nowIso = new Date().toISOString();
-  const expires_at = new Date(Date.now() + order.duration_days * DAY_MS).toISOString();
+  const expires_at = new Date(Date.now() + order.duration_days * MS_PER_DAY).toISOString();
 
   const cancelled = subscriptions.map((s) =>
     s.cabinet_id === order.cabinet_id && s.status === 'active'
@@ -45,10 +48,34 @@ function upsertPaidSubscription(
     extra_users: order.extra_users,
     recurrent_enabled: false,
     recurrent_card_id: null,
+    cancelled_at: null,
+    cancellation_reason: null,
     created_at: nowIso,
   };
 
   return [...cancelled, next];
+}
+
+function makeUpdFromPaidInvoice(order: BillingOrder): BillingDocument | null {
+  if (order.payment_method !== 'invoice' || !order.legal_entity_id) {
+    return null;
+  }
+
+  const start = new Date(order.created_at);
+  const end = new Date(start.getTime() + order.duration_days * MS_PER_DAY);
+  const id = crypto.randomUUID();
+
+  return {
+    id,
+    type: 'upd',
+    number: `УПД-${id.slice(0, 8)}`,
+    period_from: start.toISOString().slice(0, 10),
+    period_to: end.toISOString().slice(0, 10),
+    amount_rub: order.amount_rub,
+    vat_rub: Math.round((order.amount_rub * VAT_NUMERATOR) / VAT_DENOMINATOR),
+    legal_entity_id: order.legal_entity_id,
+    created_at: new Date().toISOString(),
+  };
 }
 
 export async function POST(
@@ -84,7 +111,9 @@ export async function POST(
 
   const prev = state.orders[idx];
 
-  if (prev.status !== 'pending') {
+  const isPayable = prev.status === 'pending' || prev.status === 'pending_invoice';
+
+  if (!isPayable) {
     return jsonError(409, 'Заказ уже обработан');
   }
 
@@ -98,9 +127,15 @@ export async function POST(
   }
 
   orders[idx] = { ...prev, status: 'paid' };
-  const subscriptions = upsertPaidSubscription(state.subscriptions, state.workspace.id, orders[idx]);
+  const subscriptions = upsertPaidSubscription(
+    state.subscriptions,
+    state.workspace.id,
+    orders[idx],
+  );
+  const doc = makeUpdFromPaidInvoice(orders[idx]);
+  const documents = doc ? [...state.documents, doc] : state.documents;
 
-  setBillingState({ orders, subscriptions });
+  setBillingState({ orders, subscriptions, documents });
 
   return jsonOk({ ok: true });
 }

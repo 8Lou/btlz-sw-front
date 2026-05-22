@@ -282,6 +282,14 @@ export const FLAG_REGISTRY = {
     envGuard: isDevEnvironment,
     ticket: '!420',
   },
+  FEAT_TARIFFS: {
+    key: 'feat.tariffs',
+    label: 'Тарифы',
+    description: 'Вкладка «Тариф» в профиле, оплата и блокировка разделов без активной подписки',
+    category: 'feature',
+    defaultValue: true,
+    ticket: '!466',
+  },
   FEAT_UNIT_ACTIVE_SKU: {
     key: 'feat.unit.active-sku',
     label: 'Unit: Активные SKU',

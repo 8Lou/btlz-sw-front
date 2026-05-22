@@ -185,10 +185,7 @@ const TanstackTable = <TRowData extends RowData>({
   const prependRowOffset = config.prependHeader ? 1 : 0;
 
   const lastRowIndex = headerGroups.length - 1;
-  const configuredHeaderRowCount = getConfiguredHeaderRowCount(
-    headerGroups,
-    config.headerGridRows,
-  );
+  const configuredHeaderRowCount = getConfiguredHeaderRowCount(headerGroups, config.headerGridRows);
   const lastHeaderGridLine = configuredHeaderRowCount + 1;
 
   const lastGroupRowIndex = config.enableHeaderGroupSeparator
@@ -317,9 +314,7 @@ const TanstackTable = <TRowData extends RowData>({
 
                 const spansMultipleHeaderRows = cellGridRowEnd - cellGridRowStart > 1;
                 const stretchHeaderCellHeight =
-                  spansMultipleHeaderRows ||
-                  isSpanAllRows ||
-                  !!columnMeta?.headerCellStretch;
+                  spansMultipleHeaderRows || isSpanAllRows || !!columnMeta?.headerCellStretch;
                 const cellReachesTop = groupIndex === 0 || cellGridRowStart === 1;
                 const cellReachesBottom = isLastRow || cellGridRowEnd > lastRowIndex + 1;
                 const topBorderOnly = config.firstHeaderRowBorder && cellReachesTop;

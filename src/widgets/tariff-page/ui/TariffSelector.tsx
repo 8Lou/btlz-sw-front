@@ -1,30 +1,38 @@
 'use client';
 
+import { useMemo } from 'react';
 import type { Dispatch } from 'react';
-import clsx from 'clsx';
-import { CheckCircle2 } from 'lucide-react';
 import { BASE_PRICES } from '@/app/api-mock/billing/_config/prices';
 import type { BillingCabinet } from '@/entities/cabinet';
 import {
+  cabinetCountDiscount,
+  durationDiscount,
+  mapCabinetsForPricing,
   microBlockReason,
-  TARIFF_FEATURES,
+  TARIFF_NAMES,
+  totalActiveProCabinets,
   usePricingConfig,
   type CabinetConfig,
 } from '@/entities/tariff';
 import { MICRO_REVENUE_LIMIT_90D } from '@/shared/config/billing';
-import { formatCurrencyRub } from '@/utils/format';
+import { draftFromCabinet } from '../lib/draftFromCabinet';
+import type { TariffEditIntent } from '../lib/editModeSubscription';
 import type { TariffPageAction } from '../model/types';
+import { SectionLabel } from './SectionLabel';
+import { TariffOfferCard } from './TariffOfferCard';
 
 type OfferTariff = 'micro' | 'pro';
 
 const TARIFF_OFFERS: { key: OfferTariff; title: string }[] = [
-  { key: 'micro', title: 'Micro' },
-  { key: 'pro', title: 'Pro' },
+  { key: 'micro', title: TARIFF_NAMES.micro },
+  { key: 'pro', title: TARIFF_NAMES.pro },
 ];
 
 interface Props {
   cabinet: BillingCabinet;
   draft: CabinetConfig;
+  allCabinets: BillingCabinet[];
+  editIntent: TariffEditIntent;
   dispatch: Dispatch<TariffPageAction>;
 }
 
@@ -34,65 +42,72 @@ function isOfferSelected(draftTariff: CabinetConfig['tariff'], offer: OfferTarif
   return draftTariff === 'trial' && offer === 'micro';
 }
 
-export const TariffSelector = ({ cabinet, draft, dispatch }: Props) => {
+export const TariffSelector = ({ cabinet, draft, allCabinets, editIntent, dispatch }: Props) => {
   const { data: pricing } = usePricingConfig();
   const microLimit = pricing?.microRevenueLimit90d ?? MICRO_REVENUE_LIMIT_90D;
   const microBlockedReason = microBlockReason(cabinet, { microRevenueLimit90d: microLimit });
 
+  const configs = useMemo(
+    () => allCabinets.map((c) => (c.sid === draft.cabinetId ? draft : draftFromCabinet(c))),
+    [allCabinets, draft],
+  );
+
+  const pricingCabinets = useMemo(() => mapCabinetsForPricing(allCabinets), [allCabinets]);
+
+  const totalPro = useMemo(
+    () => totalActiveProCabinets(configs, pricingCabinets),
+    [configs, pricingCabinets],
+  );
+
+  if (editIntent === 'dokupka') return null;
+
+  const sub = cabinet.activeSubscription;
+
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      {TARIFF_OFFERS.map(({ key, title }) => {
-        const selected = isOfferSelected(draft.tariff, key);
-        const isMicroDisabled = key === 'micro' && microBlockedReason !== null;
+    <div>
+      <SectionLabel>Тариф</SectionLabel>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        {TARIFF_OFFERS.map(({ key, title }) => {
+          const selected = isOfferSelected(draft.tariff, key);
+          const isMicroDisabled = key === 'micro' && microBlockedReason !== null;
+          const isExplicitRenewal = sub?.status === 'active' && sub.tariff === key;
+          const isDowngrade = sub?.tariff === 'pro' && key === 'micro';
+          const isCurrentTariff = sub?.status === 'active' && sub.tariff === key;
 
-        const handleClick = () => {
-          if (isMicroDisabled) return;
+          const base = BASE_PRICES[key];
+          const dDisc = pricing ? durationDiscount(pricing, key, draft.durationDays) : 0;
+          const cDisc = pricing && key === 'pro' ? cabinetCountDiscount(pricing, totalPro) : 0;
+          const monthly = Math.round(base * (1 - dDisc - cDisc));
 
-          dispatch({ type: 'SET_TARIFF', tariff: key });
-        };
+          const handleSelect = () => {
+            if (isMicroDisabled) return;
 
-        return (
-          <button
-            key={key}
-            type="button"
-            disabled={isMicroDisabled}
-            onClick={handleClick}
-            className={clsx(
-              'relative flex h-full flex-col rounded-xl bg-white p-5 text-left shadow-sm transition-colors',
-              {
-                'border-2 border-primary-500': selected,
-                'border border-gray-200 hover:border-gray-300': !selected,
-                'cursor-not-allowed opacity-60': isMicroDisabled,
-              },
-            )}
-          >
-            {selected && (
-              <CheckCircle2
-                className="absolute right-4 top-4 size-5 text-primary-500"
-                aria-hidden
-              />
-            )}
-            <h3 className="pr-8 text-lg font-semibold text-gray-900">{title}</h3>
-            <p className="mt-2 text-2xl font-semibold tabular-nums text-gray-900">
-              {formatCurrencyRub(BASE_PRICES[key])}
-              <span className="text-sm font-normal text-gray-500"> / мес</span>
-            </p>
-            <ul className="mt-4 space-y-2 text-sm text-gray-700">
-              {TARIFF_FEATURES[key].map((line) => (
-                <li key={line} className="flex gap-2">
-                  <span className="text-primary-500" aria-hidden>
-                    ·
-                  </span>
-                  <span>{line}</span>
-                </li>
-              ))}
-            </ul>
-            {isMicroDisabled && microBlockedReason && (
-              <p className="mt-3 text-xs text-danger-600">Micro недоступен: {microBlockedReason}</p>
-            )}
-          </button>
-        );
-      })}
+            dispatch({
+              type: 'SET_TARIFF',
+              tariff: key,
+              explicitRenewal: isExplicitRenewal,
+            });
+          };
+
+          return (
+            <TariffOfferCard
+              key={key}
+              offerKey={key}
+              title={title}
+              selected={selected}
+              isMicroDisabled={isMicroDisabled}
+              microBlockedReason={microBlockedReason}
+              isCurrentTariff={isCurrentTariff}
+              isDowngrade={isDowngrade}
+              monthlyPrice={monthly}
+              basePrice={base}
+              durationPct={Math.round(dDisc * 100)}
+              cabinetPct={Math.round(cDisc * 100)}
+              onSelect={handleSelect}
+            />
+          );
+        })}
+      </div>
     </div>
   );
 };

@@ -81,8 +81,7 @@ export function useTableColumnsVisibility<TRowData extends RowData>(
     return stored ? resolveVisibility(stored) : getDefaultVisibility();
   }, [tableKey, getDefaultVisibility, resolveVisibility]);
 
-  const [columnVisibility, setRawColumnVisibility] =
-    useState<VisibilityState>(getStoredVisibility);
+  const [columnVisibility, setRawColumnVisibility] = useState<VisibilityState>(getStoredVisibility);
 
   useEffect(() => {
     setRawColumnVisibility(getStoredVisibility());

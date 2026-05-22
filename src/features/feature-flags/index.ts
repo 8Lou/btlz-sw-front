@@ -15,6 +15,8 @@ export type {
 } from './model/types';
 export { useFeatureFlagStore } from './model/store';
 export { useFeatureFlag } from './hooks/useFeatureFlag';
+export { useTariffsEnabled } from './hooks/useTariffsEnabled';
+export { resolveTariffsEnabled } from './lib/resolveTariffsEnabled';
 export { isFlagAllowedByEnv } from './lib/isFlagAllowedByEnv';
 export { useSidebarNavigation } from './hooks/useSidebarNavigation';
 export type {
@@ -26,4 +28,5 @@ export { useCanAccessFeatureFlagsAdmin } from './hooks/useCanAccessFeatureFlagsA
 export { FeatureGate } from './ui/FeatureGate';
 export { FeatureFlagLoader } from './ui/FeatureFlagLoader';
 export { PageGuard } from './ui/PageGuard';
+export { TariffsFeatureGuard } from './ui/TariffsFeatureGuard';
 export { PAGE_MIDDLEWARE_MATCHER } from './lib/middleware-routes';

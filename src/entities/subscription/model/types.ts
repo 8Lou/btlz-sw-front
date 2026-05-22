@@ -16,5 +16,7 @@ export interface Subscription {
   extra_users: number;
   recurrent_enabled: boolean;
   recurrent_card_id: string | null;
+  cancelled_at: string | null;
+  cancellation_reason: string | null;
   created_at: string;
 }

@@ -10,7 +10,8 @@ import {
 
 export const columnHelper = createColumnHelper<UnitRow>();
 
-export const separator = (name: string) => columnHelper.display({
+export const separator = (name: string) =>
+  columnHelper.display({
     id: name,
     header: () => <></>,
     cell: () => <></>,

@@ -1,16 +1,16 @@
 'use client';
 
 import type { WbCardsFilterTrackedItem } from '@/api';
-import type { Workspace } from '@/contexts/WorkspaceContext';
 import { useToast } from '@/contexts/ToastContext/ToastContext';
 import { ToastType } from '@/contexts/ToastContext/types';
+import type { Workspace } from '@/contexts/WorkspaceContext';
+import type { ActiveSkuSaveResult } from '@/features/active-sku';
 import { useFilterController } from '@/features/filter-controller';
 import { FilterPopoverContent, FilterPopoverTrigger } from '@/shared/ui/filter-popover';
 import type { FilterPopoverRenderContext } from '@/shared/ui/filter-popover/FilterPopoverTrigger';
 import { useCallback, useMemo, useState } from 'react';
 import { buildActiveSkuDiff, getActiveSkuIdsSeed } from '../model/activeSkuPicker';
 import { useUnitFilterSources } from '../model/useUnitFilterSources';
-import type { ActiveSkuSaveResult } from '@/features/active-sku';
 
 interface Props {
   workspace: Workspace | null;

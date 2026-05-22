@@ -15,7 +15,7 @@ import PersonalData from '@/app/settings/components/PersonalData/PersonalData';
 import TokensAndCabinets from '@/app/settings/components/TokensAndCabinets/TokensAndCabinets';
 import UsersAndRoles from '@/app/settings/components/UsersAndRoles/UsersAndRoles';
 import TaxRate from '@/app/settings/components/TaxRate/TaxRate';
-import { isPageEnabled } from '@/shared/guards/enabledPages';
+import { useTariffsEnabled } from '@/features/feature-flags';
 import { SettingsTab, UserRow, Cabinet, Role } from '@/app/settings/types/types';
 import { getUsers } from '@/api/api';
 import { TariffPageWidget } from '@/widgets/tariff-page';
@@ -65,7 +65,7 @@ const getTabFromString = (
 
   if (tabString === 'roles') return SettingsTab.Roles;
 
-  if (tabString === 'tarrif' || tabString === 'tariff')
+  if (tabString === 'tariff' || tabString === 'tarrif')
     return tariffsEnabled ? SettingsTab.Tariff : SettingsTab.Profile;
 
   if (tabString === 'tax-rate') return SettingsTab.TaxRate;
@@ -78,7 +78,7 @@ const getTabString = (tab: SettingsTab): SettingsTabParam => {
 
   if (tab === SettingsTab.Roles) return 'roles';
 
-  if (tab === SettingsTab.Tariff) return 'tarrif';
+  if (tab === SettingsTab.Tariff) return 'tariff';
 
   if (tab === SettingsTab.TaxRate) return 'tax-rate';
 
@@ -96,28 +96,21 @@ export default function SettingsPageContent({ workspaceId }: SettingsPageContent
   const { loading: workspaceLoading, error: workspaceError } = useWorkspace();
   const [justUpdated, setJustUpdated] = useState(false);
   const [notFound, setNotFound] = useState(false);
-  const [activeTab, setActiveTab] = useState<SettingsTab>(() =>
-    getTabFromString(tabParam, isPageEnabled('tariffs', undefined)),
-  );
+  const [activeTab, setActiveTab] = useState<SettingsTab>(() => getTabFromString(tabParam, true));
   const hasHandledError = useRef(false);
   const [users, setUsers] = useState<UserRow[]>([]);
   const hasFetchedUsers = useRef(false);
 
   const hasWorkspace = Boolean(workspaceId);
 
-  const workspaceIdNum =
-    workspaceId !== undefined && workspaceId !== '' ? Number(workspaceId) : undefined;
-  const tariffsEnabled = isPageEnabled(
-    'tariffs',
-    workspaceIdNum !== undefined && Number.isFinite(workspaceIdNum) ? workspaceIdNum : undefined,
-  );
+  const tariffsEnabled = useTariffsEnabled(workspaceId);
 
   useEffect(() => {
     setActiveTab(getTabFromString(tabParam, tariffsEnabled));
   }, [tabParam, tariffsEnabled]);
 
   useEffect(() => {
-    if ((tabParam !== 'tarrif' && tabParam !== 'tariff') || tariffsEnabled) return;
+    if ((tabParam !== 'tariff' && tabParam !== 'tarrif') || tariffsEnabled) return;
 
     const wid =
       workspaceId ?? (user?.workspaceIds?.[0] != null ? String(user.workspaceIds[0]) : undefined);

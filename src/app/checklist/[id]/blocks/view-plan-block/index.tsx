@@ -65,10 +65,7 @@ const profitPlanColumn = columnHelper.accessor((row: ChecklistRow) => row.profit
   },
   cell: (ctx) => {
     const raw = unwrapChecklistNumeric(ctx.getValue());
-    const text = formatValueOrDash(
-      raw ?? null,
-      (v) => formatCurrencyRubNullable(v) ?? '',
-    );
+    const text = formatValueOrDash(raw ?? null, (v) => formatCurrencyRubNullable(v) ?? '');
 
     return <div className={clsx(VIEW_PLAN_CELL_BG_CLASS, STYLES.cell)}>{text}</div>;
   },
@@ -107,10 +104,7 @@ const profitPlanCompletePercColumn = columnHelper.accessor(
     },
     cell: (ctx) => {
       const raw = unwrapChecklistNumeric(ctx.getValue());
-      const text = formatValueOrDash(
-        raw ?? null,
-        (v) => formatPercent(v),
-      );
+      const text = formatValueOrDash(raw ?? null, (v) => formatPercent(v));
 
       return <div className={clsx(VIEW_PLAN_CELL_BG_CLASS, STYLES.cell)}>{text}</div>;
     },

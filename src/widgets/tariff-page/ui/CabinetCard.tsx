@@ -1,13 +1,11 @@
 'use client';
 
-import clsx from 'clsx';
 import type { BillingCabinet } from '@/entities/cabinet';
-import type { SkuPackSize } from '@/entities/tariff';
+import { getCabinetTotalSku, usePricingConfig } from '@/entities/tariff';
+import { ActiveSubscriptionOverview } from '@/features/subscription-overview';
+import { CancelButton } from '@/features/subscription-cancel';
 import { fullDaysUntilExpiry, formatRuDate, tariffTitle } from '../lib/cabinetSubscriptionUi';
-
-const SKU_ORDER: SkuPackSize[] = [10, 50, 100, 500];
-
-const sectionTitleClass = 'text-xs font-semibold uppercase tracking-wide text-gray-500';
+import { RevenueBar } from './RevenueBar';
 
 interface Props {
   cabinet: BillingCabinet;
@@ -15,14 +13,39 @@ interface Props {
 }
 
 export const CabinetCard = ({ cabinet, mode = 'view' }: Props) => {
+  const { data: pricing } = usePricingConfig();
+
   if (mode === 'edit') {
     return null;
   }
 
   const sub = cabinet.activeSubscription;
+  const hasActiveSub = sub !== null && sub.status === 'active';
+  const totalSku = pricing ? getCabinetTotalSku(cabinet, pricing) : 0;
+  const hideRevenue = sub?.tariff === 'pro';
+
+  if (hasActiveSub) {
+    return (
+      <article className="rounded-2xl bg-white p-6 shadow-sm">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div className="text-xl font-semibold leading-tight text-gray-900">{cabinet.name}</div>
+          <div className="text-sm text-gray-500">
+            Всего SKU в кабинете: <b className="font-medium text-gray-700">{totalSku}</b>
+          </div>
+        </div>
+        {!hideRevenue ? (
+          <RevenueBar revenue90d={cabinet.revenue90d} isMicro={sub.tariff === 'micro'} />
+        ) : null}
+        <ActiveSubscriptionOverview
+          cabinet={cabinet}
+          cancelAction={<CancelButton cabinet={cabinet} variant="link" />}
+        />
+      </article>
+    );
+  }
 
   const tariffBadge = sub
-    ? `${tariffTitle(sub.tariff)} · ${sub.status === 'active' ? 'Активна' : sub.status === 'expired' ? 'Истекла' : 'Отменена'}`
+    ? `${tariffTitle(sub.tariff)} · ${sub.status === 'expired' ? 'Истекла' : 'Отменена'}`
     : 'Нет тарифа';
 
   let daysLine: string;
@@ -37,18 +60,15 @@ export const CabinetCard = ({ cabinet, mode = 'view' }: Props) => {
     daysLine = d >= 0 ? `Осталось дней: ${d}` : `Истекла ${formatRuDate(sub.expires_at)}`;
   }
 
-  const moduleRows = [
-    { label: 'GEM', on: sub?.modules.gem ?? false },
-    { label: 'Финансы', on: sub?.modules.fin ?? false },
-  ];
-
   return (
-    <article className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-      <header className="border-b border-gray-100 px-5 py-4">
+    <article className="overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+      <header className="mb-4 border-b border-gray-100 pb-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">{cabinet.name}</h2>
-            <p className="mt-0.5 text-2xs text-gray-500">SID: {cabinet.sid}</p>
+            <h2 className="text-xl font-semibold text-gray-900">{cabinet.name}</h2>
+            <p className="mt-0.5 text-sm text-gray-500">
+              Всего SKU в кабинете: <b className="font-medium text-gray-700">{totalSku}</b>
+            </p>
           </div>
           <span className="rounded-full bg-primary-clarity-light px-3 py-1 text-xs font-medium text-primary-800">
             {tariffBadge}
@@ -56,47 +76,11 @@ export const CabinetCard = ({ cabinet, mode = 'view' }: Props) => {
         </div>
       </header>
 
-      <div className="space-y-5 px-5 py-4 text-sm text-gray-800">
-        <section>
-          <h3 className={sectionTitleClass}>Подписка</h3>
-          <p className="mt-1 font-medium">{daysLine}</p>
-        </section>
+      <RevenueBar revenue90d={cabinet.revenue90d} />
 
-        <section>
-          <h3 className={sectionTitleClass}>Модули</h3>
-          <ul className="mt-2 space-y-1.5">
-            {moduleRows.map(({ label, on }) => (
-              <li key={label} className="flex items-center gap-2">
-                <span className={clsx(on ? 'text-success' : 'text-gray-400')} aria-hidden>
-                  {on ? '✓' : '○'}
-                </span>
-                <span>{label}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section>
-          <h3 className={sectionTitleClass}>SKU-пакеты</h3>
-          <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-4">
-            {SKU_ORDER.map((size) => (
-              <li key={size} className="flex justify-between gap-2 text-gray-700">
-                <span>+{size}</span>
-                <span className="font-medium tabular-nums">{sub?.sku_packs[size] ?? 0}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section>
-          <h3 className={sectionTitleClass}>Доп. доступы</h3>
-          <p className="mt-1 tabular-nums">{sub?.extra_users ?? 0}</p>
-        </section>
+      <div className="text-sm text-gray-800">
+        <p className="font-medium">{daysLine}</p>
       </div>
-
-      <footer className="border-t border-gray-100 px-5 py-4">
-        <div data-slot="card-actions" />
-      </footer>
     </article>
   );
 };
