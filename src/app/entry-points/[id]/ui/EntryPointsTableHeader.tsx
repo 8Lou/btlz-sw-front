@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { flexRender, type Header, type Table } from '@tanstack/react-table';
-import SortIcon from '@/shared/ui/table/SortIcon';
 import type { EntryPointsRow } from '../model/entryPointsTypes';
+import SortableMetricCell from './SortableMetricCell';
 import styles from './EntryPointsTable.module.scss';
 
 interface Props {
@@ -11,19 +11,14 @@ interface Props {
 }
 
 const renderSortableHeader = (header: Header<EntryPointsRow, unknown>) => {
-  if (!header.column.getCanSort()) {
-    return flexRender(header.column.columnDef.header, header.getContext());
-  }
-
   const sortDir = header.column.getIsSorted();
   const sortState = sortDir === 'asc' || sortDir === 'desc' ? sortDir : 'none';
-  const handleClick = header.column.getToggleSortingHandler();
+  const handleClick = header.column.getCanSort() ? header.column.getToggleSortingHandler() : undefined;
 
   return (
-    <button type="button" className={styles.sortableCell} onClick={handleClick}>
-      <span>{flexRender(header.column.columnDef.header, header.getContext())}</span>
-      <SortIcon width={12} height={12} sortState={sortState} />
-    </button>
+    <SortableMetricCell sortState={sortState} onClick={handleClick}>
+      {flexRender(header.column.columnDef.header, header.getContext())}
+    </SortableMetricCell>
   );
 };
 
@@ -67,7 +62,10 @@ const EntryPointsTableHeader = ({ table, leftCell, isSortable = false }: Props) 
             if (meta?.hideHeader === true || meta?.spanAllRows === true) return null;
 
             return (
-              <th key={header.id} className={clsx(meta?.thClassName)}>
+              <th
+                key={header.id}
+                className={clsx(meta?.thClassName, isSortable && styles.sortableMetricCell)}
+              >
                 {isSortable
                   ? renderSortableHeader(header)
                   : flexRender(header.column.columnDef.header, header.getContext())}
