@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { getDefaultFlags } from '../model/registry';
+import { getBaselineFlags } from './baselineFlags';
 
 const FLAGS_DIR = path.join(process.cwd(), 'data');
 const FLAGS_FILE = path.join(FLAGS_DIR, 'feature-flags.json');
@@ -26,7 +26,7 @@ export const withFlagsWriteMutex = async <T>(fn: () => T): Promise<T> => {
 };
 
 export const readFeatureFlags = (): Record<string, boolean> => {
-  const defaults = getDefaultFlags();
+  const defaults = getBaselineFlags();
 
   try {
     if (fs.existsSync(FLAGS_FILE)) {

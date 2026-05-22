@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import defaultFlagsJson from '../../../../data/feature-flags.default.json';
+import { getBaselineFlags } from '../lib/baselineFlags';
 import { getDefaultFlags, isValidFlagKey } from './registry';
 
 interface FeatureFlagState {
@@ -9,10 +9,7 @@ interface FeatureFlagState {
   update: (key: string, value: boolean) => Promise<boolean>;
 }
 
-const getInitialFlags = (): Record<string, boolean> => ({
-  ...getDefaultFlags(),
-  ...(defaultFlagsJson as Record<string, boolean>),
-});
+const getInitialFlags = (): Record<string, boolean> => getBaselineFlags();
 
 const areFlagsEqual = (a: Record<string, boolean>, b: Record<string, boolean>): boolean => {
   const keysA = Object.keys(a);

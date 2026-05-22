@@ -7,8 +7,14 @@ function parseWorkspaceIdList(raw: string | undefined): Set<string> {
   );
 }
 
-export const BILLING_MOCK_ACCESS_WORKSPACE_IDS = parseWorkspaceIdList(
-  process.env.BILLING_MOCK_ACCESS_WORKSPACE_IDS,
+function mergeWorkspaceIdSets(...sets: Set<string>[]): Set<string> {
+  return new Set(sets.flatMap((s) => [...s]));
+}
+
+/** Server env + NEXT_PUBLIC (для Edge middleware на dev-стендах). */
+export const BILLING_MOCK_ACCESS_WORKSPACE_IDS = mergeWorkspaceIdSets(
+  parseWorkspaceIdList(process.env.BILLING_MOCK_ACCESS_WORKSPACE_IDS),
+  parseWorkspaceIdList(process.env.NEXT_PUBLIC_BILLING_MOCK_ACCESS_WORKSPACE_IDS),
 );
 
 export const PRICING_SOURCE: 'frontend' | 'backend' = 'backend';

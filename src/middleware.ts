@@ -74,7 +74,12 @@ export async function middleware(request: NextRequest) {
     const flags = await readFeatureFlagsForMiddleware(request);
     const tariffsEnabled = resolveTariffsEnabled(flags, workspaceId);
 
-    if (tariffsEnabled && workspaceId && pathnameHasSubscriptionGuard(pathname)) {
+    if (
+      tariffsEnabled &&
+      workspaceId &&
+      pathnameHasSubscriptionGuard(pathname) &&
+      !resolveBillingApiMockEnabled(flags)
+    ) {
       const active = await workspaceHasActiveSubscriptionFromApi(request, workspaceId, flags);
 
       if (active !== true) {
