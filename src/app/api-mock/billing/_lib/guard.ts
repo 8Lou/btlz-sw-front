@@ -1,8 +1,8 @@
+import { readFeatureFlags } from '@/features/feature-flags/lib/storage.server';
+import { resolveBillingApiMockEnabled } from '@/features/feature-flags/lib/resolveBillingApiMockEnabled';
+
 export function assertMockEnabled(): void {
-  if (
-    process.env.NODE_ENV === 'production' &&
-    process.env.NEXT_PUBLIC_USE_BILLING_API_MOCK !== 'true'
-  ) {
+  if (process.env.NODE_ENV === 'production' && !resolveBillingApiMockEnabled(readFeatureFlags())) {
     throw new Response(null, { status: 404 });
   }
 }

@@ -1,5 +1,9 @@
 import { apiFetch, type ApiFetchInit } from '@/api/client';
-import { BILLING_API_BASE } from '@/shared/config/billing';
+import { resolveBillingApiBase } from '@/features/feature-flags/lib/resolveBillingApiMockEnabled';
+import { useFeatureFlagStore } from '@/features/feature-flags/model/store';
+
+export const getBillingApiBase = (): string =>
+  resolveBillingApiBase(useFeatureFlagStore.getState().flags);
 
 export class BillingApiError extends Error {
   status: number;
@@ -45,7 +49,7 @@ async function parseErrorPayload(res: Response): Promise<{ message: string; code
 
 export async function billingFetch<T>(path: string, init?: ApiFetchInit): Promise<T> {
   const normalized = path.startsWith('/') ? path : `/${path}`;
-  const res = await apiFetch(`${BILLING_API_BASE}${normalized}`, init ?? {});
+  const res = await apiFetch(`${getBillingApiBase()}${normalized}`, init ?? {});
 
   if (!res.ok) {
     const { message, code } = await parseErrorPayload(res);

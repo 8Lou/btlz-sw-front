@@ -2,14 +2,15 @@ import { notFound } from 'next/navigation';
 
 import { MockPaymentPageClient } from './MockPaymentPageClient';
 import { TariffsFeatureGuard } from '@/features/feature-flags';
-import { USE_BILLING_API_MOCK } from '@/shared/config/billing';
+import { resolveBillingApiMockEnabled } from '@/features/feature-flags/lib/resolveBillingApiMockEnabled';
+import { readFeatureFlags } from '@/features/feature-flags/lib/storage.server';
 
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
 export default async function MockPaymentPage(props: PageProps) {
-  if (!USE_BILLING_API_MOCK) notFound();
+  if (!resolveBillingApiMockEnabled(readFeatureFlags())) notFound();
 
   const { id } = await props.params;
 

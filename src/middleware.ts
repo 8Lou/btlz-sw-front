@@ -3,6 +3,7 @@ import {
   isPageRouteAllowedForMiddleware,
   readFeatureFlagsForMiddleware,
 } from '@/features/feature-flags/lib/readFeatureFlagsForMiddleware';
+import { resolveBillingApiMockEnabled } from '@/features/feature-flags/lib/resolveBillingApiMockEnabled';
 import { resolveTariffsEnabled } from '@/features/feature-flags/lib/resolveTariffsEnabled';
 import { profileTariffEntryUrl, routes } from '@/routes/routes';
 import { parseWorkspaceIdFromPathname } from '@/shared/utils/parseWorkspaceId';
@@ -17,15 +18,34 @@ interface WorkspaceStatusPayload {
   hasAnyActiveSubscription?: boolean;
 }
 
-async function workspaceHasActiveSubscriptionFromApi(
+function workspaceStatusUrl(
   request: NextRequest,
   workspaceId: number,
-): Promise<boolean | null> {
+  flags: Record<string, boolean>,
+): string | null {
+  if (resolveBillingApiMockEnabled(flags)) {
+    const url = new URL('/api-mock/billing/workspace-status', request.url);
+
+    url.searchParams.set('workspace_id', String(workspaceId));
+
+    return url.toString();
+  }
+
   const base = process.env.NEXT_PUBLIC_API_URL;
 
   if (!base) return null;
 
-  const url = `${base.replace(/\/$/, '')}/billing/workspace-status?workspace_id=${workspaceId}`;
+  return `${base.replace(/\/$/, '')}/billing/workspace-status?workspace_id=${workspaceId}`;
+}
+
+async function workspaceHasActiveSubscriptionFromApi(
+  request: NextRequest,
+  workspaceId: number,
+  flags: Record<string, boolean>,
+): Promise<boolean | null> {
+  const url = workspaceStatusUrl(request, workspaceId, flags);
+
+  if (!url) return null;
 
   try {
     const cookie = request.headers.get('cookie');
@@ -55,7 +75,7 @@ export async function middleware(request: NextRequest) {
     const tariffsEnabled = resolveTariffsEnabled(flags, workspaceId);
 
     if (tariffsEnabled && workspaceId && pathnameHasSubscriptionGuard(pathname)) {
-      const active = await workspaceHasActiveSubscriptionFromApi(request, workspaceId);
+      const active = await workspaceHasActiveSubscriptionFromApi(request, workspaceId, flags);
 
       if (active !== true) {
         return NextResponse.redirect(new URL(profileTariffEntryUrl(workspaceId), request.url));
