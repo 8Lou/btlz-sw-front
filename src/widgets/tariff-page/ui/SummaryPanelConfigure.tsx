@@ -1,6 +1,6 @@
 'use client';
 
-import type { BillingCabinet } from '@/entities/cabinet';
+import { tariffTitle, type BillingCabinet } from '@/entities/cabinet';
 import type { PromoCode } from '@/entities/billing-promo';
 import { classifyChange, type CabinetCalc, type CabinetConfig } from '@/entities/tariff';
 import { PromoCodeInput } from '@/features/checkout-card/ui/PromoCodeInput';

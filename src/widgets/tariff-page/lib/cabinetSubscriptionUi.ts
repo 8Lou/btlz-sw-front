@@ -1,4 +1,4 @@
-import type { BillingCabinet } from '@/entities/cabinet';
+import { fullDaysUntilExpiry, type BillingCabinet } from '@/entities/cabinet';
 import type { TariffKey } from '@/entities/tariff';
 import { TARIFF_NAMES } from '@/entities/tariff';
 

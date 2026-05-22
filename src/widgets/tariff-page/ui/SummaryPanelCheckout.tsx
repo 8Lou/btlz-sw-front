@@ -10,6 +10,7 @@ import {
   type CheckoutPaymentMethod,
 } from '@/features/checkout-card/ui/PaymentMethodPicker';
 import { formatCurrencyRub } from '@/utils/format';
+import type { CheckoutBlockReason } from './CheckoutGuard';
 
 interface Props {
   draft: CabinetConfig;
@@ -17,7 +18,7 @@ interface Props {
   totalLabel: string;
   displaySubtotal: number;
   eligible: boolean;
-  blockReason: string | null;
+  blockReason: CheckoutBlockReason;
   workspaceId?: string;
   appliedPromo: PromoCode | null;
 }

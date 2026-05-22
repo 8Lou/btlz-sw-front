@@ -142,9 +142,9 @@ export const SummaryPanel = ({
               changeBannerProps={changeBannerProps}
               appliedPromo={appliedPromo}
               promoInput={promoInput}
-              onPromoInputChange={onPromoInputChange}
-              onPromoApply={onPromoApply}
-              onPromoClear={onPromoClear}
+              onPromoInputChange={onPromoInputChange ?? (() => {})}
+              onPromoApply={onPromoApply ?? (() => {})}
+              onPromoClear={onPromoClear ?? (() => {})}
             />
           )
         )}
