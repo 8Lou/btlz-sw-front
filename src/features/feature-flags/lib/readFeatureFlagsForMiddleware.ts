@@ -1,4 +1,4 @@
-import { getDefaultFlags } from '../model/registry';
+import { getBaselineFlags } from './baselineFlags';
 import { evaluatePageRouteAllowed } from './isPageRouteAllowed';
 import type { NextRequest } from 'next/server';
 
@@ -14,7 +14,7 @@ export const readFeatureFlagsForMiddleware = async (
     return cachedFlags;
   }
 
-  const defaults = getDefaultFlags();
+  const defaults = getBaselineFlags();
 
   try {
     const url = new URL('/internal/feature-flags', request.url);
@@ -32,7 +32,7 @@ export const readFeatureFlagsForMiddleware = async (
     /* use defaults */
   }
 
-  return defaults;
+  return getBaselineFlags();
 };
 
 export const isPageRouteAllowedForMiddleware = async (

@@ -2,7 +2,7 @@ import { readFeatureFlags } from '@/features/feature-flags/lib/storage.server';
 import { resolveBillingApiMockEnabled } from '@/features/feature-flags/lib/resolveBillingApiMockEnabled';
 
 export function assertMockEnabled(): void {
-  if (process.env.NODE_ENV === 'production' && !resolveBillingApiMockEnabled(readFeatureFlags())) {
+  if (!resolveBillingApiMockEnabled(readFeatureFlags())) {
     throw new Response(null, { status: 404 });
   }
 }
