@@ -195,7 +195,7 @@ export const FLAG_REGISTRY = {
     label: 'Точки входа',
     description: 'Раздел Точки входа',
     category: 'page',
-    defaultValue: false,
+    defaultValue: true,
     routePattern: '/entry-points',
     envGuard: PAGE_ENV_GUARDS.EntryPoints,
     sidebar: {
@@ -227,7 +227,7 @@ export const FLAG_REGISTRY = {
       'Подраздел «Действия» в Планировании. Сайдбарный подпункт скрывается флагом, ' +
       'middleware редиректит при заходе по прямой ссылке.',
     category: 'page',
-    defaultValue: false,
+    defaultValue: true,
     routePattern: '/planning/actions',
     envGuard: PAGE_ENV_GUARDS.PlanningActions,
     ticket: '!436',
