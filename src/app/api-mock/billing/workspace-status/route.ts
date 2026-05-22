@@ -1,5 +1,8 @@
 import { assertMockEnabled, jsonError, jsonOk } from '@/app/api-mock/billing/_lib/guard';
-import { workspaceHasAnyActiveSubscription } from '@/app/api-mock/billing/_lib/workspaceBillingCabinets';
+import {
+  isMockBillingWorkspaceKnown,
+  resolveMockWorkspaceHasAnyActiveSubscription,
+} from '@/app/api-mock/billing/_lib/mockWorkspaceAccess';
 import { getBillingState } from '@/app/api-mock/billing/_state/store';
 import type { NextRequest } from 'next/server';
 
@@ -14,9 +17,11 @@ export async function GET(req: NextRequest): Promise<Response> {
 
   const state = getBillingState();
 
-  if (wid !== state.workspace.id) {
+  if (!isMockBillingWorkspaceKnown(wid)) {
     return jsonError(404, 'workspace not found');
   }
 
-  return jsonOk({ hasAnyActiveSubscription: workspaceHasAnyActiveSubscription(state) });
+  return jsonOk({
+    hasAnyActiveSubscription: resolveMockWorkspaceHasAnyActiveSubscription(wid, state),
+  });
 }

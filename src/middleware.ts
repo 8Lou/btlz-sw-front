@@ -5,6 +5,7 @@ import {
 } from '@/features/feature-flags/lib/readFeatureFlagsForMiddleware';
 import { resolveTariffsEnabled } from '@/features/feature-flags/lib/resolveTariffsEnabled';
 import { profileTariffEntryUrl, routes } from '@/routes/routes';
+import { USE_BILLING_API_MOCK } from '@/shared/config/billing';
 import { parseWorkspaceIdFromPathname } from '@/shared/utils/parseWorkspaceId';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
@@ -17,15 +18,29 @@ interface WorkspaceStatusPayload {
   hasAnyActiveSubscription?: boolean;
 }
 
-async function workspaceHasActiveSubscriptionFromApi(
-  request: NextRequest,
-  workspaceId: number,
-): Promise<boolean | null> {
+function workspaceStatusUrl(request: NextRequest, workspaceId: number): string | null {
+  if (USE_BILLING_API_MOCK) {
+    const url = new URL('/api-mock/billing/workspace-status', request.url);
+
+    url.searchParams.set('workspace_id', String(workspaceId));
+
+    return url.toString();
+  }
+
   const base = process.env.NEXT_PUBLIC_API_URL;
 
   if (!base) return null;
 
-  const url = `${base.replace(/\/$/, '')}/billing/workspace-status?workspace_id=${workspaceId}`;
+  return `${base.replace(/\/$/, '')}/billing/workspace-status?workspace_id=${workspaceId}`;
+}
+
+async function workspaceHasActiveSubscriptionFromApi(
+  request: NextRequest,
+  workspaceId: number,
+): Promise<boolean | null> {
+  const url = workspaceStatusUrl(request, workspaceId);
+
+  if (!url) return null;
 
   try {
     const cookie = request.headers.get('cookie');
